@@ -1,95 +1,95 @@
 [
-  {
-    "path": "CHANGELOG.md",
-    "bytes": 915854,
-    "raises": [
-      {
-        "from": 454098,
-        "to": 462760,
-        "reason": "CHANGELOG.md growth is the assembled 0.3.1 release section itself (7 entries, PR #542) \u2014 the standing release-completion banking, as at 0.3.0 (PR #529) and 0.2.5 (PR #490)",
-        "issue": "#542"
-      },
-      {
-        "from": 462760,
-        "to": 480469,
-        "reason": "CHANGELOG.md growth is the assembled 0.3.2 release section itself (12 entries, PR #576) \u2014 the standing release-completion banking, as at 0.3.1 (PR #542), 0.3.0 (PR #529) and 0.2.5 (PR #490)",
-        "issue": "#576"
-      },
-      {
-        "from": 480285,
-        "to": 481869,
-        "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
-        "issue": "#850"
-      },
-      {
-        "from": 481869,
-        "to": 716879,
-        "reason": "The 0.3.3 release section assembled into CHANGELOG.md: 186 entries under the new heading \u2014 the release's own growth, declared in the release change",
-        "issue": "#887"
-      },
-      {
-        "from": 716879,
-        "to": 722547,
-        "reason": "The 0.3.4 release section assembled into CHANGELOG.md: 8 entries under the new heading \u2014 the release's own growth, declared in the release change",
-        "issue": "#910"
-      },
-      {
-        "from": 722251,
-        "to": 845537,
-        "reason": "The 0.3.5 release assembles 132 changelog entries into CHANGELOG.md (issue #1139); the growth is the release's own record.",
-        "issue": "#1139"
-      },
-      {
-        "from": 845537,
-        "to": 846406,
-        "reason": "The 0.3.5 release section grows by the dock-width specimen entry consumed from PR #1202 (issue #1139); the growth is the release's own record.",
-        "issue": "#1139"
-      },
-      {
-        "from": 846406,
-        "to": 867906,
-        "reason": "the 0.3.6 release assembles its section into CHANGELOG.md \u2014 the changelog grows by its own releases, and this cut's 21 entries are that growth",
-        "issue": "#1255"
-      },
-      {
-        "from": 867906,
-        "to": 868778,
-        "reason": "the 0.3.6 section takes up the trigger-routing entry (issue #1246) that landed on main after the assembly \u2014 the release leaves no entries pending, so its text joins the section and the changelog grows by it",
-        "issue": "#1255"
-      },
-      {
-        "from": 868778,
-        "to": 870822,
-        "reason": "the 0.3.6 section takes up two more entries that landed on main after the assembly (Batch C's lane labels and light cards, the auto-render's one-board passes) \u2014 the release leaves no entries pending, so their text joins the section and the changelog grows by it",
-        "issue": "#1255"
-      },
-      {
-        "from": 870822,
-        "to": 881889,
-        "reason": "Release 0.3.7 (issue #1291): the assembled 0.3.7 section grows CHANGELOG.md and the version stamp grows README.md; the growth is the release's own, declared in the release's act",
-        "issue": "#1291"
-      },
-      {
-        "from": 881889,
-        "to": 887226,
-        "reason": "Release 0.3.8 (GR #1305): the assembled 0.3.8 section grows CHANGELOG.md; the roadmap render's re-derivation re-measures the docs surface.",
-        "issue": "#1305"
-      },
-      {
-        "from": 887226,
-        "to": 906275,
-        "reason": "docs-size",
-        "issue": "#1359"
-      },
-      {
-        "from": 906275,
-        "to": 915854,
-        "reason": "0.3.9 release assembly: the CHANGELOG section grows by the six entries the gate gained \u2014 20 entries assembled on the merge-up",
-        "issue": "#1359"
-      }
-    ]
-  },
-  {
+ {
+  "path": "CHANGELOG.md",
+  "bytes": 915854,
+  "raises": [
+   {
+    "from": 454098,
+    "to": 462760,
+    "reason": "CHANGELOG.md growth is the assembled 0.3.1 release section itself (7 entries, PR #542) \u2014 the standing release-completion banking, as at 0.3.0 (PR #529) and 0.2.5 (PR #490)",
+    "issue": "#542"
+   },
+   {
+    "from": 462760,
+    "to": 480469,
+    "reason": "CHANGELOG.md growth is the assembled 0.3.2 release section itself (12 entries, PR #576) \u2014 the standing release-completion banking, as at 0.3.1 (PR #542), 0.3.0 (PR #529) and 0.2.5 (PR #490)",
+    "issue": "#576"
+   },
+   {
+    "from": 480285,
+    "to": 481869,
+    "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
+    "issue": "#850"
+   },
+   {
+    "from": 481869,
+    "to": 716879,
+    "reason": "The 0.3.3 release section assembled into CHANGELOG.md: 186 entries under the new heading \u2014 the release's own growth, declared in the release change",
+    "issue": "#887"
+   },
+   {
+    "from": 716879,
+    "to": 722547,
+    "reason": "The 0.3.4 release section assembled into CHANGELOG.md: 8 entries under the new heading \u2014 the release's own growth, declared in the release change",
+    "issue": "#910"
+   },
+   {
+    "from": 722251,
+    "to": 845537,
+    "reason": "The 0.3.5 release assembles 132 changelog entries into CHANGELOG.md (issue #1139); the growth is the release's own record.",
+    "issue": "#1139"
+   },
+   {
+    "from": 845537,
+    "to": 846406,
+    "reason": "The 0.3.5 release section grows by the dock-width specimen entry consumed from PR #1202 (issue #1139); the growth is the release's own record.",
+    "issue": "#1139"
+   },
+   {
+    "from": 846406,
+    "to": 867906,
+    "reason": "the 0.3.6 release assembles its section into CHANGELOG.md \u2014 the changelog grows by its own releases, and this cut's 21 entries are that growth",
+    "issue": "#1255"
+   },
+   {
+    "from": 867906,
+    "to": 868778,
+    "reason": "the 0.3.6 section takes up the trigger-routing entry (issue #1246) that landed on main after the assembly \u2014 the release leaves no entries pending, so its text joins the section and the changelog grows by it",
+    "issue": "#1255"
+   },
+   {
+    "from": 868778,
+    "to": 870822,
+    "reason": "the 0.3.6 section takes up two more entries that landed on main after the assembly (Batch C's lane labels and light cards, the auto-render's one-board passes) \u2014 the release leaves no entries pending, so their text joins the section and the changelog grows by it",
+    "issue": "#1255"
+   },
+   {
+    "from": 870822,
+    "to": 881889,
+    "reason": "Release 0.3.7 (issue #1291): the assembled 0.3.7 section grows CHANGELOG.md and the version stamp grows README.md; the growth is the release's own, declared in the release's act",
+    "issue": "#1291"
+   },
+   {
+    "from": 881889,
+    "to": 887226,
+    "reason": "Release 0.3.8 (GR #1305): the assembled 0.3.8 section grows CHANGELOG.md; the roadmap render's re-derivation re-measures the docs surface.",
+    "issue": "#1305"
+   },
+   {
+    "from": 887226,
+    "to": 906275,
+    "reason": "docs-size",
+    "issue": "#1359"
+   },
+   {
+    "from": 906275,
+    "to": 915854,
+    "reason": "0.3.9 release assembly: the CHANGELOG section grows by the six entries the gate gained \u2014 20 entries assembled on the merge-up",
+    "issue": "#1359"
+   }
+  ]
+ },
+ {
     "path": "README.md",
     "bytes": 16914,
     "raises": [
@@ -188,10 +188,16 @@
         "to": 16970,
         "reason": "README's lead carries the interim discipline lead (GR #1363): the opening paragraph states the discipline the shipped tools share \u2014 the growth is the sentence the Author ordered onto the front door",
         "issue": "#1363"
+      },
+      {
+        "from": 16914,
+        "to": 16916,
+        "reason": "README.md",
+        "issue": "#1566"
       }
     ]
   },
-  {
+ {
     "path": "ROADMAP.md",
     "bytes": 45130,
     "raises": [
@@ -348,772 +354,778 @@
       {
         "from": 44973,
         "to": 45130,
-        "reason": "design/docs-baseline.json",
+        "reason": "ROADMAP.md",
+        "issue": "#1577"
+      },
+      {
+        "from": 44973,
+        "to": 45130,
+        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
         "issue": "#1539"
       }
     ]
   },
-  {
-    "path": "design/course-correction-working-list.md",
-    "bytes": 10275,
-    "raises": [
-      {
-        "from": null,
-        "to": 8478,
-        "reason": "design/course-correction-working-list.md enters the measured set at 8478 bytes carrying the plan steps 80/81 completion record (PR #1431) \u2014 the working list is the plan's living record and its growth is the record's own; first entry banked deliberately, future growth raises on the same terms",
-        "issue": "#1413"
-      },
-      {
-        "from": 8478,
-        "to": 8860,
-        "reason": "design/course-correction-working-list.md grows to record the handoff form's settlement on the Author's word (2026-12-19), closing this list's own open item; the working list is the plan's living record and its growth is the record's own",
-        "issue": "#1431"
-      },
-      {
-        "from": 8860,
-        "to": 9070,
-        "reason": "design/course-correction-working-list.md grows: its step-85 entry takes the step's cured text from the multi-house re-audit (the playing as sessions under this house's carried form, not a stand-in for a Build or Bot session)",
-        "issue": "#1431"
-      },
-      {
-        "from": 9070,
-        "to": 10275,
-        "reason": "design/course-correction-working-list.md grows to carry the 2026-12-19 evening refresh: its state sections re-derived from the boards (steps 48, 50, 51, 52 landed on their DepthDriver records; steps 30\u201334 landed and step 35 decided in the house's surfaces; steps 19\u201320 at their deployed form; steps 22 and 24 as their producing acts) \u2014 the working list is the plan's living record and its growth is the record's own (PR #1468)",
-        "issue": "#1468"
-      }
-    ]
-  },
-  {
-    "path": "docs/core.md",
-    "bytes": 39637,
-    "raises": [
-      {
-        "from": 15484,
-        "to": 16047,
-        "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
-        "issue": "#543"
-      },
-      {
-        "from": 16047,
-        "to": 16851,
-        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
-        "issue": "#543"
-      },
-      {
-        "from": 16851,
-        "to": 18369,
-        "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
-        "issue": "#539"
-      },
-      {
-        "from": 18369,
-        "to": 19626,
-        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
-        "issue": "#569"
-      },
-      {
-        "from": 19626,
-        "to": 19646,
-        "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
-        "issue": "#579"
-      },
-      {
-        "from": 19646,
-        "to": 20123,
-        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
-        "issue": "#586"
-      },
-      {
-        "from": 20123,
-        "to": 22035,
-        "reason": "docs/core.md gains the doc mcp-verify section; docs/skills.md's attach-and-verify section is rewritten as the skill's retirement record \u2014 this landing's own docs",
-        "issue": "#717"
-      },
-      {
-        "from": 22035,
-        "to": 22497,
-        "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
-        "issue": "#713"
-      },
-      {
-        "from": 22497,
-        "to": 23017,
-        "reason": "issue #730: the setup proof --run closing run documented in docs/core.md and docs/closing-checks.md, and the install-and-adopt reduction recorded in docs/skills.md",
-        "issue": "#730"
-      },
-      {
-        "from": 23017,
-        "to": 23233,
-        "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
-        "issue": "#733"
-      },
-      {
-        "from": 23233,
-        "to": 23280,
-        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
-        "issue": "#736"
-      },
-      {
-        "from": 23233,
-        "to": 24636,
-        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
-        "issue": "#782"
-      },
-      {
-        "from": 24636,
-        "to": 24683,
-        "reason": "merge-in union growth joined at landing",
-        "issue": "#782"
-      },
-      {
-        "from": 24683,
-        "to": 24722,
-        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
-        "issue": "#739"
-      },
-      {
-        "from": 24722,
-        "to": 25020,
-        "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
-        "issue": "#744"
-      },
-      {
-        "from": 25020,
-        "to": 26175,
-        "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
-        "issue": "#806"
-      },
-      {
-        "from": 26175,
-        "to": 26869,
-        "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
-        "issue": "#856"
-      },
-      {
-        "from": 26869,
-        "to": 28072,
-        "reason": "Issue #846: the setup ci manual documents the declared-deviation read where the drift read is documented",
-        "issue": "#846"
-      },
-      {
-        "from": 28072,
-        "to": 30174,
-        "reason": "the setup merge-driver section in the core manual",
-        "issue": "#840"
-      },
-      {
-        "from": 30174,
-        "to": 30572,
-        "reason": "issue #1010: docs/core.md's setup ci section states the one trigger discipline in place of the #334 job-guard form",
-        "issue": "#1010"
-      },
-      {
-        "from": 30572,
-        "to": 30720,
-        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
-        "issue": "#1012"
-      },
-      {
-        "from": 30720,
-        "to": 33641,
-        "reason": "Issue #998: the declared MCP providers section \u2014 the declaration form, the enumeration, the fold, the routed call and its named states, in docs/core.md",
-        "issue": "#998"
-      },
-      {
-        "from": 33604,
-        "to": 33745,
-        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
-        "issue": "#1192"
-      },
-      {
-        "from": 33745,
-        "to": 36334,
-        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
-        "issue": "#1213"
-      },
-      {
-        "from": 36270,
-        "to": 37371,
-        "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
-        "issue": "#1307"
-      },
-      {
-        "from": 37371,
-        "to": 37990,
-        "reason": "The reserved-version guard's documented form in docs/core.md (issue #1327)",
-        "issue": "#1327"
-      },
-      {
-        "from": 37990,
-        "to": 39637,
-        "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
-        "issue": "#1505"
-      }
-    ]
-  },
-  {
-    "path": "docs/credits.md",
-    "bytes": 14960,
-    "raises": [
-      {
-        "from": null,
-        "to": 14961,
-        "reason": "docs/credits.md grows by the 2026-12-17 novelty audits' prior-art credits, consolidated into the one credits surface on the Author's single-source-of-truth ruling",
-        "issue": "#1006"
-      }
-    ]
-  },
-  {
-    "path": "docs/flow.md",
-    "bytes": 21864,
-    "raises": [
-      {
-        "from": null,
-        "to": 12489,
-        "reason": "GUIP S5 (issue #552): docs/flow.md gains the Running prove section; the section was cut by a third first, the remainder is the binding's working description beside the S1-S4 sections",
-        "issue": "#552"
-      },
-      {
-        "from": 12489,
-        "to": 14818,
-        "reason": "docs/flow.md gains the corrective-edit section documenting the re-entry loop this slice builds (issue #611)",
-        "issue": "#611"
-      },
-      {
-        "from": 14818,
-        "to": 15147,
-        "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
-        "issue": "#583"
-      },
-      {
-        "from": 15147,
-        "to": 17779,
-        "reason": "the opposite-route review build: the new flow review command, its module and tests, and the registration pins it moves",
-        "issue": "#746"
-      },
-      {
-        "from": 17779,
-        "to": 21869,
-        "reason": "the stop-routing build's own growth: the new flowstops module and its suite, flowcheck's integration, and the flow and credits pages",
-        "issue": "#749"
-      }
-    ]
-  },
-  {
-    "path": "docs/game-setup.md",
-    "bytes": 15446,
-    "raises": [
-      {
-        "from": null,
-        "to": 13703,
-        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
-        "issue": "#543"
-      },
-      {
-        "from": 13703,
-        "to": 14030,
-        "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
-        "issue": "#539"
-      },
-      {
-        "from": 14030,
-        "to": 14230,
-        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
-        "issue": "#569"
-      },
-      {
-        "from": 14230,
-        "to": 14311,
-        "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
-        "issue": "#579"
-      },
-      {
-        "from": 14304,
-        "to": 14370,
-        "reason": "Issue #579: the second fresh walk's hunt fixes \u2014 game-setup.md's step 6 splits the lookup expectations (xref no-hits vs context packet) instead of lumping them; the growth is the fix's own words",
-        "issue": "#579"
-      },
-      {
-        "from": 14370,
-        "to": 14433,
-        "reason": "Issue #579: the third fresh walk's hunt fixes \u2014 game-setup.md's step 6 names the proof record's scope (the recorded steps, and the three that stand outside it); the growth is the fix's own words",
-        "issue": "#579"
-      },
-      {
-        "from": 14433,
-        "to": 15446,
-        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
-        "issue": "#586"
-      }
-    ]
-  },
-  {
-    "path": "docs/godot-ship.md",
-    "bytes": 13323
-  },
-  {
-    "path": "docs/godot-shot.md",
-    "bytes": 14514,
-    "raises": [
-      {
-        "from": 14504,
-        "to": 14514,
-        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
-        "issue": "#782"
-      }
-    ]
-  },
-  {
-    "path": "docs/godot.md",
-    "bytes": 12655,
-    "raises": [
-      {
-        "from": null,
-        "to": 12660,
-        "reason": "Issue #1005: the gdtoolkit pair's naming paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
-        "issue": "#1005"
-      }
-    ]
-  },
-  {
-    "path": "docs/media.md",
-    "bytes": 25448,
-    "raises": [
-      {
-        "from": 24048,
-        "to": 25448,
-        "reason": "docs/media.md documents the new media capture-review-media command",
-        "issue": "#641"
-      }
-    ]
-  },
-  {
-    "path": "docs/prove.md",
-    "bytes": 71212,
-    "raises": [
-      {
-        "from": 22672,
-        "to": 22913,
-        "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
-        "issue": "#543"
-      },
-      {
-        "from": 22913,
-        "to": 25875,
-        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree: docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
-        "issue": "#545"
-      },
-      {
-        "from": 25875,
-        "to": 28603,
-        "reason": "Prove programme S2 (issue #545): docs/prove.md gains the case runner and verdict ledger section the slice documents",
-        "issue": "#545"
-      },
-      {
-        "from": 28603,
-        "to": 29461,
-        "reason": "Prove programme S3 (issue #545): docs/prove.md gains the shot-case run and fourth-zero counting the slice lands",
-        "issue": "#545"
-      },
-      {
-        "from": 29461,
-        "to": 30983,
-        "reason": "Prove programme S4 (issue #545): docs/prove.md gains the derivation and failure-classes documentation the slice lands",
-        "issue": "#545"
-      },
-      {
-        "from": 30983,
-        "to": 31231,
-        "reason": "issue #588: docs/prove.md gains the case-name grammar paragraph where case ids are taught; trimmed before banking",
-        "issue": "#588"
-      },
-      {
-        "from": 31231,
-        "to": 31466,
-        "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
-        "issue": "#561"
-      },
-      {
-        "from": 31466,
-        "to": 33777,
-        "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
-        "issue": "#546"
-      },
-      {
-        "from": 33777,
-        "to": 34016,
-        "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
-        "issue": "#562"
-      },
-      {
-        "from": 34016,
-        "to": 35605,
-        "reason": "issue #661: docs/prove.md states the landing derivation the slice lands",
-        "issue": "#661"
-      },
-      {
-        "from": 35605,
-        "to": 38073,
-        "reason": "Issue #640: the caption-correspondence section in docs/prove.md \u2014 the new check's manual entry",
-        "issue": "#640"
-      },
-      {
-        "from": 38073,
-        "to": 38948,
-        "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
-        "issue": "#725"
-      },
-      {
-        "from": 38948,
-        "to": 41662,
-        "reason": "the prove triage section in docs/prove.md (issue #728); docs/skills.md shrank on the retirement, re-derived on the merged tree after #769 landed",
-        "issue": "#728"
-      },
-      {
-        "from": 41662,
-        "to": 42989,
-        "reason": "the #735 build's own growth on the baselined surfaces it extends",
-        "issue": "#735"
-      },
-      {
-        "from": 42989,
-        "to": 44460,
-        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
-        "issue": "#760"
-      },
-      {
-        "from": 44460,
-        "to": 47373,
-        "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
-        "issue": "#748"
-      },
-      {
-        "from": 47373,
-        "to": 50171,
-        "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
-        "issue": "#747"
-      },
-      {
-        "from": 50171,
-        "to": 51030,
-        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
-        "issue": "#828"
-      },
-      {
-        "from": 51030,
-        "to": 53055,
-        "reason": "Issue #844: docs/prove.md gains the affected-tests section \u2014 the new command's own manual growth",
-        "issue": "#844"
-      },
-      {
-        "from": 53055,
-        "to": 55716,
-        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
-        "issue": "#839"
-      },
-      {
-        "from": 55716,
-        "to": 56231,
-        "reason": "issue #901: the --emit-ci provenance discipline is documented where the command's modes are described; docs/prove.md grows by the change's own words",
-        "issue": "#901"
-      },
-      {
-        "from": 56231,
-        "to": 58286,
-        "reason": "The floor-check change's documentation: prove.md's floor-check section, composed at the merge with main's landed documentation growth in the same file.",
-        "issue": "#843"
-      },
-      {
-        "from": 58286,
-        "to": 59068,
-        "reason": "issue #912: docs/prove.md gains the change-base entry in its prove-ruleset section \u2014 the manual documents the setting this change declares for the tree",
-        "issue": "#912"
-      },
-      {
-        "from": 59068,
-        "to": 59774,
-        "reason": "docs/prove.md states the affected selection's scope and run shape as landed",
-        "issue": "#914"
-      },
-      {
-        "from": 59774,
-        "to": 60858,
-        "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
-        "issue": "#1008"
-      },
-      {
-        "from": 60801,
-        "to": 61112,
-        "reason": "Issue #1243: the prove manual's ratchet passages reworded to match the checks' new failure texts",
-        "issue": "#1243"
-      },
-      {
-        "from": 61112,
-        "to": 61820,
-        "reason": "docs/prove.md's change-base passage rewritten to state the scoped claim judgement this change builds",
-        "issue": "#1243"
-      },
-      {
-        "from": 61820,
-        "to": 63285,
-        "reason": "Issue #1227 (plan step 7): the prove manual's verdict passage now states the whole door.job address and the selection by address",
-        "issue": "#1227"
-      },
-      {
-        "from": 63285,
-        "to": 64476,
-        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
-        "issue": "#1480"
-      },
-      {
-        "from": 64476,
-        "to": 67056,
-        "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
-        "issue": "#1406"
-      },
-      {
-        "from": 64476,
-        "to": 65949,
-        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
-        "issue": "#1544"
-      },
-      {
-        "from": 67056,
-        "to": 68529,
-        "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
-        "issue": "#1406"
-      },
-      {
-        "from": 68529,
-        "to": 71212,
-        "reason": "guides",
-        "issue": "#1563"
-      }
-    ]
-  },
-  {
-    "path": "docs/roadmaps.md",
-    "bytes": 29009,
-    "raises": [
-      {
-        "from": 23840,
-        "to": 24420,
-        "reason": "issue #613: the worker guide's CI stored-status note for the render change",
-        "issue": "#613"
-      },
-      {
-        "from": 24420,
-        "to": 25463,
-        "reason": "issue #726: docs/roadmaps.md gains the roadmap diagnose command's documentation",
-        "issue": "#726"
-      },
-      {
-        "from": 25463,
-        "to": 26195,
-        "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
-        "issue": "#733"
-      },
-      {
-        "from": 26195,
-        "to": 26895,
-        "reason": "roadmap gains the ahead: statement field and its derivation, check, render, and diagnose handling (#757)",
-        "issue": "#757"
-      },
-      {
-        "from": 26895,
-        "to": 29026,
-        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
-        "issue": "#836"
-      }
-    ]
-  },
-  {
-    "path": "docs/routes.md",
-    "bytes": 13104,
-    "raises": [
-      {
-        "from": null,
-        "to": 12994,
-        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/routes.md crosses the guide tier on the merged tree: the skills fact, the placed-skills generation bullet, and the drift read's placement paragraph join the human-operator section the same programme landed",
-        "issue": "#947"
-      },
-      {
-        "from": 12994,
-        "to": 13104,
-        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
-        "issue": "#1232"
-      }
-    ]
-  },
-  {
-    "path": "docs/setup.md",
-    "bytes": 38815,
-    "raises": [
-      {
-        "from": null,
-        "to": 13112,
-        "reason": "Issue #556: docs/setup.md's scenario section is rewritten present-tense for the guided setup it now documents \u2014 the profiles as tool behaviour (the record block, the closing set and CI following it, the change path), cut ~1100 bytes in the rewrite and still over the guide budget on the mechanism's own prose",
-        "issue": "#556"
-      },
-      {
-        "from": 13112,
-        "to": 14106,
-        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
-        "issue": "#586"
-      },
-      {
-        "from": 14106,
-        "to": 14526,
-        "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
-        "issue": "#733"
-      },
-      {
-        "from": 14526,
-        "to": 14802,
-        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
-        "issue": "#736"
-      },
-      {
-        "from": 14526,
-        "to": 14536,
-        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
-        "issue": "#782"
-      },
-      {
-        "from": 14802,
-        "to": 14812,
-        "reason": "merge-in union growth joined at landing",
-        "issue": "#782"
-      },
-      {
-        "from": 14812,
-        "to": 15078,
-        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
-        "issue": "#739"
-      },
-      {
-        "from": 15078,
-        "to": 15516,
-        "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
-        "issue": "#738"
-      },
-      {
-        "from": 15516,
-        "to": 19111,
-        "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
-        "issue": "#806"
-      },
-      {
-        "from": 19111,
-        "to": 19965,
-        "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
-        "issue": "#826"
-      },
-      {
-        "from": 19965,
-        "to": 20170,
-        "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
-        "issue": "#856"
-      },
-      {
-        "from": 20170,
-        "to": 21100,
-        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
-        "issue": "#838"
-      },
-      {
-        "from": 21100,
-        "to": 22050,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
-      },
-      {
-        "from": 22050,
-        "to": 22475,
-        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
-        "issue": "#950"
-      },
-      {
-        "from": 22475,
-        "to": 23649,
-        "reason": "the engine fact: docs/setup.md states the declared engine fact beside the scenario profiles",
-        "issue": "#949"
-      },
-      {
-        "from": 23649,
-        "to": 23729,
-        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/setup.md's routes section names the placed skills among the files the starter renders",
-        "issue": "#947"
-      },
-      {
-        "from": 23729,
-        "to": 25631,
-        "reason": "the source-control posture governance lands in the standing files",
-        "issue": "#944"
-      },
-      {
-        "from": 25631,
-        "to": 27783,
-        "reason": "the platform fact stated in the setup guide and the non-godot path's machine expectations, issue #946's fourth act",
-        "issue": "#946"
-      },
-      {
-        "from": 27783,
-        "to": 28262,
-        "reason": "Issue #1004's build: the coupled-form passage records the derived install list and the named-partner install step; the raise is this landing's own measured growth.",
-        "issue": "#1004"
-      },
-      {
-        "from": 28262,
-        "to": 28530,
-        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
-        "issue": "#1012"
-      },
-      {
-        "from": 28530,
-        "to": 34691,
-        "reason": "the scenario census record (issue #945): docs/setup.md gains the census section \u2014 every posture's disposition with its evidence, the form the issue's deliverable takes in the setup doc's own home",
-        "issue": "#945"
-      },
-      {
-        "from": 34691,
-        "to": 34694,
-        "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
-        "issue": "#945"
-      },
-      {
-        "from": 34694,
-        "to": 34875,
-        "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
-        "issue": "#1124"
-      },
-      {
-        "from": 34875,
-        "to": 36660,
-        "reason": "the read-only classification passage in the posture section: the three classes, where the record stands, the dispatch gate, and the completeness read (issue #1123)",
-        "issue": "#1123"
-      },
-      {
-        "from": 36554,
-        "to": 37470,
-        "reason": "GR #1185: docs/setup.md's auto-render section denominates the workflow files' seat route and the named GH013 refusal class",
-        "issue": "#1185"
-      },
-      {
-        "from": 36086,
-        "to": 37327,
-        "reason": "the settings render's docs and code growth (#1439)",
-        "issue": "#1439"
-      },
-      {
-        "from": 37327,
-        "to": 38815,
-        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
-        "issue": "#1480"
-      }
-    ]
-  },
-  {
+ {
+  "path": "design/course-correction-working-list.md",
+  "bytes": 10275,
+  "raises": [
+   {
+    "from": null,
+    "to": 8478,
+    "reason": "design/course-correction-working-list.md enters the measured set at 8478 bytes carrying the plan steps 80/81 completion record (PR #1431) \u2014 the working list is the plan's living record and its growth is the record's own; first entry banked deliberately, future growth raises on the same terms",
+    "issue": "#1413"
+   },
+   {
+    "from": 8478,
+    "to": 8860,
+    "reason": "design/course-correction-working-list.md grows to record the handoff form's settlement on the Author's word (2026-12-19), closing this list's own open item; the working list is the plan's living record and its growth is the record's own",
+    "issue": "#1431"
+   },
+   {
+    "from": 8860,
+    "to": 9070,
+    "reason": "design/course-correction-working-list.md grows: its step-85 entry takes the step's cured text from the multi-house re-audit (the playing as sessions under this house's carried form, not a stand-in for a Build or Bot session)",
+    "issue": "#1431"
+   },
+   {
+    "from": 9070,
+    "to": 10275,
+    "reason": "design/course-correction-working-list.md grows to carry the 2026-12-19 evening refresh: its state sections re-derived from the boards (steps 48, 50, 51, 52 landed on their DepthDriver records; steps 30\u201334 landed and step 35 decided in the house's surfaces; steps 19\u201320 at their deployed form; steps 22 and 24 as their producing acts) \u2014 the working list is the plan's living record and its growth is the record's own (PR #1468)",
+    "issue": "#1468"
+   }
+  ]
+ },
+ {
+  "path": "docs/core.md",
+  "bytes": 39637,
+  "raises": [
+   {
+    "from": 15484,
+    "to": 16047,
+    "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
+    "issue": "#543"
+   },
+   {
+    "from": 16047,
+    "to": 16851,
+    "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+    "issue": "#543"
+   },
+   {
+    "from": 16851,
+    "to": 18369,
+    "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
+    "issue": "#539"
+   },
+   {
+    "from": 18369,
+    "to": 19626,
+    "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+    "issue": "#569"
+   },
+   {
+    "from": 19626,
+    "to": 19646,
+    "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
+    "issue": "#579"
+   },
+   {
+    "from": 19646,
+    "to": 20123,
+    "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+    "issue": "#586"
+   },
+   {
+    "from": 20123,
+    "to": 22035,
+    "reason": "docs/core.md gains the doc mcp-verify section; docs/skills.md's attach-and-verify section is rewritten as the skill's retirement record \u2014 this landing's own docs",
+    "issue": "#717"
+   },
+   {
+    "from": 22035,
+    "to": 22497,
+    "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
+    "issue": "#713"
+   },
+   {
+    "from": 22497,
+    "to": 23017,
+    "reason": "issue #730: the setup proof --run closing run documented in docs/core.md and docs/closing-checks.md, and the install-and-adopt reduction recorded in docs/skills.md",
+    "issue": "#730"
+   },
+   {
+    "from": 23017,
+    "to": 23233,
+    "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
+    "issue": "#733"
+   },
+   {
+    "from": 23233,
+    "to": 23280,
+    "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+    "issue": "#736"
+   },
+   {
+    "from": 23233,
+    "to": 24636,
+    "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+    "issue": "#782"
+   },
+   {
+    "from": 24636,
+    "to": 24683,
+    "reason": "merge-in union growth joined at landing",
+    "issue": "#782"
+   },
+   {
+    "from": 24683,
+    "to": 24722,
+    "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+    "issue": "#739"
+   },
+   {
+    "from": 24722,
+    "to": 25020,
+    "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
+    "issue": "#744"
+   },
+   {
+    "from": 25020,
+    "to": 26175,
+    "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
+    "issue": "#806"
+   },
+   {
+    "from": 26175,
+    "to": 26869,
+    "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
+    "issue": "#856"
+   },
+   {
+    "from": 26869,
+    "to": 28072,
+    "reason": "Issue #846: the setup ci manual documents the declared-deviation read where the drift read is documented",
+    "issue": "#846"
+   },
+   {
+    "from": 28072,
+    "to": 30174,
+    "reason": "the setup merge-driver section in the core manual",
+    "issue": "#840"
+   },
+   {
+    "from": 30174,
+    "to": 30572,
+    "reason": "issue #1010: docs/core.md's setup ci section states the one trigger discipline in place of the #334 job-guard form",
+    "issue": "#1010"
+   },
+   {
+    "from": 30572,
+    "to": 30720,
+    "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+    "issue": "#1012"
+   },
+   {
+    "from": 30720,
+    "to": 33641,
+    "reason": "Issue #998: the declared MCP providers section \u2014 the declaration form, the enumeration, the fold, the routed call and its named states, in docs/core.md",
+    "issue": "#998"
+   },
+   {
+    "from": 33604,
+    "to": 33745,
+    "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
+    "issue": "#1192"
+   },
+   {
+    "from": 33745,
+    "to": 36334,
+    "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
+    "issue": "#1213"
+   },
+   {
+    "from": 36270,
+    "to": 37371,
+    "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
+    "issue": "#1307"
+   },
+   {
+    "from": 37371,
+    "to": 37990,
+    "reason": "The reserved-version guard's documented form in docs/core.md (issue #1327)",
+    "issue": "#1327"
+   },
+   {
+    "from": 37990,
+    "to": 39637,
+    "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+    "issue": "#1505"
+   }
+  ]
+ },
+ {
+  "path": "docs/credits.md",
+  "bytes": 14960,
+  "raises": [
+   {
+    "from": null,
+    "to": 14961,
+    "reason": "docs/credits.md grows by the 2026-12-17 novelty audits' prior-art credits, consolidated into the one credits surface on the Author's single-source-of-truth ruling",
+    "issue": "#1006"
+   }
+  ]
+ },
+ {
+  "path": "docs/flow.md",
+  "bytes": 21864,
+  "raises": [
+   {
+    "from": null,
+    "to": 12489,
+    "reason": "GUIP S5 (issue #552): docs/flow.md gains the Running prove section; the section was cut by a third first, the remainder is the binding's working description beside the S1-S4 sections",
+    "issue": "#552"
+   },
+   {
+    "from": 12489,
+    "to": 14818,
+    "reason": "docs/flow.md gains the corrective-edit section documenting the re-entry loop this slice builds (issue #611)",
+    "issue": "#611"
+   },
+   {
+    "from": 14818,
+    "to": 15147,
+    "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
+    "issue": "#583"
+   },
+   {
+    "from": 15147,
+    "to": 17779,
+    "reason": "the opposite-route review build: the new flow review command, its module and tests, and the registration pins it moves",
+    "issue": "#746"
+   },
+   {
+    "from": 17779,
+    "to": 21869,
+    "reason": "the stop-routing build's own growth: the new flowstops module and its suite, flowcheck's integration, and the flow and credits pages",
+    "issue": "#749"
+   }
+  ]
+ },
+ {
+  "path": "docs/game-setup.md",
+  "bytes": 15446,
+  "raises": [
+   {
+    "from": null,
+    "to": 13703,
+    "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+    "issue": "#543"
+   },
+   {
+    "from": 13703,
+    "to": 14030,
+    "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
+    "issue": "#539"
+   },
+   {
+    "from": 14030,
+    "to": 14230,
+    "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+    "issue": "#569"
+   },
+   {
+    "from": 14230,
+    "to": 14311,
+    "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
+    "issue": "#579"
+   },
+   {
+    "from": 14304,
+    "to": 14370,
+    "reason": "Issue #579: the second fresh walk's hunt fixes \u2014 game-setup.md's step 6 splits the lookup expectations (xref no-hits vs context packet) instead of lumping them; the growth is the fix's own words",
+    "issue": "#579"
+   },
+   {
+    "from": 14370,
+    "to": 14433,
+    "reason": "Issue #579: the third fresh walk's hunt fixes \u2014 game-setup.md's step 6 names the proof record's scope (the recorded steps, and the three that stand outside it); the growth is the fix's own words",
+    "issue": "#579"
+   },
+   {
+    "from": 14433,
+    "to": 15446,
+    "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+    "issue": "#586"
+   }
+  ]
+ },
+ {
+  "path": "docs/godot-ship.md",
+  "bytes": 13323
+ },
+ {
+  "path": "docs/godot-shot.md",
+  "bytes": 14514,
+  "raises": [
+   {
+    "from": 14504,
+    "to": 14514,
+    "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+    "issue": "#782"
+   }
+  ]
+ },
+ {
+  "path": "docs/godot.md",
+  "bytes": 12655,
+  "raises": [
+   {
+    "from": null,
+    "to": 12660,
+    "reason": "Issue #1005: the gdtoolkit pair's naming paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
+    "issue": "#1005"
+   }
+  ]
+ },
+ {
+  "path": "docs/media.md",
+  "bytes": 25448,
+  "raises": [
+   {
+    "from": 24048,
+    "to": 25448,
+    "reason": "docs/media.md documents the new media capture-review-media command",
+    "issue": "#641"
+   }
+  ]
+ },
+ {
+  "path": "docs/prove.md",
+  "bytes": 71212,
+  "raises": [
+   {
+    "from": 22672,
+    "to": 22913,
+    "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
+    "issue": "#543"
+   },
+   {
+    "from": 22913,
+    "to": 25875,
+    "reason": "Prove programme S1 (issue #545), re-banked on the merged tree: docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
+    "issue": "#545"
+   },
+   {
+    "from": 25875,
+    "to": 28603,
+    "reason": "Prove programme S2 (issue #545): docs/prove.md gains the case runner and verdict ledger section the slice documents",
+    "issue": "#545"
+   },
+   {
+    "from": 28603,
+    "to": 29461,
+    "reason": "Prove programme S3 (issue #545): docs/prove.md gains the shot-case run and fourth-zero counting the slice lands",
+    "issue": "#545"
+   },
+   {
+    "from": 29461,
+    "to": 30983,
+    "reason": "Prove programme S4 (issue #545): docs/prove.md gains the derivation and failure-classes documentation the slice lands",
+    "issue": "#545"
+   },
+   {
+    "from": 30983,
+    "to": 31231,
+    "reason": "issue #588: docs/prove.md gains the case-name grammar paragraph where case ids are taught; trimmed before banking",
+    "issue": "#588"
+   },
+   {
+    "from": 31231,
+    "to": 31466,
+    "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
+    "issue": "#561"
+   },
+   {
+    "from": 31466,
+    "to": 33777,
+    "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
+    "issue": "#546"
+   },
+   {
+    "from": 33777,
+    "to": 34016,
+    "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
+    "issue": "#562"
+   },
+   {
+    "from": 34016,
+    "to": 35605,
+    "reason": "issue #661: docs/prove.md states the landing derivation the slice lands",
+    "issue": "#661"
+   },
+   {
+    "from": 35605,
+    "to": 38073,
+    "reason": "Issue #640: the caption-correspondence section in docs/prove.md \u2014 the new check's manual entry",
+    "issue": "#640"
+   },
+   {
+    "from": 38073,
+    "to": 38948,
+    "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
+    "issue": "#725"
+   },
+   {
+    "from": 38948,
+    "to": 41662,
+    "reason": "the prove triage section in docs/prove.md (issue #728); docs/skills.md shrank on the retirement, re-derived on the merged tree after #769 landed",
+    "issue": "#728"
+   },
+   {
+    "from": 41662,
+    "to": 42989,
+    "reason": "the #735 build's own growth on the baselined surfaces it extends",
+    "issue": "#735"
+   },
+   {
+    "from": 42989,
+    "to": 44460,
+    "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+    "issue": "#760"
+   },
+   {
+    "from": 44460,
+    "to": 47373,
+    "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
+    "issue": "#748"
+   },
+   {
+    "from": 47373,
+    "to": 50171,
+    "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
+    "issue": "#747"
+   },
+   {
+    "from": 50171,
+    "to": 51030,
+    "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+    "issue": "#828"
+   },
+   {
+    "from": 51030,
+    "to": 53055,
+    "reason": "Issue #844: docs/prove.md gains the affected-tests section \u2014 the new command's own manual growth",
+    "issue": "#844"
+   },
+   {
+    "from": 53055,
+    "to": 55716,
+    "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+    "issue": "#839"
+   },
+   {
+    "from": 55716,
+    "to": 56231,
+    "reason": "issue #901: the --emit-ci provenance discipline is documented where the command's modes are described; docs/prove.md grows by the change's own words",
+    "issue": "#901"
+   },
+   {
+    "from": 56231,
+    "to": 58286,
+    "reason": "The floor-check change's documentation: prove.md's floor-check section, composed at the merge with main's landed documentation growth in the same file.",
+    "issue": "#843"
+   },
+   {
+    "from": 58286,
+    "to": 59068,
+    "reason": "issue #912: docs/prove.md gains the change-base entry in its prove-ruleset section \u2014 the manual documents the setting this change declares for the tree",
+    "issue": "#912"
+   },
+   {
+    "from": 59068,
+    "to": 59774,
+    "reason": "docs/prove.md states the affected selection's scope and run shape as landed",
+    "issue": "#914"
+   },
+   {
+    "from": 59774,
+    "to": 60858,
+    "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
+    "issue": "#1008"
+   },
+   {
+    "from": 60801,
+    "to": 61112,
+    "reason": "Issue #1243: the prove manual's ratchet passages reworded to match the checks' new failure texts",
+    "issue": "#1243"
+   },
+   {
+    "from": 61112,
+    "to": 61820,
+    "reason": "docs/prove.md's change-base passage rewritten to state the scoped claim judgement this change builds",
+    "issue": "#1243"
+   },
+   {
+    "from": 61820,
+    "to": 63285,
+    "reason": "Issue #1227 (plan step 7): the prove manual's verdict passage now states the whole door.job address and the selection by address",
+    "issue": "#1227"
+   },
+   {
+    "from": 63285,
+    "to": 64476,
+    "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+    "issue": "#1480"
+   },
+   {
+    "from": 64476,
+    "to": 67056,
+    "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
+    "issue": "#1406"
+   },
+   {
+    "from": 64476,
+    "to": 65949,
+    "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+    "issue": "#1544"
+   },
+   {
+    "from": 67056,
+    "to": 68529,
+    "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
+    "issue": "#1406"
+   },
+   {
+    "from": 68529,
+    "to": 71212,
+    "reason": "guides",
+    "issue": "#1563"
+   }
+  ]
+ },
+ {
+  "path": "docs/roadmaps.md",
+  "bytes": 29009,
+  "raises": [
+   {
+    "from": 23840,
+    "to": 24420,
+    "reason": "issue #613: the worker guide's CI stored-status note for the render change",
+    "issue": "#613"
+   },
+   {
+    "from": 24420,
+    "to": 25463,
+    "reason": "issue #726: docs/roadmaps.md gains the roadmap diagnose command's documentation",
+    "issue": "#726"
+   },
+   {
+    "from": 25463,
+    "to": 26195,
+    "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
+    "issue": "#733"
+   },
+   {
+    "from": 26195,
+    "to": 26895,
+    "reason": "roadmap gains the ahead: statement field and its derivation, check, render, and diagnose handling (#757)",
+    "issue": "#757"
+   },
+   {
+    "from": 26895,
+    "to": 29026,
+    "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+    "issue": "#836"
+   }
+  ]
+ },
+ {
+  "path": "docs/routes.md",
+  "bytes": 13104,
+  "raises": [
+   {
+    "from": null,
+    "to": 12994,
+    "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/routes.md crosses the guide tier on the merged tree: the skills fact, the placed-skills generation bullet, and the drift read's placement paragraph join the human-operator section the same programme landed",
+    "issue": "#947"
+   },
+   {
+    "from": 12994,
+    "to": 13104,
+    "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
+    "issue": "#1232"
+   }
+  ]
+ },
+ {
+  "path": "docs/setup.md",
+  "bytes": 38815,
+  "raises": [
+   {
+    "from": null,
+    "to": 13112,
+    "reason": "Issue #556: docs/setup.md's scenario section is rewritten present-tense for the guided setup it now documents \u2014 the profiles as tool behaviour (the record block, the closing set and CI following it, the change path), cut ~1100 bytes in the rewrite and still over the guide budget on the mechanism's own prose",
+    "issue": "#556"
+   },
+   {
+    "from": 13112,
+    "to": 14106,
+    "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+    "issue": "#586"
+   },
+   {
+    "from": 14106,
+    "to": 14526,
+    "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
+    "issue": "#733"
+   },
+   {
+    "from": 14526,
+    "to": 14802,
+    "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+    "issue": "#736"
+   },
+   {
+    "from": 14526,
+    "to": 14536,
+    "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+    "issue": "#782"
+   },
+   {
+    "from": 14802,
+    "to": 14812,
+    "reason": "merge-in union growth joined at landing",
+    "issue": "#782"
+   },
+   {
+    "from": 14812,
+    "to": 15078,
+    "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+    "issue": "#739"
+   },
+   {
+    "from": 15078,
+    "to": 15516,
+    "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
+    "issue": "#738"
+   },
+   {
+    "from": 15516,
+    "to": 19111,
+    "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
+    "issue": "#806"
+   },
+   {
+    "from": 19111,
+    "to": 19965,
+    "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
+    "issue": "#826"
+   },
+   {
+    "from": 19965,
+    "to": 20170,
+    "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
+    "issue": "#856"
+   },
+   {
+    "from": 20170,
+    "to": 21100,
+    "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+    "issue": "#838"
+   },
+   {
+    "from": 21100,
+    "to": 22050,
+    "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
+    "issue": "#837"
+   },
+   {
+    "from": 22050,
+    "to": 22475,
+    "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+    "issue": "#950"
+   },
+   {
+    "from": 22475,
+    "to": 23649,
+    "reason": "the engine fact: docs/setup.md states the declared engine fact beside the scenario profiles",
+    "issue": "#949"
+   },
+   {
+    "from": 23649,
+    "to": 23729,
+    "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/setup.md's routes section names the placed skills among the files the starter renders",
+    "issue": "#947"
+   },
+   {
+    "from": 23729,
+    "to": 25631,
+    "reason": "the source-control posture governance lands in the standing files",
+    "issue": "#944"
+   },
+   {
+    "from": 25631,
+    "to": 27783,
+    "reason": "the platform fact stated in the setup guide and the non-godot path's machine expectations, issue #946's fourth act",
+    "issue": "#946"
+   },
+   {
+    "from": 27783,
+    "to": 28262,
+    "reason": "Issue #1004's build: the coupled-form passage records the derived install list and the named-partner install step; the raise is this landing's own measured growth.",
+    "issue": "#1004"
+   },
+   {
+    "from": 28262,
+    "to": 28530,
+    "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+    "issue": "#1012"
+   },
+   {
+    "from": 28530,
+    "to": 34691,
+    "reason": "the scenario census record (issue #945): docs/setup.md gains the census section \u2014 every posture's disposition with its evidence, the form the issue's deliverable takes in the setup doc's own home",
+    "issue": "#945"
+   },
+   {
+    "from": 34691,
+    "to": 34694,
+    "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
+    "issue": "#945"
+   },
+   {
+    "from": 34694,
+    "to": 34875,
+    "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
+    "issue": "#1124"
+   },
+   {
+    "from": 34875,
+    "to": 36660,
+    "reason": "the read-only classification passage in the posture section: the three classes, where the record stands, the dispatch gate, and the completeness read (issue #1123)",
+    "issue": "#1123"
+   },
+   {
+    "from": 36554,
+    "to": 37470,
+    "reason": "GR #1185: docs/setup.md's auto-render section denominates the workflow files' seat route and the named GH013 refusal class",
+    "issue": "#1185"
+   },
+   {
+    "from": 36086,
+    "to": 37327,
+    "reason": "the settings render's docs and code growth (#1439)",
+    "issue": "#1439"
+   },
+   {
+    "from": 37327,
+    "to": 38815,
+    "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+    "issue": "#1480"
+   }
+  ]
+ },
+ {
     "path": "docs/signal.md",
     "bytes": 83820,
     "raises": [
@@ -1412,584 +1424,560 @@
         "issue": "#1351"
       },
       {
-        "from": 71189,
-        "to": 75917,
-        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
-        "issue": "#1539"
-      },
-      {
-        "from": 75917,
-        "to": 76065,
-        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
-        "issue": "#1539"
-      },
-      {
-        "from": 76065,
-        "to": 76697,
-        "reason": "the merge-up at GR #1571/#1514's landings: the baselines re-derived over the merged tree, the landings' claims unioned (issues #1539-#1542)",
-        "issue": "#1539"
-      },
-      {
-        "from": 76697,
-        "to": 80930,
-        "reason": "design/docs-baseline.json",
-        "issue": "#1539"
-      },
-      {
         "from": 76202,
         "to": 77429,
         "reason": "docs/signal.md",
         "issue": "#1535"
       },
       {
-        "from": 80930,
-        "to": 82157,
-        "reason": "design/file-cap-baseline.json",
-        "issue": "#1539"
+        "from": 77429,
+        "to": 78072,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
       },
       {
-        "from": 82157,
-        "to": 82800,
-        "reason": "Merge-up union: main's intake cure (PR #1582, GR #1577) and this branch's reconciliation growth compose on the merged tree; each side's growth was banked under its own issue in its own PR",
-        "issue": "#1539"
+        "from": 78072,
+        "to": 79092,
+        "reason": "docs/signal.md gains the censorship passage (GR #1471)",
+        "issue": "#1471"
       },
       {
-        "from": 82800,
+        "from": 75222,
         "to": 83820,
-        "reason": "Second merge-up union: main's privacy build (PR #1476, GR #1471) re-anchored the baselines and this branch's reconciliation growth composes with it on the merged tree; each side's growth stands banked under its own issue",
+        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
         "issue": "#1539"
       }
     ]
   },
-  {
-    "path": "docs/skills.md",
-    "bytes": 49312,
-    "raises": [
-      {
-        "from": null,
-        "to": 12364,
-        "reason": "docs/skills.md grew by the Wave 3 sibling skill sections merged in mid-flight (PRs #636, #637, #642); the growth is their landed docs, banked at the merge that must carry it",
-        "issue": "#583"
-      },
-      {
-        "from": 12364,
-        "to": 13610,
-        "reason": "docs/skills.md gains the render-status-report section, the skill's own manual account",
-        "issue": "#583"
-      },
-      {
-        "from": 13610,
-        "to": 14999,
-        "reason": "merge of origin/main unioned two skills sections in docs/skills.md; the baseline re-derives over the merged tree",
-        "issue": "#583"
-      },
-      {
-        "from": 14999,
-        "to": 16262,
-        "reason": "second merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
-        "issue": "#583"
-      },
-      {
-        "from": 16262,
-        "to": 17833,
-        "reason": "third merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
-        "issue": "#583"
-      },
-      {
-        "from": 17833,
-        "to": 18840,
-        "reason": "fourth merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
-        "issue": "#583"
-      },
-      {
-        "from": 18840,
-        "to": 19391,
-        "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
-        "issue": "#583"
-      },
-      {
-        "from": 19391,
-        "to": 20554,
-        "reason": "sixth merge of origin/main unioned the last sibling skills section in docs/skills.md; the baseline re-derives over the merged tree",
-        "issue": "#583"
-      },
-      {
-        "from": 20554,
-        "to": 21508,
-        "reason": "docs/skills.md re-derived on the merged tree after #651 and #662 landed",
-        "issue": "#583"
-      },
-      {
-        "from": 21508,
-        "to": 21698,
-        "reason": "Issue #655 (merged-tree re-derivation, second landing wave)",
-        "issue": "#655"
-      },
-      {
-        "from": 21698,
-        "to": 22107,
-        "reason": "docs/skills.md grows by the paragraph naming the refused-route guard's mechanical half, this issue's deliverable",
-        "issue": "#672"
-      },
-      {
-        "from": 22103,
-        "to": 22799,
-        "reason": "the #724 reduction's contract paragraph in docs/skills.md",
-        "issue": "#724"
-      },
-      {
-        "from": 22636,
-        "to": 26340,
-        "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
-        "issue": "#713"
-      },
-      {
-        "from": 26340,
-        "to": 27193,
-        "reason": "docs/skills.md grows by the pack programme's measuring section \u2014 the #663 fixtures build's own documentation",
-        "issue": "#663"
-      },
-      {
-        "from": 27016,
-        "to": 27551,
-        "reason": "docs/skills.md stacked growth at this merge: main's recorded claim (27,016, after #726/#729's docs work) plus #723's flow-gather-assembly contract paragraph (+535) \u2014 the merged file exceeds either side's claim by construction",
-        "issue": "#723"
-      },
-      {
-        "from": 26340,
-        "to": 26887,
-        "reason": "issue #730: the setup proof --run closing run documented in docs/core.md and docs/closing-checks.md, and the install-and-adopt reduction recorded in docs/skills.md",
-        "issue": "#730"
-      },
-      {
-        "from": 27551,
-        "to": 28098,
-        "reason": "issue #730 merge-in: docs/skills.md grew on both sides of the merge (the install-and-adopt paragraph here; the flow-gather-assembly reduction on main) \u2014 the merged file measures above either side's recorded claim",
-        "issue": "#730"
-      },
-      {
-        "from": 27551,
-        "to": 28048,
-        "reason": "docs/skills.md records the run-landing-check reduction in the skill's place",
-        "issue": "#727"
-      },
-      {
-        "from": 28098,
-        "to": 28595,
-        "reason": "docs/skills.md stacked growth at this merge-in: main's recorded claim plus the run-landing-check reduction paragraph \u2014 the merged file exceeds either side's claim by construction",
-        "issue": "#727"
-      },
-      {
-        "from": 28575,
-        "to": 29106,
-        "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
-        "issue": "#725"
-      },
-      {
-        "from": 28489,
-        "to": 29004,
-        "reason": "Issue #778: the registration paragraph in docs/skills.md's Adding-a-skill section names the new standing check \u2014 deliberate growth of the skills doc by the build that adds the law, re-derived at landing on the merged tree",
-        "issue": "#778"
-      },
-      {
-        "from": 29004,
-        "to": 29380,
-        "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
-        "issue": "#734"
-      },
-      {
-        "from": 29004,
-        "to": 29081,
-        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
-        "issue": "#783"
-      },
-      {
-        "from": 29380,
-        "to": 29457,
-        "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
-        "issue": "#783"
-      },
-      {
-        "from": 29457,
-        "to": 29980,
-        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
-        "issue": "#782"
-      },
-      {
-        "from": 29980,
-        "to": 31030,
-        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
-        "issue": "#743"
-      },
-      {
-        "from": 31030,
-        "to": 32365,
-        "reason": "the review-seat skill's doc section and its content pin",
-        "issue": "#750"
-      },
-      {
-        "from": 32365,
-        "to": 33639,
-        "reason": "docs/skills.md and docs/credits.md grow with the scope-work-item standalone section and the ADE card-grammar thanks; the new skill file joins the store",
-        "issue": "#751"
-      },
-      {
-        "from": 33639,
-        "to": 35037,
-        "reason": "the #752 skill build on the merged tree: the new bundled skill file, its content and census pins, and the skills and credits docs it registers in",
-        "issue": "#752"
-      },
-      {
-        "from": 35037,
-        "to": 36258,
-        "reason": "the run-a-census skill build's own growth: the new skill file, its content pin and census updates, and the docs pages carrying its standalone section and credits clause",
-        "issue": "#753"
-      },
-      {
-        "from": 36258,
-        "to": 36736,
-        "reason": "the run-landing-check skill's version-3 finish order and its docs naming",
-        "issue": "#819"
-      },
-      {
-        "from": 36736,
-        "to": 37622,
-        "reason": "Procedure cures phase 1 (issue #942): the measured-share rule and reference-run requirement written into docs/skills.md's measurement-batch discipline and pack-measurement sections",
-        "issue": "#942"
-      },
-      {
-        "from": 37622,
-        "to": 38697,
-        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
-        "issue": "#950"
-      },
-      {
-        "from": 38697,
-        "to": 39333,
-        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/skills.md's Where-skills-live section gains the placement account \u2014 the starter rendering the bundled skills into each profile's native skill location, doc skills standing as the print form",
-        "issue": "#947"
-      },
-      {
-        "from": 39333,
-        "to": 44288,
-        "reason": "issue #1003: the typed-members naming in docs/skills.md \u2014 the per-type statements (artefact, placement, accounting) and the anatomy split of the configuration forms",
-        "issue": "#1003"
-      },
-      {
-        "from": 44170,
-        "to": 46713,
-        "reason": "the settings render's docs and code growth (#1439)",
-        "issue": "#1439"
-      },
-      {
-        "from": 46713,
-        "to": 48897,
-        "reason": "GR #1441: the settings render generalizes to valued settings (skillsettings carries the valued laws, the group discipline, and the render-budget judgment; docs/skills.md states the valued form; the two skills test modules carry the mode specimens)",
-        "issue": "#1441"
-      },
-      {
-        "from": 48897,
-        "to": 49312,
-        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 the assembly's valued-configuration refusal and setting-passage pairing guard in skillpackload, docs/skills.md's statement of the form, and the governed-assembly specimens in test_skillpacks",
-        "issue": "#1441"
-      }
-    ]
-  },
-  {
-    "path": "docs/status.md",
-    "bytes": 143921,
-    "raises": [
-      {
-        "from": 63392,
-        "to": 67926,
-        "reason": "Issue #538: docs/status.md gains the landing-check section",
-        "issue": "#538"
-      },
-      {
-        "from": 67926,
-        "to": 68797,
-        "reason": "Issue #551: docs/status.md gains the bot-status task-queue section",
-        "issue": "#551"
-      },
-      {
-        "from": 68797,
-        "to": 69893,
-        "reason": "Issue #566: docs/status.md gains the packet's tool section in its field-by-field account",
-        "issue": "#566"
-      },
-      {
-        "from": 69893,
-        "to": 73712,
-        "reason": "Issue #615: docs/status.md gains the orientation bundle section",
-        "issue": "#615"
-      },
-      {
-        "from": 73712,
-        "to": 75610,
-        "reason": "issue #659: docs/status.md documents the direct: section and the coverage read",
-        "issue": "#659"
-      },
-      {
-        "from": 75610,
-        "to": 79272,
-        "reason": "docs/status.md grows by the bullets-gather section the new command's manual account requires",
-        "issue": "#665"
-      },
-      {
-        "from": 79272,
-        "to": 80759,
-        "reason": "issue #680: docs/status.md documents the per-repo claims mode in the claims ledger section",
-        "issue": "#680"
-      },
-      {
-        "from": 80759,
-        "to": 85403,
-        "reason": "issue #681: docs/status.md gains the release grammar and the claim act section beside the claims ledger it extends",
-        "issue": "#681"
-      },
-      {
-        "from": 85403,
-        "to": 88959,
-        "reason": "issue #675 adds the scripture-check command: docs/status.md gains the check's account",
-        "issue": "#675"
-      },
-      {
-        "from": 80759,
-        "to": 82827,
-        "reason": "docs/status.md growth is the receipts-draft section, the new status command's manual account (issue #677)",
-        "issue": "#677"
-      },
-      {
-        "from": 85403,
-        "to": 87471,
-        "reason": "The merged tree carries both landings' manual growth: the claim act's section (issue #681, landed on main) and the receipts-draft section (issue #677)",
-        "issue": "#677"
-      },
-      {
-        "from": 88959,
-        "to": 91027,
-        "reason": "the merged meeting of issues #675 and #677: docs/status.md carries both landings' accounts",
-        "issue": "#675"
-      },
-      {
-        "from": 91027,
-        "to": 95122,
-        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
-        "issue": "#639"
-      },
-      {
-        "from": 91027,
-        "to": 95181,
-        "reason": "Issue #638: docs/status.md gains the closure-sweep section \u2014 the new command's manual account, the feature's own documentation, no slack to cut",
-        "issue": "#638"
-      },
-      {
-        "from": 95181,
-        "to": 99276,
-        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
-        "issue": "#639"
-      },
-      {
-        "from": 99276,
-        "to": 102626,
-        "reason": "Issue #729: the pr-verify build's own growth \u2014 the status manual's pr-verify section and the roadmap render's new P4 line are the build itself",
-        "issue": "#729"
-      },
-      {
-        "from": 102626,
-        "to": 104298,
-        "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read",
-        "issue": "#722"
-      },
-      {
-        "from": 104298,
-        "to": 105538,
-        "reason": "docs/status.md grows by the friction section's #775 statements: the fire-line contract and the both-routes receipt-silence rule the build adds",
-        "issue": "#775"
-      },
-      {
-        "from": 105538,
-        "to": 106682,
-        "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
-        "issue": "#787"
-      },
-      {
-        "from": 106682,
-        "to": 108053,
-        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
-        "issue": "#743"
-      },
-      {
-        "from": 108053,
-        "to": 110986,
-        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
-        "issue": "#838"
-      },
-      {
-        "from": 110986,
-        "to": 112117,
-        "reason": "Issue #898: the pr-verify projection and its losses grow statusprjudge.py (new over the cap), statusprverdict.py, statusprsweep.py, the pr-verify witnesses in test_statusprverify.py, and the status manual's pr-verify section \u2014 the build itself",
-        "issue": "#898"
-      },
-      {
-        "from": 112117,
-        "to": 113167,
-        "reason": "the run stamp (issue #875): the stamp, its probes and reuse in statuspacket.py, its witnesses in test_statuspacket.py, and the manual's stamp paragraph in docs/status.md",
-        "issue": "#875"
-      },
-      {
-        "from": 113167,
-        "to": 116711,
-        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
-        "issue": "#837"
-      },
-      {
-        "from": 116711,
-        "to": 120854,
-        "reason": "the manual's board-organization actors section (issue #841)",
-        "issue": "#841"
-      },
-      {
-        "from": 120854,
-        "to": 121387,
-        "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
-        "issue": "#948"
-      },
-      {
-        "from": 121387,
-        "to": 124203,
-        "reason": "status figures-check: the figures-check section in docs/status.md",
-        "issue": "#1046"
-      },
-      {
-        "from": 124203,
-        "to": 127606,
-        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
-        "issue": "#961"
-      },
-      {
-        "from": 127606,
-        "to": 130270,
-        "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
-        "issue": "#1041"
-      },
-      {
-        "from": 130270,
-        "to": 134048,
-        "reason": "Issue #1042: status source-check's docs/status.md section, composed on the tree merged with current main",
-        "issue": "#1042"
-      },
-      {
-        "from": 134048,
-        "to": 136981,
-        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the status doc's claim re-derived against current main",
-        "issue": "#1043"
-      },
-      {
-        "from": 136981,
-        "to": 139771,
-        "reason": "issue #1049: the dated-entry append stated in docs/status.md, composed on the tree merged with gate-check",
-        "issue": "#1049"
-      },
-      {
-        "from": 139668,
-        "to": 142016,
-        "reason": "the status packet's door axis account in the status manual (issue #1228)",
-        "issue": "#1228"
-      },
-      {
-        "from": 142016,
-        "to": 143921,
-        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
-        "issue": "#1480"
-      }
-    ]
-  },
-  {
-    "path": "docs/sweep.md",
-    "bytes": 13421,
-    "raises": [
-      {
-        "from": null,
-        "to": 13429,
-        "reason": "issue #1044: docs/sweep.md's expectation-checks section and the docs component total, recomposed on the tree merged with current main (the #1045 landing composed in); main's raise chains preserved",
-        "issue": "#1044"
-      }
-    ]
-  },
-  {
-    "path": "docs/watch.md",
-    "bytes": 22065,
-    "raises": [
-      {
-        "from": null,
-        "to": 14160,
-        "reason": "docs/watch.md grows with the label-stale condition's section",
-        "issue": "#669"
-      },
-      {
-        "from": 14160,
-        "to": 14529,
-        "reason": "docs/watch.md grows with the reconcile section's Actions-form note",
-        "issue": "#689"
-      },
-      {
-        "from": 14160,
-        "to": 16256,
-        "reason": "docs/watch.md grows with the Actions form's section",
-        "issue": "#689"
-      },
-      {
-        "from": 16196,
-        "to": 16720,
-        "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
-        "issue": "#734"
-      },
-      {
-        "from": 16720,
-        "to": 17279,
-        "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
-        "issue": "#737"
-      },
-      {
-        "from": 16196,
-        "to": 17212,
-        "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
-        "issue": "#732"
-      },
-      {
-        "from": 17212,
-        "to": 17750,
-        "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
-        "issue": "#732"
-      },
-      {
-        "from": 17750,
-        "to": 18321,
-        "reason": "merge-in union growth joined at landing",
-        "issue": "#732"
-      },
-      {
-        "from": 18321,
-        "to": 19060,
-        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
-        "issue": "#760"
-      },
-      {
-        "from": 19060,
-        "to": 21997,
-        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
-        "issue": "#745"
-      },
-      {
-        "from": 21987,
-        "to": 22065,
-        "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
-        "issue": "#1194"
-      }
-    ]
-  },
-  {
+ {
+  "path": "docs/skills.md",
+  "bytes": 49312,
+  "raises": [
+   {
+    "from": null,
+    "to": 12364,
+    "reason": "docs/skills.md grew by the Wave 3 sibling skill sections merged in mid-flight (PRs #636, #637, #642); the growth is their landed docs, banked at the merge that must carry it",
+    "issue": "#583"
+   },
+   {
+    "from": 12364,
+    "to": 13610,
+    "reason": "docs/skills.md gains the render-status-report section, the skill's own manual account",
+    "issue": "#583"
+   },
+   {
+    "from": 13610,
+    "to": 14999,
+    "reason": "merge of origin/main unioned two skills sections in docs/skills.md; the baseline re-derives over the merged tree",
+    "issue": "#583"
+   },
+   {
+    "from": 14999,
+    "to": 16262,
+    "reason": "second merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+    "issue": "#583"
+   },
+   {
+    "from": 16262,
+    "to": 17833,
+    "reason": "third merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+    "issue": "#583"
+   },
+   {
+    "from": 17833,
+    "to": 18840,
+    "reason": "fourth merge of origin/main unioned another skills section in docs/skills.md; the baseline re-derives over the merged tree",
+    "issue": "#583"
+   },
+   {
+    "from": 18840,
+    "to": 19391,
+    "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
+    "issue": "#583"
+   },
+   {
+    "from": 19391,
+    "to": 20554,
+    "reason": "sixth merge of origin/main unioned the last sibling skills section in docs/skills.md; the baseline re-derives over the merged tree",
+    "issue": "#583"
+   },
+   {
+    "from": 20554,
+    "to": 21508,
+    "reason": "docs/skills.md re-derived on the merged tree after #651 and #662 landed",
+    "issue": "#583"
+   },
+   {
+    "from": 21508,
+    "to": 21698,
+    "reason": "Issue #655 (merged-tree re-derivation, second landing wave)",
+    "issue": "#655"
+   },
+   {
+    "from": 21698,
+    "to": 22107,
+    "reason": "docs/skills.md grows by the paragraph naming the refused-route guard's mechanical half, this issue's deliverable",
+    "issue": "#672"
+   },
+   {
+    "from": 22103,
+    "to": 22799,
+    "reason": "the #724 reduction's contract paragraph in docs/skills.md",
+    "issue": "#724"
+   },
+   {
+    "from": 22636,
+    "to": 26340,
+    "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
+    "issue": "#713"
+   },
+   {
+    "from": 26340,
+    "to": 27193,
+    "reason": "docs/skills.md grows by the pack programme's measuring section \u2014 the #663 fixtures build's own documentation",
+    "issue": "#663"
+   },
+   {
+    "from": 27016,
+    "to": 27551,
+    "reason": "docs/skills.md stacked growth at this merge: main's recorded claim (27,016, after #726/#729's docs work) plus #723's flow-gather-assembly contract paragraph (+535) \u2014 the merged file exceeds either side's claim by construction",
+    "issue": "#723"
+   },
+   {
+    "from": 26340,
+    "to": 26887,
+    "reason": "issue #730: the setup proof --run closing run documented in docs/core.md and docs/closing-checks.md, and the install-and-adopt reduction recorded in docs/skills.md",
+    "issue": "#730"
+   },
+   {
+    "from": 27551,
+    "to": 28098,
+    "reason": "issue #730 merge-in: docs/skills.md grew on both sides of the merge (the install-and-adopt paragraph here; the flow-gather-assembly reduction on main) \u2014 the merged file measures above either side's recorded claim",
+    "issue": "#730"
+   },
+   {
+    "from": 27551,
+    "to": 28048,
+    "reason": "docs/skills.md records the run-landing-check reduction in the skill's place",
+    "issue": "#727"
+   },
+   {
+    "from": 28098,
+    "to": 28595,
+    "reason": "docs/skills.md stacked growth at this merge-in: main's recorded claim plus the run-landing-check reduction paragraph \u2014 the merged file exceeds either side's claim by construction",
+    "issue": "#727"
+   },
+   {
+    "from": 28575,
+    "to": 29106,
+    "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
+    "issue": "#725"
+   },
+   {
+    "from": 28489,
+    "to": 29004,
+    "reason": "Issue #778: the registration paragraph in docs/skills.md's Adding-a-skill section names the new standing check \u2014 deliberate growth of the skills doc by the build that adds the law, re-derived at landing on the merged tree",
+    "issue": "#778"
+   },
+   {
+    "from": 29004,
+    "to": 29380,
+    "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
+    "issue": "#734"
+   },
+   {
+    "from": 29004,
+    "to": 29081,
+    "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
+    "issue": "#783"
+   },
+   {
+    "from": 29380,
+    "to": 29457,
+    "reason": "docs/skills.md carries the anchored-derivation wording of the #783 fix",
+    "issue": "#783"
+   },
+   {
+    "from": 29457,
+    "to": 29980,
+    "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+    "issue": "#782"
+   },
+   {
+    "from": 29980,
+    "to": 31030,
+    "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+    "issue": "#743"
+   },
+   {
+    "from": 31030,
+    "to": 32365,
+    "reason": "the review-seat skill's doc section and its content pin",
+    "issue": "#750"
+   },
+   {
+    "from": 32365,
+    "to": 33639,
+    "reason": "docs/skills.md and docs/credits.md grow with the scope-work-item standalone section and the ADE card-grammar thanks; the new skill file joins the store",
+    "issue": "#751"
+   },
+   {
+    "from": 33639,
+    "to": 35037,
+    "reason": "the #752 skill build on the merged tree: the new bundled skill file, its content and census pins, and the skills and credits docs it registers in",
+    "issue": "#752"
+   },
+   {
+    "from": 35037,
+    "to": 36258,
+    "reason": "the run-a-census skill build's own growth: the new skill file, its content pin and census updates, and the docs pages carrying its standalone section and credits clause",
+    "issue": "#753"
+   },
+   {
+    "from": 36258,
+    "to": 36736,
+    "reason": "the run-landing-check skill's version-3 finish order and its docs naming",
+    "issue": "#819"
+   },
+   {
+    "from": 36736,
+    "to": 37622,
+    "reason": "Procedure cures phase 1 (issue #942): the measured-share rule and reference-run requirement written into docs/skills.md's measurement-batch discipline and pack-measurement sections",
+    "issue": "#942"
+   },
+   {
+    "from": 37622,
+    "to": 38697,
+    "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+    "issue": "#950"
+   },
+   {
+    "from": 38697,
+    "to": 39333,
+    "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/skills.md's Where-skills-live section gains the placement account \u2014 the starter rendering the bundled skills into each profile's native skill location, doc skills standing as the print form",
+    "issue": "#947"
+   },
+   {
+    "from": 39333,
+    "to": 44288,
+    "reason": "issue #1003: the typed-members naming in docs/skills.md \u2014 the per-type statements (artefact, placement, accounting) and the anatomy split of the configuration forms",
+    "issue": "#1003"
+   },
+   {
+    "from": 44170,
+    "to": 46713,
+    "reason": "the settings render's docs and code growth (#1439)",
+    "issue": "#1439"
+   },
+   {
+    "from": 46713,
+    "to": 48897,
+    "reason": "GR #1441: the settings render generalizes to valued settings (skillsettings carries the valued laws, the group discipline, and the render-budget judgment; docs/skills.md states the valued form; the two skills test modules carry the mode specimens)",
+    "issue": "#1441"
+   },
+   {
+    "from": 48897,
+    "to": 49312,
+    "reason": "GR #1441: the settings render generalizes to valued settings \u2014 the assembly's valued-configuration refusal and setting-passage pairing guard in skillpackload, docs/skills.md's statement of the form, and the governed-assembly specimens in test_skillpacks",
+    "issue": "#1441"
+   }
+  ]
+ },
+ {
+  "path": "docs/status.md",
+  "bytes": 143921,
+  "raises": [
+   {
+    "from": 63392,
+    "to": 67926,
+    "reason": "Issue #538: docs/status.md gains the landing-check section",
+    "issue": "#538"
+   },
+   {
+    "from": 67926,
+    "to": 68797,
+    "reason": "Issue #551: docs/status.md gains the bot-status task-queue section",
+    "issue": "#551"
+   },
+   {
+    "from": 68797,
+    "to": 69893,
+    "reason": "Issue #566: docs/status.md gains the packet's tool section in its field-by-field account",
+    "issue": "#566"
+   },
+   {
+    "from": 69893,
+    "to": 73712,
+    "reason": "Issue #615: docs/status.md gains the orientation bundle section",
+    "issue": "#615"
+   },
+   {
+    "from": 73712,
+    "to": 75610,
+    "reason": "issue #659: docs/status.md documents the direct: section and the coverage read",
+    "issue": "#659"
+   },
+   {
+    "from": 75610,
+    "to": 79272,
+    "reason": "docs/status.md grows by the bullets-gather section the new command's manual account requires",
+    "issue": "#665"
+   },
+   {
+    "from": 79272,
+    "to": 80759,
+    "reason": "issue #680: docs/status.md documents the per-repo claims mode in the claims ledger section",
+    "issue": "#680"
+   },
+   {
+    "from": 80759,
+    "to": 85403,
+    "reason": "issue #681: docs/status.md gains the release grammar and the claim act section beside the claims ledger it extends",
+    "issue": "#681"
+   },
+   {
+    "from": 85403,
+    "to": 88959,
+    "reason": "issue #675 adds the scripture-check command: docs/status.md gains the check's account",
+    "issue": "#675"
+   },
+   {
+    "from": 80759,
+    "to": 82827,
+    "reason": "docs/status.md growth is the receipts-draft section, the new status command's manual account (issue #677)",
+    "issue": "#677"
+   },
+   {
+    "from": 85403,
+    "to": 87471,
+    "reason": "The merged tree carries both landings' manual growth: the claim act's section (issue #681, landed on main) and the receipts-draft section (issue #677)",
+    "issue": "#677"
+   },
+   {
+    "from": 88959,
+    "to": 91027,
+    "reason": "the merged meeting of issues #675 and #677: docs/status.md carries both landings' accounts",
+    "issue": "#675"
+   },
+   {
+    "from": 91027,
+    "to": 95122,
+    "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+    "issue": "#639"
+   },
+   {
+    "from": 91027,
+    "to": 95181,
+    "reason": "Issue #638: docs/status.md gains the closure-sweep section \u2014 the new command's manual account, the feature's own documentation, no slack to cut",
+    "issue": "#638"
+   },
+   {
+    "from": 95181,
+    "to": 99276,
+    "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+    "issue": "#639"
+   },
+   {
+    "from": 99276,
+    "to": 102626,
+    "reason": "Issue #729: the pr-verify build's own growth \u2014 the status manual's pr-verify section and the roadmap render's new P4 line are the build itself",
+    "issue": "#729"
+   },
+   {
+    "from": 102626,
+    "to": 104298,
+    "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read",
+    "issue": "#722"
+   },
+   {
+    "from": 104298,
+    "to": 105538,
+    "reason": "docs/status.md grows by the friction section's #775 statements: the fire-line contract and the both-routes receipt-silence rule the build adds",
+    "issue": "#775"
+   },
+   {
+    "from": 105538,
+    "to": 106682,
+    "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
+    "issue": "#787"
+   },
+   {
+    "from": 106682,
+    "to": 108053,
+    "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+    "issue": "#743"
+   },
+   {
+    "from": 108053,
+    "to": 110986,
+    "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+    "issue": "#838"
+   },
+   {
+    "from": 110986,
+    "to": 112117,
+    "reason": "Issue #898: the pr-verify projection and its losses grow statusprjudge.py (new over the cap), statusprverdict.py, statusprsweep.py, the pr-verify witnesses in test_statusprverify.py, and the status manual's pr-verify section \u2014 the build itself",
+    "issue": "#898"
+   },
+   {
+    "from": 112117,
+    "to": 113167,
+    "reason": "the run stamp (issue #875): the stamp, its probes and reuse in statuspacket.py, its witnesses in test_statuspacket.py, and the manual's stamp paragraph in docs/status.md",
+    "issue": "#875"
+   },
+   {
+    "from": 113167,
+    "to": 116711,
+    "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
+    "issue": "#837"
+   },
+   {
+    "from": 116711,
+    "to": 120854,
+    "reason": "the manual's board-organization actors section (issue #841)",
+    "issue": "#841"
+   },
+   {
+    "from": 120854,
+    "to": 121387,
+    "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
+    "issue": "#948"
+   },
+   {
+    "from": 121387,
+    "to": 124203,
+    "reason": "status figures-check: the figures-check section in docs/status.md",
+    "issue": "#1046"
+   },
+   {
+    "from": 124203,
+    "to": 127606,
+    "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+    "issue": "#961"
+   },
+   {
+    "from": 127606,
+    "to": 130270,
+    "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
+    "issue": "#1041"
+   },
+   {
+    "from": 130270,
+    "to": 134048,
+    "reason": "Issue #1042: status source-check's docs/status.md section, composed on the tree merged with current main",
+    "issue": "#1042"
+   },
+   {
+    "from": 134048,
+    "to": 136981,
+    "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the status doc's claim re-derived against current main",
+    "issue": "#1043"
+   },
+   {
+    "from": 136981,
+    "to": 139771,
+    "reason": "issue #1049: the dated-entry append stated in docs/status.md, composed on the tree merged with gate-check",
+    "issue": "#1049"
+   },
+   {
+    "from": 139668,
+    "to": 142016,
+    "reason": "the status packet's door axis account in the status manual (issue #1228)",
+    "issue": "#1228"
+   },
+   {
+    "from": 142016,
+    "to": 143921,
+    "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+    "issue": "#1480"
+   }
+  ]
+ },
+ {
+  "path": "docs/sweep.md",
+  "bytes": 13421,
+  "raises": [
+   {
+    "from": null,
+    "to": 13429,
+    "reason": "issue #1044: docs/sweep.md's expectation-checks section and the docs component total, recomposed on the tree merged with current main (the #1045 landing composed in); main's raise chains preserved",
+    "issue": "#1044"
+   }
+  ]
+ },
+ {
+  "path": "docs/watch.md",
+  "bytes": 22065,
+  "raises": [
+   {
+    "from": null,
+    "to": 14160,
+    "reason": "docs/watch.md grows with the label-stale condition's section",
+    "issue": "#669"
+   },
+   {
+    "from": 14160,
+    "to": 14529,
+    "reason": "docs/watch.md grows with the reconcile section's Actions-form note",
+    "issue": "#689"
+   },
+   {
+    "from": 14160,
+    "to": 16256,
+    "reason": "docs/watch.md grows with the Actions form's section",
+    "issue": "#689"
+   },
+   {
+    "from": 16196,
+    "to": 16720,
+    "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
+    "issue": "#734"
+   },
+   {
+    "from": 16720,
+    "to": 17279,
+    "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+    "issue": "#737"
+   },
+   {
+    "from": 16196,
+    "to": 17212,
+    "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
+    "issue": "#732"
+   },
+   {
+    "from": 17212,
+    "to": 17750,
+    "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
+    "issue": "#732"
+   },
+   {
+    "from": 17750,
+    "to": 18321,
+    "reason": "merge-in union growth joined at landing",
+    "issue": "#732"
+   },
+   {
+    "from": 18321,
+    "to": 19060,
+    "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+    "issue": "#760"
+   },
+   {
+    "from": 19060,
+    "to": 21997,
+    "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+    "issue": "#745"
+   },
+   {
+    "from": 21987,
+    "to": 22065,
+    "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
+    "issue": "#1194"
+   }
+  ]
+ },
+ {
     "component": "doors",
     "bytes": 73212,
     "raises": [
@@ -2062,12 +2050,18 @@
       {
         "from": 73057,
         "to": 73212,
-        "reason": "design/docs-baseline.json",
+        "reason": "ROADMAP.md",
+        "issue": "#1577"
+      },
+      {
+        "from": 73057,
+        "to": 73212,
+        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
         "issue": "#1539"
       }
     ]
   },
-  {
+ {
     "component": "guides",
     "bytes": 826188,
     "raises": [
@@ -2798,101 +2792,65 @@
         "issue": "#1563"
       },
       {
-        "from": 806821,
-        "to": 811549,
-        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
-        "issue": "#1539"
-      },
-      {
-        "from": 811549,
-        "to": 811697,
-        "reason": "docs/signal.md grows by the figure reconciliation pass's standing account (issues #1539-#1542): the cured derivations and the pass are documented in the subsystem's own guide, as the guide's form requires",
-        "issue": "#1539"
-      },
-      {
-        "from": 811697,
-        "to": 815750,
-        "reason": "the merge-up at GR #1544/#1459's landings: the baselines re-derived over the merged tree, the two landings' claims unioned (issues #1539-#1542)",
-        "issue": "#1539"
-      },
-      {
-        "from": 815750,
-        "to": 816382,
-        "reason": "the merge-up at GR #1571/#1514's landings: the baselines re-derived over the merged tree, the landings' claims unioned (issues #1539-#1542)",
-        "issue": "#1539"
-      },
-      {
-        "from": 816382,
-        "to": 820615,
-        "reason": "design/docs-baseline.json",
-        "issue": "#1539"
-      },
-      {
-        "from": 820615,
-        "to": 823298,
-        "reason": "design/file-cap-baseline.json",
-        "issue": "#1539"
-      },
-      {
         "from": 818570,
         "to": 819797,
         "reason": "docs/signal.md",
         "issue": "#1535"
       },
       {
-        "from": 823298,
-        "to": 824525,
-        "reason": "design/file-cap-baseline.json",
-        "issue": "#1539"
+        "from": 819797,
+        "to": 820440,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
       },
       {
-        "from": 824525,
-        "to": 825168,
-        "reason": "Merge-up union: main's intake cure (PR #1582, GR #1577) and this branch's reconciliation growth compose on the merged tree; each side's growth was banked under its own issue in its own PR",
-        "issue": "#1539"
+        "from": 820440,
+        "to": 821460,
+        "reason": "docs/signal.md gains the censorship passage (GR #1471)",
+        "issue": "#1471"
       },
       {
-        "from": 825168,
+        "from": 817590,
         "to": 826188,
-        "reason": "Second merge-up union: main's privacy build (PR #1476, GR #1471) re-anchored the baselines and this branch's reconciliation growth composes with it on the merged tree; each side's growth stands banked under its own issue",
+        "reason": "Merge-up union declared against current main: the reconciliation branch's growth (figcheck, the alias-binding intake, runtimeadapter) composing with main's privacy build (PR #1476, GR #1471) on the merged tree; main's standing raise records carried whole, this growth appended as new records under GR #1539",
         "issue": "#1539"
       }
     ]
   },
-  {
-    "component": "manuals",
-    "bytes": 110339,
-    "raises": [
-      {
-        "from": null,
-        "to": 108656,
-        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
-        "issue": "#887"
-      },
-      {
-        "from": 108656,
-        "to": 108873,
-        "reason": "Issue #1007: docs/doc.md conformed to the code-map check's unplaceable class (the manual's enumeration of what the check fails); re-banked on the merged tree after the landing merge took main's docs-baseline in the conflict",
-        "issue": "#1007"
-      },
-      {
-        "from": 108872,
-        "to": 109002,
-        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
-        "issue": "#1192"
-      },
-      {
-        "from": 109002,
-        "to": 110293,
-        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
-        "issue": "#1232"
-      },
-      {
-        "from": 110293,
-        "to": 110339,
-        "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
-        "issue": "#1307"
-      }
-    ]
-  }
+ {
+  "component": "manuals",
+  "bytes": 110339,
+  "raises": [
+   {
+    "from": null,
+    "to": 108656,
+    "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
+    "issue": "#887"
+   },
+   {
+    "from": 108656,
+    "to": 108873,
+    "reason": "Issue #1007: docs/doc.md conformed to the code-map check's unplaceable class (the manual's enumeration of what the check fails); re-banked on the merged tree after the landing merge took main's docs-baseline in the conflict",
+    "issue": "#1007"
+   },
+   {
+    "from": 108872,
+    "to": 109002,
+    "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
+    "issue": "#1192"
+   },
+   {
+    "from": 109002,
+    "to": 110293,
+    "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
+    "issue": "#1232"
+   },
+   {
+    "from": 110293,
+    "to": 110339,
+    "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
+    "issue": "#1307"
+   }
+  ]
+ }
 ]
