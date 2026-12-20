@@ -125,7 +125,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43883,
+    "bytes": 44089,
     "raises": [
       {
         "from": 43606,
@@ -144,6 +144,12 @@
         "to": 43883,
         "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
+      },
+      {
+        "from": 43883,
+        "to": 44089,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
       }
     ]
   },
@@ -165,7 +171,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 22300,
+    "bytes": 22410,
     "raises": [
       {
         "from": 22093,
@@ -178,6 +184,12 @@
         "to": 22300,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
+      },
+      {
+        "from": 22300,
+        "to": 22410,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
       }
     ]
   },
@@ -1291,7 +1303,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 41554,
+    "bytes": 44508,
     "raises": [
       {
         "from": 28449,
@@ -1316,6 +1328,12 @@
         "to": 41554,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
+      },
+      {
+        "from": 41554,
+        "to": 44508,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
       }
     ]
   },
@@ -1325,7 +1343,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 18118,
+    "bytes": 19577,
     "raises": [
       {
         "from": 15116,
@@ -1344,6 +1362,12 @@
         "to": 18118,
         "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
+      },
+      {
+        "from": 18118,
+        "to": 19577,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
       }
     ]
   },
@@ -1429,6 +1453,18 @@
   "path": "packages/gameright-signal/src/gameright/signal/landingcheck.py",
   "bytes": 13474
  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/mergeregen.py",
+    "bytes": 30669,
+    "raises": [
+      {
+        "from": null,
+        "to": 30669,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/privacy.py",
   "bytes": 19980,
@@ -1732,6 +1768,18 @@
   "bytes": 10569
  },
  {
+    "path": "packages/gameright-signal/tests/test_mergeregen.py",
+    "bytes": 19763,
+    "raises": [
+      {
+        "from": null,
+        "to": 19763,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-signal/tests/test_movement_suite.py",
   "bytes": 27370
  },
@@ -1851,7 +1899,7 @@
   },
  {
     "component": "core",
-    "bytes": 5361969,
+    "bytes": 5362285,
     "raises": [
       {
         "from": 5250151,
@@ -1882,6 +1930,12 @@
         "to": 5361969,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
+      },
+      {
+        "from": 5361969,
+        "to": 5362285,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
       }
     ]
   },
@@ -1923,7 +1977,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1662412,
+    "bytes": 1717257,
     "raises": [
       {
         "from": 1430600,
@@ -1978,6 +2032,12 @@
         "to": 1662412,
         "reason": "README.md",
         "issue": "#1436"
+      },
+      {
+        "from": 1662412,
+        "to": 1717257,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
       }
     ]
   }
