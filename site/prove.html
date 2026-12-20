@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 198 commands · sha256: c009e62f1b8b1ba2353021549b1432861b74178c9d0f5787fd4f5e9bb9bd271f -->
+<!-- producer: gameright 0.3.9 · registry: 202 commands · sha256: f2afef149cfb54bdf2fdcd04181e8a8fb31b522ed0e8e3012406856183da98e7 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -274,6 +274,16 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 <p>Diff-driven verification: pick the checks a change set needs, run them, one verdict. Selection, the docs-size limit and the failure classes (drift / claim / stale) come from the tree&#x27;s design/prove_rules.yaml when it carries one; without one, the built-in default ruleset selects as it always has. The tree&#x27;s prove cases — declared in design/prove_cases.yaml and derived from the shot flows on disk — whose routes fire over the change set run after the checks, judged by their judge kinds and recorded in the verdict ledger (design/prove-ledger.jsonl), a failed case&#x27;s failure classes joining the run&#x27;s failed_classes; --case runs one named case alone; --job runs the work standing at one address instead of the change set&#x27;s selection.</p>
 <p class="label">What it produces</p>
 <p>Reads the change set, names the checks it picked and why, runs them, and ends in one verdict for the whole diff.</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-prove-re-gate" data-command="prove re-gate">
+<h3><code>gameright prove re-gate</code></h3>
+<p>The delta-scoped re-gate (issue #1480): prove the union delta since the ref the seat last gated at — --since, or the tree&#x27;s re-gate marker (a git-directory state file a green re-gate writes) — as one umbrella run over &lt;since&gt;...HEAD, which after a merge of current main is exactly the seat&#x27;s own advance plus main&#x27;s whole advance over the span. The verdict is the umbrella&#x27;s own selection over that range, unweakened; the run reports the delta&#x27;s size and main&#x27;s side of it, and the marker advances to HEAD only on green. No --since and no marker refuses in plain words.</p>
+<p class="label">What it produces</p>
+<p>The delta-scoped re-gate&#x27;s verdict (issue #1480): the prove umbrella over exactly the union range since the last green proof — the seat&#x27;s own commits plus what main merged meanwhile, both counts on the verdict&#x27;s face — the umbrella&#x27;s selection, always-run set and safe defaults untouched, so the verdict is unweakened and only the range is scoped. The point comes from --since or from the marker the previous green re-gate left beside the tree&#x27;s git dir; neither standing is a refusal naming the remedy, never a silent full re-prove, and the marker advances to HEAD only on green, so a red span is re-covered by the next re-gate.</p>
 <p class="label">Who it is for</p>
 <p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
 <p class="label">Try it</p>
