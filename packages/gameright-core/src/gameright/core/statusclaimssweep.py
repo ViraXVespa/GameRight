@@ -374,7 +374,7 @@ class ClaimsSweep:
             f"claim on this issue ({scope_words(claim)}, claimed "
             f"{claim['date']}) has lapsed — no progress note and "
             f"no referencing pull request within the protocol's "
-            f"48 hours of its last activity "
+            f"2 hours of its last activity "
             f"({claim['last_activity']}). The issue stands back "
             f"in the pool, and the `{self.label}` and "
             f"`{self.active_label}` labels come "

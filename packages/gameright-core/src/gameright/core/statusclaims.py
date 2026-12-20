@@ -37,9 +37,12 @@ defect, never guessed into validity.
 
 **Liveness** is step 1's definition, extended by the half
 step 1 deferred to this step. A claim is live while its
-last activity stands within 48 hours of the run instant,
-the boundary included: a claim exactly 48 hours old has
-had its 48 hours, not more. Activity is the claim itself,
+last activity stands within 2 hours of the run instant,
+the boundary included: a claim exactly 2 hours old has
+had its 2 hours, not more (the standing term is the
+Author's 2-hour expiry, restored on issue #1460; the
+protocol's written figure was 48 hours until her word
+replaced it). Activity is the claim itself,
 any later comment on the issue that is not another agent's
 claim block (a progress note, in the board's own record —
 a rival's claim is a competing act, not a note on the
@@ -213,7 +216,7 @@ PROVENANCE = (
     "updatedAt`, a PR referencing an issue by its #number "
     "in title or body; a claim live while its last activity "
     "— the claim, a later non-claim comment, or its "
-    "referencing PR — stands within 48 hours (protocol §3 "
+    "referencing PR — stands within 2 hours (protocol §3 "
     "expiry, boundary included)"
 )
 
@@ -1150,7 +1153,7 @@ def section_lines(section: dict) -> list[str]:
                         f"claim on {name} #{issue} "
                         f"({_scope_words(claim)}, claimed "
                         f"{claim['date']}) has lapsed — no PR "
-                        "and no progress note within 48 hours "
+                        "and no progress note within 2 hours "
                         f"of its last activity "
                         f"({claim['last_activity']}); the issue "
                         "stands back in the pool."

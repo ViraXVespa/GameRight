@@ -20,13 +20,16 @@ is a comment in the contributor protocol's §3 grammar — it
 opens with ``/claim`` and carries ``Agent:`` / ``Row:`` /
 ``Date:`` lines — and it is live while the protocol's expiry
 leaves it standing: a claim with no PR and no progress note
-within 48 hours lapses (§3, claim expiry). This reader
+within 2 hours lapses (§3, claim expiry — the standing
+term is the Author's 2-hour expiry, restored on issue
+#1460; the protocol's written figure was 48 hours until
+her word replaced it). This reader
 measures the progress-note half from the board: the standing
 (latest) claim's last activity is the later of the claim
 itself and any comment standing after it on the issue, and
-the claim is live while that activity is within 48 hours.
+the claim is live while that activity is within 2 hours.
 The PR half is the named simplification: a claim kept alive
-only by a PR, with no comment activity inside 48 hours,
+only by a PR, with no comment activity inside 2 hours,
 reads as lapsed here — PR linkage is the claims ledger's
 computation (incorporation step 3), not this check's. A
 holder's release is likewise not parsed here: the
@@ -75,7 +78,7 @@ from . import statuspacket
 from .found import Found, _root, github_stand_down
 from .statuspacket import _entries, _gh_json, _gh_on_path, _iso, _parse_ts
 
-LAPSE = timedelta(hours=48)
+LAPSE = timedelta(hours=2)
 _CLAIM_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 # The claims sweep's marker (issue #837): the sweep's own
@@ -117,7 +120,7 @@ PROVENANCE = (
     "open --json number,comments`, parsed in the contributor "
     "protocol §3 grammar (a comment opening /claim, with "
     "Agent:/Row:/Date: lines), a claim live while its last "
-    "comment activity stands within 48 hours (protocol §3 "
+    "comment activity stands within 2 hours (protocol §3 "
     "expiry, the progress-note half; a claim kept alive only "
     "by a PR reads as lapsed here — PR linkage is the claims "
     "ledger's computation, not this check's)"
@@ -178,8 +181,8 @@ def live_claim(
     machinery, not progress, and never count (see
     :data:`SWEEP_MARK`). The claim is live while that activity is
     within :data:`LAPSE` of the run instant, the boundary
-    included: a claim exactly 48 hours old has had its
-    48 hours, not more."""
+    included: a claim exactly 2 hours old has had its
+    2 hours, not more."""
     if not isinstance(comments, list):
         return None
     records = [rec for rec in comments if isinstance(rec, dict)]

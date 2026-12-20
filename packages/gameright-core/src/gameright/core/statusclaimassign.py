@@ -406,7 +406,7 @@ def _run_release(
             f"{own['date']}) has already lapsed — "
             f"its last activity stands at "
             f"{own['last_activity']}, past the "
-            "protocol's 48 hours, so the issue "
+            "protocol's 2-hour expiry, so the issue "
             "already stands back in the pool. There "
             "is nothing for a release to end.",
         )
