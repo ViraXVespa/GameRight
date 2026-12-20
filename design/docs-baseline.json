@@ -91,7 +91,7 @@
   },
   {
     "path": "README.md",
-    "bytes": 16916,
+    "bytes": 16914,
     "raises": [
       {
         "from": 13434,
@@ -193,7 +193,7 @@
   },
   {
     "path": "ROADMAP.md",
-    "bytes": 44973,
+    "bytes": 45130,
     "raises": [
       {
         "from": null,
@@ -344,6 +344,12 @@
         "to": 44982,
         "reason": "the roadmap's assignment item carries the standing-order record's citation, growing ROADMAP.md and the doors component by the clause",
         "issue": "#1187"
+      },
+      {
+        "from": 44973,
+        "to": 45130,
+        "reason": "design/docs-baseline.json",
+        "issue": "#1539"
       }
     ]
   },
@@ -1973,7 +1979,7 @@
   },
   {
     "component": "doors",
-    "bytes": 73057,
+    "bytes": 73212,
     "raises": [
       {
         "from": null,
@@ -2040,6 +2046,12 @@
         "to": 73120,
         "reason": "docs-size",
         "issue": "#1378"
+      },
+      {
+        "from": 73057,
+        "to": 73212,
+        "reason": "design/docs-baseline.json",
+        "issue": "#1539"
       }
     ]
   },
