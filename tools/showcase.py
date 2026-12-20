@@ -800,23 +800,34 @@ def render_site(
 # changes. What changes the set re-deals: a depth change
 # and a layer switch are new sets, and the dealing
 # re-forms around what stands. The settings surface
-# carries the layer switches beside the depth bar:
-# Triggers and Lanes, in the surface's switch form. The
-# boards take no switch — a board stands as its desk, and
-# the depth ladder's middle rung is the boards' own
-# layer: depth stands them and sheds them. The GPU lane
-# stands congruent with the rest of the graph: its head
-# takes the place-head form (a square in its own colour,
-# its name centred beneath), its standing work is
-# arranged by the stacking law in its standing order at
-# the lane points' label measure, its private pitch set
-# is retired, and it toggles as a lane. Job holders (GR
-# #1408) take the diamond the lane's head vacated, in
-# their desk's colour — a triangle is a seat, a diamond
-# is machinery, and the drawing's triangle count is the
-# header's worker count by construction; the legend
-# names the form and a holder's flyout names it a job
-# holder. The Orchestrator takes the circle its own
+# carries the layer switches beside the depth bar, in
+# the surface's switch form: Triggers, Lanes, Boards,
+# GPU chain and Job holders (GR #1464 — the Author's
+# defaults: every layer off by default except the
+# lanes). A board stands as its desk: the boards switch
+# governs the desk nodes' standing, and depth still
+# organizes what stands when boards are on — boards
+# off, the desk's workers stand at the root as the main
+# desk's do, and its homed trigger points stand down
+# with their home. The GPU lane stands congruent with
+# the rest of the graph: its head takes the place-head
+# form (a square in its own colour, its name centred
+# beneath), its standing work is arranged by the
+# stacking law in its standing order at the lane
+# points' label measure, its private pitch set is
+# retired, and it stands under the lanes switch and
+# the GPU chain's own switch in series. Job holders
+# (GR #1408) take the diamond the lane's head vacated,
+# in their desk's colour — a triangle is a seat, a
+# diamond is machinery, and the drawing's triangle
+# count is the header's worker count by construction;
+# the legend names the form and a holder's flyout
+# names it a job holder — and the holders' own switch
+# governs their drawing, off by default: off, a holder
+# is not drawn at all. Read-only workers carry no
+# switch and stand by default wherever worker forms
+# stand (GR #1464), in GR #1455's distinct form when
+# that build lands. The Orchestrator takes the circle its own
 # table has always denominated, so root, convening, and
 # desk stand as three forms. And the state answers'
 # view_scope (GR #1323) is honored in the drawing: a
@@ -1403,9 +1414,15 @@ agent(s) to begin!</p>
 <button type="button" data-depth="3" class="on">+ Workers</button>
 </div></div>
 <label class="setrow"><span>Triggers</span>
-<input type="checkbox" id="trigswitch" role="switch" checked></label>
+<input type="checkbox" id="trigswitch" role="switch"></label>
 <label class="setrow"><span>Lanes</span>
 <input type="checkbox" id="laneswitch" role="switch" checked></label>
+<label class="setrow"><span>Boards</span>
+<input type="checkbox" id="boardswitch" role="switch"></label>
+<label class="setrow"><span>GPU chain</span>
+<input type="checkbox" id="gpuswitch" role="switch"></label>
+<label class="setrow"><span>Job holders</span>
+<input type="checkbox" id="holderswitch" role="switch"></label>
 <div class="setrow navset"><span>Graph view</span>
 <button type="button" id="resetview" class="navreset">Reset view</button></div>
 </div>
@@ -1761,13 +1778,22 @@ function liveChip(key) {
 // pulses along the connector it crossed.
 let lastFeed = null;
 let depthLevel = 3;
-// The layer switches (GR #1344): which of the scene's
-// switchable classes stand — the trigger points and the
-// lanes — in the page's standing form both on. A switch
+// The layer switches (GR #1344, the defaults re-ruled
+// by GR #1464): which of the scene's switchable classes
+// stand. The Author's defaults (2026-12-19): every layer
+// off by default except the lanes — triggers, boards,
+// the GPU chain and job holders all stand down in a
+// fresh view, and a switch stands its class up. A switch
 // changes the standing set, so the dealing re-forms
-// around what remains; the boards take no switch (they
-// stand as their desks, on the depth ladder's own rung).
-let layerOn = { triggers: true, lanes: true };
+// around what remains. Read-only workers carry no
+// switch: they stand wherever worker forms stand, in
+// the default view included — on by default, in GR
+// #1455's distinct form when that build lands (until
+// then the unmarked default #1455 itself states: a
+// worker the data does not mark draws as a write
+// worker).
+let layerOn = { triggers: false, lanes: true,
+  boards: false, gpu: false, holders: false };
 // The state answers' view scope (GR #1323, honored by
 // GR #1344): the deployment's desk names this viewing
 // narrows its drawing to, or null for the whole house.
@@ -4070,7 +4096,14 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       return p ? PHASE_BAND[p.phase] : PHASE_BAND.implement;
     };
     const standing = d.workers
-      .filter(w => w.open || settlingKeys.has(w.key))
+      .filter(w => (w.open || settlingKeys.has(w.key)) &&
+        // The job holders layer (GR #1464): a holder is
+        // machinery standing in a worker's place, and its
+        // own switch governs it — off, a holder is not
+        // drawn as a worker and not drawn at all. The
+        // counts' separation is the fold's, untouched:
+        // a hidden holder is hidden, not finished.
+        (layerOn.holders || !w.jobHolder))
       .map(w => { phases.set(w.key, workerPhase(w, folded.items)); return w; });
     const doorFirstStart = new Map();
     for (const w of standing) {
@@ -4219,6 +4252,19 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       // desk whose workers all stand convened still stands:
       // its work is in hand, at the convening.
       if (!deskStands(d, ownItems) && !vw.length) continue;
+      // The boards layer (GR #1464): a board stands as
+      // its desk, and the board's own switch governs
+      // that standing — off, no desk node stands, and
+      // the desk's workers stand at the root as the main
+      // desk's workers always have. The desk's homed
+      // trigger points stand in their home or not at
+      // all (the standing law at TRIG_CHAINS: a point
+      // homed in a desk stands when its desk stands),
+      // so they stand down with the board.
+      if (!layerOn.boards) {
+        for (const n of vw) root.children.push(n);
+        continue;
+      }
       const n = { id: "desk:" + d.name, kind: "desk",
         label: d.style.label, desk: d,
         deskItems: ownItems,
@@ -4266,8 +4312,12 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
   // work stands behind the tenant in the order it queued.
   // The lanes layer switch governs the block as a class
   // (GR #1344): switched off, the lane does not stand and
-  // the dealing re-forms without it.
-  if (depthLevel >= 2 && layerOn.lanes) {
+  // the dealing re-forms without it. The GPU chain's own
+  // switch (GR #1464) stands in series with it, separate
+  // from the general lanes switch: the chain stands only
+  // when both stand, and its own switch is off by
+  // default, so a fresh view carries no GPU block.
+  if (depthLevel >= 2 && layerOn.lanes && layerOn.gpu) {
     const gst = { h: 262, s: 45, l: 62 };
     const gn = { id: "gpu", kind: "gpu", label: "GPU pipeline",
       style: gst, gpu: folded.gpu, desk: null, children: [] };
@@ -4298,7 +4348,8 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       // It is a trigger point homed in the lane, so the
       // triggers switch governs it (GR #1344): triggers
       // off leaves the lane standing without its point;
-      // lanes off takes the point with its home.
+      // lanes off — or the GPU chain's own switch off
+      // (GR #1464) — takes the point with its home.
       if (layerOn.triggers) {
         for (const p of laneTriggerPoints(events || [], now)) {
           byId.set(p.id, p);
@@ -6940,11 +6991,15 @@ document.querySelectorAll(".depthbar button").forEach(btn => {
 // surface beside the depth bar, in the surface's switch
 // form: the triggers switch governs every trigger point
 // as a class — in its desk home, in the lane, off the
-// root — and the lanes switch governs the GPU lane's
-// block. A switch changes the standing set, so the
-// scene re-renders from the last feed and the dealing
-// re-forms around what remains; the header's counts are
-// untouched (a hidden class is hidden, not finished).
+// root — the lanes switch governs the GPU lane's block,
+// the boards switch governs the desk nodes' standing,
+// the GPU chain's own switch governs the chain within
+// the lanes layer, and the job holders switch governs
+// the holders' drawing. A switch changes the standing
+// set, so the scene re-renders from the last feed and
+// the dealing re-forms around what remains; the header's
+// counts are untouched (a hidden class is hidden, not
+// finished).
 const trigSwitch = document.getElementById("trigswitch");
 trigSwitch.addEventListener("change", () => {
   layerOn.triggers = trigSwitch.checked;
@@ -6953,6 +7008,21 @@ trigSwitch.addEventListener("change", () => {
 const laneSwitch = document.getElementById("laneswitch");
 laneSwitch.addEventListener("change", () => {
   layerOn.lanes = laneSwitch.checked;
+  if (lastFeed) render(lastFeed);
+});
+const boardSwitch = document.getElementById("boardswitch");
+boardSwitch.addEventListener("change", () => {
+  layerOn.boards = boardSwitch.checked;
+  if (lastFeed) render(lastFeed);
+});
+const gpuSwitch = document.getElementById("gpuswitch");
+gpuSwitch.addEventListener("change", () => {
+  layerOn.gpu = gpuSwitch.checked;
+  if (lastFeed) render(lastFeed);
+});
+const holderSwitch = document.getElementById("holderswitch");
+holderSwitch.addEventListener("change", () => {
+  layerOn.holders = holderSwitch.checked;
   if (lastFeed) render(lastFeed);
 });
 
