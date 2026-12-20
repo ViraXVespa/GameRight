@@ -1,5 +1,989 @@
 [
   {
+    "path": "packages/gameright-core/build/lib/gameright/core/agentroutes.py",
+    "bytes": 10797,
+    "raises": [
+      {
+        "from": null,
+        "to": 10797,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/changelog.py",
+    "bytes": 118405,
+    "raises": [
+      {
+        "from": null,
+        "to": 118405,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/changelogland.py",
+    "bytes": 11387,
+    "raises": [
+      {
+        "from": null,
+        "to": 11387,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/changelogpool.py",
+    "bytes": 20464,
+    "raises": [
+      {
+        "from": null,
+        "to": 20464,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/cideviations.py",
+    "bytes": 26181,
+    "raises": [
+      {
+        "from": null,
+        "to": 26181,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciform.py",
+    "bytes": 15307,
+    "raises": [
+      {
+        "from": null,
+        "to": 15307,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciprovision.py",
+    "bytes": 18514,
+    "raises": [
+      {
+        "from": null,
+        "to": 18514,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/cisetup.py",
+    "bytes": 102783,
+    "raises": [
+      {
+        "from": null,
+        "to": 102783,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/cisteps.py",
+    "bytes": 14717,
+    "raises": [
+      {
+        "from": null,
+        "to": 14717,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciworkflow.py",
+    "bytes": 68258,
+    "raises": [
+      {
+        "from": null,
+        "to": 68258,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/cli.py",
+    "bytes": 10946,
+    "raises": [
+      {
+        "from": null,
+        "to": 10946,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/commitrender.py",
+    "bytes": 56047,
+    "raises": [
+      {
+        "from": null,
+        "to": 56047,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/contract.py",
+    "bytes": 10488,
+    "raises": [
+      {
+        "from": null,
+        "to": 10488,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/definitions.py",
+    "bytes": 159201,
+    "raises": [
+      {
+        "from": null,
+        "to": 159201,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/deps.py",
+    "bytes": 26534,
+    "raises": [
+      {
+        "from": null,
+        "to": 26534,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowcheck.py",
+    "bytes": 53021,
+    "raises": [
+      {
+        "from": null,
+        "to": 53021,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowprove.py",
+    "bytes": 43951,
+    "raises": [
+      {
+        "from": null,
+        "to": 43951,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowreview.py",
+    "bytes": 33441,
+    "raises": [
+      {
+        "from": null,
+        "to": 33441,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowrun.py",
+    "bytes": 43055,
+    "raises": [
+      {
+        "from": null,
+        "to": 43055,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowsteps.py",
+    "bytes": 44073,
+    "raises": [
+      {
+        "from": null,
+        "to": 44073,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowstops.py",
+    "bytes": 18698,
+    "raises": [
+      {
+        "from": null,
+        "to": 18698,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/found.py",
+    "bytes": 71536,
+    "raises": [
+      {
+        "from": null,
+        "to": 71536,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/generate.py",
+    "bytes": 25793,
+    "raises": [
+      {
+        "from": null,
+        "to": 25793,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/generateall.py",
+    "bytes": 23397,
+    "raises": [
+      {
+        "from": null,
+        "to": 23397,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/judge.py",
+    "bytes": 10947,
+    "raises": [
+      {
+        "from": null,
+        "to": 10947,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/mcp.py",
+    "bytes": 43533,
+    "raises": [
+      {
+        "from": null,
+        "to": 43533,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/memberstore.py",
+    "bytes": 12932,
+    "raises": [
+      {
+        "from": null,
+        "to": 12932,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/mergeregen.py",
+    "bytes": 30759,
+    "raises": [
+      {
+        "from": null,
+        "to": 30759,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/outputstore.py",
+    "bytes": 11029,
+    "raises": [
+      {
+        "from": null,
+        "to": 11029,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/platformfact.py",
+    "bytes": 14686,
+    "raises": [
+      {
+        "from": null,
+        "to": 14686,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/readonly.py",
+    "bytes": 22093,
+    "raises": [
+      {
+        "from": null,
+        "to": 22093,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/registry.py",
+    "bytes": 10139,
+    "raises": [
+      {
+        "from": null,
+        "to": 10139,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/routedecl.py",
+    "bytes": 20196,
+    "raises": [
+      {
+        "from": null,
+        "to": 20196,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/routedrift.py",
+    "bytes": 17908,
+    "raises": [
+      {
+        "from": null,
+        "to": 17908,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/routegen.py",
+    "bytes": 44219,
+    "raises": [
+      {
+        "from": null,
+        "to": 44219,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/routestanding.py",
+    "bytes": 12622,
+    "raises": [
+      {
+        "from": null,
+        "to": 12622,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/rulings.py",
+    "bytes": 15876,
+    "raises": [
+      {
+        "from": null,
+        "to": 15876,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/scenarioprofile.py",
+    "bytes": 19849,
+    "raises": [
+      {
+        "from": null,
+        "to": 19849,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/session.py",
+    "bytes": 15481,
+    "raises": [
+      {
+        "from": null,
+        "to": 15481,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/setupproof.py",
+    "bytes": 31277,
+    "raises": [
+      {
+        "from": null,
+        "to": 31277,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/skillpackload.py",
+    "bytes": 17836,
+    "raises": [
+      {
+        "from": null,
+        "to": 17836,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/skillpacks.py",
+    "bytes": 21671,
+    "raises": [
+      {
+        "from": null,
+        "to": 21671,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/skills.py",
+    "bytes": 23465,
+    "raises": [
+      {
+        "from": null,
+        "to": 23465,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/skillsettings.py",
+    "bytes": 25292,
+    "raises": [
+      {
+        "from": null,
+        "to": 25292,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/sliceadjust.py",
+    "bytes": 21143,
+    "raises": [
+      {
+        "from": null,
+        "to": 21143,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/sliceindex.py",
+    "bytes": 10112,
+    "raises": [
+      {
+        "from": null,
+        "to": 10112,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/sliceplan.py",
+    "bytes": 20064,
+    "raises": [
+      {
+        "from": null,
+        "to": 20064,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/starter.py",
+    "bytes": 164192,
+    "raises": [
+      {
+        "from": null,
+        "to": 164192,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusactive.py",
+    "bytes": 23972,
+    "raises": [
+      {
+        "from": null,
+        "to": 23972,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusbullets.py",
+    "bytes": 23116,
+    "raises": [
+      {
+        "from": null,
+        "to": 23116,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusclaimact.py",
+    "bytes": 10287,
+    "raises": [
+      {
+        "from": null,
+        "to": 10287,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusclaims.py",
+    "bytes": 44233,
+    "raises": [
+      {
+        "from": null,
+        "to": 44233,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusclaimssweep.py",
+    "bytes": 34171,
+    "raises": [
+      {
+        "from": null,
+        "to": 34171,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusdecisions.py",
+    "bytes": 56803,
+    "raises": [
+      {
+        "from": null,
+        "to": 56803,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusdispatch.py",
+    "bytes": 37889,
+    "raises": [
+      {
+        "from": null,
+        "to": 37889,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusdoors.py",
+    "bytes": 24493,
+    "raises": [
+      {
+        "from": null,
+        "to": 24493,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusfigures.py",
+    "bytes": 27605,
+    "raises": [
+      {
+        "from": null,
+        "to": 27605,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusflow.py",
+    "bytes": 18703,
+    "raises": [
+      {
+        "from": null,
+        "to": 18703,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusgatecheck.py",
+    "bytes": 20241,
+    "raises": [
+      {
+        "from": null,
+        "to": 20241,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusgates.py",
+    "bytes": 20116,
+    "raises": [
+      {
+        "from": null,
+        "to": 20116,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusgauges.py",
+    "bytes": 33479,
+    "raises": [
+      {
+        "from": null,
+        "to": 33479,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusissuesort.py",
+    "bytes": 53644,
+    "raises": [
+      {
+        "from": null,
+        "to": 53644,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statuslanding.py",
+    "bytes": 45601,
+    "raises": [
+      {
+        "from": null,
+        "to": 45601,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusmechanism.py",
+    "bytes": 37714,
+    "raises": [
+      {
+        "from": null,
+        "to": 37714,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusorient.py",
+    "bytes": 29145,
+    "raises": [
+      {
+        "from": null,
+        "to": 29145,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statuspacket.py",
+    "bytes": 162376,
+    "raises": [
+      {
+        "from": null,
+        "to": 162376,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusprjudge.py",
+    "bytes": 13332,
+    "raises": [
+      {
+        "from": null,
+        "to": 13332,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusprsweep.py",
+    "bytes": 30548,
+    "raises": [
+      {
+        "from": null,
+        "to": 30548,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusprverdict.py",
+    "bytes": 16518,
+    "raises": [
+      {
+        "from": null,
+        "to": 16518,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusreceipts.py",
+    "bytes": 25535,
+    "raises": [
+      {
+        "from": null,
+        "to": 25535,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusreport.py",
+    "bytes": 23177,
+    "raises": [
+      {
+        "from": null,
+        "to": 23177,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusrows.py",
+    "bytes": 25732,
+    "raises": [
+      {
+        "from": null,
+        "to": 25732,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusscripture.py",
+    "bytes": 31693,
+    "raises": [
+      {
+        "from": null,
+        "to": 31693,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statussignal.py",
+    "bytes": 13251,
+    "raises": [
+      {
+        "from": null,
+        "to": 13251,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statussource.py",
+    "bytes": 24461,
+    "raises": [
+      {
+        "from": null,
+        "to": 24461,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusverify.py",
+    "bytes": 26214,
+    "raises": [
+      {
+        "from": null,
+        "to": 26214,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/sweep.py",
+    "bytes": 10741,
+    "raises": [
+      {
+        "from": null,
+        "to": 10741,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/sweepcore.py",
+    "bytes": 11813,
+    "raises": [
+      {
+        "from": null,
+        "to": 11813,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/watch.py",
+    "bytes": 10245,
+    "raises": [
+      {
+        "from": null,
+        "to": 10245,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/watchact.py",
+    "bytes": 69898,
+    "raises": [
+      {
+        "from": null,
+        "to": 69898,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/watchqueue.py",
+    "bytes": 21369,
+    "raises": [
+      {
+        "from": null,
+        "to": 21369,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/build/lib/gameright/core/watchverdict.py",
+    "bytes": 26453,
+    "raises": [
+      {
+        "from": null,
+        "to": 26453,
+        "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
+        "issue": "#1442"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/agentroutes.py",
     "bytes": 10797,
     "raises": [
@@ -1465,7 +2449,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43533,
+    "bytes": 43606,
     "raises": [
       {
         "from": 31698,
@@ -1880,6 +2864,12 @@
         "to": 43533,
         "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
         "issue": "#1505"
+      },
+      {
+        "from": 43533,
+        "to": 43606,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
       }
     ]
   },
@@ -6671,7 +7661,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 28407,
+    "bytes": 29922,
     "raises": [
       {
         "from": 10352,
@@ -6780,12 +7770,30 @@
         "to": 28407,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 28407,
+        "to": 29343,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
+      },
+      {
+        "from": 28407,
+        "to": 28986,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
+      },
+      {
+        "from": 29343,
+        "to": 29922,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
       }
     ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-    "bytes": 31143,
+    "bytes": 31942,
     "raises": [
       {
         "from": 12726,
@@ -6852,6 +7860,12 @@
         "to": 31143,
         "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
         "issue": "#1227"
+      },
+      {
+        "from": 31143,
+        "to": 31942,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
       }
     ]
   },
@@ -6906,6 +7920,18 @@
         "to": 30904,
         "reason": "issue #924's cure: size-baseline entries are judged and banked against measured sizes; the growth is the fix and its witnesses",
         "issue": "#924"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/facadegraph.py",
+    "bytes": 31059,
+    "raises": [
+      {
+        "from": null,
+        "to": 31059,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
       }
     ]
   },
@@ -6993,7 +8019,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 25232,
+    "bytes": 25980,
     "raises": [
       {
         "from": 13871,
@@ -7102,6 +8128,24 @@
         "to": 25232,
         "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
         "issue": "#1227"
+      },
+      {
+        "from": 25232,
+        "to": 25980,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/regate.py",
+    "bytes": 17601,
+    "raises": [
+      {
+        "from": null,
+        "to": 17601,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
       }
     ]
   },
@@ -7314,6 +8358,18 @@
     ]
   },
   {
+    "path": "packages/gameright-prove/tests/test_facadegraph.py",
+    "bytes": 11405,
+    "raises": [
+      {
+        "from": null,
+        "to": 11405,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-prove/tests/test_file_cap.py",
     "bytes": 91549,
     "raises": [
@@ -7476,6 +8532,18 @@
         "to": 16016,
         "reason": "the #946 witness loop's W2 case forms: the prove case fixtures declare the interpreter single-quoted, the grammar witnesses write it escaped",
         "issue": "#946"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_regate.py",
+    "bytes": 14097,
+    "raises": [
+      {
+        "from": null,
+        "to": 14097,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
       }
     ]
   },
@@ -7959,15 +9027,15 @@
       },
       {
         "from": 56737,
-        "to": 56866,
-        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
-        "issue": "#1479"
-      },
-      {
-        "from": 56737,
         "to": 56845,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 56737,
+        "to": 56866,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
       },
       {
         "from": 56866,
@@ -8867,7 +9935,7 @@
   },
   {
     "component": "core",
-    "bytes": 5287188,
+    "bytes": 8463373,
     "raises": [
       {
         "from": null,
@@ -9375,6 +10443,12 @@
       },
       {
         "from": 5229006,
+        "to": 8382823,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
+      },
+      {
+        "from": 5229006,
         "to": 5257890,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
         "issue": "#1441"
@@ -9386,14 +10460,14 @@
         "issue": "#1441"
       },
       {
-        "from": 5229006,
-        "to": 8382823,
-        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
-        "issue": "#1464"
+        "from": 5263399,
+        "to": 5263472,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
       },
       {
-        "from": 5263399,
-        "to": 5287188,
+        "from": 5263472,
+        "to": 8463373,
         "reason": "GR #1442: the flow toggles join the settings render \u2014 skillsettings grows by the toggle registry and the declaration read; flowcheck by the plan's served-text naming; flowrun and flowsteps by the run-declaration overlay; the suites by the combination specimens",
         "issue": "#1442"
       }
@@ -9677,7 +10751,7 @@
   },
   {
     "component": "prove",
-    "bytes": 1255588,
+    "bytes": 1319517,
     "raises": [
       {
         "from": null,
@@ -9780,6 +10854,24 @@
         "to": 1979659,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
         "issue": "#1464"
+      },
+      {
+        "from": 1255588,
+        "to": 1299736,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
+      },
+      {
+        "from": 1255588,
+        "to": 1275369,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
+      },
+      {
+        "from": 1299736,
+        "to": 1319517,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
       }
     ]
   },
@@ -10148,28 +11240,10 @@
         "issue": "#1309"
       },
       {
-        "from": 1382524,
-        "to": 1405155,
-        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
-        "issue": "#1479"
-      },
-      {
-        "from": 1405155,
-        "to": 1418146,
-        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1309's landing",
-        "issue": "#1479"
-      },
-      {
         "from": 1395515,
         "to": 1400344,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
-      },
-      {
-        "from": 1418146,
-        "to": 1422975,
-        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
-        "issue": "#1479"
       },
       {
         "from": 1382524,
@@ -10182,6 +11256,24 @@
         "to": 2242990,
         "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
+      },
+      {
+        "from": 1382524,
+        "to": 1405155,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
+      },
+      {
+        "from": 1405155,
+        "to": 1418146,
+        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1309's landing",
+        "issue": "#1479"
+      },
+      {
+        "from": 1418146,
+        "to": 1422975,
+        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
+        "issue": "#1479"
       }
     ]
   }

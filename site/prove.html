@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 203 commands · sha256: fcb351516f995cc70ea29d7de87e3829104c2ac608989854c49ec44277dee522 -->
+<!-- producer: gameright 0.3.9 · registry: 204 commands · sha256: 840b5f215f8cb4e5dd979dfc5889dc2388c95def39039887266f80c919733e24 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -196,6 +196,16 @@ RESULT INFO files=24 over=11 limit=8000</pre>
 <p class="label">Try it</p>
 <p class="try"><code>pip install gameright-godot</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md">the godot docs</a> · <a href="https://pypi.org/project/gameright-godot/">PyPI</a></p>
 </article>
+<article class="card" id="cmd-prove-facade-graph" data-command="prove facade-graph">
+<h3><code>gameright prove facade-graph</code></h3>
+<p>Analyze a tree&#x27;s Python as the units its facade discipline ships (issue #1406): a facade and the pieces it fronts form one functional unit, reachability and liveness verdicts are stated per unit (live / string-reached / test-only / dead — dead fails), and the whole&#x27;s shape is reported per unit: facade layering, hollow re-export pieces, code blocks repeated inside the unit, and function families implemented in parallel under one role suffix. The universe is the tree&#x27;s declared code roots, the same declaration file-cap judges. Reads only.</p>
+<p class="label">What it produces</p>
+<p>The dependency graph of a tree&#x27;s Python judged in facade units: every module whose importers are all one front door (or that door&#x27;s own pieces) is a piece of the door, and the unit — facade plus pieces — receives the verdict (live, string-reached through registry handler strings, test-only, or dead, the check failing only on a dead unit). Each facade unit also carries its shape reads for a honing pass: layered and hollow pieces, code blocks repeated inside the unit, and function families implemented in parallel, their excess lines stated beside the verbatim figure.</p>
+<p class="label">Who it is for</p>
+<p class="who">For anyone who has to sign off on an agent&#x27;s &#x27;done&#x27;: the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-prove</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/prove.md">the prove docs</a> · <a href="https://pypi.org/project/gameright-prove/">PyPI</a></p>
+</article>
 <article class="card" id="cmd-prove-file-cap" data-command="prove file-cap">
 <h3><code>gameright prove file-cap</code></h3>
 <p>Cap files per configured file type: size cap and duplicate basenames for the types design/routes.yaml declares (defaults: python and gdscript at 10000 bytes; the dupe rule counts per type in its declared scope — package for python, roots for gdscript — or off, with a dupe_allow list). The verdict ratchets against a size baseline (design/file-cap-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved; the baseline records duplicate basenames with their paths too, and a recorded dupe stands at exactly its recorded paths.</p>
@@ -281,7 +291,7 @@ RESULT INFO checked=0 roots=scripts,tools/data</pre>
 </article>
 <article class="card" id="cmd-prove-re-gate" data-command="prove re-gate">
 <h3><code>gameright prove re-gate</code></h3>
-<p>The delta-scoped re-gate (issue #1480): prove the union delta since the ref the seat last gated at — --since, or the tree&#x27;s re-gate marker (a git-directory state file a green re-gate writes) — as one umbrella run over &lt;since&gt;...HEAD, which after a merge of current main is exactly the seat&#x27;s own advance plus main&#x27;s whole advance over the span. The verdict is the umbrella&#x27;s own selection over that range, unweakened; the run reports the delta&#x27;s size and main&#x27;s side of it, and the marker advances to HEAD only on green. No --since and no marker refuses in plain words.</p>
+<p>The delta-scoped re-gate (issue #1480): prove the delta since the ref the seat last gated at — --since, or the tree&#x27;s re-gate marker (a git-directory state file a green re-gate writes, carrying the last-gated head and the main point it was gated against). The delta separates into the branch&#x27;s own advance, main&#x27;s advance and their intersection (issue #1544): a main-side-only delta that touches nothing the branch changed and no shared surface (the changelog fragments, the growth ledgers) carries the marker&#x27;s verdict with no run at all, the marker advancing to the new head and main point; any other delta is judged by the umbrella over the branch-side span &lt;main&gt;...HEAD — the span the PR-range check reads — with its selection scoped to the branch&#x27;s own advance plus the intersection, so base-side material is never judged as the branch&#x27;s change. A span that cannot be separated falls back to the union range &lt;since&gt;...HEAD, named as the fallback. The verdict is the umbrella&#x27;s own selection, unweakened; the run reports the separation&#x27;s counts, and the marker advances to HEAD only on green. No --since and no marker refuses in plain words.</p>
 <p class="label">What it produces</p>
 <p>The delta-scoped re-gate&#x27;s verdict (issue #1480): the prove umbrella over exactly the union range since the last green proof — the seat&#x27;s own commits plus what main merged meanwhile, both counts on the verdict&#x27;s face — the umbrella&#x27;s selection, always-run set and safe defaults untouched, so the verdict is unweakened and only the range is scoped. The point comes from --since or from the marker the previous green re-gate left beside the tree&#x27;s git dir; neither standing is a refusal naming the remedy, never a silent full re-prove, and the marker advances to HEAD only on green, so a red span is re-covered by the next re-gate.</p>
 <p class="label">Who it is for</p>
