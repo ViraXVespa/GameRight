@@ -536,7 +536,15 @@ class Fold:
                 "at": e.get("occurred_at"),
                 "outcome": refs.get("outcome") or "delivered",
                 "detail": refs.get("detail") or ""})
-        if e.get("ingress") == "github-webhook":
+        # A repo's latest-delivery evidence counts only events
+        # a delivery derived (GR #1514): the intake's own
+        # receipts carry the webhook ingress too, and a quiet
+        # receipt read as a delivery makes a no-movement
+        # delivery stand in the fold as a movement — the
+        # receipt stands in the fired evidence above as what
+        # it is, and never here.
+        if e.get("ingress") == "github-webhook" and \
+                norm_type(e.get("type")) != "trigger fired":
             short = _short_repo(e.get("repo") or "")
             ms = ts_ms(e.get("occurred_at"))
             if ms and (short not in self.webhooks or

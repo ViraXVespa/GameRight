@@ -1103,7 +1103,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 71941,
+    "bytes": 72573,
     "raises": [
       {
         "from": null,
@@ -1377,7 +1377,13 @@
       },
       {
         "from": 71337,
-        "to": 71941,
+        "to": 71969,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
+      },
+      {
+        "from": 71969,
+        "to": 72573,
         "reason": "docs/signal.md",
         "issue": "#1436"
       }
@@ -1985,7 +1991,7 @@
   },
   {
     "component": "guides",
-    "bytes": 811626,
+    "bytes": 812258,
     "raises": [
       {
         "from": null,
@@ -2673,7 +2679,13 @@
       },
       {
         "from": 811022,
-        "to": 811626,
+        "to": 811654,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
+      },
+      {
+        "from": 811654,
+        "to": 812258,
         "reason": "docs/signal.md",
         "issue": "#1436"
       }

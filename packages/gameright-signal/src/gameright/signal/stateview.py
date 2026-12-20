@@ -1171,6 +1171,7 @@ SUBJECTS: tuple[str, ...] = (
                        occurred_at, seq
                 FROM sv_facts
                 WHERE ingress = 'github-webhook'
+                  AND ntype <> 'trigger fired'
                   AND occurred_at <> 0
             ) s
             ORDER BY k, occurred_at DESC, seq DESC
