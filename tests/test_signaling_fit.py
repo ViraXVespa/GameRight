@@ -482,6 +482,56 @@ def stale_shaped_feed() -> dict:
     return {"events": events, "served_at": now, "viewers": 1}
 
 
+def gap_shaped_feed() -> dict:
+    """The gapped-reconstruction specimen (GR #1478): three
+    desk workers stand open over two desks — two on
+    GameRight, one on DepthDriver — and the state counts
+    all three over both desks. The record the page holds
+    in the test (the holder's gap) carries two of the
+    three in its counts but not in its subjects: the
+    reconstruction class the Author's "down to two
+    workers" read stood in (2026-12-19 — the page said 2
+    over a state counting 13), where the page's held
+    subjects understated the state its counts carried."""
+    now = int(time.time())
+
+    def ev(seq, type_, at, **fields):
+        base = {
+            "event_id": f"gap-{seq}",
+            "type": type_,
+            "occurred_at": at,
+            "observed_at": at,
+            "provenance": "reported",
+            "source_key": f"gap:{seq}",
+            "source_hash": "",
+            "ingress": "script-reader",
+            "sub_contact": None,
+            "worker": None,
+            "refs": {},
+            "summary": type_,
+            "repo": None,
+            "seq": seq,
+        }
+        base.update(fields)
+        return base
+
+    events = [
+        ev(1, "worker started", now - 900, worker="w-one",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1478"},
+           summary="worker started"),
+        ev(2, "worker started", now - 800, worker="w-two",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1478"},
+           summary="worker started"),
+        ev(3, "worker started", now - 700, worker="w-three",
+           sub_contact="DepthDriver",
+           refs={"issue_ref": "DepthDriver#1478"},
+           summary="worker started"),
+    ]
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
 def lane_gap_feed() -> dict:
     """The lane's no-issue case (#1241): a tenant whose
     queue record states no issue, and a staged job whose
@@ -1193,6 +1243,19 @@ def _state_answer(holder: dict, query: dict) -> dict:
             answer["view_scope"] = holder["view_scope"]
         return answer
     record = statefold.build_record(pairs, now=now, samples=samples)
+    if holder.get("gap_workers"):
+        # GR #1478's specimen shape: the record the page
+        # holds stands with a gap in its subjects — the
+        # named workers stand in the counts but not in the
+        # subjects the scene is drawn from. The counts are
+        # the state's and stay whole.
+        gap = set(holder["gap_workers"])
+        record["workers"] = {
+            k: w for k, w in record["workers"].items()
+            if k not in gap}
+        for d in record["desks"].values():
+            d["workers"] = [k for k in d["workers"]
+                            if k not in gap]
     answer = {"envelope": "signaling-state/1", "served_at": now,
               "viewers": 1, "latest": head, "state": record}
     if "view_scope" in holder:
@@ -4226,6 +4289,51 @@ class SignalingFitTests(unittest.TestCase):
         self.assertIsNotNone(facts["live"])
         self.assertNotIn(" stale", " " + facts["live"]["cls"])
         self.assertIsNone(facts["live"]["stale"])
+
+    def test_the_monitors_read_the_served_counts(self):
+        # GR #1478: the headline figures are the served
+        # record's own counts, read — not a re-count over
+        # the page's reconstruction of the subjects. The
+        # specimen's state counts three desk workers over
+        # two desks; the record the page holds carries a
+        # gap — two of the three stand in the counts but
+        # not in the subjects (the holder's gap), the
+        # reconstruction class the Author's "down to two
+        # workers" read stood in. The drawing shows the
+        # gap honestly — one worker node stands — and the
+        # monitors still read the state's figures, in the
+        # bar and in the panel alike: the count is the
+        # state's count, by construction.
+        feed = gap_shaped_feed()
+        holder = {"events": feed["events"],
+                  "served_at": feed["served_at"],
+                  "gap_workers": ["GameRight|w-two",
+                                  "DepthDriver|w-three"]}
+        page = self._open_state(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const read = root => {
+                const mon = {};
+                for (const s of document.querySelectorAll(
+                    root + ' .mstat')) {
+                  mon[s.querySelector('.mname').textContent] =
+                    s.querySelector('.mcount').textContent;
+                }
+                return mon;
+              };
+              return {
+                bar: read('#monitorwidget'),
+                row: read('#monitorsrow'),
+                drawn: document.querySelectorAll(
+                  '#tree [data-node^="worker:"]').length };
+            }""")
+            self.assertEqual(facts["drawn"], 1)
+            self.assertEqual(facts["bar"]["Workers"], "3")
+            self.assertEqual(facts["bar"]["Desks"], "2")
+            self.assertEqual(facts["row"]["Workers"], "3")
+            self.assertEqual(facts["row"]["Desks"], "2")
+        finally:
+            page.close()
 
     def test_the_state_life_asks_once_and_never_the_feed(self):
         feed = parity_feed()
