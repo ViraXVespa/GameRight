@@ -1055,7 +1055,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 64939,
+    "bytes": 65243,
     "raises": [
       {
         "from": null,
@@ -1266,6 +1266,12 @@
         "to": 64223,
         "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
         "issue": "#1453"
+      },
+      {
+        "from": 64939,
+        "to": 65243,
+        "reason": "GR #1471 landing with GR #1453's read-only staffing on main: the two builds' growth composes in the shared files (the core classification tables, the signal docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
+        "issue": "#1471"
       }
     ]
   },
@@ -1847,7 +1853,7 @@
  },
  {
     "component": "guides",
-    "bytes": 787957,
+    "bytes": 788261,
     "raises": [
       {
         "from": null,
@@ -2376,6 +2382,12 @@
         "to": 787241,
         "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
         "issue": "#1453"
+      },
+      {
+        "from": 787957,
+        "to": 788261,
+        "reason": "GR #1471 landing with GR #1453's read-only staffing on main: the two builds' growth composes in the shared files (the core classification tables, the signal docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
+        "issue": "#1471"
       }
     ]
   },

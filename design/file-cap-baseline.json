@@ -7343,7 +7343,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 14632,
+    "bytes": 14837,
     "raises": [
       {
         "from": null,
@@ -7392,6 +7392,12 @@
         "to": 14127,
         "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
         "issue": "#1453"
+      },
+      {
+        "from": 14632,
+        "to": 14837,
+        "reason": "GR #1471 landing with GR #1453's read-only staffing on main: the two builds' growth composes in the shared files (the core classification tables, the signal docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
+        "issue": "#1471"
       }
     ]
   },
@@ -7775,7 +7781,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
-    "bytes": 16970,
+    "bytes": 17586,
     "raises": [
       {
         "from": null,
@@ -7823,7 +7829,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/sources.py",
-    "bytes": 10865,
+    "bytes": 11467,
     "raises": [
       {
         "from": null,
@@ -7871,7 +7877,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/staffing.py",
-    "bytes": 14962,
+    "bytes": 17206,
     "raises": [
       {
         "from": null,
@@ -8081,7 +8087,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_emit_command.py",
-    "bytes": 12891,
+    "bytes": 14541,
     "raises": [
       {
         "from": null,
@@ -8273,7 +8279,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_runtime_adapter.py",
-    "bytes": 11897,
+    "bytes": 12806,
     "raises": [
       {
         "from": null,
@@ -8321,7 +8327,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_staffing.py",
-    "bytes": 12202,
+    "bytes": 16365,
     "raises": [
       {
         "from": null,
@@ -9221,7 +9227,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1333730,
+    "bytes": 1344623,
     "raises": [
       {
         "from": null,
@@ -9570,6 +9576,12 @@
         "to": 1305060,
         "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
         "issue": "#1453"
+      },
+      {
+        "from": 1333730,
+        "to": 1344623,
+        "reason": "GR #1471 landing with GR #1453's read-only staffing on main: the two builds' growth composes in the shared files (the core classification tables, the signal docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
+        "issue": "#1471"
       }
     ]
   }

@@ -61,6 +61,19 @@ def two_workers() -> list:
     return [started("w1", T0), started("w2", T0)]
 
 
+def started_readonly(worker: str, at: float, desk: str = DESK, ref: str = ""):
+    """A started event carrying the read-only standing in its
+    refs — the form the runtime adapter derives from a worker
+    record the dispatching desk stated read-only (#1453)."""
+    return make_event(
+        "worker.started", occurred_at=at, observed_at=at, provenance="reported",
+        source_key=f"test:{worker}:{at}", ingress="test", sub_contact=desk,
+        worker=worker, refs={"issue_ref": ref, "readonly": True} if ref
+        else {"readonly": True},
+        summary=f"{worker} started",
+    )
+
+
 class FiringDirectionTests(unittest.TestCase):
     """Below order with buildable heads standing: the signal
     fires once per episode, after the hold, naming the heads —
@@ -206,6 +219,79 @@ class BuildableSetTests(unittest.TestCase):
                 staffed.add(key)
         heads = buildable_heads(gh, POOLS[0], staffed)
         self.assertEqual([h.number for h in heads], [102, 103])
+
+
+class ReadOnlyTests(unittest.TestCase):
+    """The read-only class (#1453): a worker whose started
+    event carries the standing stands in the fold — present,
+    and named — and outside the counted set the pool's order
+    judges. The Author's policy (2026-12-10) as the
+    comparison reads it."""
+
+    def test_the_fold_marks_the_standing(self):
+        members = open_members(
+            [started("w1", T0), started_readonly("ro1", T0)], POOLS[0])
+        self.assertEqual(sorted(members), ["ro1", "w1"])
+        self.assertFalse(members["w1"]["readonly"])
+        self.assertTrue(members["ro1"]["readonly"])
+
+    def test_presence_does_not_count_toward_the_order(self):
+        # Order 5: four counted workers and one read-only
+        # worker stand open, with buildable heads unstaffed.
+        # A fold that counted presence would read 5 of 5 and
+        # stay silent; the comparison reads 4 counted, holds,
+        # and fires — naming the read-only worker as present,
+        # not counted.
+        gh = board()
+        workers = [started(f"w{n}", T0) for n in range(1, 5)]
+        workers.append(started_readonly("ro1", T0))
+        state: dict = {}
+        report, state = evaluate(POOLS, workers, gh, state, T0)
+        reading = report.readings[0]
+        self.assertEqual(reading.open_count, 4)
+        self.assertEqual(reading.readonly_count, 1)
+        self.assertEqual(reading.action, "holding")
+        report, state = evaluate(POOLS, workers, gh, state,
+                                 T0 + DEFAULT_HOLD_SECONDS)
+        reading = report.readings[0]
+        self.assertEqual(reading.action, "fired")
+        event = report.events[0]
+        self.assertEqual(event.refs["open"], 4)
+        self.assertEqual(event.refs["readonly"], 1)
+        self.assertIn("1 read-only present, not counted", event.summary)
+        self.assertTrue(all(s.summary == event.summary for s in report.signals))
+
+    def test_counted_workers_at_order_stay_silent_with_readonly_present(self):
+        gh = board()
+        workers = [started(f"w{n}", T0) for n in range(1, 6)]
+        workers.append(started_readonly("ro1", T0))
+        state: dict = {}
+        for at in (T0, T0 + DEFAULT_HOLD_SECONDS, T0 + 5 * DEFAULT_HOLD_SECONDS):
+            report, state = evaluate(POOLS, workers, gh, state, at)
+            self.assertEqual(report.readings[0].open_count, 5)
+            self.assertEqual(report.readings[0].readonly_count, 1)
+            self.assertEqual(report.readings[0].action, "silent")
+            self.assertEqual(report.events, [])
+
+    def test_a_finished_readonly_worker_leaves_the_fold(self):
+        workers = [started_readonly("ro1", T0), finished("ro1", T0 + 5)]
+        self.assertEqual(open_members(workers, POOLS[0]), {})
+
+    def test_a_gpu_job_carries_no_readonly_standing(self):
+        # The queue fact (#1453's restated bound): the class is
+        # a worker-lifecycle form; a gpu pool's member is a
+        # queue job, and a stray ref changes nothing in the
+        # lane's count.
+        pools = parse_pools([
+            {"name": "GPU", "desk": "DepthDriver HQ", "repos": [DD],
+             "order": 1, "member": "gpu", "hold_seconds": 0}])
+        event = make_event(
+            "gpu.job_started", occurred_at=T0, observed_at=T0,
+            provenance="observed", source_key="test:gpu:j1",
+            ingress="gpu-queue", sub_contact="DepthDriver HQ",
+            refs={"job_id": "j1", "readonly": True}, summary="job")
+        members = open_members([event], pools[0])
+        self.assertFalse(members["j1"]["readonly"])
 
 
 class PoolRecordTests(unittest.TestCase):
