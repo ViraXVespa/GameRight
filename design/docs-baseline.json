@@ -193,7 +193,7 @@
         "from": 16914,
         "to": 16916,
         "reason": "README.md",
-        "issue": "#1436"
+        "issue": "#1566"
       }
     ]
   },
@@ -360,8 +360,8 @@
       {
         "from": 44973,
         "to": 45130,
-        "reason": "README.md",
-        "issue": "#1436"
+        "reason": "The merge-up roadmap remake over the current main renders the branch's sizes; banked under this issue's raise, the ROADMAP shrink on main banked with it.",
+        "issue": "#1571"
       }
     ]
   },
@@ -1127,7 +1127,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 79695,
+    "bytes": 75222,
     "raises": [
       {
         "from": null,
@@ -1440,12 +1440,6 @@
         "to": 79092,
         "reason": "docs/signal.md gains the censorship passage (GR #1471)",
         "issue": "#1471"
-      },
-      {
-        "from": 79092,
-        "to": 79695,
-        "reason": "README.md",
-        "issue": "#1436"
       }
     ]
   },
@@ -2056,14 +2050,14 @@
       {
         "from": 73057,
         "to": 73212,
-        "reason": "README.md",
-        "issue": "#1436"
+        "reason": "The merge-up roadmap remake over the current main renders the branch's sizes; banked under this issue's raise, the ROADMAP shrink on main banked with it.",
+        "issue": "#1571"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 822063,
+    "bytes": 817590,
     "raises": [
       {
         "from": null,
@@ -2808,12 +2802,6 @@
         "to": 821460,
         "reason": "docs/signal.md gains the censorship passage (GR #1471)",
         "issue": "#1471"
-      },
-      {
-        "from": 821460,
-        "to": 822063,
-        "reason": "README.md",
-        "issue": "#1436"
       }
     ]
   },

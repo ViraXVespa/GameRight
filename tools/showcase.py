@@ -677,20 +677,6 @@ def render_site(
 # carries none and shows no placeholder for them: off
 # means absent.
 #
-# The facepalm events (principal.facepalm, #1377 — the
-# Author's commission of 2026-12-19: her 🤦 incorporated
-# into the live signal chain so her disappointment can
-# be watched as it happens) ride the same gate, in their
-# own colour: a fresh one travels from the root to the
-# desk it landed on — to the root itself where that desk
-# does not stand in the tree — its text the deriver's
-# mechanical summary, its meta naming the Author and the
-# desk. The fold skips them whole, as it skips
-# directions: the marker is her act, not movement of any
-# item. Recording is not gated by the mode either: the
-# reader lands every marker in the journal, and the mode
-# gates only this page's carrying.
-#
 # The bottom panel, re-derived (the page batch of
 # 2026-12-18, #1167 — her finding: "And the bottom
 # pannel has 19 UI items, none of which are where they
@@ -1460,7 +1446,6 @@ button.widget { cursor: pointer; }
 }
 .traveler .trav-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
 .traveler.direction { border-left-color: var(--live); }
-.traveler.facepalm { border-left-color: hsl(16, 80%, 55%); }
 .flow-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .flowpulse {
   position: absolute; left: 0; top: 0; width: 11px; height: 11px;
@@ -2099,10 +2084,7 @@ let lastScrubEnd = 0;
 // serves. liveSince is the moment the mode last stood
 // on in a viewing, and the page carries direction
 // events live from that moment: direction recorded
-// before it is never retro-shown. The facepalm events
-// (#1377) ride the same gate on the same terms: live
-// from the mode's moment, never retro-shown, absent
-// whole with the mode off.
+// before it is never retro-shown.
 // The mode is a viewing state, not a lock: it gates
 // this page's carrying, never the journal's record.
 let liveOn = false;
@@ -2238,11 +2220,14 @@ function fold(events) {
     // under livestream mode, read from the events
     // themselves; the fold skips it whole.
     if (normType(e.type) === "principal directed") continue;
-    // A facepalm event (#1377) is the principal's act in
-    // the same sense: it folds into no item's state, no
-    // desk, and no worker. The traveller carries it
-    // under livestream mode, read from the events
-    // themselves; the fold skips it whole.
+    // A facepalm event (#1377, retired whole by #1566 —
+    // its kind, its reader, and its carriage on this page
+    // are gone) is named here still because the standing
+    // journal's record carries its past events, and they
+    // are the principal's act in the direction's sense:
+    // it folds into no item's state, no desk, and no
+    // worker. This skip is the record's reading rule, not
+    // a standing part of the chain.
     if (normType(e.type) === "principal facepalm") continue;
     const ref = itemRef(e);
     const desk = deskFor(e, ref);
@@ -3810,11 +3795,6 @@ const TRIGGERS = [
     cadence: "runs every 5 minutes",
     route: "journal only",
     routing: "Recorded in the journal and shown here; nothing carries it onward." },
-  { key: "author-facepalm", kind: "event",
-    name: "The Author's 🤦",
-    cadence: "fires when she lands one, in a chat or on a message",
-    route: "shown live",
-    routing: "Shown live under the page's livestream mode: a firing travels to the desk it landed on while the mode stands on in the viewing; with the mode off it stands in the journal only." },
   { key: "staffing-runner", kind: "cycle", staleAfter: 900,
     flow: "root",
     name: "Staffing runner",
@@ -4208,7 +4188,7 @@ const TRIG_CHAINS = [
 // from the repo): the assigner in the GameRight pool's
 // desk.
 const TRIG_DESK_KEYS = { "GameRight": ["assigner"] };
-const TRIG_ROOT_KEYS = ["author-facepalm"];
+const TRIG_ROOT_KEYS = [];
 const LANE_TRIGGER_KEYS = ["queue-poller"];
 function triggerPoint(row, ev, now) {
   const f = triggerFiring(row, ev);
@@ -7030,15 +7010,13 @@ function showTravelers(events, byId, folded) {
   // not a movement in that traffic and never competes
   // with it for the slice (#1401): in the state life a
   // patch batches everything the journal did while the
-  // patch was being computed, and a direction or a
-  // facepalm landing mid-batch fell off the slice
-  // unseen — the Author's word dropped by the crowd it
-  // arrived in. Every fresh principal event travels,
-  // under the mode gate below; the cap binds the
-  // ordinary movements alone.
+  // patch was being computed, and a direction landing
+  // mid-batch fell off the slice unseen — the Author's
+  // word dropped by the crowd it arrived in. Every fresh
+  // principal event travels, under the mode gate below;
+  // the cap binds the ordinary movements alone.
   const isPrincipal = e =>
-    normType(e.type) === "principal directed" ||
-    normType(e.type) === "principal facepalm";
+    normType(e.type) === "principal directed";
   const capped = new Set(
     fresh.filter(e => !isPrincipal(e)).slice(-6));
   const travelling = fresh.filter(
@@ -7049,11 +7027,9 @@ function showTravelers(events, byId, folded) {
     // carry it under. With the mode off, or for a moment
     // before the mode was set in this viewing, it does
     // not travel: off means absent, everywhere on the
-    // page. A facepalm event (#1377) travels under the
-    // same gate on the same terms, in its own colour.
+    // page.
     const directed = normType(e.type) === "principal directed";
-    const facepalm = normType(e.type) === "principal facepalm";
-    const principalLive = directed || facepalm;
+    const principalLive = directed;
     if (principalLive && (!liveOn || tsMs(e.occurred_at) < liveSince)) {
       continue;
     }
@@ -7078,14 +7054,6 @@ function showTravelers(events, byId, folded) {
         !byId.get("worker:" + desk + "|" + (e.worker || ""))) {
       target = byId.get("desk:" + desk) || null;
     }
-    // A facepalm lands where she landed it: on the desk
-    // its chat belongs to — and where that desk does not
-    // stand in the tree, the firing stands at the root
-    // rather than nowhere: a marker that arrived is
-    // shown to have arrived.
-    if (!target && facepalm) {
-      target = byId.get("root") || null;
-    }
     if (!target) continue;
     // A direction travels from the root: the Author stands
     // above the desks, and her word arrives from there,
@@ -7101,7 +7069,6 @@ function showTravelers(events, byId, folded) {
     if (old) old.remove();
     const t = el("div", "traveler");
     if (directed) t.classList.add("direction");
-    if (facepalm) t.classList.add("facepalm");
     t.appendChild(document.createTextNode(text));
     const targetName = target.kind === "worker"
       ? workerFace(target.w).name : target.label;
@@ -8686,55 +8653,98 @@ def _signaling_page(stamp: dict | None) -> str:
 # generation (see _story_assets), their bytes verified by --check
 # like every other generated surface.
 SIGNALING_STORY_CSS = """\
+/* The story's design pass (GR #1571, the Author's direction of
+   2026-12-20): a dark ground in the signal family's own register
+   -- ember on coal -- and one text colour per voice. The voice
+   hues are the signal page's own desk hues (its DESK_TABLE:
+   main 45, DepthDriver 18, GameRight 152, WhatDwellsBelow 252),
+   lightened until each reads as text on coal; the Author, who
+   has no desk, takes cyan. Every colour below measures at
+   least 7:1 against every ground it sits on. */
+:root {
+  --coal: #0a0a10; --panel: #12121c; --deep: #0d0d14;
+  --line: #343444; --ink: #e8e6df; --muted: #a9b4c8;
+  --va: #63dff2; --vm: #f5c542; --vg: #5ed69f;
+  --vd: #f2814d; --vw: #ab9cf2;
+}
+body { background: var(--coal); color: var(--ink); }
+header.hero { background: var(--coal); color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  padding: 2.4rem 1.25rem 1.8rem; }
+header.hero h1 { color: #f5f2ea; }
+header.hero .wrap, main .wrap, footer .wrap { max-width: 42rem; }
+main { padding: 1.6rem 1.25rem 2.6rem; }
+footer { border-top: 1px solid var(--line); color: var(--muted); }
+footer a { color: var(--ink); }
+.va { color: var(--va); }
+.vm { color: var(--vm); }
+.vg { color: var(--vg); }
+.vd { color: var(--vd); }
+.vw { color: var(--vw); }
+.legend { line-height: 1.65; margin: 1.1rem 0 0; }
+.legend .vkey { font-weight: 650; white-space: nowrap; }
 .story section { margin: 0 0 2.6rem; }
-.story h2 { font-size: 1.45rem; margin: 0 0 .9rem; }
+.story h2 { font-size: 1.45rem; margin: 0 0 .9rem; color: #f5f2ea; }
 .story h2 .chap { display: block; font-size: .78rem; font-weight: 600;
-  letter-spacing: .14em; text-transform: uppercase; color: #e8c87a;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
   margin-bottom: .3rem; }
 .story p { line-height: 1.65; margin: 0 0 1rem; }
 .story ol.hops li, .story ul.verdicts li { line-height: 1.6;
   margin-bottom: .55rem; }
-.story .tocome { opacity: .62; }
+.story .tocome { color: var(--muted); }
 .kicker { font-size: .85rem; letter-spacing: .12em;
-  text-transform: uppercase; color: #9aa5bb; margin: 0 0 .8rem; }
-.kicker a { color: #e8c87a; }
+  text-transform: uppercase; color: var(--muted); margin: 0 0 .8rem; }
+.kicker a { color: var(--ink); }
 .figrow { display: flex; gap: 1.2rem; flex-wrap: wrap;
   margin: 1.2rem 0; }
-.fig { flex: 1 1 15rem; margin: 0; background: #12121c;
-  border: 1px solid #343444; border-radius: 10px; padding: 1rem; }
+.fig { flex: 1 1 15rem; margin: 0; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
 .fig svg { width: 100%; height: auto; display: block; }
 .fig figcaption { font-size: .92rem; line-height: 1.5;
   color: #cfd6e4; margin-top: .7rem; }
 .figbar { display: flex; height: 2rem; border-radius: 6px;
-  overflow: hidden; background: #343444; margin: 1.1rem 0 .5rem; }
+  overflow: hidden; background: var(--line); margin: 1.1rem 0 .5rem; }
 .figbar-fill { background: #e8764a; }
 .figbar-rest { flex: 1; }
 .figbar-key { font-size: .95rem; }
 .figbar-key .swatch { display: inline-block; width: .8rem;
   height: .8rem; background: #e8764a; border-radius: 2px;
   margin-right: .4rem; vertical-align: -1px; }
-details.depth { border: 1px solid #343444; border-radius: 10px;
-  padding: .8rem 1rem; margin: 1.1rem 0 0; background: #0d0d14;
-  color: #e8e6df; }
+details.depth { border: 1px solid var(--line); border-radius: 10px;
+  padding: .8rem 1rem; margin: 1.1rem 0 0; background: var(--deep);
+  color: var(--ink); }
 details.depth summary { cursor: pointer; font-weight: 600;
-  color: #e8c87a; line-height: 1.45; }
+  color: #c9cfda; line-height: 1.45; }
 details.depth p { margin-top: .8rem; }
 .story .para { line-height: 1.65; margin: 0 0 1rem; }
-.story figure.shot { margin: 1.2rem 0; background: #12121c;
-  border: 1px solid #343444; border-radius: 10px; padding: 1rem; }
+.story figure.shot { margin: 1.2rem 0; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
 .story figure.shot img { width: 100%; height: auto; display: block;
   border-radius: 6px; }
 .story figure.shot figcaption { font-size: .92rem; line-height: 1.5;
   color: #cfd6e4; margin-top: .7rem; }
 details.term { display: inline; }
 details.term summary { display: inline; cursor: pointer;
-  color: #e8c87a; border-bottom: 1px dotted #e8c87a; list-style: none; }
+  color: var(--ink); border-bottom: 1px dotted var(--muted);
+  list-style: none; }
 details.term summary::-webkit-details-marker { display: none; }
 details.term .termdef { display: block; margin: .6rem 0 .8rem;
-  padding: .7rem .9rem; background: #0d0d14; color: #e8e6df;
-  border: 1px solid #343444; border-radius: 8px;
+  padding: .7rem .9rem; background: var(--deep); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px;
   font-size: .95rem; line-height: 1.55; }
-.story .acctby { color: #9aa5bb; font-size: .92rem; margin: 0 0 1rem; }
+details.acct { border: 1px solid var(--line); border-left: 5px solid;
+  border-radius: 10px; padding: .8rem 1rem; margin: 1.1rem 0 0;
+  background: #101018; }
+details.acct summary { cursor: pointer; font-weight: 650;
+  line-height: 1.45; }
+details.acct p { margin-top: .8rem; }
+details.acct h3 { margin: 1rem 0 .4rem; font-size: 1.05rem; }
+details.acct ol.hops li { line-height: 1.6; margin-bottom: .55rem; }
+details.acct.va { color: var(--va); border-left-color: var(--va); }
+details.acct.vm { color: var(--vm); border-left-color: var(--vm); }
+details.acct.vg { color: var(--vg); border-left-color: var(--vg); }
+details.acct.vd { color: var(--vd); border-left-color: var(--vd); }
+details.acct.vw { color: var(--vw); border-left-color: var(--vw); }
 """
 
 
