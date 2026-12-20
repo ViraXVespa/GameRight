@@ -1294,6 +1294,18 @@
   "bytes": 20424
  },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/boardroute.py",
+    "bytes": 13507,
+    "raises": [
+      {
+        "from": null,
+        "to": 13507,
+        "reason": "GR #1598's build, composed on the merged tree: the signal component gains boardroute.py and its specimen suite (file-cap), and docs/signal.md gains the derivation's standing statement (docs-size)",
+        "issue": "#1598"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
   "bytes": 41882
  },
@@ -1690,6 +1702,18 @@
   "bytes": 11284
  },
  {
+    "path": "packages/gameright-signal/tests/test_boardroute.py",
+    "bytes": 11908,
+    "raises": [
+      {
+        "from": null,
+        "to": 11908,
+        "reason": "GR #1598's build, composed on the merged tree: the signal component gains boardroute.py and its specimen suite (file-cap), and docs/signal.md gains the derivation's standing statement (docs-size)",
+        "issue": "#1598"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-signal/tests/test_boardstate.py",
   "bytes": 37270
  },
@@ -1977,7 +2001,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1717257,
+    "bytes": 1742672,
     "raises": [
       {
         "from": 1430600,
@@ -2036,6 +2060,18 @@
       {
         "from": 1662412,
         "to": 1717257,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
+      },
+      {
+        "from": 1662412,
+        "to": 1687827,
+        "reason": "GR #1598's build, composed on the merged tree: the signal component gains boardroute.py and its specimen suite (file-cap), and docs/signal.md gains the derivation's standing statement (docs-size)",
+        "issue": "#1598"
+      },
+      {
+        "from": 1717257,
+        "to": 1742672,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
       }

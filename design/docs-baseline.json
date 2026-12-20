@@ -1145,7 +1145,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 88272,
+    "bytes": 89459,
     "raises": [
       {
         "from": null,
@@ -1486,6 +1486,18 @@
       {
         "from": 84011,
         "to": 88272,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
+      },
+      {
+        "from": 84011,
+        "to": 85198,
+        "reason": "GR #1598's build, composed on the merged tree: the signal component gains boardroute.py and its specimen suite (file-cap), and docs/signal.md gains the derivation's standing statement (docs-size)",
+        "issue": "#1598"
+      },
+      {
+        "from": 88272,
+        "to": 89459,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
       }
@@ -2135,7 +2147,7 @@
   },
  {
     "component": "guides",
-    "bytes": 847228,
+    "bytes": 848415,
     "raises": [
       {
         "from": null,
@@ -2938,6 +2950,18 @@
       {
         "from": 842967,
         "to": 847228,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
+      },
+      {
+        "from": 842967,
+        "to": 844154,
+        "reason": "GR #1598's build, composed on the merged tree: the signal component gains boardroute.py and its specimen suite (file-cap), and docs/signal.md gains the derivation's standing statement (docs-size)",
+        "issue": "#1598"
+      },
+      {
+        "from": 847228,
+        "to": 848415,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
       }
