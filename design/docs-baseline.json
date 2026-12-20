@@ -360,8 +360,8 @@
       {
         "from": 44973,
         "to": 45130,
-        "reason": "ROADMAP.md",
-        "issue": "#1442"
+        "reason": "The merge-up roadmap remake over the current main renders the branch's sizes; banked under this issue's raise, the ROADMAP shrink on main banked with it.",
+        "issue": "#1571"
       }
     ]
   },
@@ -2062,8 +2062,8 @@
       {
         "from": 73057,
         "to": 73212,
-        "reason": "ROADMAP.md",
-        "issue": "#1442"
+        "reason": "The merge-up roadmap remake over the current main renders the branch's sizes; banked under this issue's raise, the ROADMAP shrink on main banked with it.",
+        "issue": "#1571"
       }
     ]
   },
