@@ -580,8 +580,22 @@ journal presence, and its gap, as denominated on
   per five-minute cycle — latched when it fires,
   quiet when staffed, failed on defects. Its routing is
   delivered-to the inbox of record — the laptop
-  deployment's inbox — and no consumer yet carries
-  inbox signals onward.
+  deployment's inbox — and the staffing consumer
+  (#1309, below) carries the journal's failure and
+  divergence deliveries onward as wakes.
+- **Staffing consumer** (key `staffing-consumer`): a
+  firing per pass that reads the journal — delivered
+  when a wake lands, quiet when the read wakes nothing,
+  failed on defects. Its routing is acted-on where it
+  fires: each wake publishes a `staffing.wake` journal
+  event and an inbox signal line addressed to the
+  owning desk in the pass, and per-desk hooks carry
+  the wake from the journal to that desk's chat. Its
+  feeds are the queue's job failures (`gpu.job_failed`)
+  and the worker-set divergence flags (#1285's forms in
+  the one `triage.flagged` family); the successor feed
+  — a finished worker waking its desk with the declared
+  successor — stages behind #1187.
 - **Staffing listener** (key `staffing-listener`):
   denominated only — each NOTIFY wake emits the staffing
   firing under this key when the Postgres switch (#1180)
