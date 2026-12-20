@@ -2862,20 +2862,20 @@ class SignalingFitTests(unittest.TestCase):
             page.close()
 
     def test_a_facepalm_stands_nowhere_on_the_page(self):
-        # The facepalm (#1377) rides the livestream gate on
-        # the direction's own terms — and the gate has no
-        # control on the page (#1449): off in every viewing
-        # the page serves, a marker stands nowhere — not on
-        # a cold page, not under the `livestream` parameter
-        # (which enables nothing), and not under a stored
+        # The facepalm kind (#1377) is retired whole
+        # (GR #1566): no reader lands it, no deriver builds
+        # it, and the page carries no carriage for it in
+        # any form — so a facepalm event standing in a feed
+        # (the standing journal's record carries its past
+        # events, and a feed may carry one still) stands
+        # nowhere on the page: not on a cold page, not
+        # under the `livestream` parameter (which enables
+        # nothing), and not under a stored
         # `signal-livestream` value a browser still holds
         # from the switch's form (the key is inert, read by
-        # nothing), fresh or recorded. Its carriage under
-        # the mode — a fresh one traveling to the desk it
-        # landed on as it arrives, in its own colour, its
-        # mechanical summary as its text, its meta naming
-        # the Author as its source — stands in the
-        # traveller layer for the route she states.
+        # nothing), fresh or recorded. Where the specimen
+        # once judged a gate's discipline, it now judges
+        # the retirement's: there is nothing left to gate.
         def facepalm_feed():
             feed = directed_feed()
             feed["events"] = [
@@ -2973,18 +2973,20 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
-    def test_principal_events_travel_through_a_crowded_gather(self):
+    def test_a_direction_travels_through_a_crowded_gather(self):
         # The crowded gather (#1401): in the state life a
         # patch batches everything the journal did while
-        # the patch was being computed, so a direction and
-        # a facepalm can arrive inside a crowd of ordinary
-        # movements. The traveller cap binds the movements;
-        # a principal event is not a movement in that
-        # traffic and never competes with it for the last
-        # six — the Author's word is not dropped by the
-        # crowd it arrived in. Both principal kinds travel
-        # out of one crowded gather, under the mode, in
-        # their own marks.
+        # the patch was being computed, so a direction can
+        # arrive inside a crowd of ordinary movements. The
+        # traveller cap binds the movements; a principal
+        # event is not a movement in that traffic and never
+        # competes with it for the last six — the Author's
+        # word is not dropped by the crowd it arrived in.
+        # The specimen once judged both principal kinds
+        # out of one crowded gather; the facepalm kind is
+        # retired whole (GR #1566), and the direction —
+        # the surviving principal kind — carries the cap
+        # exemption alone.
         holder = {"feed": directed_feed()}
         page = self._open(holder, url="http://signaling.test/")
         try:
@@ -3010,24 +3012,6 @@ class SignalingFitTests(unittest.TestCase):
                 "line_source": "authored",
                 "summary":
                     "The Author directed GameRight at GameRight#1082"})
-            # The facepalm lands on a different desk than
-            # the direction: one traveller stands per
-            # target, so two principal events aimed at one
-            # node would replace each other by that standing
-            # discipline — the crowd, not the pairing, is
-            # what this specimen judges. Its desk stands
-            # nowhere in this feed's tree, so it lands at
-            # the root, as a marker that arrived is shown
-            # to have arrived.
-            feed["events"].append({
-                "type": "principal.facepalm", "event_id": "fp-crowd",
-                "occurred_at": now, "provenance": "observed",
-                "ingress": "orchestrator",
-                "sub_contact": "WhatDwellsBelow hub",
-                "refs": {"chat": "chat-wdb",
-                         "message": "msg-crowd",
-                         "form": "reaction"},
-                "summary": "The Author 🤦 in WhatDwellsBelow hub"})
             for i in range(8):
                 feed["events"].append({
                     "type": "worker activity",
@@ -3044,10 +3028,6 @@ class SignalingFitTests(unittest.TestCase):
                 "document.querySelectorAll("
                 "'#tree .traveler.direction').length === 1",
                 timeout=15000)
-            page.wait_for_function(
-                "document.querySelectorAll("
-                "'#tree .traveler.facepalm').length === 1",
-                timeout=15000)
             texts = page.evaluate(
                 "[...document.querySelectorAll('#tree .traveler')]"
                 ".map(t => t.textContent)")
@@ -3055,9 +3035,6 @@ class SignalingFitTests(unittest.TestCase):
                        if "Hold the release" in t]
             self.assertEqual(len(carried), 1)
             self.assertIn("The Author", carried[0])
-            palmed = [t for t in texts if "🤦" in t]
-            self.assertEqual(len(palmed), 1)
-            self.assertIn("The Author", palmed[0])
         finally:
             page.close()
 
@@ -3807,9 +3784,8 @@ class SignalingFitTests(unittest.TestCase):
         # in its own desk's place, the assigner in the
         # GameRight desk's, the queue poller's point in the
         # lane's column, the boards' round trip and the
-        # staffing chains chained off the root, the Author's
-        # own point off the root alone — each point reading
-        # its state
+        # staffing chains chained off the root — each point
+        # reading its state
         # on itself: a fresh delivered firing filled in the
         # scene's working green and named firing, a refusal
         # in the defect red under the blocked class, a quiet
@@ -3868,12 +3844,13 @@ class SignalingFitTests(unittest.TestCase):
               return out;
             }""")
             # The count is the census's own (GR #1531):
-            # TRIGGERS in tools/showcase.py stands at 19
-            # rows, re-counted at GR #1461's landing —
+            # TRIGGERS in tools/showcase.py stands at 18
+            # rows, re-counted at GR #1566's landing (the
+            # author-facepalm row retired with its kind) —
             # the numeral is re-derived from the census
-            # when the census grows, never re-litigated
+            # when the census changes, never re-litigated
             # as behaviour.
-            self.assertEqual(len(points), 19,
+            self.assertEqual(len(points), 18,
                              "every census trigger stands as a "
                              "point in the graph")
             heads = page.evaluate("""() => {
@@ -3898,9 +3875,7 @@ class SignalingFitTests(unittest.TestCase):
             # order, and link one to the next — the chain's
             # head itself hanging off nothing drawn, the
             # chain being its own (GR #1461); the queue
-            # poller stands in the lane's column; the
-            # Author's point hangs off nothing drawn
-            # either.
+            # poller stands in the lane's column.
             geo = page.evaluate("""() => {
               const centre = g => {
                 const s = g.querySelector('.shape');
@@ -4020,10 +3995,6 @@ class SignalingFitTests(unittest.TestCase):
                 any(parent_is("trigger:queue-poller", c)
                     for c in geo["gpu"].values()),
                 "the queue poller hangs in the lane's chain")
-            self.assertNotIn(
-                "trigger:author-facepalm", geo["parents"],
-                "the Author's point hangs off nothing drawn "
-                "— it stands as the chain's own (GR #1461)")
             # The head reads under the surface's own name
             # (GR #1461): Muse, never the role title.
             head_text = page.evaluate(
