@@ -169,7 +169,8 @@ TABLES_AND_HELPERS: tuple[str, ...] = (
                        'worker died', 'flag raised', 'duplicate detected',
                        'proofless closure', 'system unhealthy') THEN 'blocked'
             WHEN n IN ('pr merged', 'pr closed', 'worker finished',
-                       'job finished', 'job failed', 'issue closed')
+                       'job finished', 'job failed', 'job retracted',
+                       'issue closed')
                 THEN 'terminal'
             WHEN n = 'claim released' THEN 'released'
             ELSE 'move' END
@@ -548,7 +549,8 @@ FACTS_AND_WALKS: tuple[str, ...] = (
         it_state jsonb := NULL;
         it_key text := NULL;
         gpu_state jsonb :=
-            '{"jobs":{},"order":[],"alias":{},"idle":null}'::jsonb;
+            '{"jobs":{},"order":[],"alias":{},"idle":null,'
+            '"queueRead":null}'::jsonb;
     BEGIN
         -- The existence read stands alone, ahead of the
         -- keyed read: a statement that names the table is
@@ -753,6 +755,14 @@ FACTS_AND_WALKS: tuple[str, ...] = (
                 'occurred_at', occurred_at,
                 'summary', coalesce(summary, '')));
         END IF;
+        IF ntype IN ('queue unreadable', 'queue readable') THEN
+            state := jsonb_set(state, '{queueRead}',
+                jsonb_build_object(
+                    'state', CASE WHEN ntype = 'queue unreadable'
+                                  THEN 'unreadable' ELSE 'readable' END,
+                    'at', occurred_at,
+                    'summary', coalesce(summary, '')));
+        END IF;
         IF job_id IS NULL OR job_id = '' THEN
             RETURN state;
         END IF;
@@ -835,14 +845,17 @@ FACTS_AND_WALKS: tuple[str, ...] = (
         ELSIF gn = 'job started' THEN
             job := jsonb_set(job, '{status}', to_jsonb('running'::text));
             job := jsonb_set(job, '{startedAt}', to_jsonb(at_ms));
-        ELSIF gn IN ('job finished', 'job failed') THEN
+        ELSIF gn IN ('job finished', 'job failed', 'job retracted') THEN
             job := jsonb_set(job, '{status}', to_jsonb(
-                CASE WHEN gn = 'job finished' THEN 'finished' ELSE 'failed' END));
+                CASE WHEN gn = 'job finished' THEN 'finished'
+                     WHEN gn = 'job failed' THEN 'failed'
+                     ELSE 'retracted' END));
             job := jsonb_set(job, '{endedAt}', to_jsonb(at_ms));
         END IF;
         jobs := jsonb_set(jobs, ARRAY[jkey], job);
         RETURN jsonb_build_object('jobs', jobs, 'order', ord,
-                                  'alias', alias, 'idle', state->'idle');
+                                  'alias', alias, 'idle', state->'idle',
+                                  'queueRead', state->'queueRead');
     END $$
     """,
     """
@@ -911,13 +924,21 @@ FACTS_AND_WALKS: tuple[str, ...] = (
             FROM (SELECT key, row_number() OVER () AS pos
                   FROM jsonb_array_elements_text(staged) AS key) s
         ) t;
+        IF coalesce(st->'queueRead'->>'state', '') = 'unreadable' THEN
+            tenant := NULL; tenant_key := NULL; staged := '[]'::jsonb;
+        END IF;
         RETURN jsonb_build_object(
             'jobs', jobs,
             'tenant', tenant_key,
             'staged', staged,
             'idle', st->'idle',
-            'rest', tenant IS NULL AND staged = '[]'::jsonb,
-            'held', tenant IS NULL AND staged <> '[]'::jsonb);
+            'queueRead', st->'queueRead',
+            'rest', tenant IS NULL AND staged = '[]'::jsonb
+                    AND coalesce(st->'queueRead'->>'state', '')
+                        <> 'unreadable',
+            'held', tenant IS NULL AND staged <> '[]'::jsonb
+                    AND coalesce(st->'queueRead'->>'state', '')
+                        <> 'unreadable');
     END $$
     """,
 )
@@ -1079,6 +1100,7 @@ SUBJECTS: tuple[str, ...] = (
         at_ms double precision; ms double precision;
         open_flag boolean; open_item text; open_at double precision;
         desk_open boolean; job_open boolean; job_holders int := 0;
+        gpu_jobs jsonb := '{}'::jsonb; rec_stands boolean;
         stated_phase text; stated_door text;
         phase_at double precision; door_at double precision;
         wstart double precision; sort_start double precision;
@@ -1109,6 +1131,8 @@ SUBJECTS: tuple[str, ...] = (
         -- scale; this form costs a handful of sorts over
         -- the staged facts, once.
         PERFORM signal_stage(p_max_seq, p_since);
+        SELECT coalesce(state->'jobs', '{}'::jsonb) INTO gpu_jobs
+            FROM sv_gpu_state;
 
         -- The window's head moment (GR #1365): the latest
         -- movement the staged facts carry — the stale
@@ -1190,6 +1214,9 @@ SUBJECTS: tuple[str, ...] = (
             SELECT wkey, desk, worker,
                    max(occurred_at) AS last_at,
                    max(event_ms) AS last_move_ms,
+                   bool_or(ingress = 'runtime') AS runtime_seen,
+                   bool_or(ntype IN ('worker heartbeat missed',
+                                     'worker died')) AS runtime_dead,
                    (array_agg(seq ORDER BY occurred_at, seq))[1]
                        AS first_seq,
                    min(occurred_at) AS first_at
@@ -1268,6 +1295,8 @@ SUBJECTS: tuple[str, ...] = (
                        'lastMoveMs', a.last_move_ms,
                        'scanRef', coalesce(scp.v, ''),
                        'direct', da.direct,
+                       'runtimeSeen', a.runtime_seen,
+                       'runtimeDead', a.runtime_dead,
                        'items', '[]'::jsonb) AS acc,
                    a.first_at, a.first_seq
             FROM agg a
@@ -1359,6 +1388,7 @@ SUBJECTS: tuple[str, ...] = (
                     'activity', '', 'screen', '', 'screenStatus', '',
                     'screenAt', 0, 'lastMove', NULL, 'lastMoveMs', 0,
                     'scanRef', '', 'direct', '[]'::jsonb,
+                    'runtimeSeen', false, 'runtimeDead', false,
                     'items', '[]'::jsonb);
                 worder := worder || to_jsonb(key);
             END IF;
@@ -1385,33 +1415,60 @@ SUBJECTS: tuple[str, ...] = (
             FOR lk IN SELECT jsonb_array_elements_text(lc_ord) LOOP
                 e2 := lc_map->lk;
                 IF e2->>'last' = 'worker started' THEN
-                    open_flag := true;
                     -- The standing's kind (GR #1365, the
                     -- fold's own rule): a lifecycle keyed by
                     -- no item, or by an item that is not a
                     -- queue job, is a desk worker's; a
                     -- standing that comes only from queue
-                    -- jobs is a job holder's.
-                    IF lk = '' OR items->lk IS NULL
-                       OR items->lk = 'null'::jsonb
-                       OR coalesce(items->lk->>'kind', '')
-                          <> 'job' THEN
-                        desk_open := true;
-                    ELSE
-                        job_open := true;
+                    -- jobs is a job holder's. A lifecycle on
+                    -- an item the board has closed confers
+                    -- no standing at all (GR #1539), and a
+                    -- job lifecycle stands only while the
+                    -- channel's own jobs map holds the job
+                    -- queued or running (GR #1540).
+                    rec := items->lk;
+                    rec_stands := true;
+                    IF rec IS NOT NULL AND rec <> 'null'::jsonb
+                       AND (coalesce(rec->>'prState', '')
+                                IN ('merged', 'closed')
+                            OR signal_norm_type(coalesce(
+                                   rec->'workLatest'->>'type', ''))
+                               = 'issue closed') THEN
+                        rec_stands := false;
+                    ELSIF lk <> '' AND rec IS NOT NULL
+                          AND rec <> 'null'::jsonb
+                          AND coalesce(rec->>'kind', '') = 'job'
+                          AND gpu_jobs ? substring(lk from 5) THEN
+                        rec_stands := coalesce(
+                            gpu_jobs->substring(lk from 5)->>'status',
+                            '') IN ('queued', 'running');
                     END IF;
-                    IF coalesce(e2->>'phase', '') <> ''
+                    IF rec_stands THEN
+                        open_flag := true;
+                        IF lk = '' OR items->lk IS NULL
+                           OR items->lk = 'null'::jsonb
+                           OR coalesce(items->lk->>'kind', '')
+                              <> 'job' THEN
+                            desk_open := true;
+                        ELSE
+                            job_open := true;
+                        END IF;
+                    END IF;
+                    IF rec_stands
+                       AND coalesce(e2->>'phase', '') <> ''
                        AND (e2->>'at')::double precision >= phase_at THEN
                         phase_at := (e2->>'at')::double precision;
                         stated_phase := e2->>'phase';
                     END IF;
-                    IF coalesce(e2->>'door', '') <> ''
+                    IF rec_stands
+                       AND coalesce(e2->>'door', '') <> ''
                        AND (e2->>'at')::double precision >= door_at THEN
                         door_at := (e2->>'at')::double precision;
                         stated_door := e2->>'door';
                     END IF;
                     rec := items->lk;
-                    IF rec IS NOT NULL AND rec <> 'null'::jsonb
+                    IF rec_stands AND rec IS NOT NULL
+                       AND rec <> 'null'::jsonb
                        AND (rec->'latest'->>'occurred_at')::double precision
                            * 1000.0 >= open_at THEN
                         open_at := (rec->'latest'->>'occurred_at')
@@ -1422,9 +1479,16 @@ SUBJECTS: tuple[str, ...] = (
             END LOOP;
             FOR lk IN SELECT jsonb_array_elements_text(cur->'items') LOOP
                 rec := items->lk;
-                IF rec->>'kind' = 'job'
-                   AND signal_type_class(rec->'latest'->>'type')
-                       <> 'terminal' THEN
+                rec_stands := rec->>'kind' = 'job' AND (
+                    CASE WHEN gpu_jobs ? substring(lk from 5)
+                         THEN coalesce(
+                                  gpu_jobs->substring(lk from 5)
+                                      ->>'status', '')
+                              IN ('queued', 'running')
+                         ELSE signal_type_class(
+                                  rec->'latest'->>'type')
+                              <> 'terminal' END);
+                IF rec_stands THEN
                     open_flag := true;
                     job_open := true;
                     IF (rec->'latest'->>'occurred_at')::double precision
@@ -1496,14 +1560,22 @@ SUBJECTS: tuple[str, ...] = (
                 AND cur->'last' IS NOT NULL
                 AND cur->'last' <> 'null'::jsonb
                 AND head_at IS NOT NULL
-                AND head_at - (cur->>'last')::double precision
-                    > 7200.0;
+                AND (coalesce((cur->>'runtimeDead')::boolean, false)
+                     OR (NOT coalesce((cur->>'runtimeSeen')::boolean,
+                                       false)
+                         AND head_at
+                             - (cur->>'last')::double precision
+                             > 7200.0));
             rec := jsonb_build_object(
                 'key', key, 'desk', cur->>'desk',
                 'name', cur->>'name', 'shade', 0,
                 'open', open_flag,
                 'jobHolder', open_flag AND job_open
                              AND NOT desk_open,
+                'runtimeDead', coalesce(
+                    (cur->>'runtimeDead')::boolean, false),
+                'runtimeSeen', coalesce(
+                    (cur->>'runtimeSeen')::boolean, false),
                 'stale', stale_flag,
                 'staleSince', CASE WHEN stale_flag
                                    THEN cur->'last'
@@ -1646,7 +1718,9 @@ SUBJECTS: tuple[str, ...] = (
                              WHERE occurred_at >= p_since
                                AND seq <= p_max_seq),
             'journal', jsonb_build_object(
-                'total', (SELECT count(*) FROM sv_facts),
+                'total', (SELECT count(*) FROM events
+                          WHERE seq <= p_max_seq),
+                'window', (SELECT count(*) FROM sv_facts),
                 'lastHour', journal_hour,
                 'latest', journal_latest,
                 'kinds', journal_kinds));
@@ -1684,14 +1758,12 @@ SERIES_AND_VIEW: tuple[str, ...] = (
         DROP TABLE IF EXISTS sv_items;
         CREATE TEMP TABLE sv_steps (
             at double precision, seq bigint, kind text,
-            wkey text, wdesk text, wopen boolean,
-            wdesk_open boolean,
+            wkey text, wdesk text, wkeys jsonb,
             ikey text, ikind text, iworker text, idesk text,
             ilatest_class text, iwork_class text
         ) ON COMMIT DROP;
         CREATE TEMP TABLE sv_lc (
-            wkey text PRIMARY KEY, desk text, open boolean,
-            desk_open boolean
+            wkey text PRIMARY KEY, desk text, keys jsonb
         ) ON COMMIT DROP;
         CREATE TEMP TABLE sv_items (
             ikey text PRIMARY KEY, kind text, worker text,
@@ -1706,22 +1778,36 @@ SERIES_AND_VIEW: tuple[str, ...] = (
                    state->>'kind'
             FROM signal_item_steps(p_max_seq, p_since)
             ORDER BY item_key, seq;
-        INSERT INTO sv_steps (at, seq, kind, wkey, wdesk, wopen,
-                              wdesk_open)
+        -- The items' board closure by moment (GR #1539):
+        -- a lifecycle standing on an item the board has
+        -- closed confers no standing, in the series as in
+        -- the subjects — the item steps' own states, judged
+        -- at the counted moment, as the fold's prefix fold
+        -- judges them.
+        DROP TABLE IF EXISTS sv_item_closed;
+        CREATE TEMP TABLE sv_item_closed (
+            ikey text, at double precision, seq bigint,
+            closed boolean
+        ) ON COMMIT DROP;
+        INSERT INTO sv_item_closed
+            SELECT item_key, occurred_at, seq,
+                   coalesce(state->>'prState', '')
+                       IN ('merged', 'closed')
+                   OR signal_norm_type(
+                          coalesce(state->>'workType', ''))
+                      = 'issue closed'
+            FROM signal_item_steps(p_max_seq, p_since)
+            WHERE occurred_at <= max_moment;
+        CREATE INDEX sv_item_closed_key
+            ON sv_item_closed (ikey, at, seq);
+        INSERT INTO sv_steps (at, seq, kind, wkey, wdesk, wkeys)
             SELECT occurred_at, seq, 'lc', worker_key, desk,
-                   open_after > 0,
-                   EXISTS (
-                       SELECT 1
-                       FROM jsonb_each(
-                                coalesce(
-                                    state->worker_key->'map',
-                                    '{}'::jsonb)) m
-                       WHERE m.value->>'last' = 'worker started'
-                         AND (m.key = ''
-                              OR coalesce(
-                                     (SELECT kind FROM sv_item_kind
-                                      WHERE ikey = m.key), '')
-                                 <> 'job'))
+                   (SELECT coalesce(jsonb_agg(m.key), '[]'::jsonb)
+                    FROM jsonb_each(
+                             coalesce(
+                                 state->worker_key->'map',
+                                 '{}'::jsonb)) m
+                    WHERE m.value->>'last' = 'worker started')
             FROM signal_lifecycle_steps(p_max_seq, p_since)
             WHERE occurred_at <= max_moment;
         INSERT INTO sv_steps (at, seq, kind, ikey, ikind,
@@ -1742,10 +1828,9 @@ SERIES_AND_VIEW: tuple[str, ...] = (
                      WHERE at <= moment ORDER BY at, seq LOOP
                 IF s.kind = 'lc' THEN
                     INSERT INTO sv_lc VALUES (
-                        s.wkey, s.wdesk, s.wopen, s.wdesk_open)
+                        s.wkey, s.wdesk, s.wkeys)
                     ON CONFLICT (wkey)
-                    DO UPDATE SET open = EXCLUDED.open,
-                        desk_open = EXCLUDED.desk_open;
+                    DO UPDATE SET keys = EXCLUDED.keys;
                 ELSE
                     INSERT INTO sv_items VALUES (
                         s.ikey, s.ikind, s.iworker, s.idesk,
@@ -1763,10 +1848,32 @@ SERIES_AND_VIEW: tuple[str, ...] = (
             -- (GR #1365): a standing that comes only from
             -- queue jobs is a job holder's, counted in the
             -- record's counts, not in the series' workers.
+            -- A standing on an item the board has closed by
+            -- this moment confers nothing (GR #1539), as
+            -- the fold's prefix fold judges it.
             SELECT count(*) INTO wcount
-            FROM sv_lc WHERE desk_open;
+            FROM sv_lc w
+            WHERE EXISTS (
+                SELECT 1
+                FROM jsonb_array_elements_text(w.keys) k
+                WHERE (k = '' OR coalesce(
+                           (SELECT kind FROM sv_item_kind
+                            WHERE ikey = k), '') <> 'job')
+                  AND NOT coalesce((
+                          SELECT c.closed FROM sv_item_closed c
+                          WHERE c.ikey = k AND c.at <= moment
+                          ORDER BY c.at DESC, c.seq DESC
+                          LIMIT 1), false));
             SELECT count(*) INTO dcount FROM (
-                SELECT desk FROM sv_lc WHERE open
+                SELECT desk FROM sv_lc w
+                WHERE EXISTS (
+                    SELECT 1
+                    FROM jsonb_array_elements_text(w.keys) k
+                    WHERE NOT coalesce((
+                            SELECT c.closed FROM sv_item_closed c
+                            WHERE c.ikey = k AND c.at <= moment
+                            ORDER BY c.at DESC, c.seq DESC
+                            LIMIT 1), false))
                 UNION
                 SELECT desk FROM sv_items
                 WHERE kind = 'job' AND latest_class <> 'terminal'
@@ -1795,6 +1902,7 @@ SERIES_AND_VIEW: tuple[str, ...] = (
         DROP TABLE IF EXISTS sv_lc;
         DROP TABLE IF EXISTS sv_items;
         DROP TABLE IF EXISTS sv_item_kind;
+        DROP TABLE IF EXISTS sv_item_closed;
         RETURN jsonb_build_object(
             't0', p_moments[1] * 1000.0,
             't1', p_moments[array_length(p_moments, 1)] * 1000.0,
