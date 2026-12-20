@@ -498,6 +498,9 @@
     "signal metrics": {
       "produces": "The signaling measures over a deployment's journal and signal record: movement latency, lost waits, signal coverage, and coordination cost per landing — the instrumentation the efficiency benchmark reads."
     },
+    "signal privacy": {
+      "produces": "The deployment's privacy marks, derived: each repo's own GitHub visibility read through the gh CLI and the marks file written beside the deployment — the serve layer's censorship set (issue #1471), refreshed on the census rhythm and never hand-kept; a marked repo's content strings never leave the server."
+    },
     "signal publish": {
       "produces": "One movement event, published: to a deployment's endpoint with the caller's per-agent token (the server stamps the ingress from the token), or straight into a journal file."
     },

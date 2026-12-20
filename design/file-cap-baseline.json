@@ -7229,7 +7229,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 25859,
+    "bytes": 28542,
     "raises": [
       {
         "from": null,
@@ -7308,6 +7308,12 @@
         "to": 25859,
         "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
         "issue": "#1413"
+      },
+      {
+        "from": 25859,
+        "to": 28542,
+        "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
+        "issue": "#1471"
       }
     ]
   },
@@ -7325,7 +7331,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 13922,
+    "bytes": 14632,
     "raises": [
       {
         "from": null,
@@ -7362,6 +7368,12 @@
         "to": 13922,
         "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
         "issue": "#1377"
+      },
+      {
+        "from": 13922,
+        "to": 14632,
+        "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
+        "issue": "#1471"
       }
     ]
   },
@@ -7480,8 +7492,20 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/privacy.py",
+    "bytes": 19980,
+    "raises": [
+      {
+        "from": null,
+        "to": 19980,
+        "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
+        "issue": "#1471"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 56737,
+    "bytes": 58957,
     "raises": [
       {
         "from": null,
@@ -7572,6 +7596,12 @@
         "to": 56737,
         "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
         "issue": "#1419"
+      },
+      {
+        "from": 56737,
+        "to": 58957,
+        "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
+        "issue": "#1471"
       }
     ]
   },
@@ -8142,6 +8172,18 @@
         "to": 24897,
         "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
         "issue": "#1251"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_privacy.py",
+    "bytes": 12271,
+    "raises": [
+      {
+        "from": null,
+        "to": 12271,
+        "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
+        "issue": "#1471"
       }
     ]
   },
@@ -9113,7 +9155,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1294167,
+    "bytes": 1332031,
     "raises": [
       {
         "from": null,
@@ -9444,6 +9486,12 @@
         "to": 1294167,
         "reason": "GR #1251 cure: the watch read rides its own read \u2014 watch_ps, the _run_ps refactor, the budget specimen and the live-source watch tests",
         "issue": "#1251"
+      },
+      {
+        "from": 1294167,
+        "to": 1332031,
+        "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
+        "issue": "#1471"
       }
     ]
   }

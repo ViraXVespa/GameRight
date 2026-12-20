@@ -1055,7 +1055,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 63919,
+    "bytes": 64939,
     "raises": [
       {
         "from": null,
@@ -1254,6 +1254,12 @@
         "to": 63919,
         "reason": "The Livestream control's removal (#1449) restates docs/signal.md's mode passage to the removal form: the three-finding history and the inert storage key stand longer than the settings-toggle passage they replace",
         "issue": "#1449"
+      },
+      {
+        "from": 63919,
+        "to": 64939,
+        "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
+        "issue": "#1471"
       }
     ]
   },
@@ -1835,7 +1841,7 @@
  },
  {
     "component": "guides",
-    "bytes": 786937,
+    "bytes": 787957,
     "raises": [
       {
         "from": null,
@@ -2352,6 +2358,12 @@
         "to": 786937,
         "reason": "The Livestream control's removal (#1449) restates docs/signal.md's mode passage to the removal form: the three-finding history and the inert storage key stand longer than the settings-toggle passage they replace",
         "issue": "#1449"
+      },
+      {
+        "from": 786937,
+        "to": 787957,
+        "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
+        "issue": "#1471"
       }
     ]
   },
