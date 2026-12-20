@@ -481,6 +481,58 @@ def figcheck_cmd(ctx) -> tuple[str, dict]:
     return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))
 
 
+def departures_cmd(ctx) -> tuple[str, dict]:
+    """One run of the store's departure noting (GR #1584,
+    departures.py): the Postgres journal's registry of its
+    NOTIFY subscribers read against the server's standing
+    activity — a subscription whose backend no longer stands,
+    with no stand-down mark and no finishing route for its
+    client in the journal, is a verified departure. A report
+    run appends nothing; under --apply the store journals
+    each departure itself (worker.departed, naming the
+    client, addressed to its desk) and closes the registry
+    rows it resolved. On a journal whose backend keeps no
+    subscriptions the run reports the form's standing and
+    notes nothing."""
+    journal, _config = _journal_for(ctx)
+    now = time.time()
+    pending_fn = getattr(journal, "pending_departures", None)
+    if pending_fn is None:
+        journal.close()
+        return _emit(ctx, Found(
+            lines=["departures are the Postgres store's form: this "
+                   "journal's backend keeps no LISTEN subscriptions, "
+                   "so no subscriber can depart from it — nothing "
+                   "to note"],
+            status="PASS",
+            fields={"ok": True, "departures": 0, "graced": 0,
+                    "applied": False, "appended": 0}))
+    try:
+        pending = pending_fn(now)
+    except Exception as exc:  # the store itself unreadable: named, never a zero
+        journal.close()
+        return _emit(ctx, Found(
+            lines=[f"the store's registry cannot be read: {exc}"],
+            status="FAIL", fields={"ok": False}))
+    lines = [f"departure standing: {event.summary}"
+             for _row, event in pending.departures]
+    lines += [f"graceful by the journal route: {row.get('client') or '(unnamed)'}"
+              f" — its finishing record stands, no entry"
+              for row in pending.graced]
+    if not lines:
+        lines.append("no departed subscribers stand unverified")
+    fields = {"departures": len(pending.departures),
+              "graced": len(pending.graced),
+              "applied": False, "appended": 0}
+    if getattr(ctx.args, "apply", False):
+        appended = journal.note_departures(now)
+        fields["applied"] = True
+        fields["appended"] = len(appended)
+        lines.append(f"appended {len(appended)} departure(s) to the journal")
+    journal.close()
+    return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))
+
+
 def merge_regen_cmd(ctx) -> tuple[str, dict]:
     """One run of the merge-event regeneration trigger
     (GR #1591, mergeregen.py): read the journal forward

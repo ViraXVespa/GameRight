@@ -234,6 +234,33 @@ class CliDispatchTests(unittest.TestCase):
         assert code == 0 and "RESULT PASS" in out
         assert "appended" in out and "event(s) to the journal" in out
 
+    def test_departures_via_cli(self):
+        # The store's departure noting (GR #1584) through
+        # the CLI surface: this deployment's journal is the
+        # SQLite store, which keeps no LISTEN subscriptions,
+        # so the run reports the form's standing — the
+        # Postgres store's form — and notes nothing, under
+        # --apply as in the report.
+        logs = self.tmp_path / "_logs"
+        root = self.tmp_path / "deployment"
+        code, out = _run(
+            ["signal", "setup", "--root", str(root), "--repos", R,
+             "--agents", "orchestrator"],
+            logs,
+        )
+        assert code == 0 and "RESULT PASS" in out
+
+        code, out = _run(
+            ["signal", "departures", "--deployment", str(root)], logs)
+        assert code == 0 and "RESULT PASS" in out
+        assert "Postgres store's form" in out
+
+        code, out = _run(
+            ["signal", "departures", "--deployment", str(root),
+             "--apply"], logs)
+        assert code == 0 and "RESULT PASS" in out
+        assert "Postgres store's form" in out
+
     def test_staffing_refusals_via_cli(self):
         # The staffing signal's offline-provable surface (its live
         # comparison is the module suite's ground): with no pools

@@ -344,6 +344,9 @@ CLASS: dict[str, Entry] = {
     "signal board-reconcile": _form(
         (("apply", False),), "the reconcile read, unapplied"
     ),
+    "signal departures": _form(
+        (("apply", False),), "the departure noting read, unapplied"
+    ),
     "signal figcheck": _form(
         (("apply", False),), "the figure reconciliation read, unapplied"
     ),

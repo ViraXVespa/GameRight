@@ -155,6 +155,16 @@ def register(registry: Registry) -> None:
         ),
     ))
     registry.register(_cmd(
+        "departures",
+        "The store's departure noting (issue #1584): one run over the Postgres journal's subscription registry against the server's standing activity — a subscriber whose backend no longer stands, with no stand-down mark and no finishing route for its client in the journal, is a verified departure, reported; under --apply, the store journals each departure itself (worker.departed, naming the client, addressed to its desk) and closes the rows it resolved. On a journal whose backend keeps no subscriptions, the run reports the form's standing and notes nothing.",
+        "departures_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("apply", kind="flag", help="Journal the departures and close the resolved registry rows. Without it the run only reports."),
+        ),
+    ))
+    registry.register(_cmd(
         "merge-regen",
         "The merge-event regeneration trigger (issue #1591): one run over the journal's new pr.merged events — each merge into a configured target branch fires the standing render act (gameright setup generate's remake) on the target's managed checkout, so generated surfaces regenerate because the merge happened, not because a seat paid a merge-up. Reported; under --apply, each fire's outcome lands in the journal: regen.rendered (committed to the branch), regen.current (the read fired, the tree already stood current), or regen.failed (the failure in plain words — a failed fire lags surfaces, never breaks sources).",
         "merge_regen_cmd",

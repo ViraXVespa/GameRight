@@ -1650,6 +1650,52 @@ unreadable for the cycle and retracts nothing, and an
 unreadable runtime record leaves the worker figure
 uncompared, stated in the run's report.
 
+## Departures: the store journals its vanished subscribers
+
+A consumer of the Postgres journal LISTENs instead of
+polling, and the store is the only witness of that
+connection's life — Postgres forgets a backend the moment
+it disconnects. Until this form landed (issue #1584), a
+subscriber whose process died left nothing behind: its
+worker lifecycle stood open in every derivation, to be
+closed later by inference from some other record's
+evidence, or not closed at all. The store now keeps its
+own witness. Subscribing through the store
+(`PostgresJournal.subscribe`) records the subscription in
+the store's registry — the listening backend's pid and
+start moment (pids are reused; a pid standing under a
+different start is a different backend), the address and
+port the server holds for it, and the identity the
+subscriber declared: its client name and its desk. A
+subscription that ends in order marks its row stood-down
+as it closes.
+
+The noting (`gameright signal departures`,
+`departures.py`) reads the registry against the server's
+standing activity on the reconciler family's cycle. A row
+still standing whose backend no longer stands is verified
+two ways before anything is written: the row carries no
+stand-down mark (the port/address route), and the journal
+holds no `worker.finished` for the client at or after its
+subscription (the journal route). Either grace standing,
+no entry is written and the row closes as graceful. The
+rest earn one `worker.departed` entry each — provenance
+`derived`, ingress `store`, keyed to the registry row, so
+a re-derived departure dedupes at the journal — naming
+the client, addressed to its desk (the entry's
+`sub_contact`), carrying the connection's facts and the
+verification in its record. The pool-staffing derivation
+ends a worker's open lifecycle on the entry as on a
+finish: the open set reads departures from these entries,
+not from absences. A departed worker's claim is not the
+entry's to release — the hold and its lapse stand as the
+claims form (issue #1460) states them; the entry is the
+addressed record the desk and the next seat read, at the
+exit's own moment rather than at the lapse's. The noting
+is a Postgres-store form: a journal whose backend keeps
+no LISTEN subscriptions has no subscribers to depart,
+and the run reports that standing and notes nothing.
+
 ## The merge-event regeneration
 
 A generated surface derives from the tree's sources, so

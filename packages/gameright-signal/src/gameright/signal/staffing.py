@@ -29,8 +29,13 @@ module states no pool, order, or board of its own:
 - **The open set** is folded from the signaling journal, open
   lifecycles only — a finished worker does not count, per the
   standing rule. A worker pool folds ``worker.started`` /
-  ``worker.finished`` by worker id, attributed to the pool
-  whose desk the started event's ``sub_contact`` names. A gpu
+  ``worker.finished`` by worker id — and ``worker.departed``
+  (GR #1584): the store's own entry for a subscriber that
+  disconnected without a graceful exit ends its lifecycle
+  here as a finish does, so the set reads departures from
+  the store's entries, not from absences. Attribution is
+  to the pool whose desk the started event's ``sub_contact``
+  names. A gpu
   pool folds ``gpu.job_started`` / ``gpu.job_finished`` /
   ``gpu.job_failed`` by the job id the events carry in their
   refs, attributed the same way. A journal read carrying dead
@@ -119,7 +124,13 @@ KIND = "staffing.understaffed"
 
 _START_TYPES = {"worker": ("worker.started",), "gpu": ("gpu.job_started",)}
 _END_TYPES = {
-    "worker": ("worker.finished",),
+    # A worker's lifecycle ends on its finish — or on the
+    # store's departure entry for it (GR #1584): a subscriber
+    # that disconnected without a graceful exit stands
+    # journaled as departed by the store itself, and the
+    # open set reads that entry as the lifecycle's end, not
+    # the absence it replaces.
+    "worker": ("worker.finished", "worker.departed"),
     "gpu": ("gpu.job_finished", "gpu.job_failed"),
 }
 
