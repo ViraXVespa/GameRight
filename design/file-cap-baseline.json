@@ -7822,7 +7822,7 @@
       {
         "from": 56737,
         "to": 56845,
-        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove",
+        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
       }
     ]
@@ -8146,7 +8146,7 @@
       {
         "from": 55287,
         "to": 56703,
-        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove",
+        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
       }
     ]
@@ -8194,7 +8194,7 @@
       {
         "from": 88041,
         "to": 89599,
-        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove",
+        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
       }
     ]
@@ -8620,7 +8620,7 @@
       {
         "from": 28043,
         "to": 29747,
-        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove",
+        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
       }
     ]
@@ -8656,7 +8656,7 @@
       {
         "from": 30037,
         "to": 30080,
-        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove",
+        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
       }
     ]
@@ -9539,7 +9539,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1387353,
+    "bytes": 1400344,
     "raises": [
       {
         "from": null,
@@ -9897,8 +9897,14 @@
       },
       {
         "from": 1382524,
-        "to": 1387353,
-        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove",
+        "to": 1395515,
+        "reason": "GR #1309 resumed: the staffing consumer's feed read (gameright.signal.staffingwake and its tests) and docs/signal.md's census entry naming the consumer \u2014 the growth this landing carries, re-derived against current main after the merge",
+        "issue": "#1309"
+      },
+      {
+        "from": 1395515,
+        "to": 1400344,
+        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
       }
     ]
