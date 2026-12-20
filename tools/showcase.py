@@ -1303,7 +1303,18 @@ button.widget { cursor: pointer; }
 .prline .ci-green { color: var(--move); }
 .prline .ci-red { color: var(--blocked); }
 .prline .ci-running { color: var(--wait); }
-.noanim *, .noanim *::before, .noanim *::after { animation: none !important; transition: none !important; }
+/* The stilling classes (GR #1494's split): noanim
+   stills the decorative class — its CSS animations die
+   blanket-wide, and its transitions with them — but the
+   flow layer's elements keep their transitions under
+   it, because the flow is content and stands live on a
+   first load while the decoration stands stilled.
+   noflow is the flow's own still: while it stands, the
+   flow elements' transitions die too, and the scene is
+   stilled whole, exactly the pre-#1494 working state. */
+.noanim *, .noanim *::before, .noanim *::after { animation: none !important; }
+.noanim *:not(.flowpulse):not(.flowring):not(.traveler), .noanim *::before, .noanim *::after { transition: none !important; }
+.noflow .flowpulse, .noflow .flowring, .noflow .traveler { transition: none !important; }
 /* The flyout card, lightened (#1242; the Author's finding
    of 2026-12-18: "The info cards are waaay too heavy."):
    the card takes the page's light card measures — the
@@ -1780,14 +1791,36 @@ let layerOn = { triggers: true, lanes: true };
 // served whole either way — the scope hides, it never
 // gates presence.
 let viewScope = null;
-// Animations stand OFF in the page's standing form: the
-// animations-off state is the working state (the re-derived
-// §6.7, #1207) — every element of the page stands and is
-// checkable stilled, and the motion layer (the breathing,
-// the pops, the travellers in flight) is the animated scene
-// grown onto the same tracked movement, switched on from
-// the settings surface. The page loads stilled.
+// Motion stands in two classes in the page's standing
+// form, since the re-derivation of 2026-12-20 (GR #1494).
+// The first derivation (§6.7, re-derived #1207) stood the
+// animations-off state as the working state — every
+// element stands and is checkable stilled, and the motion
+// layer (the breathing, the pops, the travellers in
+// flight) is the animated scene grown onto the same
+// tracked movement, switched on from the settings
+// surface — and it was derived when all of the page's
+// motion was decoration. GR #1345 changed what motion
+// is: the travellers are the flow layer, the page's
+// diagnostic content — the page exists so its viewer can
+// see every signal as it happens — and a default derived
+// for decoration left the content opt-in, per session,
+// behind the settings switch. The re-derived form is the
+// split: the decorative class (animOn — the breathing,
+// the work halos' pulse, the pops) keeps the stilled
+// default §6.7 derived, so the scene's ground stands
+// still and checkable and the one motion that means
+// something stands out against it; the flow class
+// (flowOn — the pulses and rings in flight, the
+// travellers travelling) defaults ON, the content live
+// on a first load. The settings switch is the scene's
+// master: it initializes from the flow state, one act
+// stills both classes whole, and checking it wakes both
+// — the whole-motion state as a chosen state, not the
+// default. The flow's stilled form (its marks standing
+// at both ends, nothing travelling) is unchanged.
 let animOn = false;
+let flowOn = true;
 // The monitor panel's state (§6.2): the stage (0 shut,
 // 1 open, 2 the selected monitor expanded to fill the
 // panel), the area the resting
@@ -6250,15 +6283,15 @@ function showTravelers(events, byId, folded) {
     const place = (x, y) =>
       "translate(" + x + "px, " + y + "px) translate(-50%, -135%)";
     t.style.transform = place(
-      animOn ? source.x : target.x, animOn ? source.y : target.y);
+      flowOn ? source.x : target.x, flowOn ? source.y : target.y);
     layer.appendChild(t);
     travelerByTarget.set(target.id, t);
-    if (animOn) {
+    if (flowOn) {
       requestAnimationFrame(() => {
         t.style.transform = place(target.x, target.y);
       });
     }
-    const hold = (animOn ? POPUP_TRAVEL_MS : 0) + POPUP_HOLD_MS;
+    const hold = (flowOn ? POPUP_TRAVEL_MS : 0) + POPUP_HOLD_MS;
     setTimeout(() => { t.style.opacity = "0"; }, hold);
     setTimeout(() => {
       t.remove();
@@ -6467,7 +6500,7 @@ function showFlow(events, byId, folded) {
   const place = (x, y, s) => "translate(" + x + "px, " + y +
     "px) translate(-50%, -50%) scale(" + s + ")";
   for (const f of flows) {
-    if (!animOn) {
+    if (!flowOn) {
       flowMark(f.source, f.kind, 0);
       if (f.target !== f.source) flowMark(f.target, f.kind, 0);
       continue;
@@ -7240,11 +7273,20 @@ statusBtn.addEventListener("click", () => {
 document.getElementById("legendbtn")
   .addEventListener("click", toggleLegend);
 const animSwitch = document.getElementById("animswitch");
-animSwitch.checked = animOn;
+// The switch is the scene's master (GR #1494): it
+// initializes from the flow state — the content motion
+// is the motion it exists to still — and its act takes
+// both classes with it, so one act stills the scene
+// whole from the split default, and checking it wakes
+// the whole motion layer as a chosen state.
+animSwitch.checked = flowOn;
 document.body.classList.toggle("noanim", !animOn);
+document.body.classList.toggle("noflow", !flowOn);
 animSwitch.addEventListener("change", () => {
   animOn = animSwitch.checked;
+  flowOn = animSwitch.checked;
   document.body.classList.toggle("noanim", !animOn);
+  document.body.classList.toggle("noflow", !flowOn);
 });
 // The graph view's reset (#1239): the settings surface
 // houses it with the other view settings — the button
