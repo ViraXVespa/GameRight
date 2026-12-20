@@ -685,6 +685,49 @@ class StateViewTests(unittest.TestCase):
                          "finished")
         self.assertEqual(record["counts"]["workers"], 0)
 
+    def test_the_readonly_standing_stands_in_the_view(self):
+        # GR #1455: the marking GR #1453 put on the
+        # started event's refs stands on the view's worker
+        # record, as it stands on the fold's — the page
+        # distinguishes only what the data marks, in
+        # either of the fold's two forms.
+        now = int(time.time())
+
+        def ev(seq, type_, ago, **fields):
+            base = {
+                "event_id": f"ro-{seq}", "type": type_,
+                "occurred_at": now - ago, "observed_at": now - ago,
+                "provenance": "reported",
+                "source_key": f"ro:{seq}", "source_hash": "",
+                "ingress": "script-reader", "sub_contact": "GameRight",
+                "worker": None, "refs": {}, "summary": type_,
+                "repo": None, "seq": seq,
+            }
+            base.update(fields)
+            return base
+
+        events = [
+            ev(1, "worker started", 600, worker="w-audit",
+               refs={"issue_ref": "GameRight#1455",
+                     "readonly": True},
+               summary="worker started"),
+            ev(2, "worker started", 500, worker="w-build",
+               refs={"issue_ref": "GameRight#1455"},
+               summary="worker started"),
+        ]
+        for e in events:
+            raw = Event.from_dict(e)
+            self.journal.append(
+                dataclasses.replace(raw, repo=raw.repo or ""))
+        _latest, record = self.journal.state_record(now)
+        workers = record["workers"]
+        self.assertTrue(workers["GameRight|w-audit"]["readonly"],
+                        "the marked worker's standing is lost "
+                        "in the view")
+        self.assertFalse(workers["GameRight|w-build"]["readonly"],
+                         "an unmarked worker reads read-only "
+                         "in the view")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -998,6 +998,12 @@ body {
 .legend .sw.desk { background: hsl(152, 52%, 40%); }
 .legend .sw.wrkr { width: 13px; height: 12px; border-radius: 0;
   background: hsl(152, 52%, 58%); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.legend .sw.ro { width: 13px; height: 12px; border-radius: 0;
+  background: hsl(152, 52%, 58%); clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  position: relative; }
+.legend .sw.ro::after { content: ""; position: absolute;
+  left: 3.5px; top: 3.5px; width: 6px; height: 5.5px;
+  background: var(--card); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .legend .sw.hldr { width: 11px; height: 11px; border-radius: 0;
   background: hsl(152, 52%, 58%); transform: rotate(45deg);
   margin: 0 9px 0 4px; }
@@ -1338,6 +1344,12 @@ button.widget { cursor: pointer; }
   width: 16px; height: 14px; background: hsl(var(--dh), var(--ds), var(--wl, var(--dl)));
   clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0;
 }
+.fig.tri.hollow { position: relative; }
+.fig.tri.hollow::after {
+  content: ""; position: absolute; left: 4px; top: 4px;
+  width: 8px; height: 7px; background: var(--card);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
 .state { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-left: auto; white-space: nowrap; }
 .state.move { color: var(--move); }
 .state.wait { color: var(--wait); }
@@ -1366,6 +1378,7 @@ SIGNALING_BODY = """\
 <span><span class="sw root"></span>Orchestrator</span>
 <span><span class="sw desk"></span>Desk</span>
 <span><span class="sw wrkr"></span>Worker</span>
+<span><span class="sw ro"></span>Read-only worker</span>
 <span><span class="sw hldr"></span>Job holder</span>
 </div>
 </div>
@@ -1837,7 +1850,7 @@ function fold(events) {
         direct: [], last: null, shade: 0, lifecycles: new Map(),
         open: false, jobHolder: false, stale: false,
         staleSince: null, openItem: null, statedPhase: "",
-        statedDoor: "" };
+        statedDoor: "", readonly: false };
       workers.set(key, w);
       deskOf(deskName).workers.push(w);
     }
@@ -2061,12 +2074,26 @@ function fold(events) {
               segmentAt = at;
             }
           }
+          // The lifecycle likewise carries the worker's
+          // read-only standing (GR #1455, the marking GR
+          // #1453 put on the started event's refs): a
+          // started that states it sets it; a duplicate
+          // started on the same lifecycle stating nothing
+          // keeps the standing already carried; a fresh
+          // lifecycle states its own, and its silence is a
+          // write worker.
           w.lifecycles.set(lk, { last: n, at,
             startedAt, segmentAt,
             phase: PHASES.indexOf(e.phase) >= 0 ? e.phase
               : (prev ? prev.phase : ""),
             door: e.door ? String(e.door)
-              : (prev ? prev.door : "") });
+              : (prev ? prev.door : ""),
+            readonly: n === "worker started"
+              ? ((e.refs && e.refs.readonly)
+                ? true
+                : (prev && prev.last === "worker started"
+                  ? !!prev.readonly : false))
+              : (prev ? !!prev.readonly : false) });
         }
       }
     }
@@ -2094,7 +2121,8 @@ function fold(events) {
   // machinery identities, not desk seats). The monitors'
   // worker count is the desk workers alone.
   for (const w of workers.values()) {
-    let openItem = null, openAt = -1, phaseAt = -1, doorAt = -1;
+    let openItem = null, openAt = -1, phaseAt = -1, doorAt = -1,
+      roAt = -1;
     let deskOpen = false, jobOpen = false;
     for (const [lk, lc] of w.lifecycles) {
       if (lc.last !== "worker started") continue;
@@ -2119,6 +2147,13 @@ function fold(events) {
       if (lc.door && lc.at >= doorAt) {
         doorAt = lc.at;
         w.statedDoor = lc.door;
+      }
+      // The worker's read-only standing (GR #1455), in
+      // the phase's own form: the newest open lifecycle's
+      // standing stands.
+      if (lc.at >= roAt) {
+        roAt = lc.at;
+        w.readonly = !!lc.readonly;
       }
       const it = items.get(lk) || null;
       if (it && tsMs(it.latest.occurred_at) >= openAt) {
@@ -5320,6 +5355,7 @@ function nodeGroup(n) {
   const g = svgEl("g", {
     "class": "tnode" + (st.cls === "blocked" ? " blocked" : "") +
       (working ? " working" : "") + (staleW ? " stale" : "") +
+      (n.kind === "worker" && n.w.readonly ? " readonly" : "") +
       phaseCls,
     "data-node": n.id, tabindex: "0", role: "button",
     "aria-label": aria });
@@ -5335,6 +5371,13 @@ function nodeGroup(n) {
     // node itself (GR #1408): its diamond form, and this
     // mark for anything reading the scene.
     g.setAttribute("data-holder", "1");
+  }
+  if (n.kind === "worker" && n.w.readonly) {
+    // The read-only standing, readable off the node
+    // itself (GR #1455): its hollow form, and this mark
+    // for anything reading the scene.
+    g.setAttribute("data-readonly", "1");
+    g.setAttribute("aria-label", aria + " — read-only");
   }
   if (staleW) {
     // The aged standing (GR #1365): the node stands in the
@@ -5444,6 +5487,23 @@ function nodeGroup(n) {
         n.y + " " + n.x + "," + (n.y + 13) + " " +
         (n.x - 12) + "," + n.y,
       fill: "hsl(" + s.h + ", " + s.s + "%, " + n.w.shade + "%)",
+      opacity: n.w.open ? "1" : ".55" });
+  } else if (n.kind === "worker" && n.w.readonly) {
+    // A read-only worker's form (GR #1455): the seat's
+    // own triangle, hollow — the desk's colour as an
+    // outline at the worker's shade, nothing filled in.
+    // It stands in the scene as a seat stands, and the
+    // glance separates it from a counted worker as the
+    // diamond separates a job holder: present, and
+    // visibly not a seat at work. Its halo, tag, and
+    // PR/CI disc stand as a worker's do (below).
+    const s = n.desk.style;
+    shape = svgEl("polygon", { "class": "shape",
+      points: n.x + "," + (n.y - 13) + " " + (n.x + 12) + "," +
+        (n.y + 10) + " " + (n.x - 12) + "," + (n.y + 10),
+      fill: "none",
+      stroke: "hsl(" + s.h + ", " + s.s + "%, " + n.w.shade + "%)",
+      "stroke-width": 2,
       opacity: n.w.open ? "1" : ".55" });
   } else {
     const s = n.desk.style;
@@ -6365,7 +6425,8 @@ function showPanel(n, now) {
   const fig = el("span",
     "fig " + (n.kind === "root" ? "circle"
       : n.kind === "worker"
-        ? (n.w.jobHolder ? "diamond" : "tri")
+        ? (n.w.jobHolder ? "diamond"
+          : n.w.readonly ? "tri hollow" : "tri")
         : n.kind === "gpu" ? "square"
           : n.kind.indexOf("gpu") === 0 ||
             n.kind.indexOf("trigger") === 0
@@ -6613,6 +6674,17 @@ function workerPanelBody(n, now) {
     box.appendChild(el("p", "counts",
       "A job holder: machinery standing in " + w.desk +
       "'s place — the queue's work, not a desk seat."));
+  }
+  // A read-only worker is named as what it is (GR
+  // #1455): the audit-and-registering class — it stands
+  // in the scene in its hollow form, present on the
+  // page and outside the pool's counted set, and its
+  // card says the same in words.
+  if (w.readonly) {
+    box.appendChild(el("p", "counts",
+      "A read-only worker: audits and registers — it " +
+      "stands in the scene, outside the pool's counted " +
+      "set."));
   }
   // The worker's GUIP phase (#1079), named with the kind of
   // read it is: the worker's own statement, or the page's
@@ -7028,6 +7100,7 @@ function stateToFold(record) {
       items: [], direct: [], last: r.last, shade: r.shade,
       lifecycles: new Map(Object.entries(r.lifecycles || {})),
       open: !!r.open, jobHolder: !!r.jobHolder,
+      readonly: !!r.readonly,
       stale: !!r.stale,
       staleSince: r.staleSince ?? null, openItem: null,
       statedPhase: r.statedPhase || "",

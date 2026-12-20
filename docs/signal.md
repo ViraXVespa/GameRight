@@ -979,7 +979,20 @@ deployment next upgrades onto a release carrying it.
   read-only standing stands in the fold — present, and
   named in the reading and the firing's evidence — and
   outside the count the order judges, per the Author's
-  worker policy (2026-12-10). Their
+  worker policy (2026-12-10). The standing's path to
+  the page (issue #1455) is the one marking the whole
+  way: stated on the started emission (`signal emit
+  --readonly`), carried on the started event's refs by
+  the runtime adapter, read by the staffing comparison
+  from those refs, and carried through both folds —
+  the SQL view's lifecycle walk and the event fold —
+  onto the worker record the page renders from. On
+  the page a read-only worker draws as a hollow
+  triangle in its desk's colour — present in the
+  scene, visibly not a counted seat — and its card
+  and the legend name the standing in words. A worker
+  the data does not mark draws as a write worker;
+  there is no third state. Their
   episode arithmetic is one **sustained-condition primitive**:
   a condition stated with a hold fires once per episode,
   at the first read where the condition has stood continuously

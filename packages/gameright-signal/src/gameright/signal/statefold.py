@@ -488,7 +488,8 @@ class Fold:
                       "name": worker_name, "items": [], "direct": [],
                       "last": None, "shade": 0, "lifecycles": {},
                       "open": False, "open_item": None,
-                      "stated_phase": "", "stated_door": ""}
+                      "stated_phase": "", "stated_door": "",
+                      "readonly": False}
             self.workers[key] = worker
             self._desk_of(desk_name)["workers"].append(worker)
         return worker
@@ -683,6 +684,25 @@ class Fold:
                     started_at = started_at if (
                         started_at is not None and started_at < at) else at
                     segment_at = at
+            # The worker's read-only standing (GR #1455,
+            # carrying the marking GR #1453 put on the
+            # started event's refs): a started that states
+            # it sets it; a duplicate started on the same
+            # lifecycle stating nothing keeps the standing
+            # the lifecycle already carries — the two forms
+            # of one start do not all carry the ref; a fresh
+            # lifecycle states its own, and its silence is a
+            # write worker, never an inherited standing.
+            if n == "worker started":
+                if (e.get("refs") or {}).get("readonly"):
+                    readonly = True
+                elif prev is not None and \
+                        prev["last"] == "worker started":
+                    readonly = bool(prev.get("readonly"))
+                else:
+                    readonly = False
+            else:
+                readonly = bool(prev.get("readonly")) if prev else False
             lifecycles[lk] = {
                 "last": n, "at": at, "startedAt": started_at,
                 "segmentAt": segment_at,
@@ -690,6 +710,7 @@ class Fold:
                          else (prev["phase"] if prev else ""),
                 "door": str(e["door"]) if e.get("door")
                         else (prev["door"] if prev else ""),
+                "readonly": readonly,
             }
 
     # -- the standing-state post-pass ------------------------------
@@ -722,10 +743,12 @@ class Fold:
             w["open_item"] = None
             w["stated_phase"] = ""
             w["stated_door"] = ""
+            w["readonly"] = False
             open_item = None
             open_at = -1.0
             phase_at = -1.0
             door_at = -1.0
+            ro_at = -1.0
             desk_open = False
             job_open = False
             for lk, lc in w["lifecycles"].items():
@@ -743,6 +766,14 @@ class Fold:
                 if lc["door"] and lc["at"] >= door_at:
                     door_at = lc["at"]
                     w["stated_door"] = lc["door"]
+                # The worker's read-only standing (GR
+                # #1455), in the phase's own form: the
+                # newest open lifecycle's standing stands —
+                # a standing on a closed lifecycle is
+                # history, as a phase there is.
+                if lc["at"] >= ro_at:
+                    ro_at = lc["at"]
+                    w["readonly"] = bool(lc.get("readonly"))
                 if it is not None and \
                         ts_ms(it["latest"]["occurred_at"]) >= open_at:
                     open_at = ts_ms(it["latest"]["occurred_at"])
@@ -967,6 +998,7 @@ def _worker_record(w: dict) -> dict:
         "key": w["key"], "desk": w["desk"], "name": w["name"],
         "shade": w["shade"], "open": w["open"],
         "jobHolder": w["job_holder"],
+        "readonly": w["readonly"],
         "stale": False, "staleSince": None,
         "openItem": w["open_item"]["key"] if w["open_item"] else None,
         "statedPhase": w["stated_phase"], "statedDoor": w["stated_door"],
