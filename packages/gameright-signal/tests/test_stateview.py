@@ -65,7 +65,7 @@ def _corpus_builders():
     """The fit suite's parity corpus builders, lifted from
     its AST: the same fixture journal, read by both gates."""
     tree = ast.parse(_FIT_FILE.read_text(encoding="utf-8"))
-    wanted = {"parity_feed", "parity_day_feed"}
+    wanted = {"parity_feed", "parity_day_feed", "parity_quiet_feed"}
     nodes = [n for n in tree.body
              if isinstance(n, ast.FunctionDef) and n.name in wanted]
     if {n.name for n in nodes} != wanted:
@@ -75,7 +75,8 @@ def _corpus_builders():
     module = ast.Module(body=nodes, type_ignores=[])
     namespace = {"time": time}
     exec(compile(module, str(_FIT_FILE), "exec"), namespace)
-    return namespace["parity_feed"], namespace["parity_day_feed"]
+    return (namespace["parity_feed"], namespace["parity_day_feed"],
+            namespace["parity_quiet_feed"])
 
 
 def _scale_feed(total: int = 63000) -> tuple[list, float]:

@@ -7901,7 +7901,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 56974,
+    "bytes": 58431,
     "raises": [
       {
         "from": null,
@@ -8010,6 +8010,12 @@
         "to": 56974,
         "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
         "issue": "#1479"
+      },
+      {
+        "from": 56974,
+        "to": 58431,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
       }
     ]
   },
@@ -8285,7 +8291,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 56703,
+    "bytes": 57162,
     "raises": [
       {
         "from": null,
@@ -8334,12 +8340,18 @@
         "to": 56703,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 56703,
+        "to": 57162,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 89599,
+    "bytes": 89646,
     "raises": [
       {
         "from": null,
@@ -8382,6 +8394,12 @@
         "to": 89599,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 89599,
+        "to": 89646,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
       }
     ]
   },
@@ -8777,7 +8795,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 29747,
+    "bytes": 31596,
     "raises": [
       {
         "from": null,
@@ -8826,12 +8844,18 @@
         "to": 29747,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 29747,
+        "to": 31596,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 30080,
+    "bytes": 30147,
     "raises": [
       {
         "from": null,
@@ -8862,18 +8886,30 @@
         "to": 30080,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 30080,
+        "to": 30147,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/tests/test_trigger_receipts.py",
-    "bytes": 10054,
+    "bytes": 13800,
     "raises": [
       {
         "from": null,
         "to": 10054,
         "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
         "issue": "#1479"
+      },
+      {
+        "from": 10054,
+        "to": 13800,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
       }
     ]
   },
@@ -9839,7 +9875,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1422975,
+    "bytes": 1430600,
     "raises": [
       {
         "from": null,
@@ -10236,6 +10272,12 @@
         "to": 1422975,
         "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
         "issue": "#1479"
+      },
+      {
+        "from": 1422975,
+        "to": 1430600,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
       }
     ]
   }

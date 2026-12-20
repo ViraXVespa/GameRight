@@ -557,6 +557,21 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("open set only", page)
         self.assertIn("elapsed unknown", page)
 
+    def test_a_quiet_receipt_is_not_a_delivery_in_the_pages_fold(self):
+        # GR #1514: the page's own evidence fold reads a
+        # repo's latest webhook delivery from the feed's
+        # events. The intake's receipts carry the webhook
+        # ingress too; counted as deliveries, a no-movement
+        # delivery stood in the fold as a movement. The fold
+        # excludes the receipts — the host's fold reads it
+        # the same way, so the two lives cannot disagree.
+        page = self._page()
+        evidence = page.split("function triggerEvidence", 1)[1]
+        evidence = evidence.split("\n}\n", 1)[0]
+        self.assertIn('e.ingress === "github-webhook"', evidence)
+        self.assertIn('normType(e.type) !== "trigger fired"',
+                      evidence)
+
     def test_page_reads_the_envelopes_refs_dict(self):
         # The §3.6 envelope's refs is a dict, in the shapes the
         # journal's adapters serve: a GitHub issue or PR by

@@ -3847,7 +3847,14 @@ function triggerEvidence(events) {
   const webhooks = new Map();
   let reported = null;
   for (const e of events) {
-    if (e.ingress === "github-webhook") {
+    // A repo's latest-delivery evidence counts only events a
+    // delivery derived (GR #1514): the intake's own receipts
+    // carry the webhook ingress too, and a quiet receipt read
+    // as a delivery makes a no-movement delivery stand as a
+    // movement — the host's fold reads it the same way, so
+    // the two lives cannot disagree.
+    if (e.ingress === "github-webhook" &&
+        normType(e.type) !== "trigger fired") {
       const short = shortRepo(e.repo || "");
       const ms = tsMs(e.occurred_at);
       if (ms && (!webhooks.has(short) ||
