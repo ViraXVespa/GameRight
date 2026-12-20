@@ -147,7 +147,14 @@ replacement, a member that is not bundled, a second route
 line — each refuses. The assembled text must still fit the
 skill budgets (4,000 bytes, 30 lines) or the load refuses:
 the load-whole contract is not the configuration's to
-break. And an assembled text passes the store's
+break. A member governed by a valued setting (above)
+configures only under the tree's recorded values — its
+passages are whole steps, so the configuration's step
+numbers address the rendered text, and an assembly asked
+to configure it without values refuses, naming the form
+that serves — and an assembly whose step edits leave a
+governed member's setting passages unpaired refuses
+rather than serve a corrupted text. And an assembled text passes the store's
 refused-route guard before it is served, so a replacement
 text may name `get_status` only on a line that refuses it,
 exactly as a bundled skill may. `--pack` and `--route` do
@@ -311,7 +318,8 @@ readable through the product.
 
 The marker grammar is law, checked when the store
 loads: markers pair by name, passages do not nest, a
-text carries at most one passage per setting, the
+text carries at most one passage per boolean setting
+(a valued setting's groups are stated below), the
 passage is not empty, and the name is a declared
 setting. A text breaking the grammar refuses the
 store's load in plain words, as a malformed skill
@@ -334,6 +342,56 @@ setup starter --understand-web-search true|false`;
 the change is the render — the next serve under the
 tree reads the new form, and nothing else carries a
 copy of the setting or its state.
+
+A setting may instead be **valued**: one word out of
+a declared set of values, recorded not in the
+scenario block but in the declaration home its own
+machinery keeps — the render reads the fact where it
+already lives, and no second record of it stands. A
+valued passage names its value in its markers:
+
+```
+<!-- gameright-setting:<name>:<value>:start -->
+...the passage as it reads under that value...
+<!-- gameright-setting:<name>:<value>:end -->
+```
+
+Passages for one valued setting stand in **groups** —
+one passage per value at each point where the text
+differs by value, a group's blocks adjacent, marker
+to marker. A group may carry a passage for only some
+of the values, the other values' texts standing
+without one at that point, and a setting may govern
+several groups in one text, one per point of
+difference. The render keeps the recorded value's
+passage at each group and removes the rest,
+renumbering as it does for a boolean setting off.
+The grammar's laws extend by the same shape: markers
+pair by name and by value, a group carries at most
+one passage per value, and a boolean setting's
+markers name no value.
+
+The second setting is `changelog_mode` (issue
+#1441), governing `write-changelog-entry`. Its
+values are the changelog derivation modes —
+`sequential` (the default), `pooled`, `labelled` —
+recorded in the tree's `changelog/mode` and read
+through the changelog machinery's own reader, so the
+skill an agent is served names its entry, derives,
+and lands in the declared mode's form only. Change
+the mode in `changelog/mode` and the next serve
+reads the new form; nothing else carries a copy of
+the mode or its state. A mode file that cannot be
+read refuses a governed serve, its problem named,
+as an unreadable scenario block does.
+
+A governed text's stored form carries every form its
+settings can shape, so the size budgets judge it on
+its renders: at the store's load, every render the
+governing settings' values can produce is held to
+the same byte and line budgets an ungoverned text is
+held to. The budgets' purpose is the served text's
+cost — a governed stored text is never served whole.
 
 ## The flow's step languages
 

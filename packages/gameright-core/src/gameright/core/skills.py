@@ -34,7 +34,13 @@ being the contract's stdout budget, so ``doc skills <name>``
 always prints the skill entire, never truncated to a detail
 file. A future skill joins by adding one file in the header
 shape; a malformed or oversized file fails the suite, not a
-reviewer's memory.
+reviewer's memory. A settings-governed text (issues #1439,
+#1441) is the one exception in form, not in discipline: its
+stored text carries every form its settings can shape and
+is never itself served, so the budgets judge its struck
+form at parse (every passage removed — the spine every
+render shares) and every render at the store's load, held
+by ``skillsettings.check_store_texts``.
 
 The route dimension (issue #557, slice S4) rides the same
 shape. A route is one of the three capability classes —
@@ -221,19 +227,49 @@ def parse_skill(text: str, stem: str) -> Skill:
     ``Skill:`` line names ``<name>`` and its ``Routes:`` line
     must name exactly its own route.
     """
-    if len(text.encode("utf-8")) > MAX_SKILL_BYTES:
+    # A settings-governed text is judged on its renders,
+    # not its stored form (issue #1441): the load's
+    # check_store_texts holds every render to the budgets
+    # below. What parse judges for a governed text is its
+    # struck form — every governed passage removed, the
+    # spine every render shares — so a governed text
+    # whose spine alone stands over the budgets refuses
+    # here, as an ungoverned text (whose stored form is
+    # its only form) always has.
+    judged = text
+    if "gameright-setting:" in text:
+        from gameright.core.skillsettings import (
+            SettingError,
+            render_text,
+            setting_blocks,
+        )
+
+        try:
+            struck_values = {
+                block.name: (
+                    None
+                    if block.value is not None
+                    else False
+                )
+                for block in setting_blocks(text, stem)
+            }
+            judged, _applied = render_text(text, struck_values)
+        except SettingError:
+            judged = text
+    if len(judged.encode("utf-8")) > MAX_SKILL_BYTES:
         raise SkillError(
-            f"{stem}: {len(text.encode('utf-8'))} bytes is over the "
+            f"{stem}: {len(judged.encode('utf-8'))} bytes is over the "
             f"{MAX_SKILL_BYTES}-byte skill budget — a skill is loaded "
             "whole, so its size is its floor cost; cut it"
         )
-    lines = text.splitlines()
-    if len(lines) > MAX_SKILL_LINES:
+    if len(judged.splitlines()) > MAX_SKILL_LINES:
         raise SkillError(
-            f"{stem}: {len(lines)} lines is over the {MAX_SKILL_LINES}-line "
+            f"{stem}: {len(judged.splitlines())} lines is over the "
+            f"{MAX_SKILL_LINES}-line "
             "skill budget — the contract's stdout budget, so the skill "
             "always prints entire; cut it"
         )
+    lines = text.splitlines()
     if not lines or not lines[0].startswith("# "):
         raise SkillError(f"{stem}: the first line must be the title ('# ...')")
     header: dict[str, str] = {}
@@ -360,7 +396,7 @@ def load_store() -> tuple[list[Skill], dict[tuple[str, str], Skill]]:
     variants = load_variants()
     check_variants(skills, variants)
     check_refused_routes(skills, variants)
-    check_store_texts(skills, variants)
+    check_store_texts(skills, variants, MAX_SKILL_BYTES, MAX_SKILL_LINES)
     return skills, variants
 
 

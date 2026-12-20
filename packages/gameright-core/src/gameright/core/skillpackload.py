@@ -13,7 +13,13 @@ reads as the configuration's own record, and the sweep can
 read the assembled text whole as a surface. The assembled
 text must still fit the skill budgets (a skill is loaded
 whole; the configuration does not break that contract) or
-the load refuses, and it passes the store's refused-route
+the load refuses. A member governed by a valued setting
+configures only under the tree's recorded values — its
+passages are whole steps, so the configuration's step
+numbers address the rendered text — and an assembly
+whose step edits leave a governed member's setting
+passages unpaired refuses rather than serves a corrupted
+text. The assembled text passes the store's refused-route
 guard before it is served — a replacement text may name
 the refused method only on a line that refuses it.
 
@@ -100,7 +106,7 @@ def assemble(
     member: str,
     skills: list[Skill],
     variants: dict[tuple[str, str], Skill],
-    values: dict[str, bool] | None = None,
+    values: dict[str, bool | str] | None = None,
 ) -> Assembled:
     """A member's assembled text under the pack's configuration.
 
@@ -126,6 +132,27 @@ def assemble(
     applied: list = []
     if values is not None:
         text, applied = skillsettings.render_text(form.text, values)
+    if values is None and config is not None and config.modifies:
+        # A valued setting's passages are whole steps: a
+        # configuration's step numbers can only address the
+        # rendered text, so configuring a valued-governed
+        # member without the values to render by has no
+        # coherent reading — refuse it in plain words rather
+        # than let the step edits land among the passages.
+        valued = sorted({
+            block.name
+            for block in skillsettings.setting_blocks(text, member)
+            if block.name in skillsettings.VALUED_SETTINGS
+        })
+        if valued:
+            raise SkillError(
+                f"{pack.name}: member {member!r} is governed by "
+                f"the valued setting(s) {', '.join(valued)} — a "
+                "pack's configuration addresses the rendered "
+                "text's steps, and no settings values were given "
+                "to render by; assemble under the tree's recorded "
+                "values (the pack load's own form) instead"
+            )
     if config is None or not config.modifies:
         return Assembled(pack, base, form, config, text, tuple(applied))
     head, preamble, steps = split_steps(text)
@@ -166,6 +193,18 @@ def assemble(
             "lines) a skill is loaded whole under; the configuration "
             "does not stand until the assembled text fits"
         )
+    if "gameright-setting:" in text:
+        # The step edits must leave the member's setting
+        # passages standing in their grammar — an assembled
+        # text whose markers no longer pair is a corrupted
+        # governed text, and it refuses rather than serves.
+        try:
+            skillsettings.setting_blocks(text, member)
+        except skillsettings.SettingError as exc:
+            raise SkillError(
+                f"{pack.name}: member {member!r}: the configuration "
+                f"breaks the member's setting passages — {exc}"
+            ) from exc
     from gameright.core.skillguard import check_text_refused_routes
 
     check_text_refused_routes(text, f"{member} (pack {pack.name})")
@@ -254,7 +293,7 @@ def pack_skills(ctx, pack_name: str) -> tuple[str, dict]:
     # tree's recorded values — read once, before any
     # member assembles, and a record the reader cannot
     # read past refuses the load in plain words.
-    values: dict | None = None
+    values: dict[str, bool | str] | None = None
     root = None
     governed = any(
         "gameright-setting:" in skill.text for skill in skills
