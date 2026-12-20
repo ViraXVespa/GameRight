@@ -307,13 +307,29 @@ and a layer switch are new sets, and the dealing
 re-forms around what stands, every connection
 re-resolved from the live record with it. The settings
 surface carries the layer switches beside the depth
-bar: **Triggers** and **Lanes**, in the surface's
-switch form, both standing on. Triggers off, no trigger
-point stands in any home — desk, lane, or root — while
-the homes stand; lanes off, the GPU block does not
-stand and the dealing re-forms without it. The boards
-take no switch: a board stands as its desk, and the
-depth ladder's middle rung is the boards' own layer.
+bar: **Triggers**, **Lanes**, **Boards**, **GPU chain**
+and **Job holders**, in the surface's switch form. The
+defaults are the Author's (GR #1464): every layer off
+by default except the lanes — a fresh view stands the
+Orchestrator and the workers alone. Triggers off, no
+trigger point stands in any home — desk, lane, or
+root — while the homes stand; lanes off, the GPU block
+does not stand and the dealing re-forms without it.
+The GPU chain's own switch stands in series with the
+lanes switch, separate from it: the chain stands only
+when both stand. A board stands as its desk, and the
+boards switch governs that standing: depth still
+organizes what stands when boards are on, but standing
+is the switch's — boards off, no desk node stands, the
+desk's workers stand at the root as the main desk's
+workers do, and the desk's homed trigger points stand
+down with their home. Job holders take their own
+switch: off, a holder is not drawn as a worker and not
+drawn at all, and the counts' separation is untouched.
+Read-only workers carry no switch: they stand wherever
+worker forms stand, the default view included — on by
+default, in GR #1455's distinct form when that build
+lands.
 
 The lane's head stands **congruent** with the rest of
 the graph (the Author's direction, GR #1344): the

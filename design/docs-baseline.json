@@ -1079,7 +1079,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 70520,
+    "bytes": 71337,
     "raises": [
       {
         "from": null,
@@ -1337,6 +1337,30 @@
         "from": 70372,
         "to": 70520,
         "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1479's re-claim landed under it)",
+        "issue": "#1461"
+      },
+      {
+        "from": 69349,
+        "to": 70166,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
+      },
+      {
+        "from": 70166,
+        "to": 70922,
+        "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1464"
+      },
+      {
+        "from": 70922,
+        "to": 71189,
+        "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1464"
+      },
+      {
+        "from": 71189,
+        "to": 71337,
+        "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1464's landing banked its own growth under it)",
         "issue": "#1461"
       }
     ]
@@ -1931,7 +1955,7 @@
   },
   {
     "component": "guides",
-    "bytes": 803553,
+    "bytes": 804370,
     "raises": [
       {
         "from": null,
@@ -2537,6 +2561,30 @@
         "from": 803405,
         "to": 803553,
         "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1479's re-claim landed under it)",
+        "issue": "#1461"
+      },
+      {
+        "from": 802382,
+        "to": 803199,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
+      },
+      {
+        "from": 803199,
+        "to": 803955,
+        "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1464"
+      },
+      {
+        "from": 803955,
+        "to": 804222,
+        "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1464"
+      },
+      {
+        "from": 804222,
+        "to": 804370,
+        "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1464's landing banked its own growth under it)",
         "issue": "#1461"
       }
     ]

@@ -9270,6 +9270,12 @@
         "to": 5229006,
         "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
         "issue": "#1505"
+      },
+      {
+        "from": 5229006,
+        "to": 8382823,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
       }
     ]
   },
@@ -9318,6 +9324,12 @@
         "to": 874858,
         "reason": "the roadmap summary reader learns the schema's ahead field: the reader, its derivation mirror and the parity pin grow in place (GR #1276)",
         "issue": "#1276"
+      },
+      {
+        "from": 874858,
+        "to": 1365976,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
       }
     ]
   },
@@ -9366,6 +9378,12 @@
         "to": 636496,
         "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style builders, registrations, specimens, and the MCP classification rows, re-banked on the tree merged with current main",
         "issue": "#1005"
+      },
+      {
+        "from": 636474,
+        "to": 1072792,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
       }
     ]
   },
@@ -9408,6 +9426,12 @@
         "to": 531740,
         "reason": "the #946 witness loop's W4 steps witness: the bystander binary is a planted fake in the platform's form",
         "issue": "#946"
+      },
+      {
+        "from": 531725,
+        "to": 822208,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
       }
     ]
   },
@@ -9420,6 +9444,12 @@
         "to": 166676,
         "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the eight package components' totals banked as first records, judged by the published 0.3.3 build",
         "issue": "#887"
+      },
+      {
+        "from": 166676,
+        "to": 284390,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
       }
     ]
   },
@@ -9486,6 +9516,12 @@
         "to": 93866,
         "reason": "The copied budget pins' own comment lines (issue #1480): statusscripture and statusclosure grew by the lines that record the 42-to-44 raise in their histories, and the core and look component totals carry them.",
         "issue": "#1480"
+      },
+      {
+        "from": 93866,
+        "to": 147891,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
       }
     ]
   },
@@ -9510,6 +9546,12 @@
         "to": 502072,
         "reason": "the #946 witness loop's W4 tail, class W4-M3: clip's filter-embedded paths take the filter grammar's escaping",
         "issue": "#946"
+      },
+      {
+        "from": 501914,
+        "to": 835291,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
       }
     ]
   },
@@ -9612,6 +9654,12 @@
         "to": 1255588,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 1255588,
+        "to": 1979659,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
       }
     ]
   },
@@ -10002,6 +10050,18 @@
         "to": 1422975,
         "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
         "issue": "#1479"
+      },
+      {
+        "from": 1382524,
+        "to": 2229999,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
+      },
+      {
+        "from": 2229999,
+        "to": 2242990,
+        "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1464"
       }
     ]
   }
