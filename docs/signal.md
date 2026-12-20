@@ -77,6 +77,24 @@ workers' lifecycles. A name carried by no lifecycle —
 machinery, whose standing is the chain's as points, or
 a specimen's stamp — keys no desk at all; its workers
 fold under their own name and stand in no desk's list.
+The view scope's sibling is not the viewer's to honor at
+all. A repo GitHub reads as **private** is censored at the
+serve layer (GR #1471): the deployment's privacy marks —
+derived from each repo's own visibility by `gameright
+signal privacy`, refreshed on the census rhythm, never a
+hand-kept list — name the marked repos, and every read
+form's answer (`/state`, `/feed`, `/tail`, and any
+derivation of them) passes through the censorship before
+it is sent. A marked repo stands present as a censored
+entry: its name reads as the marker, its items carry the
+standing censored title, and none of its content strings —
+titles, bodies, comment text, branch names — leave the
+server, while its event kinds, moments and counts stand.
+The stored journal is untouched, so the censorship is a
+serve act alone: a repo the Author makes public serves
+whole again with no data cure, and a repo made private is
+censored from the first serve after the marks refresh. A
+deployment with no marks file serves as it always has.
 
 ## The journal is the record
 
