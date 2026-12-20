@@ -437,10 +437,13 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("Orchestrator", page)
         # The root's desk is keyed Main Chat in the fold —
         # since GR #1367 the alias table in the page spells
-        # that key, mapping the role name to it — while the
-        # label the levels show stays Orchestrator, the
-        # root row of the desk table.
+        # that key, mapping the role name to it, and the
+        # desk table's root row keeps the role name as its
+        # key. The levels' own label is a different surface
+        # (GR #1461): the depth bar's first rung names the
+        # agent surface itself — Muse.
         self.assertIn('"Orchestrator", 45, 72, 46, "circle"', page)
+        self.assertIn('data-depth="1">Muse</button>', page)
         self.assertIn("+ Desks", page)
         self.assertIn("+ Workers", page)
 
@@ -848,7 +851,9 @@ class SignalingPageTests(unittest.TestCase):
             "category stands removed until verification",
             page)
         legend = page.split('<div class="legend" aria-label="Legend"', 1)[1].split("</div>", 1)[0]
-        self.assertIn("Orchestrator", legend)
+        # The legend's head row names the surface itself
+        # (GR #1461): Muse, not the role title.
+        self.assertIn("Muse", legend)
         self.assertIn("Desk", legend)
         self.assertIn("Worker", legend)
         self.assertNotIn("Verifier", legend)

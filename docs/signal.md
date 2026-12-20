@@ -330,16 +330,19 @@ seat and a diamond is machinery, separable at a glance,
 and the drawing's triangle count is the header's
 worker count by construction; the legend names the
 form and a holder's card names it a job holder. The
-**Orchestrator** draws as the **circle** its table has
-always denominated, dark with its light edge, so root,
-convening, and desk stand as three distinct forms. And
+**head** — the house's agent surface under its own
+name, **Muse** for this house (GR #1461) — draws as
+the **circle** its table has always named, dark with
+its light edge, so root, convening, and desk stand as
+three distinct forms. And
 the state answers' **view scope** (GR #1323) is honored
 in the drawing: a desk the scope does not name does not
 stand — in the scene, in the counts, in the tiles —
 while the record is served whole, the fold untouched,
-and the frame (the Orchestrator, the lane, the chains
-off the root) stands as it stands, the frame being the
-house's, not a desk's.
+and the frame (the head, the lane, the chains standing
+as the chain's own, attached to the chain and parented
+to nothing drawn — GR #1461) stands as it stands, the
+frame being the house's, not a desk's.
 
 The board's **current-work view** (#1081, the Author's
 direction: "There's no way to view what's currently being
