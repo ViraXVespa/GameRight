@@ -53,7 +53,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 159201
+    "bytes": 159200
   },
   {
     "path": "packages/gameright-core/src/gameright/core/deps.py",
@@ -193,12 +193,18 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusactive.py",
-    "bytes": 25755,
+    "bytes": 25896,
     "raises": [
       {
         "from": 23972,
         "to": 25755,
         "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "issue": "#1460"
+      },
+      {
+        "from": 25755,
+        "to": 25896,
+        "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }
     ]
@@ -213,31 +219,43 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusclaimassign.py",
-    "bytes": 20045,
+    "bytes": 20050,
     "raises": [
       {
         "from": null,
         "to": 20045,
         "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
         "issue": "#1460"
+      },
+      {
+        "from": 20045,
+        "to": 20050,
+        "reason": "packages/gameright-core/*",
+        "issue": "#1460"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
-    "bytes": 61452,
+    "bytes": 61593,
     "raises": [
       {
         "from": 44233,
         "to": 61452,
         "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
         "issue": "#1460"
+      },
+      {
+        "from": 61452,
+        "to": 61593,
+        "reason": "packages/gameright-core/*",
+        "issue": "#1460"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusclaimssweep.py",
-    "bytes": 47453,
+    "bytes": 47452,
     "raises": [
       {
         "from": 34171,
@@ -325,7 +343,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusreport.py",
-    "bytes": 23177
+    "bytes": 23176
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusrows.py",
@@ -553,7 +571,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusactive.py",
-    "bytes": 16870
+    "bytes": 16866
   },
   {
     "path": "packages/gameright-core/tests/test_statusbullets.py",
@@ -577,11 +595,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusclaims.py",
-    "bytes": 33421
+    "bytes": 33419
   },
   {
     "path": "packages/gameright-core/tests/test_statusclaimssweep.py",
-    "bytes": 22940
+    "bytes": 22943,
+    "raises": [
+      {
+        "from": 22940,
+        "to": 22943,
+        "reason": "packages/gameright-core/*",
+        "issue": "#1460"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statusclosure.py",
@@ -1425,12 +1451,18 @@
   },
   {
     "component": "core",
-    "bytes": 5337276,
+    "bytes": 5337562,
     "raises": [
       {
         "from": 5250151,
         "to": 5337276,
         "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "issue": "#1460"
+      },
+      {
+        "from": 5337276,
+        "to": 5337562,
+        "reason": "packages/gameright-core/*",
         "issue": "#1460"
       }
     ]
