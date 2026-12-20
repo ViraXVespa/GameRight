@@ -7619,7 +7619,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
-    "bytes": 36259,
+    "bytes": 36269,
     "raises": [
       {
         "from": null,
@@ -7642,14 +7642,20 @@
       {
         "from": 31757,
         "to": 36259,
-        "reason": "the facade-graph landing composes the baselines over current main at the merge",
-        "issue": "#1406"
+        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+        "issue": "#1251"
+      },
+      {
+        "from": 36259,
+        "to": 36269,
+        "reason": "GR #1251 cure: the watch read rides its own read \u2014 watch_ps, the _run_ps refactor, the budget specimen and the live-source watch tests",
+        "issue": "#1251"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/queue_model.py",
-    "bytes": 11704,
+    "bytes": 11992,
     "raises": [
       {
         "from": null,
@@ -7660,14 +7666,20 @@
       {
         "from": 10233,
         "to": 11704,
-        "reason": "the facade-graph landing composes the baselines over current main at the merge",
-        "issue": "#1406"
+        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+        "issue": "#1251"
+      },
+      {
+        "from": 11704,
+        "to": 11992,
+        "reason": "GR #1251 cure: the watch read rides its own read \u2014 watch_ps, the _run_ps refactor, the budget specimen and the live-source watch tests",
+        "issue": "#1251"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/queue_source.py",
-    "bytes": 11965,
+    "bytes": 13942,
     "raises": [
       {
         "from": null,
@@ -7678,8 +7690,14 @@
       {
         "from": 10634,
         "to": 11965,
-        "reason": "the facade-graph landing composes the baselines over current main at the merge",
-        "issue": "#1406"
+        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+        "issue": "#1251"
+      },
+      {
+        "from": 11965,
+        "to": 13942,
+        "reason": "GR #1251 cure: the watch read rides its own read \u2014 watch_ps, the _run_ps refactor, the budget specimen and the live-source watch tests",
+        "issue": "#1251"
       }
     ]
   },
@@ -7726,8 +7744,8 @@
       {
         "from": 40645,
         "to": 41004,
-        "reason": "the facade-graph landing composes the baselines over current main at the merge",
-        "issue": "#1406"
+        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+        "issue": "#1251"
       }
     ]
   },
@@ -8164,14 +8182,14 @@
       {
         "from": 23921,
         "to": 24897,
-        "reason": "the facade-graph landing composes the baselines over current main at the merge",
-        "issue": "#1406"
+        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+        "issue": "#1251"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/tests/test_queue_adapter.py",
-    "bytes": 31422,
+    "bytes": 34933,
     "raises": [
       {
         "from": null,
@@ -8194,8 +8212,14 @@
       {
         "from": 24752,
         "to": 31422,
-        "reason": "the facade-graph landing composes the baselines over current main at the merge",
-        "issue": "#1406"
+        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+        "issue": "#1251"
+      },
+      {
+        "from": 31422,
+        "to": 34933,
+        "reason": "GR #1251 cure: the watch read rides its own read \u2014 watch_ps, the _run_ps refactor, the budget specimen and the live-source watch tests",
+        "issue": "#1251"
       }
     ]
   },
@@ -9143,7 +9167,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1288381,
+    "bytes": 1294167,
     "raises": [
       {
         "from": null,
@@ -9453,15 +9477,27 @@
       },
       {
         "from": 1272308,
+        "to": 1287774,
+        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+        "issue": "#1251"
+      },
+      {
+        "from": 1272308,
         "to": 1272915,
         "reason": "The Postgres fixture reset's cure adds its CASCADE form and its reason to the two signal test fixtures (GR #1304): test_journal_postgres.py grows 11505 to 11882 bytes and test_health.py 14289 to 14519 \u2014 the growth is the cure's own comment, declared in the act that causes it",
         "issue": "#1304"
       },
       {
-        "from": 1272915,
+        "from": 1287774,
         "to": 1288381,
-        "reason": "the facade-graph landing composes the baselines over current main at the merge",
-        "issue": "#1406"
+        "reason": "GR #1251 composed at the landing with GR #1304 (PR #1450): both landings grew the signal component from the same base; the composed total is the sum of the two declared growths",
+        "issue": "#1251"
+      },
+      {
+        "from": 1288381,
+        "to": 1294167,
+        "reason": "GR #1251 cure: the watch read rides its own read \u2014 watch_ps, the _run_ps refactor, the budget specimen and the live-source watch tests",
+        "issue": "#1251"
       }
     ]
   }

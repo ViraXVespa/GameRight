@@ -1258,8 +1258,8 @@
       {
         "from": 63395,
         "to": 63919,
-        "reason": "the facade-graph landing composes the baselines over current main at the merge",
-        "issue": "#1406"
+        "reason": "The Livestream control's removal (#1449) restates docs/signal.md's mode passage to the removal form: the three-finding history and the inert storage key stand longer than the settings-toggle passage they replace",
+        "issue": "#1449"
       }
     ]
   },
@@ -2355,14 +2355,14 @@
       },
       {
         "from": 786413,
-        "to": 788993,
-        "reason": "the facade-graph check lands as one new module with its suite; the registry and facade growth is the command's own registration",
-        "issue": "#1406"
+        "to": 786937,
+        "reason": "The Livestream control's removal (#1449) restates docs/signal.md's mode passage to the removal form: the three-finding history and the inert storage key stand longer than the settings-toggle passage they replace",
+        "issue": "#1449"
       },
       {
-        "from": 788993,
+        "from": 786937,
         "to": 789517,
-        "reason": "the facade-graph landing composes the baselines over current main at the merge",
+        "reason": "docs/prove.md's facade-graph section, banked at the landing over current main; this record was repaired by hand in the landing act — the merge-time baselines save had rewritten the standing #1449 record above and split this growth across two records, and the repair restores the standing record verbatim and appends this one",
         "issue": "#1406"
       }
     ]
