@@ -155,6 +155,18 @@ def register(registry: Registry) -> None:
         ),
     ))
     registry.register(_cmd(
+        "merge-regen",
+        "The merge-event regeneration trigger (issue #1591): one run over the journal's new pr.merged events — each merge into a configured target branch fires the standing render act (gameright setup generate's remake) on the target's managed checkout, so generated surfaces regenerate because the merge happened, not because a seat paid a merge-up. Reported; under --apply, each fire's outcome lands in the journal: regen.rendered (committed to the branch), regen.current (the read fired, the tree already stood current), or regen.failed (the failure in plain words — a failed fire lags surfaces, never breaks sources).",
+        "merge_regen_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory (reads its journal and regen_targets)."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("targets", help="Regen targets record file (JSON: repo -> {branches, checkout, remote, identity_name, identity_email}); default: the deployment's regen_targets."),
+            Arg("state", help="Cursor state file (default: merge-regen-state.json beside the deployment or journal). The cursor is a reading bound only — outcomes stand in the journal and re-derive their own stand-downs."),
+            Arg("apply", kind="flag", help="Fire the acts and append the outcomes. Without it the run only reports the fires standing due."),
+        ),
+    ))
+    registry.register(_cmd(
         "metrics",
         "The four measures over a deployment's journal and signal record (latency, lost waits, coverage, cost per landing).",
         "metrics_cmd",

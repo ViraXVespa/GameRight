@@ -481,6 +481,73 @@ def figcheck_cmd(ctx) -> tuple[str, dict]:
     return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))
 
 
+def merge_regen_cmd(ctx) -> tuple[str, dict]:
+    """One run of the merge-event regeneration trigger
+    (GR #1591, mergeregen.py): read the journal forward
+    from the run's cursor for merges on the configured
+    target branches and fire the standing render act on
+    each, on its target's managed checkout. A report run
+    names the fires standing due and fires nothing; under
+    --apply each fire's outcome lands in the journal
+    (rendered, already current, or failed in plain words)
+    and the cursor advances. The targets stand in the
+    --targets record or the deployment's regen_targets;
+    the state stands beside the deployment or journal, as
+    the latch records do."""
+    from .mergeregen import parse_targets, run_regen
+
+    journal, config = _journal_for(ctx)
+    targets_record = None
+    targets_path = getattr(ctx.args, "targets", None)
+    if targets_path:
+        try:
+            targets_record = json.loads(
+                Path(targets_path).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            journal.close()
+            return _emit(ctx, Found(
+                lines=[f"the regen targets record at "
+                       f"{targets_path} cannot be read: {exc}"],
+                status="FAIL", fields={"ok": False}))
+    elif isinstance(config.get("regen_targets"), dict):
+        targets_record = config["regen_targets"]
+    if targets_record is None:
+        journal.close()
+        return _emit(ctx, Found(
+            lines=["no regen targets: name --targets FILE or "
+                   "declare regen_targets in the deployment"],
+            status="FAIL", fields={"ok": False}))
+    try:
+        targets = parse_targets(targets_record)
+    except ValueError as exc:
+        journal.close()
+        return _emit(ctx, Found(lines=[str(exc)], status="FAIL",
+                                fields={"ok": False}))
+    deployment = getattr(ctx.args, "deployment", None)
+    state_path = getattr(ctx.args, "state", None)
+    if not state_path and deployment:
+        state_path = str(Path(deployment) / "merge-regen-state.json")
+    if not state_path:
+        state_path = str(Path(getattr(ctx.args, "journal"))
+                         .with_suffix(".merge-regen-state.json"))
+    state: dict = {}
+    if Path(state_path).is_file():
+        try:
+            state = json.loads(
+                Path(state_path).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            state = {}  # a lost cursor re-derives its stand-downs from the journal
+    run = run_regen(journal, targets, state,
+                    apply=bool(getattr(ctx.args, "apply", False)))
+    if run.next_state != state:
+        Path(state_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(state_path).write_text(
+            json.dumps(run.next_state, indent=1, sort_keys=True),
+            encoding="utf-8")
+    journal.close()
+    return _emit(ctx, run.found)
+
+
 def _emit_flag_events(ctx, plan) -> tuple[list[str], dict] | Found:
     """The apply run's emission half (issue #1183): append each
     newly raised flag's journal event and route its signals to
