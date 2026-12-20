@@ -290,13 +290,22 @@ def standing_from_record(record: dict) -> list[StandingWorker]:
 def desks_from_record(record: dict) -> set[str]:
     """The journal's desk set in a state record: every desk
     the state computation has seen in its window — the
-    record's own ``desks`` map, whose entries stand on any
-    presence at all, workers open or finished alike. This is
+    record's own ``desks`` map carries the house's declared
+    population whole (GR #1436) — standing alone is the
+    population's, not presence — so presence is read as the
+    record evidences it: an entry carrying a last moment or
+    any worker, open or finished alike. This is
     the presence the desk-scale class reads against: a desk
     in this set has a journal presence; a desk absent from
     it has none in the computation's window."""
-    return {str(name) for name in (record.get("desks") or {})
-            if str(name)}
+    out: set[str] = set()
+    for name, desk in (record.get("desks") or {}).items():
+        if not str(name):
+            continue
+        desk = desk or {}
+        if desk.get("last") is not None or desk.get("workers"):
+            out.add(str(name))
+    return out
 
 
 def live_from_workers(records, now: float | None = None) -> list[LiveSeat]:

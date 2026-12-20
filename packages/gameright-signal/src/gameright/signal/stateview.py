@@ -71,7 +71,16 @@ named value in both forms — behind the window's head
 moment is marked stale on its record and counted in
 ``workersStale`` beside the running figure, never in
 it; the series and the point read keep the structural
-counts, as the fold's do.
+counts, as the fold's do. The record's desks are the
+house's declared population (GR #1436, ``house_desks``
+below, statefold.HOUSE_DESKS in SQL form): every desk
+of the house stands in the record, working or not; the
+desk set is the population plus any foreign desk
+standing on a lifecycle-carrying worker (GR #1323's
+automatic presence), the counts' desk figure is that
+set, and a name carried by no lifecycle — machinery,
+a specimen — keys no desk, its workers joining no
+desk's list.
 
 Postgres 15 is the floor (the deployment's server;
 regexp_instr-era functions are avoided, but the schema
@@ -1137,7 +1146,20 @@ SUBJECTS: tuple[str, ...] = (
         past_start boolean; e2 jsonb;
         shade_steps int[] := ARRAY[58, 42, 68, 32, 50, 74];
         desk_workers jsonb; rec jsonb;
-        standing_desks text[] := '{}';
+        -- The house's desks (GR #1436): the declared
+        -- population, statefold.HOUSE_DESKS in SQL form —
+        -- the same names in the same order, held to one
+        -- output by the parity fixture. A desk stands
+        -- because it exists. The record's desk set is
+        -- this population plus any foreign desk standing
+        -- on a lifecycle-carrying worker (GR #1323's
+        -- automatic presence), computed below as
+        -- desk_names; no other fact keys a desk.
+        house_desks text[] := ARRAY[
+            'Main Chat', 'DepthDriver', 'GameRight',
+            'WhatDwellsBelow', 'Marketing', 'Cutter',
+            'The Critic', 'Man on the Street', 'Isekai'];
+        desk_names text[] := '{}';
         open_workers int := 0;
         stale_workers int := 0;
         head_at double precision;
@@ -1651,36 +1673,35 @@ SUBJECTS: tuple[str, ...] = (
                 ELSE
                     open_workers := open_workers + 1;
                 END IF;
-                IF NOT ((cur->>'desk') = ANY(standing_desks)) THEN
-                    standing_desks := standing_desks
-                                      || (cur->>'desk');
-                END IF;
             END IF;
         END LOOP;
 
-        -- Desk-level items still open name their desks
-        -- standing too (the counts' second clause).
-        FOR key IN SELECT jsonb_object_keys(items) LOOP
-            rec := items->key;
-            IF rec->>'worker' IS NULL AND rec->>'desk' IS NOT NULL
-               AND rec->'workLatest' IS NOT NULL
-               AND rec->'workLatest' <> 'null'::jsonb
-               AND signal_type_class(rec->'workLatest'->>'type')
-                   IN ('move', 'wait', 'blocked')
-               AND NOT ((rec->>'desk') = ANY(standing_desks)) THEN
-                standing_desks := standing_desks || (rec->>'desk');
-            END IF;
-        END LOOP;
+        -- The record's desk set (GR #1436): the declared
+        -- population, plus any foreign desk standing on a
+        -- lifecycle-carrying worker (GR #1323) — a worker
+        -- whose lifecycles map stands non-empty. A name
+        -- carried by no worker, or only by job holders,
+        -- stands in no desk.
+        SELECT coalesce(array_agg(n), '{}')
+            INTO desk_names
+        FROM (
+            SELECT unnest(house_desks) AS n
+            UNION
+            SELECT value->>'desk'
+            FROM jsonb_each(workers)
+            WHERE value->'lifecycles' IS NOT NULL
+              AND value->'lifecycles' <> '{}'::jsonb
+              AND coalesce(value->>'desk', '') <> ''
+        ) u;
 
-        -- The desks: the style, the worker lists in
-        -- creation order with their shades, the last
-        -- moment standing.
+        -- The desks: the set above, each with its style,
+        -- the worker lists in creation order with their
+        -- shades, the last moment standing. A worker
+        -- under a name outside the set joins no desk's
+        -- list; a desk no fact names stands empty, its
+        -- last moment null.
         FOR key IN
-            SELECT name FROM (
-                SELECT jsonb_object_keys(dacc) AS name
-                UNION
-                SELECT value->>'desk' FROM jsonb_each(workers)
-            ) u
+            SELECT unnest(desk_names) AS name
         LOOP
             desk_workers := '[]'::jsonb;
             idx := 0;
@@ -1752,7 +1773,7 @@ SUBJECTS: tuple[str, ...] = (
                                  THEN 'null'::jsonb
                                  ELSE reported->'at' END),
             'counts', jsonb_build_object(
-                'desks', coalesce(array_length(standing_desks, 1), 0),
+                'desks', coalesce(array_length(desk_names, 1), 0),
                 'workers', open_workers,
                 'jobHolders', job_holders,
                 'workersStale', stale_workers),
@@ -1792,6 +1813,12 @@ SERIES_AND_VIEW: tuple[str, ...] = (
         mi int; moment double precision;
         s record; smp jsonb;
         users_val int; dcount int; wcount int;
+        -- The house's desks (GR #1436): the declared
+        -- population, statefold.HOUSE_DESKS in SQL form.
+        house_desks text[] := ARRAY[
+            'Main Chat', 'DepthDriver', 'GameRight',
+            'WhatDwellsBelow', 'Marketing', 'Cutter',
+            'The Critic', 'Man on the Street', 'Isekai'];
     BEGIN
         PERFORM signal_stage(p_max_seq, p_since);
         SELECT max(x) INTO max_moment FROM unnest(p_moments) AS x;
@@ -1894,7 +1921,7 @@ SERIES_AND_VIEW: tuple[str, ...] = (
             -- this moment confers nothing (GR #1539), as
             -- the fold's prefix fold judges it.
             SELECT count(*) INTO wcount
-            FROM sv_lc w
+FROM sv_lc w
             WHERE EXISTS (
                 SELECT 1
                 FROM jsonb_array_elements_text(w.keys) k
@@ -1906,24 +1933,31 @@ SERIES_AND_VIEW: tuple[str, ...] = (
                           WHERE c.ikey = k AND c.at <= moment
                           ORDER BY c.at DESC, c.seq DESC
                           LIMIT 1), false));
+            -- The desks figure at a moment (GR #1436):
+            -- the declared population, standing at every
+            -- moment by existing, plus any foreign desk
+            -- whose lifecycle standing has begun by the
+            -- moment (GR #1323) — the lifecycle steps
+            -- applied so far name them, as the fold's
+            -- finish reads its own desks. A foreign
+            -- desk's standing on items the board has
+            -- closed by the moment confers nothing
+            -- (GR #1539), as the workers figure above
+            -- judges it; the declared population stands
+            -- regardless — desks never dissolve.
             SELECT count(*) INTO dcount FROM (
-                SELECT desk FROM sv_lc w
-                WHERE EXISTS (
-                    SELECT 1
-                    FROM jsonb_array_elements_text(w.keys) k
-                    WHERE NOT coalesce((
-                            SELECT c.closed FROM sv_item_closed c
-                            WHERE c.ikey = k AND c.at <= moment
-                            ORDER BY c.at DESC, c.seq DESC
-                            LIMIT 1), false))
+                SELECT unnest(house_desks) AS desk
                 UNION
-                SELECT desk FROM sv_items
-                WHERE kind = 'job' AND latest_class <> 'terminal'
-                  AND worker IS NOT NULL AND desk IS NOT NULL
-                UNION
-                SELECT desk FROM sv_items
-                WHERE worker IS NULL AND desk IS NOT NULL
-                  AND work_class IN ('move', 'wait', 'blocked')
+                SELECT wdesk FROM sv_lc w
+                WHERE wdesk IS NOT NULL
+                  AND EXISTS (
+                      SELECT 1
+                      FROM jsonb_array_elements_text(w.keys) k
+                      WHERE NOT coalesce((
+                              SELECT c.closed FROM sv_item_closed c
+                              WHERE c.ikey = k AND c.at <= moment
+                              ORDER BY c.at DESC, c.seq DESC
+                              LIMIT 1), false))
             ) u;
             users_val := 0;
             IF p_samples IS NOT NULL

@@ -309,6 +309,40 @@ def door_two_desk_feed() -> dict:
     return {"events": events, "served_at": now, "viewers": 1}
 
 
+def population_feed() -> dict:
+    """The desk population specimen (#1436): the drawn desk
+    set is the declared population, not the feed's activity.
+    One desk's only worker has finished (GameRight), one
+    desk works (DepthDriver), the rest of the house never
+    appears — and two names the old fold keyed forever
+    stand in the feed: a specimen's stamp on an item alone,
+    and the queue poller's job. The drawn set is the nine,
+    exactly: the finished worker's desk stands empty, the
+    silent desks stand, and neither specimen name keys a
+    desk."""
+    now = int(time.time())
+    events = [
+        _worker("GameRight", "w-done", "GameRight#1436",
+                now - 1200),
+        {"type": "worker finished", "occurred_at": now - 300,
+         "sub_contact": "GameRight", "worker": "w-done",
+         "refs": {"issue_ref": "GameRight#1436"}},
+        _worker("DepthDriver", "w-live", "DepthDriver#2601",
+                now - 900),
+        {"type": "issue.opened", "occurred_at": now - 800,
+         "sub_contact": "Specimen Desk",
+         "repo": "ViraXVespa/GameRight",
+         "refs": {"issue": 9999},
+         "summary": "ViraXVespa/GameRight#9999 Issue opened: "
+                    "A specimen the census caught"},
+        {"type": "job started", "occurred_at": now - 700,
+         "sub_contact": "queue-poller", "worker": "poller-1",
+         "refs": {"job_id": "job-specimen-1"}},
+    ]
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
 def door_tall_feed() -> dict:
     """The floor specimen (#1162): one desk, twenty workers
     in two doors of ten — a column tall enough that the fit
@@ -2309,7 +2343,8 @@ class SignalingFitTests(unittest.TestCase):
     def _stack_rows(self, page) -> dict:
         return page.evaluate("""() => {
           const nodes = [...nodeById.values()];
-          const desk = nodes.find(n => n.kind === 'desk');
+          const desk = nodes.find(
+            n => n.id === 'desk:GameRight');
           const workers = nodes.filter(n => n.kind === 'worker')
             .map(n => ({ id: n.id, x: n.x, y: n.y }));
           const rows = [];
@@ -2384,7 +2419,8 @@ class SignalingFitTests(unittest.TestCase):
             self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const nodes = [...nodeById.values()];
-              const desk = nodes.find(n => n.kind === 'desk');
+              const desk = nodes.find(
+                n => n.id === 'desk:GameRight');
               const at = id => nodes.find(
                 n => n.kind === 'worker' && n.id.endsWith(id));
               const pick = id => { const n = at(id);
@@ -2419,22 +2455,35 @@ class SignalingFitTests(unittest.TestCase):
         # Her direction (GR #1350, 2026-12-19): "Your
         # current desk layout is a horizontally aligned
         # line. They should be offset vertically so they
-        # can be better grouped for visibility." Seven
-        # desks stand in the wide set: under the grouped
-        # dealing no two desks share a top — every desk's
-        # y is its own, the offsets growing in dealing
-        # order — and the desks spread across more than
-        # one row and more than one column, grouped in the
-        # area instead of strung along it. The fit holds
-        # over the dealing as over every form before it.
+        # can be better grouped for visibility." The wide
+        # set stands composed (GR #1436): the population's
+        # desk nodes — eight, Main Chat standing as the
+        # root — plus the feed's one foreign desk on its
+        # workers' lifecycles (Grok); the feed's other
+        # names resolve into the population through the
+        # naming table's aliases (DepthDriver HQ to
+        # DepthDriver, WDB hub to WhatDwellsBelow), as
+        # they always have. Under the grouped dealing no
+        # two desks
+        # share a top — every desk's y is its own, the
+        # offsets growing in dealing order — and the desks
+        # spread across more than one row and more than
+        # one column, grouped in the area instead of strung
+        # along it. The fit holds over the dealing as over
+        # every form before it.
         holder = {"feed": wide_shaped_feed()}
         page = self._open(holder)
         try:
             self._stand_full_set(page)
             places = self._desk_places(page)
-            self.assertEqual(len(places), 7)
+            self.assertEqual(sorted(places), sorted(
+                "desk:" + name for name in (
+                    "DepthDriver", "GameRight",
+                    "WhatDwellsBelow", "Marketing", "Cutter",
+                    "The Critic", "Man on the Street", "Isekai",
+                    "Grok")))
             ys = [p["y"] for p in places.values()]
-            self.assertEqual(len(set(ys)), 7,
+            self.assertEqual(len(set(ys)), len(places),
                              "two desks share a top: the line "
                              "stands")
             xs = {p["x"] for p in places.values()}
@@ -2443,6 +2492,45 @@ class SignalingFitTests(unittest.TestCase):
             self.assertLessEqual(facts["scrollW"], facts["clientW"])
             self.assertLessEqual(facts["scrollH"], facts["clientH"])
             self.assertEqual(facts["outside"], 0)
+        finally:
+            page.close()
+
+    def test_the_desk_set_is_the_population_not_the_feed(self):
+        # GR #1436: desks never dissolve. The drawn desk set
+        # is the declared population — the desks with chats
+        # in the house — whatever the feed carries: a desk
+        # whose last worker finished stands drawn, empty; a
+        # desk the feed never names stands; and a name the
+        # fold once keyed forever — a specimen's stamp, the
+        # queue poller's job — keys no desk at all.
+        holder = {"feed": population_feed()}
+        page = self._open(holder)
+        try:
+            self._stand_full_set(page)
+            desks = page.evaluate("""() => [...document
+              .querySelectorAll('#tree [data-node^="desk:"]')]
+              .map(n => n.getAttribute('data-node'))""")
+            # The population stands drawn whole: eight desk
+            # nodes, and the ninth — Main Chat — stands as
+            # the root itself, the graph's head under its own
+            # name, as it always has.
+            self.assertEqual(sorted(desks), sorted(
+                "desk:" + name for name in (
+                    "DepthDriver", "GameRight",
+                    "WhatDwellsBelow", "Marketing", "Cutter",
+                    "The Critic", "Man on the Street",
+                    "Isekai")),
+                "the drawn desk set is the population")
+            self.assertIsNotNone(page.query_selector(
+                '#tree [data-node="root"]'),
+                "the main desk stands as the root")
+            workers = page.evaluate("""() => [...document
+              .querySelectorAll('#tree [data-node^="worker:"]')]
+              .map(n => n.getAttribute('data-node'))""")
+            self.assertEqual(workers,
+                             ["worker:DepthDriver|w-live"],
+                             "the finished worker dissolved; "
+                             "its desk stands empty")
         finally:
             page.close()
 
@@ -3215,15 +3303,17 @@ class SignalingFitTests(unittest.TestCase):
             # widgets stand with their panels shut, the
             # Agents widget's face the Desks monitor's
             # widget; the counters stand exact over this
-            # feed (one desk standing, two workers open of
-            # the three who started, the feed's one viewer),
-            # read here from the Agents panel's own stats —
-            # and the fit holds with the panel collapsed.
+            # feed (the desk population standing — the
+            # house's nine, GR #1436 — two workers open of
+            # the three who started, the feed's one
+            # viewer), read here from the Agents panel's
+            # own stats — and the fit holds with the panel
+            # collapsed.
             facts = self._panel_facts(page)
             self.assertTrue(facts["panelHidden"])
             self.assertFalse(facts["panelVisible"])
             self.assertEqual(facts["counts"],
-                             {"users": "1", "desks": "1",
+                             {"users": "1", "desks": "9",
                               "workers": "2"})
             self.assertEqual(facts["selected"], "desks")
             self.assertEqual(facts["identity"], None)
@@ -3720,20 +3810,23 @@ class SignalingFitTests(unittest.TestCase):
             # An empty journal states no figures: the rows
             # stand hidden rather than reading a stillness
             # into silence. The scene stands in its resting
-            # state (§6.1): no node stands — presence is
-            # earned by the first signal — and the empty
-            # text stands over it; the monitor panel stands
-            # collapsed over it, as it stands on every load,
-            # the Agents panel's counters reading the empty
-            # house, and the bar carries its four widgets —
-            # the Agents widget's face the Desks monitor's,
-            # the others named for their panels (GR #1351).
+            # state (§6.1): no node is drawn — the boards
+            # stand down and no worker stands — and the
+            # empty text stands over it, the house reading
+            # empty on the work's absence, not the desks'
+            # (GR #1436: the population stands in the
+            # record regardless, and the Desks counter
+            # reads it); the monitor panel stands collapsed
+            # over it, as it stands on every load, and the
+            # bar carries its four widgets — the Agents
+            # widget's face the Desks monitor's, the others
+            # named for their panels (GR #1351).
             self.assertTrue(facts["panelHidden"])
             self.assertTrue(facts["figHidden"])
             self.assertEqual(facts["figCount"], 0)
             self.assertTrue(facts["emptyShown"])
             self.assertEqual(facts["treeNodes"], 0)
-            self.assertEqual(facts["panelCounts"], ["0", "0", "0"])
+            self.assertEqual(facts["panelCounts"], ["0", "9", "0"])
             self.assertEqual(facts["barNames"],
                              ["Desks", "Work", "Board", "Triggers"])
             self.assertEqual(facts["barCounters"], 4)
@@ -4840,7 +4933,10 @@ class SignalingFitTests(unittest.TestCase):
             holder: read(node('worker:DepthDriver|gpu-feeder')) };
         }""")
         self.assertEqual(facts["monitors"]["Workers"], "1")
-        self.assertEqual(facts["monitors"]["Desks"], "2")
+        # The desks figure is the population (GR #1436):
+        # the house's nine stand in the count, not the
+        # feed's two desks with work in hand.
+        self.assertEqual(facts["monitors"]["Desks"], "9")
         self.assertIsNotNone(facts["holder"])
         self.assertIsNotNone(facts["stale"])
         self.assertIn(" stale", " " + facts["stale"]["cls"])
@@ -4902,9 +4998,12 @@ class SignalingFitTests(unittest.TestCase):
             }""")
             self.assertEqual(facts["drawn"], 1)
             self.assertEqual(facts["bar"]["Workers"], "3")
-            self.assertEqual(facts["bar"]["Desks"], "2")
+            # The served record's desk figure is the
+            # population (GR #1436): the house's nine stand
+            # in the count, not the feed's two active desks.
+            self.assertEqual(facts["bar"]["Desks"], "9")
             self.assertEqual(facts["row"]["Workers"], "3")
-            self.assertEqual(facts["row"]["Desks"], "2")
+            self.assertEqual(facts["row"]["Desks"], "9")
         finally:
             page.close()
 
