@@ -1079,7 +1079,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 69349,
+    "bytes": 70166,
     "raises": [
       {
         "from": null,
@@ -1314,6 +1314,12 @@
         "to": 69349,
         "reason": "docs/signal.md states the monitors' figures source (the served counts) under GR #1478",
         "issue": "#1478"
+      },
+      {
+        "from": 69349,
+        "to": 70166,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
       }
     ]
   },
@@ -1907,7 +1913,7 @@
   },
  {
     "component": "guides",
-    "bytes": 802382,
+    "bytes": 803199,
     "raises": [
       {
         "from": null,
@@ -2490,6 +2496,12 @@
         "to": 802382,
         "reason": "docs/signal.md states the monitors' figures source (the served counts) under GR #1478",
         "issue": "#1478"
+      },
+      {
+        "from": 802382,
+        "to": 803199,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
       }
     ]
   },
