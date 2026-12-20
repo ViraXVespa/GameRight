@@ -6569,7 +6569,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 28407,
+    "bytes": 28986,
     "raises": [
       {
         "from": 10352,
@@ -6678,12 +6678,18 @@
         "to": 28407,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 28407,
+        "to": 28986,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
       }
     ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-    "bytes": 31143,
+    "bytes": 31942,
     "raises": [
       {
         "from": 12726,
@@ -6750,6 +6756,12 @@
         "to": 31143,
         "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
         "issue": "#1227"
+      },
+      {
+        "from": 31143,
+        "to": 31942,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
       }
     ]
   },
@@ -7000,6 +7012,18 @@
         "to": 25232,
         "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
         "issue": "#1227"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/regate.py",
+    "bytes": 17601,
+    "raises": [
+      {
+        "from": null,
+        "to": 17601,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
       }
     ]
   },
@@ -7374,6 +7398,18 @@
         "to": 16016,
         "reason": "the #946 witness loop's W2 case forms: the prove case fixtures declare the interpreter single-quoted, the grammar witnesses write it escaped",
         "issue": "#946"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_regate.py",
+    "bytes": 14097,
+    "raises": [
+      {
+        "from": null,
+        "to": 14097,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
       }
     ]
   },
@@ -9557,7 +9593,7 @@
   },
   {
     "component": "prove",
-    "bytes": 1255588,
+    "bytes": 1275369,
     "raises": [
       {
         "from": null,
@@ -9660,6 +9696,12 @@
         "to": 1979659,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
         "issue": "#1464"
+      },
+      {
+        "from": 1255588,
+        "to": 1275369,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
       }
     ]
   },
