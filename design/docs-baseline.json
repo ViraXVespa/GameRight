@@ -1079,7 +1079,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 70105,
+    "bytes": 70253,
     "raises": [
       {
         "from": null,
@@ -1320,6 +1320,12 @@
         "to": 70105,
         "reason": "GR #1309: the component-guides total takes up the same signal.md growth (+756, the staffing consumer census entry) against the main that moved under the resume (PR #1524's landing banked its own docs growth first); the file-level raise stands recorded above it",
         "issue": "#1309"
+      },
+      {
+        "from": 70105,
+        "to": 70253,
+        "reason": "GR #1461's standing-form statement in docs/signal.md: the head's name and the chain's unparented form stated where the retired form stood",
+        "issue": "#1461"
       }
     ]
   },
@@ -1913,7 +1919,7 @@
   },
  {
     "component": "guides",
-    "bytes": 803138,
+    "bytes": 803286,
     "raises": [
       {
         "from": null,
@@ -2502,6 +2508,12 @@
         "to": 803138,
         "reason": "GR #1309: the component-guides total takes up the same signal.md growth (+756, the staffing consumer census entry) against the main that moved under the resume (PR #1524's landing banked its own docs growth first); the file-level raise stands recorded above it",
         "issue": "#1309"
+      },
+      {
+        "from": 803138,
+        "to": 803286,
+        "reason": "GR #1461's standing-form statement in docs/signal.md: the head's name and the chain's unparented form stated where the retired form stood",
+        "issue": "#1461"
       }
     ]
   },
