@@ -73,6 +73,21 @@ class GhCliSourceTest(unittest.TestCase):
             "closingIssuesReferences": [{"number": 9}],
         },
     }
+    CHECK_RUNS = {
+        "total_count": 2,
+        "check_runs": [
+            {"name": "tests", "status": "completed", "conclusion": "failure",
+             "check_suite": {"id": 55}},
+            {"name": "lint", "status": "completed", "conclusion": "success",
+             "check_suite": {"id": 55}},
+        ],
+    }
+    CHECK_SUITES = {
+        "total_count": 1,
+        "check_suites": [
+            {"id": 55, "status": "completed", "latest_check_runs_count": 2},
+        ],
+    }
     ISSUE_COMMENTS = [{
         "id": 50, "body": "a note", "user": {"login": "SomeWorker"},
         "created_at": "2026-12-17T05:10:00Z", "updated_at": "2026-12-17T05:10:00Z",
@@ -87,6 +102,7 @@ class GhCliSourceTest(unittest.TestCase):
     def setUp(self):
         self.view_calls = []
         self.fail_views = set()
+        self.fail_checks = False
 
     def runner(self, argv):
         joined = " ".join(argv)
@@ -96,6 +112,14 @@ class GhCliSourceTest(unittest.TestCase):
             if number in self.fail_views:
                 raise RuntimeError("gh flaked")
             return json.dumps(self.VIEWS[number])
+        if "check-runs" in joined:
+            if self.fail_checks:
+                raise RuntimeError("gh flaked")
+            return json.dumps(self.CHECK_RUNS)
+        if "check-suites" in joined:
+            if self.fail_checks:
+                raise RuntimeError("gh flaked")
+            return json.dumps(self.CHECK_SUITES)
         if "issues?state=all" in joined:
             return json.dumps(self.ISSUES)
         if "pulls?state=all" in joined:
@@ -151,6 +175,22 @@ class GhCliSourceTest(unittest.TestCase):
         self.assertIsNone(pr.mergeable)
         self.assertEqual(pr.checks, "none")
         self.assertEqual(pr.closing_refs, ())
+
+    def test_checks_for_maps_the_verdict_facts(self):
+        # The settled-red derivation's read (GR #1479): runs
+        # and suites in the verdict core's REST words, the
+        # suite each run belongs to riding along for the
+        # suite-agreement leg.
+        runs, suites = self.source().checks_for(GR, "abc1234def")
+        self.assertEqual(
+            runs,
+            [{"name": "tests", "status": "completed", "conclusion": "failure", "suite": 55},
+             {"name": "lint", "status": "completed", "conclusion": "success", "suite": 55}])
+        self.assertEqual(suites, [{"id": 55, "status": "completed", "expected": 2}])
+
+    def test_checks_for_failure_reads_as_no_facts(self):
+        self.fail_checks = True
+        self.assertIsNone(self.source().checks_for(GR, "abc1234def"))
 
 
 if __name__ == "__main__":

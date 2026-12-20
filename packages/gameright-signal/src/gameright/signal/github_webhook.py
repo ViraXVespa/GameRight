@@ -5,6 +5,21 @@ paths see is one event to the router. The subscribed set
 includes ``issue_comment`` and pull-request review comments,
 not only state changes.
 
+A ``check_run`` delivery derives one event only (GR #1479):
+the settled red. One run's conclusion is not a settlement,
+so the delivery itself is judged against the head's whole
+check set, read live through the caller's ``checks_reader``
+— every suite for the head completed with its run count
+met, and the watcher's verdict core (``gameright.core.
+watchverdict``, the brain every trigger path shares, so a
+verdict cannot differ by door) settled on the runs. Settled
+red emits ``ci.red`` under the poll path's own source key,
+so the two paths' settled reds are one event to the router;
+red-so-far and settled green emit nothing. Without a reader
+the delivery derives nothing, exactly as before: a bare
+intake has no GitHub read configured, and no settlement is
+ever fabricated from the delivery alone.
+
 Split from githubadapter.py at the file cap: webhook intake,
 poll differ, and live source are the module's three named
 joints. The comment derivation both paths share stays in
@@ -12,6 +27,10 @@ githubadapter.py, where the poll path also consumes it.
 """
 
 from __future__ import annotations
+
+from typing import Callable
+
+from gameright.core.watchverdict import verdict_for_runs
 
 from .envelope import Event, make_event
 from .githubadapter import (
@@ -21,6 +40,16 @@ from .githubadapter import (
     _comment_events,
     parse_ts,
 )
+
+#: The live check-set read the settled-red derivation judges
+#: through: (repo, head sha) -> (run facts, suite facts), or
+#: None when the read failed. Run facts carry ``name``,
+#: ``status``, ``conclusion`` in the REST words the verdict
+#: core speaks, plus the ``suite`` each run belongs to; suite
+#: facts carry ``id``, ``status`` and ``expected`` (the
+#: suite's own run count). Supplied by the deployment (the
+#: live source's ``checks_for``); tests supply a stub.
+ChecksReader = Callable[[str, str], tuple[list[dict], list[dict]] | None]
 
 
 # ----------------------------------------------------------------
@@ -34,25 +63,106 @@ def _pr_refs(pr: dict) -> dict:
     return {"pr": pr["number"], "url": pr.get("html_url", "")}
 
 
+def _check_run_events(
+    payload: dict,
+    *,
+    observed_at: float,
+    checks_reader: ChecksReader | None,
+) -> list[Event]:
+    """The settled-red derivation (GR #1479): a completed
+    check run's delivery, judged against its head's whole
+    check set. The terminal rule is the verdict core's own:
+    every suite for the head completed with its run count
+    met, and every known run completed — a run carrying a
+    conclusion on an uncompleted status is the glitch shape
+    and holds the verdict, never fires it. Only a settled
+    red emits, once per PR standing on the head, under the
+    poll path's source key."""
+    if checks_reader is None or payload.get("action") != "completed":
+        return []
+    run = payload.get("check_run") or {}
+    sha = run.get("head_sha") or ""
+    if not sha:
+        return []
+    repo = (payload.get("repository") or {}).get("full_name", "")
+    candidates = []
+    for pr in run.get("pull_requests") or []:
+        if (pr.get("head") or {}).get("sha") != sha:
+            continue
+        number = pr.get("number")
+        if number is not None:
+            candidates.append(int(number))
+    if not candidates:
+        return []
+    facts = checks_reader(repo, sha)
+    if facts is None:
+        return []
+    runs, suites = facts
+    if not suites:
+        return []
+    for suite in suites:
+        if suite.get("status") != "completed" or suite.get("expected") is None:
+            return []
+        if sum(1 for r in runs if r.get("suite") == suite.get("id")) < suite["expected"]:
+            return []
+    verdict = verdict_for_runs(runs)
+    if not verdict["settled"] or verdict["verdict"] != "red":
+        return []
+    failing = verdict["failing"]
+    names = ", ".join(
+        f"{fact['name']} ({fact['conclusion']})" for fact in failing
+    )
+    events: list[Event] = []
+    for number in candidates:
+        events.append(
+            make_event(
+                "ci.red",
+                occurred_at=parse_ts(run.get("completed_at")),
+                observed_at=observed_at,
+                provenance="observed",
+                source_key=f"github:{repo}:pr:{number}:ci.red@{sha}",
+                source_record={"check_run": run, "checks": {"runs": runs, "suites": suites}},
+                ingress="github-webhook",
+                repo=repo,
+                refs={
+                    "pr": number,
+                    "url": f"https://github.com/{repo}/pull/{number}",
+                    "checks_state": "failure",
+                    "head_sha": sha,
+                    "failing": [fact["name"] for fact in failing],
+                },
+                summary=f"{repo}#{number} CI red (settled red on {sha[:7]}: {names})",
+            )
+        )
+    return events
+
+
 def events_from_webhook(
     config: AdapterConfig,
     event_name: str,
     payload: dict,
     *,
     observed_at: float,
+    checks_reader: ChecksReader | None = None,
 ) -> list[Event]:
     """Derive envelope events from one webhook delivery.
 
     ``event_name`` is the X-GitHub-Event value; ``payload`` the
     parsed JSON body. Deliveries outside the subscribed set derive
-    nothing.
+    nothing. ``checks_reader`` is the live check-set read the
+    ``check_run`` derivation judges through (see the module
+    docstring); without one, a check-run delivery derives nothing.
     """
     repo = (payload.get("repository") or {}).get("full_name", "")
     action = payload.get("action", "")
     ingress = "github-webhook"
     events: list[Event] = []
 
-    if event_name == "issues":
+    if event_name == "check_run":
+        events.extend(
+            _check_run_events(payload, observed_at=observed_at, checks_reader=checks_reader)
+        )
+    elif event_name == "issues":
         issue = payload["issue"]
         n = issue["number"]
         verb = {"opened": "issue.opened", "closed": "issue.closed", "reopened": "issue.reopened"}.get(action)

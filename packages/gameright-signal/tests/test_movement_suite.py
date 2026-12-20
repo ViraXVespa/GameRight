@@ -480,6 +480,59 @@ class MovementSuiteTests(unittest.TestCase):
         assert clear.carried and clear.board_numbers["board_open"] == 0
         world.close()
 
+    def test_item9_settled_red_routes_to_the_desk(self):
+        # GR #1479: a check-run delivery whose head stands
+        # settled red derives ci.red at the intake, and the
+        # router carries it to the desk as pr.red — no seat
+        # takes a watcher read for the firing to happen. A
+        # head still in flight derives nothing and routes
+        # nothing.
+        from gameright.signal.githubadapter import AdapterConfig
+        from gameright.signal.github_webhook import events_from_webhook
+
+        world = World(self.tmp_path)
+        world.baseline()
+        payload = {
+            "action": "completed",
+            "repository": {"full_name": R},
+            "check_run": {
+                "id": 101, "name": "tests", "head_sha": "abc1234def",
+                "status": "completed", "conclusion": "failure",
+                "completed_at": "2026-12-17T12:01:00Z",
+                "check_suite": {"id": 55},
+                "pull_requests": [{
+                    "number": 31,
+                    "head": {"ref": "seat/fixture", "sha": "abc1234def"},
+                    "base": {"ref": "main", "sha": "0000000aaa"},
+                }],
+            },
+        }
+        suites = [{"id": 55, "status": "completed", "expected": 2}]
+        in_flight = ([
+            {"name": "tests", "status": "completed", "conclusion": "failure", "suite": 55},
+            {"name": "lint", "status": "in_progress", "conclusion": None, "suite": 55},
+        ], suites)
+        world.ingest(events_from_webhook(
+            AdapterConfig(repos=(R,)), "check_run", payload,
+            observed_at=world.now, checks_reader=lambda repo, sha: in_flight))
+        world.process()
+        assert world.find("pr.red") == []
+        settled_red = ([
+            {"name": "tests", "status": "completed", "conclusion": "failure", "suite": 55},
+            {"name": "lint", "status": "completed", "conclusion": "success", "suite": 55},
+        ], suites)
+        world.ingest(events_from_webhook(
+            AdapterConfig(repos=(R,)), "check_run", payload,
+            observed_at=world.now, checks_reader=lambda repo, sha: settled_red))
+        world.process()
+        reds = world.find("pr.red")
+        assert len(reds) == 1
+        assert reds[0].receiver == "desk"
+        assert reds[0].refs == {"pr": 31, "repo": R}
+        journal_types = [ev.type for _seq, ev in world.journal.read().events]
+        assert journal_types.count("ci.red") == 1
+        world.close()
+
     def test_item10_concurrent_ingress(self):
         import threading
         from http.server import ThreadingHTTPServer

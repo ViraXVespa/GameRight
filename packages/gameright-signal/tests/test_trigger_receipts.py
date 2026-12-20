@@ -160,5 +160,93 @@ class WebhookReceiptTests(unittest.TestCase):
         self.assertEqual(len(self.receipts()), 1)
 
 
+def check_run_body() -> bytes:
+    return json.dumps({
+        "action": "completed",
+        "repository": {"full_name": REPO},
+        "check_run": {
+            "id": 101, "name": "tests", "head_sha": "abc1234def",
+            "status": "completed", "conclusion": "failure",
+            "completed_at": "2026-12-18T10:05:00Z",
+            "check_suite": {"id": 55},
+            "pull_requests": [{
+                "number": 11,
+                "head": {"ref": "seat/fixture", "sha": "abc1234def"},
+                "base": {"ref": "main", "sha": "0000000aaa"},
+            }],
+        },
+    }).encode("utf-8")
+
+
+class WebhookCheckRunReceiptTests(unittest.TestCase):
+    """The settled red at the intake's own door (GR #1479,
+    and GR #1514's shrink): a check-run delivery whose head
+    stands settled red derives its ``ci.red`` and earns no
+    quiet receipt; one whose head has not settled red keeps
+    the receipt — its class is the genuinely unmoved, and it
+    shrinks by exactly the settled reds."""
+
+    RED_RUNS = [
+        {"name": "tests", "status": "completed", "conclusion": "failure", "suite": 55},
+        {"name": "lint", "status": "completed", "conclusion": "success", "suite": 55},
+    ]
+    SUITES = [{"id": 55, "status": "completed", "expected": 2}]
+
+    def setUp(self):
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self.tmp_path = Path(self._tmpdir.name)
+        self.journal = SqliteJournal(self.tmp_path / "journal.db")
+        tokens = TokenStore(self.tmp_path / "tokens.json")
+        tokens.issue("reader")
+        self.facts = (self.RED_RUNS, self.SUITES)
+        self.server = ThreadingHTTPServer(
+            ("127.0.0.1", 0),
+            make_handler(self.journal, tokens, SECRET,
+                         checks_reader=lambda repo, sha: self.facts),
+        )
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever,
+                         daemon=True).start()
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.journal.close()
+        self._tmpdir.cleanup()
+
+    def post(self, body: bytes):
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/webhooks/github",
+            data=body, method="POST")
+        request.add_header("X-Hub-Signature-256", sign(body))
+        request.add_header("X-GitHub-Event", "check_run")
+        request.add_header("X-GitHub-Delivery", "delivery-ci-1")
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return response.status, json.loads(response.read())
+
+    def events(self):
+        read = self.journal.read(from_seq=1)
+        return [ev for _, ev in read.events]
+
+    def test_a_settled_red_derives_its_event_and_no_receipt(self):
+        status, payload = self.post(check_run_body())
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["appended"], 1)
+        self.assertEqual([ev.type for ev in self.events()], ["ci.red"])
+        self.assertEqual(self.events()[0].refs["pr"], 11)
+
+    def test_a_red_so_far_delivery_keeps_its_quiet_receipt(self):
+        self.facts = ([
+            {"name": "tests", "status": "completed", "conclusion": "failure", "suite": 55},
+            {"name": "lint", "status": "in_progress", "conclusion": None, "suite": 55},
+        ], self.SUITES)
+        status, payload = self.post(check_run_body())
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["appended"], 0)
+        events = self.events()
+        self.assertEqual([ev.type for ev in events], ["trigger.fired"])
+        self.assertEqual(events[0].refs["outcome"], "quiet")
+        self.assertIn("check_run", events[0].refs["detail"])
+
+
 if __name__ == "__main__":
     unittest.main()
