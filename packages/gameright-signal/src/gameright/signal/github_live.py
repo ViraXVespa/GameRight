@@ -214,6 +214,48 @@ class GhCliSource:
             )
         return records
 
+    def checks_for(self, repo: str, sha: str) -> tuple[list[dict], list[dict]] | None:
+        """One head's check facts (GR #1479): the runs and
+        suites the watcher's verdict core judges, in its REST
+        words — the ``get_check_runs`` read and its suites
+        sibling, read live for exactly the head a check-run
+        delivery names. A failed read returns None: the
+        derivation degrades to silence for that delivery, and
+        no settlement is ever judged over an unread head. The
+        reads are single pages of 100 — a head carrying more
+        runs than that stands beyond the house's scale, and
+        the bound stands here rather than in a paginate the
+        object-shaped answers do not survive."""
+        try:
+            runs_payload = self._json(
+                ["api", f"repos/{repo}/commits/{sha}/check-runs?per_page=100"]
+            )
+            suites_payload = self._json(
+                ["api", f"repos/{repo}/commits/{sha}/check-suites?per_page=100"]
+            )
+        except Exception:
+            return None
+        if not isinstance(runs_payload, dict) or not isinstance(suites_payload, dict):
+            return None
+        runs = [
+            {
+                "name": row.get("name") or "",
+                "status": row.get("status") or "",
+                "conclusion": row.get("conclusion"),
+                "suite": (row.get("check_suite") or {}).get("id"),
+            }
+            for row in runs_payload.get("check_runs") or []
+        ]
+        suites = [
+            {
+                "id": row.get("id"),
+                "status": row.get("status") or "",
+                "expected": row.get("latest_check_runs_count"),
+            }
+            for row in suites_payload.get("check_suites") or []
+        ]
+        return runs, suites
+
     def issue(self, repo: str, number: int) -> IssueRecord | None:
         return next((r for r in self.issues(repo) if r.number == number), None)
 

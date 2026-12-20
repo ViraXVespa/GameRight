@@ -307,13 +307,29 @@ and a layer switch are new sets, and the dealing
 re-forms around what stands, every connection
 re-resolved from the live record with it. The settings
 surface carries the layer switches beside the depth
-bar: **Triggers** and **Lanes**, in the surface's
-switch form, both standing on. Triggers off, no trigger
-point stands in any home — desk, lane, or root — while
-the homes stand; lanes off, the GPU block does not
-stand and the dealing re-forms without it. The boards
-take no switch: a board stands as its desk, and the
-depth ladder's middle rung is the boards' own layer.
+bar: **Triggers**, **Lanes**, **Boards**, **GPU chain**
+and **Job holders**, in the surface's switch form. The
+defaults are the Author's (GR #1464): every layer off
+by default except the lanes — a fresh view stands the
+Orchestrator and the workers alone. Triggers off, no
+trigger point stands in any home — desk, lane, or
+root — while the homes stand; lanes off, the GPU block
+does not stand and the dealing re-forms without it.
+The GPU chain's own switch stands in series with the
+lanes switch, separate from it: the chain stands only
+when both stand. A board stands as its desk, and the
+boards switch governs that standing: depth still
+organizes what stands when boards are on, but standing
+is the switch's — boards off, no desk node stands, the
+desk's workers stand at the root as the main desk's
+workers do, and the desk's homed trigger points stand
+down with their home. Job holders take their own
+switch: off, a holder is not drawn as a worker and not
+drawn at all, and the counts' separation is untouched.
+Read-only workers carry no switch: they stand wherever
+worker forms stand, the default view included — on by
+default, in GR #1455's distinct form when that build
+lands.
 
 The lane's head stands **congruent** with the rest of
 the graph (the Author's direction, GR #1344): the
@@ -521,6 +537,28 @@ carries traces, not floods; transitions into `refused`
 or `failed`, and the recovery from one, fire at the
 moment, off-cadence.
 
+**Every trigger's fire condition names its scope**
+(GR #1498, the Author's rule: triggers are scoped so
+everything only fires under scoped circumstances), and
+a trigger fires only when a circumstance inside its
+scope matches. A firing that records an evaluation
+rather than a matched circumstance is chatter by
+construction — the firing is itself a journal event
+every consumer folds and pays for, and for a
+NOTIFY-driven consumer the record of an evaluation is
+the next evaluation's wake. A cyclic trigger's scope
+is its cycle, traced at the coarse cadence above; an
+event-driven consumer's scope is its match, stated in
+its census row. A trigger whose scope is genuinely
+everything names that as its scope, with its reason.
+Before this build, the wiring consumer and the
+board-event router each recorded every pass that read
+an event — the pair's firings stood at 96% of the
+journal in the census on #1498's face, every one of
+them an evaluation that had matched nothing — and an
+idle house's journal read as anything but idle. Their
+scopes stand in their census rows below.
+
 The census — every named trigger in the chain, its
 journal presence, and its gap, as denominated on
 #1173's face:
@@ -580,8 +618,22 @@ journal presence, and its gap, as denominated on
   per five-minute cycle — latched when it fires,
   quiet when staffed, failed on defects. Its routing is
   delivered-to the inbox of record — the laptop
-  deployment's inbox — and no consumer yet carries
-  inbox signals onward.
+  deployment's inbox — and the staffing consumer
+  (#1309, below) carries the journal's failure and
+  divergence deliveries onward as wakes.
+- **Staffing consumer** (key `staffing-consumer`): a
+  firing per pass that reads the journal — delivered
+  when a wake lands, quiet when the read wakes nothing,
+  failed on defects. Its routing is acted-on where it
+  fires: each wake publishes a `staffing.wake` journal
+  event and an inbox signal line addressed to the
+  owning desk in the pass, and per-desk hooks carry
+  the wake from the journal to that desk's chat. Its
+  feeds are the queue's job failures (`gpu.job_failed`)
+  and the worker-set divergence flags (#1285's forms in
+  the one `triage.flagged` family); the successor feed
+  — a finished worker waking its desk with the declared
+  successor — stages behind #1187.
 - **Staffing listener** (key `staffing-listener`):
   denominated only — each NOTIFY wake emits the staffing
   firing under this key when the Postgres switch (#1180)
@@ -625,11 +677,35 @@ journal presence, and its gap, as denominated on
   its firings under this key when it lands. Its routing
   is delivered-to: the staffing listener consumes every
   notice as its wake.
-- **Board-event router** (key `router-listen`): a
-  named row, never fired, until #1172 lands. Its
-  routing stands as the delivery half itself, in flight
-  as #1172 builds; until it lands, the webhooks'
-  firings it would carry read journaled-only.
+- **Board-event router** (key `router-listen`): landed
+  (#1172) — board events delivered to the seat holding
+  the work, in the proven inbox form. Its firing is
+  scoped (#1498): it fires when it routes — a delivery
+  queued or verified, or a row disposition it names —
+  and on a refusal or a failure; a pass whose events
+  journaled only fires nothing. Its routing is
+  delivered-to: the holder's inbox of record, and the
+  chat wakes that ride it. A merge also carries the
+  **landing wake** (#1503): the merged PR's predecessor
+  issue's standing staging record — its successor
+  declaration, or the landing record's successor line
+  in that declaration's place — addresses a
+  `board.landing_wake` delivery to the staged
+  successor's holder, carrying the merge whole (the
+  PR, its merged-at, the predecessor, the successor);
+  a predecessor staging no successor is counted
+  addressed-to-no-one in the router's status, so the
+  silence is an addressing, not an absence.
+- **Wiring consumer** (key `wiring-consumer`): landed
+  (#1409) — main's carried due conditions, watched
+  against the journal; when one lands, a `wiring.fired`
+  event stands and a signal goes to main's seat. Its
+  firing is scoped (#1498): it fires when a watched
+  due condition fires, when its standing set is named
+  or changes, and on a refusal or a failure; a pass
+  that matched nothing fires nothing. Its routing is
+  delivered-to: main's seat, through the inbox of
+  record and the wiring-fired hook.
 
 The deployment-side producers emit through a shared
 helper beside them (the deployment's own `trigfire`
@@ -882,10 +958,31 @@ wait): the subjects whose standing record changed since
 the reader's cursor, the removals, the fresh aggregates,
 and the transient movements themselves — the only events
 the state life ever carries, riding in for the travellers
-and the settle render. A cursor the host cannot honor —
+and the settle render. The patch's triggers leg is
+bounded the same way (#1497): it carries the evidence's
+latest firing per trigger and repo — the only firing the
+page's fold ever reads — with the webhook and reported
+reads whole, never the window's firing history, which
+stands in the full record alone; a patch that re-shipped
+the history on every firing shipped the fold, not the
+delta, whatever its label said. A cursor the host cannot honor —
 ahead of the head, or older than the window's first
 standing sequence — is answered with a fresh full record
-under `reset`, never a wrong patch. The Users series
+under `reset`, never a wrong patch. The monitors'
+headline figures are the record's own counts (GR #1478):
+the fold's desks and workers figures ride every answer
+whole — the first, the full record behind the paint,
+and every patch — and the page reads them, never
+re-counting them from its subjects. The page's subjects
+are a reconstruction of the state (a bounded slice,
+then a patch accumulation); a figure re-counted from
+the reconstruction reads the reconstruction, and its
+gaps once headlined 2 over a state counting 13 while
+the state's count stood in the same record, unread.
+The one figure no served count carries is a view
+scope's (GR #1323): a scoped viewing's figure is the
+scope's own, counted over the scoped drawing it
+headlines. The Users series
 reads the endpoint's own read samples: every public read
 notes its viewer count with its moment, and a series
 point carries the last sample at or before it; the long
@@ -939,7 +1036,12 @@ deployment next upgrades onto a release carrying it.
   tenant conditions — idle, and busy only with verification
   while productive work waits), worker runtimes, the gates
   registry, and the flag surface. The principal's comment is a
-  first-class event type of its own.
+  first-class event type of its own. A check-run delivery
+  derives the settled red (GR #1479): judged against the
+  head's whole check set through the watcher's verdict core,
+  a settled red enters the journal as `ci.red` and routes to
+  the holding desk; red-so-far and settled green derive
+  nothing.
 - **The worker runtime** runs two deliberately redundant paths.
   Desks report through the shipped dispatch/finish wrapper
   (`gameright signal emit`), which appends one record per act

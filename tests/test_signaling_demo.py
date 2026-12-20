@@ -197,8 +197,11 @@ an export. These tests pin the promises the page now makes:
   control stands under the form rule: a button names
   its act, state shows in the control's own form, and
   settings live in the settings surface — the animations
-  switch among them, the page loading stilled, since
-  animations-off is the working state (§6.7).
+  switch among them, the scene's master since the split
+  (GR #1494): the page loads with its decorative motion
+  stilled — animations-off the working state for that
+  class (§6.7) — and its flow live, the switch's one act
+  stilling the whole scene.
   No livestream control stands on the page at all
   (#1449): no button, no parameter, no settings switch,
   no stored state — the control's three forms (the dock
@@ -556,6 +559,19 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("r.issue_ref", page)
         self.assertNotIn("e.refs[0]", page)
 
+    def test_an_item_with_no_number_is_labelled_by_its_title(self):
+        # #1425's stated form: an item's label derives from
+        # its number where the record carries one, and from
+        # its own title where it carries none — a queue job
+        # by nature — naming its kind plainly where no title
+        # stands either. The work-in-hand list composes its
+        # reference through that derivation, never from the
+        # bare number, so no "#null" can render.
+        page = self._page()
+        self.assertIn("function itemLabel(item)", page)
+        self.assertIn("item.title || kindName(item.kind)", page)
+        self.assertIn("item ? itemLabel(item) : n.w.name", page)
+
     def test_desk_state_folds_all_three_movement_kinds(self):
         # #951's stated form: a desk's in-hand state folds from
         # the lifecycles its workers emit, the queue jobs it owns
@@ -862,18 +878,24 @@ class SignalingPageTests(unittest.TestCase):
     def test_motion_is_the_references_grammar_and_can_be_stilled(self):
         # Pops on arrival, text travelling along the path to
         # its recipient, the settled core at a finish — and
-        # the page loads stilled: animations-off is the
-        # working state (the re-derived §6.7, #1207), every
-        # element standing and checkable with the motion
-        # layer down. The motion is switched on from the
-        # settings surface, by a switch whose own form
-        # shows its state (§6.5's form rule) — never by a
-        # button carrying a state-sentence.
+        # the motion stands split (GR #1494, re-deriving
+        # §6.7 after the flow layer made the travellers
+        # content): the decorative class loads stilled —
+        # animations-off the working state for that class,
+        # every element standing and checkable with it
+        # down — while the flow class loads live, its
+        # travellers travelling on a first load. The
+        # settings switch is the scene's master: it stands
+        # on for the flow, and one act stills both classes
+        # whole. Its own form shows its state (§6.5's form
+        # rule) — never by a button carrying a
+        # state-sentence.
         page = self._page()
         self.assertIn('id="settingspanel"', page)
         self.assertIn('id="animswitch"', page)
         self.assertIn('role="switch"', page)
         self.assertIn("let animOn = false;", page)
+        self.assertIn("let flowOn = true;", page)
         self.assertIn("noanim", page)
         self.assertIn("showTravelers", page)
         self.assertIn("travel-layer", page)

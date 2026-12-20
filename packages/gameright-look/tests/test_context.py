@@ -165,8 +165,9 @@ class CliBudgetTests(unittest.TestCase):
         # issue #1041, again with source-check's entry,
         # issue #1042, again with gate-check's entry,
         # issue #1043, and again with record-append's entry,
-        # issue #1049.)
-        self.assertLessEqual(len(kept), 42)
+        # issue #1049, and again with the seat-span pair's
+        # entries, issue #1480.)
+        self.assertLessEqual(len(kept), 44)
         self.assertLessEqual(
             sum(len(line.encode("utf-8")) + 1 for line in kept), 14336
         )

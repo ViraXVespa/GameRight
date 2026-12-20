@@ -115,6 +115,24 @@ class ParseTests(unittest.TestCase):
         with self.assertRaises(SkillError):
             parse_skill(many_lines, "demo")
 
+    def test_a_governed_text_is_not_judged_on_its_stored_size(self):
+        # Issue #1441: a governed text's stored form
+        # carries every form its settings can shape and
+        # is never served whole — parse does not refuse
+        # it for its stored size; the budgets judge its
+        # renders at the store's load (the render-side
+        # judgment is pinned in test_skillsettings).
+        passage = "padding " * 400
+        governed = GOOD.replace("Body line.", "\n".join(
+            line for mode in ("pooled", "sequential", "labelled")
+            for line in (
+                f"<!-- gameright-setting:changelog_mode:{mode}:start -->",
+                passage,
+                f"<!-- gameright-setting:changelog_mode:{mode}:end -->")))
+        self.assertGreater(len(governed.encode("utf-8")), 4000)
+        skill = parse_skill(governed, "demo")
+        self.assertEqual(skill.name, "demo")
+
 
 class BundledSkillsTests(unittest.TestCase):
     def test_every_bundled_skill_parses_and_names_itself(self):
@@ -236,14 +254,49 @@ class BundledSkillsTests(unittest.TestCase):
 
     def test_a_skill_prints_whole_inside_the_contract_budget(self):
         # The line budget is the point: doc skills <name> must never
-        # truncate a skill to the detail file.
+        # truncate a skill to the detail file. What prints is the
+        # render: an ungoverned skill's stored text is its print,
+        # and a governed skill (issues #1439, #1441) prints one
+        # unconditional form per shaping of its settings — every
+        # such form stands inside the budgets.
+        import itertools
+
+        from gameright.core import skillsettings
+
         for skill in load_skills():
-            self.assertLessEqual(
-                len(skill.text.splitlines()), skills_mod.MAX_SKILL_LINES
+            blocks = (
+                skillsettings.setting_blocks(skill.text, skill.name)
+                if "gameright-setting:" in skill.text
+                else []
             )
-            self.assertLessEqual(
-                len(skill.text.encode("utf-8")), skills_mod.MAX_SKILL_BYTES
-            )
+            if not blocks:
+                prints = [skill.text]
+            else:
+                names, domains = [], []
+                for block in blocks:
+                    if block.name in names:
+                        continue
+                    names.append(block.name)
+                    if block.name in skillsettings.VALUED_SETTINGS:
+                        domains.append(
+                            skillsettings.VALUED_SETTINGS[
+                                block.name].values)
+                    else:
+                        domains.append((False, True))
+                prints = [
+                    skillsettings.render_text(
+                        skill.text, dict(zip(names, combo)))[0]
+                    for combo in itertools.product(*domains)
+                ]
+            for printed in prints:
+                self.assertLessEqual(
+                    len(printed.splitlines()),
+                    skills_mod.MAX_SKILL_LINES,
+                )
+                self.assertLessEqual(
+                    len(printed.encode("utf-8")),
+                    skills_mod.MAX_SKILL_BYTES,
+                )
 class HandlerTests(unittest.TestCase):
     def test_list_names_every_skill_with_its_trigger(self):
         ctx, out = _ctx()
@@ -269,6 +322,210 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(status, "FAIL")
         self.assertEqual(fields["error"], "unknown-skill")
         self.assertIn("oversized-files", "\n".join(out.buffered))
+class SettingsRenderTests(unittest.TestCase):
+    """Issue #1439: a governed skill prints in the one
+    unconditional form the tree's recorded settings shape —
+    the specimen reads the value back in both positions
+    through the product, and a tree whose block cannot be
+    read is refused rather than served a guessed form."""
+
+    def _ctx_at(self, root, name="flow-understand", pack=None):
+        registry = load_registry()
+        command = registry.get("doc", "skills")
+        out = Reporter(io.StringIO())
+        args = SimpleNamespace(
+            name=name, route=None, pack=pack, root=str(root))
+        return Context(command, args, out, registry), out
+
+    def _tree(self, value):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        if value is not None:
+            from gameright.core import scenarioprofile
+
+            block = scenarioprofile.render_block(
+                "shared", "2026-12-19",
+                scenarioprofile.Posture(
+                    "github", False,
+                    understand_web_search=value))
+            (root / "SETUP_NOTES.md").write_text(
+                "# Setup notes\n\n" + block + "\n",
+                encoding="utf-8")
+        return root
+
+    def test_the_setting_on_serves_the_search_step(self):
+        ctx, out = self._ctx_at(self._tree(True))
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn("run a web search for prior art", body)
+        self.assertNotIn("gameright-setting", body)
+        self.assertEqual(
+            fields["settings"],
+            "understand_web_search on (recorded)")
+
+    def test_the_setting_off_serves_no_search_step(self):
+        ctx, out = self._ctx_at(self._tree(False))
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertNotIn("prior art", body)
+        self.assertNotIn("gameright-setting", body)
+        self.assertIn("4. With gather off", body)
+        self.assertEqual(
+            fields["settings"],
+            "understand_web_search off (recorded)")
+
+    def test_an_unrecorded_setting_serves_the_default(self):
+        ctx, out = self._ctx_at(self._tree(None))
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertNotIn("prior art", body)
+        self.assertEqual(
+            fields["settings"],
+            "understand_web_search off (default)")
+
+    def test_an_unreadable_block_refuses_the_serve(self):
+        root = self._tree(True)
+        notes = root / "SETUP_NOTES.md"
+        notes.write_text(
+            notes.read_text(encoding="utf-8").replace(
+                "understand_web_search: true",
+                "understand_web_search: sometimes"),
+            encoding="utf-8")
+        ctx, out = self._ctx_at(root)
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields["error"], "settings-unreadable")
+
+    def test_a_pack_print_renders_under_the_tree(self):
+        ctx, out = self._ctx_at(
+            self._tree(True), pack="full-flow")
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn("run a web search for prior art", body)
+        self.assertNotIn("gameright-setting", body)
+        self.assertEqual(
+            fields["settings"],
+            "understand_web_search on (recorded)")
+
+
+class ChangelogModeRenderTests(unittest.TestCase):
+    """Issue #1441: the changelog-entry skill prints in
+    the one unconditional form the tree's declared mode
+    shapes — the naming rule, the derivation, and the
+    landing behaviour of that mode only — read from the
+    tree's own changelog/mode, so a mode change serves
+    the new form with no edit to the skill's source."""
+
+    def _ctx_at(self, root, pack=None):
+        registry = load_registry()
+        command = registry.get("doc", "skills")
+        out = Reporter(io.StringIO())
+        args = SimpleNamespace(
+            name="write-changelog-entry", route=None,
+            pack=pack, root=str(root))
+        return Context(command, args, out, registry), out
+
+    def _tree(self, declaration):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        if declaration is not None:
+            folder = root / "changelog"
+            folder.mkdir()
+            (folder / "mode").write_text(
+                declaration, encoding="utf-8")
+        return root
+
+    def test_a_pooled_tree_serves_the_pooled_form(self):
+        ctx, out = self._ctx_at(self._tree("mode: pooled\n"))
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn("Name the file for the pool", body)
+        self.assertIn("One stray minor", body)
+        self.assertNotIn("versionless working name", body)
+        self.assertNotIn("gameright-setting", body)
+        self.assertEqual(
+            fields["settings"], "changelog_mode pooled (recorded)")
+
+    def test_a_sequential_tree_serves_the_sequential_form(self):
+        ctx, out = self._ctx_at(self._tree("mode: sequential\n"))
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn("versionless working name", body)
+        self.assertIn("the landing step runs on its branch", body)
+        self.assertNotIn("Name the file for the pool", body)
+        self.assertNotIn("gameright-setting", body)
+        self.assertEqual(
+            fields["settings"],
+            "changelog_mode sequential (recorded)")
+
+    def test_no_mode_file_serves_the_default_mode(self):
+        ctx, out = self._ctx_at(self._tree(None))
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn("versionless working name", body)
+        self.assertEqual(
+            fields["settings"],
+            "changelog_mode sequential (default)")
+
+    def test_a_labelled_tree_serves_the_labelled_form(self):
+        ctx, out = self._ctx_at(self._tree("mode: labelled\n"))
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn("provisional", body)
+        self.assertIn("chain walk", body)
+        self.assertNotIn("Name the file for the pool", body)
+        self.assertEqual(
+            fields["settings"],
+            "changelog_mode labelled (recorded)")
+
+    def test_a_mode_change_serves_the_new_form(self):
+        root = self._tree("mode: pooled\n")
+        ctx, out = self._ctx_at(root)
+        status, _fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        self.assertIn(
+            "Name the file for the pool", "\n".join(out.buffered))
+        (root / "changelog" / "mode").write_text(
+            "mode: labelled\n", encoding="utf-8")
+        ctx, out = self._ctx_at(root)
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn("provisional", body)
+        self.assertNotIn("Name the file for the pool", body)
+        self.assertEqual(
+            fields["settings"],
+            "changelog_mode labelled (recorded)")
+
+    def test_a_mode_that_cannot_be_read_refuses_the_serve(self):
+        ctx, out = self._ctx_at(self._tree("mode: sideways\n"))
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields["error"], "settings-unreadable")
+
+    def test_a_pack_print_renders_under_the_tree(self):
+        ctx, out = self._ctx_at(
+            self._tree("mode: pooled\n"), pack="landing")
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn("Name the file for the pool", body)
+        self.assertNotIn("versionless working name", body)
+        self.assertNotIn("gameright-setting", body)
+        self.assertEqual(
+            fields["settings"], "changelog_mode pooled (recorded)")
+
+
 class OptionalPositionalTests(unittest.TestCase):
     def test_the_skills_positional_parses_bare_and_named(self):
         parser = build_parser(load_registry())

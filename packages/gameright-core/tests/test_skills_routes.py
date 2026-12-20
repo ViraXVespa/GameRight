@@ -177,7 +177,7 @@ class HandlerRouteTests(unittest.TestCase):
         self.assertEqual(status, "PASS")
         body = "\n".join(out.buffered)
         self.assertIn("oversized-files (v3) — routes: local, cloud, web", body)
-        self.assertIn("flow-understand (v2) — routes: local, cloud", body)
+        self.assertIn("flow-understand (v3) — routes: local, cloud", body)
 
     def test_the_route_filter_shows_only_skills_serving_it(self):
         ctx, out = _ctx(route="web")

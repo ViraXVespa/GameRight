@@ -204,12 +204,12 @@ _CONFIG_KEYS = (
     "mode", "read", "repos", "requesters", "checkouts",
     "deadlines", "checkpoint", "bullets", "mechanisms", "gates",
     "dispatch", "signal", "claims", "decisions", "landing",
-    "receipts", "claims_mode",
+    "receipts", "claims_mode", "seat_spans",
 )
 _PROFILE_KEYS = (
     "mode", "repos", "read", "deadlines", "checkpoint", "bullets",
     "mechanisms", "gates", "dispatch", "signal", "claims", "decisions",
-    "landing", "receipts", "claims_mode",
+    "landing", "receipts", "claims_mode", "seat_spans",
 )
 
 
@@ -313,6 +313,7 @@ class Profile:
     landing: str = ""
     receipts: list[str] = field(default_factory=list)
     claims_mode: str = ""
+    seat_spans: str = ""
 
 
 @dataclass
@@ -335,6 +336,7 @@ class Config:
     landing: str = ""
     receipts: list[str] = field(default_factory=list)
     claims_mode: str = ""
+    seat_spans: str = ""
     claims_modes: dict[str, str] = field(default_factory=dict)
 
 
@@ -665,14 +667,15 @@ def _path_list(raw: object, where: str, problems: list[str]) -> list[str]:
 
 def _report_settings(
     raw: dict, where: str, problems: list[str]
-) -> tuple[dict[str, str], str, str, dict[str, str], str, str, str, list[str], str, str, list[str]]:
+) -> tuple[dict[str, str], str, str, dict[str, str], str, str, str, list[str], str, str, list[str], str]:
     """The report wiring one config level declares: its
     (deadlines, checkpoint, bullets, mechanisms, gates,
     dispatch, signal mode, claims sources, decisions,
-    landing declaration path, receipts batch sources),
-    each parsed by the same helpers at the top level and
-    inside a profile, so the two levels can never drift
-    into different shapes."""
+    landing declaration path, receipts batch sources,
+    seat-span store path), each parsed by the same
+    helpers at the top level and inside a profile, so
+    the two levels can never drift into different
+    shapes."""
     return (
         _deadline_map(raw.get("deadlines"), f"{where} deadlines", problems),
         _path_setting(raw.get("checkpoint"), f"{where} checkpoint", problems),
@@ -685,6 +688,7 @@ def _report_settings(
         _path_setting(raw.get("decisions"), f"{where} decisions", problems),
         _path_setting(raw.get("landing"), f"{where} landing", problems),
         _path_list(raw.get("receipts"), f"{where} receipts", problems),
+        _path_setting(raw.get("seat_spans"), f"{where} seat spans", problems),
     )
 
 
@@ -731,6 +735,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
         config.decisions,
         config.landing,
         config.receipts,
+        config.seat_spans,
     ) = _report_settings(data, CONFIG_REL, problems)
     raw_profiles = data.get("requesters")
     if raw_profiles is not None:
@@ -808,6 +813,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                         profile.decisions,
                         profile.landing,
                         profile.receipts,
+                        profile.seat_spans,
                     ) = _report_settings(
                         raw_profile,
                         f"{CONFIG_REL} requester {name!r}",
@@ -848,7 +854,8 @@ class Watch:
     ``status report`` reads, the mechanism substrate
     commands the mechanism gate reads, the gates
     registry path the gates check reads, the dispatch
-    store path the dispatch check reads, the signal
+    store path the dispatch check reads, the seat-span
+    store path the seat-table read renders, the signal
     gate's declared mode, the claims source paths
     the verify check reads, the claims ledger's
     per-repo modes (``claims_mode:``, issue #680), the decisions register
@@ -867,6 +874,7 @@ class Watch:
     mechanisms: dict[str, str] = field(default_factory=dict)
     gates: str = ""
     dispatch: str = ""
+    seat_spans: str = ""
     signal_mode: str = ""
     claims: list[str] = field(default_factory=list)
     decisions: str = ""
@@ -954,6 +962,8 @@ def resolve_watch(
     gates = (profile.gates if profile else "") or config.gates
     # The dispatch store path layers the same way.
     dispatch = (profile.dispatch if profile else "") or config.dispatch
+    # The seat-span store path layers the same way.
+    seat_spans = (profile.seat_spans if profile else "") or config.seat_spans
     # The signal gate's mode layers the same way: a profile's
     # declared mode wins over the top-level one, and a run
     # that declares neither runs in shadow (the constant,
@@ -995,6 +1005,7 @@ def resolve_watch(
         deadlines=dict(deadlines), checkpoint=checkpoint, bullets=bullets,
         mechanisms=dict(mechanisms), gates=gates,
         dispatch=dispatch,
+        seat_spans=seat_spans,
         signal_mode=signal_mode,
         claims=list(claims),
         decisions=decisions,
@@ -1463,10 +1474,24 @@ def about_lines() -> list[str]:
     bytes inside it), and the pins that copied the
     budget's numbers move with it, named in their
     own comments.
+    The lines and bytes ``seat-span``'s and
+    ``seat-table``'s entries cost (issue #1480) are
+    paid from the contract's budget itself —
+    ``DEFAULT_MAX_LINES`` rises 42 to 44 in
+    gameright.core.contract, by the two entries'
+    measured weight (the about standing at 44
+    lines as they land, their bytes inside the
+    byte budget) — and the ``seat_spans:`` word
+    on the ``requesters`` line below (twelve
+    bytes, no line) is paid from the entries' own
+    compressed helps, the manual carrying the
+    record's full account. The config key the word
+    names is the seat-span store's own declaration,
+    layered like ``dispatch:``.
     The budget is spent deliberately, never silently."""
     return [
         *CONFIG_EXAMPLE.splitlines(),
-        "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one. A profile's pool may name repos outside the default pool; a tree may carry several profiles. repos: names the default pool (a flow list or one `- owner/name` line each; optional) — the example declares none; its pool is the hub profile's. Either level may declare: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:, and signal: (shadow or binding); checkouts: owner/name → a checkout's path. read: checkout (the default) reads the checkouts: copy; github reads the default branch through gh — either level may declare it, and --read overrides one run. mode: rolling keeps one status-packet.json, archive keeps one stamped file per run.",
+        "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one. A profile's pool may name repos outside the default pool; a tree may carry several profiles. repos: names the default pool (a flow list or one `- owner/name` line each; optional) — the example declares none; its pool is the hub profile's. Either level may declare: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:/seat_spans:, and signal: (shadow or binding); checkouts: owner/name → a checkout's path. read: checkout (the default) reads the checkouts: copy; github reads the default branch through gh — either level may declare it, and --read overrides one run. mode: rolling keeps one status-packet.json, archive keeps one stamped file per run.",
     ]
 
 
