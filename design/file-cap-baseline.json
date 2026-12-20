@@ -100,17 +100,23 @@
   "bytes": 10947
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/mcp.py",
-  "bytes": 43685,
-  "raises": [
-   {
-    "from": 43606,
-    "to": 43685,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- },
+    "path": "packages/gameright-core/src/gameright/core/mcp.py",
+    "bytes": 43831,
+    "raises": [
+      {
+        "from": 43606,
+        "to": 43685,
+        "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
+        "issue": "#1471"
+      },
+      {
+        "from": 43685,
+        "to": 43831,
+        "reason": "the growth this change carries: the signal envelope grows for GR #1565's boundary conversion registry, and the core MCP table grows for GR #1471's serve-layer censorship wiring (carried through this branch's merge-ups) and GR #1565's wake-script classification entry",
+        "issue": "#1565"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/memberstore.py",
   "bytes": 12932
@@ -1138,9 +1144,9 @@
         "issue": "#1471"
       },
       {
-        "from": 31132,
+        "from": 29236,
         "to": 38356,
-        "reason": "docs/signal.md",
+        "reason": "the growth this change carries: the signal envelope grows for GR #1565's boundary conversion registry, and the core MCP table grows for GR #1471's serve-layer censorship wiring (carried through this branch's merge-ups) and GR #1565's wake-script classification entry",
         "issue": "#1565"
       }
     ]
@@ -1160,17 +1166,25 @@
         "issue": "#1471"
       },
       {
-        "from": 15826,
+        "from": 15359,
         "to": 17042,
-        "reason": "docs/signal.md",
+        "reason": "the growth this change carries: the signal envelope grows for GR #1565's boundary conversion registry, and the core MCP table grows for GR #1471's serve-layer censorship wiring (carried through this branch's merge-ups) and GR #1565's wake-script classification entry",
         "issue": "#1565"
       }
     ]
   },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
-  "bytes": 20509
- },
+    "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
+    "bytes": 20509,
+    "raises": [
+      {
+        "from": 16869,
+        "to": 20509,
+        "reason": "the growth this change carries: the signal envelope grows for GR #1565's boundary conversion registry, and the core MCP table grows for GR #1471's serve-layer censorship wiring (carried through this branch's merge-ups) and GR #1565's wake-script classification entry",
+        "issue": "#1565"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/github_live.py",
   "bytes": 11483
@@ -1186,7 +1200,7 @@
       {
         "from": 27697,
         "to": 28555,
-        "reason": "docs/signal.md",
+        "reason": "the growth this change carries: the signal envelope grows for GR #1565's boundary conversion registry, and the core MCP table grows for GR #1471's serve-layer censorship wiring (carried through this branch's merge-ups) and GR #1565's wake-script classification entry",
         "issue": "#1565"
       }
     ]
@@ -1254,7 +1268,7 @@
       {
         "from": 62700,
         "to": 68480,
-        "reason": "docs/signal.md",
+        "reason": "the growth this change carries: the signal envelope grows for GR #1565's boundary conversion registry, and the core MCP table grows for GR #1471's serve-layer censorship wiring (carried through this branch's merge-ups) and GR #1565's wake-script classification entry",
         "issue": "#1565"
       }
     ]
@@ -1282,7 +1296,7 @@
       {
         "from": 41004,
         "to": 42939,
-        "reason": "docs/signal.md",
+        "reason": "the growth this change carries: the signal envelope grows for GR #1565's boundary conversion registry, and the core MCP table grows for GR #1471's serve-layer censorship wiring (carried through this branch's merge-ups) and GR #1565's wake-script classification entry",
         "issue": "#1565"
       }
     ]
@@ -1320,9 +1334,17 @@
   "bytes": 17206
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-  "bytes": 57162
- },
+    "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
+    "bytes": 57162,
+    "raises": [
+      {
+        "from": 57162,
+        "to": 57323,
+        "reason": "README.md",
+        "issue": "#1566"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
   "bytes": 89646
@@ -1334,7 +1356,7 @@
       {
         "from": null,
         "to": 23490,
-        "reason": "docs/signal.md",
+        "reason": "the growth this change carries: the signal envelope grows for GR #1565's boundary conversion registry, and the core MCP table grows for GR #1471's serve-layer censorship wiring (carried through this branch's merge-ups) and GR #1565's wake-script classification entry",
         "issue": "#1565"
       }
     ]
@@ -1452,9 +1474,17 @@
   "bytes": 13987
  },
  {
-  "path": "packages/gameright-signal/tests/test_statefold.py",
-  "bytes": 31596
- },
+    "path": "packages/gameright-signal/tests/test_statefold.py",
+    "bytes": 31596,
+    "raises": [
+      {
+        "from": 31596,
+        "to": 31912,
+        "reason": "README.md",
+        "issue": "#1566"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/tests/test_stateview.py",
   "bytes": 30147
@@ -1468,17 +1498,23 @@
   "bytes": 20258
  },
  {
-  "component": "core",
-  "bytes": 5250327,
-  "raises": [
-   {
-    "from": 5250151,
-    "to": 5250327,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- },
+    "component": "core",
+    "bytes": 5250473,
+    "raises": [
+      {
+        "from": 5250151,
+        "to": 5250327,
+        "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
+        "issue": "#1471"
+      },
+      {
+        "from": 5250327,
+        "to": 5250473,
+        "reason": "the growth this change carries: the signal envelope grows for GR #1565's boundary conversion registry, and the core MCP table grows for GR #1471's serve-layer censorship wiring (carried through this branch's merge-ups) and GR #1565's wake-script classification entry",
+        "issue": "#1565"
+      }
+    ]
+  },
  {
   "component": "doc",
   "bytes": 874858
@@ -1544,9 +1580,9 @@
         "issue": "#1471"
       },
       {
-        "from": 1506626,
+        "from": 1492488,
         "to": 1591171,
-        "reason": "docs/signal.md",
+        "reason": "the growth this change carries: the signal envelope grows for GR #1565's boundary conversion registry, and the core MCP table grows for GR #1471's serve-layer censorship wiring (carried through this branch's merge-ups) and GR #1565's wake-script classification entry",
         "issue": "#1565"
       }
     ]
