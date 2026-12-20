@@ -394,6 +394,93 @@ class CoherenceTests(unittest.TestCase):
         )
 
 
+BUNDLED = """\
+steps:
+  gather:
+    kind: harness
+    impl: assembly
+    language: flow-gather-assembly
+{gather}  understand:
+    kind: agent
+    language: flow-understand
+    needs: [packet, task]
+    produces: [approach]
+{understand}  implement:
+    kind: agent
+    language: flow-implement
+    needs: [task, approach]
+    produces: [diff]
+  prove:
+    kind: harness
+    impl: prove-cases
+    language: flow-prove
+    needs: [diff]
+    produces: [verdicts]
+"""
+
+
+class PlanTextFormTests(unittest.TestCase):
+    """Issue #1442: the assembled plan names the texts the
+    declaration's toggle combination serves — for a step
+    whose bundled language the flow toggles govern, the
+    plan line carries the form the combination serves,
+    read from the declaration itself."""
+
+    def check(self, gather="", understand=""):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        design = root / "design"
+        design.mkdir(parents=True)
+        (design / "flow.yaml").write_text(
+            BUNDLED.format(gather=gather, understand=understand),
+            encoding="utf-8")
+        return read_flow(design / "flow.yaml", root, NOW)
+
+    def line_for(self, found, step):
+        return next(
+            line for line in found.lines
+            if line.strip().startswith(f"{step} —"))
+
+    def test_gather_off_names_the_gather_off_form(self):
+        found, _detail = self.check(gather="    enabled: false\n")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn(
+            "text served: its gather-off form",
+            self.line_for(found, "understand"))
+        self.assertIn(
+            "text served: its understand-on form",
+            self.line_for(found, "implement"))
+
+    def test_gather_on_names_the_gather_on_form(self):
+        found, _detail = self.check()
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn(
+            "text served: its gather-on form",
+            self.line_for(found, "understand"))
+
+    def test_understand_off_names_the_understand_off_form(self):
+        found, _detail = self.check(understand="    enabled: false\n")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn(
+            "text served: its understand-off form",
+            self.line_for(found, "implement"))
+
+    def test_a_tree_carried_language_names_no_form(self):
+        # The SHIPPED fixture's languages stand in the
+        # tree's own design home: the tree's own text,
+        # served as written — no combination form stands
+        # to name.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = write_tree(Path(tmp.name), SHIPPED)
+        found, _detail = read(root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertFalse(
+            any("text served" in line for line in found.lines),
+            found.lines)
+
+
 class LanguageResolutionTests(unittest.TestCase):
     def check(self, declaration: str, languages=LANGUAGES):
         with tempfile.TemporaryDirectory() as tmp:

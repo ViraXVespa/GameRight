@@ -385,6 +385,35 @@ the mode or its state. A mode file that cannot be
 read refuses a governed serve, its problem named,
 as an unreadable scenario block does.
 
+The third and fourth settings are the flow toggles,
+`flow_gather` and `flow_understand` (issue #1442):
+the gather toggle governs `flow-understand` and
+`flow-understand-terse`; the understand toggle
+governs `flow-implement`. Their values are `on` and
+`off` — the standing of the step each names in the
+tree's flow declaration, read from
+`design/flow.yaml` through the flow machinery's own
+parser: enabled is on; disabled — or a step the
+declared pipeline does not carry — is off; a tree
+with no declaration stands at the default, on, as
+the shipped pipeline stands with every step
+enabled. The language a step is served is the text
+of the declaration's combination: the understand
+language under gather off carries the seed-closing
+step as its standing procedure and no trace of the
+packet form, and the implement language under
+understand off states the brief form — the task and
+the packet as the whole brief — with no approach
+standing in it. A run under a declaration of its
+own (the `--config` a run names) serves its steps'
+languages under that declaration's toggles, not the
+tree's standing ones, and `flow check`'s plan names
+the form each governed language is served in, so
+the served set is read from the declaration. A flow
+declaration that cannot be read, or that stands
+defective, refuses a governed serve, its problem
+named, as an unreadable mode file does.
+
 A governed text's stored form carries every form its
 settings can shape, so the size budgets judge it on
 its renders: at the store's load, every render the
