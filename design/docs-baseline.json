@@ -2570,12 +2570,6 @@
         "issue": "#1464"
       },
       {
-        "from": 804222,
-        "to": 805695,
-        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
-        "issue": "#1544"
-      },
-      {
         "from": 801670,
         "to": 803854,
         "reason": "GR #1441: the settings render generalizes to valued settings (skillsettings carries the valued laws, the group discipline, and the render-budget judgment; docs/skills.md states the valued form; the two skills test modules carry the mode specimens)",
