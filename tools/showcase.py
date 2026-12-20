@@ -1389,7 +1389,7 @@ SIGNALING_BODY = """\
   aria-label="Legend" aria-expanded="false">?</button>
 <div id="legendpop" class="legendpop" hidden>
 <div class="legend" aria-label="Legend">
-<span><span class="sw root"></span>Orchestrator</span>
+<span><span class="sw root"></span>Muse</span>
 <span><span class="sw desk"></span>Desk</span>
 <span><span class="sw wrkr"></span>Worker</span>
 <span><span class="sw hldr"></span>Job holder</span>
@@ -1425,7 +1425,7 @@ agent(s) to begin!</p>
 <input type="checkbox" id="animswitch" role="switch"></label>
 <div class="setrow depthset"><span>Depth</span>
 <div class="depthbar" role="group" aria-label="Depth">
-<button type="button" data-depth="1">Orchestrator</button>
+<button type="button" data-depth="1">Muse</button>
 <button type="button" data-depth="2">+ Desks</button>
 <button type="button" data-depth="3" class="on">+ Workers</button>
 </div></div>
@@ -3254,8 +3254,10 @@ window.addEventListener("popstate", () => {
 // names that consumer (the notices reach the listener,
 // the listener wakes the runner, the readers reach the
 // evaluator, the warden relaunches the reader), "root"
-// where the firing lands on the Orchestrator's place (the
-// runner's delivery to the inbox of record), "journal"
+// where the firing lands on the head's place — the
+// surface's own (the runner's delivery to the inbox of
+// record; an interaction drawn by the flow layer, not
+// a standing parentage, GR #1461), "journal"
 // where the firing lands in the journal and nowhere else
 // (GR #1515: the journal stands drawn as the chain's own
 // point, so the route the census names has its terminus
@@ -3639,44 +3641,48 @@ function triggerSceneState(row, f, now) {
 // - the queue poller stands in the GPU lane's own
 //   column, behind the staged work (#1270's placement,
 //   kept): the queue it reads is the lane's own feeder;
-// - the boards' round trip stands as a chain off the
-//   root: the board-event router (carrying board events
-//   onward to the seat holding the work), the router
-//   timers (the router family's own engine, standing
-//   with its family because nothing runs it anywhere
-//   else), and the board reconciler (posting its flags
-//   back to the boards). The three serve every board
-//   and every desk alike, so their place is the one
-//   place that is every desk's — the spanning is the
-//   placement's reason, named here rather than hidden
-//   in a branch, and the dealing scatters the chain
-//   among the desks' blocks as it deals every block;
-// - the wake chain stands as a chain off the root: the
-//   emit route (the lifecycle enters the journal by
-//   it), the Postgres notices each entry raises, the
-//   staffing listener each notice wakes, and the
-//   staffing runner the listener wakes — the chain in
-//   the order the wake itself travels;
-// - the runtime's readers stand as a chain off the
-//   root: the runtime poller and the script reader (the
-//   two standing readers of the workers' runtime, each
-//   delivered to the staffing evaluator), the safety
-//   pass that rides the reader's cycle, the activity
-//   poller reading the same runtime, and the chain's
-//   keepers — the warden that relaunches the reader,
-//   the boot recovery that restores the units the
-//   chain runs as;
-// - the Author's 🤦 stands off the root alone: it is
-//   her own signal, landed from her place — where a
-//   firing travels is the flow layer's account (#1345);
-//   its standing home is the Orchestrator's place.
-// - the journal stands off the root alone (GR #1515):
-//   it is the record every point's firing lands in —
-//   the chain's sink, presupposed by every "journal
-//   only" route the census names. Every desk's work
-//   reaches it alike, so its place is the one place
-//   that is every desk's, as the boards' round trip
-//   stands off the root for the same reason;
+// - the boards' round trip stands as a chain of the
+//   chain's own (GR #1461): the board-event router
+//   (carrying board events onward to the seat holding
+//   the work), the router timers (the router family's
+//   own engine, standing with its family because
+//   nothing runs it anywhere else), and the board
+//   reconciler (posting its flags back to the boards).
+//   The three serve every board and every desk alike,
+//   so their place is the chain itself, beside the
+//   journal every board's events land in — the
+//   spanning is the placement's reason, named here
+//   rather than hidden in a branch, and the dealing
+//   scatters the chain among the desks' blocks as it
+//   deals every block;
+// - the wake chain stands as a chain of the chain's
+//   own: the emit route (the lifecycle enters the
+//   journal by it), the Postgres notices each entry
+//   raises, the staffing listener each notice wakes,
+//   and the staffing runner the listener wakes — the
+//   chain in the order the wake itself travels;
+// - the runtime's readers stand as a chain of the
+//   chain's own: the runtime poller and the script
+//   reader (the two standing readers of the workers'
+//   runtime, each delivered to the staffing
+//   evaluator), the safety pass that rides the
+//   reader's cycle, the activity poller reading the
+//   same runtime, and the chain's keepers — the warden
+//   that relaunches the reader, the boot recovery
+//   that restores the units the chain runs as;
+// - the Author's 🤦 stands as the chain's own point
+//   alone: it is her own signal, landed from her
+//   place — where a firing travels is the flow
+//   layer's account (#1345); its standing home is no
+//   desk's and no surface's — it stands with the
+//   chain it reports into.
+// - the journal stands as the chain's own point (GR
+//   #1515): it is the record every point's firing
+//   lands in — the chain's sink, presupposed by every
+//   "journal only" route the census names. Every
+//   desk's work reaches it alike, so its place is the
+//   chain itself, as the boards' round trip stands
+//   unparented for the same reason;
 // A point homed in a desk stands when its desk stands —
 // the desk is its home, as the lane is the queue
 // poller's — and the panel's census carries every
@@ -4112,6 +4118,20 @@ function svgEl(tag, attrs) {
   for (const k in attrs) node.setAttribute(k, attrs[k]);
   return node;
 }
+// The head's name (GR #1461; the Author's word,
+// 2026-12-19: "Orchestrator is a label for an agent
+// surface, so it should read as Muse for this house
+// and as the correct things for other agent surfaces").
+// The root point is this house's agent surface, and it
+// reads under the surface's own name — Muse — never
+// under the role title. The shell's own namings of the
+// head (the legend, the depth bar's first rung) carry
+// the same name in their literals. The desk seam is a
+// different question and stands as GR #1367 left it:
+// the main desk's style row and the journal's retired
+// stamps key on the role name still, folding to Main
+// Chat (DESK_ALIASES, mainDeskOf).
+const SURFACE_NAME = "Muse";
 function mainDeskOf(desks) {
   for (const d of desks.values()) {
     if (d.style.label === "Orchestrator") return d;
@@ -4215,7 +4235,7 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
   const rootItems = [
     ...(mainDesk ? (deskItems.get(mainDesk.name) || []) : []),
     ...(deskItems.get(null) || [])];
-  const root = { id: "root", kind: "root", label: "Orchestrator",
+  const root = { id: "root", kind: "root", label: SURFACE_NAME,
     desk: mainDesk,
     deskItems: rootItems,
     openItems: [], children: [] };
@@ -4504,10 +4524,10 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
     root.children.push(gn);
   }
   // The triggers in the flow (GR #1343): no branch
-  // stands over them. The chains off the root and the
-  // Author's own point stand as blocks among the desks
-  // in the dealing, each point a censused trigger with
-  // its state folded from the journal, placed where its
+  // stands over them. The chains and the Author's own
+  // point stand as blocks among the desks in the
+  // dealing, each point a censused trigger with its
+  // state folded from the journal, placed where its
   // function lives (the homes and their reasons are
   // stated at TRIG_CHAINS); the desk-homed points stand
   // in their desks' places (the desk loop above), and
@@ -4521,6 +4541,19 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
   // triggers layer switch governs the chains and the
   // root's own point with the rest of the class (GR
   // #1344).
+  //
+  // The chains, the Author's point and the journal are
+  // the chain's own (GR #1461): shared infrastructure
+  // every surface uses, attached to the chain — the
+  // journal its sink — and not to any surface. They
+  // stand in root.children for the dealing alone, each
+  // carrying the chainOwn mark, and the layout's place
+  // walk draws no lineage line from any of them to the
+  // head: their parentage in the layout tree is the
+  // dealing's device, never a descent the page draws.
+  // A chain's own internal lines stand — each point
+  // links from the point before it in its chain, the
+  // order the chain itself states.
   if (depthLevel >= 3 && layerOn.triggers) {
     const at = now || Date.now();
     const register = n => {
@@ -4529,21 +4562,25 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
     };
     for (const head of triggerChains(events || [], at)) {
       register(head);
+      head.chainOwn = true;
       root.children.push(head);
     }
     for (const p of rootTriggerPoints(events || [], at)) {
       byId.set(p.id, p);
+      p.chainOwn = true;
       root.children.push(p);
     }
-    // The journal's own point (GR #1515) stands off the
-    // root with the Author's point: the record every
-    // firing lands in, homed at the one place that is
-    // every desk's. It stands with the trigger points
-    // whose routes it terminates — with the triggers
-    // layer off, no journal-routed firing stands to
-    // arrive, and the sink stands down with its traffic.
+    // The journal's own point (GR #1515) stands with
+    // the Author's point as the chain's own (GR #1461):
+    // the record every firing lands in, attached to
+    // the chain it terminates, homed at no desk and no
+    // surface. It stands with the trigger points whose
+    // routes it terminates — with the triggers layer
+    // off, no journal-routed firing stands to arrive,
+    // and the sink stands down with its traffic.
     const jn = journalPoint();
     byId.set(jn.id, jn);
+    jn.chainOwn = true;
     root.children.push(jn);
   }
   return { root, byId };
@@ -5174,7 +5211,16 @@ function layoutTree(root) {
       const from = n.kind === "worker" ? deskParent
         : n.kind === "trigger" && n.home ? n.home
         : realParent;
-      if (from) edges.push([from, n]);
+      // A chain-own point (GR #1461: a chain's head,
+      // the Author's point, the journal) draws no
+      // lineage line: it stands in the dealing as the
+      // chain's own block, attached to the chain, and
+      // its layout parentage under the root is the
+      // dealing's device — never a descent from the
+      // head the page draws. A chain's internal points
+      // carry no mark: each links from the point
+      // before it, as the chain's order states.
+      if (from && !n.chainOwn) edges.push([from, n]);
       src = n;
       if (n.kind !== "worker") desk = n;
     }
@@ -6000,7 +6046,7 @@ function renderTree(folded, deskItems, events, now) {
   applyView();
   const svg = svgEl("svg", { viewBox: "0 0 " + width + " " + height,
     width, height, role: "img",
-    "aria-label": "The house as a tree: the Orchestrator, its desks, their workers, the GPU channel, and the signal triggers" });
+    "aria-label": "The house as a tree: Muse, its desks, their workers, the GPU channel, and the signal triggers" });
   svg.addEventListener("click", (ev) => {
     if (ev.target === svg) closePanel();
   });
@@ -6352,7 +6398,7 @@ function showTravelers(events, byId, folded) {
     const targetName = target.kind === "worker"
       ? workerFace(target.w).name : target.label;
     const metaLine = (principalLive ? "The Author"
-      : (source.kind === "root" ? "Orchestrator"
+      : (source.kind === "root" ? SURFACE_NAME
       : source.label)) + " → " + targetName +
       (meta ? " · " + meta : "");
     t.appendChild(el("span", "trav-meta", metaLine));
