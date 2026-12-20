@@ -7535,7 +7535,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 28449,
+    "bytes": 28748,
     "raises": [
       {
         "from": null,
@@ -7626,6 +7626,12 @@
         "to": 28449,
         "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
         "issue": "#1479"
+      },
+      {
+        "from": 28449,
+        "to": 28748,
+        "reason": "GR #1538: the settled-green wake \u2014 the ciwake judgment, the derivation's wake emission, the holder read, the router's pr.wake delivery",
+        "issue": "#1538"
       }
     ]
   },
@@ -7727,31 +7733,43 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/github_live.py",
-    "bytes": 11483,
+    "bytes": 12821,
     "raises": [
       {
         "from": null,
         "to": 11483,
         "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
         "issue": "#1479"
+      },
+      {
+        "from": 11483,
+        "to": 12821,
+        "reason": "GR #1538: the settled-green wake \u2014 the ciwake judgment, the derivation's wake emission, the holder read, the router's pr.wake delivery",
+        "issue": "#1538"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/github_webhook.py",
-    "bytes": 13887,
+    "bytes": 16918,
     "raises": [
       {
         "from": null,
         "to": 13887,
         "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
         "issue": "#1479"
+      },
+      {
+        "from": 13887,
+        "to": 16918,
+        "reason": "GR #1538: the settled-green wake \u2014 the ciwake judgment, the derivation's wake emission, the holder read, the router's pr.wake delivery",
+        "issue": "#1538"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
-    "bytes": 27697,
+    "bytes": 28285,
     "raises": [
       {
         "from": null,
@@ -7770,6 +7788,12 @@
         "to": 27697,
         "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
         "issue": "#1479"
+      },
+      {
+        "from": 27697,
+        "to": 28285,
+        "reason": "GR #1538: the settled-green wake \u2014 the ciwake judgment, the derivation's wake emission, the holder read, the router's pr.wake delivery",
+        "issue": "#1538"
       }
     ]
   },
@@ -7853,7 +7877,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 56974,
+    "bytes": 57058,
     "raises": [
       {
         "from": null,
@@ -7962,6 +7986,12 @@
         "to": 56974,
         "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
         "issue": "#1479"
+      },
+      {
+        "from": 56974,
+        "to": 57058,
+        "reason": "GR #1538: the settled-green wake \u2014 the ciwake judgment, the derivation's wake emission, the holder read, the router's pr.wake delivery",
+        "issue": "#1538"
       }
     ]
   },
@@ -8063,7 +8093,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/router.py",
-    "bytes": 41004,
+    "bytes": 42083,
     "raises": [
       {
         "from": null,
@@ -8094,6 +8124,12 @@
         "to": 41004,
         "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
         "issue": "#1251"
+      },
+      {
+        "from": 41004,
+        "to": 42083,
+        "reason": "GR #1538: the settled-green wake \u2014 the ciwake judgment, the derivation's wake emission, the holder read, the router's pr.wake delivery",
+        "issue": "#1538"
       }
     ]
   },
@@ -8500,14 +8536,32 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_githubadapter_live.py",
+    "bytes": 10096,
+    "raises": [
+      {
+        "from": null,
+        "to": 10096,
+        "reason": "GR #1538: the settled-green wake \u2014 the ciwake judgment, the derivation's wake emission, the holder read, the router's pr.wake delivery",
+        "issue": "#1538"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_githubadapter_webhook.py",
-    "bytes": 14615,
+    "bytes": 17416,
     "raises": [
       {
         "from": null,
         "to": 14615,
         "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
         "issue": "#1479"
+      },
+      {
+        "from": 14615,
+        "to": 17416,
+        "reason": "GR #1538: the settled-green wake \u2014 the ciwake judgment, the derivation's wake emission, the holder read, the router's pr.wake delivery",
+        "issue": "#1538"
       }
     ]
   },
@@ -8573,7 +8627,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_movement_suite.py",
-    "bytes": 27370,
+    "bytes": 29842,
     "raises": [
       {
         "from": null,
@@ -8604,6 +8658,12 @@
         "to": 27370,
         "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
         "issue": "#1479"
+      },
+      {
+        "from": 27370,
+        "to": 29842,
+        "reason": "GR #1538: the settled-green wake \u2014 the ciwake judgment, the derivation's wake emission, the holder read, the router's pr.wake delivery",
+        "issue": "#1538"
       }
     ]
   },
@@ -9773,7 +9833,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1422975,
+    "bytes": 1444408,
     "raises": [
       {
         "from": null,
@@ -10170,6 +10230,12 @@
         "to": 2242990,
         "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
+      },
+      {
+        "from": 1422975,
+        "to": 1444408,
+        "reason": "GR #1538: the settled-green wake \u2014 the ciwake judgment, the derivation's wake emission, the holder read, the router's pr.wake delivery",
+        "issue": "#1538"
       }
     ]
   }

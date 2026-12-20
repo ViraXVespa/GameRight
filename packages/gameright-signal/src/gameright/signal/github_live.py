@@ -18,6 +18,7 @@ import subprocess
 import time
 from typing import Callable
 
+from .ciwake import candidate_issues, resolve_holder
 from .githubadapter import parse_ts
 from .github_checks import checks_state  # noqa: F401 - the rollup
 # vocabulary stands in github_checks.py (split at the file cap,
@@ -255,6 +256,36 @@ class GhCliSource:
             for row in suites_payload.get("check_suites") or []
         ]
         return runs, suites
+
+    def holder_for(self, repo: str, pr_number: int) -> dict | None:
+        """The standing holder of the work a PR carries
+        (GR #1538): the claims record's answer, read live —
+        the PR's own record for the issues it names, each
+        named issue's comments for the claim standing on
+        it, judged by ``ciwake``. A failed read returns
+        None: the wake degrades to silence for that
+        settlement, and no holder is ever guessed from an
+        unread record."""
+        try:
+            pr_payload = self._json(
+                ["api", f"repos/{repo}/pulls/{pr_number}"]
+            )
+            if not isinstance(pr_payload, dict):
+                return None
+            comments_by_issue: dict[int, list[str]] = {}
+            for number in candidate_issues(pr_payload):
+                rows = self._json(
+                    ["api", f"repos/{repo}/issues/{number}/comments",
+                     "--paginate"]
+                )
+                if not isinstance(rows, list):
+                    return None
+                comments_by_issue[number] = [
+                    (row or {}).get("body") or "" for row in rows
+                ]
+        except Exception:
+            return None
+        return resolve_holder(pr_payload, comments_by_issue)
 
     def issue(self, repo: str, number: int) -> IssueRecord | None:
         return next((r for r in self.issues(repo) if r.number == number), None)

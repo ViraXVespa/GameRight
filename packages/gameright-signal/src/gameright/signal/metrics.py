@@ -43,6 +43,7 @@ EXPECTED = {
     "pr.merged": "pr.merged",
     "ci.red": "pr.red",
     "ci.green": "pr.green",
+    "ci.wake": "pr.wake",
     "pr.conflicted": "pr.red",
     "principal.commented": "author.comment",
     "gpu.job_started": "gpu.started",

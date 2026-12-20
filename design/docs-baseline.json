@@ -1091,7 +1091,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 71337,
+    "bytes": 71625,
     "raises": [
       {
         "from": null,
@@ -1362,6 +1362,12 @@
         "to": 71337,
         "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1464's landing banked its own growth under it)",
         "issue": "#1461"
+      },
+      {
+        "from": 71337,
+        "to": 71625,
+        "reason": "GR #1538: docs/signal.md states the settled-green wake beside the settled red",
+        "issue": "#1538"
       }
     ]
   },
@@ -1967,7 +1973,7 @@
   },
   {
     "component": "guides",
-    "bytes": 808442,
+    "bytes": 808730,
     "raises": [
       {
         "from": null,
@@ -2634,6 +2640,12 @@
         "to": 808442,
         "reason": "the merged tree's guides total carries the pulled main's landed growth (GR #1461's chain-head docs) over this change's banked total (issue #1544)",
         "issue": "#1544"
+      },
+      {
+        "from": 808442,
+        "to": 808730,
+        "reason": "GR #1538: docs/signal.md states the settled-green wake beside the settled red",
+        "issue": "#1538"
       }
     ]
   },

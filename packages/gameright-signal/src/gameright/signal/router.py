@@ -57,6 +57,7 @@ CATALOGUE = {
     "author.comment": 19,
     "staffing.understaffed": 20,
     "triage.flagged": 21,
+    "pr.wake": 22,
 }
 
 CRITICAL_KINDS = {"gpu.finished", "gate.changed", "flag", "worker.died", "proofless"}
@@ -342,6 +343,27 @@ class Router:
                            f"PR {repo}#{number} green + mergeable — the merge slot is armed "
                            f"({format_ts(now)})",
                            {"pr": number, "repo": repo}, event.type, event.occurred_at, now)
+
+    def _on_ci_wake(self, event: Event, now: float) -> None:
+        # The settled-green wake (GR #1538): the derivation
+        # addressed the event to the PR's holding seat and
+        # no one else — the address is the event's whole
+        # content — and the router delivers it to that
+        # holder. A wake carrying no holder is not
+        # delivered: the derivation gates on the address,
+        # and this handler never widens it into a broadcast.
+        repo = event.repo
+        number = int(event.refs.get("pr", 0) or 0)
+        holder = str(event.refs.get("holder", "") or "")
+        if not number or not holder:
+            return
+        self._emit("pr.wake", holder,
+                   f"PR {repo}#{number} settled green on "
+                   f"{str(event.refs.get('head_sha', ''))[:8]} — "
+                   f"{holder}'s wait is over ({format_ts(now)})",
+                   {"pr": number, "repo": repo,
+                    "issue": int(event.refs.get("issue", 0) or 0)},
+                   event.type, event.occurred_at, now)
 
     def _on_pr_conflicted(self, event: Event, now: float) -> None:
         repo, number = event.repo, int(event.refs.get("pr", 0))
