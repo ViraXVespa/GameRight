@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 205 commands · sha256: 3b1c5c512d4b436bf8b68c48ba16b509efddc7015704e159efb7ded3a767df07 -->
+<!-- producer: gameright 0.3.9 · registry: 206 commands · sha256: dbf9a79e4146abf6c05a41e1a84eb0101ef1add9562a6810aa473228383e713a -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -99,6 +99,16 @@
 <p>The four measures over a deployment&#x27;s journal and signal record (latency, lost waits, coverage, cost per landing).</p>
 <p class="label">What it produces</p>
 <p>The signaling measures over a deployment&#x27;s journal and signal record: movement latency, lost waits, signal coverage, and coordination cost per landing — the instrumentation the efficiency benchmark reads.</p>
+<p class="label">Who it is for</p>
+<p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-signal</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md">the signal docs</a> · <a href="https://pypi.org/project/gameright-signal/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-signal-privacy" data-command="signal privacy">
+<h3><code>gameright signal privacy</code></h3>
+<p>Derive the per-repo privacy marks from GitHub (issue #1471): read each repo&#x27;s own visibility and write the marks file the serve layer censors private repos by — the census rhythm&#x27;s refresh act, never a hand-kept list.</p>
+<p class="label">What it produces</p>
+<p>The deployment&#x27;s privacy marks, derived: each repo&#x27;s own GitHub visibility read through the gh CLI and the marks file written beside the deployment — the serve layer&#x27;s censorship set (issue #1471), refreshed on the census rhythm and never hand-kept; a marked repo&#x27;s content strings never leave the server.</p>
 <p class="label">Who it is for</p>
 <p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
 <p class="label">Try it</p>

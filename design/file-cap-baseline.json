@@ -101,12 +101,18 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43658,
+    "bytes": 43737,
     "raises": [
       {
         "from": 43606,
         "to": 43658,
         "reason": "the merge composition at GR #1569/#1575's landings: the baselines composed on the merged tree, this change's growth measured over current main (issues #1539-#1542)",
+        "issue": "#1539"
+      },
+      {
+        "from": 43658,
+        "to": 43737,
+        "reason": "Second merge-up union: main's privacy build (PR #1476, GR #1471) re-anchored the baselines and this branch's reconciliation growth composes with it on the merged tree; each side's growth stands banked under its own issue",
         "issue": "#1539"
       }
     ]
@@ -129,12 +135,18 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 22203,
+    "bytes": 22300,
     "raises": [
       {
         "from": 22093,
         "to": 22203,
         "reason": "the merge composition at GR #1569/#1575's landings: the baselines composed on the merged tree, this change's growth measured over current main (issues #1539-#1542)",
+        "issue": "#1539"
+      },
+      {
+        "from": 22203,
+        "to": 22300,
+        "reason": "Second merge-up union: main's privacy build (PR #1476, GR #1471) re-anchored the baselines and this branch's reconciliation growth composes with it on the merged tree; each side's growth stands banked under its own issue",
         "issue": "#1539"
       }
     ]
@@ -1137,12 +1149,18 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 33457,
+    "bytes": 36140,
     "raises": [
       {
         "from": 28449,
         "to": 33457,
         "reason": "the merge composition at GR #1569/#1575's landings: the baselines composed on the merged tree, this change's growth measured over current main (issues #1539-#1542)",
+        "issue": "#1539"
+      },
+      {
+        "from": 33457,
+        "to": 36140,
+        "reason": "Second merge-up union: main's privacy build (PR #1476, GR #1471) re-anchored the baselines and this branch's reconciliation growth composes with it on the merged tree; each side's growth stands banked under its own issue",
         "issue": "#1539"
       }
     ]
@@ -1153,12 +1171,18 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 16659,
+    "bytes": 17369,
     "raises": [
       {
         "from": 15116,
         "to": 16659,
         "reason": "the merge composition at GR #1569/#1575's landings: the baselines composed on the merged tree, this change's growth measured over current main (issues #1539-#1542)",
+        "issue": "#1539"
+      },
+      {
+        "from": 16659,
+        "to": 17369,
+        "reason": "Second merge-up union: main's privacy build (PR #1476, GR #1471) re-anchored the baselines and this branch's reconciliation growth composes with it on the merged tree; each side's growth stands banked under its own issue",
         "issue": "#1539"
       }
     ]
@@ -1224,8 +1248,20 @@
     "bytes": 13474
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/privacy.py",
+    "bytes": 19980,
+    "raises": [
+      {
+        "from": null,
+        "to": 19980,
+        "reason": "Second merge-up union: main's privacy build (PR #1476, GR #1471) re-anchored the baselines and this branch's reconciliation growth composes with it on the merged tree; each side's growth stands banked under its own issue",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 66888,
+    "bytes": 69122,
     "raises": [
       {
         "from": 58431,
@@ -1243,6 +1279,12 @@
         "from": 64853,
         "to": 66888,
         "reason": "design/file-cap-baseline.json",
+        "issue": "#1539"
+      },
+      {
+        "from": 66888,
+        "to": 69122,
+        "reason": "Second merge-up union: main's privacy build (PR #1476, GR #1471) re-anchored the baselines and this branch's reconciliation growth composes with it on the merged tree; each side's growth stands banked under its own issue",
         "issue": "#1539"
       }
     ]
@@ -1422,6 +1464,18 @@
     "bytes": 27370
   },
   {
+    "path": "packages/gameright-signal/tests/test_privacy.py",
+    "bytes": 13970,
+    "raises": [
+      {
+        "from": null,
+        "to": 13970,
+        "reason": "Second merge-up union: main's privacy build (PR #1476, GR #1471) re-anchored the baselines and this branch's reconciliation growth composes with it on the merged tree; each side's growth stands banked under its own issue",
+        "issue": "#1539"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_queue_adapter.py",
     "bytes": 34933
   },
@@ -1475,12 +1529,18 @@
   },
   {
     "component": "core",
-    "bytes": 5250359,
+    "bytes": 5250535,
     "raises": [
       {
         "from": 5250151,
         "to": 5250359,
         "reason": "the merge composition at GR #1569/#1575's landings: the baselines composed on the merged tree, this change's growth measured over current main (issues #1539-#1542)",
+        "issue": "#1539"
+      },
+      {
+        "from": 5250359,
+        "to": 5250535,
+        "reason": "Second merge-up union: main's privacy build (PR #1476, GR #1471) re-anchored the baselines and this branch's reconciliation growth composes with it on the merged tree; each side's growth stands banked under its own issue",
         "issue": "#1539"
       }
     ]
@@ -1523,7 +1583,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1529374,
+    "bytes": 1568951,
     "raises": [
       {
         "from": 1430600,
@@ -1553,6 +1613,12 @@
         "from": 1514177,
         "to": 1529374,
         "reason": "Merge-up union: main's intake cure (PR #1582, GR #1577) and this branch's reconciliation growth compose on the merged tree; each side's growth was banked under its own issue in its own PR",
+        "issue": "#1539"
+      },
+      {
+        "from": 1529374,
+        "to": 1568951,
+        "reason": "Second merge-up union: main's privacy build (PR #1476, GR #1471) re-anchored the baselines and this branch's reconciliation growth composes with it on the merged tree; each side's growth stands banked under its own issue",
         "issue": "#1539"
       }
     ]

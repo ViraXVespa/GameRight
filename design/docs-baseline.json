@@ -1115,7 +1115,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 82800,
+    "bytes": 83820,
     "raises": [
       {
         "from": null,
@@ -1451,6 +1451,12 @@
         "from": 82157,
         "to": 82800,
         "reason": "Merge-up union: main's intake cure (PR #1582, GR #1577) and this branch's reconciliation growth compose on the merged tree; each side's growth was banked under its own issue in its own PR",
+        "issue": "#1539"
+      },
+      {
+        "from": 82800,
+        "to": 83820,
+        "reason": "Second merge-up union: main's privacy build (PR #1476, GR #1471) re-anchored the baselines and this branch's reconciliation growth composes with it on the merged tree; each side's growth stands banked under its own issue",
         "issue": "#1539"
       }
     ]
@@ -2063,7 +2069,7 @@
   },
   {
     "component": "guides",
-    "bytes": 825168,
+    "bytes": 826188,
     "raises": [
       {
         "from": null,
@@ -2843,6 +2849,12 @@
         "from": 824525,
         "to": 825168,
         "reason": "Merge-up union: main's intake cure (PR #1582, GR #1577) and this branch's reconciliation growth compose on the merged tree; each side's growth was banked under its own issue in its own PR",
+        "issue": "#1539"
+      },
+      {
+        "from": 825168,
+        "to": 826188,
+        "reason": "Second merge-up union: main's privacy build (PR #1476, GR #1471) re-anchored the baselines and this branch's reconciliation growth composes with it on the merged tree; each side's growth stands banked under its own issue",
         "issue": "#1539"
       }
     ]
