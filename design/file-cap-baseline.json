@@ -1312,10 +1312,10 @@
         "issue": "#615"
       },
       {
-       "from": 41781,
-       "to": 42440,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 41781,
+        "to": 42440,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -2044,10 +2044,10 @@
         "issue": "#1003"
       },
       {
-       "from": 17297,
-       "to": 17908,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 17297,
+        "to": 17908,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -2128,10 +2128,10 @@
         "issue": "#1093"
       },
       {
-       "from": 14310,
-       "to": 19849,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 14310,
+        "to": 19849,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -2185,7 +2185,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/skillpackload.py",
-    "bytes": 15841,
+    "bytes": 17836,
     "raises": [
       {
         "from": null,
@@ -2194,10 +2194,22 @@
         "issue": "#1003"
       },
       {
-       "from": 13657,
-       "to": 15841,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 13657,
+        "to": 15841,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
+      },
+      {
+        "from": 15841,
+        "to": 15864,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
+        "issue": "#1441"
+      },
+      {
+        "from": 15864,
+        "to": 17836,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 the assembly's valued-configuration refusal and setting-passage pairing guard in skillpackload, docs/skills.md's statement of the form, and the governed-assembly specimens in test_skillpacks",
+        "issue": "#1441"
       }
     ]
   },
@@ -2221,7 +2233,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/skills.py",
-    "bytes": 21952,
+    "bytes": 23465,
     "raises": [
       {
         "from": null,
@@ -2260,10 +2272,28 @@
         "issue": "#944"
       },
       {
-       "from": 20511,
-       "to": 21952,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 20511,
+        "to": 21952,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
+      },
+      {
+        "from": 21952,
+        "to": 23465,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
+        "issue": "#1441"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/skillsettings.py",
+    "bytes": 20999,
+    "raises": [
+      {
+        "from": null,
+        "to": 20999,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
+        "issue": "#1441"
       }
     ]
   },
@@ -2446,10 +2476,10 @@
         "issue": "#1232"
       },
       {
-       "from": 162396,
-       "to": 164192,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 162396,
+        "to": 164192,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -4268,10 +4298,10 @@
         "issue": "#946"
       },
       {
-       "from": 35129,
-       "to": 36675,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 35129,
+        "to": 36675,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -4310,10 +4340,10 @@
         "issue": "#723"
       },
       {
-       "from": 18111,
-       "to": 18228,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 18111,
+        "to": 18228,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -4592,16 +4622,16 @@
         "issue": "#1093"
       },
       {
-       "from": 22060,
-       "to": 25430,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 22060,
+        "to": 25430,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       },
       {
-       "from": 25430,
-       "to": 25439,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 25430,
+        "to": 25439,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -4643,7 +4673,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_skillpacks.py",
-    "bytes": 15319,
+    "bytes": 18856,
     "raises": [
       {
         "from": null,
@@ -4668,6 +4698,12 @@
         "to": 15319,
         "reason": "issue #1405: test_skillpacks.py grows by the comment recording why the #663-fixed prove-pack membership changed at this landing (run-a-size-sweep joins the pack) and the member line itself",
         "issue": "#1405"
+      },
+      {
+        "from": 15319,
+        "to": 18856,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 the assembly's valued-configuration refusal and setting-passage pairing guard in skillpackload, docs/skills.md's statement of the form, and the governed-assembly specimens in test_skillpacks",
+        "issue": "#1441"
       }
     ]
   },
@@ -4682,16 +4718,16 @@
         "issue": "#947"
       },
       {
-       "from": 12438,
-       "to": 13328,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 12438,
+        "to": 13328,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
   {
     "path": "packages/gameright-core/tests/test_skills.py",
-    "bytes": 17237,
+    "bytes": 24352,
     "raises": [
       {
         "from": null,
@@ -4730,10 +4766,28 @@
         "issue": "#819"
       },
       {
-       "from": 13592,
-       "to": 17237,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 13592,
+        "to": 17237,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
+      },
+      {
+        "from": 17237,
+        "to": 24352,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
+        "issue": "#1441"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/tests/test_skillsettings.py",
+    "bytes": 15619,
+    "raises": [
+      {
+        "from": null,
+        "to": 15619,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
+        "issue": "#1441"
       }
     ]
   },
@@ -7555,56 +7609,56 @@
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
     "bytes": 15116,
     "raises": [
-     {
-      "from": null,
-      "to": 10214,
-      "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
-      "issue": "#1091"
-     },
-     {
-      "from": 10214,
-      "to": 10968,
-      "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
-      "issue": "#1183"
-     },
-     {
-      "from": 10968,
-      "to": 12724,
-      "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
-      "issue": "#1238"
-     },
-     {
-      "from": 12724,
-      "to": 13074,
-      "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
-      "issue": "#1229"
-     },
-     {
-      "from": 13074,
-      "to": 13455,
-      "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
-      "issue": "#1368"
-     },
-     {
-      "from": 13455,
-      "to": 13922,
-      "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
-      "issue": "#1377"
-     },
-     {
-      "from": 13922,
-      "to": 14127,
-      "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
-      "issue": "#1453"
-     },
-     {
-      "from": 14127,
-      "to": 15116,
-      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-      "issue": "#1330"
-     }
+      {
+        "from": null,
+        "to": 10214,
+        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+        "issue": "#1091"
+      },
+      {
+        "from": 10214,
+        "to": 10968,
+        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+        "issue": "#1183"
+      },
+      {
+        "from": 10968,
+        "to": 12724,
+        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+        "issue": "#1238"
+      },
+      {
+        "from": 12724,
+        "to": 13074,
+        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+        "issue": "#1229"
+      },
+      {
+        "from": 13074,
+        "to": 13455,
+        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+        "issue": "#1368"
+      },
+      {
+        "from": 13455,
+        "to": 13922,
+        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+        "issue": "#1377"
+      },
+      {
+        "from": 13922,
+        "to": 14127,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
+      },
+      {
+        "from": 14127,
+        "to": 15116,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      }
     ]
-},
+  },
   {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
     "bytes": 20509,
@@ -7687,14 +7741,14 @@
     "path": "packages/gameright-signal/src/gameright/signal/gpuaccount.py",
     "bytes": 22466,
     "raises": [
-     {
-      "from": null,
-      "to": 22466,
-      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-      "issue": "#1330"
-     }
+      {
+        "from": null,
+        "to": 22466,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      }
     ]
-},
+  },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
     "bytes": 18245,
@@ -8443,14 +8497,14 @@
     "path": "packages/gameright-signal/tests/test_gpuaccount.py",
     "bytes": 14685,
     "raises": [
-     {
-      "from": null,
-      "to": 14685,
-      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-      "issue": "#1330"
-     }
+      {
+        "from": null,
+        "to": 14685,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      }
     ]
-},
+  },
   {
     "path": "packages/gameright-signal/tests/test_health.py",
     "bytes": 14519,
@@ -8801,7 +8855,7 @@
   },
   {
     "component": "core",
-    "bytes": 5229006,
+    "bytes": 5263399,
     "raises": [
       {
         "from": null,
@@ -9312,6 +9366,18 @@
         "to": 8382823,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
         "issue": "#1464"
+      },
+      {
+        "from": 5229006,
+        "to": 5257890,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
+        "issue": "#1441"
+      },
+      {
+        "from": 5257890,
+        "to": 5263399,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 the assembly's valued-configuration refusal and setting-passage pairing guard in skillpackload, docs/skills.md's statement of the form, and the governed-assembly specimens in test_skillpacks",
+        "issue": "#1441"
       }
     ]
   },
