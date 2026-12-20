@@ -521,6 +521,28 @@ carries traces, not floods; transitions into `refused`
 or `failed`, and the recovery from one, fire at the
 moment, off-cadence.
 
+**Every trigger's fire condition names its scope**
+(GR #1498, the Author's rule: triggers are scoped so
+everything only fires under scoped circumstances), and
+a trigger fires only when a circumstance inside its
+scope matches. A firing that records an evaluation
+rather than a matched circumstance is chatter by
+construction — the firing is itself a journal event
+every consumer folds and pays for, and for a
+NOTIFY-driven consumer the record of an evaluation is
+the next evaluation's wake. A cyclic trigger's scope
+is its cycle, traced at the coarse cadence above; an
+event-driven consumer's scope is its match, stated in
+its census row. A trigger whose scope is genuinely
+everything names that as its scope, with its reason.
+Before this build, the wiring consumer and the
+board-event router each recorded every pass that read
+an event — the pair's firings stood at 96% of the
+journal in the census on #1498's face, every one of
+them an evaluation that had matched nothing — and an
+idle house's journal read as anything but idle. Their
+scopes stand in their census rows below.
+
 The census — every named trigger in the chain, its
 journal presence, and its gap, as denominated on
 #1173's face:
@@ -625,11 +647,25 @@ journal presence, and its gap, as denominated on
   its firings under this key when it lands. Its routing
   is delivered-to: the staffing listener consumes every
   notice as its wake.
-- **Board-event router** (key `router-listen`): a
-  named row, never fired, until #1172 lands. Its
-  routing stands as the delivery half itself, in flight
-  as #1172 builds; until it lands, the webhooks'
-  firings it would carry read journaled-only.
+- **Board-event router** (key `router-listen`): landed
+  (#1172) — board events delivered to the seat holding
+  the work, in the proven inbox form. Its firing is
+  scoped (#1498): it fires when it routes — a delivery
+  queued or verified, or a row disposition it names —
+  and on a refusal or a failure; a pass whose events
+  journaled only fires nothing. Its routing is
+  delivered-to: the holder's inbox of record, and the
+  chat wakes that ride it.
+- **Wiring consumer** (key `wiring-consumer`): landed
+  (#1409) — main's carried due conditions, watched
+  against the journal; when one lands, a `wiring.fired`
+  event stands and a signal goes to main's seat. Its
+  firing is scoped (#1498): it fires when a watched
+  due condition fires, when its standing set is named
+  or changes, and on a refusal or a failure; a pass
+  that matched nothing fires nothing. Its routing is
+  delivered-to: main's seat, through the inbox of
+  record and the wiring-fired hook.
 
 The deployment-side producers emit through a shared
 helper beside them (the deployment's own `trigfire`
