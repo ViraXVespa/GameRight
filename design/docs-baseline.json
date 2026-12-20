@@ -1079,7 +1079,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 68637,
+    "bytes": 68904,
     "raises": [
       {
         "from": null,
@@ -1308,6 +1308,12 @@
         "to": 68637,
         "reason": "GR #1503: the board-event router's census row states the landing wake \u2014 the merge row's new addressing, its counted none-addressed form, and the wake's carried record",
         "issue": "#1503"
+      },
+      {
+        "from": 68637,
+        "to": 68904,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
       }
     ]
   },
@@ -1901,7 +1907,7 @@
   },
  {
     "component": "guides",
-    "bytes": 801670,
+    "bytes": 801937,
     "raises": [
       {
         "from": null,
@@ -2478,6 +2484,12 @@
         "to": 801670,
         "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
         "issue": "#1505"
+      },
+      {
+        "from": 801670,
+        "to": 801937,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
       }
     ]
   },
