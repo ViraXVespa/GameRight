@@ -107,12 +107,15 @@ class SetupPublishTests(unittest.TestCase):
                 health = json.loads(response.read().decode("utf-8"))
             # The health form (GR #1346): the count, the chain's
             # standing, and the frontier's position stated in
-            # numbers.
+            # numbers — and the store's own standing beside
+            # them (GR #1535): ok here, named so a recovering
+            # store's answer differs in kind, not in shape.
             verified_at = health.pop("chain_verified_at")
             assert verified_at > 0
             assert health == {"events": 2, "chain_ok": True,
                               "chain_verified_through": 2,
-                              "chain_first_bad_seq": None}
+                              "chain_first_bad_seq": None,
+                              "store": "ok", "store_detail": ""}
             preflight = urllib.request.Request(base + "/tail", method="OPTIONS",
                                                headers={"Origin": "https://example.github.io",
                                                         "Access-Control-Request-Method": "GET"})
