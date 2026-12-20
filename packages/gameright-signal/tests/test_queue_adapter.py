@@ -15,7 +15,7 @@ from gameright.signal.queue_adapter import (
     CHAIN_STALLED, JOB_FAILED, JOB_FINISHED, JOB_QUEUED, JOB_REPEATING,
     JOB_STARTED, TENANT_IDLE, TENANT_VERIFICATION_ONLY, DictQueueSource,
     LiveQueueSource, QueueAdapter, QueueConfig, QueueReadError,
-    classify_job, live_ps, snapshot_from_state, JobRecord)
+    classify_job, live_ps, snapshot_from_state, JobRecord, watch_ps)
 
 T0 = datetime(2026, 12, 17, 5, 0, tzinfo=timezone.utc)
 
@@ -599,16 +599,96 @@ class SnapshotShapes(unittest.TestCase):
         other = live_ps("/srv/queue")
         self.assertIn("$q = '/srv/queue'", other)
         self.assertNotIn("Vira", other)
-        # No watcher declared: the watch block renders inert.
-        self.assertIn("$wl = ''", script)
-        self.assertNotIn("__WATCH_LOCK__", script)
+        # The watcher's record never rides this script (its own
+        # read, below): no lock path stands in the queue read.
+        self.assertNotIn("smoke-watch", script)
 
-    def test_live_script_carries_the_declared_watch_lock(self):
-        script = live_ps(
-            r"C:\Users\Vira\Muse\queue",
+    def test_watch_script_carries_the_declared_lock_path(self):
+        script = watch_ps(
             r"C:\Users\Vira\AppData\Local\DepthDriver\smoke-watch.lock")
         self.assertIn("smoke-watch.lock", script)
         self.assertNotIn("__WATCH_LOCK__", script)
+
+    def test_live_scripts_stay_inside_the_command_line_budget(self):
+        # The host hands the read to its command shell, whose
+        # line limit is 8191 chars: the powershell prefix plus
+        # the base64 of the UTF-16LE script must fit inside it.
+        # Measured live 2026-12-19 (GR #1251's deployment act):
+        # the standing queue script encodes to 6,568 and reads;
+        # at 8,496 the host refuses the read whole — "The
+        # command line is too long" — which is why the watch
+        # read rides its own script. Both scripts are held to
+        # the budget here so the limit is checked, not
+        # discovered.
+        import base64
+        prefix = "powershell -NoProfile -EncodedCommand "
+        for script in (live_ps(r"C:\Users\Vira\Muse\queue"),
+                       watch_ps(r"C:\Users\Vira\AppData\Local\Packages"
+                                r"\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0"
+                                r"\LocalCache\Roaming\DepthDriver\smoke-watch.lock")):
+            encoded = base64.b64encode(
+                script.encode("utf-16le")).decode("ascii")
+            self.assertLessEqual(len(prefix) + len(encoded), 8191)
+
+    def test_live_source_reads_the_watch_in_its_own_read(self):
+        queue_blob = {"pending": [], "running": [], "done": [],
+                      "staged": []}
+        watch_record = {"live": True, "pid": 4242,
+                        "started": "2026-12-17T04:40:00-06:00",
+                        "activity": {"kind": "running",
+                                     "case": "action:smooth@enemy/model",
+                                     "since": "2026-12-17T05:01:00-06:00"}}
+        replies = [queue_blob, watch_record]
+
+        class Proc:
+            returncode = 0
+            stderr = ""
+
+            def __init__(self, payload):
+                self.stdout = "﻿" + json.dumps(payload)
+
+        def runner(*a, **k):
+            return Proc(replies.pop(0))
+
+        config = QueueConfig(
+            host="vira-laptop", queue_dir=r"C:\Users\Vira\Muse\queue",
+            watch_lock_path=r"C:\Users\Vira\DepthDriver\smoke-watch.lock")
+        source = LiveQueueSource(config=config, runner=runner,
+                                 clock=lambda: T0)
+        snap = source.snapshot()
+        self.assertEqual(snap.watch["activity"]["case"],
+                         "action:smooth@enemy/model")
+        self.assertTrue(snap.sections_ok["watch"])
+
+    def test_live_source_failed_watch_read_degrades_the_section(self):
+        queue_blob = {"pending": [], "running": [], "done": [],
+                      "staged": []}
+
+        class GoodProc:
+            returncode = 0
+            stderr = ""
+            stdout = "﻿" + json.dumps(queue_blob)
+
+        class BadProc:
+            returncode = 1
+            stderr = "watch lock record unreadable"
+            stdout = ""
+
+        replies = [GoodProc(), BadProc()]
+
+        def runner(*a, **k):
+            return replies.pop(0)
+
+        config = QueueConfig(
+            host="vira-laptop", queue_dir=r"C:\Users\Vira\Muse\queue",
+            watch_lock_path=r"C:\Users\Vira\DepthDriver\smoke-watch.lock")
+        source = LiveQueueSource(config=config, runner=runner,
+                                 clock=lambda: T0)
+        snap = source.snapshot()
+        # The queue read stands; the watch section degrades —
+        # no record, and no fabricated tenancy.
+        self.assertIsNone(snap.watch)
+        self.assertFalse(snap.sections_ok["watch"])
 
 
 CHAIN_ROUTES = {
