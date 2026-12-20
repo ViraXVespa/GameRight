@@ -1411,406 +1411,412 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43015,
+    "bytes": 43049,
     "raises": [
-      {
-        "from": 31698,
-        "to": 32742,
-        "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
-        "issue": "#538"
-      },
-      {
-        "from": 32742,
-        "to": 32768,
-        "reason": "the doc skills command's own bytes (#543): definitions.py gains the command definition, mcp.py its access entry, cli.py and generate.py the optional-positional handling \u2014 the feature itself, no slack to cut",
-        "issue": "#543"
-      },
-      {
-        "from": 32768,
-        "to": 32825,
-        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
-        "issue": "#545"
-      },
-      {
-        "from": 32825,
-        "to": 33138,
-        "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
-        "issue": "#552"
-      },
-      {
-        "from": 33138,
-        "to": 33299,
-        "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
-        "issue": "#539"
-      },
-      {
-        "from": 33299,
-        "to": 33325,
-        "reason": "the doc routes command registration (definitions.py), its MCP ACCESS line (mcp.py), and its standalone-registry pin (test_federation.py) \u2014 the command's own growth, nothing else",
-        "issue": "#557"
-      },
-      {
-        "from": 33325,
-        "to": 33495,
-        "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
-        "issue": "#552"
-      },
-      {
-        "from": 33495,
-        "to": 33655,
-        "reason": "Issue #552 S4: the Understand/Implement runners \u2014 flowsteps.py and its section-8 rig suite (test_flowsteps.py) land at family size, as flowrun.py and its suite did at S3; definitions.py and mcp.py grow by the flow understand / flow implement registrations and their write classifications; the surface pins in test_flowcheck.py, test_federation.py, test_cli.py and the standalone package suites move to the six-command flow group and the 120-command registry. Re-banked on the merged tree after origin/main moved (#598 landed)",
-        "issue": "#552"
-      },
-      {
-        "from": 33655,
-        "to": 33836,
-        "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
-        "issue": "#552"
-      },
-      {
-        "from": 33836,
-        "to": 34062,
-        "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
-        "issue": "#615"
-      },
-      {
-        "from": 34062,
-        "to": 34635,
-        "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
-        "issue": "#616"
-      },
-      {
-        "from": 34635,
-        "to": 34671,
-        "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
-        "issue": "#654"
-      },
-      {
-        "from": 34671,
-        "to": 34705,
-        "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
-        "issue": "#669"
-      },
-      {
-        "from": 34705,
-        "to": 34742,
-        "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
-        "issue": "#665"
-      },
-      {
-        "from": 34742,
-        "to": 35081,
-        "reason": "Issue #676 adds the sweep group: its command definition (definitions.py), its MCP classification (mcp.py), and the federation surface pins (test_federation.py) grow by the new surface they carry.",
-        "issue": "#676"
-      },
-      {
-        "from": 35081,
-        "to": 35252,
-        "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
-        "issue": "#681"
-      },
-      {
-        "from": 35252,
-        "to": 35425,
-        "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
-        "issue": "#675"
-      },
-      {
-        "from": 35081,
-        "to": 35345,
-        "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
-        "issue": "#677"
-      },
-      {
-        "from": 35345,
-        "to": 35516,
-        "reason": "The merged tree carries both landings' growth on the shared registry files: status claim (issue #681, landed on main) and status receipts-draft (issue #677) both grew definitions.py, statuspacket.py, mcp.py and the surface-pin tests past either side's recorded claim",
-        "issue": "#677"
-      },
-      {
-        "from": 35516,
-        "to": 35689,
-        "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
-        "issue": "#675"
-      },
-      {
-        "from": 35689,
-        "to": 36054,
-        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
-        "issue": "#639"
-      },
-      {
-        "from": 35689,
-        "to": 35942,
-        "reason": "Issue #638: the closure-sweep registration grows definitions.py (the new command), mcp.py (its ACCESS classification), statuspacket.py (the about-budget ledger entry for the new entry) and test_statuspacket.py (the payment comments) \u2014 the feature's own growth, no slack to cut",
-        "issue": "#638"
-      },
-      {
-        "from": 36054,
-        "to": 36307,
-        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
-        "issue": "#639"
-      },
-      {
-        "from": 36307,
-        "to": 36351,
-        "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
-        "issue": "#640"
-      },
-      {
-        "from": 36351,
-        "to": 36490,
-        "reason": "media capture-review-media registration, re-saved on the merged tree after main moved (PRs #705/#706/#707 landed mid-flight): the MCP access entry grows core/mcp.py and the media registry pin grows tests/test_media.py",
-        "issue": "#641"
-      },
-      {
-        "from": 36490,
-        "to": 36585,
-        "reason": "the doc mcp-verify landing grows definitions.py (the command's registration), mcp.py (its ACCESS classification) and test_federation.py (the expected-surface pin) \u2014 deliberate growth of this landing",
-        "issue": "#717"
-      },
-      {
-        "from": 36490,
-        "to": 36570,
-        "reason": "Issue #729: the pr-verify registration in definitions.py, its MCP access line in mcp.py, the amended guard law in skills.py's docstring, and the federation surface pins are the build itself",
-        "issue": "#729"
-      },
-      {
-        "from": 36585,
-        "to": 36661,
-        "reason": "issue #730: the setup proof --run closing run (setupproof.py), its command definition and args (definitions.py), the MCP classification line (mcp.py), and the run's deciding-step fixtures (test_setuproof.py)",
-        "issue": "#730"
-      },
-      {
-        "from": 36665,
-        "to": 36741,
-        "reason": "issue #730 merge-in: definitions.py and mcp.py grew on both sides of the merge (the setup proof --run definition and classification here; the status pr-verify registration on main) \u2014 the merged file measures above either side's recorded claim",
-        "issue": "#730"
-      },
-      {
-        "from": 36741,
-        "to": 36859,
-        "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
-        "issue": "#725"
-      },
-      {
-        "from": 36859,
-        "to": 36887,
-        "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
-        "issue": "#728"
-      },
-      {
-        "from": 36887,
-        "to": 36895,
-        "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
-        "issue": "#734"
-      },
-      {
-        "from": 36887,
-        "to": 36964,
-        "reason": "the install-check command definition (definitions.py), its MCP read classification (mcp.py), and the federation surface pin (test_federation.py) \u2014 the #782 build's own growth",
-        "issue": "#782"
-      },
-      {
-        "from": 36964,
-        "to": 36972,
-        "reason": "the install-check command definition (definitions.py), its MCP read classification (mcp.py), and the federation surface pin (test_federation.py) \u2014 the #782 build's own growth, re-banked on the merged tree",
-        "issue": "#782"
-      },
-      {
-        "from": 36972,
-        "to": 37301,
-        "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
-        "issue": "#744"
-      },
-      {
-        "from": 37301,
-        "to": 37329,
-        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
-        "issue": "#745"
-      },
-      {
-        "from": 37329,
-        "to": 37457,
-        "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
-        "issue": "#746"
-      },
-      {
-        "from": 37457,
-        "to": 37530,
-        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
-        "issue": "#836"
-      },
-      {
-        "from": 37530,
-        "to": 37596,
-        "reason": "Issue #844: the affected-tests registration, its MCP classification in core's mcp.py, and the prove.py handler growth are the new command's own growth",
-        "issue": "#844"
-      },
-      {
-        "from": 37596,
-        "to": 37630,
-        "reason": "prove message-scan classified as a read in the MCP access table (issue #839): one line in gameright-core's mcp.py",
-        "issue": "#839"
-      },
-      {
-        "from": 37630,
-        "to": 37709,
-        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
-        "issue": "#838"
-      },
-      {
-        "from": 37709,
-        "to": 37734,
-        "reason": "the drift guard's own growth: the new doc drift module and its tests, plus the registry and definitions growth the new command itself carries (issue #842)",
-        "issue": "#842"
-      },
-      {
-        "from": 37734,
-        "to": 37809,
-        "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
-        "issue": "#843"
-      },
-      {
-        "from": 37809,
-        "to": 37977,
-        "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
-        "issue": "#837"
-      },
-      {
-        "from": 37977,
-        "to": 38160,
-        "reason": "the merge driver module and its witnesses, the new command's registration and classification, and the pins that move with one new core command",
-        "issue": "#840"
-      },
-      {
-        "from": 38160,
-        "to": 38424,
-        "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
-        "issue": "#841"
-      },
-      {
-        "from": 38424,
-        "to": 39097,
-        "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
-        "issue": "#952"
-      },
-      {
-        "from": 39097,
-        "to": 39289,
-        "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
-        "issue": "#1046"
-      },
-      {
-        "from": 39289,
-        "to": 39563,
-        "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
-        "issue": "#1047"
-      },
-      {
-        "from": 39563,
-        "to": 39702,
-        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
-        "issue": "#1056"
-      },
-      {
-        "from": 39702,
-        "to": 39782,
-        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
-        "issue": "#1018"
-      },
-      {
-        "from": 39782,
-        "to": 39995,
-        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
-        "issue": "#961"
-      },
-      {
-        "from": 39995,
-        "to": 40244,
-        "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
-        "issue": "#1048"
-      },
-      {
-        "from": 40244,
-        "to": 40960,
-        "reason": "Issue #998: the MCP server's route-aware posture for declared MCP tools (the recorded access class governs beside the ACCESS table) and the doc mcp-providers classification",
-        "issue": "#998"
-      },
-      {
-        "from": 40960,
-        "to": 41015,
-        "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style builders, registrations, specimens, and the MCP classification rows, re-banked on the tree merged with current main",
-        "issue": "#1005"
-      },
-      {
-        "from": 41015,
-        "to": 41110,
-        "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
-        "issue": "#1041"
-      },
-      {
-        "from": 41110,
-        "to": 41376,
-        "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
-        "issue": "#1042"
-      },
-      {
-        "from": 41376,
-        "to": 41584,
-        "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
-        "issue": "#1044"
-      },
-      {
-        "from": 41584,
-        "to": 41617,
-        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
-        "issue": "#1043"
-      },
-      {
-        "from": 41617,
-        "to": 41714,
-        "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
-        "issue": "#1049"
-      },
-      {
-        "from": 41714,
-        "to": 41901,
-        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
-        "issue": "#1140"
-      },
-      {
-        "from": 41901,
-        "to": 41960,
-        "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
-        "issue": "#1123"
-      },
-      {
-        "from": 41955,
-        "to": 42083,
-        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
-        "issue": "#1238"
-      },
-      {
-        "from": 42083,
-        "to": 42252,
-        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
-        "issue": "#1213"
-      },
-      {
-        "from": 42252,
-        "to": 42442,
-        "reason": "In-PR cure (GR #1307): setup verify takes its read classification in the MCP access table; mcp.py grows by the entry and its comment.",
-        "issue": "#1307"
-      },
-      {
-        "from": 42442,
-        "to": 43015,
-        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
-        "issue": "#1334"
-      }
+     {
+      "from": 31698,
+      "to": 32742,
+      "reason": "Issue #538: the landing-check module and its tests join the status family at family size, and the plumbing edits grow statuspacket/definitions/mcp and test_federation",
+      "issue": "#538"
+     },
+     {
+      "from": 32742,
+      "to": 32768,
+      "reason": "the doc skills command's own bytes (#543): definitions.py gains the command definition, mcp.py its access entry, cli.py and generate.py the optional-positional handling \u2014 the feature itself, no slack to cut",
+      "issue": "#543"
+     },
+     {
+      "from": 32768,
+      "to": 32825,
+      "reason": "Prove programme S1 (issue #545), re-banked on the merged tree after #543/#544/#539 landed: the case-declaration module, its coverage reads and their tests land at family size, as ruleset.py and statuslanding.py did before them; the growth on prove.py, definitions.py and mcp.py is the registration surface of the two new commands (prove cases, prove coverage); test_cases.py's second raise is its two CLI dispatch tests, required by the command-coverage guard (issue #310).",
+      "issue": "#545"
+     },
+     {
+      "from": 32825,
+      "to": 33138,
+      "reason": "Issue #552 S1, second merge-in (#544, #545-S1 landed): the merged tree's standing files re-banked over main's baseline",
+      "issue": "#552"
+     },
+     {
+      "from": 33138,
+      "to": 33299,
+      "reason": "Issue #539 merged with main's #552 flow slice; re-judging the merged tree on a clean checkout",
+      "issue": "#539"
+     },
+     {
+      "from": 33299,
+      "to": 33325,
+      "reason": "the doc routes command registration (definitions.py), its MCP ACCESS line (mcp.py), and its standalone-registry pin (test_federation.py) \u2014 the command's own growth, nothing else",
+      "issue": "#557"
+     },
+     {
+      "from": 33325,
+      "to": 33495,
+      "reason": "Issue #552 S3: the runnable gather \u2014 flowrun.py and its suite land at family size, as flowcheck.py and its suites did at S1/S2; flowcheck.py grows by the experiment arms machinery; definitions.py and mcp.py grow by the flow gather registration and its write classification; the surface pins in test_flowcheck.py and test_federation.py move to the four-command flow group; the run record stands at flow-runs/ at the tree root, outside the assembly builder's design-documents sweep. Re-banked on the merged tree after origin/main moved (#578, #587, #520 landed)",
+      "issue": "#552"
+     },
+     {
+      "from": 33495,
+      "to": 33655,
+      "reason": "Issue #552 S4: the Understand/Implement runners \u2014 flowsteps.py and its section-8 rig suite (test_flowsteps.py) land at family size, as flowrun.py and its suite did at S3; definitions.py and mcp.py grow by the flow understand / flow implement registrations and their write classifications; the surface pins in test_flowcheck.py, test_federation.py, test_cli.py and the standalone package suites move to the six-command flow group and the 120-command registry. Re-banked on the merged tree after origin/main moved (#598 landed)",
+      "issue": "#552"
+     },
+     {
+      "from": 33655,
+      "to": 33836,
+      "reason": "GUIP S5 (issue #552): the new flowprove step-runner module and its test rig land at their working size, beside flowsteps.py's banked precedent; the command registration grows definitions.py and the surface pins grow their test files",
+      "issue": "#552"
+     },
+     {
+      "from": 33836,
+      "to": 34062,
+      "reason": "Issue #615: the orientation bundle's module and its test file land over the cap as new files",
+      "issue": "#615"
+     },
+     {
+      "from": 34062,
+      "to": 34635,
+      "reason": "the watch group (#616) registers its six commands in definitions.py, classifies them in mcp.py's ACCESS table, and pins the grown core surface in test_cli.py and test_federation.py; re-banked after the #635 merge took main's re-derived baseline",
+      "issue": "#616"
+     },
+     {
+      "from": 34635,
+      "to": 34671,
+      "reason": "Issue #654 as amended: the reconciliation act (watchact.py and its local-git tests), the flag machinery in watchverdict.py, watch.py's flag printing crossing the cap, the reconcile-act command in definitions.py and its MCP classification \u2014 the fix itself",
+      "issue": "#654"
+     },
+     {
+      "from": 34671,
+      "to": 34705,
+      "reason": "the label-stale condition and the seam re-points grow the watch machinery, its definitions and its tests",
+      "issue": "#669"
+     },
+     {
+      "from": 34705,
+      "to": 34742,
+      "reason": "the new status bullets-gather module and its test suite land over the python file cap, as the status family's modules stand",
+      "issue": "#665"
+     },
+     {
+      "from": 34742,
+      "to": 35081,
+      "reason": "Issue #676 adds the sweep group: its command definition (definitions.py), its MCP classification (mcp.py), and the federation surface pins (test_federation.py) grow by the new surface they carry.",
+      "issue": "#676"
+     },
+     {
+      "from": 35081,
+      "to": 35252,
+      "reason": "issue #681: the claim command's registration and helps (definitions, mcp), the ledger's release grammar (statusclaims), the about-budget payment ledger and example (statuspacket), the report's claims_released field (statusreport), the cross-check's docstring (statusactive), and the pinned inventories and example pins in the two test files",
+      "issue": "#681"
+     },
+     {
+      "from": 35252,
+      "to": 35425,
+      "reason": "issue #675 adds the scripture-check command: the new module and its tests enter the record, and the registration, about-budget ledger and MCP classification grow their standing files",
+      "issue": "#675"
+     },
+     {
+      "from": 35081,
+      "to": 35345,
+      "reason": "Growth is this landing's own: the receipts-draft command registration and helps (definitions.py, mcp.py), the about-budget payment ledger and folded header (statuspacket.py), and the federation surface pins (test_federation.py) \u2014 issue #677",
+      "issue": "#677"
+     },
+     {
+      "from": 35345,
+      "to": 35516,
+      "reason": "The merged tree carries both landings' growth on the shared registry files: status claim (issue #681, landed on main) and status receipts-draft (issue #677) both grew definitions.py, statuspacket.py, mcp.py and the surface-pin tests past either side's recorded claim",
+      "issue": "#677"
+     },
+     {
+      "from": 35516,
+      "to": 35689,
+      "reason": "the merged meeting of issues #675 and #677: the union of both landings' edits grows the shared registration, ledger and pin files past either side's recorded claim",
+      "issue": "#675"
+     },
+     {
+      "from": 35689,
+      "to": 36054,
+      "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+      "issue": "#639"
+     },
+     {
+      "from": 35689,
+      "to": 35942,
+      "reason": "Issue #638: the closure-sweep registration grows definitions.py (the new command), mcp.py (its ACCESS classification), statuspacket.py (the about-budget ledger entry for the new entry) and test_statuspacket.py (the payment comments) \u2014 the feature's own growth, no slack to cut",
+      "issue": "#638"
+     },
+     {
+      "from": 36054,
+      "to": 36307,
+      "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+      "issue": "#639"
+     },
+     {
+      "from": 36307,
+      "to": 36351,
+      "reason": "Issue #640: the caption-correspondence registration (prove definitions), its handler and layout entry (prove.py), and its MCP read classification line (core mcp.py) \u2014 additive growth on the three composition files this command must touch",
+      "issue": "#640"
+     },
+     {
+      "from": 36351,
+      "to": 36490,
+      "reason": "media capture-review-media registration, re-saved on the merged tree after main moved (PRs #705/#706/#707 landed mid-flight): the MCP access entry grows core/mcp.py and the media registry pin grows tests/test_media.py",
+      "issue": "#641"
+     },
+     {
+      "from": 36490,
+      "to": 36585,
+      "reason": "the doc mcp-verify landing grows definitions.py (the command's registration), mcp.py (its ACCESS classification) and test_federation.py (the expected-surface pin) \u2014 deliberate growth of this landing",
+      "issue": "#717"
+     },
+     {
+      "from": 36490,
+      "to": 36570,
+      "reason": "Issue #729: the pr-verify registration in definitions.py, its MCP access line in mcp.py, the amended guard law in skills.py's docstring, and the federation surface pins are the build itself",
+      "issue": "#729"
+     },
+     {
+      "from": 36585,
+      "to": 36661,
+      "reason": "issue #730: the setup proof --run closing run (setupproof.py), its command definition and args (definitions.py), the MCP classification line (mcp.py), and the run's deciding-step fixtures (test_setuproof.py)",
+      "issue": "#730"
+     },
+     {
+      "from": 36665,
+      "to": 36741,
+      "reason": "issue #730 merge-in: definitions.py and mcp.py grew on both sides of the merge (the setup proof --run definition and classification here; the status pr-verify registration on main) \u2014 the merged file measures above either side's recorded claim",
+      "issue": "#730"
+     },
+     {
+      "from": 36741,
+      "to": 36859,
+      "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
+      "issue": "#725"
+     },
+     {
+      "from": 36859,
+      "to": 36887,
+      "reason": "the prove triage command's handler, registration, MCP classification and pack pin (issue #728), re-derived on the merged tree after #769 landed",
+      "issue": "#728"
+     },
+     {
+      "from": 36887,
+      "to": 36895,
+      "reason": "issue #734: the code-map landing sync's machinery and tests (codemap check rework, watchact map reconciliation, autorender surface) and the merged #733/#778 growth, banked at landing",
+      "issue": "#734"
+     },
+     {
+      "from": 36887,
+      "to": 36964,
+      "reason": "the install-check command definition (definitions.py), its MCP read classification (mcp.py), and the federation surface pin (test_federation.py) \u2014 the #782 build's own growth",
+      "issue": "#782"
+     },
+     {
+      "from": 36964,
+      "to": 36972,
+      "reason": "the install-check command definition (definitions.py), its MCP read classification (mcp.py), and the federation surface pin (test_federation.py) \u2014 the #782 build's own growth, re-banked on the merged tree",
+      "issue": "#782"
+     },
+     {
+      "from": 36972,
+      "to": 37301,
+      "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
+      "issue": "#744"
+     },
+     {
+      "from": 37301,
+      "to": 37329,
+      "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+      "issue": "#745"
+     },
+     {
+      "from": 37329,
+      "to": 37457,
+      "reason": "the opposite-route review build on the merged tree: the flow review command beside the landing queue's watch queue, its module and tests banked against the new main",
+      "issue": "#746"
+     },
+     {
+      "from": 37457,
+      "to": 37530,
+      "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+      "issue": "#836"
+     },
+     {
+      "from": 37530,
+      "to": 37596,
+      "reason": "Issue #844: the affected-tests registration, its MCP classification in core's mcp.py, and the prove.py handler growth are the new command's own growth",
+      "issue": "#844"
+     },
+     {
+      "from": 37596,
+      "to": 37630,
+      "reason": "prove message-scan classified as a read in the MCP access table (issue #839): one line in gameright-core's mcp.py",
+      "issue": "#839"
+     },
+     {
+      "from": 37630,
+      "to": 37709,
+      "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+      "issue": "#838"
+     },
+     {
+      "from": 37709,
+      "to": 37734,
+      "reason": "the drift guard's own growth: the new doc drift module and its tests, plus the registry and definitions growth the new command itself carries (issue #842)",
+      "issue": "#842"
+     },
+     {
+      "from": 37734,
+      "to": 37809,
+      "reason": "The floor-check change's own growth, claimed against the base's recorded sizes: the new floorcheck module and its wiring, and the composed growth where the merge of current main unions this branch's floor-check surface with main's landed work in the same files.",
+      "issue": "#843"
+     },
+     {
+      "from": 37809,
+      "to": 37977,
+      "reason": "Issue #837: the claims-sweep pair, re-derived on the tree merged with origin/main (PRs #909 and #913 landed during the build): the new statusclaimssweep module at family size, the sweep's wiring, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth",
+      "issue": "#837"
+     },
+     {
+      "from": 37977,
+      "to": 38160,
+      "reason": "the merge driver module and its witnesses, the new command's registration and classification, and the pins that move with one new core command",
+      "issue": "#840"
+     },
+     {
+      "from": 38160,
+      "to": 38424,
+      "reason": "the board-organization actors: the statusissuesort module, its witnesses, and the three commands' registry growth (issue #841)",
+      "issue": "#841"
+     },
+     {
+      "from": 38424,
+      "to": 39097,
+      "reason": "The signaling module lands: five new over-cap files are single-responsibility wholes (the router is one stateful class; the two adapters of record are differs; the two suites are single scripted suites with their harness split out), the endpoint test file joins them after the suite's unittest conversion, and the core growth is the federation's own forms (MCP classification, registry toolset entry, menu fixture, lockstep pin set).",
+      "issue": "#952"
+     },
+     {
+      "from": 39097,
+      "to": 39289,
+      "reason": "status figures-check: the new statusfigures module and its test suite in gameright-core",
+      "issue": "#1046"
+     },
+     {
+      "from": 39289,
+      "to": 39563,
+      "reason": "Issue #1047: the retirement verifier, re-banked on the tree merged with current main (the #1046 figures-check and #1089 landings banked under this branch); main's raise chains preserved, this change's raises appended",
+      "issue": "#1047"
+     },
+     {
+      "from": 39563,
+      "to": 39702,
+      "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+      "issue": "#1056"
+     },
+     {
+      "from": 39702,
+      "to": 39782,
+      "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
+      "issue": "#1018"
+     },
+     {
+      "from": 39782,
+      "to": 39995,
+      "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+      "issue": "#961"
+     },
+     {
+      "from": 39995,
+      "to": 40244,
+      "reason": "Issue #1048 registers sweep retire-act and retire-restore on the combined tree: core definitions and MCP classification grow, the core component gains the actuator modules and their suites, and the standing-list pins grow test_cli and test_federation",
+      "issue": "#1048"
+     },
+     {
+      "from": 40244,
+      "to": 40960,
+      "reason": "Issue #998: the MCP server's route-aware posture for declared MCP tools (the recorded access class governs beside the ACCESS table) and the doc mcp-providers classification",
+      "issue": "#998"
+     },
+     {
+      "from": 40960,
+      "to": 41015,
+      "reason": "Issue #1005: the gdtoolkit pair \u2014 prove format / prove style builders, registrations, specimens, and the MCP classification rows, re-banked on the tree merged with current main",
+      "issue": "#1005"
+     },
+     {
+      "from": 41015,
+      "to": 41110,
+      "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
+      "issue": "#1041"
+     },
+     {
+      "from": 41110,
+      "to": 41376,
+      "reason": "Issue #1042: status source-check, composed on the tree merged with current main (the #1041 landing's records stand; this change's raises append)",
+      "issue": "#1042"
+     },
+     {
+      "from": 41376,
+      "to": 41584,
+      "reason": "issue #1044: the sweep family's expectation checks, recomposed on the tree merged with current main (the #1042 and #1043 landings composed in): the sweepcheck core and sweepverify handlers, their command definitions and MCP classification, the specimen suite, and the docs/sweep.md section",
+      "issue": "#1044"
+     },
+     {
+      "from": 41584,
+      "to": 41617,
+      "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the check's growth re-derived against current main's chains",
+      "issue": "#1043"
+     },
+     {
+      "from": 41617,
+      "to": 41714,
+      "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
+      "issue": "#1049"
+     },
+     {
+      "from": 41714,
+      "to": 41901,
+      "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+      "issue": "#1140"
+     },
+     {
+      "from": 41901,
+      "to": 41960,
+      "reason": "the read-only classification: readonly.py states the acting registry whole, its test file carries the completeness and agreement pins, and judge/mcp/starter/roadmap grow by the gate, the predicate cures and the two handler wirings",
+      "issue": "#1123"
+     },
+     {
+      "from": 41955,
+      "to": 42083,
+      "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+      "issue": "#1238"
+     },
+     {
+      "from": 42083,
+      "to": 42252,
+      "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
+      "issue": "#1213"
+     },
+     {
+      "from": 42252,
+      "to": 42442,
+      "reason": "In-PR cure (GR #1307): setup verify takes its read classification in the MCP access table; mcp.py grows by the entry and its comment.",
+      "issue": "#1307"
+     },
+     {
+      "from": 42442,
+      "to": 43015,
+      "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+      "issue": "#1334"
+     },
+     {
+      "from": 43015,
+      "to": 43049,
+      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+      "issue": "#1330"
+     }
     ]
-  },
+},
   {
     "path": "packages/gameright-core/src/gameright/core/memberstore.py",
     "bytes": 12932,
@@ -7307,88 +7313,94 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 25859,
+    "bytes": 27988,
     "raises": [
-      {
-        "from": null,
-        "to": 13866,
-        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
-        "issue": "#1056"
-      },
-      {
-        "from": 13866,
-        "to": 14165,
-        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
-        "issue": "#1018"
-      },
-      {
-        "from": 14165,
-        "to": 16056,
-        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
-        "issue": "#1140"
-      },
-      {
-        "from": 16056,
-        "to": 18076,
-        "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
-        "issue": "#1082"
-      },
-      {
-        "from": 18061,
-        "to": 18207,
-        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
-        "issue": "#1091"
-      },
-      {
-        "from": 18207,
-        "to": 22517,
-        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
-        "issue": "#1183"
-      },
-      {
-        "from": 22517,
-        "to": 22739,
-        "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
-        "issue": "#1181"
-      },
-      {
-        "from": 22739,
-        "to": 23190,
-        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-        "issue": "#1230"
-      },
-      {
-        "from": 23190,
-        "to": 23816,
-        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
-        "issue": "#1368"
-      },
-      {
-        "from": 23816,
-        "to": 25712,
-        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
-        "issue": "#1377"
-      },
-      {
-        "from": 25712,
-        "to": 25787,
-        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-        "issue": "#1413"
-      },
-      {
-        "from": 25712,
-        "to": 25784,
-        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
-        "issue": "#1323"
-      },
-      {
-        "from": 25787,
-        "to": 25859,
-        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-        "issue": "#1413"
-      }
+     {
+      "from": null,
+      "to": 13866,
+      "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+      "issue": "#1056"
+     },
+     {
+      "from": 13866,
+      "to": 14165,
+      "reason": "Issue #1018: the runtime adapter of record, the live session-file source, their proof file, and the MCP classification entry land in this change \u2014 the growth is the build itself",
+      "issue": "#1018"
+     },
+     {
+      "from": 14165,
+      "to": 16056,
+      "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+      "issue": "#1140"
+     },
+     {
+      "from": 16056,
+      "to": 18076,
+      "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
+      "issue": "#1082"
+     },
+     {
+      "from": 18061,
+      "to": 18207,
+      "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+      "issue": "#1091"
+     },
+     {
+      "from": 18207,
+      "to": 22517,
+      "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+      "issue": "#1183"
+     },
+     {
+      "from": 22517,
+      "to": 22739,
+      "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
+      "issue": "#1181"
+     },
+     {
+      "from": 22739,
+      "to": 23190,
+      "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+      "issue": "#1230"
+     },
+     {
+      "from": 23190,
+      "to": 23816,
+      "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+      "issue": "#1368"
+     },
+     {
+      "from": 23816,
+      "to": 25712,
+      "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+      "issue": "#1377"
+     },
+     {
+      "from": 25712,
+      "to": 25787,
+      "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+      "issue": "#1413"
+     },
+     {
+      "from": 25712,
+      "to": 25784,
+      "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
+      "issue": "#1323"
+     },
+     {
+      "from": 25787,
+      "to": 25859,
+      "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+      "issue": "#1413"
+     },
+     {
+      "from": 25859,
+      "to": 27988,
+      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+      "issue": "#1330"
+     }
     ]
-  },
+},
   {
     "path": "packages/gameright-signal/src/gameright/signal/conventions.py",
     "bytes": 10455,
@@ -7403,52 +7415,58 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 14127,
+    "bytes": 15116,
     "raises": [
-      {
-        "from": null,
-        "to": 10214,
-        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
-        "issue": "#1091"
-      },
-      {
-        "from": 10214,
-        "to": 10968,
-        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
-        "issue": "#1183"
-      },
-      {
-        "from": 10968,
-        "to": 12724,
-        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
-        "issue": "#1238"
-      },
-      {
-        "from": 12724,
-        "to": 13074,
-        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
-        "issue": "#1229"
-      },
-      {
-        "from": 13074,
-        "to": 13455,
-        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
-        "issue": "#1368"
-      },
-      {
-        "from": 13455,
-        "to": 13922,
-        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
-        "issue": "#1377"
-      },
-      {
-        "from": 13922,
-        "to": 14127,
-        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
-        "issue": "#1453"
-      }
+     {
+      "from": null,
+      "to": 10214,
+      "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+      "issue": "#1091"
+     },
+     {
+      "from": 10214,
+      "to": 10968,
+      "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+      "issue": "#1183"
+     },
+     {
+      "from": 10968,
+      "to": 12724,
+      "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+      "issue": "#1238"
+     },
+     {
+      "from": 12724,
+      "to": 13074,
+      "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+      "issue": "#1229"
+     },
+     {
+      "from": 13074,
+      "to": 13455,
+      "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+      "issue": "#1368"
+     },
+     {
+      "from": 13455,
+      "to": 13922,
+      "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+      "issue": "#1377"
+     },
+     {
+      "from": 13922,
+      "to": 14127,
+      "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+      "issue": "#1453"
+     },
+     {
+      "from": 14127,
+      "to": 15116,
+      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+      "issue": "#1330"
+     }
     ]
-  },
+},
   {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
     "bytes": 20509,
@@ -7497,6 +7515,18 @@
       }
     ]
   },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/gpuaccount.py",
+    "bytes": 22466,
+    "raises": [
+     {
+      "from": null,
+      "to": 22466,
+      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+      "issue": "#1330"
+     }
+    ]
+},
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
     "bytes": 18245,
@@ -8176,6 +8206,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_gpuaccount.py",
+    "bytes": 14685,
+    "raises": [
+     {
+      "from": null,
+      "to": 14685,
+      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+      "issue": "#1330"
+     }
+    ]
+},
+  {
     "path": "packages/gameright-signal/tests/test_health.py",
     "bytes": 14519,
     "raises": [
@@ -8465,7 +8507,7 @@
   },
   {
     "component": "core",
-    "bytes": 5136108,
+    "bytes": 5136142,
     "raises": [
       {
         "from": null,
@@ -8900,22 +8942,34 @@
         "issue": "#1405"
       },
       {
-       "from": 5095712,
-       "to": 5135982,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 5095712,
+        "to": 5135982,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       },
       {
-       "from": 5135982,
-       "to": 5135991,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 5135982,
+        "to": 5135991,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       },
       {
-       "from": 5135991,
-       "to": 5136108,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 5135991,
+        "to": 5136108,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
+      },
+      {
+        "from": 5095712,
+        "to": 5095746,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
+      },
+      {
+        "from": 5136108,
+        "to": 5136142,
+        "reason": "the merge composition: GR #1330's gpu-account growth joins this branch's claims at the landing",
+        "issue": "#1330"
       }
     ]
   },
@@ -9251,344 +9305,350 @@
   },
   {
     "component": "signal",
-    "bytes": 1305060,
+    "bytes": 1345329,
     "raises": [
-      {
-        "from": null,
-        "to": 407314,
-        "reason": "Issue #1007: gameright-signal's governance registration \u2014 its file-cap component's first record and the doc component's growth on the registration surfaces \u2014 and the code-map check's unplaceable class (codemap.py, codemapsync.py, test_codemap.py)",
-        "issue": "#1007"
-      },
-      {
-        "from": 407314,
-        "to": 412272,
-        "reason": "GR #951: the feed envelope's viewer count \u2014 the ViewerWindow counter and its forwarded-identity naming in the signal serving layer (publish.py), and the window's naming tests (test_feed_route.py)",
-        "issue": "#951"
-      },
-      {
-        "from": 412272,
-        "to": 432686,
-        "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
-        "issue": "#951"
-      },
-      {
-        "from": 432686,
-        "to": 438147,
-        "reason": "Viewer lines source naming (issue #951): extraction names its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
-        "issue": "#951"
-      },
-      {
-        "from": 438147,
-        "to": 440826,
-        "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
-        "issue": "#951"
-      },
-      {
-        "from": 440826,
-        "to": 443725,
-        "reason": "GR #971: the successor parser's cure \u2014 a prose mention no longer manufactures a successor record, and the keyed Successor declaration line is read as the declaration text; conventions.py crosses the per-file cap on that substance, and the signal component grows by the cure and its drill/conventions tests",
-        "issue": "#971"
-      },
-      {
-        "from": 443725,
-        "to": 450123,
-        "reason": "The GitHub adapter's live-source cure (issue #957): the board reads move to the REST paginated transport with the per-PR enrichment read and its boundary specimens, and the check-rollup vocabulary splits into github_checks.py at the file cap \u2014 the cure's own code and witnesses in the adapter's live source",
-        "issue": "#957"
-      },
-      {
-        "from": 450123,
-        "to": 483568,
-        "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
-        "issue": "#1056"
-      },
-      {
-        "from": 483568,
-        "to": 551912,
-        "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
-        "issue": "#1018"
-      },
-      {
-        "from": 551912,
-        "to": 554308,
-        "reason": "Issue #1110: the leading-dash publish specimen joins the signal package's CLI dispatch suite",
-        "issue": "#1110"
-      },
-      {
-        "from": 554308,
-        "to": 568435,
-        "reason": "Issue #1045: the sustained-condition primitive \u2014 the new sustained.py module and its specimens, the staffing evaluation's delegation to it, and the signal component's growth by exactly this change",
-        "issue": "#1045"
-      },
-      {
-        "from": 568435,
-        "to": 601885,
-        "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
-        "issue": "#1140"
-      },
-      {
-        "from": 601885,
-        "to": 608204,
-        "reason": "the GUIP phase step: the phase field on the envelope and worker record, its carry through the emit wrapper and runtime adapter, and its specimens",
-        "issue": "#1079"
-      },
-      {
-        "from": 608204,
-        "to": 616413,
-        "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
-        "issue": "#1157"
-      },
-      {
-        "from": 616413,
-        "to": 632226,
-        "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
-        "issue": "#1082"
-      },
-      {
-        "from": 631712,
-        "to": 659456,
-        "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
-        "issue": "#1091"
-      },
-      {
-        "from": 659456,
-        "to": 679102,
-        "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
-        "issue": "#1183"
-      },
-      {
-        "from": 679102,
-        "to": 700587,
-        "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
-        "issue": "#1181"
-      },
-      {
-        "from": 700587,
-        "to": 714665,
-        "reason": "the triggers view's supply: the webhook intake's own receipts in publish.py and their specimens (GR #1173)",
-        "issue": "#1173"
-      },
-      {
-        "from": 714665,
-        "to": 715391,
-        "reason": "the endpoint specimen's cure: test_setup_publish.py carries the refusal's receipt in its assertions (GR #1173)",
-        "issue": "#1173"
-      },
-      {
-        "from": 715391,
-        "to": 724174,
-        "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
-        "issue": "#1223"
-      },
-      {
-        "from": 724174,
-        "to": 754923,
-        "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
-        "issue": "#1238"
-      },
-      {
-        "from": 754923,
-        "to": 820778,
-        "reason": "the state fold and its route join the signal package",
-        "issue": "#1260"
-      },
-      {
-        "from": 820778,
-        "to": 916248,
-        "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
-        "issue": "#1260"
-      },
-      {
-        "from": 916248,
-        "to": 916265,
-        "reason": "the claim-check cure's rewording grows the state-view suite by its lines (GR #1260)",
-        "issue": "#1260"
-      },
-      {
-        "from": 916265,
-        "to": 929750,
-        "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
-        "issue": "#1229"
-      },
-      {
-        "from": 929750,
-        "to": 948962,
-        "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
-        "issue": "#1300"
-      },
-      {
-        "from": 948962,
-        "to": 975298,
-        "reason": "GR #1285: the standing worker-set check is one new shipped module (workerset.py) in the signal package; its size is the check itself \u2014 comparison, canonical join, and the firing form in the family's one-module form",
-        "issue": "#1285"
-      },
-      {
-        "from": 975298,
-        "to": 993192,
-        "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
-        "issue": "#1293"
-      },
-      {
-        "from": 993192,
-        "to": 1000341,
-        "reason": "GR #1285 extension: the worker-set check gains the desk-scale absence class \u2014 workerset.py grows by compare_desks and the by-desk firing form, and its specimen file crosses the cap with the six desk-class specimens",
-        "issue": "#1285"
-      },
-      {
-        "from": 1000341,
-        "to": 1008886,
-        "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
-        "issue": "#1285"
-      },
-      {
-        "from": 1008886,
-        "to": 1029101,
-        "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
-        "issue": "#1230"
-      },
-      {
-        "from": 1029101,
-        "to": 1050060,
-        "reason": "GR #1329: the landing-completeness check module \u2014 a new shipped module in gameright-signal, the reconciler class the issue commissions",
-        "issue": "#1329"
-      },
-      {
-        "from": 1050060,
-        "to": 1076819,
-        "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
-        "issue": "#1346"
-      },
-      {
-        "from": 1076819,
-        "to": 1106082,
-        "reason": "the shadow assigner's module joins the signal package (assigner.py) and the signal component grows by it",
-        "issue": "#1187"
-      },
-      {
-        "from": 1106082,
-        "to": 1108527,
-        "reason": "the queue-parse cure grows the shadow assigner's module (the heading-anchored entry grammar)",
-        "issue": "#1187"
-      },
-      {
-        "from": 1108527,
-        "to": 1122078,
-        "reason": "chain precedence (issue #1326): the queue adapter reads the chain-route declaration record and the CPU lane \u2014 queue_model and queue_source cross the cap with the new snapshot sections, queue_adapter grows by the chain-stall derivation, its tests by the claim's cases",
-        "issue": "#1326"
-      },
-      {
-        "from": 1122078,
-        "to": 1150885,
-        "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
-        "issue": "#1354"
-      },
-      {
-        "from": 1150885,
-        "to": 1158293,
-        "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
-        "issue": "#1368"
-      },
-      {
-        "from": 1158293,
-        "to": 1174745,
-        "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
-        "issue": "#1377"
-      },
-      {
-        "from": 1174745,
-        "to": 1185229,
-        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
-        "issue": "#1365"
-      },
-      {
-        "from": 1185229,
-        "to": 1185274,
-        "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
-        "issue": "#1365"
-      },
-      {
-        "from": 1185274,
-        "to": 1208660,
-        "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
-        "issue": "#1389"
-      },
-      {
-        "from": 1208660,
-        "to": 1224856,
-        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-        "issue": "#1413"
-      },
-      {
-        "from": 1208660,
-        "to": 1218915,
-        "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
-        "issue": "#1323"
-      },
-      {
-        "from": 1224856,
-        "to": 1235111,
-        "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
-        "issue": "#1413"
-      },
-      {
-        "from": 1208660,
-        "to": 1234469,
-        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
-        "issue": "#1419"
-      },
-      {
-        "from": 1234469,
-        "to": 1241529,
-        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
-        "issue": "#1419"
-      },
-      {
-        "from": 1241529,
-        "to": 1251784,
-        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
-        "issue": "#1419"
-      },
-      {
-        "from": 1251784,
-        "to": 1267980,
-        "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
-        "issue": "#1419"
-      },
-      {
-        "from": 1267980,
-        "to": 1272308,
-        "reason": "GR #1367: the desk-name cure, landed composed with GR #1419's landing",
-        "issue": "#1367"
-      },
-      {
-        "from": 1272308,
-        "to": 1287774,
-        "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
-        "issue": "#1251"
-      },
-      {
-        "from": 1272308,
-        "to": 1272915,
-        "reason": "The Postgres fixture reset's cure adds its CASCADE form and its reason to the two signal test fixtures (GR #1304): test_journal_postgres.py grows 11505 to 11882 bytes and test_health.py 14289 to 14519 \u2014 the growth is the cure's own comment, declared in the act that causes it",
-        "issue": "#1304"
-      },
-      {
-        "from": 1287774,
-        "to": 1288381,
-        "reason": "GR #1251 composed at the landing with GR #1304 (PR #1450): both landings grew the signal component from the same base; the composed total is the sum of the two declared growths",
-        "issue": "#1251"
-      },
-      {
-        "from": 1288381,
-        "to": 1294167,
-        "reason": "GR #1251 cure: the watch read rides its own read \u2014 watch_ps, the _run_ps refactor, the budget specimen and the live-source watch tests",
-        "issue": "#1251"
-      },
-      {
-        "from": 1294167,
-        "to": 1305060,
-        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
-        "issue": "#1453"
-      }
+     {
+      "from": null,
+      "to": 407314,
+      "reason": "Issue #1007: gameright-signal's governance registration \u2014 its file-cap component's first record and the doc component's growth on the registration surfaces \u2014 and the code-map check's unplaceable class (codemap.py, codemapsync.py, test_codemap.py)",
+      "issue": "#1007"
+     },
+     {
+      "from": 407314,
+      "to": 412272,
+      "reason": "GR #951: the feed envelope's viewer count \u2014 the ViewerWindow counter and its forwarded-identity naming in the signal serving layer (publish.py), and the window's naming tests (test_feed_route.py)",
+      "issue": "#951"
+     },
+     {
+      "from": 412272,
+      "to": 432686,
+      "reason": "Viewer lines (issue #951): the signal envelope's authored line field, the derivation module and its tests, the served item fields, and the vocabulary's documentation",
+      "issue": "#951"
+     },
+     {
+      "from": 432686,
+      "to": 438147,
+      "reason": "Viewer lines source naming (issue #951): extraction names its source text \u2014 the source-form rule in the derivation module, its tests, and the vocabulary documentation's correction",
+      "issue": "#951"
+     },
+     {
+      "from": 438147,
+      "to": 440826,
+      "reason": "The worker's face and the board's top and bottom (issue #951): the label field through the envelope, sources and adapters; the page's rework in the generator (the bottom strip, the worker face, d3-hierarchy layout) with its vendored library; the vocabulary documentation's label paragraph",
+      "issue": "#951"
+     },
+     {
+      "from": 440826,
+      "to": 443725,
+      "reason": "GR #971: the successor parser's cure \u2014 a prose mention no longer manufactures a successor record, and the keyed Successor declaration line is read as the declaration text; conventions.py crosses the per-file cap on that substance, and the signal component grows by the cure and its drill/conventions tests",
+      "issue": "#971"
+     },
+     {
+      "from": 443725,
+      "to": 450123,
+      "reason": "The GitHub adapter's live-source cure (issue #957): the board reads move to the REST paginated transport with the per-PR enrichment read and its boundary specimens, and the check-rollup vocabulary splits into github_checks.py at the file cap \u2014 the cure's own code and witnesses in the adapter's live source",
+      "issue": "#957"
+     },
+     {
+      "from": 450123,
+      "to": 483568,
+      "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
+      "issue": "#1056"
+     },
+     {
+      "from": 483568,
+      "to": 551912,
+      "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
+      "issue": "#1018"
+     },
+     {
+      "from": 551912,
+      "to": 554308,
+      "reason": "Issue #1110: the leading-dash publish specimen joins the signal package's CLI dispatch suite",
+      "issue": "#1110"
+     },
+     {
+      "from": 554308,
+      "to": 568435,
+      "reason": "Issue #1045: the sustained-condition primitive \u2014 the new sustained.py module and its specimens, the staffing evaluation's delegation to it, and the signal component's growth by exactly this change",
+      "issue": "#1045"
+     },
+     {
+      "from": 568435,
+      "to": 601885,
+      "reason": "the board-reconcile command surface (issue #1140): boardstate and its specimens, the CLI registration, the MCP classification entry, the dispatch specimen",
+      "issue": "#1140"
+     },
+     {
+      "from": 601885,
+      "to": 608204,
+      "reason": "the GUIP phase step: the phase field on the envelope and worker record, its carry through the emit wrapper and runtime adapter, and its specimens",
+      "issue": "#1079"
+     },
+     {
+      "from": 608204,
+      "to": 616413,
+      "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
+      "issue": "#1157"
+     },
+     {
+      "from": 616413,
+      "to": 632226,
+      "reason": "the livestream-mode build: the direction event, its deriver, the publish route's direction fields, and their specimens",
+      "issue": "#1082"
+     },
+     {
+      "from": 631712,
+      "to": 659456,
+      "reason": "issue #1091: the Postgres journal backend, rebased on current main \u2014 journal.py gains the backend and the denomination verdict reading both DSN forms, journal_postgres and its specimens land, setup denominates the backend and its mask, the setup plumbing grows commands.py and definitions.py, and the signal component total moves with them",
+      "issue": "#1091"
+     },
+     {
+      "from": 659456,
+      "to": 679102,
+      "reason": "the triage-flag emission build (flagemit module, its command wiring, and its tests) grows the signal component",
+      "issue": "#1183"
+     },
+     {
+      "from": 679102,
+      "to": 700587,
+      "reason": "the signal component grows by the grouping axis: boardstate's grouping pass and denomination, the read's milestone/parent facts, and the grouping specimens",
+      "issue": "#1181"
+     },
+     {
+      "from": 700587,
+      "to": 714665,
+      "reason": "the triggers view's supply: the webhook intake's own receipts in publish.py and their specimens (GR #1173)",
+      "issue": "#1173"
+     },
+     {
+      "from": 714665,
+      "to": 715391,
+      "reason": "the endpoint specimen's cure: test_setup_publish.py carries the refusal's receipt in its assertions (GR #1173)",
+      "issue": "#1173"
+     },
+     {
+      "from": 715391,
+      "to": 724174,
+      "reason": "Batch A: the feed's staged forms and the page's derivations (issues #1223, #1222)",
+      "issue": "#1223"
+     },
+     {
+      "from": 724174,
+      "to": 754923,
+      "reason": "GR #1238: the standing capture command \u2014 its command registration, its classification entries, and the signal component's capture modules",
+      "issue": "#1238"
+     },
+     {
+      "from": 754923,
+      "to": 820778,
+      "reason": "the state fold and its route join the signal package",
+      "issue": "#1260"
+     },
+     {
+      "from": 820778,
+      "to": 916248,
+      "reason": "the SQL state view joins the signal package: stateview's schema, the journal's state reads, the endpoint's view path (GR #1260)",
+      "issue": "#1260"
+     },
+     {
+      "from": 916248,
+      "to": 916265,
+      "reason": "the claim-check cure's rewording grows the state-view suite by its lines (GR #1260)",
+      "issue": "#1260"
+     },
+     {
+      "from": 916265,
+      "to": 929750,
+      "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
+      "issue": "#1229"
+     },
+     {
+      "from": 929750,
+      "to": 948962,
+      "reason": "GR #1300: the state view's scale cure stages the facts and walks in session tables and adds the live-scale parity specimen; the three signal files grow by the cure and its proof",
+      "issue": "#1300"
+     },
+     {
+      "from": 948962,
+      "to": 975298,
+      "reason": "GR #1285: the standing worker-set check is one new shipped module (workerset.py) in the signal package; its size is the check itself \u2014 comparison, canonical join, and the firing form in the family's one-module form",
+      "issue": "#1285"
+     },
+     {
+      "from": 975298,
+      "to": 993192,
+      "reason": "the roadmap-currency check (roadmapcheck) and its tests join gameright-signal",
+      "issue": "#1293"
+     },
+     {
+      "from": 993192,
+      "to": 1000341,
+      "reason": "GR #1285 extension: the worker-set check gains the desk-scale absence class \u2014 workerset.py grows by compare_desks and the by-desk firing form, and its specimen file crosses the cap with the six desk-class specimens",
+      "issue": "#1285"
+     },
+     {
+      "from": 1000341,
+      "to": 1008886,
+      "reason": "GR #1285 extension: the out-of-order fill class (GR #1325) joins workerset.py \u2014 compare_fills, the DeclaredOrder and Fill staged inputs, and the by-fill firing form, with its seven specimens in the test file",
+      "issue": "#1285"
+     },
+     {
+      "from": 1008886,
+      "to": 1029101,
+      "reason": "the grouping axis re-pointed at the carried map: boardstate's door read and narrowed pass, the live hand's map read, and their specimens",
+      "issue": "#1230"
+     },
+     {
+      "from": 1029101,
+      "to": 1050060,
+      "reason": "GR #1329: the landing-completeness check module \u2014 a new shipped module in gameright-signal, the reconciler class the issue commissions",
+      "issue": "#1329"
+     },
+     {
+      "from": 1050060,
+      "to": 1076819,
+      "reason": "GR #1346: the health form \u2014 the incremental chain frontier in the three journal stores, the endpoint's health route and serving pump in publish.py, the frontier specimens, and the two standing endpoint tests re-shaped to the health contract the issue settles",
+      "issue": "#1346"
+     },
+     {
+      "from": 1076819,
+      "to": 1106082,
+      "reason": "the shadow assigner's module joins the signal package (assigner.py) and the signal component grows by it",
+      "issue": "#1187"
+     },
+     {
+      "from": 1106082,
+      "to": 1108527,
+      "reason": "the queue-parse cure grows the shadow assigner's module (the heading-anchored entry grammar)",
+      "issue": "#1187"
+     },
+     {
+      "from": 1108527,
+      "to": 1122078,
+      "reason": "chain precedence (issue #1326): the queue adapter reads the chain-route declaration record and the CPU lane \u2014 queue_model and queue_source cross the cap with the new snapshot sections, queue_adapter grows by the chain-stall derivation, its tests by the claim's cases",
+      "issue": "#1326"
+     },
+     {
+      "from": 1122078,
+      "to": 1150885,
+      "reason": "GR #1354: stateview.py grows by the bounded derivation and the cache maintenance; statefold.py by the bounded slice and the count kinds",
+      "issue": "#1354"
+     },
+     {
+      "from": 1150885,
+      "to": 1158293,
+      "reason": "GR #1368: the grouping flags' journal carry \u2014 boardstate's stated move, the command's wiring, the registry's exception arg, and the move's specimens",
+      "issue": "#1368"
+     },
+     {
+      "from": 1158293,
+      "to": 1174745,
+      "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
+      "issue": "#1377"
+     },
+     {
+      "from": 1174745,
+      "to": 1185229,
+      "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+      "issue": "#1365"
+     },
+     {
+      "from": 1185229,
+      "to": 1185274,
+      "reason": "GR #1365: stateview.py grows by the stale aging in signal_subjects; statefold.py by the aging pass and the stale record fields; test_statefold.py by the aging specimens",
+      "issue": "#1365"
+     },
+     {
+      "from": 1185274,
+      "to": 1208660,
+      "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
+      "issue": "#1389"
+     },
+     {
+      "from": 1208660,
+      "to": 1224856,
+      "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+      "issue": "#1413"
+     },
+     {
+      "from": 1208660,
+      "to": 1218915,
+      "reason": "GR #1323: automatic presence \u2014 the publish desk stamp, the runtime presence key, the view-scope read form, and their tests",
+      "issue": "#1323"
+     },
+     {
+      "from": 1224856,
+      "to": 1235111,
+      "reason": "issue #1413: the Acceptance birth check \u2014 the filing axis in boardstate.py, its commands wiring, and its specimens in the family's tests",
+      "issue": "#1413"
+     },
+     {
+      "from": 1208660,
+      "to": 1234469,
+      "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation",
+      "issue": "#1419"
+     },
+     {
+      "from": 1234469,
+      "to": 1241529,
+      "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
+      "issue": "#1419"
+     },
+     {
+      "from": 1241529,
+      "to": 1251784,
+      "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
+      "issue": "#1419"
+     },
+     {
+      "from": 1251784,
+      "to": 1267980,
+      "reason": "GR #1419: the orphan-finish watch in publish.py, the LifecycleBook in statefold.py, and the workerclose closing derivation (worker and GPU halves)",
+      "issue": "#1419"
+     },
+     {
+      "from": 1267980,
+      "to": 1272308,
+      "reason": "GR #1367: the desk-name cure, landed composed with GR #1419's landing",
+      "issue": "#1367"
+     },
+     {
+      "from": 1272308,
+      "to": 1287774,
+      "reason": "GR #1251: the GPU signal forms \u2014 the staging owner on the idle and terminal events, the watch section read, and their tests",
+      "issue": "#1251"
+     },
+     {
+      "from": 1272308,
+      "to": 1272915,
+      "reason": "The Postgres fixture reset's cure adds its CASCADE form and its reason to the two signal test fixtures (GR #1304): test_journal_postgres.py grows 11505 to 11882 bytes and test_health.py 14289 to 14519 \u2014 the growth is the cure's own comment, declared in the act that causes it",
+      "issue": "#1304"
+     },
+     {
+      "from": 1287774,
+      "to": 1288381,
+      "reason": "GR #1251 composed at the landing with GR #1304 (PR #1450): both landings grew the signal component from the same base; the composed total is the sum of the two declared growths",
+      "issue": "#1251"
+     },
+     {
+      "from": 1288381,
+      "to": 1294167,
+      "reason": "GR #1251 cure: the watch read rides its own read \u2014 watch_ps, the _run_ps refactor, the budget specimen and the live-source watch tests",
+      "issue": "#1251"
+     },
+     {
+      "from": 1294167,
+      "to": 1305060,
+      "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+      "issue": "#1453"
+     },
+     {
+      "from": 1305060,
+      "to": 1345329,
+      "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+      "issue": "#1330"
+     }
     ]
-  }
+}
 ]
