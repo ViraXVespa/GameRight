@@ -66,6 +66,18 @@ house — every desk, every worker, at all times. Scoping
 hides; it never gates presence, and the record itself is
 served whole either way.
 
+The record's desk set itself is declared, not derived
+(GR #1436). The desks with chats in the house — the
+reader's census standing — stand in every record whole,
+working or not: a desk whose last worker finishes stands
+drawn, empty, and the counts' desk figure is the set the
+page draws. Automatic presence composes with the
+declaration, as above: a foreign desk stands on its
+workers' lifecycles. A name carried by no lifecycle —
+machinery, whose standing is the chain's as points, or
+a specimen's stamp — keys no desk at all; its workers
+fold under their own name and stand in no desk's list.
+
 ## The journal is the record
 
 Every movement lands in an **append-only, hash-chained journal**

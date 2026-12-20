@@ -161,8 +161,22 @@ class RecordAdapters(unittest.TestCase):
 
 class DeskComparison(unittest.TestCase):
     def test_desks_from_record_reads_the_records_desk_map(self):
-        record = {"desks": {"GameRight": {"name": "GameRight"},
-                            "Isekai": {"name": "Isekai"}},
+        # Presence is read as the record evidences it
+        # (GR #1436): the record's desk map carries the
+        # declared population whole, so a standing entry
+        # alone is not presence — a last moment or a
+        # worker is. Cutter stands in the map unmoved and
+        # reads absent; GameRight and Isekai carry
+        # presence and read present.
+        record = {"desks": {
+                      "GameRight": {"name": "GameRight",
+                                    "workers": ["GameRight|w1"],
+                                    "last": 1700000000.0},
+                      "Isekai": {"name": "Isekai",
+                                 "workers": [],
+                                 "last": 1700000000.0},
+                      "Cutter": {"name": "Cutter",
+                                 "workers": [], "last": None}},
                   "workers": {}}
         self.assertEqual(desks_from_record(record),
                          {"GameRight", "Isekai"})

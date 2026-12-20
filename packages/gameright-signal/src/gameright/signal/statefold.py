@@ -236,6 +236,24 @@ _DESK_ALIASES = {
     "Orchestrator": "Main Chat",
 }
 
+#: The house's desks (GR #1436): the desks with chats in
+#: the house, as the reader's census stands them. The
+#: population is declared, never derived — a desk stands
+#: in the record because it exists, not because the
+#: window's activity happened to name it. A name the
+#: population does not carry stands as a desk only on a
+#: desk worker's standing (GR #1323's automatic presence,
+#: applied in the fold's finish): machinery and specimen
+#: names, carried by no lifecycle, key no desk at all —
+#: their workers fold under their own name and stand in
+#: no desk's list. A new desk joins the house by joining
+#: this declaration.
+HOUSE_DESKS = (
+    "Main Chat", "DepthDriver", "GameRight", "WhatDwellsBelow",
+    "Marketing", "Cutter", "The Critic", "Man on the Street",
+    "Isekai",
+)
+
 
 def desk_name(name):
     """A desk name as the fold keeps it: a retired stamp
@@ -455,7 +473,14 @@ class Fold:
 
     def __init__(self) -> None:
         self.items: dict[str, dict] = {}
-        self.desks: dict[str, dict] = {}
+        # The desks stand seeded from the declared
+        # population (GR #1436): every desk of the house
+        # stands in the fold from its construction, working
+        # or not, and no event keys another.
+        self.desks: dict[str, dict] = {
+            name: {"name": name, "style": desk_style(name),
+                   "workers": [], "last": None}
+            for name in HOUSE_DESKS}
         self.workers: dict[str, dict] = {}
         self.gpu_jobs: dict[str, dict] = {}
         self.gpu_alias: dict[str, str] = {}
@@ -760,6 +785,23 @@ class Fold:
             w["job_holder"] = bool(w["open"] and job_open
                                    and not desk_open)
             w["open_item"] = open_item
+        # The population's complement (GR #1436): a name
+        # outside the declared population stands as a desk
+        # only on a desk worker's standing — a worker
+        # carrying a lifecycle, the desk's own movement's
+        # form (GR #1323's automatic presence: a foreign
+        # desk present from its activity). A name carried
+        # by no worker at all, or only by job holders —
+        # machinery, whose standing is the chain's, and
+        # specimens — keys no desk: its workers keep their
+        # records under their own name and stand in no
+        # desk's list, and its name leaves the desk set
+        # here, before the shades are dealt.
+        for name in [n for n in self.desks
+                     if n not in HOUSE_DESKS]:
+            if not any(w["lifecycles"]
+                       for w in self.desks[name]["workers"]):
+                del self.desks[name]
         for d in self.desks.values():
             for i, w in enumerate(d["workers"]):
                 w["shade"] = _SHADE_STEPS[i % len(_SHADE_STEPS)]
@@ -791,49 +833,32 @@ class Fold:
                     "held": tenant is None and bool(staged)}
 
     # -- reads over the finished fold -------------------------------
-    def _desk_items(self) -> dict:
-        """The page's deskItemsOf: items no worker holds,
-        grouped by their desk (None for no desk)."""
-        grouped: dict = {}
-        for item in self.items.values():
-            if item["worker"]:
-                continue
-            grouped.setdefault(item["desk"], []).append(item)
-        return grouped
-
-    @staticmethod
-    def _item_open(item: dict) -> bool:
-        work = item["work_latest"]
-        cls = type_class(work["type"]) if work else None
-        return cls in ("move", "wait", "blocked")
-
     def counts(self) -> dict:
         """The monitors' counts as the page's countsAt reads
-        them from a finished fold: standing desks (an open
-        worker, or desk-level items still open), the open
-        set of desk workers, and the open job holders
-        beside it (GR #1365) — the header's worker count
+        them from a finished fold: the desks are the house's
+        declared population (GR #1436) — every desk of the
+        house stands, working or not — plus any foreign
+        desk standing on its workers' lifecycles (GR #1323),
+        so the count is the desk set the record carries and
+        the drawing reads the same set — beside the open
+        set of desk workers and the open
+        job holders (GR #1365): the header's worker count
         is the desk workers alone, and the two sets stand
-        distinct in the record. These are the structural
-        counts; the standing record's stale aging (the
-        workers a silence has aged out of the running
-        figure, GR #1365) is applied over them at
-        build_record, the record's own tense — the series
-        and the point read keep this form."""
-        grouped = self._desk_items()
-        desks = 0
-        workers = 0
-        holders = 0
-        for d in self.desks.values():
-            own = grouped.get(d["name"]) or []
-            if any(w["open"] for w in d["workers"]) or \
-                    any(self._item_open(i) for i in own):
-                desks += 1
-            workers += sum(1 for w in d["workers"]
-                           if w["open"] and not w["job_holder"])
-            holders += sum(1 for w in d["workers"]
-                           if w["open"] and w["job_holder"])
-        return {"desks": desks, "workers": workers,
+        distinct in the record. The worker figures read the
+        fold's workers whole, a desk's list or none: a
+        worker under a name the population does not carry
+        counts as it stands, it simply stands in no desk.
+        These are the structural counts; the standing
+        record's stale aging (the workers a silence has
+        aged out of the running figure, GR #1365) is
+        applied over them at build_record, the record's
+        own tense — the series and the point read keep
+        this form."""
+        workers = sum(1 for w in self.workers.values()
+                      if w["open"] and not w["job_holder"])
+        holders = sum(1 for w in self.workers.values()
+                      if w["open"] and w["job_holder"])
+        return {"desks": len(self.desks), "workers": workers,
                 "jobHolders": holders}
 
     def trigger_evidence(self) -> dict:

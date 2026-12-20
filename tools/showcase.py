@@ -1651,6 +1651,22 @@ const DESK_ALIASES = {
 function deskName(name) {
   return DESK_ALIASES[name] || name;
 }
+// The house's desks (GR #1436): the desks with chats in
+// the house, as the reader's census stands them — the
+// host fold's HOUSE_DESKS, the same names in the same
+// order. The population is declared, never derived: a
+// desk stands because it exists, not because the window's
+// activity happened to name it. A name the population
+// does not carry stands as a desk only on a desk
+// worker's standing (GR #1323's automatic presence);
+// machinery and specimen names, carried by no lifecycle,
+// key no desk at all. A new desk joins the house by
+// joining this declaration.
+const HOUSE_DESKS = [
+  "Main Chat", "DepthDriver", "GameRight", "WhatDwellsBelow",
+  "Marketing", "Cutter", "The Critic", "Man on the Street",
+  "Isekai"
+];
 function shortRepo(repo) {
   const s = String(repo || "");
   return s.indexOf("/") >= 0 ? s.slice(s.lastIndexOf("/") + 1) : s;
@@ -1874,6 +1890,16 @@ function fold(events) {
   const gpuJobs = new Map();
   const gpuAlias = new Map();
   let gpuIdle = null;
+  // The desks stand seeded from the declared population
+  // (GR #1436): every desk of the house stands in the fold
+  // from its construction, working or not. Another name
+  // keys a desk tentatively as its workers fold, and the
+  // finish below governs it: it stands only on a desk
+  // worker's standing (GR #1323's automatic presence).
+  for (const name of HOUSE_DESKS) {
+    desks.set(name, { name, style: deskStyle(name), workers: [],
+      last: null });
+  }
   function deskOf(name) {
     if (!desks.has(name)) {
       desks.set(name, { name, style: deskStyle(name), workers: [],
@@ -2208,6 +2234,21 @@ function fold(events) {
         headMs - tsMs(w.last) > 7200 * 1000) {
       w.stale = true;
       w.staleSince = w.last;
+    }
+  }
+  // The population's complement (GR #1436): a name
+  // outside the declared population stands as a desk
+  // only on a desk worker's standing — a worker carrying
+  // a lifecycle (GR #1323's automatic presence). A name
+  // carried by no worker, or only by job holders —
+  // machinery, whose standing is the chain's, and
+  // specimens — keys no desk: it leaves the desk set
+  // here, before the shades are dealt.
+  for (const name of [...desks.keys()]) {
+    if (HOUSE_DESKS.includes(name)) continue;
+    const d = desks.get(name);
+    if (!d.workers.some(w => w.lifecycles.size)) {
+      desks.delete(name);
     }
   }
   for (const d of desks.values()) {
@@ -3944,12 +3985,14 @@ function render(feed) {
   // while it works (#951: the third movement kind). Items no
   // desk owns stand under the null key — the Orchestrator's
   // own place (deskItemsOf). Built before the monitors: the
-  // standing test counts desks the drawing stands (deskStands),
-  // not desks the window merely touched.
+  // work count reads desks standing with work in hand
+  // (deskHasWork) — the empty state's measure, kept apart
+  // from the drawing's standing, which is the population's
+  // (GR #1436).
   const deskItems = deskItemsOf(items);
-  let drawnDesks = 0;
+  let workDesks = 0;
   for (const d of desks.values()) {
-    if (deskStands(d, deskItems.get(d.name))) drawnDesks += 1;
+    if (deskHasWork(d, deskItems.get(d.name))) workDesks += 1;
   }
   // Counters — the monitors (§6.2). In the state life the
   // figures are the served record's own counts — the fold's
@@ -3988,7 +4031,7 @@ function render(feed) {
         if (w.open && !w.jobHolder && !w.stale) workerTotal += 1;
       }
     }
-    standingDesks = drawnDesks;
+    standingDesks = desks.size;
   }
   // The monitors: the bar's widgets, the panel the widgets
   // open, and the movement figures housed in the panel. The
@@ -4009,7 +4052,7 @@ function render(feed) {
   // does not people the page.
   const gpu = folded.gpu;
   document.getElementById("empty").hidden =
-    !(drawnDesks === 0 && !gpu.tenant &&
+    !(workDesks === 0 && !gpu.tenant &&
       gpu.staged.length === 0);
 
 }
@@ -4142,20 +4185,35 @@ function itemOpen(item) {
   const c = stateClass(item);
   return c === "move" || c === "wait" || c === "blocked";
 }
-// Desk presence follows work in hand (#951, the Author's
-// question of 2026-12-17: "why is the WDB desk there when it
-// isn't doing work?"): a desk stands in the tree only while
-// it has work in hand — an open worker, or desk-level items
-// still open (an unmerged PR, an open issue its movement
-// opened). Settled movement folds away, and the desk with
-// it — the workers' rule (a finished worker dissolves into
-// the work it did), extended to the desks themselves. The
-// repo-to-desk attribution is not in question: repos and
-// desks are separated by the naming table (REPO_DESKS, the desk
-// table) and that stands; only the presence rule changes.
+// Desk presence is the population's (GR #1436, the
+// Author's ruling on #1436's face, superseding #951's
+// work-in-hand presence): a desk stands in the tree
+// because it exists — the fold carries the house's
+// declared desks (HOUSE_DESKS), each standing drawn
+// while the house runs, working or not, plus any
+// foreign desk standing on its workers' lifecycles
+// (GR #1323's automatic presence) — and no other; a
+// desk whose last worker finishes stands drawn,
+// empty. The workers' rule is untouched: a finished
+// worker still dissolves into the work it did. What a
+// desk holds in hand is read from its face
+// (deskOpenState), never from its standing. The
+// repo-to-desk attribution is not in question: repos
+// and desks are separated by the naming table
+// (REPO_DESKS, the desk table) and that stands; only
+// the presence rule changed.
 function deskStands(d, ownItems) {
-  if (d.workers.some(w => w.open)) return true;
-  return (ownItems || []).some(itemOpen);
+  return true;
+}
+
+// A desk standing with work in hand (GR #1436): the
+// drawing's question is settled by existence, above; this
+// is the work question the empty state and its kin ask —
+// a desk counts here on an open worker or an open item it
+// holds, and on nothing else.
+function deskHasWork(d, ownItems) {
+  return (d.workers || []).some(w => w.open) ||
+    (ownItems || []).some(itemOpen);
 }
 // An item's short form for a desk's face: the number and the
 // short title — the repo rides the desk's colour, as with
@@ -4356,12 +4414,11 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       const ownItems = deskItems.get(d.name) || [];
       const vw = (standingNodes.get(d) || [])
         .filter(n => !convened.has(n.id));
-      // Presence (deskStands): a desk whose movement is all
-      // settled does not stand. A settling worker — a finish
-      // first observed in this render — keeps its desk for
-      // that one render, as the worker itself stands. A
-      // desk whose workers all stand convened still stands:
-      // its work is in hand, at the convening.
+      // Presence (deskStands): every desk the fold
+      // carries stands, by existence (GR #1436) — the
+      // skip below never fires on a population desk; it
+      // stands in the form as the rule's own read, so
+      // the drawing and the counts state one rule.
       if (!deskStands(d, ownItems) && !vw.length) continue;
       // The boards layer (GR #1464): a board stands as
       // its desk, and the board's own switch governs
