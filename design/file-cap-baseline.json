@@ -140,15 +140,9 @@
         "issue": "#1539"
       },
       {
-        "from": 43685,
-        "to": 43831,
-        "reason": "the growth this change carries, re-derived over current main: GR #1565's re-derived chain (the typed store, the boundary registry, the wake-script command) grows the signal package's commands, definitions and envelope and the core MCP table; GR #1471's and GR #1566's carried growth stands named in the same entries",
-        "issue": "#1565"
-      },
-      {
-        "from": 43831,
+        "from": 43737,
         "to": 43883,
-        "reason": "the merge-up landing derivation: GR #1539's signal reconcile and GR #1565's re-derived chain, their growth judged against the union of both landings' recorded claims",
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
       }
     ]
@@ -1240,15 +1234,9 @@
         "issue": "#1539"
       },
       {
-        "from": 29236,
-        "to": 36460,
-        "reason": "the growth this change carries, re-derived over current main: GR #1565's re-derived chain (the typed store, the boundary registry, the wake-script command) grows the signal package's commands, definitions and envelope and the core MCP table; GR #1471's and GR #1566's carried growth stands named in the same entries",
-        "issue": "#1565"
-      },
-      {
-        "from": 36460,
+        "from": 34244,
         "to": 41468,
-        "reason": "the merge-up landing derivation: GR #1539's signal reconcile and GR #1565's re-derived chain, their growth judged against the union of both landings' recorded claims",
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
       }
     ]
@@ -1274,15 +1262,9 @@
         "issue": "#1539"
       },
       {
-        "from": 15359,
-        "to": 16575,
-        "reason": "the growth this change carries, re-derived over current main: GR #1565's re-derived chain (the typed store, the boundary registry, the wake-script command) grows the signal package's commands, definitions and envelope and the core MCP table; GR #1471's and GR #1566's carried growth stands named in the same entries",
-        "issue": "#1565"
-      },
-      {
         "from": 16902,
         "to": 18118,
-        "reason": "the merge-up landing derivation: GR #1539's signal reconcile and GR #1565's re-derived chain, their growth judged against the union of both landings' recorded claims",
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
       }
     ]
@@ -1318,7 +1300,7 @@
       {
         "from": 27697,
         "to": 28555,
-        "reason": "the growth this change carries, re-derived over current main: GR #1565's re-derived chain (the typed store, the boundary registry, the wake-script command) grows the signal package's commands, definitions and envelope and the core MCP table; GR #1471's and GR #1566's carried growth stands named in the same entries",
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
       }
     ]
@@ -1390,15 +1372,9 @@
         "issue": "#1539"
       },
       {
-        "from": 62700,
-        "to": 68480,
-        "reason": "the growth this change carries, re-derived over current main: GR #1565's re-derived chain (the typed store, the boundary registry, the wake-script command) grows the signal package's commands, definitions and envelope and the core MCP table; GR #1471's and GR #1566's carried growth stands named in the same entries",
-        "issue": "#1565"
-      },
-      {
         "from": 69122,
         "to": 74902,
-        "reason": "the merge-up landing derivation: GR #1539's signal reconcile and GR #1565's re-derived chain, their growth judged against the union of both landings' recorded claims",
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
       }
     ]
@@ -1426,7 +1402,7 @@
       {
         "from": 41004,
         "to": 42939,
-        "reason": "the growth this change carries, re-derived over current main: GR #1565's re-derived chain (the typed store, the boundary registry, the wake-script command) grows the signal package's commands, definitions and envelope and the core MCP table; GR #1471's and GR #1566's carried growth stands named in the same entries",
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
       }
     ]
@@ -1512,7 +1488,7 @@
       {
         "from": null,
         "to": 23490,
-        "reason": "the growth this change carries, re-derived over current main: GR #1565's re-derived chain (the typed store, the boundary registry, the wake-script command) grows the signal package's commands, definitions and envelope and the core MCP table; GR #1471's and GR #1566's carried growth stands named in the same entries",
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
       }
     ]
@@ -1550,7 +1526,7 @@
       {
         "from": 10519,
         "to": 11115,
-        "reason": "the merge-up landing derivation: GR #1539's signal reconcile and GR #1565's re-derived chain, their growth judged against the union of both landings' recorded claims",
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
       }
     ]
@@ -1722,21 +1698,9 @@
         "issue": "#1442"
       },
       {
-        "from": 5250327,
-        "to": 5250473,
-        "reason": "the growth this change carries, re-derived over current main: GR #1565's re-derived chain (the typed store, the boundary registry, the wake-script command) grows the signal package's commands, definitions and envelope and the core MCP table; GR #1471's and GR #1566's carried growth stands named in the same entries",
-        "issue": "#1565"
-      },
-      {
-        "from": 5250535,
-        "to": 5250681,
-        "reason": "the merge-up landing derivation: GR #1539's signal reconcile and GR #1565's re-derived chain, their growth judged against the union of both landings' recorded claims",
-        "issue": "#1565"
-      },
-      {
         "from": 5274324,
         "to": 5274470,
-        "reason": "the merge-up landing derivation: GR #1442's flow-toggles render and GR #1565's re-derived chain, their growth judged against the union of both landings' recorded claims",
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
       }
     ]
@@ -1812,27 +1776,15 @@
         "issue": "#1539"
       },
       {
-        "from": 1492488,
-        "to": 1577033,
-        "reason": "the growth this change carries, re-derived over current main: GR #1565's re-derived chain (the typed store, the boundary registry, the wake-script command) grows the signal package's commands, definitions and envelope and the core MCP table; GR #1471's and GR #1566's carried growth stands named in the same entries",
-        "issue": "#1565"
-      },
-      {
-        "from": 1577033,
-        "to": 1639358,
-        "reason": "the merge-up landing derivation: GR #1539's signal reconcile and GR #1565's re-derived chain, their growth judged against the union of both landings' recorded claims",
-        "issue": "#1565"
-      },
-      {
         "from": 1554813,
         "to": 1562997,
         "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
         "issue": "#1455"
       },
       {
-        "from": 1639358,
+        "from": 1562997,
         "to": 1647542,
-        "reason": "the merge-up landing derivation over the #1455 and #1596 landings: GR #1565's re-derived chain growth judged against the union of the landings' recorded claims",
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
       }
     ]
