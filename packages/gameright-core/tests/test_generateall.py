@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core import cli
 from gameright.core.generateall import generate_all_run
+from gameright.core.registry import load_registry
 
 
 def roadmap_yaml(title: str, status: str = "planned") -> str:
@@ -156,6 +157,9 @@ class RemoteFixture:
 
 class RemakeTests(unittest.TestCase):
     def setUp(self):
+        ids = {c.id for c in load_registry().commands()}
+        if "doc roadmap" not in ids:
+            self.skipTest("doc toolset not installed in this environment")
         self.tree = roadmap_tree()
         self.addCleanup(self.tree.close)
 
@@ -216,6 +220,9 @@ class RemakeTests(unittest.TestCase):
 
 class PullTests(unittest.TestCase):
     def setUp(self):
+        ids = {c.id for c in load_registry().commands()}
+        if "doc roadmap" not in ids:
+            self.skipTest("doc toolset not installed in this environment")
         self.remote = RemoteFixture()
         self.addCleanup(self.remote.close)
 
@@ -286,6 +293,9 @@ class PullTests(unittest.TestCase):
 
 class RefusalTests(unittest.TestCase):
     def setUp(self):
+        ids = {c.id for c in load_registry().commands()}
+        if "doc roadmap" not in ids:
+            self.skipTest("doc toolset not installed in this environment")
         self.tree = roadmap_tree()
         self.addCleanup(self.tree.close)
 

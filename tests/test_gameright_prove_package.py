@@ -55,7 +55,7 @@ assert ids == [
     "flow understand", "prove about", "prove affected-tests", "prove baselines", "prove caption-correspondence", "prove cases", "prove catalogs",
     "prove contracts", "prove coverage", "prove deps", "prove docs-size",
     "prove file-cap", "prove floor-check", "prove load-graph", "prove message-scan",
-    "prove prove",  "prove re-gate",  "prove selftests",  "prove triage",  "setup about",  "setup ci",  "setup hooks",  "setup install-check",  "setup merge-driver",  "setup proof",  "setup starter",  "setup verify",  "setup warm-venv",  "slice about",  "slice adjust",  "slice expand",  "slice open",  "slice plan",  "slice start",  "status about",
+    "prove prove",  "prove re-gate",  "prove selftests",  "prove triage",  "setup about",  "setup ci",  "setup generate",  "setup hooks",  "setup install-check",  "setup merge-driver",  "setup proof",  "setup starter",  "setup verify",  "setup warm-venv",  "slice about",  "slice adjust",  "slice expand",  "slice open",  "slice plan",  "slice start",  "status about",
     "status active-check",  "status bot-status",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",  "status closure-sweep",
     "status cluster-report",  "status decisions-check",  "status dispatch",  "status dispatch-check",  "status figures-check",  "status friction-scrape",  "status gate-check", "status gates-check",  "status gauges-check",
     "status generate",  "status issue-event",  "status issue-route",  "status issue-sort",  "status lag-check",  "status landing-check",  "status landing-receipt",  "status mechanism-check",
