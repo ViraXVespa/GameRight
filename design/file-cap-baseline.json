@@ -901,11 +901,27 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/affected.py",
-    "bytes": 12283
+    "bytes": 18170,
+    "raises": [
+      {
+        "from": 12283,
+        "to": 18170,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
-    "bytes": 11760
+    "bytes": 18061,
+    "raises": [
+      {
+        "from": 11760,
+        "to": 18061,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselinereport.py",
@@ -945,7 +961,15 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 29922
+    "bytes": 31094,
+    "raises": [
+      {
+        "from": 29922,
+        "to": 31094,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
@@ -985,7 +1009,15 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 25980
+    "bytes": 26257,
+    "raises": [
+      {
+        "from": 25980,
+        "to": 26257,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/regate.py",
@@ -1301,7 +1333,15 @@
   },
   {
     "component": "prove",
-    "bytes": 1319315
+    "bytes": 1352639,
+    "raises": [
+      {
+        "from": 1319315,
+        "to": 1352639,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
   },
   {
     "component": "signal",
