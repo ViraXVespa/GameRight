@@ -111,11 +111,20 @@ def snapshot_from_state(state: dict, now) -> QueueSnapshot:
 # adapter never writes to the host. The queue directory is the
 # deployment's declared fact (QueueConfig.queue_dir), rendered
 # into the script at read time; no deployment's path ships here.
+#
+# The script's size is a hard budget, not a style point: the host
+# hands the command to its command shell, whose line limit is
+# 8191 chars — the powershell prefix plus the base64 of the
+# UTF-16LE script must fit inside it (measured live 2026-12-19,
+# GR #1251: the standing script encodes to 6,568 and reads; at
+# 8,496 the host refuses the read, "The command line is too
+# long"). The watcher's record therefore rides its OWN small
+# read (watch_ps below), never a block in this script.
 _LIVE_PS_TEMPLATE = r"""
 $ProgressPreference = 'SilentlyContinue'
 $ErrorActionPreference = 'Stop'
 $q = '__QUEUE_DIR__'
-$sections = @{ pending = $true; running = $true; done = $true; staged = $true; pending_cpu = $true; running_cpu = $true; chain_routes = $true; watch = $true }
+$sections = @{ pending = $true; running = $true; done = $true; staged = $true; pending_cpu = $true; running_cpu = $true; chain_routes = $true }
 function Read-Json($path) {
   try { Get-Content -Raw -LiteralPath $path | ConvertFrom-Json }
   catch { $null }
@@ -180,26 +189,6 @@ try {
     }
   }
 } catch { $sections.chain_routes = $false }
-$watch = $null
-try {
-  $wl = '__WATCH_LOCK__'
-  if ($wl) {
-    if (Test-Path $wl) {
-      $doc = Read-Json $wl
-      if ($null -eq $doc) { throw 'watch lock record unreadable' }
-      $live = $false
-      try {
-        $proc = Get-Process -Id $doc.pid -ErrorAction Stop
-        if ($doc.proc_start) {
-          $live = ($proc.StartTime.ToUniversalTime().ToFileTimeUtc() -eq [int64]$doc.proc_start)
-        } else { $live = $true }
-      } catch { $live = $false }
-      $watch = @{ live = $live; pid = $doc.pid; started = $doc.started; activity = $doc.activity }
-    } else {
-      $watch = @{ live = $false; pid = $null; started = $null; activity = $null }
-    }
-  }
-} catch { $sections.watch = $false }
 @{
   pending = $pending
   running = $running
@@ -208,23 +197,58 @@ try {
   pending_cpu = $pendingCpu
   running_cpu = $runningCpu
   chain_routes = $chainRoutes
-  watch = $watch
   sections = $sections
 } | ConvertTo-Json -Depth 8 -Compress
 """
 
 
-def live_ps(queue_dir: str, watch_lock_path: str = "") -> str:
+def live_ps(queue_dir: str) -> str:
     """The live read script, with the deployment's queue
-    directory and watcher lock path rendered in (single quotes
-    doubled \u2014 PowerShell's escape inside a single-quoted
-    string). The watch block judges the lock record's holder
-    live host-side \u2014 pid present and its process start
-    matching the record's \u2014 the same judgement the
-    watcher's own status read makes; a record whose holder is
-    gone reads live = false, never a tenancy."""
+    directory rendered in (single quotes doubled \u2014 PowerShell's
+    escape inside a single-quoted string)."""
     return _LIVE_PS_TEMPLATE.replace(
-        "__QUEUE_DIR__", queue_dir.replace("'", "''")).replace(
+        "__QUEUE_DIR__", queue_dir.replace("'", "''"))
+
+
+# The watch read: its own small script, for the size budget
+# stated above. It judges the lock record's holder live
+# host-side \u2014 pid present and its process start matching the
+# record's \u2014 the same judgement the watcher's own status
+# read makes; a record whose holder is gone reads live =
+# false, never a tenancy. A missing file reads as a standing
+# not-live record; an unreadable one fails the read, and the
+# source degrades the watch section rather than guess.
+_WATCH_PS_TEMPLATE = r"""
+$ProgressPreference = 'SilentlyContinue'
+$ErrorActionPreference = 'Stop'
+$wl = '__WATCH_LOCK__'
+function Read-Json($path) {
+  try { Get-Content -Raw -LiteralPath $path | ConvertFrom-Json }
+  catch { $null }
+}
+$watch = $null
+if (Test-Path $wl) {
+  $doc = Read-Json $wl
+  if ($null -eq $doc) { throw 'watch lock record unreadable' }
+  $live = $false
+  try {
+    $proc = Get-Process -Id $doc.pid -ErrorAction Stop
+    if ($doc.proc_start) {
+      $live = ($proc.StartTime.ToUniversalTime().ToFileTimeUtc() -eq [int64]$doc.proc_start)
+    } else { $live = $true }
+  } catch { $live = $false }
+  $watch = @{ live = $live; pid = $doc.pid; started = $doc.started; activity = $doc.activity }
+} else {
+  $watch = @{ live = $false; pid = $null; started = $null; activity = $null }
+}
+$watch | ConvertTo-Json -Depth 6 -Compress
+"""
+
+
+def watch_ps(watch_lock_path: str) -> str:
+    """The watch read script, with the deployment's watcher
+    lock path rendered in (single quotes doubled, as live_ps)."""
+    return _WATCH_PS_TEMPLATE.replace(
         "__WATCH_LOCK__", watch_lock_path.replace("'", "''"))
 
 
@@ -242,21 +266,17 @@ class LiveQueueSource(QueueSource):
         self._clock = clock or time.time
         self._runner = runner or subprocess.run
 
-    def snapshot(self) -> QueueSnapshot:
+    def _run_ps(self, script: str) -> dict:
+        """One EncodedCommand read over the deployment's ssh
+        route — one command string, as the queue client's own
+        route passes it, the script riding as an EncodedCommand
+        so no quoting between here and PowerShell can mangle it.
+        Returns the parsed JSON document; a failed or unparseable
+        read raises QueueReadError."""
         config = self._config
-        if not config.host or not config.queue_dir:
-            raise QueueReadError(
-                "the live queue source has no deployment "
-                "configuration: QueueConfig.host and "
-                "QueueConfig.queue_dir must be declared")
-        # One command string, as the queue client's own ssh route
-        # passes it; the script rides as an EncodedCommand so no
-        # quoting between here and PowerShell can mangle it.
         import base64
         encoded = base64.b64encode(
-            live_ps(config.queue_dir,
-                    config.watch_lock_path).encode("utf-16le")
-            ).decode("ascii")
+            script.encode("utf-16le")).decode("ascii")
         cmd = ["ssh"]
         if config.ssh_config:
             cmd += ["-F", config.ssh_config]
@@ -276,15 +296,43 @@ class LiveQueueSource(QueueSource):
         if start < 0:
             raise QueueReadError("queue read carried no JSON document")
         try:
-            blob = json.loads(text[start:])
+            return json.loads(text[start:])
         except json.JSONDecodeError as exc:
             raise QueueReadError(f"queue read was not JSON: {exc}")
+
+    def _read_watch(self):
+        """(record, ok): the watcher's lock record from its own
+        read. A failed read is (None, False) — the watch section
+        degrades and the adapter freezes its last good record;
+        a failed watch read never fails the queue read and never
+        fabricates a tenancy."""
+        try:
+            record = self._run_ps(watch_ps(self._config.watch_lock_path))
+        except QueueReadError:
+            return None, False
+        if not isinstance(record, dict) or "live" not in record:
+            return None, False
+        return record, True
+
+    def snapshot(self) -> QueueSnapshot:
+        config = self._config
+        if not config.host or not config.queue_dir:
+            raise QueueReadError(
+                "the live queue source has no deployment "
+                "configuration: QueueConfig.host and "
+                "QueueConfig.queue_dir must be declared")
+        blob = self._run_ps(live_ps(config.queue_dir))
         state = {"pending": [], "running": [], "done": [],
                  "staged": blob.get("staged") or [],
                  "pending_cpu": [], "running_cpu": [],
                  "chain_routes": blob.get("chain_routes") or {},
-                 "watch": blob.get("watch"),
                  "sections": blob.get("sections") or {}}
+        if config.watch_lock_path:
+            watch, watch_ok = self._read_watch()
+            state["watch"] = watch
+            sections = dict(state["sections"])
+            sections["watch"] = watch_ok
+            state["sections"] = sections
         for item in blob.get("pending") or []:
             state["pending"].append(item["job"])
         for item in blob.get("running") or []:
