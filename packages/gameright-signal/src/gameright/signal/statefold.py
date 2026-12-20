@@ -1175,13 +1175,45 @@ def _apply_stale(record: dict, ordered: list[dict]) -> None:
     record["counts"]["workersStale"] = stale
 
 
+def journal_evidence(ordered: list[dict]) -> dict:
+    """The journal's own intake over the window (GR #1515):
+    how much landed, how much of it in the head's trailing
+    hour, the latest entry, and the kinds' counts, largest
+    first — the account the journal node's face reads, in
+    the shape the page's own journalEvidence folds from the
+    feed, so the node's state is one fold's output under
+    either life. The hour is the corpus's own head's, as
+    the stale aging reads it: a function of the record's
+    contents, the same in every form that builds the
+    record over the same window."""
+    if not ordered:
+        return {"total": 0, "lastHour": 0, "latest": None,
+                "kinds": []}
+    head = ordered[-1]
+    head_ms = ts_ms(head.get("occurred_at"))
+    kinds: dict = {}
+    last_hour = 0
+    for e in ordered:
+        n = norm_type(e.get("type"))
+        kinds[n] = kinds.get(n, 0) + 1
+        if ts_ms(e.get("occurred_at")) >= head_ms - 3_600_000:
+            last_hour += 1
+    top = sorted(kinds.items(),
+                 key=lambda kv: (-kv[1], kv[0]))[:6]
+    return {"total": len(ordered), "lastHour": last_hour,
+            "latest": {"type": norm_type(head.get("type")),
+                       "at": head.get("occurred_at")},
+            "kinds": [{"type": t, "count": c} for t, c in top]}
+
+
 def build_record(pairs: list, *, now: float, samples: list,
                  subjects_only: bool = False) -> dict:
     """The standing state over (seq, Event) pairs: the
-    subjects, the triggers' evidence, the counts — and,
-    unless subjects_only, the figures and the default
-    series. ``now`` is the serve's moment (epoch seconds);
-    the figures and the series read to it."""
+    subjects, the triggers' evidence, the counts, the
+    journal's own intake — and, unless subjects_only, the
+    figures and the default series. ``now`` is the serve's
+    moment (epoch seconds); the figures and the series
+    read to it."""
     ordered = order_events(pairs)
     fold = Fold()
     for e in ordered:
@@ -1192,6 +1224,7 @@ def build_record(pairs: list, *, now: float, samples: list,
     record["counts"] = fold.counts()
     _apply_stale(record, ordered)
     record["windowEvents"] = len(ordered)
+    record["journal"] = journal_evidence(ordered)
     if not subjects_only:
         now_ms = now * 1000.0
         record["figures"] = figures(ordered, now_ms)

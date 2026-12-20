@@ -1188,6 +1188,7 @@ def _state_answer(holder: dict, query: dict) -> dict:
                   "removals": removals, "figures": new["figures"],
                   "counts": new["counts"], "series": new["series"],
                   "windowEvents": new["windowEvents"],
+                  "journal": new["journal"],
                   "transients": transients}
         if "view_scope" in holder:
             answer["view_scope"] = holder["view_scope"]
@@ -3540,6 +3541,64 @@ class SignalingFitTests(unittest.TestCase):
             self.assertFalse(depth1["boards"])
             self.assertFalse(depth1["staffing"])
             self.assertEqual(depth1["points"], 0)
+        finally:
+            page.close()
+
+    def test_the_journal_stands_as_a_point_in_the_graph(self):
+        # The journal's own point (GR #1515): the chain's
+        # sink drawn in the scene. In a real browser at the
+        # Author's target, the journal stands off the root
+        # in its ledger form, linked from the root, its
+        # face carrying its intake — the window's count
+        # and the last hour's — in its own lines, and the
+        # whole graph still fits its area. The census's
+        # "journal only" routes name this point; the
+        # destination stands drawn at last.
+        now = int(time.time())
+        feed = live_shaped_feed()
+        feed["events"].extend([
+            {"type": "trigger.fired", "occurred_at": now - 90,
+             "provenance": "reported", "ingress": "emit-route",
+             "refs": {"trigger": "emit-route",
+                      "outcome": "delivered"},
+             "summary": "Emit route: an emission landed."},
+        ])
+        feed["events"].sort(key=lambda e: e["occurred_at"])
+        total = len(feed["events"])
+        holder = {"feed": feed}
+        page = self._open(holder, dsf=2)
+        try:
+            facts = page.evaluate("""() => {
+              const g = document.querySelector(
+                '#tree [data-node="journal"]');
+              if (!g) return { stands: false };
+              const rect = g.querySelector('rect');
+              return {
+                stands: true,
+                aria: g.getAttribute('aria-label'),
+                texts: [...g.querySelectorAll('text')]
+                  .map(t => t.textContent),
+                edge: !!document.getElementById('edge-journal'),
+                ledger: !!rect &&
+                  (+rect.getAttribute('height') >
+                   +rect.getAttribute('width'))
+              };
+            }""")
+            self.assertTrue(facts["stands"],
+                            "the journal stands as a point")
+            self.assertTrue(facts["ledger"],
+                            "the journal's form is the ledger")
+            self.assertTrue(facts["edge"],
+                            "the root's link to the journal "
+                            "stands drawn")
+            self.assertIn("Journal", facts["aria"])
+            joined = " ".join(facts["texts"])
+            self.assertIn(f"{total} entries", joined)
+            self.assertIn("in the last hour", joined)
+            fit = self._fit_facts(page)
+            self.assertEqual(fit["outside"], 0)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
         finally:
             page.close()
 
