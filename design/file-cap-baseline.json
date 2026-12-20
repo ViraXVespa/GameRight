@@ -8147,7 +8147,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 56703,
+    "bytes": 58326,
     "raises": [
       {
         "from": null,
@@ -8196,12 +8196,18 @@
         "to": 56703,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 56703,
+        "to": 58326,
+        "reason": "docs/signal.md",
+        "issue": "#1436"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 89599,
+    "bytes": 91064,
     "raises": [
       {
         "from": null,
@@ -8244,6 +8250,12 @@
         "to": 89599,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 89599,
+        "to": 91064,
+        "reason": "docs/signal.md",
+        "issue": "#1436"
       }
     ]
   },
@@ -8261,7 +8273,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
-    "bytes": 33703,
+    "bytes": 34051,
     "raises": [
       {
         "from": null,
@@ -8286,6 +8298,12 @@
         "to": 33703,
         "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
         "issue": "#1389"
+      },
+      {
+        "from": 33703,
+        "to": 34051,
+        "reason": "docs/signal.md",
+        "issue": "#1436"
       }
     ]
   },
@@ -8621,7 +8639,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_state_route.py",
-    "bytes": 13987,
+    "bytes": 14319,
     "raises": [
       {
         "from": null,
@@ -8634,12 +8652,18 @@
         "to": 13987,
         "reason": "GR #1497: bounded_triggers shared by the patch diff and the bounded record, with its fold and route specimens",
         "issue": "#1497"
+      },
+      {
+        "from": 13987,
+        "to": 14319,
+        "reason": "docs/signal.md",
+        "issue": "#1436"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 29747,
+    "bytes": 35480,
     "raises": [
       {
         "from": null,
@@ -8688,6 +8712,12 @@
         "to": 29747,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 29747,
+        "to": 35480,
+        "reason": "docs/signal.md",
+        "issue": "#1436"
       }
     ]
   },
@@ -8741,7 +8771,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_workerset.py",
-    "bytes": 20258,
+    "bytes": 20983,
     "raises": [
       {
         "from": null,
@@ -8760,6 +8790,12 @@
         "to": 20258,
         "reason": "GR #1388 and #1389's batch growth over current main, re-based on main's banked baseline after the PR #1397 merge",
         "issue": "#1389"
+      },
+      {
+        "from": 20258,
+        "to": 20983,
+        "reason": "docs/signal.md",
+        "issue": "#1436"
       }
     ]
   },
@@ -9665,7 +9701,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1422975,
+    "bytes": 1433201,
     "raises": [
       {
         "from": null,
@@ -10062,6 +10098,12 @@
         "to": 1422975,
         "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
         "issue": "#1479"
+      },
+      {
+        "from": 1422975,
+        "to": 1433201,
+        "reason": "docs/signal.md",
+        "issue": "#1436"
       }
     ]
   }

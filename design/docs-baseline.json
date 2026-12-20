@@ -1079,7 +1079,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 71189,
+    "bytes": 71793,
     "raises": [
       {
         "from": null,
@@ -1344,6 +1344,12 @@
         "to": 71189,
         "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
+      },
+      {
+        "from": 71189,
+        "to": 71793,
+        "reason": "docs/signal.md",
+        "issue": "#1436"
       }
     ]
   },
@@ -1937,7 +1943,7 @@
   },
  {
     "component": "guides",
-    "bytes": 804222,
+    "bytes": 804826,
     "raises": [
       {
         "from": null,
@@ -2550,6 +2556,12 @@
         "to": 804222,
         "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
+      },
+      {
+        "from": 804222,
+        "to": 804826,
+        "reason": "docs/signal.md",
+        "issue": "#1436"
       }
     ]
   },
