@@ -1283,7 +1283,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/boardroute.py",
-    "bytes": 13551,
+    "bytes": 13507,
     "raises": [
       {
         "from": null,
@@ -1905,7 +1905,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1677352,
+    "bytes": 1677308,
     "raises": [
       {
         "from": 1430600,
