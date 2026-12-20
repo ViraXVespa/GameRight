@@ -32,6 +32,15 @@ tree, with no Godot runtime:
                 only and a carrying subject is quoted redacted —
                 the generic answer to DepthDriver's local
                 tools/message_scan.py
+    facade-graph
+                the facade-aware dependency graph (issue #1406):
+                a facade and the pieces it fronts analyzed as one
+                functional whole — a reachability verdict per unit
+                (live / string-reached / test-only / dead) and the
+                whole's shape read (facade layering, hollow pieces,
+                code repeated inside the unit, function families
+                implemented in parallel), the analysis the size
+                sweep's honing acts on
     floor-check the tree's declared language-version floors
                 honored (issue #843): pyproject requires-python
                 floors judge their subtrees' code (the floor's
@@ -362,6 +371,7 @@ from .messagescan import (
     scan_message,
 )
 from .floorcheck import floor_check
+from .facadegraph import facade_graph
 from .affected import (
     AFFECTED_FILE,
     Declaration,
@@ -472,6 +482,15 @@ def message_scan_cmd(ctx) -> tuple[str, dict]:
 
 def floor_check_cmd(ctx) -> tuple[str, dict]:
     return _emit(ctx, floor_check(_root(ctx)))
+
+
+def facade_graph_cmd(ctx) -> tuple[str, dict]:
+    return _emit(
+        ctx,
+        facade_graph(
+            _root(ctx), show_all=bool(getattr(ctx.args, "all", False))
+        ),
+    )
 
 
 def load_graph_cmd(ctx) -> tuple[str, dict]:
