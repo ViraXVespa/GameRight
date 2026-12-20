@@ -4799,7 +4799,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusclosure.py",
-    "bytes": 10136,
+    "bytes": 10232,
     "raises": [
       {
         "from": null,
@@ -4812,6 +4812,12 @@
         "to": 10136,
         "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
         "issue": "#1049"
+      },
+      {
+        "from": 10136,
+        "to": 10232,
+        "reason": "The copied budget pins' own comment lines (issue #1480): statusscripture and statusclosure grew by the lines that record the 42-to-44 raise in their histories, and the core and look component totals carry them.",
+        "issue": "#1480"
       }
     ]
   },
@@ -5147,7 +5153,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12814,
+    "bytes": 12897,
     "raises": [
       {
         "from": null,
@@ -5208,6 +5214,12 @@
         "to": 12814,
         "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
         "issue": "#1049"
+      },
+      {
+        "from": 12814,
+        "to": 12897,
+        "reason": "The copied budget pins' own comment lines (issue #1480): statusscripture and statusclosure grew by the lines that record the 42-to-44 raise in their histories, and the core and look component totals carry them.",
+        "issue": "#1480"
       }
     ]
   },
@@ -8549,7 +8561,7 @@
   },
   {
     "component": "core",
-    "bytes": 5189096,
+    "bytes": 5189275,
     "raises": [
       {
         "from": null,
@@ -9018,6 +9030,12 @@
         "to": 5189096,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 5189096,
+        "to": 5189275,
+        "reason": "The copied budget pins' own comment lines (issue #1480): statusscripture and statusclosure grew by the lines that record the 42-to-44 raise in their histories, and the core and look component totals carry them.",
+        "issue": "#1480"
       }
     ]
   },
@@ -9173,7 +9191,7 @@
   },
   {
     "component": "look",
-    "bytes": 93798,
+    "bytes": 93866,
     "raises": [
       {
         "from": null,
@@ -9228,6 +9246,12 @@
         "to": 93798,
         "reason": "issue #1049: the dated-entry append tool, composed on the tree merged with gate-check \u2014 the two modules land, the registrations and the about-budget payment grow their files, and the moved pins grow theirs",
         "issue": "#1049"
+      },
+      {
+        "from": 93798,
+        "to": 93866,
+        "reason": "The copied budget pins' own comment lines (issue #1480): statusscripture and statusclosure grew by the lines that record the 42-to-44 raise in their histories, and the core and look component totals carry them.",
+        "issue": "#1480"
       }
     ]
   },
