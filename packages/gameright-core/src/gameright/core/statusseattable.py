@@ -25,8 +25,14 @@ from __future__ import annotations
 
 from statistics import median
 
-from .statusseat import STORE_README, _store_path
-from .statusseatrecord import SPAN_FIELDS, Refusal, SeatRecord, parse_record
+from .statusseatrecord import (
+    SPAN_FIELDS,
+    STORE_README,
+    Refusal,
+    SeatRecord,
+    _store_path,
+    parse_record,
+)
 
 
 def _fmt_seconds(value: float) -> str:

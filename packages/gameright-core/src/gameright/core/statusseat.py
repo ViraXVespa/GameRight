@@ -69,43 +69,19 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import statuspacket
-from .found import _root
-from .statusseatrecord import (  # noqa: F401 — re-exported as the store's surface
+from .statusseatrecord import (  # noqa: F401 — the record family, one surface
     BUILD_CLASSES,
     SPAN_FIELDS,
     Refusal,
     SeatRecord,
+    _store_path,
     parse_record,
     render_record,
 )
 
-STORE_REL = "seat-spans.d"
-STORE_README = "README.md"
-
 _SEAT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 _REPO_RE = re.compile(r"^[^/\s]+/[^/\s]+$")
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-
-
-def _store_path(ctx) -> Path:
-    """The store, resolved in the order the module head
-    states. With --store the config is never loaded."""
-    store = str(getattr(ctx.args, "store", "") or "")
-    if store:
-        return Path(store).expanduser().resolve()
-    root = _root(ctx)
-    config, problems = statuspacket.load_config(root)
-    if problems:
-        raise Refusal(
-            "config",
-            "the status config could not be read: " + "; ".join(problems),
-        )
-    requester = str(getattr(ctx.args, "requester", "") or "default")
-    watch = statuspacket.resolve_watch(config, requester, None, "")
-    if watch.seat_spans:
-        return Path(watch.seat_spans).expanduser().resolve()
-    return root / STORE_REL
 
 
 def _whole(value: object, key: str) -> int:
@@ -208,8 +184,3 @@ def _seat_span(ctx) -> tuple[str, dict]:
         "store": str(store),
     }
 
-
-# The table read lives in statusseattable (split at the
-# file cap's seam); it is re-exported here so the record
-# module stays the store's one import surface.
-from .statusseattable import seat_table  # noqa: E402,F401
