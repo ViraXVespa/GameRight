@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 203 commands · sha256: fcb351516f995cc70ea29d7de87e3829104c2ac608989854c49ec44277dee522
+Producer: gameright 0.3.9 · registry: 203 commands · sha256: 07a252b8c834d040b77f6b4169c47f2f3b48cd1b2257f49c7dfbe633561bc5bc
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -385,7 +385,7 @@ Arguments:
 
 ### `gameright prove re-gate`
 
-The delta-scoped re-gate (issue #1480): prove the union delta since the ref the seat last gated at — --since, or the tree's re-gate marker (a git-directory state file a green re-gate writes) — as one umbrella run over <since>...HEAD, which after a merge of current main is exactly the seat's own advance plus main's whole advance over the span. The verdict is the umbrella's own selection over that range, unweakened; the run reports the delta's size and main's side of it, and the marker advances to HEAD only on green. No --since and no marker refuses in plain words.
+The delta-scoped re-gate (issue #1480): prove the delta since the ref the seat last gated at — --since, or the tree's re-gate marker (a git-directory state file a green re-gate writes, carrying the last-gated head and the main point it was gated against). The delta separates into the branch's own advance, main's advance and their intersection (issue #1544): a main-side-only delta that touches nothing the branch changed and no shared surface (the changelog fragments, the growth ledgers) carries the marker's verdict with no run at all, the marker advancing to the new head and main point; any other delta is judged by the umbrella over the branch-side span <main>...HEAD — the span the PR-range check reads — with its selection scoped to the branch's own advance plus the intersection, so base-side material is never judged as the branch's change. A span that cannot be separated falls back to the union range <since>...HEAD, named as the fallback. The verdict is the umbrella's own selection, unweakened; the run reports the separation's counts, and the marker advances to HEAD only on green. No --since and no marker refuses in plain words.
 
 Arguments:
 
