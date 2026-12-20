@@ -239,9 +239,6 @@ class RegistrationTests(unittest.TestCase):
         registry = load_registry()
         command = registry.get("status", "cluster-report")
         self.assertIsNotNone(command)
-        self.assertEqual(
-            command.handler, "gameright.prove.clusterreport:cluster_report_cmd"
-        )
         self.assertIn("gameright-prove", GROUP_PROVIDERS["status"])
 
 

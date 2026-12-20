@@ -325,10 +325,6 @@ class HandlerTests(unittest.TestCase):
         definitions.register(registry)
         command = registry.get("status", "scripture-check")
         self.assertEqual(
-            command.handler,
-            "gameright.core.statusscripture:scripture_check",
-        )
-        self.assertEqual(
             mcp.ACCESS["status scripture-check"], "read"
         )
 

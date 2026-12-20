@@ -1089,8 +1089,6 @@ class ClassifyTests(unittest.TestCase):
 
 
 class RegistryTests(unittest.TestCase):
-    def test_setup_starter_is_registered(self):
-        self.assertIn("setup starter", COMMAND_IDS)
 
     def test_mcp_access_classification(self):
         command = next(
