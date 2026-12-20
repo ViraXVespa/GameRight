@@ -57,10 +57,16 @@ class IssueRecord:
     # The milestone's title, or "" when none stands — the
     # board-state reconciler's grouping axis reads it (#1181).
     milestone: str = ""
+    # The assignment field's logins (issue #1460): on an
+    # assignment-form board the field carries THAT the issue
+    # is held — the holder's identity stands in the journal's
+    # claim events, never here.
+    assignees: tuple[str, ...] = ()
 
     def record_dict(self) -> dict:
         data = asdict(self)
         data["labels"] = list(self.labels)
+        data["assignees"] = list(self.assignees)
         return data
 
 

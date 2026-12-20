@@ -114,6 +114,14 @@ CLAIM_LABEL = "claimed"
 #: transitions; "comment" boards derive them from claim comments.
 CLAIM_VIA_LABEL = "label"
 CLAIM_VIA_COMMENT = "comment"
+#: "assignment" boards (issue #1460) carry their claims in
+#: the issue's assignment field, with the holder's identity
+#: in the journal's claim events — events the claim act
+#: itself appends. This adapter derives nothing for such a
+#: board: neither the comment derivation nor the label
+#: derivation fires, so an observed claim is never
+#: double-fired beside the act's own reported event.
+CLAIM_VIA_ASSIGNMENT = "assignment"
 
 #: Rollup conclusions that make a head red. Anything else completed
 #: counts toward green; a head with runs still in flight is
@@ -165,9 +173,11 @@ class AdapterConfig:
     #: no ``principal.commented`` events.
     principal_login: str = ""
     gate_labels: frozenset = GATE_LABELS
-    #: repo -> CLAIM_VIA_LABEL | CLAIM_VIA_COMMENT; a repo absent
-    #: from the map is read by comment, the §4.0 default for boards
-    #: that never received the label.
+    #: repo -> CLAIM_VIA_LABEL | CLAIM_VIA_COMMENT |
+    #: CLAIM_VIA_ASSIGNMENT; a repo absent from the map is read
+    #: by comment, the §4.0 default for boards that never
+    #: received the label. An assignment board derives no
+    #: claim events here (see CLAIM_VIA_ASSIGNMENT).
     claim_boards: dict = field(default_factory=dict)
 
     def claim_via(self, repo: str) -> str:

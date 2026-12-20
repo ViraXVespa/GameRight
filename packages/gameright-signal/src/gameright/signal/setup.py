@@ -217,8 +217,12 @@ def run_setup(
         "repos": repos,
         # Which boards carry claims as the `claimed` label (the
         # GitHub adapter's claim_boards): a deployment declares
-        # them here — "label" or "comment" per repo; an absent
-        # repo is read by comment, the §4.0 default.
+        # them here — "label", "comment" or "assignment" per
+        # repo; an absent repo is read by comment, the §4.0
+        # default. An "assignment" board (issue #1460) carries
+        # its claims in the issue's assignment field, its
+        # holders in the journal's claim events, and derives
+        # no claim events in the adapter.
         "claim_boards": {},
         # The deployment's own declarations (the house-ism sweep's
         # cure, #951): the display timezone signal times render in
