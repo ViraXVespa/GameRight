@@ -91,7 +91,7 @@
   },
   {
     "path": "README.md",
-    "bytes": 16914,
+    "bytes": 16916,
     "raises": [
       {
         "from": 13434,
@@ -193,7 +193,7 @@
   },
   {
     "path": "ROADMAP.md",
-    "bytes": 45130,
+    "bytes": 44973,
     "raises": [
       {
         "from": null,
@@ -344,12 +344,6 @@
         "to": 44982,
         "reason": "the roadmap's assignment item carries the standing-order record's citation, growing ROADMAP.md and the doors component by the clause",
         "issue": "#1187"
-      },
-      {
-        "from": 44973,
-        "to": 45130,
-        "reason": "docs/signal.md",
-        "issue": "#1436"
       }
     ]
   },
@@ -689,7 +683,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 68529,
+    "bytes": 71212,
     "raises": [
       {
         "from": 22672,
@@ -882,6 +876,12 @@
         "to": 68529,
         "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
         "issue": "#1406"
+      },
+      {
+        "from": 68529,
+        "to": 71212,
+        "reason": "guides",
+        "issue": "#1563"
       }
     ]
   },
@@ -1109,7 +1109,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 76806,
+    "bytes": 76202,
     "raises": [
       {
         "from": null,
@@ -1404,12 +1404,6 @@
         "to": 76202,
         "reason": "Merge composition: GR #1351's panel-system passage on the main GR #1514's quiet-receipt landing (PR #1568); each side's recorded claim covered its own growth, and the merged file measures them together",
         "issue": "#1351"
-      },
-      {
-        "from": 76202,
-        "to": 76806,
-        "reason": "docs/signal.md",
-        "issue": "#1436"
       }
     ]
   },
@@ -1943,7 +1937,7 @@
   },
   {
     "component": "doors",
-    "bytes": 73212,
+    "bytes": 73057,
     "raises": [
       {
         "from": null,
@@ -2010,18 +2004,12 @@
         "to": 73120,
         "reason": "docs-size",
         "issue": "#1378"
-      },
-      {
-        "from": 73057,
-        "to": 73212,
-        "reason": "docs/signal.md",
-        "issue": "#1436"
       }
     ]
   },
   {
     "component": "guides",
-    "bytes": 816491,
+    "bytes": 818570,
     "raises": [
       {
         "from": null,
@@ -2745,9 +2733,9 @@
       },
       {
         "from": 815887,
-        "to": 816491,
-        "reason": "docs/signal.md",
-        "issue": "#1436"
+        "to": 818570,
+        "reason": "guides",
+        "issue": "#1563"
       }
     ]
   },

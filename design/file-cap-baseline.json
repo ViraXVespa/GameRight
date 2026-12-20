@@ -901,11 +901,27 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/affected.py",
-    "bytes": 12283
+    "bytes": 18170,
+    "raises": [
+      {
+        "from": 12283,
+        "to": 18170,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
-    "bytes": 11760
+    "bytes": 18061,
+    "raises": [
+      {
+        "from": 11760,
+        "to": 18061,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselinereport.py",
@@ -945,7 +961,15 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 29922
+    "bytes": 31094,
+    "raises": [
+      {
+        "from": 29922,
+        "to": 31094,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
@@ -985,7 +1009,15 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 25980
+    "bytes": 26257,
+    "raises": [
+      {
+        "from": 25980,
+        "to": 26257,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/regate.py",
@@ -1173,27 +1205,11 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 58785,
-    "raises": [
-      {
-        "from": 57162,
-        "to": 58785,
-        "reason": "docs/signal.md",
-        "issue": "#1436"
-      }
-    ]
+    "bytes": 57162
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 91111,
-    "raises": [
-      {
-        "from": 89646,
-        "to": 91111,
-        "reason": "docs/signal.md",
-        "issue": "#1436"
-      }
-    ]
+    "bytes": 89646
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/workerclose.py",
@@ -1201,15 +1217,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/workerset.py",
-    "bytes": 34051,
-    "raises": [
-      {
-        "from": 33703,
-        "to": 34051,
-        "reason": "docs/signal.md",
-        "issue": "#1436"
-      }
-    ]
+    "bytes": 33703
   },
   {
     "path": "packages/gameright-signal/tests/measure_s13_settlement.py",
@@ -1277,27 +1285,11 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_state_route.py",
-    "bytes": 14319,
-    "raises": [
-      {
-        "from": 13987,
-        "to": 14319,
-        "reason": "docs/signal.md",
-        "issue": "#1436"
-      }
-    ]
+    "bytes": 13987
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 37329,
-    "raises": [
-      {
-        "from": 31596,
-        "to": 37329,
-        "reason": "docs/signal.md",
-        "issue": "#1436"
-      }
-    ]
+    "bytes": 31596
   },
   {
     "path": "packages/gameright-signal/tests/test_stateview.py",
@@ -1309,15 +1301,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_workerset.py",
-    "bytes": 20983,
-    "raises": [
-      {
-        "from": 20258,
-        "to": 20983,
-        "reason": "docs/signal.md",
-        "issue": "#1436"
-      }
-    ]
+    "bytes": 20258
   },
   {
     "component": "core",
@@ -1349,18 +1333,18 @@
   },
   {
     "component": "prove",
-    "bytes": 1319315
+    "bytes": 1352639,
+    "raises": [
+      {
+        "from": 1319315,
+        "to": 1352639,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
   },
   {
     "component": "signal",
-    "bytes": 1440826,
-    "raises": [
-      {
-        "from": 1430600,
-        "to": 1440826,
-        "reason": "docs/signal.md",
-        "issue": "#1436"
-      }
-    ]
+    "bytes": 1430600
   }
 ]

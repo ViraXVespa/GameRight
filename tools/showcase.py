@@ -2773,7 +2773,7 @@ function workerRef(w) {
 // its working line, where prose belongs. The tag never
 // invents a number the record does not carry.
 function workerTag(w) {
-  const m = /#(\d+)$/.exec(workerRef(w) || "");
+  const m = /#(\\d+)$/.exec(workerRef(w) || "");
   return m ? "#" + m[1] : "";
 }
 
@@ -2791,7 +2791,7 @@ function workerTag(w) {
 // title, which is its name, not a reference (#1179) — and
 // its flyout states the case in words (gpuPanelBody).
 function gpuTag(j) {
-  const m = /#(\d+)$/.exec((j && j.issue) || "");
+  const m = /#(\\d+)$/.exec((j && j.issue) || "");
   return m ? "#" + m[1] : "";
 }
 
@@ -2838,7 +2838,7 @@ const SCREEN_FRESH_MS = 15 * 60 * 1000;
 // which also cures the labels the standing journal already
 // carries, since the journal is append-only. The reader's
 // derivation skips the slot at its source in the same act.
-const SCAFFOLD_LABEL = /^TASK\s*\([^)]*\)\s*:?\s*$/i;
+const SCAFFOLD_LABEL = /^TASK\\s*\\([^)]*\\)\\s*:?\\s*$/i;
 function isScaffoldLabel(s) {
   return SCAFFOLD_LABEL.test(String(s || "").trim());
 }
@@ -7880,7 +7880,7 @@ function itemLine(item) {
 function ciVerdict(runs) {
   const byName = new Map();
   for (const r of runs || []) {
-    const m = /runs\/(\d+)/.exec(r.details_url || "");
+    const m = /runs\\/(\\d+)/.exec(r.details_url || "");
     const cluster = m ? m[1] : String(r.started_at || "");
     if (!byName.has(r.name)) byName.set(r.name, new Map());
     const clusters = byName.get(r.name);
@@ -8261,7 +8261,7 @@ let deltaLoopId = 0;
 // the journal sequence it stands at, the long series the
 // expansion fetched (keyed by the cursor it was read at),
 // and whether this viewing lives the state life at all.
-const STATE_URL = JOURNAL_URL.replace(/\/feed$/, "/state");
+const STATE_URL = JOURNAL_URL.replace(/\\/feed$/, "/state");
 let stateLife = false;
 let stateRecord = null;
 let stateCursor = 0;
