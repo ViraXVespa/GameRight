@@ -19,7 +19,7 @@ from .boardstate import (
     reconcile_board,
 )
 from .census import run_census
-from .envelope import DIRECTED_TYPE, FACEPALM_TYPE, make_event
+from .envelope import DIRECTED_TYPE, make_event
 from .finish import generate_handover
 from .githubadapter import AdapterConfig
 from .journal import open_journal
@@ -140,45 +140,6 @@ def publish_cmd(ctx) -> tuple[str, dict]:
             return _emit(ctx, Found(
                 lines=[f"refused: {exc}"],
                 status="FAIL", fields={"ok": False, "reason": "direction refused"},
-            ))
-        if url:
-            result = publish_event(url, getattr(ctx.args, "token") or "",
-                                   event.to_dict())
-            return _emit(ctx, Found(
-                lines=[f"published at seq {result['seq']} (inserted: {result['inserted']})"],
-                status="PASS", fields={"seq": result["seq"], "inserted": result["inserted"]},
-            ))
-        journal, _config = _journal_for(ctx)
-        result = journal.append(event)
-        journal.close()
-        return _emit(ctx, Found(
-            lines=[f"journaled at seq {result.seq} (inserted: {result.inserted})"],
-            status="PASS", fields={"seq": result.seq, "inserted": result.inserted},
-        ))
-    if event_type == FACEPALM_TYPE:
-        # A facepalm event (issue #1377) builds through its
-        # deriver, so its key and record line take the
-        # denominated form, and the envelope's refusal of a
-        # malformed one is named here in plain words rather
-        # than raised through the dispatch. Its clock is the
-        # caller's stamp only in this door's form: the
-        # deployment's reader builds through the deriver
-        # directly, with the source record's own moment.
-        from .facepalm import facepalm_event
-
-        try:
-            event = facepalm_event(
-                desk=desk,
-                chat=getattr(ctx.args, "chat", "") or "",
-                message=getattr(ctx.args, "message", "") or "",
-                form=getattr(ctx.args, "form", "") or "",
-                occurred_at=now, ingress=getattr(ctx.args, "ingress", "") or "cli",
-                source_key=getattr(ctx.args, "source_key") or "",
-            )
-        except ValueError as exc:
-            return _emit(ctx, Found(
-                lines=[f"refused: {exc}"],
-                status="FAIL", fields={"ok": False, "reason": "facepalm refused"},
             ))
         if url:
             result = publish_event(url, getattr(ctx.args, "token") or "",
