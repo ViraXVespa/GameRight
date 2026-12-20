@@ -9581,7 +9581,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1405155,
+    "bytes": 1418146,
     "raises": [
       {
         "from": null,
@@ -9941,6 +9941,18 @@
         "from": 1382524,
         "to": 1405155,
         "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
+      },
+      {
+        "from": 1382524,
+        "to": 1395515,
+        "reason": "GR #1309 resumed: the staffing consumer's feed read (gameright.signal.staffingwake and its tests) and docs/signal.md's census entry naming the consumer \u2014 the growth this landing carries, re-derived against current main after the merge",
+        "issue": "#1309"
+      },
+      {
+        "from": 1405155,
+        "to": 1418146,
+        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1309's landing",
         "issue": "#1479"
       }
     ]
