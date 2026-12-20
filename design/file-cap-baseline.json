@@ -3887,7 +3887,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 15007,
+    "bytes": 10732,
     "raises": [
       {
         "from": 12127,
@@ -4169,7 +4169,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowcheck.py",
-    "bytes": 22253,
+    "bytes": 21780,
     "raises": [
       {
         "from": null,
@@ -4319,7 +4319,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_flowstore.py",
-    "bytes": 18228,
+    "bytes": 17358,
     "raises": [
       {
         "from": null,
@@ -4340,10 +4340,10 @@
         "issue": "#723"
       },
       {
-       "from": 18111,
-       "to": 18228,
-       "reason": "the settings render's docs and code growth (#1439)",
-       "issue": "#1439"
+        "from": 18111,
+        "to": 18228,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
       }
     ]
   },
@@ -4373,7 +4373,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_generate.py",
-    "bytes": 20016,
+    "bytes": 19890,
     "raises": [
       {
         "from": 15593,
@@ -4793,7 +4793,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_starter.py",
-    "bytes": 52428,
+    "bytes": 52328,
     "raises": [
       {
         "from": 28198,
@@ -4907,7 +4907,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusclaimssweep.py",
-    "bytes": 23188,
+    "bytes": 22940,
     "raises": [
       {
         "from": null,
@@ -4931,7 +4931,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusclosure.py",
-    "bytes": 10232,
+    "bytes": 10109,
     "raises": [
       {
         "from": null,
@@ -5011,7 +5011,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusgauges.py",
-    "bytes": 24864,
+    "bytes": 24756,
     "raises": [
       {
         "from": 24355,
@@ -5023,7 +5023,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusissuesort.py",
-    "bytes": 22985,
+    "bytes": 22620,
     "raises": [
       {
         "from": null,
@@ -5107,7 +5107,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusorient.py",
-    "bytes": 20100,
+    "bytes": 20020,
     "raises": [
       {
         "from": null,
@@ -5239,7 +5239,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusprverify.py",
-    "bytes": 21227,
+    "bytes": 21120,
     "raises": [
       {
         "from": null,
@@ -5257,7 +5257,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusreceipts.py",
-    "bytes": 16524,
+    "bytes": 16412,
     "raises": [
       {
         "from": 13195,
@@ -5285,7 +5285,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusscripture.py",
-    "bytes": 12897,
+    "bytes": 12770,
     "raises": [
       {
         "from": null,
@@ -5357,7 +5357,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statussignal.py",
-    "bytes": 12857
+    "bytes": 12755
   },
   {
     "path": "packages/gameright-core/tests/test_statussource.py",
@@ -5425,7 +5425,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_watchact.py",
-    "bytes": 62291,
+    "bytes": 62200,
     "raises": [
       {
         "from": null,
@@ -6229,7 +6229,7 @@
   },
   {
     "path": "packages/gameright-img/tests/test_img.py",
-    "bytes": 23732
+    "bytes": 23362
   },
   {
     "path": "packages/gameright-look/src/gameright/look/context.py",
@@ -7137,7 +7137,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_botstatus.py",
-    "bytes": 24903,
+    "bytes": 24817,
     "raises": [
       {
         "from": 18638,
@@ -7227,7 +7227,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_clusterreport.py",
-    "bytes": 10353
+    "bytes": 10237
   },
   {
     "path": "packages/gameright-prove/tests/test_component_tier.py",
@@ -8819,7 +8819,7 @@
   },
   {
     "component": "core",
-    "bytes": 5263399,
+    "bytes": 5250078,
     "raises": [
       {
         "from": null,
@@ -9455,7 +9455,7 @@
   },
   {
     "component": "godot-shot",
-    "bytes": 531725,
+    "bytes": 531633,
     "raises": [
       {
         "from": null,
@@ -9503,7 +9503,7 @@
   },
   {
     "component": "img",
-    "bytes": 166676,
+    "bytes": 166306,
     "raises": [
       {
         "from": null,
@@ -9623,7 +9623,7 @@
   },
   {
     "component": "prove",
-    "bytes": 1255588,
+    "bytes": 1255386,
     "raises": [
       {
         "from": null,
