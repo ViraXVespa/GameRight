@@ -1139,7 +1139,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 81235,
+    "bytes": 83408,
     "raises": [
       {
         "from": null,
@@ -1467,9 +1467,9 @@
       },
       {
         "from": 80632,
-        "to": 81235,
-        "reason": "README.md",
-        "issue": "#1436"
+        "to": 83408,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
       }
     ]
   },
@@ -2093,7 +2093,7 @@
   },
  {
     "component": "guides",
-    "bytes": 825318,
+    "bytes": 827491,
     "raises": [
       {
         "from": null,
@@ -2859,9 +2859,9 @@
       },
       {
         "from": 824715,
-        "to": 825318,
-        "reason": "README.md",
-        "issue": "#1436"
+        "to": 827491,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
       }
     ]
   },

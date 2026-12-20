@@ -203,3 +203,22 @@ def plan_wake(event: dict) -> Wake | None:
                     source_key=f"staffing-wake:{_identity(event)}")
 
     return None
+
+
+def write_wake_delivery(store, wake: Wake, *, at: float) -> int:
+    """The wake's delivery in the re-derived form (GR #1565):
+    one row in the typed store's deliveries table, addressed
+    to the wake's desk, carrying the wake's summary and refs
+    whole. The journal event and the inbox signal the
+    consumer already writes stand as they are; the row is
+    the carrier the desk's wake hook reads, and the wake's
+    source_key rides its refs so a re-read of the same
+    source event keys to the same delivery fact."""
+    from .deliveries import deliver
+
+    refs = dict(wake.refs)
+    refs["feed"] = wake.feed
+    refs["source_key"] = wake.source_key
+    refs["attributed"] = wake.attributed
+    return deliver(store, desk=wake.desk, kind="staffing.wake",
+                   summary=wake.summary, refs=refs, at=at)

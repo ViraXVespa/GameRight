@@ -8738,12 +8738,15 @@ SIGNALING_STORY_CSS = """\
    hues are the signal page's own desk hues (its DESK_TABLE:
    main 45, DepthDriver 18, GameRight 152, WhatDwellsBelow 252),
    lightened until each reads as text on coal; the Author, who
-   has no desk, takes cyan. Every colour below measures at
-   least 7:1 against every ground it sits on. */
+   has no desk, takes magenta — #FF00FF, her own naming of
+   2026-12-20, standing as given. It measures 6.29:1 on coal,
+   6.17:1 on deep, 6.04:1 on the account ground and 5.93:1 on
+   panel — under the 7:1 floor every other colour below holds
+   against every ground it sits on. */
 :root {
   --coal: #0a0a10; --panel: #12121c; --deep: #0d0d14;
   --line: #343444; --ink: #e8e6df; --muted: #a9b4c8;
-  --va: #63dff2; --vm: #f5c542; --vg: #5ed69f;
+  --va: #FF00FF; --vm: #f5c542; --vg: #5ed69f;
   --vd: #f2814d; --vw: #ab9cf2;
 }
 body { background: var(--coal); color: var(--ink); }
@@ -8811,6 +8814,22 @@ details.term .termdef { display: block; margin: .6rem 0 .8rem;
   padding: .7rem .9rem; background: var(--deep); color: var(--ink);
   border: 1px solid var(--line); border-radius: 8px;
   font-size: .95rem; line-height: 1.55; }
+/* Tappable terms (GR #1571): the term is a plain inline span,
+   so its text and the punctuation after it flow as ordinary
+   text. The native details element it replaces is an atomic
+   box in Chromium's line layout whatever its display, and a
+   comma after a term wrapped alone onto the next line -- the
+   Author's catch, 2026-12-20. The definition stands outside
+   the flow in a hidden .term-src template at the page's end
+   and opens in the shared overlay panel, with the edit notes
+   and the references. The details.term rules above stand for
+   the words page until its conversion lands on this same
+   mechanism. */
+span.term { cursor: pointer; color: var(--ink);
+  border-bottom: 1px dotted var(--muted); }
+span.term:hover, span.term:focus-visible {
+  border-bottom-color: var(--ink); }
+.term-src { display: none; }
 details.acct { border: 1px solid var(--line); border-left: 5px solid;
   border-radius: 10px; padding: .8rem 1rem; margin: 1.1rem 0 0;
   background: #101018; }
@@ -8824,6 +8843,158 @@ details.acct.vm { color: var(--vm); border-left-color: var(--vm); }
 details.acct.vg { color: var(--vg); border-left-color: var(--vg); }
 details.acct.vd { color: var(--vd); border-left-color: var(--vd); }
 details.acct.vw { color: var(--vw); border-left-color: var(--vw); }
+/* Edit notes (GR #1571, the Author's direction of 2026-12-20):
+   superscript [n] markers in the text open a chatbox-style
+   overlay saying what was edited at that spot and why. The
+   overlay moves no text; it opens with a brief flourish and
+   closes on any tap outside it. The standing panels take the
+   same flourish on opening. */
+@keyframes gr-note-in { from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); } }
+.note-btn { display: inline-block; padding: .55rem .3rem;
+  margin: -.55rem -.12rem; background: none; border: 0;
+  color: var(--muted); font: inherit; font-size: .72em;
+  line-height: 1; vertical-align: super; cursor: pointer; }
+.note-btn:hover, .note-btn:focus-visible { color: var(--ink); }
+/* Navigating references (GR #1571, the Author's direction of
+   2026-12-20): a named reference to the plan of record is a tap
+   target that opens the named text itself in the same overlay
+   as the edit notes — no reference points at invisible content. */
+.ref-btn { display: inline; padding: 0; background: none;
+  border: 0; border-bottom: 1px dotted var(--muted);
+  color: var(--ink); font: inherit; cursor: pointer; }
+.ref-btn:hover, .ref-btn:focus-visible {
+  border-bottom-color: var(--ink); }
+.ref-src { display: none; }
+#note-panel { position: fixed; z-index: 40;
+  width: min(19rem, calc(100vw - 24px));
+  max-height: 72vh; overflow-y: auto;
+  background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px;
+  padding: .8rem .95rem; font-size: .95rem; line-height: 1.55;
+  box-shadow: 0 10px 32px rgba(0,0,0,.55); }
+#note-panel p { margin: 0 0 .6rem; }
+#note-panel p:last-child { margin-bottom: 0; }
+#note-panel .ref-excerpt-note { color: var(--muted);
+  font-size: .88rem; }
+#note-panel.open { animation: gr-note-in .18s ease-out; }
+#note-panel .note-kicker { display: block; font-size: .72rem;
+  font-weight: 650; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: .35rem; }
+details[open] > .termdef, details.depth[open], details.acct[open] {
+  animation: gr-note-in .18s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #note-panel.open, details[open] > .termdef,
+  details.depth[open], details.acct[open] { animation: none; } }
+"""
+
+
+# The story pages' overlay panel system (GR #1571): one panel
+# serves the edit notes, the navigating references, and the
+# tappable terms -- a fixed overlay with a brief flourish on
+# opening, dismissed by any tap outside it or by Escape, and
+# no movement of the text beneath. The mechanism stands here,
+# shared; each page's fragment carries its own content (the
+# notes' texts ride in the NOTES table below because the story
+# page is their first carrier; the references' and terms'
+# texts stand in hidden templates at the fragment's end). The
+# words page adopts the system whole at its own conversion.
+SIGNALING_STORY_JS = """\
+<script>
+(function () {
+  var NOTES = {
+    "1": { kicker: "Edit note 1 \u00b7 the setup, added",
+      text: "This setup was added after the chapter first stood: the chapter had quoted the standard without the occasion that set it. Added on the Author\u2019s direction, 2026-12-20, from the plan\u2019s own record." },
+    "2": { kicker: "Edit note 2 \u00b7 the naming",
+      text: "Through the story\u2019s narration, the Author\u2019s pronouns are replaced with \u201cthe Author\u201d, and \u201cmain\u201d is named \u201cMain Chat\u201d \u2014 on the Author\u2019s direction, 2026-12-20. Quotations and the desks\u2019 accounts keep their own words." },
+    "3": { kicker: "Edit note 3 \u00b7 the colour",
+      text: "The Author\u2019s text was cyan in the design as first landed. The Author chose magenta \u2014 #FF00FF \u2014 on 2026-12-20." },
+    "4": { kicker: "Edit note 4 \u00b7 the attribution, corrected",
+      text: "This sentence first stood in the Author\u2019s colour, as if the words were the Author\u2019s. They are the plan\u2019s own formulation of the declaration \u2014 the Author caught it on 2026-12-20, and the sentence is re-set as the record\u2019s, in the narration\u2019s voice." }
+  };
+  var panel = document.getElementById("note-panel");
+  var openFor = null;
+  function setExpanded(btn, value) {
+    if (btn && btn.hasAttribute("aria-expanded")) {
+      btn.setAttribute("aria-expanded", value);
+    }
+  }
+  function close() {
+    panel.classList.remove("open");
+    panel.hidden = true;
+    setExpanded(openFor, "false");
+    openFor = null;
+  }
+  function place(btn) {
+    panel.hidden = false;
+    var r = btn.getBoundingClientRect();
+    var w = Math.min(304, window.innerWidth - 24);
+    var left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12));
+    panel.style.left = left + "px";
+    panel.style.top = (r.bottom + 8) + "px";
+    panel.classList.remove("open");
+    void panel.offsetWidth;
+    panel.classList.add("open");
+    if (r.bottom + 8 + panel.offsetHeight > window.innerHeight - 12) {
+      panel.style.top = Math.max(12, r.top - panel.offsetHeight - 8) + "px";
+    }
+    openFor = btn;
+  }
+  function open(btn) {
+    if (openFor === btn) { close(); return; }
+    var noteKey = btn.getAttribute("data-note");
+    if (noteKey) {
+      var n = NOTES[noteKey];
+      if (!n) { return; }
+      panel.innerHTML = "";
+      var k = document.createElement("span");
+      k.className = "note-kicker";
+      k.textContent = n.kicker;
+      panel.appendChild(k);
+      panel.appendChild(document.createTextNode(n.text));
+      setExpanded(openFor, "false");
+      place(btn);
+      setExpanded(btn, "true");
+      return;
+    }
+    var src = null;
+    var refKey = btn.getAttribute("data-ref");
+    var termKey = btn.getAttribute("data-term");
+    if (refKey) { src = document.getElementById("ref-" + refKey); }
+    if (!src && termKey) { src = document.getElementById("term-" + termKey); }
+    if (!src) { return; }
+    setExpanded(openFor, "false");
+    panel.innerHTML = "";
+    Array.prototype.forEach.call(src.childNodes, function (node) {
+      panel.appendChild(node.cloneNode(true));
+    });
+    place(btn);
+    setExpanded(btn, "true");
+  }
+  document.querySelectorAll(".note-btn, .ref-btn, span.term").forEach(function (btn) {
+    btn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      open(btn);
+    });
+    if (btn.tagName === "SPAN") {
+      btn.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          open(btn);
+        }
+      });
+    }
+  });
+  document.addEventListener("click", function (ev) {
+    if (openFor && !panel.contains(ev.target)) { close(); }
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") { close(); }
+  });
+})();
+</script>
 """
 
 
@@ -8846,7 +9017,8 @@ def _signaling_story_page(stamp: dict | None) -> str:
     fragment = (Path(__file__).resolve().parent / "showcase" /
                 "signaling-story.html").read_text(encoding="utf-8")
     version = stamp["gameright"] if stamp else "unknown"
-    body = fragment.rstrip() + "\n" + _footer(version)
+    body = (fragment.rstrip() + "\n" + SIGNALING_STORY_JS +
+            "\n" + _footer(version))
     return _page(
         "GameRight — signaling: the signal chain's story",
         body,
