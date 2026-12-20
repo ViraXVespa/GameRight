@@ -604,7 +604,8 @@ FACTS_AND_WALKS: tuple[str, ...] = (
         FOR ev_r IN SELECT * FROM sv_lc_ev ORDER BY rn LOOP
             lc_res := signal_lifecycle_step(
                 lc_state, ev_r.wkey, ev_r.item_key, ev_r.ntype,
-                ev_r.occurred_at * 1000.0, ev_r.phase, ev_r.door);
+                ev_r.occurred_at * 1000.0, ev_r.phase, ev_r.door,
+                coalesce(ev_r.refs->>'readonly', '') = 'true');
             lc_state := lc_res->'state';
             INSERT INTO sv_lc_steps VALUES (
                 ev_r.wkey, ev_r.desk, ev_r.worker, ev_r.seq,
@@ -647,6 +648,14 @@ FACTS_AND_WALKS: tuple[str, ...] = (
             SELECT gpu_state AS state;
     END $$
     """,
+    # The lifecycle step's signature gains the read-only
+    # standing (GR #1455): the seven-argument form a
+    # standing deployment may still carry is dropped
+    # first, so one form of the step stands.
+    """
+    DROP FUNCTION IF EXISTS signal_lifecycle_step(
+        jsonb, text, text, text, double precision, text, text)
+    """,
     # ------------------------------------------------------
     # The lifecycle walk (#1222): one step per lifecycle
     # event, carrying the fold's per-worker lifecycle map
@@ -657,7 +666,8 @@ FACTS_AND_WALKS: tuple[str, ...] = (
     """
     CREATE OR REPLACE FUNCTION signal_lifecycle_step(
         state jsonb, wkey text, lk text, ntype text,
-        at_ms double precision, phase text, door text)
+        at_ms double precision, phase text, door text,
+        ro boolean)
     RETURNS jsonb LANGUAGE plpgsql IMMUTABLE AS $$
     DECLARE
         wstate jsonb := coalesce(state->wkey,
@@ -668,7 +678,8 @@ FACTS_AND_WALKS: tuple[str, ...] = (
         loose jsonb; prev jsonb; k text;
         standing text := NULL; standing_at double precision := -1;
         started_at jsonb; segment_at jsonb;
-        newphase text; newdoor text; open_count int := 0;
+        newphase text; newdoor text; newro boolean;
+        open_count int := 0;
     BEGIN
         IF key <> '' AND lc ? '' THEN
             loose := lc->'';
@@ -716,11 +727,29 @@ FACTS_AND_WALKS: tuple[str, ...] = (
                 THEN phase ELSE coalesce(prev->>'phase', '') END;
             newdoor := CASE WHEN door IS NOT NULL AND door <> ''
                             THEN door ELSE coalesce(prev->>'door', '') END;
+            -- The read-only standing (GR #1455, carrying
+            -- the marking GR #1453 put on the started
+            -- event's refs), in the fold's own rule: a
+            -- started that states it sets it; a duplicate
+            -- started on the same lifecycle stating
+            -- nothing keeps the standing the lifecycle
+            -- already carries; a fresh lifecycle states
+            -- its own, and its silence is a write worker.
+            newro := coalesce((prev->>'readonly')::boolean,
+                              false);
+            IF ntype = 'worker started' THEN
+                IF ro THEN newro := true;
+                ELSIF prev IS NULL
+                      OR prev->>'last' = 'worker finished'
+                THEN newro := false;
+                END IF;
+            END IF;
             IF NOT (lc ? key) THEN ord := ord || to_jsonb(key); END IF;
             lc := jsonb_set(lc, ARRAY[key], jsonb_build_object(
                 'last', ntype, 'at', at_ms,
                 'startedAt', started_at, 'segmentAt', segment_at,
-                'phase', newphase, 'door', newdoor));
+                'phase', newphase, 'door', newdoor,
+                'readonly', newro));
         END IF;
         wstate := jsonb_build_object('map', lc, 'order', ord);
         state := jsonb_set(state, ARRAY[wkey], wstate);
@@ -1112,6 +1141,7 @@ SUBJECTS: tuple[str, ...] = (
         gpu_jobs jsonb := '{}'::jsonb; rec_stands boolean;
         stated_phase text; stated_door text;
         phase_at double precision; door_at double precision;
+        worker_ro boolean; ro_at double precision;
         wstart double precision; sort_start double precision;
         past_start boolean; e2 jsonb;
         shade_steps int[] := ARRAY[58, 42, 68, 32, 50, 74];
@@ -1435,6 +1465,7 @@ SUBJECTS: tuple[str, ...] = (
             desk_open := false; job_open := false;
             stated_phase := ''; stated_door := '';
             phase_at := -1; door_at := -1;
+            worker_ro := false; ro_at := -1;
             FOR lk IN SELECT jsonb_array_elements_text(lc_ord) LOOP
                 e2 := lc_map->lk;
                 IF e2->>'last' = 'worker started' THEN
@@ -1488,6 +1519,15 @@ SUBJECTS: tuple[str, ...] = (
                        AND (e2->>'at')::double precision >= door_at THEN
                         door_at := (e2->>'at')::double precision;
                         stated_door := e2->>'door';
+                    END IF;
+                    -- The worker's read-only standing (GR
+                    -- #1455), in the phase's own form: the
+                    -- newest open lifecycle's standing
+                    -- stands.
+                    IF (e2->>'at')::double precision >= ro_at THEN
+                        ro_at := (e2->>'at')::double precision;
+                        worker_ro := coalesce(
+                            (e2->>'readonly')::boolean, false);
                     END IF;
                     rec := items->lk;
                     IF rec_stands AND rec IS NOT NULL
@@ -1606,6 +1646,7 @@ SUBJECTS: tuple[str, ...] = (
                 'openItem', open_item,
                 'statedPhase', stated_phase,
                 'statedDoor', stated_door,
+                'readonly', worker_ro,
                 'lifecycles', lc_map, 'last', cur->'last',
                 'items', cur->'items',
                 'face', jsonb_build_object(

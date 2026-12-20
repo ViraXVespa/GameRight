@@ -548,6 +548,52 @@ def stale_shaped_feed() -> dict:
     return {"events": events, "served_at": now, "viewers": 1}
 
 
+def readonly_shaped_feed() -> dict:
+    """The read-only specimen (GR #1455): one desk with
+    two workers standing side by side — an audit worker
+    whose started carries the read-only standing on its
+    refs (the marking GR #1453 put there), and a build
+    worker whose started carries no marking. The first
+    draws hollow, the second filled: the page
+    distinguishes only what the data marks, and an
+    unmarked worker draws as a write worker."""
+    now = int(time.time())
+
+    def ev(seq, type_, at, **fields):
+        base = {
+            "event_id": f"ro-{seq}",
+            "type": type_,
+            "occurred_at": at,
+            "observed_at": at,
+            "provenance": "reported",
+            "source_key": f"ro:{seq}",
+            "source_hash": "",
+            "ingress": "script-reader",
+            "sub_contact": None,
+            "worker": None,
+            "refs": {},
+            "summary": type_,
+            "repo": None,
+            "seq": seq,
+        }
+        base.update(fields)
+        return base
+
+    events = [
+        ev(1, "worker started", now - 600, worker="w-audit",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1455",
+                 "readonly": True},
+           summary="worker started"),
+        ev(2, "worker started", now - 500, worker="w-build",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1456"},
+           summary="worker started"),
+    ]
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+
 def gap_shaped_feed() -> dict:
     """The gapped-reconstruction specimen (GR #1478): three
     desk workers stand open over two desks — two on
@@ -1558,6 +1604,7 @@ def _record_projection(events: list) -> dict:
             ref = w["scanRef"]
         workers[key] = {
             "open": w["open"], "jobHolder": w["jobHolder"],
+            "readonly": w["readonly"],
             "stale": w["stale"], "staleSince": w["staleSince"],
             "statedPhase": w["statedPhase"],
             "statedDoor": w["statedDoor"], "shade": w["shade"],
@@ -4628,6 +4675,7 @@ class SignalingFitTests(unittest.TestCase):
             const face = workerFace(w);
             workers[k] = {
               open: w.open, jobHolder: w.jobHolder,
+              readonly: w.readonly,
               stale: w.stale, staleSince: w.staleSince,
               statedPhase: w.statedPhase,
               statedDoor: w.statedDoor, shade: w.shade,
@@ -4638,7 +4686,7 @@ class SignalingFitTests(unittest.TestCase):
                   last: lc.last, at: lc.at,
                   startedAt: lc.startedAt,
                   segmentAt: lc.segmentAt, phase: lc.phase,
-                  door: lc.door }])),
+                  door: lc.door, readonly: lc.readonly }])),
               items: w.items.map(i => i.key),
               face: { label: face.label, line: face.line,
                 activity: face.activity, screen: face.screen,
@@ -5507,6 +5555,110 @@ class SignalingFitTests(unittest.TestCase):
                              "at work")
         finally:
             page.close()
+
+    def test_readonly_workers_draw_hollow(self):
+        # GR #1455's acceptance on the page itself, in
+        # both lives: a read-only worker and a write
+        # worker stand side by side — the marked worker
+        # hollow, marked on its node, named in the legend
+        # and in its own card; the unmarked worker filled
+        # as a write worker stands. The distinction holds
+        # at the standing depth levels wherever the
+        # worker forms themselves hold.
+        feed = readonly_shaped_feed()
+        served = _served_corpus(feed["events"])
+        holder = {"feed": {**feed, "events": served}}
+        page = self._open(holder)
+        try:
+            self._assert_the_readonly_pair(page)
+        finally:
+            page.close()
+        state_holder = {"events": feed["events"],
+                        "served_at": feed["served_at"]}
+        page = self._open_state(state_holder)
+        try:
+            self._assert_the_readonly_pair(page)
+        finally:
+            page.close()
+
+    def _assert_the_readonly_pair(self, page):
+        def scene():
+            return page.evaluate("""() => {
+              const node = id => document.querySelector(
+                '[data-node="' + id + '"]');
+              const read = g => {
+                if (!g) return null;
+                const shape = g.querySelector('.shape');
+                return {
+                  cls: g.getAttribute('class'),
+                  ro: g.getAttribute('data-readonly'),
+                  aria: g.getAttribute('aria-label'),
+                  fill: shape ? shape.getAttribute('fill')
+                              : null,
+                  stroke: shape ? shape.getAttribute('stroke')
+                                : null };
+              };
+              return {
+                audit: read(node('worker:GameRight|w-audit')),
+                build: read(node('worker:GameRight|w-build')) };
+            }""")
+
+        facts = scene()
+        self.assertIsNotNone(facts["audit"])
+        self.assertIsNotNone(facts["build"])
+        self.assertEqual(facts["audit"]["ro"], "1")
+        self.assertIn(" readonly", " " + facts["audit"]["cls"])
+        self.assertEqual(facts["audit"]["fill"], "none",
+                         "the read-only worker fills in")
+        self.assertTrue(facts["audit"]["stroke"],
+                        "the hollow form carries no outline")
+        self.assertTrue(
+            facts["audit"]["aria"].endswith("— read-only"),
+            facts["audit"]["aria"])
+        self.assertIsNone(facts["build"]["ro"])
+        self.assertNotEqual(facts["build"]["fill"], "none",
+                            "the write worker draws hollow")
+        named = page.evaluate("""() => {
+          document.getElementById('legendbtn').click();
+          const legend = document.getElementById(
+            'legendpop').textContent;
+          const g = document.querySelector(
+            '[data-node="worker:GameRight|w-audit"]');
+          g.dispatchEvent(new MouseEvent('click',
+            { bubbles: true }));
+          const p = document.getElementById('nodepanel');
+          return { legend,
+            panel: p.hidden ? '' : p.textContent,
+            fig: p.querySelector('.fig').className };
+        }""")
+        self.assertIn("Read-only worker", named["legend"],
+                      "the legend names the form")
+        self.assertIn("read-only worker", named["panel"],
+                      "the card names the standing")
+        self.assertIn("hollow", named["fig"],
+                      "the card's figure is the hollow form")
+        # The standing depth levels: wherever the worker
+        # forms themselves stand, the distinction stands
+        # with them — the form rides the shape, which no
+        # depth thins.
+        for depth in ("2", "1"):
+            page.evaluate(
+                """d => {
+                  const b = document.querySelector(
+                    '#settingspanel [data-depth="' + d + '"]');
+                  if (b) b.click();
+                }""", depth)
+            page.wait_for_timeout(400)
+            facts = scene()
+            if facts["audit"] is not None:
+                self.assertEqual(facts["audit"]["ro"], "1")
+                self.assertEqual(facts["audit"]["fill"], "none",
+                                 f"depth {depth} fills the "
+                                 "read-only form in")
+            if facts["build"] is not None:
+                self.assertIsNone(facts["build"]["ro"])
+                self.assertNotEqual(facts["build"]["fill"],
+                                    "none")
 
     def test_the_orchestrator_draws_as_a_circle(self):
         # The Orchestrator's own form (GR #1344): the

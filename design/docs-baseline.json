@@ -1139,7 +1139,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 80553,
+    "bytes": 80632,
     "raises": [
       {
         "from": null,
@@ -1461,9 +1461,9 @@
       },
       {
         "from": 79950,
-        "to": 80553,
-        "reason": "README.md",
-        "issue": "#1436"
+        "to": 80632,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1442 merge-up, whose landing reset the docs ledger",
+        "issue": "#1455"
       }
     ]
   },
@@ -2087,7 +2087,7 @@
   },
  {
     "component": "guides",
-    "bytes": 824636,
+    "bytes": 824715,
     "raises": [
       {
         "from": null,
@@ -2847,9 +2847,9 @@
       },
       {
         "from": 824033,
-        "to": 824636,
-        "reason": "README.md",
-        "issue": "#1436"
+        "to": 824715,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1442 merge-up, whose landing reset the docs ledger",
+        "issue": "#1455"
       }
     ]
   },
