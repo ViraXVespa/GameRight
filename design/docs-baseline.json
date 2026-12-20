@@ -683,7 +683,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 68529,
+    "bytes": 71212,
     "raises": [
       {
         "from": 22672,
@@ -876,6 +876,12 @@
         "to": 68529,
         "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
         "issue": "#1406"
+      },
+      {
+        "from": 68529,
+        "to": 71212,
+        "reason": "guides",
+        "issue": "#1563"
       }
     ]
   },
@@ -2009,7 +2015,7 @@
   },
   {
     "component": "guides",
-    "bytes": 816530,
+    "bytes": 819213,
     "raises": [
       {
         "from": null,
@@ -2733,7 +2739,13 @@
       },
       {
         "from": 815887,
-        "to": 816530,
+        "to": 818570,
+        "reason": "guides",
+        "issue": "#1563"
+      },
+      {
+        "from": 818570,
+        "to": 819213,
         "reason": "docs/signal.md",
         "issue": "#1577"
       }
