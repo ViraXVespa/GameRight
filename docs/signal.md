@@ -594,8 +594,20 @@ journal presence, and its gap, as denominated on
   `trigger.fired` receipt for every refused delivery
   (signature or payload, latched per reason for an hour
   so a flood reads as one standing refusal) and every
-  no-event delivery; the receiver is shipped package
-  code, live at the deployment's next upgrade. Its
+  no-event delivery — the quiet receipt latched per repo
+  and delivery class for the same hour, its suppressed
+  count riding the next receipt's detail (GR #1514: the
+  unlatched form stood at 24,556 receipts in the
+  2026-12-20 window count, 92.8% of them check_run
+  residue after GR #1479, so the trace now stands at
+  latch cadence, stated by the trace itself, never per
+  delivery). A receipt is the intake's own firing, never
+  a repo's payload evidence: the folds read a repo's
+  last delivery only from events a delivery derived, so
+  a quiet receipt stands on the webhook's row as a quiet
+  firing, in the quiet form, never as a movement. The
+  receiver is shipped package code, live at the
+  deployment's next upgrade. Its
   routing is journaled only: a delivery reaches the
   journal and this page and no consumer, until the
   board-event router (#1172, in flight) carries it to

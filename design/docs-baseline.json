@@ -1103,7 +1103,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 72357,
+    "bytes": 72989,
     "raises": [
       {
         "from": null,
@@ -1346,12 +1346,6 @@
         "issue": "#1309"
       },
       {
-        "from": 70105,
-        "to": 70372,
-        "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
-        "issue": "#1479"
-      },
-      {
         "from": 69349,
         "to": 70166,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
@@ -1364,10 +1358,22 @@
         "issue": "#1464"
       },
       {
+        "from": 70105,
+        "to": 70372,
+        "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
+        "issue": "#1479"
+      },
+      {
         "from": 70922,
         "to": 71189,
         "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
+      },
+      {
+        "from": 71189,
+        "to": 71337,
+        "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1464's landing banked its own growth under it)",
+        "issue": "#1461"
       },
       {
         "from": 63919,
@@ -1388,12 +1394,6 @@
         "issue": "#1471"
       },
       {
-        "from": 71189,
-        "to": 71337,
-        "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1464's landing banked its own growth under it)",
-        "issue": "#1461"
-      },
-      {
         "from": 71337,
         "to": 72209,
         "reason": "docs/signal.md gains the censorship passage (GR #1471)",
@@ -1402,6 +1402,18 @@
       {
         "from": 72209,
         "to": 72357,
+        "reason": "docs/signal.md gains the censorship passage (GR #1471)",
+        "issue": "#1471"
+      },
+      {
+        "from": 71337,
+        "to": 71969,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
+      },
+      {
+        "from": 72357,
+        "to": 72989,
         "reason": "docs/signal.md gains the censorship passage (GR #1471)",
         "issue": "#1471"
       }
@@ -2009,7 +2021,7 @@
   },
   {
     "component": "guides",
-    "bytes": 812042,
+    "bytes": 812674,
     "raises": [
       {
         "from": null,
@@ -2600,10 +2612,28 @@
         "issue": "#1309"
       },
       {
+        "from": 802382,
+        "to": 803199,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
+      },
+      {
+        "from": 803199,
+        "to": 803955,
+        "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1464"
+      },
+      {
         "from": 803138,
         "to": 803405,
         "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
         "issue": "#1479"
+      },
+      {
+        "from": 803955,
+        "to": 804222,
+        "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1464"
       },
       {
         "from": 801670,
@@ -2636,46 +2666,10 @@
         "issue": "#1441"
       },
       {
-        "from": 802382,
-        "to": 803199,
-        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
-        "issue": "#1464"
-      },
-      {
-        "from": 803199,
-        "to": 803955,
-        "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
-        "issue": "#1464"
-      },
-      {
-        "from": 803955,
-        "to": 804222,
-        "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
-        "issue": "#1464"
-      },
-      {
         "from": 806004,
         "to": 806821,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws and budget judgment, skills' struck-form parse judgment, the widened serve plumbing, the assembly's valued-configuration refusal and pairing guard, docs/skills.md's valued-form account, and the mode specimens in the skills test modules",
         "issue": "#1441"
-      },
-      {
-        "from": 786937,
-        "to": 787957,
-        "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
-        "issue": "#1471"
-      },
-      {
-        "from": 787957,
-        "to": 788261,
-        "reason": "GR #1471 landing with GR #1453's read-only staffing on main: the two builds' growth composes in the shared files (the core classification tables, the signal docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
-        "issue": "#1471"
-      },
-      {
-        "from": 788923,
-        "to": 789943,
-        "reason": "GR #1471 landing with GR #1330's GPU productive account on main: the two builds' growth composes in the shared files (the signal command surfaces and docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
-        "issue": "#1471"
       },
       {
         "from": 806821,
@@ -2714,8 +2708,38 @@
         "issue": "#1406"
       },
       {
+        "from": 786937,
+        "to": 787957,
+        "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
+        "issue": "#1471"
+      },
+      {
+        "from": 787957,
+        "to": 788261,
+        "reason": "GR #1471 landing with GR #1453's read-only staffing on main: the two builds' growth composes in the shared files (the core classification tables, the signal docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
+        "issue": "#1471"
+      },
+      {
+        "from": 788923,
+        "to": 789943,
+        "reason": "GR #1471 landing with GR #1330's GPU productive account on main: the two builds' growth composes in the shared files (the signal command surfaces and docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
+        "issue": "#1471"
+      },
+      {
         "from": 811022,
         "to": 812042,
+        "reason": "docs/signal.md gains the censorship passage (GR #1471)",
+        "issue": "#1471"
+      },
+      {
+        "from": 811022,
+        "to": 811654,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
+      },
+      {
+        "from": 812042,
+        "to": 812674,
         "reason": "docs/signal.md gains the censorship passage (GR #1471)",
         "issue": "#1471"
       }
