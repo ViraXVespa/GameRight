@@ -1287,20 +1287,34 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 57323,
+    "bytes": 58876,
     "raises": [
       {
         "from": 57162,
         "to": 57323,
         "reason": "README.md",
         "issue": "#1566"
+      },
+      {
+        "from": 57323,
+        "to": 58876,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1566 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
       }
     ]
   },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-  "bytes": 89646
- },
+    "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
+    "bytes": 91550,
+    "raises": [
+      {
+        "from": 89646,
+        "to": 91550,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1566 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/workerclose.py",
   "bytes": 10408
@@ -1415,20 +1429,34 @@
  },
  {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 31912,
+    "bytes": 34776,
     "raises": [
       {
         "from": 31596,
         "to": 31912,
         "reason": "README.md",
         "issue": "#1566"
+      },
+      {
+        "from": 31912,
+        "to": 34776,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1566 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
       }
     ]
   },
  {
-  "path": "packages/gameright-signal/tests/test_stateview.py",
-  "bytes": 30147
- },
+    "path": "packages/gameright-signal/tests/test_stateview.py",
+    "bytes": 32010,
+    "raises": [
+      {
+        "from": 30147,
+        "to": 32010,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1566 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/tests/test_trigger_receipts.py",
   "bytes": 13800
@@ -1487,7 +1515,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1492488,
+    "bytes": 1500672,
     "raises": [
       {
         "from": 1430600,
@@ -1512,6 +1540,12 @@
         "to": 1506626,
         "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
         "issue": "#1471"
+      },
+      {
+        "from": 1492488,
+        "to": 1500672,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1566 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
       }
     ]
   }
