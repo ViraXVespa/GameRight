@@ -204,31 +204,64 @@ def live_claim(
 
 
 def _read_claims(
-    repo: str, moment: datetime
+    repo: str, moment: datetime, form: str = "comment"
 ) -> tuple[list[dict] | None, str]:
     """(live claims, problem) for one repo's open issues:
     one entry per open issue carrying a live claim, naming
     the issue. A failed read is a problem and no list — the
     check names the unknown rather than reading silence as
-    zero claims."""
+    zero claims.
+
+    On an assignment-form board (issue #1460), the live
+    claim is read loosely from the board itself: an issue
+    carrying an assignee whose record moved within the
+    lapse window. The exact holder and hold state belong
+    to the claims ledger's journal-backed read; this
+    section needs only whether live work stands, so the
+    proxy is stated rather than hidden."""
     if not _gh_on_path():
         return None, (
             "the GitHub CLI (`gh`) is not on PATH; the check "
-            "reads issue comments through it. Install gh from "
+            "reads issue records through it. Install gh from "
             "https://cli.github.com and run `gh auth login` once"
         )
+    fields = (
+        "number,assignees,updatedAt"
+        if form == "assignment"
+        else "number,comments"
+    )
     records = _gh_json(
         "issue", "list", "--repo", repo, "--state", "open",
-        "--limit", "1000", "--json", "number,comments",
+        "--limit", "1000", "--json", fields,
     )
     if not isinstance(records, list):
+        source = (
+            "issue assignments" if form == "assignment" else "issue comments"
+        )
         return None, (
-            f"could not read issue comments from {repo} "
+            f"could not read {source} from {repo} "
             "through `gh` (no network, or `gh` is not signed in)"
         )
     claims: list[dict] = []
     for rec in _entries(records):
-        claim = live_claim(rec.get("comments"), moment)
+        if form == "assignment":
+            assignees = rec.get("assignees")
+            updated = _parse_ts(rec.get("updatedAt"))
+            if (
+                not isinstance(assignees, list)
+                or not assignees
+                or updated is None
+                or moment - updated > LAPSE
+            ):
+                continue
+            claim = {
+                "agent": "",
+                "date": updated.date().isoformat(),
+                "claimed_at": _iso(updated),
+                "last_activity": _iso(updated),
+            }
+        else:
+            claim = live_claim(rec.get("comments"), moment)
         if claim is not None:
             claims.append({"issue": rec["number"], **claim})
     claims.sort(key=lambda entry: entry["issue"])
@@ -343,13 +376,16 @@ def section_for_packet(
     entries: list[tuple[str, str]],
     sections: list[dict],
     moment: datetime,
+    claims_forms: dict[str, str] | None = None,
 ) -> dict:
     """The cross-check section for one packet build: the
     boards come from the packet's own per-repo sections (the
     open PR counts it already read) plus one claims read per
     repo, run here. A repo whose packet read failed carries
     its problem into the check — the check judges it unknown,
-    never zero."""
+    never zero. A repo's declared claims form chooses the
+    claims read (issue #1460)."""
+    forms = claims_forms or {}
     boards: list[dict] = []
     for section in sections:
         repo = section["repo"]
@@ -363,7 +399,9 @@ def section_for_packet(
                 }
             )
             continue
-        claims, problem = _read_claims(repo, moment)
+        claims, problem = _read_claims(
+            repo, moment, forms.get(repo, "comment")
+        )
         boards.append(
             {
                 "repo": repo,
@@ -549,7 +587,9 @@ def run_active_check(
                 }
             )
             continue
-        claims, claims_problem = _read_claims(repo, moment)
+        claims, claims_problem = _read_claims(
+            repo, moment, watch.claims_form_for(repo)
+        )
         boards.append(
             {
                 "repo": repo,

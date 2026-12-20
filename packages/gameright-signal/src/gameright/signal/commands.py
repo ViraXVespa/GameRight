@@ -562,7 +562,10 @@ def staffing_cmd(ctx) -> tuple[str, dict]:
             state = {}  # a lost latch record re-opens episodes (staffing.py's stated term)
     repos = sorted({repo for pool in pools for repo in pool.repos})
     try:
-        report, next_state = evaluate(pools, events, GhGitHubSource(repos), state, time.time())
+        report, next_state = evaluate(
+            pools, events, GhGitHubSource(repos), state, time.time(),
+            claim_boards=dict(config.get("claim_boards", {})),
+        )
     except Exception as exc:  # a board that cannot be read is a named unknown, never a zero
         journal.close()
         return _emit(ctx, Found(lines=[f"a board read failed: {exc}"],
