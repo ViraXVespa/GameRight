@@ -1055,7 +1055,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 64223,
+    "bytes": 65905,
     "raises": [
       {
         "from": null,
@@ -1260,6 +1260,12 @@
         "to": 64223,
         "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
         "issue": "#1453"
+      },
+      {
+        "from": 64223,
+        "to": 65905,
+        "reason": "the GPU lane account's signal docs section (GR #1330)",
+        "issue": "#1330"
       }
     ]
   },
@@ -1841,7 +1847,7 @@
  },
  {
     "component": "guides",
-    "bytes": 787241,
+    "bytes": 788923,
     "raises": [
       {
         "from": null,
@@ -2364,6 +2370,12 @@
         "to": 787241,
         "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
         "issue": "#1453"
+      },
+      {
+        "from": 787241,
+        "to": 788923,
+        "reason": "the GPU lane account's signal docs section (GR #1330)",
+        "issue": "#1330"
       }
     ]
   },
