@@ -481,8 +481,10 @@ ACCESS: dict[str, object] = {
     # episode state on every evaluation and appends its firing
     # to the journal, board-reconcile reads the boards and
     # writes only under --apply (the discharged labels and the
-    # face records), and token writes when it issues or
-    # revokes — list only reads.
+    # face records), merge-regen reads the journal and writes
+    # only under --apply (the outcome events, and the render
+    # commits it pushes to the target branches), and token
+    # writes when it issues or revokes — list only reads.
     "signal about": "read",
     "signal board-reconcile": lambda a: _flag(a, "apply"),
     # capture-review writes its capture set (the view
@@ -492,6 +494,7 @@ ACCESS: dict[str, object] = {
     "signal figcheck": lambda a: _flag(a, "apply"),
     "signal gpu-account": "read",
     "signal handover": "read",
+    "signal merge-regen": lambda a: _flag(a, "apply"),
     "signal metrics": "read",
     "signal tail": "read",
     # wake-script reads the typed store's desk registry and
