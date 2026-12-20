@@ -91,7 +91,7 @@
   },
   {
     "path": "README.md",
-    "bytes": 16970,
+    "bytes": 16916,
     "raises": [
       {
         "from": 13434,
@@ -1323,15 +1323,15 @@
       },
       {
         "from": 70105,
-        "to": 70253,
-        "reason": "GR #1461's standing-form statement in docs/signal.md: the head's name and the chain's unparented form stated where the retired form stood",
-        "issue": "#1461"
-      },
-      {
-        "from": 70105,
         "to": 70372,
         "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
         "issue": "#1479"
+      },
+      {
+        "from": 70105,
+        "to": 70253,
+        "reason": "GR #1461's standing-form statement in docs/signal.md: the head's name and the chain's unparented form stated where the retired form stood",
+        "issue": "#1461"
       },
       {
         "from": 70372,
@@ -1859,7 +1859,7 @@
   },
   {
     "component": "doors",
-    "bytes": 73111,
+    "bytes": 73057,
     "raises": [
       {
         "from": null,
@@ -2523,15 +2523,15 @@
       },
       {
         "from": 803138,
-        "to": 803286,
-        "reason": "GR #1461's standing-form statement in docs/signal.md: the head's name and the chain's unparented form stated where the retired form stood",
-        "issue": "#1461"
-      },
-      {
-        "from": 803138,
         "to": 803405,
         "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
         "issue": "#1479"
+      },
+      {
+        "from": 803138,
+        "to": 803286,
+        "reason": "GR #1461's standing-form statement in docs/signal.md: the head's name and the chain's unparented form stated where the retired form stood",
+        "issue": "#1461"
       },
       {
         "from": 803405,
