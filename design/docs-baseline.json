@@ -194,6 +194,12 @@
         "to": 16916,
         "reason": "ROADMAP.md",
         "issue": "#1565"
+      },
+      {
+        "from": 16914,
+        "to": 16916,
+        "reason": "README.md",
+        "issue": "#1566"
       }
     ]
   },
@@ -1121,7 +1127,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 81868,
+    "bytes": 77998,
     "raises": [
       {
         "from": null,
@@ -2051,7 +2057,7 @@
   },
  {
     "component": "guides",
-    "bytes": 824236,
+    "bytes": 820366,
     "raises": [
       {
         "from": null,
