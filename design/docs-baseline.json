@@ -1073,7 +1073,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 68107,
+    "bytes": 68637,
     "raises": [
       {
         "from": null,
@@ -1296,6 +1296,12 @@
         "to": 68107,
         "reason": "GR #1497: the patch contract's bounded triggers leg stated in docs/signal.md",
         "issue": "#1497"
+      },
+      {
+        "from": 68107,
+        "to": 68637,
+        "reason": "GR #1503: the board-event router's census row states the landing wake \u2014 the merge row's new addressing, its counted none-addressed form, and the wake's carried record",
+        "issue": "#1503"
       }
     ]
   },
@@ -1889,7 +1895,7 @@
  },
  {
     "component": "guides",
-    "bytes": 799493,
+    "bytes": 800023,
     "raises": [
       {
         "from": null,
@@ -2454,6 +2460,12 @@
         "to": 799493,
         "reason": "GR #1497: the patch contract's bounded triggers leg stated in docs/signal.md",
         "issue": "#1497"
+      },
+      {
+        "from": 799493,
+        "to": 800023,
+        "reason": "GR #1503: the board-event router's census row states the landing wake \u2014 the merge row's new addressing, its counted none-addressed form, and the wake's carried record",
+        "issue": "#1503"
       }
     ]
   },

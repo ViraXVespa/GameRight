@@ -655,7 +655,17 @@ journal presence, and its gap, as denominated on
   and on a refusal or a failure; a pass whose events
   journaled only fires nothing. Its routing is
   delivered-to: the holder's inbox of record, and the
-  chat wakes that ride it.
+  chat wakes that ride it. A merge also carries the
+  **landing wake** (#1503): the merged PR's predecessor
+  issue's standing staging record — its successor
+  declaration, or the landing record's successor line
+  in that declaration's place — addresses a
+  `board.landing_wake` delivery to the staged
+  successor's holder, carrying the merge whole (the
+  PR, its merged-at, the predecessor, the successor);
+  a predecessor staging no successor is counted
+  addressed-to-no-one in the router's status, so the
+  silence is an addressing, not an absence.
 - **Wiring consumer** (key `wiring-consumer`): landed
   (#1409) — main's carried due conditions, watched
   against the journal; when one lands, a `wiring.fired`
