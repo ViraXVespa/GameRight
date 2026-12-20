@@ -2976,20 +2976,6 @@ function render(feed) {
   currentEvidence = feed.state
     ? stateEvidence(feed.state.triggers)
     : triggerEvidence(events);
-  // Counters — the monitors (§6.2). The workers count names
-  // seats with work in hand — the open set — because they are
-  // the only workers on the page: a finished worker dissolved
-  // into the work it did and stands nowhere here (#951, as
-  // corrected by the Author). The count is the desk workers
-  // alone (GR #1365): a job holder's standing is machinery,
-  // not a seat, and a stale worker — aged out by its silence
-  // — stands in the graph aged, not in the count as running.
-  let workerTotal = 0;
-  for (const d of desks.values()) {
-    for (const w of d.workers) {
-      if (w.open && !w.jobHolder && !w.stale) workerTotal += 1;
-    }
-  }
   // Desk-level in-hand work: items a desk owns that no worker
   // holds — a PR in review on the desk's repo, an issue its
   // movement opened. They stand in the desk's panel, so a desk
@@ -2997,12 +2983,51 @@ function render(feed) {
   // while it works (#951: the third movement kind). Items no
   // desk owns stand under the null key — the Orchestrator's
   // own place (deskItemsOf). Built before the monitors: the
-  // Desks monitor counts standing desks (deskStands), not
-  // desks the window merely touched.
+  // standing test counts desks the drawing stands (deskStands),
+  // not desks the window merely touched.
   const deskItems = deskItemsOf(items);
-  let standingDesks = 0;
+  let drawnDesks = 0;
   for (const d of desks.values()) {
-    if (deskStands(d, deskItems.get(d.name))) standingDesks += 1;
+    if (deskStands(d, deskItems.get(d.name))) drawnDesks += 1;
+  }
+  // Counters — the monitors (§6.2). In the state life the
+  // figures are the served record's own counts — the fold's
+  // figures, carried whole in every state answer and
+  // refreshed whole by every patch — read, never re-derived
+  // (GR #1478). The page's subjects are a reconstruction of
+  // the state: a bounded slice at the first paint, a patch
+  // accumulation after it. A figure re-counted from the
+  // reconstruction reads the reconstruction, and its gaps
+  // moved the headline — 2 over a state counting 13 — while
+  // the state's count stood in the same record, unread. The
+  // count the record carries is the desk workers alone
+  // (GR #1365), the stale aging applied over it: the same
+  // figure /state serves, by construction. Two lives keep a
+  // derivation, honestly: a view scope standing (GR #1323) —
+  // the figure is the scope's own, counted over the scoped
+  // drawing it headlines, a count no served figure carries;
+  // and the legacy life, where the page's own fold is the
+  // only state there is. Both count seats with work in hand
+  // — the open set, the only workers on the page: a finished
+  // worker dissolved into the work it did and stands nowhere
+  // here (#951, as corrected by the Author). A job holder's
+  // standing is machinery, not a seat, and a stale worker —
+  // aged out by its silence — stands in the graph aged, not
+  // in the count as running.
+  const servedCounts = (!viewScope && feed.state &&
+    feed.state.counts) ? feed.state.counts : null;
+  let workerTotal, standingDesks;
+  if (servedCounts) {
+    workerTotal = servedCounts.workers;
+    standingDesks = servedCounts.desks;
+  } else {
+    workerTotal = 0;
+    for (const d of desks.values()) {
+      for (const w of d.workers) {
+        if (w.open && !w.jobHolder && !w.stale) workerTotal += 1;
+      }
+    }
+    standingDesks = drawnDesks;
   }
   // The monitors: the bar's widgets, the panel the widgets
   // open, and the movement figures housed in the panel. The
@@ -3023,7 +3048,7 @@ function render(feed) {
   // does not people the page.
   const gpu = folded.gpu;
   document.getElementById("empty").hidden =
-    !(standingDesks === 0 && !gpu.tenant &&
+    !(drawnDesks === 0 && !gpu.tenant &&
       gpu.staged.length === 0);
 
 }
