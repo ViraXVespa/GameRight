@@ -1,5 +1,5 @@
 """The Active Work cross-check (issue #493): the §3 claim
-grammar and its 48-hour lapse, the section's verdicts in both
+grammar and its 2-hour lapse, the section's verdicts in both
 directions, the standalone run's refusals and its untouched
 watermarks, and the report path's structured section.
 
@@ -186,11 +186,11 @@ class LapseTests(unittest.TestCase):
         self.assertEqual(claim["claimed_at"], "2026-01-16T11:00:00Z")
 
     def test_the_boundary_is_inside_the_window(self):
-        # Exactly 48 hours old: the claim has had its 48 hours,
+        # Exactly 2 hours old: the claim has had its 2 hours,
         # not more — it stands. One second past: lapsed.
-        at_edge = [comment(claim_body(date="2026-01-14"), "2026-01-14T12:00:00Z")]
+        at_edge = [comment(claim_body(date="2026-01-16"), "2026-01-16T10:00:00Z")]
         self.assertIsNotNone(live_claim(at_edge, NOW))
-        past_edge = [comment(claim_body(date="2026-01-14"), "2026-01-14T11:59:59Z")]
+        past_edge = [comment(claim_body(date="2026-01-16"), "2026-01-16T09:59:59Z")]
         self.assertIsNone(live_claim(past_edge, NOW))
 
     def test_a_progress_note_refreshes_the_claim(self):
@@ -212,7 +212,7 @@ class LapseTests(unittest.TestCase):
     def test_the_latest_claim_is_the_standing_one(self):
         comments = [
             comment(claim_body(agent="First", date="2026-01-05"), "2026-01-05T09:00:00Z"),
-            comment(claim_body(agent="Second", date="2026-01-16"), "2026-01-16T08:00:00Z"),
+            comment(claim_body(agent="Second", date="2026-01-16"), "2026-01-16T11:00:00Z"),
         ]
         claim = live_claim(comments, NOW)
         self.assertIsNotNone(claim)
@@ -249,7 +249,7 @@ class SectionTests(unittest.TestCase):
         self.assertEqual(section["state"], "match")
         self.assertEqual(section["streams"][0]["verdict"], "ok")
         self.assertIn("gh", section["provenance"])
-        self.assertIn("48 hours", section["provenance"])
+        self.assertIn("2 hours", section["provenance"])
 
     def test_match_by_live_claim(self):
         section = compute_section(
@@ -351,7 +351,7 @@ class StandaloneTests(unittest.TestCase):
             comments={
                 "acme/widgets": [
                     {**issue(7), "comments": [
-                        comment(claim_body(), "2026-01-16T09:00:00Z")
+                        comment(claim_body(), "2026-01-16T11:00:00Z")
                     ]}
                 ]
             }

@@ -752,7 +752,10 @@ def staffing_cmd(ctx) -> tuple[str, dict]:
         source = GhGitHubSource(repos)
         unseeded = []
     try:
-        report, next_state = evaluate(pools, events, source, state, now)
+        report, next_state = evaluate(
+            pools, events, source, state, now,
+            claim_boards=dict(config.get("claim_boards", {})),
+        )
     except Exception as exc:  # a board that cannot be read is a named unknown, never a zero
         if store is not None:
             store.record_evaluation(

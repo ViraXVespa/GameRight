@@ -20,13 +20,16 @@ is a comment in the contributor protocol's §3 grammar — it
 opens with ``/claim`` and carries ``Agent:`` / ``Row:`` /
 ``Date:`` lines — and it is live while the protocol's expiry
 leaves it standing: a claim with no PR and no progress note
-within 48 hours lapses (§3, claim expiry). This reader
+within 2 hours lapses (§3, claim expiry — the standing
+term is the Author's 2-hour expiry, restored on issue
+#1460; the protocol's written figure was 48 hours until
+her word replaced it). This reader
 measures the progress-note half from the board: the standing
 (latest) claim's last activity is the later of the claim
 itself and any comment standing after it on the issue, and
-the claim is live while that activity is within 48 hours.
+the claim is live while that activity is within 2 hours.
 The PR half is the named simplification: a claim kept alive
-only by a PR, with no comment activity inside 48 hours,
+only by a PR, with no comment activity inside 2 hours,
 reads as lapsed here — PR linkage is the claims ledger's
 computation (incorporation step 3), not this check's. A
 holder's release is likewise not parsed here: the
@@ -35,6 +38,14 @@ release grammar stands in the claims ledger since issue
 has shown live work — still reads the released claim
 live until it lapses. The exact reader is the ledger;
 this reader stays loose, and says so.
+
+On an assignment-form board (issue #1460) the loose read
+is looser still, and stated: a live claim is an open
+issue carrying an assignee whose board record moved
+within the lapse window. The assignment field names no
+holder and the journal is not read here — the ledger is
+that form's exact reader; this check needs only the
+live-work fact.
 
 The check runs inside ``status report``'s code path — the
 report passes the block's entries to the packet build, which
@@ -67,7 +78,7 @@ from . import statuspacket
 from .found import Found, _root, github_stand_down
 from .statuspacket import _entries, _gh_json, _gh_on_path, _iso, _parse_ts
 
-LAPSE = timedelta(hours=48)
+LAPSE = timedelta(hours=2)
 _CLAIM_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 # The claims sweep's marker (issue #837): the sweep's own
@@ -109,7 +120,7 @@ PROVENANCE = (
     "open --json number,comments`, parsed in the contributor "
     "protocol §3 grammar (a comment opening /claim, with "
     "Agent:/Row:/Date: lines), a claim live while its last "
-    "comment activity stands within 48 hours (protocol §3 "
+    "comment activity stands within 2 hours (protocol §3 "
     "expiry, the progress-note half; a claim kept alive only "
     "by a PR reads as lapsed here — PR linkage is the claims "
     "ledger's computation, not this check's)"
@@ -170,8 +181,8 @@ def live_claim(
     machinery, not progress, and never count (see
     :data:`SWEEP_MARK`). The claim is live while that activity is
     within :data:`LAPSE` of the run instant, the boundary
-    included: a claim exactly 48 hours old has had its
-    48 hours, not more."""
+    included: a claim exactly 2 hours old has had its
+    2 hours, not more."""
     if not isinstance(comments, list):
         return None
     records = [rec for rec in comments if isinstance(rec, dict)]
@@ -204,31 +215,64 @@ def live_claim(
 
 
 def _read_claims(
-    repo: str, moment: datetime
+    repo: str, moment: datetime, form: str = "comment"
 ) -> tuple[list[dict] | None, str]:
     """(live claims, problem) for one repo's open issues:
     one entry per open issue carrying a live claim, naming
     the issue. A failed read is a problem and no list — the
     check names the unknown rather than reading silence as
-    zero claims."""
+    zero claims.
+
+    On an assignment-form board (issue #1460), the live
+    claim is read loosely from the board itself: an issue
+    carrying an assignee whose record moved within the
+    lapse window. The exact holder and hold state belong
+    to the claims ledger's journal-backed read; this
+    section needs only whether live work stands, so the
+    proxy is stated rather than hidden."""
     if not _gh_on_path():
         return None, (
             "the GitHub CLI (`gh`) is not on PATH; the check "
-            "reads issue comments through it. Install gh from "
+            "reads issue records through it. Install gh from "
             "https://cli.github.com and run `gh auth login` once"
         )
+    fields = (
+        "number,assignees,updatedAt"
+        if form == "assignment"
+        else "number,comments"
+    )
     records = _gh_json(
         "issue", "list", "--repo", repo, "--state", "open",
-        "--limit", "1000", "--json", "number,comments",
+        "--limit", "1000", "--json", fields,
     )
     if not isinstance(records, list):
+        source = (
+            "issue assignments" if form == "assignment" else "issue comments"
+        )
         return None, (
-            f"could not read issue comments from {repo} "
+            f"could not read {source} from {repo} "
             "through `gh` (no network, or `gh` is not signed in)"
         )
     claims: list[dict] = []
     for rec in _entries(records):
-        claim = live_claim(rec.get("comments"), moment)
+        if form == "assignment":
+            assignees = rec.get("assignees")
+            updated = _parse_ts(rec.get("updatedAt"))
+            if (
+                not isinstance(assignees, list)
+                or not assignees
+                or updated is None
+                or moment - updated > LAPSE
+            ):
+                continue
+            claim = {
+                "agent": "",
+                "date": updated.date().isoformat(),
+                "claimed_at": _iso(updated),
+                "last_activity": _iso(updated),
+            }
+        else:
+            claim = live_claim(rec.get("comments"), moment)
         if claim is not None:
             claims.append({"issue": rec["number"], **claim})
     claims.sort(key=lambda entry: entry["issue"])
@@ -343,13 +387,16 @@ def section_for_packet(
     entries: list[tuple[str, str]],
     sections: list[dict],
     moment: datetime,
+    claims_forms: dict[str, str] | None = None,
 ) -> dict:
     """The cross-check section for one packet build: the
     boards come from the packet's own per-repo sections (the
     open PR counts it already read) plus one claims read per
     repo, run here. A repo whose packet read failed carries
     its problem into the check — the check judges it unknown,
-    never zero."""
+    never zero. A repo's declared claims form chooses the
+    claims read (issue #1460)."""
+    forms = claims_forms or {}
     boards: list[dict] = []
     for section in sections:
         repo = section["repo"]
@@ -363,7 +410,9 @@ def section_for_packet(
                 }
             )
             continue
-        claims, problem = _read_claims(repo, moment)
+        claims, problem = _read_claims(
+            repo, moment, forms.get(repo, "comment")
+        )
         boards.append(
             {
                 "repo": repo,
@@ -549,7 +598,9 @@ def run_active_check(
                 }
             )
             continue
-        claims, claims_problem = _read_claims(repo, moment)
+        claims, claims_problem = _read_claims(
+            repo, moment, watch.claims_form_for(repo)
+        )
         boards.append(
             {
                 "repo": repo,

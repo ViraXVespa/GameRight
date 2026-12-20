@@ -136,6 +136,11 @@ class GhCliSource:
                     created_at=parse_ts(row.get("created_at")),
                     updated_at=parse_ts(row.get("updated_at")),
                     closed_at=parse_ts(row.get("closed_at")) if row.get("closed_at") else None,
+                    assignees=tuple(
+                        (u or {}).get("login", "")
+                        for u in row.get("assignees", [])
+                        if (u or {}).get("login")
+                    ),
                 )
             )
         return records

@@ -237,11 +237,17 @@ def _agent_of(body: str) -> str:
     return match.group(1).strip() if match else ""
 
 
-def issue_claimed(issue: IssueRecord) -> bool:
+def issue_claimed(issue: IssueRecord, form: str = "comment") -> bool:
     """Claimed, in the board's own grammar: the ``claimed``
     label standing, or a live §3 claim in the comments — a
     comment opening ``/claim`` whose ``Agent:`` line's hold no
-    later ``/release`` from the same agent has ended."""
+    later ``/release`` from the same agent has ended. On an
+    assignment-form board (issue #1460) the grammar is the
+    assignment field itself: an assignee standing is the
+    hold, and who holds it is the journal's fact, not this
+    reader's."""
+    if form == "assignment":
+        return bool(issue.assignees)
     if "claimed" in issue.labels:
         return True
     holds: set[str] = set()
@@ -258,10 +264,20 @@ def issue_claimed(issue: IssueRecord) -> bool:
     return bool(holds)
 
 
-def buildable_heads(github, pool: Pool, staffed: set[tuple[str, int]]) -> list[IssueRecord]:
+def buildable_heads(
+    github,
+    pool: Pool,
+    staffed: set[tuple[str, int]],
+    claim_boards: dict | None = None,
+) -> list[IssueRecord]:
     """The pool's buildable heads standing unstaffed, in board
     order: open, no wait label, unclaimed, and not stated
-    by an open worker's ref."""
+    by an open worker's ref. Each repo's claimed read follows
+    the deployment's declared claim form for that board
+    (issue #1460): an assignment-form board reads its
+    assignment fields; any other board reads the standing
+    label/comment union."""
+    forms = claim_boards or {}
     heads: list[IssueRecord] = []
     for repo in pool.repos:
         for issue in github.issues(repo):
@@ -271,7 +287,7 @@ def buildable_heads(github, pool: Pool, staffed: set[tuple[str, int]]) -> list[I
                 continue
             if _issue_key(issue.repo, issue.number) in staffed:
                 continue
-            if issue_claimed(issue):
+            if issue_claimed(issue, forms.get(repo, "comment")):
                 continue
             heads.append(issue)
     return heads
@@ -337,7 +353,8 @@ def _fire(pool: Pool, firing: Firing) -> tuple[Event, list[Signal]]:
 
 
 def evaluate(pools: list[Pool], events: list[Event], github,
-             state: dict, now: float) -> tuple[StaffingReport, dict]:
+             state: dict, now: float,
+             claim_boards: dict | None = None) -> tuple[StaffingReport, dict]:
     """One evaluation of every pool against the journal fold and
     the boards. Pure: returns the report (with any firing's
     event and signals) and the next episode state; the caller
@@ -359,7 +376,7 @@ def evaluate(pools: list[Pool], events: list[Event], github,
             key for key in (_norm_ref(m["issue_ref"]) for m in members.values())
             if key is not None
         }
-        heads = buildable_heads(github, pool, staffed)
+        heads = buildable_heads(github, pool, staffed, claim_boards)
         reading = PoolReading(pool=pool, open_count=len(counted), heads=heads,
                               readonly_count=readonly_count)
         reading.condition = reading.open_count < pool.order and bool(heads)

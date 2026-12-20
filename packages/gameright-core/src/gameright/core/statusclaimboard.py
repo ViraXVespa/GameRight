@@ -55,12 +55,13 @@ LABEL_SPECS = {
 
 def read_issue(repo: str, number: int) -> tuple[dict | None, str]:
     """(issue record, problem): the issue's body,
-    comments, labels and state through `gh issue view`.
-    A failed read is a problem and no record — the act
-    names the unknown rather than acting past it."""
+    comments, labels, state and assignees through
+    `gh issue view`. A failed read is a problem and no
+    record — the act names the unknown rather than
+    acting past it."""
     record = _gh_json(
         "issue", "view", str(number), "--repo", repo,
-        "--json", "body,comments,labels,state",
+        "--json", "body,comments,labels,state,assignees",
     )
     if not isinstance(record, dict):
         return None, (
@@ -116,6 +117,47 @@ def label_names(record: dict) -> list[str]:
             if isinstance(label, dict) and label.get("name"):
                 names.append(str(label["name"]))
     return names
+
+
+def assignee_logins(record: dict) -> list[str]:
+    """The logins the issue's assignment field carries —
+    the assignment form's held/not-held read (issue
+    #1460): the field carries THAT an issue is held,
+    never who holds it in the protocol's sense; the
+    logins are the acting account's, and the holder's
+    identity stands in the journal's claim events."""
+    logins: list[str] = []
+    assignees = record.get("assignees")
+    if isinstance(assignees, list):
+        for entry in assignees:
+            if isinstance(entry, dict) and entry.get("login"):
+                logins.append(str(entry["login"]))
+            elif isinstance(entry, str) and entry:
+                logins.append(entry)
+    return logins
+
+
+def account_login() -> str | None:
+    """The login the run's `gh` acts as — the account an
+    assignment names. None when the read fails: an act
+    that cannot name its own account does not assign."""
+    record = _gh_json("api", "user")
+    if isinstance(record, dict) and record.get("login"):
+        return str(record["login"])
+    return None
+
+
+def edit_assignment(
+    repo: str, number: int, *, add: bool, login: str
+) -> bool:
+    """Set or clear the issue's assignment of one login,
+    through `gh issue edit` — the assignment form's
+    board act (issue #1460)."""
+    flag = "--add-assignee" if add else "--remove-assignee"
+    return found._gh(
+        "issue", "edit", str(number), "--repo", repo,
+        flag, login,
+    ) is not None
 
 
 def post_comment(repo: str, number: int, body: str) -> str | None:
