@@ -9413,7 +9413,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1350720,
+    "bytes": 1382524,
     "raises": [
       {
         "from": null,
@@ -9762,6 +9762,12 @@
         "to": 1350720,
         "reason": "GR #1497: bounded_triggers shared by the patch diff and the bounded record, with its fold and route specimens",
         "issue": "#1497"
+      },
+      {
+        "from": 1350720,
+        "to": 1382524,
+        "reason": "GR #1500: the landing closing's two modules (landingclose, landingrecord) and their specimen files join gameright-signal; the component total grows by their bytes",
+        "issue": "#1500"
       }
     ]
   }
