@@ -3671,7 +3671,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
-    "bytes": 18919,
+    "bytes": 18965,
     "raises": [
       {
         "from": 13633,
@@ -3780,6 +3780,12 @@
         "to": 18919,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 18919,
+        "to": 18965,
+        "reason": "GR #1505: the registry-list cures in the standalone package suites and the core menu lists grew past this change's first banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -3839,7 +3845,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 14971,
+    "bytes": 15007,
     "raises": [
       {
         "from": 12127,
@@ -4110,6 +4116,12 @@
         "to": 14971,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
         "issue": "#1480"
+      },
+      {
+        "from": 14971,
+        "to": 15007,
+        "reason": "GR #1505: the registry-list cures in the standalone package suites and the core menu lists grew past this change's first banking",
+        "issue": "#1505"
       }
     ]
   },
@@ -4343,7 +4355,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_generateall.py",
-    "bytes": 12038,
+    "bytes": 12595,
     "raises": [
       {
         "from": null,
@@ -4355,6 +4367,12 @@
         "from": 11036,
         "to": 12038,
         "reason": "GR #1505: the staged set's index read-back and its specimen grew generateall.py past its first banking in this same change",
+        "issue": "#1505"
+      },
+      {
+        "from": 12038,
+        "to": 12595,
+        "reason": "GR #1505: the registry-list cures in the standalone package suites and the core menu lists grew past this change's first banking",
         "issue": "#1505"
       }
     ]
@@ -8627,7 +8645,7 @@
   },
   {
     "component": "core",
-    "bytes": 5228043,
+    "bytes": 5228682,
     "raises": [
       {
         "from": null,
@@ -9119,6 +9137,12 @@
         "from": 5226496,
         "to": 5228043,
         "reason": "GR #1505: the staged set's index read-back and its specimen grew generateall.py past its first banking in this same change",
+        "issue": "#1505"
+      },
+      {
+        "from": 5228043,
+        "to": 5228682,
+        "reason": "GR #1505: the registry-list cures in the standalone package suites and the core menu lists grew past this change's first banking",
         "issue": "#1505"
       }
     ]
