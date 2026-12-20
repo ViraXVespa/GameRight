@@ -125,7 +125,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43737,
+    "bytes": 43883,
     "raises": [
       {
         "from": 43606,
@@ -138,6 +138,12 @@
         "to": 43737,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
+      },
+      {
+        "from": 43737,
+        "to": 43883,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
       }
     ]
   },
@@ -1213,7 +1219,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 34244,
+    "bytes": 41468,
     "raises": [
       {
         "from": 28449,
@@ -1226,6 +1232,12 @@
         "to": 34244,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
+      },
+      {
+        "from": 34244,
+        "to": 41468,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
       }
     ]
   },
@@ -1235,7 +1247,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 16902,
+    "bytes": 18118,
     "raises": [
       {
         "from": 15116,
@@ -1248,6 +1260,12 @@
         "to": 16902,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
+      },
+      {
+        "from": 16902,
+        "to": 18118,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
       }
     ]
   },
@@ -1276,9 +1294,17 @@
   "bytes": 13887
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
-  "bytes": 27697
- },
+    "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
+    "bytes": 28555,
+    "raises": [
+      {
+        "from": 27697,
+        "to": 28555,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/gpuaccount.py",
   "bytes": 22466
@@ -1325,7 +1351,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 69122,
+    "bytes": 74902,
     "raises": [
       {
         "from": 58431,
@@ -1344,6 +1370,12 @@
         "to": 69122,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
+      },
+      {
+        "from": 69122,
+        "to": 74902,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
       }
     ]
   },
@@ -1364,9 +1396,17 @@
   "bytes": 10676
  },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/router.py",
-  "bytes": 41004
- },
+    "path": "packages/gameright-signal/src/gameright/signal/router.py",
+    "bytes": 42939,
+    "raises": [
+      {
+        "from": 41004,
+        "to": 42939,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/src/gameright/signal/runtime_source.py",
   "bytes": 18833
@@ -1442,6 +1482,18 @@
     ]
   },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/typedstore.py",
+    "bytes": 23490,
+    "raises": [
+      {
+        "from": null,
+        "to": 23490,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
+      }
+    ]
+  },
+ {
   "path": "packages/gameright-signal/src/gameright/signal/workerclose.py",
   "bytes": 10408
  },
@@ -1463,13 +1515,19 @@
  },
  {
     "path": "packages/gameright-signal/tests/test_cli_dispatch.py",
-    "bytes": 10519,
+    "bytes": 11115,
     "raises": [
       {
         "from": null,
         "to": 10519,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
+      },
+      {
+        "from": 10519,
+        "to": 11115,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
       }
     ]
   },
@@ -1619,7 +1677,7 @@
  },
  {
     "component": "core",
-    "bytes": 5274324,
+    "bytes": 5274470,
     "raises": [
       {
         "from": 5250151,
@@ -1638,6 +1696,12 @@
         "to": 5274324,
         "reason": "docs/flow.md",
         "issue": "#1442"
+      },
+      {
+        "from": 5274324,
+        "to": 5274470,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
       }
     ]
   },
@@ -1679,7 +1743,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1562997,
+    "bytes": 1647542,
     "raises": [
       {
         "from": 1430600,
@@ -1716,6 +1780,12 @@
         "to": 1562997,
         "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
         "issue": "#1455"
+      },
+      {
+        "from": 1562997,
+        "to": 1647542,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
       }
     ]
   }

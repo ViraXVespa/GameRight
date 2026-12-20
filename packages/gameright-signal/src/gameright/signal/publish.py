@@ -126,7 +126,20 @@ One small HTTP service, standard library only:
   state named — recovering, with its bound — rather than a
   bare refusal, and a store whose connection is declared lost
   raises here like any store that cannot answer, while the
-  serve itself ends on the same word (see ``serve``).
+  serve itself ends on the same word (see ``serve``). Once an
+  evaluation stands recorded in the typed store, the answer
+  also carries the standing evaluations (``evaluations``), so
+  a dead or refused evaluation stands in the health answer,
+  not in a silence (GR #1565, carrying GR #1562's need).
+- ``GET /deliveries?desk=`` and ``POST /deliveries/ack`` —
+  **delivery as rows** (GR #1565): the read names a desk's
+  undelivered rows in the typed store's deliveries table,
+  addressed to the chat the desk registry carries; the ack
+  marks the named rows delivered. Both are token-authed like
+  the journal reads. A desk's wake hook is the generic script
+  that asks the read and posts the ack — the row is the
+  inbox of record, and its delivered mark is the
+  acknowledgement.
 
 Every read form above passes through the privacy censorship
 (GR #1471, privacy.py) before it is sent, when the deployment
@@ -162,7 +175,7 @@ from . import privacy, statefold
 from . import workerset
 from .envelope import Event, make_event
 from .githubadapter import AdapterConfig
-from .github_webhook import events_from_webhook
+from .convert import convert, table_webhook_payload
 from .journal import open_journal
 from .tokens import TokenStore
 
@@ -365,7 +378,7 @@ class ViewerWindow:
 
 def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: AdapterConfig | None = None,
                  view_scope: tuple[str, ...] | None = None,
-                 privacy_marks=None, checks_reader=None):
+                 privacy_marks=None, checks_reader=None, store=None):
     config = config or AdapterConfig()
     # The opt-in view scope (GR #1323): the desk names a
     # viewer may scope its view to, as the deployment
@@ -800,6 +813,28 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             return self.rfile.read(length) if length else b""
 
         def do_POST(self) -> None:  # noqa: N802 - the server's own naming
+            if self.path == "/deliveries/ack":
+                # Delivery is a row (GR #1565): the wake's
+                # carrier acknowledges the rows it carried by
+                # marking them delivered in the store — the
+                # read-back is a select in the same store, and
+                # no file changes hands.
+                agent = self._agent()
+                if agent is None:
+                    self._send(401, {"error": "a valid per-agent publish token is required"})
+                    return
+                if store is None:
+                    self._send(404, {"error": "no typed store stands bound to this serve"})
+                    return
+                try:
+                    data = json.loads(self._body() or b"{}")
+                    ids = [int(x) for x in data.get("ids", [])]
+                except (ValueError, TypeError):
+                    self._send(400, {"error": "the body must be a JSON object with an ids list"})
+                    return
+                marked = store.mark_delivered(ids, time.time())
+                self._send(200, {"marked": marked})
+                return
             if self.path == "/events":
                 agent = self._agent()
                 if agent is None:
@@ -919,8 +954,36 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     self._send(400, {"error": f"unparseable payload: {exc}"})
                     return
                 event_name = self.headers.get("X-GitHub-Event", "")
-                events = events_from_webhook(config, event_name, payload, observed_at=time.time(),
-                                             checks_reader=checks_reader)
+                # Conversion is the boundary registry's act
+                # (GR #1565): the serve invokes the one
+                # registered converter for the delivery kind,
+                # and the delivery's board facts stand tabled
+                # in the typed store in the same act — no
+                # derivation stage stands between the door and
+                # the journal.
+                events = convert("github.webhook", config, event_name, payload,
+                                 observed_at=time.time(),
+                                 checks_reader=checks_reader)
+                if store is not None:
+                    try:
+                        table_webhook_payload(store, event_name, payload)
+                    except Exception as exc:
+                        # Tabling is the store's currency, not
+                        # the delivery's acceptance: the events
+                        # stand appended below on their own
+                        # merits — and the failure is recorded
+                        # in the store's evaluation health
+                        # (component boundary-tabling), never
+                        # swallowed. If the store cannot take
+                        # even the record, the appends below
+                        # are the record of last resort.
+                        try:
+                            store.record_evaluation(
+                                "boundary-tabling", at=time.time(),
+                                outcome="failed",
+                                detail=f"{event_name}: {exc}")
+                        except Exception:
+                            pass
                 results = [append_and_signal(event) for event in events]
                 if not events:
                     # A verified delivery that carries no movement
@@ -1314,6 +1377,24 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                                for seq, ev in pairs],
                 }, cors_origin=FEED_ORIGIN)
                 return
+            if self.path.startswith("/deliveries"):
+                # The deliveries read (GR #1565): the rows
+                # standing undelivered for one desk — the wake
+                # form's one question to the store, served.
+                # Token-gated like the tail; the desk is the
+                # query's own parameter, and a read names only
+                # the rows it returns.
+                if self._agent() is None:
+                    self._send(401, {"error": "a valid per-agent publish token is required"})
+                    return
+                if store is None:
+                    self._send(404, {"error": "no typed store stands bound to this serve"})
+                    return
+                query = urllib.parse.parse_qs(
+                    urllib.parse.urlparse(self.path).query)
+                desk = (query.get("desk") or [""])[0]
+                self._send(200, {"deliveries": store.undelivered(desk or None)})
+                return
             if self.path.startswith("/tail"):
                 if self._agent() is None:
                     self._send(401, {"error": "a valid per-agent publish token is required"})
@@ -1345,7 +1426,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                         "chain_ok": False,
                     })
                     return
-                self._send(200, {
+                payload = {
                     "events": health.events,
                     "chain_ok": health.chain_ok,
                     "chain_verified_through": health.chain_verified_through,
@@ -1353,7 +1434,25 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     "chain_first_bad_seq": health.chain_first_bad_seq,
                     "store": health.store_state,
                     "store_detail": health.store_detail,
-                })
+                }
+                if store is not None:
+                    # The evaluations' health (GR #1562's
+                    # carried need): the last evaluation of
+                    # each named component, from the store —
+                    # a dead or refused evaluation stands in
+                    # the health answer, not in a silence.
+                    # The key stands only once an evaluation
+                    # stands recorded, so the health form
+                    # GR #1346 pinned is unchanged until the
+                    # chain has an evaluation to report.
+                    evaluations = {}
+                    for component in ("staffing", "boundary-tabling"):
+                        last = store.last_evaluation(component)
+                        if last is not None:
+                            evaluations[component] = last
+                    if evaluations:
+                        payload["evaluations"] = evaluations
+                self._send(200, payload)
                 return
             self._send(404, {"error": "no such route"})
 
@@ -1420,8 +1519,18 @@ def _store_watch(journal, server: ThreadingHTTPServer, stop: threading.Event) ->
 def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, port: int,
           config: AdapterConfig | None = None,
           view_scope: tuple[str, ...] | None = None,
-          privacy_marks_path: str | None = None, checks_reader=None) -> None:
+          privacy_marks_path: str | None = None, checks_reader=None,
+          store=None) -> None:
     journal = open_journal(journal_path)
+    if store is None:
+        # The typed store stands in the journal's own
+        # database (GR #1565): the serve binds it by default,
+        # so the deliveries routes and the boundary's tabling
+        # stand wherever the re-derived serve runs.
+        from .typedstore import open_typed_store
+
+        store = open_typed_store(journal_path)
+        store.seed_components()
     tokens = TokenStore(tokens_path)
     # The privacy marks (GR #1471): a MarksFile over the
     # deployment's derived marks, re-read as the census
@@ -1431,7 +1540,8 @@ def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, p
     server = ThreadingHTTPServer(
         (host, port),
         make_handler(journal, tokens, webhook_secret, config, view_scope,
-                     privacy_marks=marks, checks_reader=checks_reader))
+                     privacy_marks=marks, checks_reader=checks_reader,
+                     store=store))
     stop = threading.Event()
     pump = threading.Thread(
         target=_verification_pump, args=(journal, stop),

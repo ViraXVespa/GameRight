@@ -494,6 +494,9 @@ ACCESS: dict[str, object] = {
     "signal handover": "read",
     "signal metrics": "read",
     "signal tail": "read",
+    # wake-script reads the typed store's desk registry and
+    # prints the generated hook; it writes nothing.
+    "signal wake-script": "read",
     "signal emit": "write",
     # privacy writes the marks file it derives.
     "signal privacy": "write",

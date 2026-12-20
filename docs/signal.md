@@ -1100,6 +1100,63 @@ no supervisor could see as a failure. No second
 supervisor stands in the cure; the serve reads its own
 store, beside the pumps that already do.
 
+## The typed store (GR #1565)
+
+The chain's own traffic once stood dominated by its
+evaluation churn: the journal was one undifferentiated
+log, and every question a component asked of it was
+answered by re-deriving state from the log — a staffing
+evaluation that re-read the boards it had already read,
+a router that re-parsed claim comments to know who held
+an issue, a page whose two derivations could drift apart
+on the same corpus. The re-derived form keeps the journal
+as the movements record and stands the chain's **facts**
+beside it in typed tables, in the journal's own database
+(`gameright.signal.typedstore`): issues, claims,
+deliveries, evaluations, and the desk and component
+registries.
+
+Conversion happens **at the boundary**, in one registry
+(`gameright.signal.convert`): every intake path — the
+serve's webhook door, the adapter's poll — converts its
+source records into envelope events through the registry,
+and the boundary tables what it read in the same act, so
+the store's board is complete by construction rather than
+by a later pass. A webhook payload is a gateway to the
+store, not an object of its own: the delivery's issue
+object tables its row, its comment folds its claim.
+
+The staffing evaluation derives from the store. Its board
+is the typed issues and claims tables read through the
+sources' own shape, and its cycle makes **exactly zero
+GitHub API calls** — every fact it reads already flowed
+through the chain. A store whose board stands unseeded
+refuses in plain words rather than reading an empty board
+as no work. The evaluation's own health stands in the
+store too: every cycle records its outcome in the
+evaluations table — `ok`, `failed`, and `refused` for the
+dead-letter case, whose dead count stands on the record —
+so a dead evaluation is a row a reader can see, never a
+silence, and the serve's `/health` answer carries the
+last evaluations beside the journal's health.
+
+Routing is a query over the claims table
+(`router.route_query`): who holds an issue is one read,
+and the router's own claim movements write through to the
+same table in the act, so the query and the router read
+one derivation — the store's. Delivery is rows in the
+deliveries table: a signal addressed to a desk stands as
+a row until the serve's `/deliveries/ack` route marks it
+delivered, and a desk's wake hook is one generic script
+(`gameright signal wake-script`, generated from the
+desk's registry entry) that asks the store for the desk's
+undelivered rows and acknowledges them — no cursor, no
+event-stream tail; the platform's own hook delivery is
+the wake's carrier, and the row is its record. The drawn
+set of desks and components derives from the store's
+registries (`TypedStore.drawn_set`), never from an
+enumeration taken by hand.
+
 ## The pieces
 
 - **Adapters** translate each source's movement into envelope
