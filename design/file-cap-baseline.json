@@ -1447,7 +1447,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43612,
+    "bytes": 43685,
     "raises": [
       {
         "from": 31698,
@@ -1852,18 +1852,6 @@
         "issue": "#1330"
       },
       {
-        "from": 43015,
-        "to": 43094,
-        "reason": "GR #1471: the new signal privacy command takes its classification entries \u2014 write in the MCP front door's ACCESS table, stand-down in the read-only posture's CLASS table, the completeness guards' own requirement for a new command",
-        "issue": "#1471"
-      },
-      {
-        "from": 43094,
-        "to": 43128,
-        "reason": "GR #1471 landing with GR #1330's GPU productive account on main: the two builds' growth composes in the shared files (the signal command surfaces and docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
-        "issue": "#1471"
-      },
-      {
         "from": 43049,
         "to": 43317,
         "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
@@ -1876,6 +1864,18 @@
         "issue": "#1505"
       },
       {
+        "from": 43015,
+        "to": 43094,
+        "reason": "GR #1471: the new signal privacy command takes its classification entries \u2014 write in the MCP front door's ACCESS table, stand-down in the read-only posture's CLASS table, the completeness guards' own requirement for a new command",
+        "issue": "#1471"
+      },
+      {
+        "from": 43094,
+        "to": 43128,
+        "reason": "GR #1471 landing with GR #1330's GPU productive account on main: the two builds' growth composes in the shared files (the signal command surfaces and docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
+        "issue": "#1471"
+      },
+      {
         "from": 43533,
         "to": 43606,
         "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
@@ -1884,6 +1884,12 @@
       {
         "from": 43606,
         "to": 43612,
+        "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
+        "issue": "#1471"
+      },
+      {
+        "from": 43612,
+        "to": 43685,
         "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
         "issue": "#1471"
       }
@@ -1991,12 +1997,6 @@
       },
       {
         "from": 21781,
-        "to": 21878,
-        "reason": "GR #1471: the new signal privacy command takes its classification entries \u2014 write in the MCP front door's ACCESS table, stand-down in the read-only posture's CLASS table, the completeness guards' own requirement for a new command",
-        "issue": "#1471"
-      },
-      {
-        "from": 21781,
         "to": 21985,
         "reason": "The read-only posture's classification takes the two new writers (issue #1480): readonly.py grows by their stand-down entries, and the core component total carries them.",
         "issue": "#1480"
@@ -2006,6 +2006,12 @@
         "to": 22093,
         "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
         "issue": "#1505"
+      },
+      {
+        "from": 21781,
+        "to": 21878,
+        "reason": "GR #1471: the new signal privacy command takes its classification entries \u2014 write in the MCP front door's ACCESS table, stand-down in the read-only posture's CLASS table, the completeness guards' own requirement for a new command",
+        "issue": "#1471"
       },
       {
         "from": 22093,
@@ -6659,7 +6665,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 28407,
+    "bytes": 29922,
     "raises": [
       {
         "from": 10352,
@@ -6791,7 +6797,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-    "bytes": 31143,
+    "bytes": 31942,
     "raises": [
       {
         "from": 12726,
@@ -6922,6 +6928,18 @@
     ]
   },
   {
+    "path": "packages/gameright-prove/src/gameright/prove/facadegraph.py",
+    "bytes": 31059,
+    "raises": [
+      {
+        "from": null,
+        "to": 31059,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
     "bytes": 30088,
     "raises": [
@@ -7005,7 +7023,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 25232,
+    "bytes": 25980,
     "raises": [
       {
         "from": 13871,
@@ -7120,6 +7138,18 @@
         "to": 25980,
         "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
         "issue": "#1406"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/src/gameright/prove/regate.py",
+    "bytes": 17601,
+    "raises": [
+      {
+        "from": null,
+        "to": 17601,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
       }
     ]
   },
@@ -7332,6 +7362,18 @@
     ]
   },
   {
+    "path": "packages/gameright-prove/tests/test_facadegraph.py",
+    "bytes": 11405,
+    "raises": [
+      {
+        "from": null,
+        "to": 11405,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-prove/tests/test_file_cap.py",
     "bytes": 91549,
     "raises": [
@@ -7498,6 +7540,18 @@
     ]
   },
   {
+    "path": "packages/gameright-prove/tests/test_regate.py",
+    "bytes": 14097,
+    "raises": [
+      {
+        "from": null,
+        "to": 14097,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/assigner.py",
     "bytes": 20424,
     "raises": [
@@ -7652,6 +7706,12 @@
         "issue": "#1330"
       },
       {
+        "from": 27988,
+        "to": 28449,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
+      },
+      {
         "from": 25859,
         "to": 28542,
         "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
@@ -7662,12 +7722,6 @@
         "to": 30671,
         "reason": "GR #1471 landing with GR #1330's GPU productive account on main: the two builds' growth composes in the shared files (the signal command surfaces and docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
         "issue": "#1471"
-      },
-      {
-        "from": 27988,
-        "to": 28449,
-        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
-        "issue": "#1479"
       },
       {
         "from": 30671,
@@ -8025,9 +8079,9 @@
       },
       {
         "from": 56737,
-        "to": 58957,
-        "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
-        "issue": "#1471"
+        "to": 56866,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
       },
       {
         "from": 56737,
@@ -8036,16 +8090,16 @@
         "issue": "#1515"
       },
       {
-        "from": 56737,
-        "to": 56866,
-        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
-        "issue": "#1479"
-      },
-      {
         "from": 56866,
         "to": 56974,
         "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
         "issue": "#1479"
+      },
+      {
+        "from": 56737,
+        "to": 58957,
+        "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
+        "issue": "#1471"
       },
       {
         "from": 58957,
@@ -8963,7 +9017,7 @@
   },
   {
     "component": "core",
-    "bytes": 5263575,
+    "bytes": 5263648,
     "raises": [
       {
         "from": null,
@@ -9399,24 +9453,6 @@
       },
       {
         "from": 5095712,
-        "to": 5095746,
-        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
-        "issue": "#1330"
-      },
-      {
-        "from": 5095712,
-        "to": 5095888,
-        "reason": "GR #1471: the new signal privacy command takes its classification entries \u2014 write in the MCP front door's ACCESS table, stand-down in the read-only posture's CLASS table, the completeness guards' own requirement for a new command",
-        "issue": "#1471"
-      },
-      {
-        "from": 5095888,
-        "to": 5095922,
-        "reason": "GR #1471 landing with GR #1330's GPU productive account on main: the two builds' growth composes in the shared files (the signal command surfaces and docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
-        "issue": "#1471"
-      },
-      {
-        "from": 5095712,
         "to": 5135982,
         "reason": "the settings render's docs and code growth (#1439)",
         "issue": "#1439"
@@ -9432,6 +9468,12 @@
         "to": 5136108,
         "reason": "the settings render's docs and code growth (#1439)",
         "issue": "#1439"
+      },
+      {
+        "from": 5095712,
+        "to": 5095746,
+        "reason": "the GPU lane productive account: gpuaccount fold, its command wiring, the MCP read classification, and their tests (GR #1330)",
+        "issue": "#1330"
       },
       {
         "from": 5136108,
@@ -9483,12 +9525,6 @@
       },
       {
         "from": 5229006,
-        "to": 8382823,
-        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
-        "issue": "#1464"
-      },
-      {
-        "from": 5229006,
         "to": 5257890,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
         "issue": "#1441"
@@ -9500,6 +9536,24 @@
         "issue": "#1441"
       },
       {
+        "from": 5229006,
+        "to": 8382823,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
+      },
+      {
+        "from": 5095712,
+        "to": 5095888,
+        "reason": "GR #1471: the new signal privacy command takes its classification entries \u2014 write in the MCP front door's ACCESS table, stand-down in the read-only posture's CLASS table, the completeness guards' own requirement for a new command",
+        "issue": "#1471"
+      },
+      {
+        "from": 5095888,
+        "to": 5095922,
+        "reason": "GR #1471 landing with GR #1330's GPU productive account on main: the two builds' growth composes in the shared files (the signal command surfaces and docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
+        "issue": "#1471"
+      },
+      {
         "from": 5263399,
         "to": 5263472,
         "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
@@ -9508,6 +9562,12 @@
       {
         "from": 5263472,
         "to": 5263575,
+        "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
+        "issue": "#1471"
+      },
+      {
+        "from": 5263575,
+        "to": 5263648,
         "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
         "issue": "#1471"
       }
@@ -9791,7 +9851,7 @@
   },
   {
     "component": "prove",
-    "bytes": 1255588,
+    "bytes": 1319517,
     "raises": [
       {
         "from": null,
@@ -10262,6 +10322,60 @@
         "issue": "#1330"
       },
       {
+        "from": 1345329,
+        "to": 1350720,
+        "reason": "GR #1497: bounded_triggers shared by the patch diff and the bounded record, with its fold and route specimens",
+        "issue": "#1497"
+      },
+      {
+        "from": 1350720,
+        "to": 1382524,
+        "reason": "GR #1500: the landing closing's two modules (landingclose, landingrecord) and their specimen files join gameright-signal; the component total grows by their bytes",
+        "issue": "#1500"
+      },
+      {
+        "from": 1382524,
+        "to": 1395515,
+        "reason": "GR #1309 resumed: the staffing consumer's feed read (gameright.signal.staffingwake and its tests) and docs/signal.md's census entry naming the consumer \u2014 the growth this landing carries, re-derived against current main after the merge",
+        "issue": "#1309"
+      },
+      {
+        "from": 1382524,
+        "to": 1405155,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
+      },
+      {
+        "from": 1405155,
+        "to": 1418146,
+        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1309's landing",
+        "issue": "#1479"
+      },
+      {
+        "from": 1395515,
+        "to": 1400344,
+        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
+        "issue": "#1515"
+      },
+      {
+        "from": 1418146,
+        "to": 1422975,
+        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
+        "issue": "#1479"
+      },
+      {
+        "from": 1382524,
+        "to": 2229999,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
+      },
+      {
+        "from": 2229999,
+        "to": 2242990,
+        "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1464"
+      },
+      {
         "from": 1294167,
         "to": 1332031,
         "reason": "GR #1471: the signal component grows by the privacy censorship module (privacy.py, the serve-layer censorship with its derivation and marks forms) and docs/signal.md grows by the censorship passage standing beside the view scope's account \u2014 the build's own growth, declared in its act",
@@ -10284,60 +10398,6 @@
         "to": 1384892,
         "reason": "GR #1471 landing with GR #1330's GPU productive account on main: the two builds' growth composes in the shared files (the signal command surfaces and docs) \u2014 the merged sizes stand as the landing's own raise, both sides' recorded claims carried in the chain",
         "issue": "#1471"
-      },
-      {
-        "from": 1345329,
-        "to": 1350720,
-        "reason": "GR #1497: bounded_triggers shared by the patch diff and the bounded record, with its fold and route specimens",
-        "issue": "#1497"
-      },
-      {
-        "from": 1350720,
-        "to": 1382524,
-        "reason": "GR #1500: the landing closing's two modules (landingclose, landingrecord) and their specimen files join gameright-signal; the component total grows by their bytes",
-        "issue": "#1500"
-      },
-      {
-        "from": 1382524,
-        "to": 1395515,
-        "reason": "GR #1309 resumed: the staffing consumer's feed read (gameright.signal.staffingwake and its tests) and docs/signal.md's census entry naming the consumer \u2014 the growth this landing carries, re-derived against current main after the merge",
-        "issue": "#1309"
-      },
-      {
-        "from": 1395515,
-        "to": 1400344,
-        "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
-        "issue": "#1515"
-      },
-      {
-        "from": 1382524,
-        "to": 2229999,
-        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
-        "issue": "#1464"
-      },
-      {
-        "from": 2229999,
-        "to": 2242990,
-        "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
-        "issue": "#1464"
-      },
-      {
-        "from": 1382524,
-        "to": 1405155,
-        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
-        "issue": "#1479"
-      },
-      {
-        "from": 1405155,
-        "to": 1418146,
-        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1309's landing",
-        "issue": "#1479"
-      },
-      {
-        "from": 1418146,
-        "to": 1422975,
-        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
-        "issue": "#1479"
       },
       {
         "from": 1422975,

@@ -675,9 +675,9 @@ def convening_feed(convened: bool) -> dict:
     the proceeding stand finished; the desks' own work
     stands untouched in both."""
     now = int(time.time())
-    desks = [("DepthDriver HQ", "DepthDriver#2401"),
+    desks = [("DepthDriver", "DepthDriver#2401"),
              ("GameRight", "GameRight#1001"),
-             ("WDB hub", "WhatDwellsBelow#501"),
+             ("WhatDwellsBelow", "WhatDwellsBelow#501"),
              ("Marketing", "GameRight#1002")]
     events: list[dict] = []
     for i, (name, ref) in enumerate(desks):
@@ -704,9 +704,9 @@ def convening_never_feed() -> dict:
     standing set the dissolved scene must read back to,
     place for place."""
     now = int(time.time())
-    desks = [("DepthDriver HQ", "DepthDriver#2401"),
+    desks = [("DepthDriver", "DepthDriver#2401"),
              ("GameRight", "GameRight#1001"),
-             ("WDB hub", "WhatDwellsBelow#501"),
+             ("WhatDwellsBelow", "WhatDwellsBelow#501"),
              ("Marketing", "GameRight#1002")]
     events = [
         _worker(name, f"w-own-{i}", ref, now - 2000 + i * 60,
@@ -1208,6 +1208,16 @@ def _state_answer(holder: dict, query: dict) -> dict:
     now = holder["served_at"]
     samples = [(now - 3600, 1), (now, 1)]
     head = pairs[-1][0] if pairs else 0
+    if query.get("initial", [None])[0] is not None:
+        # The bounded initial (GR #1354), as the endpoint
+        # serves it on its local path: the fold's record
+        # bounded to the present set and marked initial —
+        # never the whole record unmarked (GR #1522).
+        record = statefold.build_record(pairs, now=now,
+                                        samples=samples)
+        return {"envelope": "signaling-state/1", "served_at": now,
+                "viewers": 1, "latest": head, "initial": True,
+                "state": statefold.bounded_record(record)}
     if query.get("series", [None])[0] == "long":
         ordered = statefold.order_events(pairs)
         return {"envelope": "signaling-state/1", "served_at": now,
@@ -1523,13 +1533,19 @@ class SignalingFitTests(unittest.TestCase):
             first = self._fit_facts(page)
             holder["feed"] = live_shaped_feed(tall=24)
             page.set_content(self._html)
+            # The wait judges the new set itself, not a
+            # count the standing content can already
+            # satisfy: the tall set's last worker stands
+            # only in the new feed, so the wait cannot
+            # fire on pre-reload content (GR #1432).
             page.wait_for_selector("#tree [data-node]",
                                    timeout=15000)
             page.wait_for_timeout(700)
             self._stand_full_set(page)
             page.wait_for_function(
-                "document.querySelectorAll('#tree [data-node]')"
-                ".length >= 38", timeout=15000)
+                "document.querySelector("
+                "'#tree [data-node=\"worker:DepthDriver|dd-w24\"]')",
+                timeout=15000)
             page.wait_for_timeout(700)
             grown = self._fit_facts(page)
             self.assertLess(grown["scale"], first["scale"])
@@ -2262,8 +2278,8 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(
                 sorted(facts["children"]),
                 sorted(f"worker:{d}|w-conv-{i}" for i, d in
-                       enumerate(["DepthDriver HQ", "GameRight",
-                                  "WDB hub", "Marketing"])))
+                       enumerate(["DepthDriver", "GameRight",
+                                  "WhatDwellsBelow", "Marketing"])))
             f = facts["formation"]
             self.assertEqual(len(facts["parts"]), 4)
             for p in facts["parts"]:
@@ -2445,7 +2461,7 @@ class SignalingFitTests(unittest.TestCase):
             entries = page.evaluate(
                 "() => document.querySelector("
                 "'#legendpop .legend').textContent")
-            for name in ("Orchestrator", "Desk", "Worker"):
+            for name in ("Muse", "Desk", "Worker"):
                 self.assertIn(name, entries)
             self.assertNotIn("Verifier", entries)
             page.evaluate("() => history.back()")
@@ -3334,7 +3350,7 @@ class SignalingFitTests(unittest.TestCase):
               }
               return out;
             }""")
-            self.assertEqual(len(rows), 17,
+            self.assertEqual(len(rows), 19,
                              "every census trigger stands as a row")
             queue = rows["Queue poller"]
             self.assertEqual(queue["state"], "standing")
@@ -3432,7 +3448,13 @@ class SignalingFitTests(unittest.TestCase):
               }
               return out;
             }""")
-            self.assertEqual(len(points), 17,
+            # The count is the census's own (GR #1531):
+            # TRIGGERS in tools/showcase.py stands at 19
+            # rows, re-counted at GR #1461's landing —
+            # the numeral is re-derived from the census
+            # when the census grows, never re-litigated
+            # as behaviour.
+            self.assertEqual(len(points), 19,
                              "every census trigger stands as a "
                              "point in the graph")
             heads = page.evaluate("""() => {
@@ -3454,9 +3476,12 @@ class SignalingFitTests(unittest.TestCase):
             # lineage and geometry: a desk-homed point's
             # link runs to its own desk; a chain's points
             # share one column, descend in the chain's
-            # order, and link one to the next off the root;
-            # the queue poller stands in the lane's column;
-            # the Author's point hangs off the root.
+            # order, and link one to the next — the chain's
+            # head itself hanging off nothing drawn, the
+            # chain being its own (GR #1461); the queue
+            # poller stands in the lane's column; the
+            # Author's point hangs off nothing drawn
+            # either.
             geo = page.evaluate("""() => {
               const centre = g => {
                 const s = g.querySelector('.shape');
@@ -3478,8 +3503,13 @@ class SignalingFitTests(unittest.TestCase):
                   '#tree [data-node="' + id + '"]');
                 return g ? centre(g) : null;
               };
-              const out = { points: {}, desks: {},
+              const out = { points: {}, desks: {}, gpu: {},
                 parents: {}, root: at('root'), lane: null };
+              for (const g of document.querySelectorAll(
+                  '#tree [data-node^="gpu:"]')) {
+                out.gpu[g.getAttribute('data-node')] =
+                  centre(g);
+              }
               for (const g of document.querySelectorAll(
                   '#tree [data-node^="desk:"]')) {
                 out.desks[g.getAttribute('data-node')] =
@@ -3498,9 +3528,9 @@ class SignalingFitTests(unittest.TestCase):
                     y: +m[2] - 16 };
                 }
               }
-              const staged = document.querySelector(
-                '#tree [data-node^="gpu:gpu-staged"]');
-              out.lane = staged ? centre(staged) : null;
+              const laneNode = document.querySelector(
+                '#tree [data-node="gpu"]');
+              out.lane = laneNode ? centre(laneNode) : null;
               return out;
             }""")
 
@@ -3552,9 +3582,11 @@ class SignalingFitTests(unittest.TestCase):
                     all(b > a for a, b in zip(ys, ys[1:])),
                     "a chain's points descend in its order: " +
                     chain[0])
-                self.assertTrue(
-                    parent_is(chain[0], geo["root"]),
-                    "a chain hangs off the root: " + chain[0])
+                self.assertNotIn(
+                    chain[0], geo["parents"],
+                    "a chain's head hangs off nothing drawn "
+                    "— the chain is its own (GR #1461): " +
+                    chain[0])
                 for prev, pid in zip(chain, chain[1:]):
                     self.assertTrue(
                         parent_is(pid, geo["points"][prev]),
@@ -3565,15 +3597,21 @@ class SignalingFitTests(unittest.TestCase):
                 geo["lane"]["x"],
                 "the queue poller stands in the lane's own "
                 "column")
-            self.assertEqual(
-                geo["parents"]["trigger:queue-poller"]["x"],
-                geo["lane"]["x"],
-                "the queue poller hangs in the lane's chain")
             self.assertTrue(
-                parent_is("trigger:author-facepalm",
-                          geo["root"]),
-                "the Author's point hangs off the root, at "
-                "the Orchestrator's place")
+                any(parent_is("trigger:queue-poller", c)
+                    for c in geo["gpu"].values()),
+                "the queue poller hangs in the lane's chain")
+            self.assertNotIn(
+                "trigger:author-facepalm", geo["parents"],
+                "the Author's point hangs off nothing drawn "
+                "— it stands as the chain's own (GR #1461)")
+            # The head reads under the surface's own name
+            # (GR #1461): Muse, never the role title.
+            head_text = page.evaluate(
+                "() => document.querySelector("
+                "'#tree [data-node=\"root\"]').textContent")
+            self.assertIn("Muse", head_text)
+            self.assertNotIn("Orchestrator", head_text)
             queue = points["trigger:queue-poller"]
             self.assertTrue(queue["aria"].endswith("firing"))
             self.assertEqual(queue["fill"], "rgb(67, 181, 129)")
@@ -3603,7 +3641,7 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(fit["outside"], 0)
             # The depth law: the points stand only at the
             # workers' depth — at the desks' depth and at
-            # the Orchestrator's depth the scene carries
+            # the head's depth the scene carries
             # their homes alone, and no branch head stands
             # at any depth.
             page.click("#settingsbtn")
@@ -3640,13 +3678,15 @@ class SignalingFitTests(unittest.TestCase):
     def test_the_journal_stands_as_a_point_in_the_graph(self):
         # The journal's own point (GR #1515): the chain's
         # sink drawn in the scene. In a real browser at the
-        # Author's target, the journal stands off the root
-        # in its ledger form, linked from the root, its
-        # face carrying its intake — the window's count
-        # and the last hour's — in its own lines, and the
-        # whole graph still fits its area. The census's
-        # "journal only" routes name this point; the
-        # destination stands drawn at last.
+        # Author's target, the journal stands in its ledger
+        # form as the chain's own point (GR #1461: no link
+        # runs from the head to it — it is attached to the
+        # chain, not to any surface), its face carrying
+        # its intake — the window's count and the last
+        # hour's — in its own lines, and the whole graph
+        # still fits its area. The census's "journal only"
+        # routes name this point; the destination stands
+        # drawn at last.
         now = int(time.time())
         feed = live_shaped_feed()
         feed["events"].extend([
@@ -3661,6 +3701,13 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": feed}
         page = self._open(holder, dsf=2)
         try:
+            # The full-set scene is the specimen (GR
+            # #1545: GR #1464's defaults stand the
+            # triggers layer down in a fresh view, and
+            # the journal stands down with its traffic —
+            # the set is stood here as in every sibling
+            # specimen).
+            self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const g = document.querySelector(
                 '#tree [data-node="journal"]');
@@ -3681,9 +3728,10 @@ class SignalingFitTests(unittest.TestCase):
                             "the journal stands as a point")
             self.assertTrue(facts["ledger"],
                             "the journal's form is the ledger")
-            self.assertTrue(facts["edge"],
-                            "the root's link to the journal "
-                            "stands drawn")
+            self.assertFalse(facts["edge"],
+                             "no link runs from the head to "
+                             "the journal — it stands as the "
+                             "chain's own (GR #1461)")
             self.assertIn("Journal", facts["aria"])
             joined = " ".join(facts["texts"])
             self.assertIn(f"{total} entries", joined)
@@ -3737,7 +3785,7 @@ class SignalingFitTests(unittest.TestCase):
               }
               return out;
             }""")
-            self.assertEqual(len(arias), 17,
+            self.assertEqual(len(arias), 19,
                              "every census trigger stands as a "
                              "point in the graph")
             self.assertIn("journal only",
@@ -3810,7 +3858,7 @@ class SignalingFitTests(unittest.TestCase):
               }
               return out;
             }""")
-            self.assertEqual(len(routes), 17,
+            self.assertEqual(len(routes), 19,
                              "every census trigger stands as a row")
             self.assertEqual(
                 routes["GitHub webhook — GameRight"],
@@ -3829,7 +3877,9 @@ class SignalingFitTests(unittest.TestCase):
                 "Delivered to the seat holding the work: a "
                 "board event reaches its holder's inbox as "
                 "it lands; a pass that routes nothing fires "
-                "nothing (#1498).")
+                "nothing (#1498). A merge also wakes the "
+                "staged successor's holder, addressed from "
+                "the predecessor's staging record (#1503).")
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["docW"], fit["winW"])
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
@@ -4402,19 +4452,29 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"events": feed["events"],
                   "served_at": feed["served_at"]}
         page = self._open_state(holder)
+        # The scene assertions read the full set — the
+        # channel's tenant among it — which the Author's
+        # defaults (GR #1464) stand down on a fresh
+        # view; the set is stood first. The ask sequence
+        # below is the state life's own and stands
+        # unaffected by the layers.
+        self._stand_full_set(page)
         try:
-            # The first answer is the state form, asked once,
-            # bare; the scene stands complete from it — the
-            # worker whose start stands at the window's far
-            # end included, with no backfill behind the paint
-            # and no feed request ever made.
-            self.assertEqual(holder["queries"][0], "")
+            # The ask sequence stands as the state life
+            # runs it (GR #1354): the bounded initial ask
+            # first, the whole record behind the paint as
+            # the next ask, patch asks after — and no feed
+            # request ever made. The scene stands complete
+            # from the answers — the worker whose start
+            # stands at the window's far end included.
+            self.assertEqual(holder["queries"][0], "initial=1")
+            self.assertEqual(holder["queries"][1], "")
             self.assertIsNotNone(page.query_selector(
                 '#tree [data-node="worker:GameRight|w-old"]'))
             self.assertIsNotNone(page.query_selector(
                 '#tree [data-node^="gpu:gpu-tenant"]'))
             self.assertEqual(holder["feed_queries"], [])
-            for q in holder["queries"][1:]:
+            for q in holder["queries"][2:]:
                 self.assertTrue(q.startswith("from_seq="),
                                 f"a non-patch state ask stood: {q!r}")
         finally:
@@ -4493,7 +4553,9 @@ class SignalingFitTests(unittest.TestCase):
             ])
             # The patch gather applies what moved: the new
             # worker stands, the finished one dissolves, and
-            # every ask after the first is a patch ask.
+            # every ask after the bounded initial and the
+            # whole record behind the paint is a patch ask
+            # (the standing sequence, GR #1354).
             page.wait_for_selector(
                 '#tree [data-node="worker:GameRight|w-late"]',
                 timeout=20000)
@@ -4501,7 +4563,9 @@ class SignalingFitTests(unittest.TestCase):
                 "!document.querySelector("
                 "'#tree [data-node=\"worker:GameRight|w-first\"]')",
                 timeout=20000)
-            for q in holder["queries"][1:]:
+            self.assertEqual(holder["queries"][0], "initial=1")
+            self.assertEqual(holder["queries"][1], "")
+            for q in holder["queries"][2:]:
                 self.assertTrue(q.startswith("from_seq="),
                                 f"a non-patch state ask stood: {q!r}")
             self.assertEqual(holder["feed_queries"], [])
