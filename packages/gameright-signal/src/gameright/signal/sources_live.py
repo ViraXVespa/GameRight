@@ -101,6 +101,11 @@ class GhGitHubSource:
                     created_at=_ts(raw.get("created_at")), updated_at=_ts(raw.get("updated_at")),
                     closed_at=_ts(raw.get("closed_at")) if raw.get("closed_at") else None,
                     milestone=(raw.get("milestone") or {}).get("title", "") or "",
+                    assignees=tuple(
+                        (u or {}).get("login", "")
+                        for u in raw.get("assignees", [])
+                        if (u or {}).get("login")
+                    ),
                 )
             )
         prs: list[PRRecord] = []
