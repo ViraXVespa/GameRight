@@ -521,7 +521,9 @@ def count_corrections(root: Path) -> tuple[dict, list[str]]:
     return counts, unreadable
 
 
-def _language_text(root: Path, step: dict) -> tuple[str, str]:
+def _language_text(
+    root: Path, step: dict, steps: list | None = None
+) -> tuple[str, str]:
     """(text, problem): the step's language file's text,
     from the first home that carries it (the read proved it
     resolves; a file vanished since the read is a failed
@@ -529,7 +531,15 @@ def _language_text(root: Path, step: dict) -> tuple[str, str]:
     home is served in its settings render (issue #1439):
     the assignment carries the one unconditional form the
     tree's recorded settings shape. The tree's own design
-    home is the tree's own text and is served as written."""
+    home is the tree's own text and is served as written.
+
+    ``steps`` is the run's own parsed declaration, when
+    the caller runs one: the flow toggle settings
+    (issue #1442) take their values from it, over the
+    tree's standing declaration, so a run serves the
+    combination it was itself declared under — a
+    declaration named for the run shapes its steps'
+    languages, not the tree's standing one."""
     ref = language_ref(step)
     if ref is None:
         return "", "the step carries no language to assign"
@@ -550,6 +560,9 @@ def _language_text(root: Path, step: dict) -> tuple[str, str]:
                 values, problem = skillsettings.setting_values(root)
                 if problem is not None:
                     return "", problem
+                if steps is not None:
+                    values.update(
+                        skillsettings.flow_toggle_values(steps))
                 text, _applied = skillsettings.render_text(text, values)
             return text, ""
     return "", (
@@ -749,7 +762,10 @@ def execute_gather(
         return _run_assembly(
             root, record, step, task, moment, registry, packet_builder
         )
-    return _run_agent(root, record, step, task, moment, existing, agent_executor)
+    return _run_agent(
+        root, record, step, task, moment, existing, agent_executor,
+        list(steps.values()),
+    )
 
 
 def _fail_step(
@@ -887,6 +903,7 @@ def _run_agent(
     moment: datetime,
     existing: dict | None,
     agent_executor,
+    steps: list | None = None,
 ) -> tuple[str, list[str], dict, dict]:
     run_id = record["run"]
     packet_path = run_dir(root, run_id) / PACKET_NAME
@@ -896,7 +913,7 @@ def _run_agent(
             "state": "awaiting", "run": run_id, "arm": "agent",
             "language": language_ref(step),
         }, record
-    language_text, problem = _language_text(root, step)
+    language_text, problem = _language_text(root, step, steps)
     if problem:
         return _fail_step(root, record, step, "agent", moment, problem)
     assignment = {

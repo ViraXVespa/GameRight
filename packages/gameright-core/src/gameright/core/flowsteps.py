@@ -859,7 +859,7 @@ def execute_step(
         }, record
     return _run_agent_step(
         root, record, step, task, moment, existing, inputs,
-        agent_executor, attempt=attempt,
+        agent_executor, attempt=attempt, steps=steps,
     )
 
 
@@ -873,6 +873,7 @@ def _run_agent_step(
     inputs: dict,
     agent_executor,
     attempt: int = 1,
+    steps: list | None = None,
 ) -> tuple[str, list[str], dict, dict]:
     name = step["name"]
     shape = STEP_SHAPES[name]
@@ -905,7 +906,7 @@ def _run_agent_step(
             "state": "awaiting", "run": run_id, "step": name,
             "language": language_ref(step),
         }, record
-    language_text, problem = _language_text(root, step)
+    language_text, problem = _language_text(root, step, steps)
     if problem:
         return _fail_step(
             root, record, step, moment, problem, inputs,
