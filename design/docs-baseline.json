@@ -1317,15 +1317,15 @@
       },
       {
         "from": 69349,
-        "to": 70166,
-        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
-        "issue": "#1464"
-      },
-      {
-        "from": 69349,
         "to": 70105,
         "reason": "GR #1309: the component-guides total takes up the same signal.md growth (+756, the staffing consumer census entry) against the main that moved under the resume (PR #1524's landing banked its own docs growth first); the file-level raise stands recorded above it",
         "issue": "#1309"
+      },
+      {
+        "from": 69349,
+        "to": 70166,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
       },
       {
         "from": 70166,
@@ -2511,15 +2511,15 @@
       },
       {
         "from": 802382,
-        "to": 803199,
-        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
-        "issue": "#1464"
-      },
-      {
-        "from": 802382,
         "to": 803138,
         "reason": "GR #1309: the component-guides total takes up the same signal.md growth (+756, the staffing consumer census entry) against the main that moved under the resume (PR #1524's landing banked its own docs growth first); the file-level raise stands recorded above it",
         "issue": "#1309"
+      },
+      {
+        "from": 802382,
+        "to": 803199,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
       },
       {
         "from": 803199,
