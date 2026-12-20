@@ -1447,7 +1447,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 43533,
+    "bytes": 43606,
     "raises": [
       {
         "from": 31698,
@@ -1862,6 +1862,12 @@
         "to": 43533,
         "reason": "GR #1505: the classification entries for setup generate in the MCP access table and the read-only posture table grew past this change's last banking",
         "issue": "#1505"
+      },
+      {
+        "from": 43533,
+        "to": 43606,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
       }
     ]
   },
@@ -6623,7 +6629,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/definitions.py",
-    "bytes": 28986,
+    "bytes": 29922,
     "raises": [
       {
         "from": 10352,
@@ -6735,9 +6741,21 @@
       },
       {
         "from": 28407,
+        "to": 29343,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
+      },
+      {
+        "from": 28407,
         "to": 28986,
         "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
         "issue": "#1544"
+      },
+      {
+        "from": 29343,
+        "to": 29922,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
       }
     ]
   },
@@ -6874,6 +6892,18 @@
     ]
   },
   {
+    "path": "packages/gameright-prove/src/gameright/prove/facadegraph.py",
+    "bytes": 31059,
+    "raises": [
+      {
+        "from": null,
+        "to": 31059,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-prove/src/gameright/prove/filecap.py",
     "bytes": 30088,
     "raises": [
@@ -6957,7 +6987,7 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 25232,
+    "bytes": 25980,
     "raises": [
       {
         "from": 13871,
@@ -7066,6 +7096,12 @@
         "to": 25232,
         "reason": "Issue #1227 (plan step 7): prove's verdicts and selection carry the door.job address \u2014 the new jobrun module, the address join, the ledger address key, and their tests",
         "issue": "#1227"
+      },
+      {
+        "from": 25232,
+        "to": 25980,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
       }
     ]
   },
@@ -7286,6 +7322,18 @@
         "to": 12745,
         "reason": "Issue #830: the diff-drift binary read repair grows diffsemantics.py by its stand-down guard and test_diffsemantics.py by the regression test pinning it",
         "issue": "#830"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-prove/tests/test_facadegraph.py",
+    "bytes": 11405,
+    "raises": [
+      {
+        "from": null,
+        "to": 11405,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
       }
     ]
   },
@@ -7947,15 +7995,15 @@
       },
       {
         "from": 56737,
-        "to": 56866,
-        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
-        "issue": "#1479"
-      },
-      {
-        "from": 56737,
         "to": 56845,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
+      },
+      {
+        "from": 56737,
+        "to": 56866,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
       },
       {
         "from": 56866,
@@ -8855,7 +8903,7 @@
   },
   {
     "component": "core",
-    "bytes": 5263399,
+    "bytes": 5263472,
     "raises": [
       {
         "from": null,
@@ -9363,6 +9411,12 @@
       },
       {
         "from": 5229006,
+        "to": 8382823,
+        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
+        "issue": "#1464"
+      },
+      {
+        "from": 5229006,
         "to": 5257890,
         "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
         "issue": "#1441"
@@ -9374,10 +9428,10 @@
         "issue": "#1441"
       },
       {
-        "from": 5229006,
-        "to": 8382823,
-        "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
-        "issue": "#1464"
+        "from": 5263399,
+        "to": 5263472,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
       }
     ]
   },
@@ -9659,7 +9713,7 @@
   },
   {
     "component": "prove",
-    "bytes": 1275369,
+    "bytes": 1319517,
     "raises": [
       {
         "from": null,
@@ -9765,9 +9819,21 @@
       },
       {
         "from": 1255588,
+        "to": 1299736,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
+      },
+      {
+        "from": 1255588,
         "to": 1275369,
         "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
         "issue": "#1544"
+      },
+      {
+        "from": 1299736,
+        "to": 1319517,
+        "reason": "facade-graph lands over the cap as new debt: the tool module and its suite (GR #1406)",
+        "issue": "#1406"
       }
     ]
   },
@@ -10136,28 +10202,10 @@
         "issue": "#1309"
       },
       {
-        "from": 1382524,
-        "to": 1405155,
-        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
-        "issue": "#1479"
-      },
-      {
-        "from": 1405155,
-        "to": 1418146,
-        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1309's landing",
-        "issue": "#1479"
-      },
-      {
         "from": 1395515,
         "to": 1400344,
         "reason": "GR #1515: the journal leg joins the state record in both derivations (statefold, stateview), the patch answers carry it (publish), and their specimens grow with the leg they prove \u2014 re-derived at the merge against GR #1309's banked main",
         "issue": "#1515"
-      },
-      {
-        "from": 1418146,
-        "to": 1422975,
-        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
-        "issue": "#1479"
       },
       {
         "from": 1382524,
@@ -10170,6 +10218,24 @@
         "to": 2242990,
         "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
+      },
+      {
+        "from": 1382524,
+        "to": 1405155,
+        "reason": "GR #1479: the settled-red derivation and its specimens grow the signal package's files and the signal doc's census",
+        "issue": "#1479"
+      },
+      {
+        "from": 1405155,
+        "to": 1418146,
+        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1309's landing",
+        "issue": "#1479"
+      },
+      {
+        "from": 1418146,
+        "to": 1422975,
+        "reason": "GR #1479: the settled-red derivation and its specimens, measured over the merged tree at GR #1515's landing",
+        "issue": "#1479"
       }
     ]
   }
