@@ -122,6 +122,18 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="facade-graph",
+            group="prove",
+            help="Analyze a tree's Python as the units its facade discipline ships (issue #1406): a facade and the pieces it fronts form one functional unit, reachability and liveness verdicts are stated per unit (live / string-reached / test-only / dead — dead fails), and the whole's shape is reported per unit: facade layering, hollow re-export pieces, code blocks repeated inside the unit, and function families implemented in parallel under one role suffix. The universe is the tree's declared code roots, the same declaration file-cap judges. Reads only.",
+            handler="gameright.prove.prove:facade_graph_cmd",
+            args=(
+                prove_root,
+                Arg("all", kind="flag", help="List every unit, not only facade units and units whose verdict is not plain live."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="floor-check",
             group="prove",
             help="Judge a tree's declared language-version floors (issue #843): each pyproject's requires-python floor judges its subtree's Python (parsed on the floor's grammar, scanned for the catalogued stdlib names and kwargs added after the floor), project.godot feature floors are reported, and the workflow files' Python and Godot version pins are judged against the lowest declared floor of their language. Violations are named per surface (python / ci / godot); a tree declaring no floor stands INFO, never a vacuous pass. Reads only.",
