@@ -425,6 +425,25 @@ button.widget { cursor: pointer; }
 .traveler .trav-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
 .traveler.direction { border-left-color: var(--live); }
 .traveler.facepalm { border-left-color: hsl(16, 80%, 55%); }
+.flow-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.flowpulse {
+  position: absolute; left: 0; top: 0; width: 11px; height: 11px;
+  border-radius: 50%; background: var(--move);
+  box-shadow: 0 0 6px rgba(0, 0, 0, .4);
+  transition: transform .9s cubic-bezier(.3, .7, .3, 1), opacity .45s ease;
+  will-change: transform, opacity;
+}
+.flowpulse.assignment { background: hsl(190, 55%, 62%); }
+.flowpulse.merge { background: var(--merged); }
+.flowring {
+  position: absolute; left: 0; top: 0; width: 30px; height: 30px;
+  border-radius: 50%; border: 2px solid var(--move);
+  transition: transform .9s ease-out, opacity .9s ease-out;
+  will-change: transform, opacity;
+}
+.tnode.flowed .halo { opacity: .85; stroke: var(--move); stroke-width: 2; }
+.tnode.flowed-assignment .halo { stroke: hsl(190, 55%, 62%); }
+.tnode.flowed-merge .halo { stroke: var(--merged); }
 .prline { display: block; font-size: 13px; margin: 3px 0; }
 .prline .ci-green { color: var(--move); }
 .prline .ci-red { color: var(--blocked); }
@@ -2295,6 +2314,23 @@ window.addEventListener("popstate", () => {
 // row's `routing` is the plain line the panel's card and
 // the point's flyout state, so a firing that reaches no
 // consumer reads as one at a glance, on both surfaces.
+//
+// A row's `flow` is the same fact in the scene's machine
+// form (GR #1345, the flow layer): the point a firing
+// travels to — another trigger's key where the routing
+// names that consumer (the notices reach the listener,
+// the listener wakes the runner, the readers reach the
+// evaluator, the warden relaunches the reader), "root"
+// where the firing lands on the Orchestrator's place (the
+// runner's delivery to the inbox of record), or "self"
+// where the trigger acts where it fires, so its flow is a
+// ring on its own point. A row with no `flow` sends
+// nothing anywhere the scene can draw: journal-only
+// firings stand in the journal, the Author's own point
+// travels under its own gate, and the router's carry
+// names its seat per event in the record, never as a
+// standing relation — those firings read in the points'
+// standing forms alone, as they did before the layer.
 const TRIGGERS = [
   { key: "webhook", repo: "GameRight", kind: "event",
     name: "GitHub webhook — GameRight",
@@ -2311,22 +2347,24 @@ const TRIGGERS = [
     cadence: "fires on each delivery",
     route: "journal only",
     routing: "Journal only — the router that would carry it onward is being built (#1172)." },
-  { key: "queue-poller", kind: "cycle", staleAfter: 900,
+  { key: "queue-poller", kind: "cycle", staleAfter: 900, flow: "self",
     name: "Queue poller",
     cadence: "checks every 20 seconds; traces every 5 minutes",
     route: "acts where it fires",
     routing: "Acts where it fires; the GPU facts it reads reach HQ through the smoke-fallback hook." },
   { key: "runtime-poller", kind: "cycle", staleAfter: 900,
+    flow: "staffing-runner",
     name: "Runtime poller",
     cadence: "checks every 5 seconds; traces every 5 minutes",
     route: "reaches the evaluator",
     routing: "Delivered to the staffing evaluator, whose mirror reads the lifecycle it lands." },
   { key: "script-reader", kind: "cycle", staleAfter: 900,
+    flow: "staffing-runner",
     name: "Script reader",
     cadence: "reads every 3 seconds; traces every 5 minutes",
     route: "reaches the evaluator",
     routing: "Delivered to the staffing evaluator; staffing is computed from its events." },
-  { key: "safety-pass", kind: "event",
+  { key: "safety-pass", kind: "event", flow: "self",
     name: "Safety pass",
     cadence: "fires when a cycle holds a line back",
     route: "acts where it fires",
@@ -2342,11 +2380,13 @@ const TRIGGERS = [
     route: "shown live",
     routing: "Shown live under the page's livestream mode: a firing travels to the desk it landed on while the mode stands on in the viewing; with the mode off it stands in the journal only." },
   { key: "staffing-runner", kind: "cycle", staleAfter: 900,
+    flow: "root",
     name: "Staffing runner",
     cadence: "checks every 5 minutes",
     route: "reaches the inbox only",
     routing: "Delivered to the inbox of record; no consumer carries it onward yet." },
   { key: "staffing-listener", kind: "event",
+    flow: "staffing-runner",
     name: "Staffing listener",
     cadence: "wakes on each journal notice",
     route: "acts where it fires",
@@ -2360,16 +2400,17 @@ const TRIGGERS = [
     route: "journal only",
     routing: "A refusal is recorded in the journal; this page is its only reader." },
   { key: "board-reconciler", kind: "cycle", staleAfter: 3900,
+    flow: "self",
     name: "Board reconciler",
     cadence: "checks every 30 minutes",
     route: "acts where it fires",
     routing: "Acts where it fires: its flags are posted to the boards themselves." },
-  { key: "warden", kind: "event",
+  { key: "warden", kind: "event", flow: "script-reader",
     name: "Warden",
     cadence: "fires when it relaunches the reader",
     route: "acts where it fires",
     routing: "Acts where it fires: it relaunches the reader." },
-  { key: "boot-recovery", kind: "event",
+  { key: "boot-recovery", kind: "event", flow: "self",
     name: "Boot recovery",
     cadence: "fires when it restores a link",
     route: "acts where it fires",
@@ -2382,6 +2423,7 @@ const TRIGGERS = [
     note: "built under #881 and run by nothing yet — the " +
       "engine that runs them is #1204's build" },
   { key: "postgres-notify", kind: "event",
+    flow: "staffing-listener",
     name: "Postgres notices",
     cadence: "on each journal entry",
     route: "reaches the listener",
@@ -4828,7 +4870,9 @@ function renderTree(folded, deskItems, events, now) {
   prevNodeIds = nodeIds;
   for (const k of settlingKeys) settleShown.add(k);
   prevOpenKeys = openKeys;
+  applyFlowMarks(svg);
   showTravelers(events, byId, folded);
+  showFlow(events, byId, folded);
   if (selectedId) {
     if (byId.has(selectedId)) {
       showPanel(byId.get(selectedId), now);
@@ -5169,6 +5213,234 @@ function showTravelers(events, byId, folded) {
         travelerByTarget.delete(target.id);
       }
     }, hold + POPUP_FADE_MS);
+  }
+}
+// The flow layer (GR #1345, stage 4 of #1336; the
+// Author's words on #1336's face: "they should
+// dynamically visualize the i/o of the signal", and
+// #1335's item 3 in her writeup's words: "little pulses
+// that appear to show communication travelling between
+// workers and such" — "animations and visualizations
+// that let the user view issues and PRs being assigned
+// and merged and such"). Where the travelling text
+// carries a movement's words to its worker, the flow
+// layer carries the signal's own movement between the
+// scene's points: a trigger's firing travels from its
+// point to the point its routing names (the row's
+// `flow`, read from the census row at each render — the
+// per-fold relation of #1343, never a second routing);
+// an assignment travels from the assigner point to the
+// worker the shadow computed it for; a PR's merge
+// travels from the repo's webhook point to the worker
+// holding the PR, and the item closes in the scene as
+// it lands. The layer is driven by the journal's
+// standing event forms alone — trigger.fired receipts,
+// assignment.shadow computations, pr merged events —
+// nothing is invented for the page.
+//
+// The settings surface's animation switch governs the
+// layer, as it governs every motion on the page: with
+// animations on, a pulse flies the direct path between
+// the two points' places on the compositor's properties
+// (transform and opacity only), over FLOW_TRAVEL_MS,
+// and the receiving point takes the flowed form — its
+// halo lit in the flow's colour — for FLOW_HOLD_MS. The
+// mark is carried in the page's own accounting across
+// renders for its hold: a render rebuilds the scene
+// whole, and a form that stood only on the rebuilt
+// group would live and die inside one render's span —
+// in the state life, where patches land as they are
+// computed, that span can close before the eye arrives.
+// The mark therefore stands as state the render itself
+// re-applies, like the settle and the pops' accounting,
+// and lifts when its hold expires. A
+// firing whose act is where it fires rings its own
+// point instead of travelling. With animations stilled,
+// nothing travels: both points take the flowed form at
+// once, so the same events read from the points' states
+// alone — who fired, who received, in the flow's colour
+// for its kind. The first render flows nothing —
+// standing state is not an update, as the travellers
+// hold. An endpoint that does not stand in the current
+// view (its depth not dealt, its layer switched off)
+// carries no flow: the event's fact stands in the
+// points' standing forms and the panel's cards, as
+// before. The acts — assignments and merges — always
+// flow; the firings share a render's cap, as the
+// travellers' movements do (#1401's lesson: the act
+// never falls off the slice for the traffic around it).
+const FLOW_TRAVEL_MS = 900, FLOW_HOLD_MS = 2400,
+  FLOW_FADE_MS = 450;
+let seenFlowIds = null;
+const flowMarks = new Map();
+function applyFlowMarks(svg) {
+  const now = Date.now();
+  for (const [id, mark] of flowMarks) {
+    if (mark.until <= now) {
+      flowMarks.delete(id);
+      continue;
+    }
+    const g = svg.querySelector(
+      '[data-node="' + id + '"]');
+    if (!g) continue;
+    g.classList.add("flowed");
+    if (mark.kind !== "firing") {
+      g.classList.add("flowed-" + mark.kind);
+    }
+  }
+}
+function flowMark(node, kind, delay) {
+  const at = () => {
+    flowMarks.set(node.id, {
+      kind, until: Date.now() + FLOW_HOLD_MS });
+    const g = document.querySelector(
+      '#treefit svg [data-node="' + node.id + '"]');
+    if (g) {
+      g.classList.add("flowed");
+      if (kind !== "firing") g.classList.add("flowed-" + kind);
+    }
+    setTimeout(() => {
+      const cur = flowMarks.get(node.id);
+      if (cur && cur.until <= Date.now()) {
+        flowMarks.delete(node.id);
+        const g2 = document.querySelector(
+          '#treefit svg [data-node="' + node.id + '"]');
+        if (g2) {
+          g2.classList.remove("flowed");
+          g2.classList.remove("flowed-" + kind);
+        }
+      }
+    }, FLOW_HOLD_MS + 50);
+  };
+  if (delay) setTimeout(at, delay); else at();
+}
+function flowRowFor(e) {
+  const key = e.refs && e.refs.trigger;
+  if (!key) return null;
+  let match = null;
+  for (const row of TRIGGERS) {
+    if (row.key !== key) continue;
+    if (!row.repo) { match = row; break; }
+    if (e.repo && shortRepo(e.repo) === row.repo) {
+      match = row; break;
+    }
+    if (!e.repo && (e.refs.outcome === "refused" ||
+        e.refs.outcome === "failed")) match = row;
+  }
+  return match;
+}
+function showFlow(events, byId, folded) {
+  const fresh = [];
+  if (seenFlowIds) {
+    for (const e of events) {
+      if (e.event_id && !seenFlowIds.has(e.event_id)) {
+        fresh.push(e);
+      }
+    }
+  }
+  if (!seenFlowIds) seenFlowIds = new Set();
+  for (const e of events) if (e.event_id) seenFlowIds.add(e.event_id);
+  if (!fresh.length) return;
+  const acts = [];
+  const firings = [];
+  for (const e of fresh) {
+    const t = normType(e.type);
+    if (t === "assignment shadow" && e.refs &&
+        e.refs.form === "computed") {
+      const source = byId.get("trigger:assigner");
+      if (!source) continue;
+      const desk = deskFor(e, null);
+      let target = null;
+      if (e.refs.assigned != null && e.refs.landing_worker &&
+          desk) {
+        target = byId.get(
+          "worker:" + desk + "|" + e.refs.landing_worker) || null;
+      }
+      if (!target && desk) {
+        target = byId.get("desk:" + desk) || null;
+      }
+      if (!target) target = byId.get("root") || null;
+      if (target) acts.push({ source, target, kind: "assignment" });
+    } else if (t === "pr merged") {
+      let target = null;
+      const key = itemKey(e);
+      if (key) {
+        for (const n of byId.values()) {
+          if (n.kind !== "worker") continue;
+          if (workerPrs(n.w, folded.items)
+              .some(pr => pr.key === key)) { target = n; break; }
+        }
+      }
+      if (!target) {
+        const desk = deskFor(e, itemRef(e));
+        if (desk) target = byId.get("desk:" + desk) || null;
+      }
+      if (!target) continue;
+      let source = null;
+      const repo = shortRepo(e.repo || "");
+      if (repo) {
+        source = byId.get("trigger:webhook:" + repo) || null;
+      }
+      if (!source && target.kind === "worker") {
+        source = byId.get("desk:" + target.desk.name) || null;
+      }
+      if (!source) source = byId.get("root") || null;
+      if (source) acts.push({ source, target, kind: "merge" });
+    } else if (t === "trigger fired") {
+      const row = flowRowFor(e);
+      if (!row || !row.flow) continue;
+      const source = byId.get("trigger:" + row.key +
+        (row.repo ? ":" + row.repo : ""));
+      if (!source) continue;
+      let target = null;
+      if (row.flow === "self") target = source;
+      else if (row.flow === "root") {
+        target = byId.get("root") || null;
+      } else {
+        target = byId.get("trigger:" + row.flow) || null;
+      }
+      if (target) firings.push({ source, target, kind: "firing" });
+    }
+  }
+  const flows = acts.concat(firings.slice(-6));
+  if (!flows.length) return;
+  const wrap = document.getElementById("treefit");
+  const layer = el("div", "flow-layer");
+  layer.style.width = treeBoxW + "px";
+  layer.style.height = treeBoxH + "px";
+  wrap.appendChild(layer);
+  const place = (x, y, s) => "translate(" + x + "px, " + y +
+    "px) translate(-50%, -50%) scale(" + s + ")";
+  for (const f of flows) {
+    if (!animOn) {
+      flowMark(f.source, f.kind, 0);
+      if (f.target !== f.source) flowMark(f.target, f.kind, 0);
+      continue;
+    }
+    if (f.target === f.source) {
+      const ring = el("div", "flowring");
+      ring.style.transform = place(f.source.x, f.source.y, 0.4);
+      ring.style.opacity = "0.9";
+      layer.appendChild(ring);
+      requestAnimationFrame(() => {
+        ring.style.transform = place(f.source.x, f.source.y, 1.7);
+        ring.style.opacity = "0";
+      });
+      setTimeout(() => ring.remove(), FLOW_TRAVEL_MS + 100);
+      flowMark(f.source, f.kind, 0);
+      continue;
+    }
+    const dot = el("div", "flowpulse " + f.kind);
+    dot.style.transform = place(f.source.x, f.source.y, 1);
+    layer.appendChild(dot);
+    requestAnimationFrame(() => {
+      dot.style.transform = place(f.target.x, f.target.y, 1);
+    });
+    flowMark(f.target, f.kind, FLOW_TRAVEL_MS);
+    setTimeout(() => { dot.style.opacity = "0"; },
+      FLOW_TRAVEL_MS);
+    setTimeout(() => dot.remove(),
+      FLOW_TRAVEL_MS + FLOW_FADE_MS);
   }
 }
 // The flyout (#951, the Author's direction of 2026-12-17:
