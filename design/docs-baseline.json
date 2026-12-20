@@ -1109,7 +1109,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 71337,
+    "bytes": 71969,
     "raises": [
       {
         "from": null,
@@ -1380,6 +1380,12 @@
         "to": 71337,
         "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1464's landing banked its own growth under it)",
         "issue": "#1461"
+      },
+      {
+        "from": 71337,
+        "to": 71969,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
       }
     ]
   },
@@ -1991,7 +1997,7 @@
   },
   {
     "component": "guides",
-    "bytes": 812737,
+    "bytes": 813369,
     "raises": [
       {
         "from": null,
@@ -2679,7 +2685,13 @@
       },
       {
         "from": 811022,
-        "to": 812737,
+        "to": 811654,
+        "reason": "GR #1514: the quiet receipt latches per repo and delivery class (publish.py), a receipt stops counting as payload evidence in both state derivations (statefold.py, stateview.py), their specimens, and the census row in docs/signal.md states the built form",
+        "issue": "#1514"
+      },
+      {
+        "from": 811654,
+        "to": 813369,
         "reason": "GR #1442: docs/skills.md states the flow toggle settings beside the settings they join; docs/flow.md states the plan's served-text naming",
         "issue": "#1442"
       }

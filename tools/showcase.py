@@ -492,6 +492,7 @@ def render_site(
     # fetches the live journal at view time; the generator renders
     # no feed for it.
     files["signaling/index.html"] = _signaling_page(stamp)
+    files["signaling/story.html"] = _signaling_story_page(stamp)
     return files
 
 
@@ -1002,6 +1003,8 @@ body {
   align-items: flex-start;
   font-size: 12px; color: var(--muted); margin: 0; }
 .legend > span { display: flex; align-items: center; }
+.legendstory { margin: 9px 0 0; font-size: .82rem; line-height: 1.45; }
+.legendstory a { color: var(--ink); text-decoration: underline; }
 .legend .sw { display: inline-block; width: 12px; height: 12px;
   border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
 .legend .sw.root { background: #0b0b0d; border: 1px solid var(--ink);
@@ -1394,6 +1397,8 @@ SIGNALING_BODY = """\
 <span><span class="sw wrkr"></span>Worker</span>
 <span><span class="sw hldr"></span>Job holder</span>
 <span><span class="sw jrnl"></span>Journal</span>
+<p class="legendstory"><a href="story.html">How this page got its
+shape — the signal chain&rsquo;s story</a></p>
 </div>
 </div>
 <button type="button" id="statusbtn" class="statusbtn"
@@ -3399,7 +3404,14 @@ function triggerEvidence(events) {
   const webhooks = new Map();
   let reported = null;
   for (const e of events) {
-    if (e.ingress === "github-webhook") {
+    // A repo's latest-delivery evidence counts only events a
+    // delivery derived (GR #1514): the intake's own receipts
+    // carry the webhook ingress too, and a quiet receipt read
+    // as a delivery makes a no-movement delivery stand as a
+    // movement — the host's fold reads it the same way, so
+    // the two lives cannot disagree.
+    if (e.ingress === "github-webhook" &&
+        normType(e.type) !== "trigger fired") {
       const short = shortRepo(e.repo || "");
       const ms = tsMs(e.occurred_at);
       if (ms && (!webhooks.has(short) ||
@@ -7958,6 +7970,62 @@ def _signaling_page(stamp: dict | None) -> str:
         stamp,
         stylesheet=None,
         head_extra=f"<style>\n{SIGNALING_CSS}</style>\n",
+    )
+
+
+# The signaling story (GR #1570): a living writeup whose chapters
+# are hand-authored prose, landed as the work they describe lands.
+# The fragment stands in tools/showcase/signaling-story.html; the
+# generator wraps it in the site chrome — the fragment is the only
+# hand-edited part, and the generated-surfaces check keeps the
+# emitted page honest against it.
+SIGNALING_STORY_CSS = """\
+.story section { margin: 0 0 2.6rem; }
+.story h2 { font-size: 1.45rem; margin: 0 0 .9rem; }
+.story h2 .chap { display: block; font-size: .78rem; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase; color: #e8c87a;
+  margin-bottom: .3rem; }
+.story p { line-height: 1.65; margin: 0 0 1rem; }
+.story ol.hops li, .story ul.verdicts li { line-height: 1.6;
+  margin-bottom: .55rem; }
+.story .tocome { opacity: .62; }
+.kicker { font-size: .85rem; letter-spacing: .12em;
+  text-transform: uppercase; color: #9aa5bb; margin: 0 0 .8rem; }
+.kicker a { color: #e8c87a; }
+.figrow { display: flex; gap: 1.2rem; flex-wrap: wrap;
+  margin: 1.2rem 0; }
+.fig { flex: 1 1 15rem; margin: 0; background: #12121c;
+  border: 1px solid #343444; border-radius: 10px; padding: 1rem; }
+.fig svg { width: 100%; height: auto; display: block; }
+.fig figcaption { font-size: .92rem; line-height: 1.5;
+  color: #cfd6e4; margin-top: .7rem; }
+.figbar { display: flex; height: 2rem; border-radius: 6px;
+  overflow: hidden; background: #343444; margin: 1.1rem 0 .5rem; }
+.figbar-fill { background: #e8764a; }
+.figbar-rest { flex: 1; }
+.figbar-key { font-size: .95rem; }
+.figbar-key .swatch { display: inline-block; width: .8rem;
+  height: .8rem; background: #e8764a; border-radius: 2px;
+  margin-right: .4rem; vertical-align: -1px; }
+details.depth { border: 1px solid #343444; border-radius: 10px;
+  padding: .8rem 1rem; margin: 1.1rem 0 0; background: #0d0d14; }
+details.depth summary { cursor: pointer; font-weight: 600;
+  color: #e8c87a; line-height: 1.45; }
+details.depth p { margin-top: .8rem; }
+"""
+
+
+def _signaling_story_page(stamp: dict | None) -> str:
+    fragment = (Path(__file__).resolve().parent / "showcase" /
+                "signaling-story.html").read_text(encoding="utf-8")
+    version = stamp["gameright"] if stamp else "unknown"
+    body = fragment.rstrip() + "\n" + _footer(version)
+    return _page(
+        "GameRight — signaling: the signal chain's story",
+        body,
+        stamp,
+        stylesheet="../style.css",
+        head_extra=f"<style>\n{SIGNALING_STORY_CSS}</style>\n",
     )
 
 
