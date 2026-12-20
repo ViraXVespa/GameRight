@@ -172,6 +172,7 @@ def prove_diff(
     job: str | None = None,
     baseline_base: str | None = None,
     change_base: str | None = None,
+    scope_paths: list[str] | None = None,
 ) -> Found:
     """Select the checks a change set needs, run them, one verdict.
 
@@ -213,6 +214,12 @@ def prove_diff(
     command carries both selectors. ``case_id`` and
     ``job`` name two different runs; given together they
     are refused, neither performed.
+
+    With ``scope_paths`` (issue #1544), the selection is
+    made over those paths alone — the caller's judgment
+    about which of the range's paths this run answers
+    for — while the range itself stands as the span the
+    range-reading checks judge.
 
     The run discipline (issue #747, the borrowable core of
     Atlas ADE's test stage) stands over the whole
@@ -287,6 +294,15 @@ def prove_diff(
             ],
             fields={"checks": 0},
         )
+    if scope_paths is not None:
+        # A scoped run (the re-gate's branch-side judgment, issue
+        # #1544): the selection — triggers, case reach, the
+        # always-run set's company — is made over the scoped
+        # paths alone. The range still stands as the run's span:
+        # the checks that read a range read the caller's span,
+        # never a wider one the caller did not name.
+        keep = set(scope_paths)
+        changed = [path for path in changed if path in keep]
 
     rules, rules_problem = prove_ruleset(root)
     if rules_problem:
