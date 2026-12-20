@@ -53,8 +53,13 @@ its checks state in its event, and a conflicted PR whose rollup
 word is ``none`` — zero CI runs — carries ``refs["checks"] == 0``
 with the fact named in its summary, so the signal names the
 standing diagnosis: conflict, not a CI failure (§5 #6). Webhook
-``check_run`` deliveries are not aggregated here, because one
-run's conclusion is not the rollup's state.
+``check_run`` deliveries derive the settled red (GR #1479):
+one run's conclusion is not a settlement, so a completed
+run's delivery is judged against the head's whole check set
+— read live where the deployment wires the read — through
+the watcher's verdict core, and only a settled red emits,
+as ``ci.red`` under the poll path's own key. Red-so-far and
+settled green emit nothing on this path.
 
 Conformance notes (the ruling's execution, 2026-12-17): the poll
 path consumes ``sources.py``'s records (``IssueRecord``,
@@ -662,7 +667,15 @@ class GitHubAdapter:
     def handle_webhook(self, event_name: str, payload: dict) -> list[Event]:
         from .github_webhook import events_from_webhook
 
-        events = events_from_webhook(self.config, event_name, payload, observed_at=self.clock())
+        # The settled-red derivation's live read (GR #1479):
+        # the source's, where the source offers one — the live
+        # source reads a head's check facts; the fixture board
+        # does not, and its deliveries derive nothing.
+        checks_reader = getattr(self.source, "checks_for", None)
+        events = events_from_webhook(
+            self.config, event_name, payload,
+            observed_at=self.clock(), checks_reader=checks_reader,
+        )
         for event in events:
             self.sink(event)
         return events

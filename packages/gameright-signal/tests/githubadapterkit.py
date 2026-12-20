@@ -105,6 +105,44 @@ def run(conclusion=None, status="COMPLETED"):
     return {"status": status, "conclusion": conclusion}
 
 
+def check_run_payload(*, action="completed", sha="abc1234def", prs=(11,),
+                      status="completed", conclusion="failure",
+                      completed_at="2026-12-17T05:20:00Z", name="tests",
+                      run_id=101, suite_id=55, repo=DD):
+    """One check_run delivery in the REST payload's shape: the
+    delivery's own run, its suite, and the PRs standing on its
+    head. The head's whole check set is NOT in the payload —
+    that is the derivation's live read, stubbed per test."""
+    return {
+        "action": action,
+        "repository": {"full_name": repo},
+        "check_run": {
+            "id": run_id,
+            "name": name,
+            "head_sha": sha,
+            "status": status,
+            "conclusion": conclusion,
+            "completed_at": completed_at,
+            "check_suite": {"id": suite_id},
+            "pull_requests": [
+                {"number": n,
+                 "head": {"ref": "seat/fixture", "sha": sha},
+                 "base": {"ref": "main", "sha": "0000000aaa"}}
+                for n in prs
+            ],
+            "html_url": f"https://github.com/{repo}/runs/{run_id}",
+        },
+    }
+
+
+def checks_facts(runs, suites):
+    """A checks_reader stub standing on stated facts: the
+    (runs, suites) a live read of the head would return."""
+    def read(repo, sha):
+        return runs, suites
+    return read
+
+
 def make_issue(repo=DD, number=7, **overrides):
     fields = dict(
         repo=repo, number=number, title="A fixture issue", state="open",

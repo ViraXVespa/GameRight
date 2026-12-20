@@ -1079,7 +1079,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 70105,
+    "bytes": 70372,
     "raises": [
       {
         "from": null,
@@ -1320,6 +1320,12 @@
         "to": 70105,
         "reason": "GR #1309: the component-guides total takes up the same signal.md growth (+756, the staffing consumer census entry) against the main that moved under the resume (PR #1524's landing banked its own docs growth first); the file-level raise stands recorded above it",
         "issue": "#1309"
+      },
+      {
+        "from": 70105,
+        "to": 70372,
+        "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
+        "issue": "#1479"
       }
     ]
   },
@@ -1913,7 +1919,7 @@
   },
  {
     "component": "guides",
-    "bytes": 803138,
+    "bytes": 803405,
     "raises": [
       {
         "from": null,
@@ -2502,6 +2508,12 @@
         "to": 803138,
         "reason": "GR #1309: the component-guides total takes up the same signal.md growth (+756, the staffing consumer census entry) against the main that moved under the resume (PR #1524's landing banked its own docs growth first); the file-level raise stands recorded above it",
         "issue": "#1309"
+      },
+      {
+        "from": 803138,
+        "to": 803405,
+        "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
+        "issue": "#1479"
       }
     ]
   },

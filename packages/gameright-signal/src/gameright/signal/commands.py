@@ -83,9 +83,18 @@ def serve_cmd(ctx) -> tuple[str, dict]:
             principal_login=config.get("principal_login", ""),
             claim_boards=dict(config.get("claim_boards", {})),
         )
+        # The settled-red derivation's live read (GR #1479):
+        # a deployment's serve judges check-run deliveries
+        # against the head's whole check set, read through
+        # the live source. The bare serve below wires none —
+        # no deployment stands behind it, so no GitHub read
+        # is configured and its deliveries derive nothing.
+        from .github_live import GhCliSource
+
         serve(config["journal"], config["tokens"], config["webhook_secret"], config["host"],
               int(config["port"]), adapter_config,
-              view_scope=tuple(config.get("view_scope") or ()) or None)
+              view_scope=tuple(config.get("view_scope") or ()) or None,
+              checks_reader=GhCliSource().checks_for)
     else:
         serve(
             getattr(ctx.args, "journal"),
