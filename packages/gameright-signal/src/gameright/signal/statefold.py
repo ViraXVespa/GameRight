@@ -1199,13 +1199,40 @@ def build_record(pairs: list, *, now: float, samples: list,
     return record
 
 
+def bounded_triggers(triggers: dict) -> dict:
+    """The triggers' evidence bounded to what any reader
+    reads: the latest firing per trigger and repo (the only
+    firing the page's fold ever reads — triggerFiring takes
+    the latest of a row's firings and nothing else), with
+    the webhook and reported reads carried whole, as the
+    small scalars they are. The input is not mutated; the
+    carried firings are the record's own objects."""
+    triggers = dict(triggers or {})
+    latest: dict = {}
+    for f in triggers.get("fired") or []:
+        slot = (f.get("key") or "", f.get("repo") or "")
+        if slot not in latest or \
+                (f.get("at") or 0) >= (latest[slot].get("at") or 0):
+            latest[slot] = f
+    triggers["fired"] = sorted(
+        latest.values(), key=lambda f: f.get("at") or 0)
+    return triggers
+
+
 def diff_records(old: dict, new: dict) -> tuple[dict, dict]:
     """The patch between two state records: the subjects
     whose standing record changed (carried whole), the keys
     that stood in the old record and stand no longer, and
-    the triggers' evidence where it moved. The figures, the
-    counts and the series are not diffed — a patch carries
-    them fresh, whole, as the small aggregates they are."""
+    the triggers' evidence where it moved — bounded to the
+    latest firing per trigger and repo (GR #1497): the
+    evidence's whole history is the full record's to carry,
+    and a patch that re-shipped it on every firing shipped
+    the fold, not the delta — the page's read of the
+    evidence is the latest firing per row, so the bounded
+    form is the whole of what the patch's reader consumes.
+    The figures, the counts and the series are not diffed
+    — a patch carries them fresh, whole, as the small
+    aggregates they are."""
     subjects: dict = {}
     removals: dict = {}
     for section in ("items", "workers", "desks"):
@@ -1221,7 +1248,7 @@ def diff_records(old: dict, new: dict) -> tuple[dict, dict]:
     if old.get("gpu") != new.get("gpu"):
         subjects["gpu"] = new["gpu"]
     if old.get("triggers") != new.get("triggers"):
-        subjects["triggers"] = new["triggers"]
+        subjects["triggers"] = bounded_triggers(new["triggers"])
     return subjects, removals
 
 
@@ -1274,18 +1301,9 @@ def bounded_record(record: dict) -> dict:
         desks[name] = {**d, "workers": [
             key for key in d.get("workers") or []
             if key in open_workers]}
-    triggers = dict(record.get("triggers") or {})
-    latest: dict = {}
-    for f in triggers.get("fired") or []:
-        slot = (f.get("key") or "", f.get("repo") or "")
-        if slot not in latest or \
-                (f.get("at") or 0) >= (latest[slot].get("at") or 0):
-            latest[slot] = f
-    triggers["fired"] = sorted(
-        latest.values(), key=lambda f: f.get("at") or 0)
     bounded = dict(record)
     bounded["items"] = items
     bounded["workers"] = open_workers
     bounded["desks"] = desks
-    bounded["triggers"] = triggers
+    bounded["triggers"] = bounded_triggers(record.get("triggers"))
     return bounded

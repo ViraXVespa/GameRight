@@ -918,7 +918,14 @@ wait): the subjects whose standing record changed since
 the reader's cursor, the removals, the fresh aggregates,
 and the transient movements themselves — the only events
 the state life ever carries, riding in for the travellers
-and the settle render. A cursor the host cannot honor —
+and the settle render. The patch's triggers leg is
+bounded the same way (#1497): it carries the evidence's
+latest firing per trigger and repo — the only firing the
+page's fold ever reads — with the webhook and reported
+reads whole, never the window's firing history, which
+stands in the full record alone; a patch that re-shipped
+the history on every firing shipped the fold, not the
+delta, whatever its label said. A cursor the host cannot honor —
 ahead of the head, or older than the window's first
 standing sequence — is answered with a fresh full record
 under `reset`, never a wrong patch. The Users series

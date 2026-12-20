@@ -193,6 +193,61 @@ class PatchTests(unittest.TestCase):
         self.assertEqual(subjects, {})
         self.assertEqual(removals, {})
 
+    def test_a_patch_bounds_the_triggers_evidence_to_the_latest(self):
+        # GR #1497: the patch's triggers leg carries the
+        # latest firing per trigger and repo — the only
+        # firing the page's fold reads — never the window's
+        # firing history. A delta of one firing over a
+        # history of hundreds patches the bounded set, so
+        # the answer's size is the movement's, not the
+        # window's.
+        history = [
+            ev("trigger.fired", NOW - 5000 + i * 10,
+               repo="ViraXVespa/GameRight",
+               refs={"trigger": "wiring-consumer",
+                     "outcome": "delivered", "detail": ""})
+            for i in range(200)
+        ] + [
+            ev("trigger.fired", NOW - 4000 + i * 10,
+               repo="ViraXVespa/DepthDriver",
+               refs={"trigger": "wiring-consumer",
+                     "outcome": "delivered", "detail": ""})
+            for i in range(50)
+        ] + [
+            ev("trigger.fired", NOW - 3000 + i * 10,
+               repo="ViraXVespa/GameRight",
+               refs={"trigger": "router-listen",
+                     "outcome": "quiet", "detail": ""})
+            for i in range(50)
+        ]
+        old = record(history)
+        self.assertEqual(len(old["triggers"]["fired"]), 300)
+        new = record(history + [
+            ev("trigger.fired", NOW - 100,
+               repo="ViraXVespa/GameRight",
+               refs={"trigger": "wiring-consumer",
+                     "outcome": "delivered", "detail": "the delta"}),
+        ])
+        subjects, removals = statefold.diff_records(old, new)
+        self.assertEqual(removals, {})
+        fired = subjects["triggers"]["fired"]
+        # Three (trigger, repo) slots stand in the history;
+        # the patch carries the latest of each, no more.
+        self.assertEqual(len(fired), 3)
+        latest = {f["key"]: f for f in fired
+                  if f["repo"] == "ViraXVespa/GameRight"}
+        self.assertEqual(latest["wiring-consumer"]["at"], NOW - 100)
+        self.assertEqual(latest["wiring-consumer"]["detail"],
+                         "the delta")
+        self.assertEqual(latest["router-listen"]["at"],
+                         NOW - 3000 + 49 * 10)
+        # The bounded form is the full record's own latest
+        # set: what the page reads after the patch is what
+        # it would read from the record itself.
+        self.assertEqual(
+            fired, statefold.bounded_triggers(new["triggers"])
+            ["fired"])
+
 
 class BoundedRecordTests(unittest.TestCase):
     """GR #1354: the bounded initial record — the first

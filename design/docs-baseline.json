@@ -1073,7 +1073,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 67710,
+    "bytes": 68107,
     "raises": [
       {
         "from": null,
@@ -1290,6 +1290,12 @@
         "to": 67710,
         "reason": "the scope rule and the two consumers' census rows, GR #1498's design record",
         "issue": "#1498"
+      },
+      {
+        "from": 67710,
+        "to": 68107,
+        "reason": "GR #1497: the patch contract's bounded triggers leg stated in docs/signal.md",
+        "issue": "#1497"
       }
     ]
   },
@@ -1883,7 +1889,7 @@
  },
  {
     "component": "guides",
-    "bytes": 799096,
+    "bytes": 799493,
     "raises": [
       {
         "from": null,
@@ -2442,6 +2448,12 @@
         "to": 799096,
         "reason": "the scope rule and the two consumers' census rows, GR #1498's design record",
         "issue": "#1498"
+      },
+      {
+        "from": 799096,
+        "to": 799493,
+        "reason": "GR #1497: the patch contract's bounded triggers leg stated in docs/signal.md",
+        "issue": "#1497"
       }
     ]
   },
