@@ -8,7 +8,10 @@ classes — and the two directions of its standing text
 (the dispatch store's ``- **key:** value`` grammar, so
 the house's record readers meet one form). The append
 op and the store resolution live in ``statusseat``;
-the table read in ``statusseattable``. The parse is
+the table read in ``statusseattable``; the store's
+resolution (_store_path) also lives here, so neither
+reader imports the append module and no cycle stands.
+The parse is
 strict by design: any defect — a missing field, a span
 that is not a whole non-negative second count, an
 unknown build class — raises the record family's
@@ -19,6 +22,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
+
+from . import statuspacket
+from .found import _root
 
 
 class Refusal(Exception):
@@ -153,3 +160,27 @@ def parse_record(text: str, where: str) -> SeatRecord:
         spans={name: span(name) for name in SPAN_FIELDS},
         regates=regates,
     )
+
+
+STORE_REL = "seat-spans.d"
+STORE_README = "README.md"
+
+
+def _store_path(ctx) -> Path:
+    """The store, resolved in the order the module head
+    states. With --store the config is never loaded."""
+    store = str(getattr(ctx.args, "store", "") or "")
+    if store:
+        return Path(store).expanduser().resolve()
+    root = _root(ctx)
+    config, problems = statuspacket.load_config(root)
+    if problems:
+        raise Refusal(
+            "config",
+            "the status config could not be read: " + "; ".join(problems),
+        )
+    requester = str(getattr(ctx.args, "requester", "") or "default")
+    watch = statuspacket.resolve_watch(config, requester, None, "")
+    if watch.seat_spans:
+        return Path(watch.seat_spans).expanduser().resolve()
+    return root / STORE_REL
