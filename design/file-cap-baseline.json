@@ -52,9 +52,9 @@
   "bytes": 10488
  },
  {
-    "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 159200
-  },
+  "path": "packages/gameright-core/src/gameright/core/definitions.py",
+  "bytes": 159201
+ },
  {
   "path": "packages/gameright-core/src/gameright/core/deps.py",
   "bytes": 26534
@@ -252,17 +252,9 @@
   "bytes": 164192
  },
  {
-    "path": "packages/gameright-core/src/gameright/core/statusactive.py",
-    "bytes": 25896,
-    "raises": [
-      {
-        "from": 23972,
-        "to": 25896,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
+  "path": "packages/gameright-core/src/gameright/core/statusactive.py",
+  "bytes": 23972
+ },
  {
   "path": "packages/gameright-core/src/gameright/core/statusbullets.py",
   "bytes": 23116
@@ -272,41 +264,13 @@
   "bytes": 10287
  },
  {
-    "path": "packages/gameright-core/src/gameright/core/statusclaimassign.py",
-    "bytes": 20050,
-    "raises": [
-      {
-        "from": null,
-        "to": 20050,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
+  "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
+  "bytes": 44233
+ },
  {
-    "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
-    "bytes": 61623,
-    "raises": [
-      {
-        "from": 44233,
-        "to": 61623,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
- {
-    "path": "packages/gameright-core/src/gameright/core/statusclaimssweep.py",
-    "bytes": 47452,
-    "raises": [
-      {
-        "from": 34171,
-        "to": 47452,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
+  "path": "packages/gameright-core/src/gameright/core/statusclaimssweep.py",
+  "bytes": 34171
+ },
  {
   "path": "packages/gameright-core/src/gameright/core/statusdecisions.py",
   "bytes": 56803
@@ -356,17 +320,9 @@
   "bytes": 29145
  },
  {
-    "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
-    "bytes": 170409,
-    "raises": [
-      {
-        "from": 162376,
-        "to": 170409,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
+  "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
+  "bytes": 162376
+ },
  {
   "path": "packages/gameright-core/src/gameright/core/statusprjudge.py",
   "bytes": 13332
@@ -384,9 +340,9 @@
   "bytes": 25535
  },
  {
-    "path": "packages/gameright-core/src/gameright/core/statusreport.py",
-    "bytes": 23176
-  },
+  "path": "packages/gameright-core/src/gameright/core/statusreport.py",
+  "bytes": 23177
+ },
  {
   "path": "packages/gameright-core/src/gameright/core/statusrows.py",
   "bytes": 25732
@@ -652,9 +608,9 @@
   "bytes": 52328
  },
  {
-    "path": "packages/gameright-core/tests/test_statusactive.py",
-    "bytes": 16866
-  },
+  "path": "packages/gameright-core/tests/test_statusactive.py",
+  "bytes": 16870
+ },
  {
   "path": "packages/gameright-core/tests/test_statusbullets.py",
   "bytes": 17555
@@ -664,33 +620,13 @@
   "bytes": 10175
  },
  {
-    "path": "packages/gameright-core/tests/test_statusclaimassign.py",
-    "bytes": 15883,
-    "raises": [
-      {
-        "from": null,
-        "to": 15883,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
+  "path": "packages/gameright-core/tests/test_statusclaims.py",
+  "bytes": 33421
+ },
  {
-    "path": "packages/gameright-core/tests/test_statusclaims.py",
-    "bytes": 33419
-  },
- {
-    "path": "packages/gameright-core/tests/test_statusclaimssweep.py",
-    "bytes": 22943,
-    "raises": [
-      {
-        "from": 22940,
-        "to": 22943,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
+  "path": "packages/gameright-core/tests/test_statusclaimssweep.py",
+  "bytes": 22940
+ },
  {
   "path": "packages/gameright-core/tests/test_statusclosure.py",
   "bytes": 10109
@@ -708,17 +644,9 @@
   "bytes": 14781
  },
  {
-    "path": "packages/gameright-core/tests/test_statusflow.py",
-    "bytes": 13383,
-    "raises": [
-      {
-        "from": 13325,
-        "to": 13383,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
+  "path": "packages/gameright-core/tests/test_statusflow.py",
+  "bytes": 13325
+ },
  {
   "path": "packages/gameright-core/tests/test_statusgatecheck.py",
   "bytes": 11111
@@ -1285,7 +1213,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 34330,
+    "bytes": 34244,
     "raises": [
       {
         "from": 28449,
@@ -1298,12 +1226,6 @@
         "to": 34244,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
-      },
-      {
-        "from": 34244,
-        "to": 34330,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
       }
     ]
   },
@@ -1346,33 +1268,17 @@
     ]
   },
  {
-    "path": "packages/gameright-signal/src/gameright/signal/github_live.py",
-    "bytes": 11702,
-    "raises": [
-      {
-        "from": 11483,
-        "to": 11702,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/src/gameright/signal/github_live.py",
+  "bytes": 11483
+ },
  {
   "path": "packages/gameright-signal/src/gameright/signal/github_webhook.py",
   "bytes": 13887
  },
  {
-    "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
-    "bytes": 28242,
-    "raises": [
-      {
-        "from": 27697,
-        "to": 28242,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
+  "bytes": 27697
+ },
  {
   "path": "packages/gameright-signal/src/gameright/signal/gpuaccount.py",
   "bytes": 22466
@@ -1478,56 +1384,24 @@
   ]
  },
  {
-    "path": "packages/gameright-signal/src/gameright/signal/setup.py",
-    "bytes": 15583,
-    "raises": [
-      {
-        "from": 15354,
-        "to": 15583,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/src/gameright/signal/setup.py",
+  "bytes": 15354
+ },
  {
-    "path": "packages/gameright-signal/src/gameright/signal/sources.py",
-    "bytes": 11766,
-    "raises": [
-      {
-        "from": 11467,
-        "to": 11766,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/src/gameright/signal/sources.py",
+  "bytes": 11467
+ },
  {
-    "path": "packages/gameright-signal/src/gameright/signal/sources_live.py",
-    "bytes": 12916,
-    "raises": [
-      {
-        "from": 12697,
-        "to": 12916,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/src/gameright/signal/sources_live.py",
+  "bytes": 12697
+ },
  {
-    "path": "packages/gameright-signal/src/gameright/signal/staffing.py",
-    "bytes": 17889,
-    "raises": [
-      {
-        "from": 17206,
-        "to": 17889,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/src/gameright/signal/staffing.py",
+  "bytes": 17206
+ },
  {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 59883,
+    "bytes": 61436,
     "raises": [
       {
         "from": 57162,
@@ -1540,18 +1414,30 @@
         "to": 59883,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
+      },
+      {
+        "from": 59883,
+        "to": 61436,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
       }
     ]
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 95255,
+    "bytes": 97159,
     "raises": [
       {
         "from": 89646,
         "to": 95255,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
+      },
+      {
+        "from": 95255,
+        "to": 97159,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
       }
     ]
   },
@@ -1680,24 +1566,16 @@
   ]
  },
  {
-    "path": "packages/gameright-signal/tests/test_staffing.py",
-    "bytes": 18436,
-    "raises": [
-      {
-        "from": 16365,
-        "to": 18436,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/tests/test_staffing.py",
+  "bytes": 16365
+ },
  {
   "path": "packages/gameright-signal/tests/test_state_route.py",
   "bytes": 13987
  },
  {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 37966,
+    "bytes": 40830,
     "raises": [
       {
         "from": 31596,
@@ -1710,13 +1588,27 @@
         "to": 37966,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
+      },
+      {
+        "from": 37966,
+        "to": 40830,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
       }
     ]
   },
  {
-  "path": "packages/gameright-signal/tests/test_stateview.py",
-  "bytes": 30147
- },
+    "path": "packages/gameright-signal/tests/test_stateview.py",
+    "bytes": 32010,
+    "raises": [
+      {
+        "from": 30147,
+        "to": 32010,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/tests/test_trigger_receipts.py",
   "bytes": 13800
@@ -1727,7 +1619,7 @@
  },
  {
     "component": "core",
-    "bytes": 5361823,
+    "bytes": 5274324,
     "raises": [
       {
         "from": 5250151,
@@ -1746,12 +1638,6 @@
         "to": 5274324,
         "reason": "docs/flow.md",
         "issue": "#1442"
-      },
-      {
-        "from": 5274324,
-        "to": 5361823,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
       }
     ]
   },
@@ -1793,7 +1679,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1559164,
+    "bytes": 1562997,
     "raises": [
       {
         "from": 1430600,
@@ -1827,9 +1713,9 @@
       },
       {
         "from": 1554813,
-        "to": 1559164,
-        "reason": "GR #1460 merge-up: PR #1599's landed growth re-derived on the merged tree under this issue's standing raise pair",
-        "issue": "#1460"
+        "to": 1562997,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
       }
     ]
   }
