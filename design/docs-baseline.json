@@ -1328,18 +1328,6 @@
         "issue": "#1479"
       },
       {
-        "from": 70105,
-        "to": 70253,
-        "reason": "GR #1461's standing-form statement in docs/signal.md: the head's name and the chain's unparented form stated where the retired form stood",
-        "issue": "#1461"
-      },
-      {
-        "from": 70372,
-        "to": 70520,
-        "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1479's re-claim landed under it)",
-        "issue": "#1461"
-      },
-      {
         "from": 69349,
         "to": 70166,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
@@ -2550,18 +2538,6 @@
         "to": 803405,
         "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
         "issue": "#1479"
-      },
-      {
-        "from": 803138,
-        "to": 803286,
-        "reason": "GR #1461's standing-form statement in docs/signal.md: the head's name and the chain's unparented form stated where the retired form stood",
-        "issue": "#1461"
-      },
-      {
-        "from": 803405,
-        "to": 803553,
-        "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1479's re-claim landed under it)",
-        "issue": "#1461"
       },
       {
         "from": 802382,
