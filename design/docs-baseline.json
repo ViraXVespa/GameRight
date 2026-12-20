@@ -1079,7 +1079,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 70922,
+    "bytes": 71189,
     "raises": [
       {
         "from": null,
@@ -1331,6 +1331,18 @@
         "from": 70166,
         "to": 70922,
         "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1464"
+      },
+      {
+        "from": 70105,
+        "to": 70372,
+        "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
+        "issue": "#1479"
+      },
+      {
+        "from": 70922,
+        "to": 71189,
+        "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
       }
     ]
@@ -1925,7 +1937,7 @@
   },
  {
     "component": "guides",
-    "bytes": 803955,
+    "bytes": 804222,
     "raises": [
       {
         "from": null,
@@ -2525,6 +2537,18 @@
         "from": 803199,
         "to": 803955,
         "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
+        "issue": "#1464"
+      },
+      {
+        "from": 803138,
+        "to": 803405,
+        "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
+        "issue": "#1479"
+      },
+      {
+        "from": 803955,
+        "to": 804222,
+        "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
       }
     ]

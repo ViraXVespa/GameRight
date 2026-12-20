@@ -126,6 +126,107 @@ class WebhookPullRequestsTest(unittest.TestCase):
             ["pr.closed"])
 
 
+class WebhookCheckRunSettlementTest(unittest.TestCase):
+    """The settled-red derivation (GR #1479): a completed
+    check run's delivery judged against the head's whole
+    check set, through the verdict core. Only a settled red
+    emits — red-so-far and settled green are silences, and a
+    delivery alone never fabricates a settlement."""
+
+    RED_RUNS = [
+        {"name": "tests", "status": "completed", "conclusion": "failure", "suite": 55},
+        {"name": "lint", "status": "completed", "conclusion": "success", "suite": 55},
+    ]
+    SUITES = [{"id": 55, "status": "completed", "expected": 2}]
+
+    def derive(self, payload, reader):
+        return gw.events_from_webhook(CONFIG, "check_run", payload,
+                                      observed_at=NOW, checks_reader=reader)
+
+    def test_settled_red_fires_ci_red(self):
+        events = self.derive(check_run_payload(), checks_facts(self.RED_RUNS, self.SUITES))
+        self.assertEqual(types(events), ["ci.red"])
+        event = events[0]
+        self.assertEqual(event.provenance, "observed")
+        self.assertEqual(event.ingress, "github-webhook")
+        self.assertEqual(event.repo, DD)
+        self.assertEqual(event.refs["pr"], 11)
+        self.assertEqual(event.refs["head_sha"], "abc1234def")
+        self.assertEqual(event.refs["checks_state"], "failure")
+        self.assertEqual(event.refs["failing"], ["tests"])
+        self.assertIn("tests (failure)", event.summary)
+        # The poll path's own key: the two paths' settled reds
+        # are one event to the router.
+        self.assertEqual(event.source_key, f"github:{DD}:pr:11:ci.red@abc1234def")
+
+    def test_red_so_far_fires_nothing(self):
+        runs = [
+            {"name": "tests", "status": "completed", "conclusion": "failure", "suite": 55},
+            {"name": "lint", "status": "in_progress", "conclusion": None, "suite": 55},
+        ]
+        events = self.derive(check_run_payload(), checks_facts(runs, self.SUITES))
+        self.assertEqual(events, [])
+
+    def test_a_suite_still_open_fires_nothing(self):
+        suites = [{"id": 55, "status": "in_progress", "expected": 2}]
+        events = self.derive(check_run_payload(), checks_facts(self.RED_RUNS, suites))
+        self.assertEqual(events, [])
+
+    def test_a_suite_count_unmet_fires_nothing(self):
+        suites = [{"id": 55, "status": "completed", "expected": 3}]
+        events = self.derive(check_run_payload(), checks_facts(self.RED_RUNS, suites))
+        self.assertEqual(events, [])
+
+    def test_the_glitch_shape_holds_the_verdict(self):
+        # A conclusion riding an uncompleted status: the
+        # verdict core's held shape, never fired on.
+        runs = [
+            {"name": "tests", "status": "in_progress", "conclusion": "failure", "suite": 55},
+            {"name": "lint", "status": "completed", "conclusion": "success", "suite": 55},
+        ]
+        events = self.derive(check_run_payload(), checks_facts(runs, self.SUITES))
+        self.assertEqual(events, [])
+
+    def test_settled_green_fires_nothing(self):
+        runs = [
+            {"name": "tests", "status": "completed", "conclusion": "success", "suite": 55},
+            {"name": "docs", "status": "completed", "conclusion": "skipped", "suite": 55},
+        ]
+        events = self.derive(check_run_payload(), checks_facts(runs, self.SUITES))
+        self.assertEqual(events, [])
+
+    def test_no_reader_derives_nothing(self):
+        events = gw.events_from_webhook(CONFIG, "check_run", check_run_payload(),
+                                        observed_at=NOW)
+        self.assertEqual(events, [])
+
+    def test_a_failed_read_derives_nothing(self):
+        events = self.derive(check_run_payload(), lambda repo, sha: None)
+        self.assertEqual(events, [])
+
+    def test_an_uncompleted_action_never_reads(self):
+        def forbidden(repo, sha):
+            raise AssertionError("the read was consulted for an uncompleted delivery")
+
+        events = self.derive(check_run_payload(action="created"), forbidden)
+        self.assertEqual(events, [])
+
+    def test_a_head_the_pr_left_behind_derives_nothing(self):
+        payload = check_run_payload()
+        payload["check_run"]["pull_requests"][0]["head"]["sha"] = "someolderhead"
+        def forbidden(repo, sha):
+            raise AssertionError("the read was consulted for a stale head")
+
+        events = self.derive(payload, forbidden)
+        self.assertEqual(events, [])
+
+    def test_two_prs_on_one_head_each_fire(self):
+        events = self.derive(check_run_payload(prs=(11, 12)),
+                             checks_facts(self.RED_RUNS, self.SUITES))
+        self.assertEqual(types(events), ["ci.red", "ci.red"])
+        self.assertEqual([e.refs["pr"] for e in events], [11, 12])
+
+
 # ----------------------------------------------------------------
 # Poll fixtures — the sources.py fixture board. The board's clock
 # stamps every mutation, so a step in a test is: set the clock to
@@ -176,6 +277,26 @@ class CrossPathDedupeTest(unittest.TestCase):
         payload = issue_payload("closed", state="closed")
         events = gw.events_from_webhook(CONFIG, "issues", payload, observed_at=NOW)
         self.assertEqual(events[0].source_hash, hash_record({"issue": payload["issue"]}))
+
+    def test_ci_red_keys_match(self):
+        # The settled red by webhook and by poll is one event:
+        # the same dedupe key, so the router fires it once
+        # whichever path derives it first (GR #1479).
+        runs = [
+            {"name": "tests", "status": "completed", "conclusion": "failure", "suite": 55},
+            {"name": "lint", "status": "completed", "conclusion": "success", "suite": 55},
+        ]
+        suites = [{"id": 55, "status": "completed", "expected": 2}]
+        webhook = gw.events_from_webhook(
+            CONFIG, "check_run", check_run_payload(), observed_at=NOW,
+            checks_reader=checks_facts(runs, suites))
+        board = FixtureGitHub(now=E("2026-12-17T05:00:00Z"))
+        board.add_pr(make_pr(checks="pending"))
+        state = baselined(board)
+        board.set_pr(DD, 11, checks="failure")
+        polled, _ = poll(board, state)
+        self.assertEqual(types(polled), ["ci.red"])
+        self.assertEqual(webhook[0].dedupe_key, polled[0].dedupe_key)
 
 
 # ----------------------------------------------------------------
