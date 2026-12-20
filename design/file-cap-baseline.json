@@ -7325,7 +7325,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 13922,
+    "bytes": 14127,
     "raises": [
       {
         "from": null,
@@ -7362,6 +7362,12 @@
         "to": 13922,
         "reason": "GR #1377: the facepalm event \u2014 the envelope denomination and refusal, the deriver module, the publish route's facepalm fields, the fold skips in the host fold and the SQL view, and their specimens",
         "issue": "#1377"
+      },
+      {
+        "from": 13922,
+        "to": 14127,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -7727,7 +7733,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
-    "bytes": 16970,
+    "bytes": 17586,
     "raises": [
       {
         "from": null,
@@ -7746,6 +7752,12 @@
         "to": 16978,
         "reason": "The door supply (issue #1157): the door field across the signal envelope, worker record, emit wrapper, runtime adapter, publish serve form and definitions, with its specimens.",
         "issue": "#1157"
+      },
+      {
+        "from": 16978,
+        "to": 17586,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -7769,7 +7781,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/sources.py",
-    "bytes": 10865,
+    "bytes": 11467,
     "raises": [
       {
         "from": null,
@@ -7794,6 +7806,12 @@
         "to": 10865,
         "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
         "issue": "#1229"
+      },
+      {
+        "from": 10865,
+        "to": 11467,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -7811,7 +7829,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/staffing.py",
-    "bytes": 14962,
+    "bytes": 17206,
     "raises": [
       {
         "from": null,
@@ -7824,6 +7842,12 @@
         "to": 14995,
         "reason": "Issue #1045: the sustained-condition primitive \u2014 the new sustained.py module and its specimens, the staffing evaluation's delegation to it, and the signal component's growth by exactly this change",
         "issue": "#1045"
+      },
+      {
+        "from": 14995,
+        "to": 17206,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -8015,13 +8039,19 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_emit_command.py",
-    "bytes": 12891,
+    "bytes": 14541,
     "raises": [
       {
         "from": null,
         "to": 12891,
         "reason": "the door resolution and its specimens: the emit-command suite carries the resolution's three outcomes end to end, and the definition's statements grew in envelope, definitions and sources (GR #1229)",
         "issue": "#1229"
+      },
+      {
+        "from": 12891,
+        "to": 14541,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -8183,13 +8213,19 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_runtime_adapter.py",
-    "bytes": 11897,
+    "bytes": 12806,
     "raises": [
       {
         "from": null,
         "to": 11908,
         "reason": "Issue #1018: the runtime adapter of record, the live session-file source, and the adapter's proof file land as their own modules \u2014 the growth is the build itself, as the queue and GitHub adapters of record stand in this baseline",
         "issue": "#1018"
+      },
+      {
+        "from": 11908,
+        "to": 12806,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -8225,13 +8261,19 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_staffing.py",
-    "bytes": 12202,
+    "bytes": 16365,
     "raises": [
       {
         "from": null,
         "to": 12212,
         "reason": "Issue #1056: the pool-staffing signal's build \u2014 the new staffing module, its tests, the command handler's growth, one catalogue line in router.py, the MCP classification line in core, and the two component totals' growth by exactly this change, composed on current main's baseline",
         "issue": "#1056"
+      },
+      {
+        "from": 12212,
+        "to": 16365,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   },
@@ -9113,7 +9155,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1294167,
+    "bytes": 1305060,
     "raises": [
       {
         "from": null,
@@ -9444,6 +9486,12 @@
         "to": 1294167,
         "reason": "GR #1251 cure: the watch read rides its own read \u2014 watch_ps, the _run_ps refactor, the budget specimen and the live-source watch tests",
         "issue": "#1251"
+      },
+      {
+        "from": 1294167,
+        "to": 1305060,
+        "reason": "GR #1453: the read-only class stated in the staffing module, its docs passage, and its specimens",
+        "issue": "#1453"
       }
     ]
   }
