@@ -3677,6 +3677,13 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": feed}
         page = self._open(holder, dsf=2)
         try:
+            # The full-set scene is the specimen (GR
+            # #1545: GR #1464's defaults stand the
+            # triggers layer down in a fresh view, and
+            # the journal stands down with its traffic —
+            # the set is stood here as in every sibling
+            # specimen).
+            self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const g = document.querySelector(
                 '#tree [data-node="journal"]');
