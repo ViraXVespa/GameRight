@@ -184,6 +184,25 @@ class RemakeTests(unittest.TestCase):
         self.assertEqual(second.fields["remade"], "")
         self.assertEqual(second.fields["files"], "")
 
+    def test_an_earlier_partial_runs_residue_stands_staged(self):
+        # The failure-cure-rerun shape: a render already ran
+        # (by hand, standing in for an earlier run of the act
+        # that a refusal cut short), so this run's renders
+        # change nothing — yet the remade file stands
+        # unstaged against HEAD, and the composed set the
+        # seat's commit carries must still stage it.
+        (self.tree.work / "design" / "roadmap.yaml").write_text(
+            roadmap_yaml("Second piece"), encoding="utf-8"
+        )
+        commit_all(self.tree.work, "The source moved; the render did not")
+        render_roadmap(self.tree.work)
+        self.assertEqual(self.tree.staged(), [])
+        found = generate_all_run(self.tree.work, pull=False)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["remade"], "")
+        self.assertIn("ROADMAP.md", found.fields["files"])
+        self.assertIn("ROADMAP.md", self.tree.staged())
+
     def test_the_cli_form_runs_the_act(self):
         stream = io.StringIO()
         code = cli.main(

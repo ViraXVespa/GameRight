@@ -514,9 +514,20 @@ def generate_all_run(root: Path, *, pull: bool = True) -> Found:
                     "remade": ",".join(remade),
                 },
             )
-        staged = sorted(
-            path for paths in remade.values() for path in paths
+        # The staged set is read back from the index, not
+        # from this run's render delta: an earlier partial
+        # run of the act (a refusal cured, the act re-run)
+        # leaves its remade files standing unstaged, and
+        # the composed set the seat's commit must carry is
+        # every declared output standing changed against
+        # HEAD, whenever the act's renders changed it.
+        code, out, _err = _git(
+            top, "diff", "--cached", "--name-only", "--", *addable
         )
+        if code == 0:
+            staged = sorted(
+                line for line in out.splitlines() if line.strip()
+            )
     for key in declared:
         if key in remade:
             lines.append(f"Remade: the {key} surface.")
