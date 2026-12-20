@@ -12,9 +12,10 @@ from __future__ import annotations
 import unittest
 
 from gameright.signal.landingclose import (
-    Acts, checks_summary, derive_receipt, derive_record,
-    has_marker, marker, pickup_disposition, plan_closing,
-    prove_summary)
+    checks_summary, has_marker, marker, pickup_disposition,
+    plan_closing, prove_summary)
+from gameright.signal.landingrecord import (
+    Acts, derive_receipt, derive_record)
 from gameright.signal.landingcheck import NAMED, SWEEP
 
 REPO = "ViraXVespa/GameRight"

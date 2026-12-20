@@ -16,8 +16,9 @@ from datetime import datetime, timezone
 
 from gameright.signal.landingcheck import SWEEP
 from gameright.signal.landingclose import (
-    Acts, checks_summary, derive_receipt, derive_record,
-    marker, pickup_disposition, plan_closing)
+    checks_summary, marker, pickup_disposition, plan_closing)
+from gameright.signal.landingrecord import (
+    Acts, derive_receipt, derive_record)
 
 from landing_pool import ENTRIES
 

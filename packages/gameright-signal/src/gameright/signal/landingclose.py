@@ -1,87 +1,55 @@
-"""The landing closing (issue #1500): the four closing
-acts' derivation, pure.
+"""The landing closing (issue #1500): the four
+closing acts' judgment, pure.
 
-The Author's ruling (2026-12-19): "That closing should
-be done automatically on PR merge." Until this build,
-a landing's tail — close the issue, pick up the
+The Author's ruling (2026-12-19): "That closing
+should be done automatically on PR merge." A
+landing's tail — close the issue, pick up the
 worktree and branch, append the receipt, post the
-landing record — was a seat's after-the-fact session,
-and it could wedge: GR #1425's seat merged its PR and
-wedged in exactly that tail, leaving the issue open,
-the worktree standing, no receipt, no record. Every
-act in the tail is derivable from the merge event and
-the PR's own record, so the derivation stands here,
-pure, and the deployment's board router — the merge
-event's standing consumer, which already carries the
-landing wake (GR #1503) in the same pass — performs
-the acts in that pass. No tail, no seat, nothing to
-wedge.
-
-The derivations, one per act:
+landing record — was a seat's after-the-fact
+session, and it could wedge: GR #1425's seat merged
+its PR and wedged in exactly that tail. Every act
+is derivable from the merge event and the PR's own
+record, so the judgment stands here, pure, and the
+board router — the merge event's standing consumer,
+carrying the landing wake (GR #1503) in the same
+pass — performs the acts. No tail, no seat, nothing
+to wedge. The
+composed texts (the record, the receipt) stand in
+``landingrecord``; this module judges:
 
 - **The plan.** Which issues a merged PR closes is
-  read from its own record, in two readings in order.
-  The first is the deliberate form — the standalone
-  ``Refs`` line and the closing-keyword references,
-  by the landing receipt's standing reading
-  (``statusprcompose.referenced_issues``). Where the
-  record carries no such reference, the second
-  reading takes the references its **title** names:
-  a title names the PR's own work (the specimen
-  stands on GR #1425 — its PR #1485 carries no Refs
-  line, and its title's "(GR #1425)" is the record's
-  own name for the work), while prose mentions the
-  world — kin, blockers, history — and is never a
-  closing key, because a closing is an act and an
-  act keys on a deliberate reference. A PR that
-  names no issue under either reading closes
-  nothing; a PR not merged closes nothing. Per
-  named issue: already carrying
-  this merge's closing record (the marker below)
-  stands the whole act down for that issue; closed
-  without a record still earns the record, the
-  receipt and the pickup; open earns all four acts.
-- **The record.** Composed from the PR's own record —
-  the landing receipt's composition
-  (``statusprcompose.assemble``: the PR's link, its
-  merge state and commit, the watcher's verdict over
-  its reads, its issues' closure states, its branch's
-  standing) — plus the one prose element the build's
-  form moves into the PR body before merge, the Prove
-  summary, lifted from the body and quoted as itself,
-  plus the closing's own acts as performed. A fact no
-  read could settle is named unsettled, never
-  smoothed, in the receipt composition's own form.
-- **The receipt.** The ledger's bullet, derived from
-  the board's record of the merge: the PR's number,
-  its merge sha, the issue its Refs line names, its
-  title and Prove summary as its substance, its
-  merged-at, and its checks as the watcher read them
-  (the settled summary over the merged head's
-  check-runs read). The hand-appended line retires;
-  the ledger's form stands, and the receipts-check
-  gate reads the derived line as it reads any line —
-  its claims are the board's by construction.
+  read from its own record, in two readings in
+  order. The first is the deliberate form — the
+  standalone ``Refs`` line and the closing-keyword
+  references, by the landing receipt's standing
+  reading (``statusprcompose.referenced_issues``).
+  Where the record carries no such reference, the
+  second reading takes the references its **title**
+  names: a title names the PR's own work (the
+  specimen stands on GR #1425 — PR #1485 carries
+  no Refs line, and its title's "(GR #1425)" is
+  the record's own name for the work), while prose
+  mentions the world and is never a closing key,
+  because a closing is an act and an act keys on a
+  deliberate reference. A PR naming no issue under
+  either reading closes nothing; a PR not merged
+  closes nothing. Per named issue: already
+  carrying this merge's closing record (the marker
+  below) stands the act down; closed without a
+  record still earns the record, the receipt and
+  the pickup; open earns all four acts.
+- **The marker.** The closing record carries an
+  HTML-comment marker keyed on the merge commit;
+  a later pass finds its own marker and stands down.
 - **The pickup.** The merging PR's head branch and
   its worktree, judged by the landing-completeness
-  judgment (``landingcheck.judge_scraps``, GR #1329)
-  at zero grace: the merge event is the verification
-  the grace presumed a seat's own pickup might still
-  be performing. A sweep the discipline refuses (a
-  dirty or locked worktree, a branch git will not
-  delete) is named in the record as the open item,
-  and GR #1329's net stands behind the refusal on its
-  own cycle.
+  judgment (``landingcheck.judge_scraps``,
+  GR #1329) at zero grace: the merge event is the
+  verification the grace presumed. A refused sweep
+  is named; GR #1329's net stands behind it.
 
-The claim release is not a fifth act: closure
-dissolves the claim in the claims ledger, and a
-seat's release under this form is a verification of
-that dissolution.
-
-This module holds the derivation and the judgment,
-pure: the caller (the deployment's board router)
-gathers the reads, performs the acts, and posts what
-this module composes.
+The caller gathers the reads, performs the acts,
+and posts what ``landingrecord`` composes.
 """
 
 from __future__ import annotations
@@ -89,7 +57,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from gameright.core.statusprcompose import assemble, referenced_issues
+from gameright.core.statusprcompose import referenced_issues
 
 from .landingcheck import MERGED, ScrapRecord, judge_scraps
 
@@ -284,78 +252,3 @@ def pickup_disposition(repo: str, clone: str,
         branch=branch, pr=pr, pr_state=MERGED,
         merged_at=merged_at)
     return judge_scraps([record], now, 0.0)[0]
-
-
-@dataclass
-class Acts:
-    """The closing's acts as performed, handed to the
-    record's composition in the performer's own words:
-    each act's outcome, stated once, as it stands."""
-
-    pickup: str
-    receipt: str
-    close: str
-    successor: str | None = None
-
-
-def derive_record(repo: str, pr_payload: dict,
-                  checks_payload: dict | None,
-                  checks_note: str | None,
-                  issue_reads: dict,
-                  branch: tuple[str, str],
-                  acts: Acts) -> str:
-    """The landing record posted to the issue the PR
-    closes, composed from the PR's own record: the
-    landing receipt's composition over the reads, the
-    Prove summary lifted from the PR's body, and the
-    closing's acts as performed. Posted last among the
-    acts, so every line states a performed fact."""
-    number = int(pr_payload.get("number") or 0)
-    receipt = assemble(repo, number, pr_payload, checks_payload,
-                       checks_note, issue_reads, branch)
-    lines = ["## Landing record — derived by the closing "
-             "automation (GR #1500)", ""]
-    lines.extend(receipt.lines)
-    lines.append("")
-    lines.append("## Prove (from the PR's own record)")
-    summary = prove_summary(pr_payload.get("body"))
-    if summary is None:
-        lines.append("The PR's body carries no Prove summary — "
-                     "the absence stands named, not filled.")
-    else:
-        lines.append(summary)
-    lines.append("")
-    lines.append("## The closing's acts")
-    lines.append(f"- Pickup: {acts.pickup}")
-    lines.append(f"- Receipt: {acts.receipt}")
-    if acts.successor:
-        lines.append(f"- Successor: {acts.successor}")
-    lines.append(f"- Close: {acts.close}")
-    lines.append("")
-    lines.append(marker(repo, number,
-                        str(pr_payload.get("merge_commit_sha")
-                            or "")))
-    return "\n".join(lines)
-
-
-def derive_receipt(repo: str, pr_payload: dict,
-                   checks_payload: object) -> str:
-    """The receipts ledger's bullet for this merge,
-    derived from the board's record: the PR's number
-    and merge sha, the first issue its record names,
-    its title and Prove summary as the substance, its
-    merged-at, and its checks as the watcher read
-    them. One line, in the ledger's standing form."""
-    number = int(pr_payload.get("number") or 0)
-    sha = str(pr_payload.get("merge_commit_sha") or "")[:8]
-    refs, _named_by = closing_refs(pr_payload)
-    issue = f"GR #{refs[0]}" if refs else "no issue named"
-    title = str(pr_payload.get("title") or "").strip()
-    parts = [f"- PR #{number} (merge {sha}) — {issue}: {title}."]
-    summary = prove_summary(pr_payload.get("body"))
-    if summary is not None:
-        flat = " ".join(summary.split())
-        parts.append(flat)
-    parts.append(f"Merged {pr_payload.get('merged_at')}; "
-                 f"{checks_summary(checks_payload)}.")
-    return " ".join(parts)
