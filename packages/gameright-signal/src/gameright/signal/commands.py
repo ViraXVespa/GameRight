@@ -353,6 +353,113 @@ def board_reconcile_cmd(ctx) -> tuple[str, dict]:
     return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))
 
 
+def figcheck_cmd(ctx) -> tuple[str, dict]:
+    """One run of the standing figure reconciliation pass
+    (GR #1539–#1542, figcheck.py): the served record's figures
+    compared against their primaries — the runtime's live seat
+    record, the queue's own snapshot, the journal's own count.
+    A report run appends nothing; under --apply the cycle's
+    emission lands in the journal: the queue figures'
+    corrections, one reconcile.diverged per standing
+    divergence, the queue read's own standing, and the pass's
+    health receipt."""
+    from . import statefold
+    from .figcheck import evaluate_figcheck, figcheck_events
+    from .queue_model import QueueConfig
+    from .queue_source import DictQueueSource, LiveQueueSource
+    from .runtime_source import SessionFilesSource
+
+    journal, config = _journal_for(ctx)
+    now = time.time()
+    try:
+        pairs = journal.read_window(now - 86400.0).events
+        journal_total = journal.count()
+    except Exception as exc:  # the journal itself unreadable: named, never a zero
+        journal.close()
+        return _emit(ctx, Found(
+            lines=[f"the journal cannot be read: {exc}"],
+            status="FAIL", fields={"ok": False}))
+    if hasattr(journal, "state_record"):
+        _latest, record = journal.state_record(now)
+    else:
+        record = statefold.build_record(
+            pairs, now=now, samples=[], journal_total=journal_total)
+    runtime_root = getattr(ctx.args, "runtime_root", None) \
+        or config.get("agents_root") or str(Path.home() / "agents")
+    runtime_records = None
+    if Path(runtime_root).is_dir():
+        try:
+            runtime_records = SessionFilesSource(runtime_root).workers()
+        except Exception:
+            runtime_records = None
+    queue_facts = config.get("queue") if isinstance(
+        config.get("queue"), dict) else {}
+    queue_source = None
+    queue_config = QueueConfig()
+    queue_state_path = getattr(ctx.args, "queue_state", None)
+    if queue_state_path:
+        try:
+            queue_source = DictQueueSource(json.loads(
+                Path(queue_state_path).read_text(encoding="utf-8")))
+        except (OSError, json.JSONDecodeError) as exc:
+            journal.close()
+            return _emit(ctx, Found(
+                lines=[f"the queue-state document at {queue_state_path} "
+                       f"cannot be read: {exc}"],
+                status="FAIL", fields={"ok": False}))
+    else:
+        queue_config = QueueConfig(
+            host=getattr(ctx.args, "queue_host", None)
+            or queue_facts.get("host", ""),
+            queue_dir=getattr(ctx.args, "queue_dir", None)
+            or queue_facts.get("queue_dir", ""),
+            ssh_config=getattr(ctx.args, "queue_ssh_config", None)
+            or queue_facts.get("ssh_config", ""),
+            queue_repo=queue_facts.get("queue_repo", ""),
+            sub_contacts=dict(queue_facts.get("sub_contacts") or {}),
+            staging_owner=queue_facts.get("staging_owner", ""),
+            watch_lock_path=queue_facts.get("watch_lock_path", ""),
+        )
+        if queue_config.host and queue_config.queue_dir:
+            queue_source = LiveQueueSource(queue_config)
+        else:
+            queue_config = QueueConfig()
+    evaluation = evaluate_figcheck(
+        record=record, journal_total=journal_total,
+        journal_window=len(pairs), runtime_records=runtime_records,
+        queue_source=queue_source, now=now, config=queue_config)
+    lines = [f"{d.figure}: {d.detail}" for d in evaluation.divergences]
+    lines += [f"correction: {ev.type} — {ev.summary}"
+              for ev in evaluation.corrections]
+    if runtime_records is None:
+        lines.append(f"workers: the runtime record at {runtime_root} "
+                     f"is unreadable — the figure stands uncompared "
+                     f"this cycle")
+    lines.append(f"queue read: {evaluation.queue_state}"
+                 + (f" ({evaluation.queue_error})"
+                    if evaluation.queue_error else ""))
+    lines.append(f"figure reconciler: {evaluation.outcome} — "
+                 f"{len(evaluation.divergences)} divergence(s), "
+                 f"{len(evaluation.corrections)} correction(s)")
+    fields = {"divergences": len(evaluation.divergences),
+              "corrections": len(evaluation.corrections),
+              "queue_state": evaluation.queue_state,
+              "applied": False, "appended": 0}
+    if getattr(ctx.args, "apply", False):
+        previous = ((record.get("gpu") or {}).get("queueRead") or {})
+        appended = 0
+        for event in figcheck_events(
+                evaluation, now=now,
+                previous_queue_state=previous.get("state")):
+            if journal.append(event).inserted:
+                appended += 1
+        fields["applied"] = True
+        fields["appended"] = appended
+        lines.append(f"appended {appended} event(s) to the journal")
+    journal.close()
+    return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))
+
+
 def _emit_flag_events(ctx, plan) -> tuple[list[str], dict] | Found:
     """The apply run's emission half (issue #1183): append each
     newly raised flag's journal event and route its signals to

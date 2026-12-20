@@ -133,6 +133,21 @@ def register(registry: Registry) -> None:
         ),
     ))
     registry.register(_cmd(
+        "figcheck",
+        "The standing figure reconciliation pass (issues #1539-#1542): one run comparing the served record's figures against their primaries — the runtime's live seats, the queue's own snapshot, the journal's own count — reported; under --apply, the cycle's emission lands in the journal (the queue figures' corrections, one reconcile.diverged per standing divergence, the queue read's standing, and the pass's health receipt).",
+        "figcheck_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("runtime-root", help="The runtime's agents root (the live seat record's home); default: the deployment's agents_root, else ~/agents. An unreadable root leaves the workers figure uncompared, named in the report."),
+            Arg("queue-state", help="Queue-state document (the live read's snapshot shape): the queue figures' primary, read from the document instead of the live queue."),
+            Arg("queue-host", help="The queue host for the live queue read (default: the deployment's declared queue host)."),
+            Arg("queue-dir", help="The queue directory on its host (default: the deployment's declared queue directory)."),
+            Arg("queue-ssh-config", help="The ssh client config for the live queue read."),
+            Arg("apply", kind="flag", help="Append the cycle's emission to the journal. Without it the run only reports."),
+        ),
+    ))
+    registry.register(_cmd(
         "metrics",
         "The four measures over a deployment's journal and signal record (latency, lost waits, coverage, cost per landing).",
         "metrics_cmd",
