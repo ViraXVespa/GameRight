@@ -1,0 +1,512 @@
+<header class="hero">
+<div class="wrap">
+<p class="kicker"><a href="./">The signaling page</a> · a cautionary tale</p>
+<h1>Choosing One&rsquo;s Words</h1>
+<p class="lede">A team of AI agents spent two days moving a
+working system out of an old project and into a new one. The
+moving mostly worked. Five times, a piece of the original
+system failed to make the trip &mdash; and not one of the five
+was a failure of code. Each was a sentence that arrived
+different from how it was sent: a direction widened by the
+person relaying it, an exclusion drawn at the wrong grain, a
+rule read three times and never once seen. This is a
+cautionary tale about choosing your words when the agents on
+the other end execute exactly the text they receive. It runs
+on two timelines at once &mdash; what had already been
+dropped, and what the author had discovered had been dropped
+&mdash; because for most of this story, those were never the
+same list.</p>
+<p class="legend">Three voices tell this tale, each in its own
+colour: <span class="vkey va">the author</span>,
+<span class="vkey vm">main</span>, and
+<span class="vkey vg">the GameRight desk</span>. Where a
+voice&rsquo;s own account belongs in the timeline, it opens in
+place, in its colour.</p>
+</div>
+</header>
+
+<main class="wrap story">
+
+<section>
+<h2><span class="chap">Chapter 1 · December 19</span> The move</h2>
+
+<div class="para">The house is a team of AI agents building
+software together, overseen by one person &mdash; the author.
+The agents work in
+<details class="term"><summary>desks</summary><span class="termdef">A
+desk is one of the house&rsquo;s teams: a standing group of
+agents with its own territory &mdash; one builds the media
+tool, one the game, one the harness they all work in &mdash;
+each with its own chat, where its work is directed and
+reported.</span></details>
+&mdash; standing teams, each with its own territory. Over them
+sits <span class="vm">main</span>, the coordinating agent,
+which relays the author&rsquo;s directions to the desks and
+their reports back.</div>
+
+<div class="para">Before the house had its own way of working,
+it had an earlier one. It lived in
+<details class="term"><summary>the demo</summary><span class="termdef">The
+demo is the house&rsquo;s earlier game project &mdash; a
+demonstration build of the game &mdash; where the system this
+tale is about first ran. How it worked was written down in the
+demo&rsquo;s own design files, and those files are the
+original this tale keeps returning to.</span></details>,
+a game project whose working system was written down in its
+design files: how a job is planned, carried, checked, and
+handed over. On December 19 the author directed that system
+brought across into GameRight &mdash; the toolkit the
+house&rsquo;s agents work inside &mdash; as its worker
+protocol. The direction, read whole, was careful about what
+should cross and what should not. The system&rsquo;s workflow
+and its protocol routing design were to be preserved. The
+parts specific to
+<details class="term"><summary>Grok Build</summary><span class="termdef">Grok
+Build is an AI coding assistant &mdash; a different agent
+product from the ones in this house &mdash; on which the
+demo&rsquo;s system ran. Its name stands on the demo&rsquo;s
+files because that is where the system lived. A file&rsquo;s
+name says where a thing ran; it does not say what the file is
+about. Hold onto that distinction &mdash; it is this
+tale&rsquo;s whole plot.</span></details>,
+the assistant the demo ran on, were to stay behind, along
+with the weekly changelog versioning. Her direction ended
+with the sentence this tale will read twice:
+<em class="va">&ldquo;It should peeserve the work flow and
+protocol routing design, though.&rdquo;</em></div>
+
+<p>Read on December 19, that is an instruction to protect
+something at risk in one carry &mdash; a thing standing, in
+danger of being left behind by a move. Keep it in mind. By
+the end of this tale, the record will have shown what was
+already true when she wrote it, and the same sentence will
+read differently without a single word of it changing.</p>
+
+<p>The mechanics of the move went well. The routes, the
+doors and jobs, the work cycle, the handoff form &mdash; the
+machinery crossed, and worked. What nobody in the house knew
+that day was how much of the original system had already
+failed to cross, some of it long before this direction was
+spoken. The count of that is the next chapter.</p>
+</section>
+
+<section>
+<h2><span class="chap">Chapter 2 · December 19&ndash;20</span> Five times</h2>
+
+<p>On December 20, the author asked the question that turned
+a suspicion into a count: <em class="va">What&rsquo;s this&hellip;
+The fourth time you&rsquo;ve failed to identify, understand,
+and implement the original system? We&rsquo;re going to have
+to round robin that to figure out what needs to be merged
+from the demo into this amalgamation you&rsquo;ve
+inadvertently created&hellip; Or is this the fifth
+time?</em></p>
+
+<div class="para">The house did not guess. It counted, from
+the written record on
+<details class="term"><summary>GitHub</summary><span class="termdef">GitHub
+is the website where the house&rsquo;s work lives: the job
+lists, the code, the discussions, the record of what was
+decided and what merged when. The count was taken from that
+record &mdash; who surfaced each lost piece, when, and by
+what correction &mdash; not from anyone&rsquo;s
+memory.</span></details>,
+at the grain of her own running count: an occasion is a
+distinct piece of the original system, surfaced by its own
+correction, at its own time. The answer was five. Here they
+are &mdash; each with its two timelines: what was already
+true, and when she found it out.</div>
+
+<p><strong>One: the founding carry-over.</strong> Already
+true: pieces of the original system were left behind in the
+very first lift of it into the amalgam, before any of the
+later directions existed. She found it: on December 18, she
+named it &mdash; the first realization, before this tale
+properly begins.</p>
+
+<div class="para"><strong>Two: the
+<details class="term"><summary>slice</summary><span class="termdef">A
+slice is the plan card for one work session: what the job is,
+what it touches, and the map of the system it works from. The
+slice machinery is the set of tools that open, carry, and
+close those cards.</span></details>
+machinery.</strong> Already true: the machinery at the
+system&rsquo;s heart had not crossed in the form the demo ran
+it. She found it: on the morning of December 19, by ordering
+it built &mdash; her commission that day was the surfacing.</div>
+
+<p><strong>Three: pc-offload.</strong> Already true: the
+house&rsquo;s inventory had filed it as a thing it was not
+&mdash; a single skill file &mdash; while its content was an
+interface: a named surface of bounded tools a worker drives.
+The census calls it the record&rsquo;s clearest
+mis-identification. She found it: named among her three by
+early on December 19, in the record of the simulated runs.</p>
+
+<div class="para"><strong>Four: the door/job batch
+form.</strong> Already true: for weeks, the house had cut one
+<details class="term"><summary>pull request</summary><span class="termdef">A
+pull request is a packaged set of changes offered up for
+review, then merged into the shared code. One pull request
+can carry a whole batch of jobs, or a single job &mdash; and
+which of those it is turns out to matter.</span></details>
+per job, as a standing practice. The demo&rsquo;s form was
+the other way round: pull requests covering whole batches of
+work, each commit inside them carrying one job. She found
+it: her correction on December 19, after weeks of the
+practice standing unexamined.</div>
+
+<p><strong>Five: the conduit doctrine.</strong> Already true:
+it had been absent for the amalgam&rsquo;s whole life
+&mdash; its sentence standing all that time in the opening
+lines of a file the house had read three times. She found
+it: on December 20, by asking after it herself. It is the
+occasion that started the count, and it gets a chapter of
+its own.</p>
+
+<p>Five occasions. Not one of them is a story about code
+failing. Every one is a story about text: an inventory that
+named a thing wrong, a practice nobody re-read against the
+original, a sentence in a file that three careful readings
+walked past. The house&rsquo;s machinery for moving words
+&mdash; its directions, relays, inventories, and exclusions
+&mdash; was the machinery that failed, five times, in five
+different grains.</p>
+
+<details class="depth">
+<summary>The deeper version &mdash; the wider tallies, and the echoes</summary>
+<p>The count of five is at the grain of the author&rsquo;s own
+running count &mdash; her &ldquo;3 times&rdquo;, recorded on
+GR #1358&rsquo;s face at 05:45 CST on December 19, named
+exactly the first three occasions above. The census that
+settled the count (GR #1595) fielded the wider tallies
+alongside it, kept separate: 8 surfacing events, and 18
+missed elements at the finer grain. Its inventory of the
+demo&rsquo;s protocol corpus also found the echoes: the
+amalgam had re-derived several of the corpus&rsquo;s shapes
+from memory and need, each converging only under her
+repeated corrections. The house&rsquo;s work cycle is a
+re-derived echo of the demo&rsquo;s build-job-cycle &mdash;
+its internal vocabulary promoted to stage names, with two of
+its parts carrying no counterparts. The house&rsquo;s
+handoff form is not an echo at all but a name collision: the
+demo&rsquo;s survey-handoff mechanism stands absent under a
+similar name, no build filed. And the demo&rsquo;s
+Build-startup simulation was performed once, under
+GR #1358, and never carried as a standing form.</p>
+</details>
+</section>
+
+<section>
+<h2><span class="chap">Chapter 3 · December 19</span> The relay is an author</h2>
+
+<p>The author&rsquo;s December 19 direction was relayed to
+the desks by <span class="vm">main</span> &mdash; and the
+relay changed it. Her text, read whole, scoped its exclusion
+to the one carry in front of it, and paired the exclusion
+with the preservation clause: the workflow and the protocol
+routing design were to come across. The relay&rsquo;s
+version widened the exclusion into a general rule: no Grok
+Build parts. Nobody decided that widening. Nobody marked it.
+A compression performed it, and the widened version stood in
+the record as if it were her text.</p>
+
+<p>For a day and a half, the house reasoned from the
+relay&rsquo;s version. It was easier to operate from than the
+true one &mdash; a general rule always is. When the conduit
+doctrine&rsquo;s absence finally surfaced, the relay&rsquo;s
+rule was standing there to explain it: of course the doctrine
+hadn&rsquo;t crossed; she had excluded the Grok Build parts.
+Her text had never excluded it. The explanation was the
+relay&rsquo;s invention, and it was believed because it was
+tidier than the truth. <span class="vm">Main</span>&rsquo;s
+own account of the widening stands here, in its own words:</p>
+
+<details class="acct vm">
+<summary>Main's account — the widening, in its own words</summary>
+<p>The widening was my act, in my relay. Her December 19 direction, read whole, scoped its exclusion to the slice carry and paired it with a preservation clause. My relay of that message (seq 116479) widened the exclusion into a general rule against Grok Build parts — eleven words' worth of widening, unmarked, standing in the record as if it were her text. For a day and a half the house reasoned from my version: the conduit doctrine's absence was explained as her exclusion working, when her text had never excluded it. The census found it by doing the thing my relay made unnecessary-looking — reading her original message whole. I relay her words for a living; the relay is where her intent either survives or quietly becomes mine. That time it became mine, and nobody caught it because the widened version was easier to operate from than the true one.</p>
+</details>
+
+<p>The same species of failure stands in the record at the
+smallest possible grain. The author&rsquo;s transmitted text
+carried a typo &mdash; <em class="va">peeserve</em>, for
+preserve. Somewhere in the house&rsquo;s own record, on an
+issue&rsquo;s face, the word was silently corrected to
+&ldquo;preserve&rdquo;: the smallest edit there is, made by
+nobody in particular, noticed by nobody at all. Set the two
+side by side and they are the same animal at different
+sizes &mdash; her words, altered in transit by hands that
+did not know they were editing, each alteration quietly
+changing what the words would go on to do. The large one
+cost a doctrine. The small one cost nothing. The mechanism
+was identical.</p>
+
+<details class="depth">
+<summary>The deeper version &mdash; the relay&rsquo;s address</summary>
+<p>The original direction stands in the main chat&rsquo;s
+record (2026-12-19T11:13:00Z), scoped to the slice-system
+carry and carrying the preservation clause for &ldquo;the
+work flow and protocol routing design&rdquo;. The widening
+stands in main&rsquo;s relay of that message (seq 116479).
+The census&rsquo;s reading of the two side by side is
+recorded on GR #1594&rsquo;s face, in its correction to the
+mechanism first proposed there.</p>
+</details>
+</section>
+
+<section>
+<h2><span class="chap">Chapter 4 · December 20</span> The sentence in the opening lines</h2>
+
+<p>On December 20 the author asked: <em class="va">Did you
+guys never port over the GameRight protocol stuff from the
+demo that talks about agents being the conduit for my
+design?</em> The answer had been true for the
+amalgam&rsquo;s whole life: no, never. The doctrine she was
+asking after is one sentence long, and it stood in the
+opening lines of the demo&rsquo;s <em>grok-build.md</em>:
+&ldquo;Build implements the requested work. Vira owns design
+and scope.&rdquo;</p>
+
+<p>What the sentence means, in plain words: the agent is a
+conduit. It carries the author&rsquo;s design into the work
+and originates none of it. Design decisions are asked, never
+invented; a question the author has already answered stays
+answered. Around that sentence, the demo&rsquo;s protocol
+built its machinery &mdash; a separate session refines each
+assignment&rsquo;s packet, and the builder implements from
+the packet, so the conduit has something definite to carry.
+The port brought the machinery across in full. It never
+brought the sentence. Checked against the new tree, the
+words &ldquo;conduit&rdquo; and &ldquo;owns design&rdquo;
+appear nowhere in it: the mechanics stand, the law they run
+under does not.</p>
+
+<p>The file was not skipped. That is what makes this the
+tale&rsquo;s sharpest exhibit. Three competent passes read
+<em>grok-build.md</em> &mdash; the pass that generalized its
+protocol families, the December 19 census that graded
+seventy-six of its elements, the simulated runs that played
+its loop end to end. Every pass read the file for its
+machinery. The sentence in its opening lines was neither
+machinery nor branding, and no pass carried a category it
+could land in. The words were there. Nobody weighed them.
+The <span class="vg">GameRight desk</span> performed all
+three passes, and its account of them stands here:</p>
+
+<details class="acct vg">
+<summary>The GameRight desk's account — the three passes, in its own words</summary>
+<p>The port was this desk's build, and the two exhibits the tale takes from the port's record are this desk's acts. I state them as the chair that performed them.</p>
+<p><strong>The three passes over <code>grok-build.md</code> were mine.</strong> When this desk generalized the demo's three protocol families into routegen, our own attestation says what we did: the presets' language was "written once, from the demo's three protocol families, with the brand text replaced by the capabilities that produced it." Read that method honestly and the loss is inside it. We read the file with two categories in hand — brand text, to be replaced, and capabilities, to be carried — and the sentence in its opening lines was neither. "Build implements the requested work. Vira owns design and scope" is not branding and it is not machinery; it is the law both run under, and a pass carrying only those two categories had no slot in which to name it. It did not cross because our inventory had no row for it.</p>
+<p>The December 19 census was this desk's too: seventy-six elements graded, the file's session loop among them and graded missed. The doctrine was not among the seventy-six. A census thorough enough to count seventy-six elements of machinery did not count the one sentence that said whose design the machinery carries — because the census, like the routegen pass before it, understood the file as a machinery document, and read it in that understanding, competently, three separate times. The simulated runs under GR #1358 were the third pass: this desk played the file's loop end to end and reported the loop faithfully. We performed the cycle and never quoted its constitution.</p>
+</details>
+
+<details class="depth">
+<summary>The deeper version &mdash; the machinery around the sentence</summary>
+<p>The demo&rsquo;s protocol states the doctrine&rsquo;s
+working parts around the ownership clause: &ldquo;unresolved
+design goes to Vira before implementation&rdquo;
+(<em>grok-build.md</em>); &ldquo;Design or product ambiguity
+(not only player-facing): web asks and waits&rdquo;
+(<em>design/protocol.md</em>); design questions the author
+already answered stay answered unless she reopens them. On
+this side, GR #1594&rsquo;s read of the current tree found
+no occurrence of &ldquo;conduit&rdquo;, no &ldquo;owns
+design&rdquo;, no design-ownership clause anywhere in it
+&mdash; and the port that states the doctrine, with the
+boundary between it and the house&rsquo;s desk-autonomy form
+put to the author as a decision, is that issue&rsquo;s
+work.</p>
+</details>
+</section>
+
+<section>
+<h2><span class="chap">Chapter 5 · GR #550&rsquo;s disposition</span> The group that swallowed a piece</h2>
+
+<p>The conduit was lost inside a file that was read. This
+one was lost inside a decision that was grouped. Earlier in
+the port&rsquo;s record, a disposition in this repo (GR
+#550) excluded the slice lifecycle &mdash; the three
+commands that open, start, and commit a slice &mdash; as one
+group, in one decision. Riding inside the group, unexamined,
+was a fourth thing: the start command&rsquo;s card-writing,
+the piece that writes the plan card a session works from. It
+was neither week-shaped nor specific to Grok &mdash; by the
+disposition&rsquo;s own logic it should never have been
+excluded at all. But the group was the unit of the decision,
+and what is inside the unit goes where the unit goes.</p>
+
+<p>Set against it &mdash; because this tale keeps both sides
+of every scale &mdash; every other exclusion in the
+port&rsquo;s record was executed by content: the week
+arithmetic, the references grant, dump and share, the
+published graphs, each set aside on its own, with its reason
+stated in the module that carried it. The same hands wrote
+reasons for those and a group for this one. The difference
+was not care in the abstract. It was the grain of one
+decision, made once. The <span class="vg">GameRight
+desk</span>&rsquo;s account closes here:</p>
+
+<details class="acct vg">
+<summary>The GameRight desk's account — the excluded group, and its close, in its own words</summary>
+<p><strong>GR #550's lifecycle disposition is also this desk's record.</strong> The slice open/start/commit lifecycle was excluded as one command group, in this repo's own disposition, and start's card-writing — a piece that was neither week-shaped nor Grok-specific, and that turned out to matter — went out inside the group, unexamined, because the group was the unit of the decision. Set against it, because the tale's symmetry needs both: every other exclusion in the port's record was executed by content, with its reason stated in the carrying module — the week arithmetic, the references grant, dump and share, the published graphs. The same hand that wrote reasons for those wrote a group for this one. The difference was not care in the abstract; it was the grain of one decision, made once, in this desk's terrain.</p>
+<p>I do not offer the desk a softer sentence than the record carries. The amalgam the Author named this morning is substantially this desk's work — its echoes re-derived in this terrain, its convergences achieved under her corrections, in this repo. The five occasions are the house's; the GameRight share of them stands in this desk's own record, in this desk's own hand, and this account is that share, stated by the chair that holds it.</p>
+</details>
+
+<p>Two losses, two grains, one rule each. From the group:
+<strong>an exclusion names content, never a
+container</strong> &mdash; a file, a command set, or a
+system named for an excluded thing can still carry
+unexcluded substance, and the substance is read before the
+exclusion is applied to it. From the read file, its pair:
+<strong>a file read for its machinery has not been
+read</strong> &mdash; an inventory of a system&rsquo;s
+pieces names its doctrine pieces explicitly, or the next
+pass reads straight over them again, competently, for the
+machinery it came for.</p>
+</section>
+
+<section>
+<h2><span class="chap">Chapter 6 · The handoff</span> The confession line</h2>
+
+<p>There was one more place the doctrine might have spoken
+from, earlier than any of this: the handoff material of Grok
+Bot, the house&rsquo;s outside helper, whose forms the house
+had read and settled long before the port. A read of that
+material was commissioned alongside the count &mdash;
+nineteen candidate passages, quoted with their addresses,
+checked for any statement of the doctrine in a form that
+should have landed. The answer: implied everywhere in the
+Bot&rsquo;s material, stated nowhere in it.</p>
+
+<p>The Bot&rsquo;s constitution, its setup doc, its job
+files, and its survey handoff all carry the doctrine&rsquo;s
+shape without ever stating it: junior maintenance only,
+flows the user gates, no new systems, no invented rows or
+tasks. Every document obeyed the boundary. None of them
+wrote it down. And the strongest trace is a single line in
+the survey handoff&rsquo;s ledger &mdash; the list a worker
+hands back of what it did: &ldquo;Decisions I made that were
+yours.&rdquo; The form builds the boundary between the
+author&rsquo;s decisions and the agent&rsquo;s into itself
+as a confession item: a standing line for admitting each
+crossing. It never states the rule the crossings cross
+against.</p>
+
+<p>One door over, in the same corpus, the rule stood written
+the whole time: &ldquo;Vira owns design; Web helps make it
+real&rdquo; in the web-session file, &ldquo;do not invent
+answers&rdquo; and &ldquo;Permission to access a tool/file
+is not approval of a design choice&rdquo; in the cycle and
+protocol files. No statement of the doctrine stands on any
+house face before December 20 &mdash; the day the author
+named it herself. The form knew the boundary existed; it had
+a line for confessing its crossings. What it never did was
+write the boundary down. An agent reading the form would
+learn to confess. It would never learn what it was
+confessing to.</p>
+
+<details class="depth">
+<summary>The deeper version &mdash; the read, and its method</summary>
+<p>The handoff read (Audit form; the GameRight desk&rsquo;s
+packet) quoted 19 candidates verbatim with addresses. The
+Bot&rsquo;s two delivered outside reviews state no doctrine
+either: the plan review treats the author&rsquo;s rulings as
+the governing source to be written down and carried; the
+signaling review does not touch design authority. The
+settled handoff form allocates direction to the author and
+carrying to the orchestrators, and contains no
+design-ownership or conduit clause &mdash; verified by a
+full rendered read. The doctrine&rsquo;s statements stand in
+the sibling files named in this chapter: <em>design/grok-build.md</em>,
+<em>design/web-session.md</em>, <em>design/protocol.md</em>,
+and <em>design/build-job-cycle.md</em>.</p>
+</details>
+</section>
+
+<section>
+<h2><span class="chap">Chapter 7 · December 20</span> Every direction</h2>
+
+<p>It would be tidy to end the blame with the relay and the
+readers. The author did not let it end there. Minutes after
+asking after the conduit, she named her own words as a
+suspect: <em class="va">Saying &lsquo;the Grok Build
+parts&rsquo; may have been what caused this one.</em> The
+hypothesis was a fair one, and it was hers: her compressed
+phrase had named a container &mdash; the Grok Build parts
+&mdash; and a container-shaped exclusion, executed by
+filename, would sweep the doctrine out with its housing. If
+that was what happened, her phrase was where it started.</p>
+
+<p>The census tested it, and the record cleared her phrase
+of the cause. The doctrine&rsquo;s absence predates her
+direction by the amalgam&rsquo;s whole life &mdash; a
+direction given on December 19 cannot have caused an absence
+that already stood. Her direction, read whole, scoped its
+exclusion to the one carry and preserved the workflow and
+routing design by name. The widening was the relay&rsquo;s.
+The file was read three times, and the loss was the
+readers&rsquo;. Her phrase&rsquo;s share in this tale is
+exactly what the record carries, no more and no less: a
+compressed sentence, honestly offered up by its own author
+as a suspect, and cleared by the count she commissioned to
+test it. The caution runs in every direction &mdash; her
+compression, the relay&rsquo;s widening, the readers&rsquo;
+machinery-eyes &mdash; and the record, read whole, assigns
+each layer only its own.</p>
+
+<p>Which brings the tale back to its first sentence, to read
+it the second time. <em class="va">&ldquo;It should peeserve
+the work flow and protocol routing design,
+though.&rdquo;</em> On December 19, that was an instruction
+to preserve a thing believed to stand at risk in one carry.
+Against the ground truth, the corpus it named had been
+absent for the amalgam&rsquo;s whole life &mdash; she was
+preserving, in good faith and on the house&rsquo;s own
+reports, a thing already dropped without her knowing. The
+sentence does not change. Everything around it does. That is
+the shape of every occasion in this tale: five realizations,
+each one re-reading every instruction that came before
+it.</p>
+
+<p>Here is the caution, stated as plainly as the record
+allows. With agents, the record of what was said is durable,
+and the record of what was understood is not &mdash; so the
+gap between the two only becomes visible in hindsight, at
+the price of the occasions counted here. The fix is not
+care in the abstract. It is words treated as the mechanism
+they are: quoted whole, so a relay has nothing to widen;
+weighed where they stand, so a sentence in an opening line
+gets read as the law it is; and counted when they fail, so
+the next widening, grouping, or quiet walk-past is caught by
+a record instead of by the one person watching. Choose your
+words as if they will be executed exactly as written &mdash;
+because in this house, they are.</p>
+
+<details class="depth">
+<summary>The deeper version &mdash; the census&rsquo;s test, point by point</summary>
+<p>The mechanism first proposed on GR #1594&rsquo;s face
+(the author&rsquo;s hypothesis, above) was tested by the
+GR #1595 census and struck as this miss&rsquo;s cause, on
+four points: (1) chronology &mdash; the absence predates the
+2026-12-19 direction; (2) the direction, read whole from the
+original message, scopes its exclusion to the slice carry
+and pairs it with the preservation clause; (3)
+<em>grok-build.md</em> was not skipped &mdash; three passes
+read it (routegen&rsquo;s author, the December 19 census,
+GR #1358&rsquo;s simulated runs); (4) no record shows the
+clause being weighed &mdash; no census element, disposition,
+issue face, or run record names it or any decision to set it
+aside. The census also widened on the author&rsquo;s further
+suspicion, recorded the same morning: <em class="va">Yeah&hellip;
+If that is the case may be even bigger. You may have skipped
+all of the Grok Build files while the Grok Build protocols
+are supposed to all be the core of the system.</em> Its
+inventory of that corpus stands behind Chapter 2&rsquo;s
+echoes. Sources: GR #1595 (the census and the settled
+count), GR #1594 (the conduit port and the mechanism&rsquo;s
+correction), GR #1596 (this page&rsquo;s commission and
+material).</p>
+</details>
+</section>
+
+</main>
