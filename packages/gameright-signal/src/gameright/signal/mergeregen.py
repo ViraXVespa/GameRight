@@ -115,6 +115,7 @@ from pathlib import Path
 
 from gameright.core.found import Found
 
+from .ghaccess import run_gh
 from .envelope import Event, make_event
 
 #: The outcome event types: one per fire, under the
@@ -272,8 +273,11 @@ class PrFact:
 
 
 def _gh_runner(argv: list[str]) -> str:
-    return subprocess.run(argv, capture_output=True, text=True,
-                          check=True).stdout
+    # Through the GitHub access token component (GR #1586,
+    # ghaccess.py): an access failure raises its named
+    # refusal, which read_pr_fact's broad catch reads as the
+    # unreadable primary it already names at the fire.
+    return run_gh(argv)
 
 
 def read_pr_fact(repo: str, number: int, *,

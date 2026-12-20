@@ -1191,6 +1191,72 @@ set of desks and components derives from the store's
 registries (`TypedStore.drawn_set`), never from an
 enumeration taken by hand.
 
+## The GitHub access token (GR #1586)
+
+One component stands beside the store, the serve, and the
+wake hooks that the deployment form once left unnamed: the
+**GitHub access token** (`github-access-token` in the
+store's component registry, `gameright.signal.ghaccess` in
+the package). The chain's live GitHub reads ride the `gh`
+CLI's standing authentication on the host that runs them;
+this component is that credential's record, so the access
+is a named part of the deployment rather than whatever
+ambient auth a host happens to carry.
+
+- **Placement.** The token is the deployment's, held on
+  the server host — the journal's host — in that host's
+  own credential keeping, provisioned by the deployment's
+  owner. It is never carried in a repo, a chat, a seat's
+  environment, or a file the package writes, and no
+  surface reads its value: the component names the access,
+  classifies its standing, and routes reads through it.
+- **Scope.** The deployment's watched repos: reads of
+  issues, pull requests, comments, labels and checks, and
+  the board writes the chain's own acts perform (the
+  claims' board half, the reconciler's applies) ride this
+  one access. Nothing else reads through it — the staffing
+  derivation reads the typed store at zero GitHub calls,
+  and the webhook intake is GitHub calling in,
+  authenticated by the webhook secret, a different
+  credential with its own step in the setup route.
+- **What reads through it.** The live sources (the
+  adapter's poll fallback; the reconciler's, the census's
+  and live resolution's board reads), the merge trigger's
+  live PR resolution, the privacy derivation's repo
+  reads, and the setup route's own verification. The
+  near-zero standard's two named exceptions — initial
+  agent setup and catch-up after shutdowns — run through
+  the host's standing access rather than a credential a
+  seat carries; the hooks' direct-through-host form is
+  the same access, exercised on the host.
+- **Lifecycle.** Provisioning is the owner's act on the
+  host (`gh auth login`, or the host's own credential
+  provisioning), verified by the standing read below.
+  Rotation replaces the credential on the host and
+  re-runs the read; no consumer changes, because no
+  consumer holds a copy. Revocation removes it on the
+  host, and the legs that route through it announce the
+  absent state at their next read.
+- **Failure face.** A token absent, rejected, or unable
+  to read a watched repo is a named state, announced by
+  the machinery that needs it — never a silent
+  degradation of the legs that route through it. A read
+  through the component that fails on the access raises
+  `GitHubAccessRefused`, naming the component and the
+  state in plain words; a failure that is not the
+  access's (a rate limit, a missing record) passes
+  through in the caller's own form. The standing read,
+  `gameright signal gh-access`, classifies the host's
+  access on demand — `standing`, `absent`, `rejected`,
+  or `cannot-read` naming the repo — and is the setup
+  route's verification act for the component. The
+  component's record and classification derive from
+  nothing in the typed tables: the registry row names a
+  deployment fact, and the standing read verifies the
+  access against GitHub itself, so both stand correct
+  over a partial store (GR #1643) and claim nothing
+  about what the store cannot see.
+
 ## The pieces
 
 - **Adapters** translate each source's movement into envelope
@@ -1517,7 +1583,11 @@ the journal, per-agent publish tokens (stored only as hashes;
 the authenticated agent becomes each event's ingress), the
 webhook secret, and the deployment's own declarations — the
 display timezone signal times render in, and the receiver flag
-signals route to. The printed steps also stand the
+signals route to. The GitHub access token stands apart
+from that lay-down as the host's own component, named in
+the steps' own step for it (its section above) rather
+than inside a general configuration passage. The printed
+steps also stand the
 worker-runtime path up from the same routes: the emit wrapper
 for the desks' reports, and the adapter wiring (emissions file
 in, session-file source as the cross-check, journal as sink) a

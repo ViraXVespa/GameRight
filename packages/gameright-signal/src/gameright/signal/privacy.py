@@ -67,6 +67,8 @@ import subprocess
 import time
 from pathlib import Path
 
+from .ghaccess import run_gh
+
 #: The name a marked repo stands under in every served form.
 CENSORED_REPO = "private"
 
@@ -115,8 +117,10 @@ EMPTY_MARKS = PrivacyMarks()
 # ------------------------------------------------------------------
 
 def _gh_runner(argv: list[str]) -> str:
-    return subprocess.run(
-        argv, capture_output=True, text=True, check=True).stdout
+    # Through the GitHub access token component (GR #1586,
+    # ghaccess.py): an access failure raises its named
+    # refusal at this door.
+    return run_gh(argv)
 
 
 def derive_marks(repos, runner=None) -> dict:

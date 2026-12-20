@@ -253,3 +253,12 @@ def register(registry: Registry) -> None:
             Arg("deployment", help="Deployment directory (reads its token file)."),
         ),
     ))
+    registry.register(_cmd(
+        "gh-access",
+        "The GitHub access token's standing read (issue #1586): the deployment's own component beside the store and the serve, held on the server host — its standing classified in plain words (standing, absent, rejected, or unable to read a watched repo), with the account named and the watched repos read back. The token's value is never read or shown; this is the setup route's verification act for the component.",
+        "gh_access_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory (its watched repos are the read's scope)."),
+            Arg("repos", help="Comma-separated repos to verify the access against (default: the deployment's watched repos, else the authentication's standing alone)."),
+        ),
+    ))

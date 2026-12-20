@@ -948,6 +948,29 @@ def wake_script_cmd(ctx) -> tuple[str, dict]:
                                     "endpoint": endpoint}))
 
 
+def gh_access_cmd(ctx) -> tuple[str, dict]:
+    """The GitHub access token's standing read (GR #1586,
+    ghaccess.py): classify the host's GitHub authentication
+    in plain words — standing, absent, rejected, or unable
+    to read a watched repo — the setup route's verification
+    act for the component. The scope defaults to the
+    deployment's watched repos; the token's value is never
+    read or shown."""
+    from .ghaccess import standing
+
+    repos = _split(getattr(ctx.args, "repos", ""))
+    deployment = getattr(ctx.args, "deployment", None)
+    if deployment and not repos:
+        repos = list(load_deployment(deployment).get("repos") or [])
+    result = standing(repos)
+    return _emit(ctx, Found(
+        lines=result.lines,
+        status="PASS" if result.ok else "FAIL",
+        fields={"state": result.state, "account": result.account,
+                "repos": result.repos_read},
+    ))
+
+
 def token_cmd(ctx) -> tuple[str, dict]:
     action = str(getattr(ctx.args, "action", "") or "")
     tokens_path = getattr(ctx.args, "tokens", None)

@@ -147,6 +147,27 @@ SETUP_STEPS = [
     "   webhook_secret (printed at setup), content type application/json, events:\n"
     "   issues, issue_comment, pull_request, pull_request_review_comment, check_run.\n"
     "   A local publish/read proof needs no webhook.",
+    "7. For the live GitHub reads, stand the GitHub access token on the\n"
+    "   server host — step 6's other direction. The token is the\n"
+    "   deployment's own component (issue #1586), beside the store and\n"
+    "   the serve: held on the journal's host in that host's own\n"
+    "   credential keeping, never in a repo, a chat, or a seat's\n"
+    "   environment, and its value is never read or shown by any\n"
+    "   surface here. What reads through it: the live sources (the\n"
+    "   poll fallback, the reconciler's and census's board reads, live\n"
+    "   resolution) and the setup/catch-up reads — the deployment's\n"
+    "   watched repos are its scope. Provisioning is the deployment\n"
+    "   owner's act on the host (gh auth login, or the host's own\n"
+    "   credential provisioning); verify it stands, in the component's\n"
+    "   own read:\n"
+    "     gameright signal gh-access --deployment <deployment-dir>\n"
+    "   The read classifies the access in plain words — standing,\n"
+    "   absent, rejected, or unable to read a watched repo — and a\n"
+    "   leg that needs the access announces that state at its next\n"
+    "   read rather than degrading silently. Rotation replaces the\n"
+    "   credential on the host and re-runs the read; revocation\n"
+    "   removes it there, and the same announcement follows. A\n"
+    "   deployment that reads no live boards needs no token.",
 ]
 
 

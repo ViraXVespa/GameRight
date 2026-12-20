@@ -18,6 +18,7 @@ import subprocess
 import time
 from typing import Callable
 
+from .ghaccess import run_gh
 from .githubadapter import parse_ts
 from .github_checks import checks_state  # noqa: F401 - the rollup
 # vocabulary stands in github_checks.py (split at the file cap,
@@ -28,7 +29,11 @@ from .sources import CommentRecord, IssueRecord, PRRecord
 
 
 def _subprocess_runner(argv: list[str]) -> str:
-    return subprocess.run(argv, capture_output=True, text=True, check=True).stdout
+    # The live read derives through the GitHub access token
+    # component (GR #1586, ghaccess.py): a failure on the
+    # access raises its named refusal, never a raw subprocess
+    # error standing in for the token's state.
+    return run_gh(argv)
 
 
 #: How long after a merge a PR's record still earns the per-PR

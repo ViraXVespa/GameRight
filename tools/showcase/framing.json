@@ -517,6 +517,10 @@
     "signal gpu-account": {
       "produces": "The GPU lane's productive account over a stated window, folded from the journal's gpu.* events with the queue's records as the lane's second source: who held the card and for how long, what completed, the productive/background split with productive time named by issue, and waiting with its causes — the account batch reports quote, in place of a hand tally."
     },
+    "signal gh-access": {
+      "produces": "The GitHub access token's standing read: the deployment's own component beside the store and the serve — the host's GitHub authentication classified in plain words (standing, absent, rejected, or unable to read a watched repo), the account named and the watched repos read back, the token's value never read or shown. The setup route's verification act for the component; a leg that needs the access announces the same states at its next read instead of degrading silently.",
+      "example": "gameright signal gh-access --deployment ./signaling"
+    },
     "signal handover": {
       "produces": "A seat's handover brief generated from the records alone: open claims with their declared expectations and deadlines, in-flight PRs with their CI state, pending decision packets with their defaults, and the gates in force."
     },
