@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 199 commands · sha256: ba5546f55d83de32bd1be724b69d6f3f00b8f6dcb88359f2c2234ace71964731 -->
+<!-- producer: gameright 0.3.9 · registry: 203 commands · sha256: fcb351516f995cc70ea29d7de87e3829104c2ac608989854c49ec44277dee522 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -149,6 +149,9 @@ body {
 .legend .sw.hldr { width: 11px; height: 11px; border-radius: 0;
   background: hsl(152, 52%, 58%); transform: rotate(45deg);
   margin: 0 9px 0 4px; }
+.legend .sw.jrnl { width: 10px; height: 14px; border-radius: 2px;
+  background: #0b0b0d; border: 1px solid var(--ink);
+  margin: 0 7px 0 2px; vertical-align: -3px; }
 .legend .dash { display: inline-block; width: 18px; border-top: 2px dashed #e88bb0;
   margin-right: 5px; vertical-align: middle; }
 .depthbar { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; }
@@ -448,7 +451,18 @@ button.widget { cursor: pointer; }
 .prline .ci-green { color: var(--move); }
 .prline .ci-red { color: var(--blocked); }
 .prline .ci-running { color: var(--wait); }
-.noanim *, .noanim *::before, .noanim *::after { animation: none !important; transition: none !important; }
+/* The stilling classes (GR #1494's split): noanim
+   stills the decorative class — its CSS animations die
+   blanket-wide, and its transitions with them — but the
+   flow layer's elements keep their transitions under
+   it, because the flow is content and stands live on a
+   first load while the decoration stands stilled.
+   noflow is the flow's own still: while it stands, the
+   flow elements' transitions die too, and the scene is
+   stilled whole, exactly the pre-#1494 working state. */
+.noanim *, .noanim *::before, .noanim *::after { animation: none !important; }
+.noanim *:not(.flowpulse):not(.flowring):not(.traveler), .noanim *::before, .noanim *::after { transition: none !important; }
+.noflow .flowpulse, .noflow .flowring, .noflow .traveler { transition: none !important; }
 /* The flyout card, lightened (#1242; the Author's finding
    of 2026-12-18: "The info cards are waaay too heavy."):
    the card takes the page's light card measures — the
@@ -482,6 +496,7 @@ button.widget { cursor: pointer; }
 .fig.square { border-radius: 3px; }
 .fig.circle { border-radius: 50%; }
 .fig.diamond { transform: rotate(45deg) scale(.82); border-radius: 2px; }
+.fig.ledger { width: 11px; height: 16px; border-radius: 2px; }
 .fig.tri {
   width: 16px; height: 14px; background: hsl(var(--dh), var(--ds), var(--wl, var(--dl)));
   clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0;
@@ -515,6 +530,7 @@ a { color: #7aa5e8; }
 <span><span class="sw desk"></span>Desk</span>
 <span><span class="sw wrkr"></span>Worker</span>
 <span><span class="sw hldr"></span>Job holder</span>
+<span><span class="sw jrnl"></span>Journal</span>
 </div>
 </div>
 <button type="button" id="statusbtn" class="statusbtn"
@@ -551,9 +567,15 @@ agent(s) to begin!</p>
 <button type="button" data-depth="3" class="on">+ Workers</button>
 </div></div>
 <label class="setrow"><span>Triggers</span>
-<input type="checkbox" id="trigswitch" role="switch" checked></label>
+<input type="checkbox" id="trigswitch" role="switch"></label>
 <label class="setrow"><span>Lanes</span>
 <input type="checkbox" id="laneswitch" role="switch" checked></label>
+<label class="setrow"><span>Boards</span>
+<input type="checkbox" id="boardswitch" role="switch"></label>
+<label class="setrow"><span>GPU chain</span>
+<input type="checkbox" id="gpuswitch" role="switch"></label>
+<label class="setrow"><span>Job holders</span>
+<input type="checkbox" id="holderswitch" role="switch"></label>
 <div class="setrow navset"><span>Graph view</span>
 <button type="button" id="resetview" class="navreset">Reset view</button></div>
 </div>
@@ -871,6 +893,26 @@ function itemTitle(e) {
   if (opened) return opened[2];
   return "";
 }
+// An item's kind named plainly (#1425): the label a
+// numberless item with no title of its own carries —
+// its kind in words, never a null reference.
+const KIND_NAMES = { job: "Job", issue: "Issue", pr: "PR" };
+function kindName(kind) {
+  return KIND_NAMES[kind] || "Item";
+}
+// An item's standing label (#1425): the repo and number
+// where the record carries a number — a numbered item's
+// label is unchanged — and where it carries none, as a
+// queue job by nature does not, the item's own title is
+// its label, the form its in-hand line and its short
+// form already take; a numberless item with no title
+// names its kind plainly. No surface renders "#null".
+function itemLabel(item) {
+  if (item.number != null) {
+    return item.repo.split("/").pop() + " #" + item.number;
+  }
+  return item.title || kindName(item.kind);
+}
 function refLink(r) {
   const a = el("a", null, "#" + r.number);
   if (typeof r.url === "string" && r.url.indexOf("https://github.com/") === 0) {
@@ -892,13 +934,22 @@ function liveChip(key) {
 // pulses along the connector it crossed.
 let lastFeed = null;
 let depthLevel = 3;
-// The layer switches (GR #1344): which of the scene's
-// switchable classes stand — the trigger points and the
-// lanes — in the page's standing form both on. A switch
+// The layer switches (GR #1344, the defaults re-ruled
+// by GR #1464): which of the scene's switchable classes
+// stand. The Author's defaults (2026-12-19): every layer
+// off by default except the lanes — triggers, boards,
+// the GPU chain and job holders all stand down in a
+// fresh view, and a switch stands its class up. A switch
 // changes the standing set, so the dealing re-forms
-// around what remains; the boards take no switch (they
-// stand as their desks, on the depth ladder's own rung).
-let layerOn = { triggers: true, lanes: true };
+// around what remains. Read-only workers carry no
+// switch: they stand wherever worker forms stand, in
+// the default view included — on by default, in GR
+// #1455's distinct form when that build lands (until
+// then the unmarked default #1455 itself states: a
+// worker the data does not mark draws as a write
+// worker).
+let layerOn = { triggers: false, lanes: true,
+  boards: false, gpu: false, holders: false };
 // The state answers' view scope (GR #1323, honored by
 // GR #1344): the deployment's desk names this viewing
 // narrows its drawing to, or null for the whole house.
@@ -906,14 +957,36 @@ let layerOn = { triggers: true, lanes: true };
 // served whole either way — the scope hides, it never
 // gates presence.
 let viewScope = null;
-// Animations stand OFF in the page's standing form: the
-// animations-off state is the working state (the re-derived
-// §6.7, #1207) — every element of the page stands and is
-// checkable stilled, and the motion layer (the breathing,
-// the pops, the travellers in flight) is the animated scene
-// grown onto the same tracked movement, switched on from
-// the settings surface. The page loads stilled.
+// Motion stands in two classes in the page's standing
+// form, since the re-derivation of 2026-12-20 (GR #1494).
+// The first derivation (§6.7, re-derived #1207) stood the
+// animations-off state as the working state — every
+// element stands and is checkable stilled, and the motion
+// layer (the breathing, the pops, the travellers in
+// flight) is the animated scene grown onto the same
+// tracked movement, switched on from the settings
+// surface — and it was derived when all of the page's
+// motion was decoration. GR #1345 changed what motion
+// is: the travellers are the flow layer, the page's
+// diagnostic content — the page exists so its viewer can
+// see every signal as it happens — and a default derived
+// for decoration left the content opt-in, per session,
+// behind the settings switch. The re-derived form is the
+// split: the decorative class (animOn — the breathing,
+// the work halos' pulse, the pops) keeps the stilled
+// default §6.7 derived, so the scene's ground stands
+// still and checkable and the one motion that means
+// something stands out against it; the flow class
+// (flowOn — the pulses and rings in flight, the
+// travellers travelling) defaults ON, the content live
+// on a first load. The settings switch is the scene's
+// master: it initializes from the flow state, one act
+// stills both classes whole, and checking it wakes both
+// — the whole-motion state as a chosen state, not the
+// default. The flow's stilled form (its marks standing
+// at both ends, nothing travelling) is unchanged.
 let animOn = false;
+let flowOn = true;
 // The monitor panel's state (§6.2): the stage (0 shut,
 // 1 open, 2 the selected monitor expanded to fill the
 // panel), the area the resting
@@ -2322,27 +2395,33 @@ window.addEventListener("popstate", () => {
 // the listener wakes the runner, the readers reach the
 // evaluator, the warden relaunches the reader), "root"
 // where the firing lands on the Orchestrator's place (the
-// runner's delivery to the inbox of record), or "self"
-// where the trigger acts where it fires, so its flow is a
-// ring on its own point. A row with no `flow` sends
-// nothing anywhere the scene can draw: journal-only
-// firings stand in the journal, the Author's own point
-// travels under its own gate, and the router's carry
-// names its seat per event in the record, never as a
-// standing relation — those firings read in the points'
-// standing forms alone, as they did before the layer.
+// runner's delivery to the inbox of record), "journal"
+// where the firing lands in the journal and nowhere else
+// (GR #1515: the journal stands drawn as the chain's own
+// point, so the route the census names has its terminus
+// in the scene), or "self" where the trigger acts where
+// it fires, so its flow is a ring on its own point. A row
+// with no `flow` sends nothing anywhere the scene can
+// draw: the Author's own point travels under its own
+// gate, and the router's carry names its seat per event
+// in the record, never as a standing relation — those
+// firings read in the points' standing forms alone, as
+// they did before the layer.
 const TRIGGERS = [
   { key: "webhook", repo: "GameRight", kind: "event",
+    flow: "journal",
     name: "GitHub webhook — GameRight",
     cadence: "fires on each delivery",
     route: "journal only",
     routing: "Journal only — the router that would carry it onward is being built (#1172)." },
   { key: "webhook", repo: "DepthDriver", kind: "event",
+    flow: "journal",
     name: "GitHub webhook — DepthDriver",
     cadence: "fires on each delivery",
     route: "journal only",
     routing: "Journal only — the router that would carry it onward is being built (#1172)." },
   { key: "webhook", repo: "WhatDwellsBelow", kind: "event",
+    flow: "journal",
     name: "GitHub webhook — WhatDwellsBelow",
     cadence: "fires on each delivery",
     route: "journal only",
@@ -2370,6 +2449,7 @@ const TRIGGERS = [
     route: "acts where it fires",
     routing: "Acts where it fires: the withholding itself is the act." },
   { key: "activity-poller", kind: "cycle", staleAfter: 900,
+    flow: "journal",
     name: "Activity poller",
     cadence: "runs every 5 minutes",
     route: "journal only",
@@ -2394,7 +2474,7 @@ const TRIGGERS = [
     note: "stands with the Postgres switch (#1180): each " +
       "notice wakes the staffing cycle, which fires under " +
       "this key" },
-  { key: "emit-route", kind: "event",
+  { key: "emit-route", kind: "event", flow: "journal",
     name: "Emit route",
     cadence: "fires on each emission and each refusal",
     route: "journal only",
@@ -2433,11 +2513,11 @@ const TRIGGERS = [
       "the switch's act records its firings under this key" },
   { key: "router-listen", kind: "event",
     name: "Board-event router",
-    cadence: "on each board event",
-    route: "being built",
-    routing: "Being built (#1172): it will carry board events to the seat holding the work.",
-    note: "lands with the board-event router (#1172)" },
-  { key: "assigner", kind: "event",
+    cadence: "fires when it routes a delivery",
+    route: "delivered to the holder",
+    routing: "Delivered to the seat holding the work: a board event reaches its holder's inbox as it lands; a pass that routes nothing fires nothing (#1498). A merge also wakes the staged successor's holder, addressed from the predecessor's staging record (#1503).",
+    note: "landed as the board-event router (#1172); its firing is scoped to its routings (#1498); the landing wake stands with #1503" },
+  { key: "assigner", kind: "event", flow: "journal",
     name: "Assigner (shadow)",
     cadence: "fires on each landing in the GameRight pool",
     route: "journal only",
@@ -2480,6 +2560,54 @@ function stateEvidence(trig) {
   for (const k of Object.keys(src)) webhooks.set(k, src[k]);
   return { fired: (trig && trig.fired) || [], webhooks,
     reported: trig ? trig.reported : null };
+}
+// The journal's own intake, in the shape the host's fold
+// carries (statefold's journal_evidence): the count that
+// landed in the window, the count in the head's trailing
+// hour, the latest entry, and the kinds' counts, largest
+// first. Two sources build it — the page's own fold over
+// the feed's events (the legacy life), and the host's
+// fold, whose state record carries the same read (#1260)
+// — so the journal point's state is one fold's output
+// under either life, never two derivations.
+let currentJournal = null;
+function journalEvidence(events) {
+  if (!events.length) {
+    return { total: 0, lastHour: 0, latest: null, kinds: [] };
+  }
+  let head = events[0];
+  for (const e of events) {
+    if (tsMs(e.occurred_at) >= tsMs(head.occurred_at)) {
+      head = e;
+    }
+  }
+  const headMs = tsMs(head.occurred_at);
+  const kinds = new Map();
+  let lastHour = 0;
+  for (const e of events) {
+    const t = normType(e.type);
+    kinds.set(t, (kinds.get(t) || 0) + 1);
+    if (tsMs(e.occurred_at) >= headMs - 3600000) lastHour += 1;
+  }
+  const top = [...kinds.entries()]
+    .sort((a, b) => (b[1] - a[1]) ||
+      (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+    .slice(0, 6)
+    .map(([type, count]) => ({ type, count }));
+  return { total: events.length, lastHour,
+    latest: { type: normType(head.type), at: head.occurred_at },
+    kinds: top };
+}
+function stateJournal(j, windowEvents) {
+  if (!j) {
+    // A record that predates the leg: the window's count
+    // is the one intake fact it carries, and the point
+    // reads that alone rather than inventing the rest.
+    return { total: windowEvents || 0, lastHour: 0,
+      latest: null, kinds: [] };
+  }
+  return { total: j.total || 0, lastHour: j.lastHour || 0,
+    latest: j.latest || null, kinds: j.kinds || [] };
 }
 // One trigger row's last firing, folded from the evidence:
 // the latest of its firing events and, where the census
@@ -2682,6 +2810,13 @@ function triggerSceneState(row, f, now) {
 //   her own signal, landed from her place — where a
 //   firing travels is the flow layer's account (#1345);
 //   its standing home is the Orchestrator's place.
+// - the journal stands off the root alone (GR #1515):
+//   it is the record every point's firing lands in —
+//   the chain's sink, presupposed by every "journal
+//   only" route the census names. Every desk's work
+//   reaches it alike, so its place is the one place
+//   that is every desk's, as the boards' round trip
+//   stands off the root for the same reason;
 // A point homed in a desk stands when its desk stands —
 // the desk is its home, as the lane is the queue
 // poller's — and the panel's census carries every
@@ -2762,6 +2897,22 @@ function triggerChains(events, now) {
     }
     return head;
   }).filter(Boolean);
+}
+// The journal's point (GR #1515): the chain's sink drawn
+// as a point of the chain — the destination the census's
+// "journal only" routes name, standing in the scene at
+// last. Its face is its intake, folded from the feed
+// (journalEvidence) or read from the state record
+// (stateJournal) — one fold's output under either life,
+// carried on the point as the trigger points carry
+// their rows.
+const JOURNAL_STYLE = { h: 40, s: 25, l: 58 };
+function journalPoint() {
+  return { id: "journal", kind: "journal", label: "Journal",
+    style: JOURNAL_STYLE,
+    journal: currentJournal || { total: 0, lastHour: 0,
+      latest: null, kinds: [] },
+    desk: null, children: [] };
 }
 // The points that stand off the root alone (TRIG_ROOT_KEYS).
 function rootTriggerPoints(events, now) {
@@ -2879,10 +3030,9 @@ function renderTiles(now) {
     tile.style.setProperty("--wc", edgeColour(n));
     tile.appendChild(el("span", "tdot"));
     const main = el("span", "tmain");
-    const ref = item ? (item.repo.split("/").pop() + " #" +
-      item.number) : n.w.name;
+    const ref = item ? itemLabel(item) : n.w.name;
     main.appendChild(el("span", "tref", ref));
-    if (item && item.title) {
+    if (item && item.title && item.number != null) {
       main.appendChild(el("span", "ttitle", item.title));
     }
     main.appendChild(el("span", "tby",
@@ -2957,20 +3107,9 @@ function render(feed) {
   currentEvidence = feed.state
     ? stateEvidence(feed.state.triggers)
     : triggerEvidence(events);
-  // Counters — the monitors (§6.2). The workers count names
-  // seats with work in hand — the open set — because they are
-  // the only workers on the page: a finished worker dissolved
-  // into the work it did and stands nowhere here (#951, as
-  // corrected by the Author). The count is the desk workers
-  // alone (GR #1365): a job holder's standing is machinery,
-  // not a seat, and a stale worker — aged out by its silence
-  // — stands in the graph aged, not in the count as running.
-  let workerTotal = 0;
-  for (const d of desks.values()) {
-    for (const w of d.workers) {
-      if (w.open && !w.jobHolder && !w.stale) workerTotal += 1;
-    }
-  }
+  currentJournal = feed.state
+    ? stateJournal(feed.state.journal, feed.state.windowEvents)
+    : journalEvidence(events);
   // Desk-level in-hand work: items a desk owns that no worker
   // holds — a PR in review on the desk's repo, an issue its
   // movement opened. They stand in the desk's panel, so a desk
@@ -2978,12 +3117,51 @@ function render(feed) {
   // while it works (#951: the third movement kind). Items no
   // desk owns stand under the null key — the Orchestrator's
   // own place (deskItemsOf). Built before the monitors: the
-  // Desks monitor counts standing desks (deskStands), not
-  // desks the window merely touched.
+  // standing test counts desks the drawing stands (deskStands),
+  // not desks the window merely touched.
   const deskItems = deskItemsOf(items);
-  let standingDesks = 0;
+  let drawnDesks = 0;
   for (const d of desks.values()) {
-    if (deskStands(d, deskItems.get(d.name))) standingDesks += 1;
+    if (deskStands(d, deskItems.get(d.name))) drawnDesks += 1;
+  }
+  // Counters — the monitors (§6.2). In the state life the
+  // figures are the served record's own counts — the fold's
+  // figures, carried whole in every state answer and
+  // refreshed whole by every patch — read, never re-derived
+  // (GR #1478). The page's subjects are a reconstruction of
+  // the state: a bounded slice at the first paint, a patch
+  // accumulation after it. A figure re-counted from the
+  // reconstruction reads the reconstruction, and its gaps
+  // moved the headline — 2 over a state counting 13 — while
+  // the state's count stood in the same record, unread. The
+  // count the record carries is the desk workers alone
+  // (GR #1365), the stale aging applied over it: the same
+  // figure /state serves, by construction. Two lives keep a
+  // derivation, honestly: a view scope standing (GR #1323) —
+  // the figure is the scope's own, counted over the scoped
+  // drawing it headlines, a count no served figure carries;
+  // and the legacy life, where the page's own fold is the
+  // only state there is. Both count seats with work in hand
+  // — the open set, the only workers on the page: a finished
+  // worker dissolved into the work it did and stands nowhere
+  // here (#951, as corrected by the Author). A job holder's
+  // standing is machinery, not a seat, and a stale worker —
+  // aged out by its silence — stands in the graph aged, not
+  // in the count as running.
+  const servedCounts = (!viewScope && feed.state &&
+    feed.state.counts) ? feed.state.counts : null;
+  let workerTotal, standingDesks;
+  if (servedCounts) {
+    workerTotal = servedCounts.workers;
+    standingDesks = servedCounts.desks;
+  } else {
+    workerTotal = 0;
+    for (const d of desks.values()) {
+      for (const w of d.workers) {
+        if (w.open && !w.jobHolder && !w.stale) workerTotal += 1;
+      }
+    }
+    standingDesks = drawnDesks;
   }
   // The monitors: the bar's widgets, the panel the widgets
   // open, and the movement figures housed in the panel. The
@@ -3004,7 +3182,7 @@ function render(feed) {
   // does not people the page.
   const gpu = folded.gpu;
   document.getElementById("empty").hidden =
-    !(standingDesks === 0 && !gpu.tenant &&
+    !(drawnDesks === 0 && !gpu.tenant &&
       gpu.staged.length === 0);
 
 }
@@ -3155,10 +3333,11 @@ function deskStands(d, ownItems) {
 // An item's short form for a desk's face: the number and the
 // short title — the repo rides the desk's colour, as with
 // the workers' tags. A queue job's short form is its title,
-// the name its own record carries.
+// the name its own record carries; a job with no title
+// names its kind plainly (#1425).
 function itemShortForm(item) {
   let s;
-  if (item.kind === "job") s = String(item.title || "");
+  if (item.kind === "job") s = String(item.title || kindName(item.kind));
   else {
     s = "#" + item.number +
       (item.title ? " " + shortTitle(item.title) : "");
@@ -3201,7 +3380,14 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       return p ? PHASE_BAND[p.phase] : PHASE_BAND.implement;
     };
     const standing = d.workers
-      .filter(w => w.open || settlingKeys.has(w.key))
+      .filter(w => (w.open || settlingKeys.has(w.key)) &&
+        // The job holders layer (GR #1464): a holder is
+        // machinery standing in a worker's place, and its
+        // own switch governs it — off, a holder is not
+        // drawn as a worker and not drawn at all. The
+        // counts' separation is the fold's, untouched:
+        // a hidden holder is hidden, not finished.
+        (layerOn.holders || !w.jobHolder))
       .map(w => { phases.set(w.key, workerPhase(w, folded.items)); return w; });
     const doorFirstStart = new Map();
     for (const w of standing) {
@@ -3350,6 +3536,19 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       // desk whose workers all stand convened still stands:
       // its work is in hand, at the convening.
       if (!deskStands(d, ownItems) && !vw.length) continue;
+      // The boards layer (GR #1464): a board stands as
+      // its desk, and the board's own switch governs
+      // that standing — off, no desk node stands, and
+      // the desk's workers stand at the root as the main
+      // desk's workers always have. The desk's homed
+      // trigger points stand in their home or not at
+      // all (the standing law at TRIG_CHAINS: a point
+      // homed in a desk stands when its desk stands),
+      // so they stand down with the board.
+      if (!layerOn.boards) {
+        for (const n of vw) root.children.push(n);
+        continue;
+      }
       const n = { id: "desk:" + d.name, kind: "desk",
         label: d.style.label, desk: d,
         deskItems: ownItems,
@@ -3397,8 +3596,12 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
   // work stands behind the tenant in the order it queued.
   // The lanes layer switch governs the block as a class
   // (GR #1344): switched off, the lane does not stand and
-  // the dealing re-forms without it.
-  if (depthLevel >= 2 && layerOn.lanes) {
+  // the dealing re-forms without it. The GPU chain's own
+  // switch (GR #1464) stands in series with it, separate
+  // from the general lanes switch: the chain stands only
+  // when both stand, and its own switch is off by
+  // default, so a fresh view carries no GPU block.
+  if (depthLevel >= 2 && layerOn.lanes && layerOn.gpu) {
     const gst = { h: 262, s: 45, l: 62 };
     const gn = { id: "gpu", kind: "gpu", label: "GPU pipeline",
       style: gst, gpu: folded.gpu, desk: null, children: [] };
@@ -3429,7 +3632,8 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       // It is a trigger point homed in the lane, so the
       // triggers switch governs it (GR #1344): triggers
       // off leaves the lane standing without its point;
-      // lanes off takes the point with its home.
+      // lanes off — or the GPU chain's own switch off
+      // (GR #1464) — takes the point with its home.
       if (layerOn.triggers) {
         for (const p of laneTriggerPoints(events || [], now)) {
           byId.set(p.id, p);
@@ -3471,6 +3675,16 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       byId.set(p.id, p);
       root.children.push(p);
     }
+    // The journal's own point (GR #1515) stands off the
+    // root with the Author's point: the record every
+    // firing lands in, homed at the one place that is
+    // every desk's. It stands with the trigger points
+    // whose routes it terminates — with the triggers
+    // layer off, no journal-routed firing stands to
+    // arrive, and the sink stands down with its traffic.
+    const jn = journalPoint();
+    byId.set(jn.id, jn);
+    root.children.push(jn);
   }
   return { root, byId };
 }
@@ -3498,6 +3712,19 @@ function nodeState(n) {
   if (n.kind === "trigger") {
     const sc = n.trig.scene;
     return { cls: sc.cls, word: sc.word };
+  }
+  if (n.kind === "journal") {
+    // The journal's state is its intake's tense (GR
+    // #1515): entries landing within the head's trailing
+    // hour read as the record receiving; a window with
+    // entries but a quiet last hour stands at rest; an
+    // empty window has taken nothing yet.
+    const j = n.journal;
+    if (!j || !j.total) {
+      return { cls: "idle", word: "no entries yet" };
+    }
+    if (j.lastHour > 0) return { cls: "move", word: "receiving" };
+    return { cls: "idle", word: "at rest" };
   }
   if (n.kind === "worker") {
     if (!n.w.open) return { cls: "idle", word: "finished" };
@@ -3796,20 +4023,45 @@ function layoutTree(root) {
           .map((nd, i) => ({ slot: i, node: nd, band: 0 }));
       }
       if (!entries) {
+      // A worker's slot is its place in its own desk's
+      // band, and the memory keeps it there. A band
+      // that is not the worker's home — the root's
+      // gathering while the boards stand down (GR
+      // #1464), where every desk's workers stand in
+      // one sequence at the root — deals its slots
+      // fresh for the gathering, as a convening's band
+      // deals fresh, and writes nothing to the memory:
+      // the gathering is a view, and a view does not
+      // move a place. When the boards stand up, each
+      // desk's band reads the slots its own dealing
+      // wrote, exactly as if the gathering had never
+      // stood.
+      const slotOf = new Map();
       const used = new Set();
       for (const w of workers) {
         if (slotMemory.has(w.id)) used.add(slotMemory.get(w.id));
       }
       for (const w of workers) {
+        const home = n.id !== "root" ||
+          !!(n.desk && w.desk === n.desk);
+        if (!home) continue;
         if (!slotMemory.has(w.id)) {
           let s = 0;
           while (used.has(s)) s++;
           slotMemory.set(w.id, s);
           used.add(s);
         }
+        slotOf.set(w.id, slotMemory.get(w.id));
+      }
+      for (const w of workers) {
+        if (slotOf.has(w.id)) continue;
+        let s = 0;
+        while (used.has(s)) s++;
+        used.add(s);
+        slotOf.set(w.id, s);
       }
       const bySlot = new Map(
-        workers.map(w => [slotMemory.get(w.id), w]));
+        workers.map(w => [slotOf.get(w.id), w]));
       const maxSlot = Math.max(...bySlot.keys());
       // The band is composite (#1162): the door's rank
       // within its desk, dealt in eights over the phase
@@ -4168,6 +4420,9 @@ function leftExt(n) {
   // size) — the points' extent is the wider measure
   // halved, with margin, not the GPU rows' measure.
   if (n.kind === "trigger") return 62;
+  // The journal's lines run to the trigger points'
+  // measure: its name and the two intake lines under it.
+  if (n.kind === "journal") return 62;
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
   // A worker's own left reach is its halo; a door band's
@@ -4189,6 +4444,7 @@ function rightExt(n) {
     return 19 + Math.min((n.tagText || "").length, 22) * 5.8;
   }
   if (n.kind === "trigger") return 62;
+  if (n.kind === "journal") return 62;
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
   return 21;
@@ -4224,6 +4480,9 @@ function bottomExt(n) {
   // A trigger point's label stands taller (#1270): its
   // name's lines and the routing line under them.
   if (n.kind === "trigger") return 62;
+  // The journal's label stands taller still (GR #1515):
+  // its name and the two intake lines under it.
+  if (n.kind === "journal") return 76;
   if (n.kind === "worker") return 22;
   return 20;
 }
@@ -4369,7 +4628,8 @@ function edgeId(id) {
 }
 function edgeColour(n) {
   if (n.style && (n.kind.indexOf("gpu") === 0 ||
-      n.kind.indexOf("trigger") === 0)) {
+      n.kind.indexOf("trigger") === 0 ||
+      n.kind === "journal")) {
     const s = n.style;
     return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
   }
@@ -4535,6 +4795,27 @@ function nodeGroup(n) {
     shape = svgEl("rect", { "class": "shape",
       x: n.x - 14, y: n.y - 14, width: 28, height: 28, rx: 4,
       fill: "hsl(262, 45%, 62%)" });
+  } else if (n.kind === "journal") {
+    // The journal's form (GR #1515): a ledger — a page
+    // of the record, standing taller than wide, in the
+    // house places' treatment (dark with its light edge,
+    // as the root and a convening stand), its ruled
+    // lines etched across it. No other point carries
+    // the form: the chain's sink reads as its own thing
+    // at a glance, as every standing form reads as its
+    // own.
+    const book = svgEl("g", { "class": "shape" });
+    book.appendChild(svgEl("rect", {
+      x: n.x - 11, y: n.y - 15, width: 22, height: 30,
+      rx: 3, fill: "#0b0b0d", stroke: "#ece9e0",
+      "stroke-width": 1.5 }));
+    for (const dy of [-5, 1, 7]) {
+      book.appendChild(svgEl("line", {
+        x1: n.x - 6, x2: n.x + 6, y1: n.y + dy,
+        y2: n.y + dy, stroke: "#ece9e0",
+        "stroke-width": 1.2, opacity: ".4" }));
+    }
+    shape = book;
   } else if (n.kind === "trigger") {
     // A trigger point: a circle whose form carries its
     // state, in the forms the lane's points speak (see
@@ -4664,7 +4945,7 @@ function nodeGroup(n) {
     g.appendChild(ciMark(n));
   } else if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held" ||
-      n.kind === "trigger") {
+      n.kind === "trigger" || n.kind === "journal") {
     // A lane point's standing tag (#1241): the issue
     // number its job's record carries, beside the point
     // where the workers' tags stand — the same place, the
@@ -4690,6 +4971,27 @@ function nodeGroup(n) {
         t.textContent = ln;
         g.appendChild(t);
       });
+    if (n.kind === "journal") {
+      // The journal's intake, on the graph itself (GR
+      // #1515), in the route line's place and form: what
+      // landed, and at what rate — the count in the
+      // window and the count in its last hour, in two
+      // short lines under the name, legible at scene
+      // scale with no tap, as a trigger's routing stands
+      // in its own line.
+      const j = n.journal;
+      const lines = j && j.total
+        ? [j.total + " entries",
+           j.lastHour + " in the last hour"]
+        : ["no entries yet"];
+      lines.forEach((ln, i) => {
+        const rt = svgEl("text", { "class": "tlabel route",
+          x: n.x, y: n.y + 27 + nameLines.length * 14 + 2 +
+            i * 14 });
+        rt.textContent = ln;
+        g.appendChild(rt);
+      });
+    }
     if (n.kind === "trigger") {
       // The point's routing, on the graph itself (#1270;
       // the Author's question of 2026-12-18 18:42 CST:
@@ -5197,15 +5499,15 @@ function showTravelers(events, byId, folded) {
     const place = (x, y) =>
       "translate(" + x + "px, " + y + "px) translate(-50%, -135%)";
     t.style.transform = place(
-      animOn ? source.x : target.x, animOn ? source.y : target.y);
+      flowOn ? source.x : target.x, flowOn ? source.y : target.y);
     layer.appendChild(t);
     travelerByTarget.set(target.id, t);
-    if (animOn) {
+    if (flowOn) {
       requestAnimationFrame(() => {
         t.style.transform = place(target.x, target.y);
       });
     }
-    const hold = (animOn ? POPUP_TRAVEL_MS : 0) + POPUP_HOLD_MS;
+    const hold = (flowOn ? POPUP_TRAVEL_MS : 0) + POPUP_HOLD_MS;
     setTimeout(() => { t.style.opacity = "0"; }, hold);
     setTimeout(() => {
       t.remove();
@@ -5396,6 +5698,8 @@ function showFlow(events, byId, folded) {
       if (row.flow === "self") target = source;
       else if (row.flow === "root") {
         target = byId.get("root") || null;
+      } else if (row.flow === "journal") {
+        target = byId.get("journal") || null;
       } else {
         target = byId.get("trigger:" + row.flow) || null;
       }
@@ -5412,7 +5716,7 @@ function showFlow(events, byId, folded) {
   const place = (x, y, s) => "translate(" + x + "px, " + y +
     "px) translate(-50%, -50%) scale(" + s + ")";
   for (const f of flows) {
-    if (!animOn) {
+    if (!flowOn) {
       flowMark(f.source, f.kind, 0);
       if (f.target !== f.source) flowMark(f.target, f.kind, 0);
       continue;
@@ -5515,6 +5819,7 @@ function showPanel(n, now) {
   // circles.
   const fig = el("span",
     "fig " + (n.kind === "root" ? "circle"
+      : n.kind === "journal" ? "ledger"
       : n.kind === "worker"
         ? (n.w.jobHolder ? "diamond" : "tri")
         : n.kind === "gpu" ? "square"
@@ -5525,6 +5830,11 @@ function showPanel(n, now) {
     fig.style.setProperty("--wl", n.w.shade + "%");
   }
   if (n.kind === "root") {
+    fig.style.background = "#0b0b0d";
+    fig.style.border = "1px solid #ece9e0";
+  }
+  if (n.kind === "journal") {
+    // The ledger's treatment, as on its point (GR #1515).
     fig.style.background = "#0b0b0d";
     fig.style.border = "1px solid #ece9e0";
   }
@@ -5549,7 +5859,10 @@ function showPanel(n, now) {
       : n.kind.indexOf("gpu") === 0
         ? gpuPanelBody(n, now)
         : n.kind.indexOf("trigger") === 0
-          ? triggerPanelBody(n, now) : deskPanelBody(n, now));
+          ? triggerPanelBody(n, now)
+          : n.kind === "journal"
+            ? journalPanelBody(n, now)
+            : deskPanelBody(n, now));
   anchorPanel(n);
 }
 // A trigger point's flyout (#1233): the card's facts —
@@ -5571,6 +5884,44 @@ function triggerPanelBody(n, now) {
   box.appendChild(el("p", "counts", row.cadence));
   box.appendChild(el("p", "counts", row.routing));
   if (row.note) box.appendChild(el("p", "counts", row.note));
+  return box;
+}
+// The journal point's flyout (GR #1515): the record's
+// own account of itself — how much landed in the
+// window, at what rate, what landed last, and of what
+// kinds — the intake its face carries in short, in
+// full here, as the lane's points carry their channel's
+// account.
+function journalPanelBody(n, now) {
+  const box = el("div");
+  const j = n.journal || { total: 0, lastHour: 0,
+    latest: null, kinds: [] };
+  box.appendChild(el("p", "counts",
+    "The chain's record: every firing, movement and " +
+    "receipt the house's work leaves stands written " +
+    "here, in the order it landed. The routes the " +
+    "census names as journal only land at this point."));
+  box.appendChild(el("p", "counts",
+    j.total
+      ? j.total + " entries in the window — " +
+        j.lastHour + " in the last hour"
+      : "No entries in the window."));
+  if (j.latest) {
+    box.appendChild(el("p", "counts",
+      "Latest: " + j.latest.type + " — " +
+      ago(j.latest.at, now) + " · " +
+      fmtDay.format(new Date(tsMs(j.latest.at)))));
+  }
+  if (j.kinds && j.kinds.length) {
+    const list = el("ul");
+    for (const k of j.kinds) {
+      const li = el("li");
+      li.appendChild(document.createTextNode(
+        k.type + " — " + k.count));
+      list.appendChild(li);
+    }
+    box.appendChild(list);
+  }
   return box;
 }
 function gpuPanelBody(n, now) {
@@ -5889,11 +6240,13 @@ function titleSpan(item) {
 }
 // An in-hand line (#951 D3): repo, number, short title —
 // nothing else. A queue job's line is its title, the name its
-// own record carries.
+// own record carries; a job with no title names its kind
+// plainly (#1425).
 function itemLine(item) {
   const span = el("span");
   if (item.kind === "job") {
-    span.appendChild(document.createTextNode(item.title));
+    span.appendChild(document.createTextNode(
+      item.title || kindName(item.kind)));
     return span;
   }
   if (item.repo) span.appendChild(el("span", "repo", item.repo));
@@ -6069,11 +6422,15 @@ document.querySelectorAll(".depthbar button").forEach(btn => {
 // surface beside the depth bar, in the surface's switch
 // form: the triggers switch governs every trigger point
 // as a class — in its desk home, in the lane, off the
-// root — and the lanes switch governs the GPU lane's
-// block. A switch changes the standing set, so the
-// scene re-renders from the last feed and the dealing
-// re-forms around what remains; the header's counts are
-// untouched (a hidden class is hidden, not finished).
+// root — the lanes switch governs the GPU lane's block,
+// the boards switch governs the desk nodes' standing,
+// the GPU chain's own switch governs the chain within
+// the lanes layer, and the job holders switch governs
+// the holders' drawing. A switch changes the standing
+// set, so the scene re-renders from the last feed and
+// the dealing re-forms around what remains; the header's
+// counts are untouched (a hidden class is hidden, not
+// finished).
 const trigSwitch = document.getElementById("trigswitch");
 trigSwitch.addEventListener("change", () => {
   layerOn.triggers = trigSwitch.checked;
@@ -6082,6 +6439,21 @@ trigSwitch.addEventListener("change", () => {
 const laneSwitch = document.getElementById("laneswitch");
 laneSwitch.addEventListener("change", () => {
   layerOn.lanes = laneSwitch.checked;
+  if (lastFeed) render(lastFeed);
+});
+const boardSwitch = document.getElementById("boardswitch");
+boardSwitch.addEventListener("change", () => {
+  layerOn.boards = boardSwitch.checked;
+  if (lastFeed) render(lastFeed);
+});
+const gpuSwitch = document.getElementById("gpuswitch");
+gpuSwitch.addEventListener("change", () => {
+  layerOn.gpu = gpuSwitch.checked;
+  if (lastFeed) render(lastFeed);
+});
+const holderSwitch = document.getElementById("holderswitch");
+holderSwitch.addEventListener("change", () => {
+  layerOn.holders = holderSwitch.checked;
   if (lastFeed) render(lastFeed);
 });
 
@@ -6136,11 +6508,20 @@ statusBtn.addEventListener("click", () => {
 document.getElementById("legendbtn")
   .addEventListener("click", toggleLegend);
 const animSwitch = document.getElementById("animswitch");
-animSwitch.checked = animOn;
+// The switch is the scene's master (GR #1494): it
+// initializes from the flow state — the content motion
+// is the motion it exists to still — and its act takes
+// both classes with it, so one act stills the scene
+// whole from the split default, and checking it wakes
+// the whole motion layer as a chosen state.
+animSwitch.checked = flowOn;
 document.body.classList.toggle("noanim", !animOn);
+document.body.classList.toggle("noflow", !flowOn);
 animSwitch.addEventListener("change", () => {
   animOn = animSwitch.checked;
+  flowOn = animSwitch.checked;
   document.body.classList.toggle("noanim", !animOn);
+  document.body.classList.toggle("noflow", !flowOn);
 });
 // The graph view's reset (#1239): the settings surface
 // houses it with the other view settings — the button
@@ -6345,6 +6726,7 @@ function applyPatchAnswer(data) {
   stateRecord.counts = data.counts;
   stateRecord.series = data.series;
   stateRecord.windowEvents = data.windowEvents;
+  if (data.journal) stateRecord.journal = data.journal;
   stateCursor = data.to;
   render(stateFeedObject(data.transients || []));
 }

@@ -364,7 +364,8 @@ class StateViewTests(unittest.TestCase):
                 latest, record = self.journal.state_record(now)
                 self.assertEqual(latest, head)
                 for section in ("items", "workers", "desks", "gpu",
-                                "triggers", "counts", "windowEvents"):
+                                "triggers", "counts", "windowEvents",
+                                "journal"):
                     self.assertEqual(
                         fold_record[section], record[section],
                         f"signal_state's {section} disagrees over "

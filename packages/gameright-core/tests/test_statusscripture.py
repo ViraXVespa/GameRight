@@ -351,7 +351,9 @@ class HandlerTests(unittest.TestCase):
         # raised it (issue #1046; the board-organization actors'
         # entries raised it before, issue #841; the raises are
         # recorded in the about_lines ledger in statuspacket.py).
-        self.assertLessEqual(len(out.buffered), 42)
+        # 44 since the seat-span pair's entries raised it
+        # (issue #1480).
+        self.assertLessEqual(len(out.buffered), 44)
         self.assertTrue(
             any("scripture-check" in line for line in out.buffered)
         )

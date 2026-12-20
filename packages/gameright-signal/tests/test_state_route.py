@@ -97,6 +97,47 @@ class StateRouteTests(unittest.TestCase):
                          "worker.finished")
         self.assertEqual(before["latest"], 1)
 
+    def test_a_patch_over_a_firing_history_carries_the_latest_only(self):
+        # GR #1497: a window fat with trigger firings made
+        # every patch re-ship the evidence's whole history
+        # — the fold wearing a patch label (the filing's
+        # specimen: 18,336,850 bytes for a ~600-event delta).
+        # The patch now carries the triggers' latest firing
+        # per trigger and repo, the only firing the page
+        # reads, so a small delta answers small.
+        base = time.time() - 3000
+        for i in range(300):
+            self.journal.append(event(
+                f"tf-{i}", "trigger.fired", base + i,
+                repo="ViraXVespa/GameRight",
+                refs={"trigger": ["wiring-consumer", "router-listen",
+                                  "staffing"][i % 3],
+                      "outcome": "delivered", "detail": ""},
+                summary="trigger fired"))
+        with urllib.request.urlopen(
+                f"http://127.0.0.1:{self.port}/state", timeout=60) as r:
+            full_body = r.read()
+        full = json.loads(full_body)
+        self.assertEqual(len(full["state"]["triggers"]["fired"]), 300)
+        cursor = full["latest"]
+        self.journal.append(event(
+            "tf-new", "trigger.fired", time.time(),
+            repo="ViraXVespa/GameRight",
+            refs={"trigger": "wiring-consumer",
+                  "outcome": "delivered", "detail": ""},
+            summary="trigger fired"))
+        with urllib.request.urlopen(
+                f"http://127.0.0.1:{self.port}/state?from_seq={cursor}",
+                timeout=60) as r:
+            patch_body = r.read()
+        patch = json.loads(patch_body)
+        self.assertTrue(patch["patch"])
+        fired = patch["subjects"]["triggers"]["fired"]
+        self.assertEqual(len(fired), 3)
+        self.assertLess(len(patch_body), len(full_body) // 4,
+                        f"patch {len(patch_body)} vs full "
+                        f"{len(full_body)} over a one-firing delta")
+
     def test_the_initial_answer_is_bounded_and_previews_the_record(self):
         # GR #1354: the first paint's own read — the bounded
         # slice, marked as such, standing at the same head

@@ -323,7 +323,7 @@ class ViewerWindow:
 
 def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: AdapterConfig | None = None,
                  view_scope: tuple[str, ...] | None = None,
-                 privacy_marks=None):
+                 privacy_marks=None, checks_reader=None):
     config = config or AdapterConfig()
     # The opt-in view scope (GR #1323): the desk names a
     # viewer may scope its view to, as the deployment
@@ -762,7 +762,8 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     self._send(400, {"error": f"unparseable payload: {exc}"})
                     return
                 event_name = self.headers.get("X-GitHub-Event", "")
-                events = events_from_webhook(config, event_name, payload, observed_at=time.time())
+                events = events_from_webhook(config, event_name, payload, observed_at=time.time(),
+                                             checks_reader=checks_reader)
                 results = [append_and_signal(event) for event in events]
                 if not events:
                     # A verified delivery that carries no movement
@@ -1031,6 +1032,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                         "counts": record["counts"],
                         "series": record["series"],
                         "windowEvents": record["windowEvents"],
+                        "journal": record["journal"],
                         "transients": transients,
                     }
                 # One window read serves the whole answer — the
@@ -1078,6 +1080,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     "counts": record["counts"],
                     "series": record["series"],
                     "windowEvents": record["windowEvents"],
+                        "journal": record["journal"],
                     "transients": transients,
                 }
             if view_backed:
@@ -1217,7 +1220,7 @@ def _initial_pump(journal, stop: threading.Event) -> None:
 def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, port: int,
           config: AdapterConfig | None = None,
           view_scope: tuple[str, ...] | None = None,
-          privacy_marks_path: str | None = None) -> None:
+          privacy_marks_path: str | None = None, checks_reader=None) -> None:
     journal = open_journal(journal_path)
     tokens = TokenStore(tokens_path)
     # The privacy marks (GR #1471): a MarksFile over the
@@ -1228,7 +1231,7 @@ def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, p
     server = ThreadingHTTPServer(
         (host, port),
         make_handler(journal, tokens, webhook_secret, config, view_scope,
-                     privacy_marks=marks))
+                     privacy_marks=marks, checks_reader=checks_reader))
     stop = threading.Event()
     pump = threading.Thread(
         target=_verification_pump, args=(journal, stop),

@@ -155,6 +155,23 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("\nSkill: oversized-files", text)
         self.assertNotIn("\nVersion: 2", text)
 
+    def test_a_placement_renders_under_the_settings(self):
+        # Issue #1439: a placement is a serve — the text
+        # laid down is the render under the tree's recorded
+        # settings, never the stored form with its markers.
+        placed = skillplace.placements_for(
+            self._profile("local"), self.skills, self.variants,
+            values={"understand_web_search": True})
+        text = placed[".x/skills/flow-understand/SKILL.md"]
+        self.assertIn("run a web search for prior art", text)
+        self.assertNotIn("gameright-setting", text)
+        placed = skillplace.placements_for(
+            self._profile("local"), self.skills, self.variants,
+            values={"understand_web_search": False})
+        text = placed[".x/skills/flow-understand/SKILL.md"]
+        self.assertNotIn("prior art", text)
+        self.assertNotIn("gameright-setting", text)
+
     def test_local_placement_covers_every_bundled_skill(self):
         placed = skillplace.placements_for(
             self._profile("local"), self.skills, self.variants
