@@ -227,6 +227,22 @@ def register(registry: Registry) -> None:
 
     registry.register(
         Command(
+            name="re-gate",
+            group="prove",
+            help="The delta-scoped re-gate (issue #1480): prove the union delta since the ref the seat last gated at — --since, or the tree's re-gate marker (a git-directory state file a green re-gate writes) — as one umbrella run over <since>...HEAD, which after a merge of current main is exactly the seat's own advance plus main's whole advance over the span. The verdict is the umbrella's own selection over that range, unweakened; the run reports the delta's size and main's side of it, and the marker advances to HEAD only on green. No --since and no marker refuses in plain words.",
+            handler="gameright.prove.regate:re_gate",
+            args=(
+                prove_root,
+                Arg("since", help="The ref the seat last gated at (a commit, a branch, a tag). Without it, the tree's re-gate marker supplies the point."),
+                Arg("main", help="The main-side ref the span's other count is read against (default: origin/main). The verdict does not rest on it."),
+                Arg("timeout", type="int", default=120, help="Seconds allowed per selftest when selftests are selected (default 120)."),
+                Arg("gates", kind="flag", help="Also run the Godot-runtime gate gd-load over the changed scripts."),
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
             name="triage",
             group="prove",
             help="Speciate a red prove umbrella (issue #728): run the umbrella the way the failure arrived, read each failing check's own lines, and name every failure's species over the closed four — real defect (the check names something the change set itself broke; a failed case likewise), baseline banking (a size check's ratchet moved: stale entries bank on a plain re-save through the owning check's --save-baseline, new and grown debt is unbaselined and banks only as a deliberate raise with --allow-raise/--raise-issue recorded), a stale generated surface (regenerate with the owning command, never hand-edit), or registry divergence (the tree's generated catalog states commands this build's registry does not carry, so this build lags the tree's registry and its verdict cannot judge the change set — the tree build's verdict judges). A failure no tell names is reported indeterminate with its lines carried and no remedy invented. Triage performs no remedy: it names the species and the remedy each prescribes, and the close-out is a whole-umbrella re-run.",
