@@ -1401,7 +1401,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 59883,
+    "bytes": 61436,
     "raises": [
       {
         "from": 57162,
@@ -1414,18 +1414,30 @@
         "to": 59883,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
+      },
+      {
+        "from": 59883,
+        "to": 61436,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
       }
     ]
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 95255,
+    "bytes": 97159,
     "raises": [
       {
         "from": 89646,
         "to": 95255,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
+      },
+      {
+        "from": 95255,
+        "to": 97159,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
       }
     ]
   },
@@ -1563,7 +1575,7 @@
  },
  {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 37966,
+    "bytes": 40830,
     "raises": [
       {
         "from": 31596,
@@ -1576,13 +1588,27 @@
         "to": 37966,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
+      },
+      {
+        "from": 37966,
+        "to": 40830,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
       }
     ]
   },
  {
-  "path": "packages/gameright-signal/tests/test_stateview.py",
-  "bytes": 30147
- },
+    "path": "packages/gameright-signal/tests/test_stateview.py",
+    "bytes": 32010,
+    "raises": [
+      {
+        "from": 30147,
+        "to": 32010,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/tests/test_trigger_receipts.py",
   "bytes": 13800
@@ -1653,7 +1679,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1554813,
+    "bytes": 1562997,
     "raises": [
       {
         "from": 1430600,
@@ -1684,6 +1710,12 @@
         "to": 1554813,
         "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
         "issue": "#1539"
+      },
+      {
+        "from": 1554813,
+        "to": 1562997,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
       }
     ]
   }

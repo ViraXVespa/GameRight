@@ -169,6 +169,70 @@ class LifecycleMatchingTests(unittest.TestCase):
         self.assertEqual(worker["openItem"], "GameRight#1260")
 
 
+class ReadonlyStandingTests(unittest.TestCase):
+    """The read-only standing's carry through the fold
+    (GR #1455): the marking GR #1453 put on the started
+    event's refs stands on the worker record the page
+    renders from — the same refs the staffing comparison
+    reads, no second derivation."""
+
+    def test_a_marked_started_stands_readonly(self):
+        rec = record([
+            ev("worker.started", NOW - 600, worker="w-audit",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1455",
+                     "readonly": True}),
+            ev("worker.started", NOW - 500, worker="w-build",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1455"}),
+        ])
+        audit = rec["workers"]["GameRight desk|w-audit"]
+        build = rec["workers"]["GameRight desk|w-build"]
+        self.assertTrue(audit["readonly"])
+        (lc,) = audit["lifecycles"].values()
+        self.assertTrue(lc["readonly"])
+        # The default is the standing form, never a third
+        # state: an unmarked worker is a write worker.
+        self.assertFalse(build["readonly"])
+
+    def test_a_duplicate_started_keeps_the_standing(self):
+        # The two forms of one start do not all carry the
+        # ref: the desk-emitted form states the standing,
+        # the reader-observed duplicate states nothing,
+        # and the lifecycle keeps what it carries.
+        rec = record([
+            ev("worker.started", NOW - 600, worker="w-audit",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1455",
+                     "readonly": True}),
+            ev("worker.started", NOW - 550, worker="w-audit",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1455"}),
+        ])
+        worker = rec["workers"]["GameRight desk|w-audit"]
+        self.assertTrue(worker["readonly"])
+
+    def test_a_fresh_lifecycle_states_its_own(self):
+        # A worker whose read-only lifecycle finished and
+        # who starts again unmarked is a write worker:
+        # the standing is the lifecycle's, not the name's.
+        rec = record([
+            ev("worker.started", NOW - 900, worker="w-audit",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1455",
+                     "readonly": True}),
+            ev("worker.finished", NOW - 800, worker="w-audit",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1455"}),
+            ev("worker.started", NOW - 700, worker="w-audit",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1456"}),
+        ])
+        worker = rec["workers"]["GameRight desk|w-audit"]
+        self.assertTrue(worker["open"])
+        self.assertFalse(worker["readonly"])
+
+
 class GpuAliasingTests(unittest.TestCase):
     def test_a_late_alias_merges_the_job_id_keyed_record(self):
         rec = record([
