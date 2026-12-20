@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 204 commands · sha256: 0ffccb57c570f22f81f2a7b381e1a0c7bac79c098ec5bb961860358389444ad5 -->
+<!-- producer: gameright 0.3.9 · registry: 205 commands · sha256: 7afb4b63f20ed9045ff7823480412fae0bb6bd6c37fa524fc0ab747109c18ff6 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -149,6 +149,16 @@
 <p>Manage per-agent publish tokens: issue (shown once), revoke, list.</p>
 <p class="label">What it produces</p>
 <p>The deployment&#x27;s per-agent publish tokens, managed: one issued (shown once, stored only as its hash), one revoked, or the agents on file listed.</p>
+<p class="label">Who it is for</p>
+<p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-signal</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md">the signal docs</a> · <a href="https://pypi.org/project/gameright-signal/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-signal-wake-script" data-command="signal wake-script">
+<h3><code>gameright signal wake-script</code></h3>
+<p>Print the generic event-to-chat wake hook for one desk (issue #1565): the platform hook&#x27;s script and worker instruction, generated from the desk&#x27;s registry entry — the script asks the serve for the desk&#x27;s undelivered delivery rows and wakes with them; delivery state stands in the store, never in a cursor file.</p>
+<p class="label">What it produces</p>
+<p>One desk&#x27;s generic wake hook, generated from the desk&#x27;s registry entry: a script that asks the store for the desk&#x27;s undelivered delivery rows and acknowledges them — no cursor, no event-stream tail; the platform&#x27;s hook delivery is the wake&#x27;s carrier. An unaddressed desk is refused in plain words.</p>
 <p class="label">Who it is for</p>
 <p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
 <p class="label">Try it</p>
