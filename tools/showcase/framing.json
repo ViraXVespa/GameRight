@@ -520,6 +520,10 @@
     "signal handover": {
       "produces": "A seat's handover brief generated from the records alone: open claims with their declared expectations and deadlines, in-flight PRs with their CI state, pending decision packets with their defaults, and the gates in force."
     },
+    "signal merge-regen": {
+      "produces": "The merge-event regeneration trigger's one run over the journal's new pr.merged events: each merge into a configured target branch resolved live against its PR's own record and fired — the standing render act (gameright setup generate's remake) run on the target's managed checkout, positioned at the branch's current head, its changes committed to the branch and pushed under a declared render identity — reported, and under --apply landed in the journal as exactly one outcome per fire: regen.rendered, regen.current (the stand-down as its own fact), or regen.failed with the failure in plain words, plus the run's health receipt under the merge-render trigger. A failed fire lags the generated surfaces, never breaks the sources, and the next merge's fire re-derives the whole tree.",
+      "example": "gameright signal merge-regen --deployment ./signaling --apply"
+    },
     "signal metrics": {
       "produces": "The signaling measures over a deployment's journal and signal record: movement latency, lost waits, signal coverage, and coordination cost per landing — the instrumentation the efficiency benchmark reads."
     },
