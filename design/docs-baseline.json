@@ -683,7 +683,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 68529,
+    "bytes": 71212,
     "raises": [
       {
         "from": 22672,
@@ -876,6 +876,12 @@
         "to": 68529,
         "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
         "issue": "#1406"
+      },
+      {
+        "from": 68529,
+        "to": 71212,
+        "reason": "guides",
+        "issue": "#1563"
       }
     ]
   },
@@ -1846,7 +1852,7 @@
       {
         "from": 143921,
         "to": 148198,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "reason": "GR #1460: the assignment-form claims build's docs growth in docs/status.md, re-banked over the merged main",
         "issue": "#1460"
       }
     ]
@@ -2009,7 +2015,7 @@
   },
   {
     "component": "guides",
-    "bytes": 820164,
+    "bytes": 822847,
     "raises": [
       {
         "from": null,
@@ -2733,8 +2739,14 @@
       },
       {
         "from": 815887,
-        "to": 820164,
-        "reason": "GR #1460: the assignment-form claims build \u2014 the claim acts and journal leg as new modules, the ledger/sweep/staffing readers extended, and the form's docs in docs/status.md",
+        "to": 818570,
+        "reason": "guides",
+        "issue": "#1563"
+      },
+      {
+        "from": 818570,
+        "to": 822847,
+        "reason": "GR #1460: the assignment-form claims build's docs growth in docs/status.md, re-banked over the merged main",
         "issue": "#1460"
       }
     ]

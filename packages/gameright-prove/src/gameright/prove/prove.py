@@ -700,6 +700,10 @@ def affected_cmd(ctx) -> tuple[str, dict]:
             guards=bool(getattr(ctx.args, "guards", False)),
             e2e=bool(getattr(ctx.args, "e2e_needed", False)),
             emit_ci=getattr(ctx.args, "emit_ci", None) or None,
+            suites_out=getattr(ctx.args, "suites_out", None) or None,
+            misses=bool(getattr(ctx.args, "misses", False)),
+            failed_suites=getattr(ctx.args, "failed_suites", None) or None,
+            misses_out=getattr(ctx.args, "misses_out", None) or None,
         ),
     )
 
