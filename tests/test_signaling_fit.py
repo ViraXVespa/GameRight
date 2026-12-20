@@ -145,6 +145,10 @@ and asserting the rendered facts:
   queue's surfaces folds into one job — one tenant, no
   staged twin, the work's title standing once on the
   graph (issue #1179);
+- an item with no number is labelled by its title in
+  the work-in-hand list, and one with no title by its
+  kind named plainly — no "#null" stands anywhere on
+  the page (issue #1425);
 - the worker count is the live desk-worker open set
   (GR #1365): a machinery job holder planted in the
   graph changes no worker count anywhere, and a desk
@@ -396,6 +400,33 @@ def feeder_pair_feed() -> dict:
          "sub_contact": "DepthDriver HQ", "worker": "gpu-feeder",
          "refs": {**base, "job_id": "job-2340-r6"}},
     ]
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def numberless_job_feed() -> dict:
+    """The numberless specimen (#1425): one desk, three
+    workers. w-probe holds a queue job whose record carries
+    no issue — the sshd probe's shape: the job's own title
+    stands in the record, and its label in the work-in-hand
+    list is that title. w-untitled holds a job with no
+    title either: its label names its kind plainly.
+    w-numbered holds an ordinary issue, its label the repo
+    and number as ever. No "#null" stands anywhere."""
+    now = int(time.time())
+    events = [
+        {"type": "worker started", "occurred_at": now - 900,
+         "sub_contact": "GameRight", "worker": "w-probe",
+         "refs": {"job_id": "job-probe-1",
+                  "job_title": "sshd log probe for GR #1315"},
+         "summary": "Worker started"},
+        {"type": "worker started", "occurred_at": now - 800,
+         "sub_contact": "GameRight", "worker": "w-untitled",
+         "refs": {"job_id": "job-untitled-1"},
+         "summary": "Worker started"},
+        _worker("GameRight", "w-numbered", "GameRight#1425",
+                now - 700),
+    ]
+    events.sort(key=lambda e: e["occurred_at"])
     return {"events": events, "served_at": now, "viewers": 1}
 
 
@@ -1574,6 +1605,30 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(facts["w-moved"], "#1178")
             self.assertEqual(facts["w-labelled"], "#1180")
             self.assertEqual(facts["w-noref"], "")
+        finally:
+            page.close()
+
+    def test_a_numberless_job_item_reads_its_title_in_the_list(self):
+        holder = {"feed": numberless_job_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const refs = [...document.querySelectorAll(
+                '.tile .tref')].map(s => s.textContent);
+              return { refs,
+                text: document.body.innerText };
+            }""")
+            # The work-in-hand list labels an item by the
+            # reference its record carries (#1425): a
+            # numbered item by its repo and number, as ever;
+            # a numberless job by its own title; a job with
+            # no title by its kind named plainly. The null
+            # reference stands nowhere on the page.
+            self.assertIn("GameRight #1425", facts["refs"])
+            self.assertIn("sshd log probe for GR #1315",
+                          facts["refs"])
+            self.assertIn("Job", facts["refs"])
+            self.assertNotIn("#null", facts["text"])
         finally:
             page.close()
 
