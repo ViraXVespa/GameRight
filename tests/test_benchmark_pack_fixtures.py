@@ -271,7 +271,7 @@ class ConfigurationAssembly(unittest.TestCase):
         from gameright.core.skillpacks import (
             check_packs, config_words, parse_pack)
         from gameright.core.skills import load_store
-        from gameright.core.skillsettings import setting_values
+        from gameright.core.skillsettings import render_text, setting_values
 
         text = (PACKS_DIR / fixture / "configurations"
                 / config_file).read_text(encoding="utf-8")
@@ -297,7 +297,14 @@ class ConfigurationAssembly(unittest.TestCase):
                     f"Configuration: pack {pack_name} v3", assembled.text)
             else:
                 self.assertFalse(assembled.configured, member)
-                self.assertEqual(assembled.text, assembled.form.text)
+                # An unmodified member assembles to its form's text
+                # as the load renders it under the tree's values —
+                # the stored text itself for an ungoverned form, the
+                # combination's render for a governed one (GR #1442
+                # made flow-implement the fixture's first unmodified
+                # governed member).
+                rendered, _applied = render_text(assembled.form.text, values)
+                self.assertEqual(assembled.text, rendered)
         self.assertEqual(words, modified)
 
     def test_prove_modified_assembles_through_the_product(self):

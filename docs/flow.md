@@ -134,7 +134,13 @@ gameright flow steps [--root TREE] [--config PATH] [--experiment PATH]
 before anything runs. PASS prints the assembled plan: each
 step with its owner, kind, language, every need beside its
 source (a seed, an earlier step, or a recorded absence), and
-its produces. The named toggle combinations are legal: gather
+its produces. Where a step's language is one the flow
+toggles govern (the understand and implement languages),
+the plan line also names the text the declaration's
+combination serves — `text served: its gather-off form` —
+read from the declaration's own toggles, so the served set
+is a fact of the declaration, not an inference from the
+texts. The named toggle combinations are legal: gather
 off (understand's input is the task alone; the plan records
 `packet: none (gather off)`), understand off, implement off
 (prove over an unchanged tree is a baseline capture), prove

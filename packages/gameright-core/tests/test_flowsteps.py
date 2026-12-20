@@ -404,6 +404,80 @@ class UnderstandRunnerTests(unittest.TestCase):
                              "awaiting")
 
 
+class ToggleAssignmentTests(unittest.TestCase):
+    """Issue #1442: an assignment's language text is the
+    text of the combination the run is declared under —
+    the understand assignment under gather off carries
+    the seed-closing step as its standing procedure, the
+    implement assignment under understand off carries
+    the brief form, and a run under a declaration of its
+    own is served under that declaration's toggles, not
+    the tree's standing ones."""
+
+    def gathered(self, tmp: str, declaration: str = ASSEMBLY) -> Path:
+        root = write_tree(Path(tmp), declaration)
+        status, _lines, _fields, _record = run_gather(root)
+        self.assertEqual(status, "PASS")
+        return root
+
+    def test_gather_off_assignment_carries_the_seed_closing_step(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.gathered(tmp, GATHER_OFF)
+            status, lines, _fields, _record = run_step(root, "understand")
+            self.assertEqual(status, "INFO", lines)
+            text = entry_of(root, "understand")[
+                "assignment"]["language_text"]
+            self.assertIn("close the seed", text)
+            self.assertIn("There is no packet", text)
+            self.assertNotIn("With gather off", text)
+            self.assertNotIn("gameright-setting", text)
+
+    def test_gather_on_assignment_carries_no_seed_closing_step(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.gathered(tmp)
+            status, lines, _fields, _record = run_step(root, "understand")
+            self.assertEqual(status, "INFO", lines)
+            text = entry_of(root, "understand")[
+                "assignment"]["language_text"]
+            self.assertNotIn("close the seed", text)
+
+    def test_understand_off_assignment_carries_the_brief_form(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.gathered(tmp, UNDERSTAND_OFF)
+            status, lines, _fields, _record = run_step(root, "understand")
+            self.assertEqual(status, "PASS", lines)
+            status, lines, _fields, _record = run_step(root, "implement")
+            self.assertEqual(status, "INFO", lines)
+            text = entry_of(root, "implement")[
+                "assignment"]["language_text"]
+            self.assertIn(
+                "the task and the packet are the whole brief", text)
+            self.assertIn("the brief's declared scope", text)
+            self.assertNotIn("the approach's declared scope", text)
+            self.assertNotIn("gameright-setting", text)
+
+    def test_a_run_under_its_own_declaration_serves_its_combination(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # The tree's standing declaration enables the
+            # gather; the run's own declaration disables
+            # it. The assignment is served under the
+            # run's combination.
+            root = write_tree(Path(tmp), ASSEMBLY)
+            alt = root / "alt-flow.yaml"
+            alt.write_text(GATHER_OFF, encoding="utf-8", newline="\n")
+            status, _lines, _fields, _record = execute_gather(
+                root, alt, task=TASK, moment=NOW, run_id="run1",
+                packet_builder=fake_builder)
+            self.assertEqual(status, "PASS")
+            status, lines, _fields, _record = execute_step(
+                root, alt, step_name="understand", task=TASK,
+                moment=NOW, run_id="run1")
+            self.assertEqual(status, "INFO", lines)
+            text = entry_of(root, "understand")[
+                "assignment"]["language_text"]
+            self.assertIn("close the seed", text)
+
+
 class InputResolutionTests(unittest.TestCase):
     def test_understand_before_the_gather_refuses_and_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
