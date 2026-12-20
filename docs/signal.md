@@ -1224,7 +1224,18 @@ enumeration taken by hand.
   Desks report through the shipped dispatch/finish wrapper
   (`gameright signal emit`), which appends one record per act
   to the deployment's emissions file; the runtime adapter's
-  intake tails that file. The observed path cross-checks it
+  intake tails that file. The file carries two standing record
+  shapes — the wrapper's nested record and the flat record a
+  deployment's local emit form writes — and both derive
+  through the adapter's one conversion point
+  (`derive_emission`, #1577), the way a directed record
+  derives through the shipped direction builder: whichever
+  shape a record stands in, its movement keys identically
+  and fires once. A record in neither shape is refused in
+  plain words at the intake, and the carrying door announces
+  the refusal where the record died — a dropped record is a
+  visible state with its reason standing, never a silent
+  skip a cursor passes over. The observed path cross-checks it
   against the runtime's own record through a live source —
   the session-file source reads the transcripts the runtime
   writes (one folder per agent under a configured root),
