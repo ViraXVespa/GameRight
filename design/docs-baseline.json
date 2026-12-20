@@ -1322,12 +1322,6 @@
         "issue": "#1309"
       },
       {
-        "from": 70105,
-        "to": 70372,
-        "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
-        "issue": "#1479"
-      },
-      {
         "from": 69349,
         "to": 70166,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
@@ -1338,6 +1332,12 @@
         "to": 70922,
         "reason": "Merge composition: the signal design record carries both GR #1309's staffing-consumer passage (landed on main in PR #1496) and GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
+      },
+      {
+        "from": 70105,
+        "to": 70372,
+        "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
+        "issue": "#1479"
       },
       {
         "from": 70922,
@@ -1355,7 +1355,7 @@
   },
   {
     "path": "docs/skills.md",
-    "bytes": 46713,
+    "bytes": 49312,
     "raises": [
       {
         "from": null,
@@ -1572,6 +1572,18 @@
         "to": 46713,
         "reason": "the settings render's docs and code growth (#1439)",
         "issue": "#1439"
+      },
+      {
+        "from": 46713,
+        "to": 48897,
+        "reason": "GR #1441: the settings render generalizes to valued settings (skillsettings carries the valued laws, the group discipline, and the render-budget judgment; docs/skills.md states the valued form; the two skills test modules carry the mode specimens)",
+        "issue": "#1441"
+      },
+      {
+        "from": 48897,
+        "to": 49312,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 the assembly's valued-configuration refusal and setting-passage pairing guard in skillpackload, docs/skills.md's statement of the form, and the governed-assembly specimens in test_skillpacks",
+        "issue": "#1441"
       }
     ]
   },
@@ -1943,7 +1955,7 @@
   },
   {
     "component": "guides",
-    "bytes": 804370,
+    "bytes": 806969,
     "raises": [
       {
         "from": null,
@@ -2534,12 +2546,6 @@
         "issue": "#1309"
       },
       {
-        "from": 803138,
-        "to": 803405,
-        "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
-        "issue": "#1479"
-      },
-      {
         "from": 802382,
         "to": 803199,
         "reason": "GR #1464's layer-visibility defaults law recorded in the signal design record (docs/signal.md): the four switches' defaults and the boards-off gathering's place in the LOD passage",
@@ -2552,15 +2558,57 @@
         "issue": "#1464"
       },
       {
+        "from": 803138,
+        "to": 803405,
+        "reason": "GR #1479: the settled-red derivation's sentence in the signal doc",
+        "issue": "#1479"
+      },
+      {
         "from": 803955,
         "to": 804222,
         "reason": "Merge composition: the signal design record carries GR #1479's check-run chain passage (landed on main in PR #1527) alongside GR #1464's layer-visibility defaults passage; each side's recorded claim covered its own growth, and the merged file measures the two together",
         "issue": "#1464"
       },
       {
-        "from": 804222,
-        "to": 804370,
-        "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1464's landing banked its own growth under it)",
+        "from": 801670,
+        "to": 803854,
+        "reason": "GR #1441: the settings render generalizes to valued settings (skillsettings carries the valued laws, the group discipline, and the render-budget judgment; docs/skills.md states the valued form; the two skills test modules carry the mode specimens)",
+        "issue": "#1441"
+      },
+      {
+        "from": 803854,
+        "to": 804566,
+        "reason": "Merge of GR #1441 with GR #1478's landing: the guides component total at the merged tree is the sum of the two landings' separately-raised growths (docs/skills.md under #1441, docs/signal.md under #1478); neither landing's recorded claim carries the other's, so the union stands raised here in the merge act",
+        "issue": "#1441"
+      },
+      {
+        "from": 804566,
+        "to": 805322,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws, the group discipline, and the render-budget judgment; skills' struck-form parse judgment; the widened serve plumbing; docs/skills.md's valued-form account; and the mode specimens in the two skills test modules",
+        "issue": "#1441"
+      },
+      {
+        "from": 805322,
+        "to": 805737,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 the assembly's valued-configuration refusal and setting-passage pairing guard in skillpackload, docs/skills.md's statement of the form, and the governed-assembly specimens in test_skillpacks",
+        "issue": "#1441"
+      },
+      {
+        "from": 805737,
+        "to": 806004,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws and budget judgment, skills' struck-form parse judgment, the widened serve plumbing, the assembly's valued-configuration refusal and pairing guard, docs/skills.md's valued-form account, and the mode specimens in the skills test modules",
+        "issue": "#1441"
+      },
+      {
+        "from": 806004,
+        "to": 806821,
+        "reason": "GR #1441: the settings render generalizes to valued settings \u2014 skillsettings' valued laws and budget judgment, skills' struck-form parse judgment, the widened serve plumbing, the assembly's valued-configuration refusal and pairing guard, docs/skills.md's valued-form account, and the mode specimens in the skills test modules",
+        "issue": "#1441"
+      },
+      {
+        "from": 806821,
+        "to": 806969,
+        "reason": "GR #1461's standing-form statement in docs/signal.md, re-derived against the merged main (GR #1441's and GR #1494's landings banked their own growth under it)",
         "issue": "#1461"
       }
     ]
