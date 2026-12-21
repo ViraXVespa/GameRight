@@ -1817,7 +1817,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 150612,
+    "bytes": 150693,
     "raises": [
       {
         "from": 63392,
@@ -2040,6 +2040,12 @@
         "to": 150612,
         "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
         "issue": "#1698"
+      },
+      {
+        "from": 150612,
+        "to": 150693,
+        "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
+        "issue": "#1691"
       }
     ]
   },
@@ -2249,7 +2255,7 @@
   },
  {
     "component": "guides",
-    "bytes": 909143,
+    "bytes": 909224,
     "raises": [
       {
         "from": null,
@@ -3150,6 +3156,12 @@
         "to": 909143,
         "reason": "Concept docs land (GR #1709): the what-is page, the how-it-works series, the docs-index entries, and the README pointer inside its standing boot budget add measured docs surface.",
         "issue": "#1709"
+      },
+      {
+        "from": 909143,
+        "to": 909224,
+        "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
+        "issue": "#1691"
       }
     ]
   },
