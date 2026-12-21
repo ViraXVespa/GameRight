@@ -1083,6 +1083,23 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('e.provenance === "reported"', page)
         self.assertIn("function triggerFiring(", page)
         self.assertIn("function triggerSection(", page)
+        self.assertNotIn("still being built", page)
+        self.assertNotIn("is being built", page)
+        self.assertNotIn(
+            "no consumer carries it onward yet", page)
+        self.assertIn(
+            "Delivered to the seat holding the work through "
+            "the board-event router.", page)
+        self.assertIn("in the last hour", page)
+        self.assertIn("function linePastLabel(", page)
+        for key in (
+                "journal-store", "signal-serve",
+                "github-access-token", "github-webhook",
+                "emit-door", "publish-door",
+                "staffing-evaluation", "board-router",
+                "wiring-consumer", "deployment-updater",
+                "wake-delivery", "signal-page"):
+            self.assertIn(f'key: "{key}"', page)
 
     def test_the_triggers_view_states_are_three_visible_states(self):
         # A firing, a silence, and a failure are three
