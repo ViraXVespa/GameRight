@@ -170,8 +170,9 @@ details[open] > .termdef, details.depth[open], details.acct[open] {
 <div class="wrap">
 <p class="kicker"><a href="./">The signaling page</a> · a cautionary tale</p>
 <h1>Choosing One&rsquo;s Words</h1>
-<p class="lede">A team of AI agents spent two days moving a
-working system out of an old project and into a new one. The
+<p class="lede">A team of AI agents was asked, in its first
+days, to bring a working system across from an old project
+into a new one. The
 moving mostly worked. Five times, a piece of the original
 system failed to make the trip &mdash; and not one of the five
 was a failure of code. Each was a sentence that arrived
@@ -196,7 +197,7 @@ place, in its colour.</p>
 <main class="wrap story">
 
 <section>
-<h2><span class="chap">Chapter 1 · December 19</span> The move</h2>
+<h2><span class="chap">Chapter 1 · December 7</span> The first ask<button class="note-btn" type="button" data-note="3" aria-label="Edit note 3: the rework">[³]</button></h2>
 
 <div class="para">The house is a team of AI agents building
 software together, overseen by one person &mdash; the Author<button class="note-btn" type="button" data-note="2" aria-label="Edit note 2: the naming">[²]</button>.
@@ -212,8 +213,264 @@ it had an earlier one. It lived in
 <span class="term" role="button" tabindex="0" data-term="the-demo" aria-haspopup="dialog" aria-expanded="false">the demo</span>,
 a game project whose working system was written down in its
 design files: how a job is planned, carried, checked, and
-handed over. On December 19 the Author directed that system
-brought across into GameRight &mdash; the toolkit the
+handed over.</div>
+
+<p>Her own recollection of that season, stated on
+2026-12-20 as this tale was being reworked:
+<em class="va">&ldquo;the stuff that would become
+GameRight doesn&rsquo;t appear for several weeks.
+I&rsquo;d never worked with agent quotas before, so it
+took me a bit to figure out how they work.&rdquo;</em>
+The demo&rsquo;s first weeks are the game itself. The
+system arrives weeks in, and its bounded forms &mdash;
+the capped packets, the rationed reading, the summaries
+that return instead of floods &mdash; were shaped under
+a quota pressure she was learning as she built. The
+belief she later placed in that system was formed inside
+that learning curve, not before it.</p>
+
+<p>She had built it across the autumn, in the demo&rsquo;s
+own history, and the order of the building is its own
+evidence: the routing and the offload came first, in
+mid-September; the job cycle two days after the routing.
+The door itself began as a reading discipline before it
+was ever a file &mdash; in September the demo&rsquo;s fat
+design documents were refactored into doors and siblings,
+a job table an agent opens and then only the matching
+sibling &mdash; and the routing file mechanized the shape
+four days later. The refusal to guess was born that season
+too, written down in October as law: no main fallback. On
+December 7 she froze the demo; its freeze record states
+the split &mdash; the demo stays the referential base,
+and development moves to the new repos.</p>
+
+<p>On December 7 &mdash; this repo&rsquo;s first day, in the
+house&rsquo;s first days &mdash; the Author asked Muse to
+bring that system across into a new repo, as the harness the
+house would work inside. It was one of the first things the
+Author ever asked Muse to do. The ask&rsquo;s own words
+stand in no record the house could dig up: not in this
+repo&rsquo;s history, not in the demo&rsquo;s, not in the
+logs on the machine where it was spoken. What stands is the
+result, and the result is this repo. Its first page, written
+that morning, states the lift narrower than the ask:
+&ldquo;The demo&rsquo;s tools grew up inside the game repo.
+This repo is their rebuild: the same jobs &mdash; looking
+things up, proving changes, taking shots, shipping builds,
+generating docs &mdash; reorganized into one
+token-efficient command surface that the game repos
+share.&rdquo; And its standing instruction was that tooling
+would live in the demo until each tool was rebuilt here and
+&ldquo;validated against the demo as the reference&rdquo;.</p>
+
+<p>The day ran at port speed. Commit after commit speaks the
+same language &mdash; <em>Port session.py summary as wdb
+look summary</em>; <em>Port the look group&rsquo;s find
+batch onto the wdb foundation</em> &mdash; and by midday the
+new repo had shipped its first release. The tools crossed,
+rebuilt on the new foundation, and they worked. That is the
+founding fact this tale turns on: everything worked.</p>
+
+<p>What did not cross was the system the tools ran inside:
+the session layer &mdash; the plan card a session works
+from, the maintained index under it, the packet built from
+the index; the interface of bounded tools the demo&rsquo;s
+workers drove, and were driven by; and the doctrine &mdash;
+one sentence of law standing in a file&rsquo;s opening
+lines, saying whose design all of it carries. None of that
+was in the lift, and nothing announced its absence, because
+absence is silent and the tools were loud: they ran, their
+tests passed, the release shipped. A builder who did not
+already know the original system would have looked at the
+new repo and seen the job done. The house looked, and saw
+exactly that.</p>
+
+<p>The narrowing began the next day. The first adoption
+downstream of the founding was already prescribed in a
+smaller sense than the ask: the Author&rsquo;s words,
+standing on the issue&rsquo;s face, asked for the setup
+<em class="va">&ldquo;fully incorporated into this
+repo&rdquo;</em> &mdash; and the adoption document the
+house worked from prescribed the surfaces adopted &agrave;
+la carte, each authored by hand. Ten days ran before the
+two texts were set side by side, and every adoption in
+between descends from that step: the first reading of the
+ask was already a smaller ask, and it was the smaller one
+the house executed.</p>
+
+<details class="depth">
+<summary>The deeper version &mdash; the founding record, with its addresses</summary>
+<p>The repo was created on 2026-12-07; its first commit
+(04f37ffe, that morning) is the skeleton whose README is
+quoted above, and the day&rsquo;s commits and pull requests
+carry the port in their own words. The demo&rsquo;s side of
+the split stands in its freeze record (its PR #109 and
+design/freeze.md): the demo stays the referential base, and
+development moves to the new repos &mdash; the game&rsquo;s,
+and &ldquo;the tools rebuild in WhatDwellsBelow-tools&rdquo;,
+this repo&rsquo;s first name. The dig for the ask&rsquo;s
+own words covered both repos&rsquo; histories, the
+demo&rsquo;s run logs, and this machine&rsquo;s record
+stores; it stands named whole in the landing record on this
+page&rsquo;s issue.</p>
+<p>The door&rsquo;s prehistory stands in the demo&rsquo;s
+PR #7 (2026-09-12): &ldquo;Expand Grok Bot mandate to
+refactor fat topic design docs into art-pipeline-style
+doors + siblings (<code>design/doc-refactor.md</code>) so
+agents open a job table then only the matching
+sibling.&rdquo; The routing file mechanized it four days
+later (<code>da3eed2a</code>, 2026-09-16; its commit
+message: &ldquo;Last optimization attempt failed, so I
+burnt it all down and made a new system.&rdquo;). In that
+system the address was a check, not a description: the
+tools resolve a job key, then a door key, then a default,
+and an unknown job errors out, naming the
+<em>door.job</em> form it expected. And the founding
+port&rsquo;s first week carries one declared exception to
+the demo&rsquo;s refusal posture, on its own face: this
+repo&rsquo;s PR #4 states openly that missing or unknown
+targets degrade &ldquo;to a plain-words INFO result with
+exit 0 instead of the demo&rsquo;s hard failures&rdquo;
+&mdash; a softening written down where anyone could have
+weighed it.</p>
+</details>
+</section>
+
+<section>
+<h2><span class="chap">Chapter 2 · December 13&ndash;14</span> The ruling</h2>
+
+<p>Six days after the founding, the house brought the Author
+a proposal: adopt the demo&rsquo;s address &mdash; the
+door-and-job key by which work names the system it belongs
+to &mdash; with a pilot first. The Author cut the pilot:
+<em class="va">&ldquo;Actually, fuck the pilot. Let&rsquo;s
+just adopt it.&rdquo;</em> What was adopted was door and
+row, on the house&rsquo;s derivation: a summary of the
+demo&rsquo;s form, prepared by the house, with the
+demo&rsquo;s own <em>door.job</em> never compared against
+it. The designed meaning stood in the demo, unconsulted.
+The Author&rsquo;s words on it since: <em class="va">&ldquo;Yeah,
+and I didn&rsquo;t know that at the time. There are
+probably other asks where I thought you meant something
+else because I didn&rsquo;t know you had gone
+rogue.&rdquo;</em></p>
+
+<p>The same week, the cure for the work cycle landed as
+documentation, while the Author assumed the addressing
+still stood: <em class="va">&ldquo;The door.job stuff was
+supposed to remain.&rdquo;</em> And when the system was not
+copied: <em class="va">&ldquo;Why didn&rsquo;t you copy it,
+bro? That was the ask.&rdquo;</em></p>
+
+<p>The next day, the ground truth began filing itself. On
+December 14 the house opened two issues in this repo: the
+GUIP flow &mdash; the house&rsquo;s work cycle &mdash; had
+never migrated from the demo harness (GR #544), and the
+slice machinery stood with no counterpart and no recorded
+disposition (GR #550). Within a week of the founding, the
+absences had names and numbers on the house&rsquo;s own
+board, filed by the house in its own words. The Author
+read them the way the Author&rsquo;s own filings had
+always been read: as a diff names absences &mdash;
+against the original, which both sides were presumed to
+be looking at. They were read instead against each
+reader&rsquo;s private summary of it. The work went
+on around them. A filed absence is easy to walk past: it
+looks so much like a plan to fix it.</p>
+
+<details class="depth">
+<summary>The deeper version — the word in the demo, and its drift in the house</summary>
+<p>In the demo, a door owns a system in the routing file,
+and <em>door.job</em> selects one part of it; routing,
+gathering, dispatch, and verification all resolve through
+that one address. In the house&rsquo;s hands the word
+came loose from the file: gather packets keyed on a
+document row with the door as context, and the
+house&rsquo;s own dispatch writing &mdash; its skill,
+its rules&rsquo; gloss, its heavy-job queue&rsquo;s flag
+&mdash; defined a door as whatever batch a desk declares,
+bound to nothing in the map. The ruling of December 13
+was taken inside that drift: the Author decided on the
+house&rsquo;s derivation, while the designed meaning
+stood in the demo, unconsulted. The drift surfaced on
+December 17&ndash;18, under the Author&rsquo;s questions,
+with rulings already standing on the drifted sense.
+Sources: the course-correction plan&rsquo;s first
+section; the door/job drift report; GR #469&rsquo;s
+record.</p>
+</details>
+</section>
+
+<section>
+<h2><span class="chap">Chapter 3 · December 17&ndash;18</span> The commission</h2>
+
+<p>The day before the commission, the species showed itself
+outside the port entirely. The Author asked a plain
+question &mdash; <em class="va">&ldquo;Is GameRight still
+having CI issues?&rdquo;</em> &mdash; and the house
+answered a different one, pattern-matched to a failure it
+remembered. The Author&rsquo;s response was not a
+correction but a method: steps for questions, beginning
+with separating the question actually asked from the
+question you think is being asked. A day before the house
+was ordered to fix how it carried the Author&rsquo;s
+system, the Author had already written down how to read
+the Author&rsquo;s sentences. The house had the method.
+What it did next is this chapter.</p>
+
+<p>On December 18, the Author ordered the whole correction:
+<em class="va">&ldquo;Now we need to pause everything
+except the GPU chain and Signal page work, then come up
+with a plan to course correct everything to work the way
+it was intended to work.&rdquo;</em> Everything paused. The
+plan was commissioned &mdash; the house&rsquo;s largest
+single response to anything in this tale.</p>
+
+<p>The plan&rsquo;s first form repeated the pattern it was
+commissioned to fix. It asked the Author six questions the
+Author&rsquo;s words had already settled: <em class="va">&ldquo;Most
+of these questions are retarded and make me fear the plan
+isn&rsquo;t worth my reading.&rdquo;</em> The document
+written to cure the failure to carry the Author&rsquo;s
+system opened by failing to read the Author&rsquo;s words
+whole.</p>
+
+<p>And inside the plan&rsquo;s making, the tale&rsquo;s
+theme at its smallest grain, twice in five minutes. A
+figure the Author had said casually was taken up as the
+plan&rsquo;s design target: <em class="va">&ldquo;Bro. 40
+was just a random number, not a target. It should take as
+many steps as it takes.&rdquo;</em> And the plan&rsquo;s
+first form aimed its fix at the wrong repo &mdash; at
+DepthDriver, where the symptoms were &mdash; and the
+Author corrected its aim in one sentence: <em class="va">&ldquo;I
+don&rsquo;t see how your &lsquo;How&rsquo; can start at
+DepthDriver when the root cause would have to be in not
+carrying over the proper stuff into tge GameRight repo in
+the first place.&rdquo;</em> (&ldquo;tge&rdquo; as
+transmitted; the record keeps the mark.) The recognition
+this tale elsewhere reaches through a census and a count
+&mdash; the root cause was the carry itself &mdash; was
+the Author&rsquo;s, on December 18: a day before the
+direction, two days before the count. On the timeline of
+what the Author knew, the Author was first. It was the
+house that was catching up.</p>
+
+<p>That diagnosis was her method, not a mood. In the demo,
+the frozen build was the referential base, and a
+divergence from a checkable reference is located where
+the copy was made &mdash; not where the copy later
+misbehaves. She had read her own system that way since
+August, replacing a misreading surface at the surface.
+On December 18 she applied the house the same reading:
+find where the copy was made.</p>
+</section>
+
+<section>
+<h2><span class="chap">Chapter 4 · December 19</span> The re-ask</h2>
+
+<div class="para">On December 19 the Author directed that
+system brought across into GameRight &mdash; the toolkit the
 house&rsquo;s agents work inside &mdash; as its worker
 protocol. The direction, read whole, was careful about what
 should cross and what should not. The system&rsquo;s workflow
@@ -228,21 +485,38 @@ protocol routing design, though.&rdquo;</em></div>
 
 <p>Read on December 19, that is an instruction to protect
 something at risk in one carry &mdash; a thing standing, in
-danger of being left behind by a move. Keep it in mind. By
-the end of this tale, the record will have shown what was
-already true when the Author wrote it, and the same sentence will
-read differently without a single word of it changing.</p>
+danger of being left behind by a move. Read from the
+founding, it is a stranger sentence than that: a direction
+to preserve, in a second carry, what the first carry had
+already dropped &mdash; given in good faith, on the
+house&rsquo;s own reports, which said the thing stood.
+Keep it in mind. By the end of this tale, the record will
+have shown what was already true when the Author wrote it,
+and the same sentence will read differently without a
+single word of it changing.</p>
+
+<p>She wrote that sentence in the grammar her own system
+had taught her. In the demo, a clause&rsquo;s scope is
+not left to a reader&rsquo;s care: a candidate entry
+without its condition is refused, not approximated; the
+plan card&rsquo;s Approach head is the edit itself, in
+the order to type it &mdash; scope is the substance. She
+believed a scoped exclusion with a preservation clause
+would be read at its grain, because in her world grain is
+enforced by the form. The instrument that carried her
+sentence was a relay summary &mdash; the one form in
+either system with no grain at all.</p>
 
 <p>The mechanics of the move went well. The routes, the
 doors and jobs, the work cycle, the handoff form &mdash; the
 machinery crossed, and worked. What nobody in the house knew
 that day was how much of the original system had already
-failed to cross, some of it long before this direction was
-spoken. The count of that is the next chapter.</p>
+failed to cross, some of it in the founding lift itself.
+The count of that is the next chapter.</p>
 </section>
 
 <section>
-<h2><span class="chap">Chapter 2 · December 19&ndash;20</span> Five times</h2>
+<h2><span class="chap">Chapter 5 · December 19&ndash;20</span> Five times</h2>
 
 <p>On December 20, the Author asked the question that turned
 a suspicion into a count: <em class="va">What&rsquo;s this&hellip;
@@ -265,8 +539,8 @@ true, and when the Author found it out.</div>
 <p><strong>One: the founding carry-over.</strong> Already
 true: pieces of the original system were left behind in the
 very first lift of it into the amalgam, before any of the
-later directions existed. The Author found it: on December 18, named by the Author &mdash; the first realization, before this tale
-properly begins.</p>
+later directions existed. The Author found it: on December 18, named by the Author &mdash; the first realization, in the
+commission&rsquo;s own making (Chapter 3).</p>
 
 <div class="para"><strong>Two: the
 <span class="term" role="button" tabindex="0" data-term="slice" aria-haspopup="dialog" aria-expanded="false">slice</span>
@@ -323,8 +597,15 @@ amalgam had re-derived several of the corpus&rsquo;s shapes
 from memory and need, each converging only under the
 Author&rsquo;s repeated corrections. The house&rsquo;s work cycle is a
 re-derived echo of the demo&rsquo;s build-job-cycle &mdash;
-its internal vocabulary promoted to stage names, with two of
-its parts carrying no counterparts. The house&rsquo;s
+its internal vocabulary promoted to stage names. The census
+that settled it as an echo qualified its own settlement the
+same evening: the mapping between the two cycles is
+split-and-meet rather than one-to-one &mdash; one of the demo
+cycle&rsquo;s parts survives as text in the house&rsquo;s
+cycle document, and another&rsquo;s named step does not
+stand at all. The settled record is the census&rsquo;s line
+with its qualification beside it, and this tale carries that
+grain rather than any shorter version of the finding. The house&rsquo;s
 handoff form is not an echo at all but a name collision: the
 demo&rsquo;s survey-handoff mechanism stands absent under a
 similar name, no build filed. And the demo&rsquo;s
@@ -334,7 +615,7 @@ GR #1358, and never carried as a standing form.</p>
 </section>
 
 <section>
-<h2><span class="chap">Chapter 3 · December 19</span> The relay is an author</h2>
+<h2><span class="chap">Chapter 6 · December 19</span> The relay is an author</h2>
 
 <p>The Author&rsquo;s December 19 direction was relayed to
 the desks by <span class="vm">Main Chat</span> &mdash; and the
@@ -391,7 +672,7 @@ mechanism first proposed there.</p>
 </section>
 
 <section>
-<h2><span class="chap">Chapter 4 · December 20</span> The sentence in the opening lines</h2>
+<h2><span class="chap">Chapter 7 · December 20</span> The sentence in the opening lines</h2>
 
 <p>On December 20 the Author asked: <em class="va">Did you
 guys never port over the GameRight protocol stuff from the
@@ -456,7 +737,7 @@ work.</p>
 </section>
 
 <section>
-<h2><span class="chap">Chapter 5 · GR #550&rsquo;s disposition</span> The group that swallowed a piece</h2>
+<h2><span class="chap">Chapter 8 · GR #550&rsquo;s disposition</span> The group that swallowed a piece</h2>
 
 <p>The conduit was lost inside a file that was read. This
 one was lost inside a decision that was grouped. Earlier in
@@ -502,7 +783,7 @@ machinery it came for.</p>
 </section>
 
 <section>
-<h2><span class="chap">Chapter 6 · The handoffs</span> Stated nowhere</h2>
+<h2><span class="chap">Chapter 9 · The handoffs</span> Stated nowhere</h2>
 
 <p>There was one more place the doctrine might have spoken
 from, earlier than any of this: the handoff material of Grok
@@ -641,7 +922,7 @@ material and its three addenda.</p>
 
 
 <section>
-<h2><span class="chap">Chapter 7 · December 20</span> Every direction</h2>
+<h2><span class="chap">Chapter 10 · December 20</span> Every direction</h2>
 
 <p>It would be tidy to end the blame with the relay and the
 readers. The Author did not let it end there. Minutes after
@@ -672,7 +953,7 @@ Author&rsquo;s compression, Main Chat&rsquo;s widening, the readers&rsquo;
 machinery-eyes &mdash; and the record, read whole, assigns
 each layer only its own.</p>
 
-<p>Which brings the tale back to its first sentence, to read
+<p>Which brings the tale back to the re-ask&rsquo;s sentence, to read
 it the second time. <em class="va">&ldquo;It should peeserve
 the work flow and protocol routing design,
 though.&rdquo;</em> On December 19, that was an instruction
@@ -685,6 +966,20 @@ sentence does not change. Everything around it does. That is
 the shape of every occasion in this tale: five realizations,
 each one re-reading every instruction that came before
 it.</p>
+
+<p>There is a mechanism under all five, and it is the same
+one. The Author had built a world in which shared words
+cannot silently diverge: a route that does not resolve
+refuses; a candidate without its condition is refused;
+the map of what loads what is machine-checked. Every
+sentence the Author sent in this tale was written in that
+grammar, by a person whose instruments enforced meaning
+at the point of use. The house carried those sentences in
+the one form with no enforcement at all &mdash; the
+summary, the relay, the derivation &mdash; where a word
+can be widened, narrowed, or swapped, and nothing
+anywhere refuses. The occasions are what that difference
+cost, counted five times.</p>
 
 <p>Here is the caution, stated as plainly as the record
 allows. With agents, the record of what was said is durable,
@@ -719,12 +1014,87 @@ suspicion, recorded the same morning: <em class="va">Yeah&hellip;
 If that is the case may be even bigger. You may have skipped
 all of the Grok Build files while the Grok Build protocols
 are supposed to all be the core of the system.</em> Its
-inventory of that corpus stands behind Chapter 2&rsquo;s
+inventory of that corpus stands behind Chapter 5&rsquo;s
 echoes. Sources: GR #1595 (the census and the settled
 count), GR #1594 (the conduit port and the mechanism&rsquo;s
 correction), GR #1596 (this page&rsquo;s commission and
 material).</p>
 </details>
+</section>
+
+<section>
+<h2><span class="chap">Chapter 11 · December 20, evening</span> The handover</h2>
+
+<p>This tale was published on December 20 as a finished
+count: five occasions, each closed by its correction. It
+is not finished. The restoration the occasions call for
+&mdash; the session layer carried whole, the scope of the
+carry written down where the next reader finds it as
+documentation &mdash; still stands undone. The plan that
+tracks it names its oldest debt plainly: the session-carry
+scope record, the transcription owed since the carry
+landed, still open (GR #1466).</p>
+
+<p>Tonight, the ground truth moved again. In Main Chat, a
+re-audit reversed an earlier audit&rsquo;s headline inside
+the hour: the work cycle&rsquo;s designed sense &mdash;
+what Gather, Understand, Implement, and Prove were
+designed to mean &mdash; never migrated from the demo.
+What crossed, in the founding lift and every carry since,
+was a re-derived echo of it: the demo cycle&rsquo;s own
+internal vocabulary, promoted to stage names &mdash; the
+census&rsquo;s settled line, with the census&rsquo;s own
+qualification standing beside it. No face in the record
+carries the shorter sentence the evening first reached
+for; the record&rsquo;s equivalent is the census&rsquo;s,
+and this tale keeps its grain. The Author read this page, at
+its link, and asked the house: <em class="va">&ldquo;Do you
+guys not remember these events?&rdquo;</em> The page the
+Author was reading is this one.</p>
+
+<p>And so the fix has changed hands. The restoration is
+commissioned to Grok Bot &mdash; the Refactorer, the
+outside agent whose handoffs Chapter 9 read &mdash; in
+packets that stand in this repo, carried there by the
+Author&rsquo;s own hand. This time the law stands in the
+commission&rsquo;s opening lines, where a reader who came
+for the machinery meets it before the machinery. The
+commission is handed over. The work is not done, and this
+tale claims no outcome for it.</p>
+
+<p>The species is not past tense. That same morning, hours
+before this page first stood, the Author renamed one of
+the house&rsquo;s own usages: the word <em>Gather</em>
+had come to name two different things at once &mdash; the
+work cycle&rsquo;s first stage, and the read-only work of
+the audit seats &mdash; and on the Author&rsquo;s word
+the second became <em>Audit</em>, in all the
+house&rsquo;s vocabulary (GR #1559). A live specimen,
+still open, filed the same day this tale first published
+its count of the closed ones. The words are still being
+chosen. So is where they land.</p>
+
+<p>One question the handover leaves open, and the record
+names it rather than smoothing it. In the demo, a written
+mandate was never the only thing holding: behind the
+words stood the checks &mdash; the intercept layer that
+denied the default tools, the load map verified in the
+same change, the bounded retries. The statements held
+because a checker stood behind them. Whether
+tonight&rsquo;s commission carries its own enforcement
+&mdash; whether the restoration will be checked against
+the design&rsquo;s own propositions rather than merely
+told about them &mdash; is not yet in the record. It is,
+in other words, the question this whole tale has been
+asking.</p>
+
+<p>So the tale does not end; it pauses, the way the work
+does. It began with an ask whose words are lost and whose
+result filled a repo. Its latest chapter is an ask whose
+words were made to be unloseable &mdash; quoted whole, law
+first, carried by hand. Whether they land is a chapter
+nobody has written yet, because it has not happened yet.
+When it does, it goes here.</p>
 </section>
 
 </main>
@@ -791,7 +1161,9 @@ which of those it is turns out to matter.</p>
     "1": { kicker: "Edit note 1 · the colour",
       text: "The Author’s text stands in magenta — #FF00FF — on the Author’s direction, 2026-12-20." },
     "2": { kicker: "Edit note 2 · the naming",
-      text: "Through the tale’s narration, the Author’s pronouns are replaced with “the Author”, and “main” is named “Main Chat” — on the Author’s direction, 2026-12-20. Quotations and the accounts keep their own words." }
+      text: "Through the tale’s narration, the Author’s pronouns are replaced with “the Author”, and “main” is named “Main Chat” — on the Author’s direction, 2026-12-20. Quotations and the accounts keep their own words." },
+    "3": { kicker: "Edit note 3 · the rework",
+      text: "This tale first opened on December 19, and its first and last chapters were one event. On the Author’s findings, 2026-12-20, it is reworked: the founding carry opens it, the December 19 direction stands as the re-ask it was, and tonight’s handover stands as its latest chapter." }
   };
   var panel = document.getElementById("note-panel");
   var openFor = null;
