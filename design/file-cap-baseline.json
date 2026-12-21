@@ -2777,12 +2777,12 @@
       },
       {
         "from": 44508,
-        "to": 45717,
-        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
-        "issue": "#1586"
+        "to": 44807,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       },
       {
-        "from": 45717,
+        "from": 44807,
         "to": 46016,
         "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
         "issue": "#1586"
@@ -2857,12 +2857,12 @@
       },
       {
         "from": 11702,
-        "to": 11886,
-        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
-        "issue": "#1586"
+        "to": 13040,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       },
       {
-        "from": 11886,
+        "from": 13040,
         "to": 13224,
         "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
         "issue": "#1586"
@@ -2876,8 +2876,8 @@
       {
         "from": 13887,
         "to": 16918,
-        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
-        "issue": "#1586"
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       }
     ]
   },
@@ -2900,8 +2900,8 @@
       {
         "from": 29100,
         "to": 29688,
-        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
-        "issue": "#1586"
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       }
     ]
   },
@@ -3004,8 +3004,8 @@
       {
         "from": 74902,
         "to": 75166,
-        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
-        "issue": "#1586"
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       }
     ]
   },
@@ -3038,8 +3038,8 @@
       {
         "from": 42939,
         "to": 44018,
-        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
-        "issue": "#1586"
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       }
     ]
   },
@@ -3276,8 +3276,8 @@
       {
         "from": null,
         "to": 10096,
-        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
-        "issue": "#1586"
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       }
     ]
   },
@@ -3288,8 +3288,8 @@
       {
         "from": 14615,
         "to": 17416,
-        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
-        "issue": "#1586"
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       }
     ]
   },
@@ -3344,8 +3344,8 @@
       {
         "from": 27370,
         "to": 29842,
-        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
-        "issue": "#1586"
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       }
     ]
   },
@@ -3511,12 +3511,6 @@
       },
       {
         "from": 5362334,
-        "to": 5362377,
-        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
-        "issue": "#1586"
-      },
-      {
-        "from": 5362377,
         "to": 8610766,
         "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
         "issue": "#1586"
@@ -3637,12 +3631,12 @@
       },
       {
         "from": 1742672,
-        "to": 1765339,
-        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
-        "issue": "#1586"
+        "to": 1764285,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       },
       {
-        "from": 1765339,
+        "from": 1764285,
         "to": 2855469,
         "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
         "issue": "#1586"
