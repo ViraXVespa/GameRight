@@ -1987,7 +1987,15 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/queue_source.py",
-    "bytes": 13942
+    "bytes": 16647,
+    "raises": [
+      {
+        "from": 13942,
+        "to": 16647,
+        "reason": "GR #1706: the queue read's wire-encoding cure \u2014 the encoding form and decode ladder in queue_source.py, and the WireEncoding specimen tests carrying the defect's real byte values in test_queue_adapter.py",
+        "issue": "#1706"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/roadmapcheck.py",
@@ -2493,7 +2501,15 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_queue_adapter.py",
-    "bytes": 34933
+    "bytes": 42010,
+    "raises": [
+      {
+        "from": 34933,
+        "to": 42010,
+        "reason": "GR #1706: the queue read's wire-encoding cure \u2014 the encoding form and decode ladder in queue_source.py, and the WireEncoding specimen tests carrying the defect's real byte values in test_queue_adapter.py",
+        "issue": "#1706"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/tests/test_runtime_adapter.py",
@@ -2829,7 +2845,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2028014,
+    "bytes": 2037796,
     "raises": [
       {
         "from": 1430600,
@@ -3015,6 +3031,18 @@
         "from": 1979238,
         "to": 2028014,
         "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
+      },
+      {
+        "from": 1979238,
+        "to": 1989020,
+        "reason": "GR #1706: the queue read's wire-encoding cure \u2014 the encoding form and decode ladder in queue_source.py, and the WireEncoding specimen tests carrying the defect's real byte values in test_queue_adapter.py",
+        "issue": "#1706"
+      },
+      {
+        "from": 2028014,
+        "to": 2037796,
+        "reason": "GR #1698 merge-up: the landing derivation under the current pair, on a clean tree \u2014 both seats' growth (the pr-verdict build, GR #1706's queue cure) recorded record by record",
         "issue": "#1698"
       }
     ]
