@@ -1291,14 +1291,17 @@ items:
       whether its door slot binds to the routes file's doors, decided on the
       record.
   - id: signal-router-timers
-    title: The router's timer engine is built but nothing runs it
+    title: The router's timer engine stays unrun
     pillar: P5
     issue: 1204
-    status: planned
+    status: done
     group: router
     want: >-
-      A standing process runs the timer engine, so its catalogue kinds appear
-      in the journal and fire on their schedule.
+      Router.tick is the movement-suite harness. The board router does not
+      call it, and its packets are the actuator path closed under #1248.
+      Closed not planned: a deployment supervisor for that tick has no
+      consumer in the current router. The census row router-timers stays a
+      named row that does not fire.
   - id: signal-finish-gate
     title: The finish gate is unenforced in production
     pillar: P5

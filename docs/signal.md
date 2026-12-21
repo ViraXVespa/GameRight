@@ -796,7 +796,8 @@ journal presence, and its gap, as denominated on
   restoration is the act.
 - **Router timers** (key `router-timers`): a named row
   only — the timer engine stands built (#881) and run
-  by nothing; its cure is #1204's build.
+  by nothing; #1204, the card that would have run it,
+  stands closed not planned (its face carries why).
   Its routing is cannot-fire: no standing process runs
   the engine, so no firing reaches anyone.
 - **Postgres notices** (key `postgres-notify`):

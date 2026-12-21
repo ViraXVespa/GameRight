@@ -3923,8 +3923,9 @@ const TRIGGERS = [
     cadence: "their own stated cadences",
     route: "cannot fire",
     routing: "Cannot fire: the engine is built and no standing process runs it (#1204).",
-    note: "built under #881 and run by nothing yet — the " +
-      "engine that runs them is #1204's build" },
+    note: "built under #881 and run by nothing — #1204 " +
+      "closed not planned: no standing process will run " +
+      "it, and the row stays named and unfired" },
   { key: "postgres-notify", kind: "event",
     flow: "staffing-listener",
     name: "Postgres notices",
