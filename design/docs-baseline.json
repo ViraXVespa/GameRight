@@ -2063,7 +2063,7 @@
  },
  {
     "component": "doors",
-    "bytes": 73349,
+    "bytes": 73598,
     "raises": [
       {
         "from": null,
@@ -2160,12 +2160,18 @@
         "to": 73358,
         "reason": "generic MCP and Grok pages re-derived over current main",
         "issue": "#1601"
+      },
+      {
+        "from": 73349,
+        "to": 73598,
+        "reason": "Grok Build signal walk (GR #1318): the new guide under the guide tier and the signal door's new job, re-banked over current main at the PR #1654 review merge-up",
+        "issue": "#1318"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 863267,
+    "bytes": 874658,
     "raises": [
       {
         "from": null,
@@ -3000,6 +3006,18 @@
         "to": 863267,
         "reason": "the guided setup's growth (GR #1556) composed with current main at the merge-up \u2014 GR #1586's token component landed under the guide: each raise chains from current main's recorded size to the merged tree's standing size",
         "issue": "#1556"
+      },
+      {
+        "from": 863267,
+        "to": 874421,
+        "reason": "Grok Build signal walk (GR #1318): the new guide under the guide tier and the signal door's new job, re-banked over current main at the PR #1654 review merge-up",
+        "issue": "#1318"
+      },
+      {
+        "from": 874421,
+        "to": 874658,
+        "reason": "Grok Build shares the deployment publish token; the walk no longer mints a surface token",
+        "issue": "#1318"
       }
     ]
   },
