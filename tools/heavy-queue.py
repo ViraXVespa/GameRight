@@ -50,11 +50,16 @@ media. An unknown class is refused at submit, naming the
 bad value. Cheap gates and the building itself never enter.
 
 DOORS: a seat submits its heavy jobs under its door
-(--door). Admission is strict submission order (FIFO)
-across doors, under the cap — a door's jobs, submitted
+(--door). A door is a name in design/routes.yaml. The
+board's task:* labels are grouping, not doors.
+Dispatch by door means a door named in that file.
+Admission is strict submission order (FIFO) across
+doors, under the cap — a door's jobs, submitted
 together, run together in the order submitted. No
 door-fairness reordering exists in this form; if one is
 ever wanted it gets stated and built as exactly that.
+This queue records the name it is given; it does not
+read the map.
 
 THE SETTING: the discipline is a toggleable setting in the
 settings file in the home — {"enforcement": "on"|"off",
@@ -1045,7 +1050,12 @@ def main():
     p.add_argument("--by", required=True)
     p.add_argument("--worker", default="",
                    help="the worker id the queue tracks this job by")
-    p.add_argument("--door", required=True)
+    p.add_argument(
+        "--door", required=True,
+        help="the door the job is submitted under: a name "
+             "in design/routes.yaml, not a task-group label. "
+             "The queue records the name; it does not read "
+             "the map")
     p.add_argument("--desk", default="",
                    help="the desk the wait signal names; the door, "
                         "when a submission does not name one")
