@@ -53,15 +53,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 158964,
-    "raises": [
-      {
-        "from": 157280,
-        "to": 158964,
-        "reason": "Merge composition with the doc mcp-fresh landing (issue #1665), which landed on main under this open branch: its growth in the mcp-fresh files stands unbanked on main's records, and test_cli.py's comment chain is composed of both landings. The merged tree's true sizes are banked here under this landing's pair, the warm-venv shrink among them.",
-        "issue": "#1480"
-      }
-    ]
+    "bytes": 158964
   },
  {
   "path": "packages/gameright-core/src/gameright/core/deps.py",
@@ -126,7 +118,7 @@
       {
         "from": 25793,
         "to": 25840,
-        "reason": "Merge composition with the doc mcp-fresh landing (issue #1665), which landed on main under this open branch: its growth in the mcp-fresh files stands unbanked on main's records, and test_cli.py's comment chain is composed of both landings. The merged tree's true sizes are banked here under this landing's pair, the warm-venv shrink among them.",
+        "reason": "Banked in this change against current main's records: the doc mcp-fresh landing (issue #1665) grew these files on main under this open branch without banking them, and test_cli.py's comment chain is composed of both landings; the warm-venv kill's own shrinks bank down in the same save.",
         "issue": "#1480"
       }
     ]
@@ -174,9 +166,9 @@
         "issue": "#1586"
       },
       {
-        "from": 44059,
+        "from": 44132,
         "to": 44622,
-        "reason": "Merge composition with the doc mcp-fresh landing (issue #1665), which landed on main under this open branch: its growth in the mcp-fresh files stands unbanked on main's records, and test_cli.py's comment chain is composed of both landings. The merged tree's true sizes are banked here under this landing's pair, the warm-venv shrink among them.",
+        "reason": "Banked in this change against current main's records: the doc mcp-fresh landing (issue #1665) grew these files on main under this open branch without banking them, and test_cli.py's comment chain is composed of both landings; the warm-venv kill's own shrinks bank down in the same save.",
         "issue": "#1480"
       }
     ]
@@ -220,9 +212,9 @@
         "issue": "#1591"
       },
       {
-        "from": 22313,
+        "from": 22410,
         "to": 22522,
-        "reason": "Merge composition with the doc mcp-fresh landing (issue #1665), which landed on main under this open branch: its growth in the mcp-fresh files stands unbanked on main's records, and test_cli.py's comment chain is composed of both landings. The merged tree's true sizes are banked here under this landing's pair, the warm-venv shrink among them.",
+        "reason": "Banked in this change against current main's records: the doc mcp-fresh landing (issue #1665) grew these files on main under this open branch without banking them, and test_cli.py's comment chain is composed of both landings; the warm-venv kill's own shrinks bank down in the same save.",
         "issue": "#1480"
       }
     ]
@@ -537,14 +529,8 @@
     "raises": [
       {
         "from": 18965,
-        "to": 19036,
-        "reason": "test_cli.py comment chain records the warm-venv retirement; the count drops 88 to 87",
-        "issue": "#1480"
-      },
-      {
-        "from": 19036,
         "to": 19074,
-        "reason": "Merge composition with the doc mcp-fresh landing (issue #1665), which landed on main under this open branch: its growth in the mcp-fresh files stands unbanked on main's records, and test_cli.py's comment chain is composed of both landings. The merged tree's true sizes are banked here under this landing's pair, the warm-venv shrink among them.",
+        "reason": "Banked in this change against current main's records: the doc mcp-fresh landing (issue #1665) grew these files on main under this open branch without banking them, and test_cli.py's comment chain is composed of both landings; the warm-venv kill's own shrinks bank down in the same save.",
         "issue": "#1480"
       }
     ]
@@ -559,15 +545,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_federation.py",
-    "bytes": 10728,
-    "raises": [
-      {
-        "from": 10694,
-        "to": 10728,
-        "reason": "Merge composition with the doc mcp-fresh landing (issue #1665), which landed on main under this open branch: its growth in the mcp-fresh files stands unbanked on main's records, and test_cli.py's comment chain is composed of both landings. The merged tree's true sizes are banked here under this landing's pair, the warm-venv shrink among them.",
-        "issue": "#1480"
-      }
-    ]
+    "bytes": 10728
   },
  {
     "path": "packages/gameright-core/tests/test_flowcheck.py",
@@ -680,7 +658,7 @@
       {
         "from": 19281,
         "to": 19327,
-        "reason": "Merge composition with the doc mcp-fresh landing (issue #1665), which landed on main under this open branch: its growth in the mcp-fresh files stands unbanked on main's records, and test_cli.py's comment chain is composed of both landings. The merged tree's true sizes are banked here under this landing's pair, the warm-venv shrink among them.",
+        "reason": "Banked in this change against current main's records: the doc mcp-fresh landing (issue #1665) grew these files on main under this open branch without banking them, and test_cli.py's comment chain is composed of both landings; the warm-venv kill's own shrinks bank down in the same save.",
         "issue": "#1480"
       }
     ]
@@ -2198,9 +2176,9 @@
         "issue": "#1294"
       },
       {
-        "from": 5353672,
+        "from": 5374943,
         "to": 5383434,
-        "reason": "Merge composition with the doc mcp-fresh landing (issue #1665), which landed on main under this open branch: its growth in the mcp-fresh files stands unbanked on main's records, and test_cli.py's comment chain is composed of both landings. The merged tree's true sizes are banked here under this landing's pair, the warm-venv shrink among them.",
+        "reason": "Banked in this change against current main's records: the doc mcp-fresh landing (issue #1665) grew these files on main under this open branch without banking them, and test_cli.py's comment chain is composed of both landings; the warm-venv kill's own shrinks bank down in the same save.",
         "issue": "#1480"
       }
     ]
