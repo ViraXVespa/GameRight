@@ -52,7 +52,7 @@ core_definitions.register(registry)
 definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
 assert ids == [
-    "doc changelog", "doc mcp", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
+    "doc changelog", "doc mcp", "doc mcp-fresh", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "img about", "img compare", "img info", "img key",
     "img matte",  "img remap",  "prove deps",  "setup about",  "setup ci",  "setup generate",  "setup hooks",  "setup install-check",  "setup merge-driver",  "setup proof",  "setup starter",  "setup verify",  "setup warm-venv",  "slice about",  "slice adjust",  "slice expand",  "slice open",  "slice plan",  "slice start",  "status about",  "status active-check",

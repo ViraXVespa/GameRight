@@ -146,6 +146,12 @@ $ pip install --upgrade gameright
 $ gameright signal setup --guided --repos owner/repo
 ```
 
+Read the serve before that setup.
+`gameright doc mcp-fresh --form setup` names the version
+and its distance from landed main, and refuses or refreshes
+a stale serve, saying which. Do not continue on a version
+that read did not return.
+
 What is different from a Muse user's own session, and
 nothing else:
 

@@ -403,7 +403,7 @@
  },
  {
     "path": "docs/core.md",
-    "bytes": 39878,
+    "bytes": 41028,
     "raises": [
       {
         "from": 15484,
@@ -572,6 +572,12 @@
         "to": 39878,
         "reason": "generic MCP and Grok pages re-derived over current main",
         "issue": "#1601"
+      },
+      {
+        "from": 39878,
+        "to": 41028,
+        "reason": "the MCP freshness read and the setup and walk forms (GR #1665)",
+        "issue": "#1665"
       }
     ]
   },
@@ -2171,7 +2177,7 @@
   },
  {
     "component": "guides",
-    "bytes": 874658,
+    "bytes": 877888,
     "raises": [
       {
         "from": null,
@@ -3018,6 +3024,12 @@
         "to": 874658,
         "reason": "Grok Build shares the deployment publish token; the walk no longer mints a surface token",
         "issue": "#1318"
+      },
+      {
+        "from": 874658,
+        "to": 877888,
+        "reason": "the MCP freshness read and the setup and walk forms (GR #1665)",
+        "issue": "#1665"
       }
     ]
   },

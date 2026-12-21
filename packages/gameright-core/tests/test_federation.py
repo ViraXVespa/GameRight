@@ -47,7 +47,7 @@ class CoreOnlySurface(unittest.TestCase):
         self.assertEqual(
             sorted(c.id for c in registry.commands()),
             [
-                "doc changelog", "doc mcp", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about",
+                "doc changelog", "doc mcp", "doc mcp-fresh", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about",
                 "flow check", "flow gather", "flow implement", "flow prove",
                 "flow review", "flow steps",
                 "flow understand", "prove deps", "setup about",
@@ -80,7 +80,7 @@ class CoreOnlySurface(unittest.TestCase):
         self.assertEqual(
             sorted(c.id for c in registry.commands()),
             [
-                "doc changelog", "doc mcp", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about",
+                "doc changelog", "doc mcp", "doc mcp-fresh", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about",
                 "flow check", "flow gather", "flow implement", "flow prove",
                 "flow review", "flow steps",
                 "flow understand", "look frobnicate", "prove deps",
