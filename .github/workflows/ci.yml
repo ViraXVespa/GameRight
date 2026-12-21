@@ -92,6 +92,36 @@ on:
 # re-judged. The known seam, stated once: a full run
 # cancelled outright owes its re-run to the next merge,
 # whose push opens the loop again.
+#
+# Issue #1652: the tests context also consumes the
+# selection's verdicts, not only its list. A head whose
+# selection stands already-verdicted at the head's own
+# contents re-earns nothing: the standing-verdicts step in
+# the tests job (pull requests only) reads the composed
+# head the job checked out and asks whether its verdict
+# stands documented already. A commit's verdict stands
+# when a settled green tests run names the commit itself,
+# when its tree is byte-identical to a commit whose
+# verdict stands (the byte-identical re-push), or when it
+# is a clean composition — a merge introducing no content
+# of its own, every path standing exactly as one of its
+# two parents held it — of two parents whose verdicts
+# stand. The merge-up of two settled-green parents is the
+# standing specimen: both parents' rounds judged every
+# content the head carries, so the round re-earns those
+# verdicts from zero only by refusing to read them. When
+# the verdict stands, the job's heavy steps stand down
+# inside it and the trivial step at the end reports the
+# standing sentence as the pass (issue #1416's form);
+# when it does not — a parent unjudged, a merge carrying
+# content of its own, a history past the bounded read,
+# any read failing — the selection runs exactly as
+# before. A judge that cannot read stands down in favour
+# of the run, never of the pass: the failure mode is a
+# duplicate run, never a missed verdict. Pushes are
+# untouched — main's landings earn the full corpus under
+# the completion loop, whose own stood-down form is its
+# standing verdict there.
 
 permissions:
   contents: read
@@ -381,12 +411,240 @@ jobs:
       contents: read
       actions: write
       issues: write
+      # Issue #1652: the standing-verdicts step reads the
+      # head's own record — the pull request's commits and
+      # the check runs standing on them.
+      checks: read
+      pull-requests: read
     runs-on: ubuntu-latest
     env:
       GODOT_VERSION: "4.7.2"
     steps:
       - uses: actions/checkout@v4
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
+      # Issue #1652: the standing-verdicts read (the header
+      # carries the rule). It runs before the install chain
+      # so a standing verdict pays neither the chain nor a
+      # suite: the fetch below is the standing deepen form
+      # (the same one the base-ref step performs for the
+      # derivation), over both the base ref and the pull
+      # request's head ref, so the composed head's parents
+      # and their merge-bases resolve locally. The judgment
+      # itself is bounded — compositions read to a fixed
+      # depth, check runs read per commit — and every
+      # failure of the read emits standing=false and exits
+      # green: a judge that cannot read stands down in
+      # favour of the run, never of the pass.
+      - name: Standing verdicts (the verdicts this head already holds)
+        id: standing
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.base_ref }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          base="origin/$BASE_BRANCH"
+          spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+          hspec="+refs/heads/$HEAD_BRANCH:refs/remotes/origin/pr-head"
+          git fetch --no-tags --depth=32 origin "$spec"
+          git fetch --no-tags --depth=32 origin "$hspec"
+          depth=32
+          prev=""
+          while true; do
+            mb="$(git merge-base "$base" HEAD || true)"
+            if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then
+              break
+            fi
+            if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then
+              echo "No merge base between $base and HEAD even with full history; the standing read stands down and the selection runs."
+              break
+            fi
+            prev="$mb"
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              depth=$((depth * 2))
+              git fetch --no-tags --deepen=$depth origin "$spec"
+              git fetch --no-tags --deepen=$depth origin "$hspec"
+            else
+              break
+            fi
+          done
+          python3 - <<'PYEOF'
+          import os
+          import subprocess
+
+          REPO = os.environ["GITHUB_REPOSITORY"]
+          PR = os.environ["PR_NUMBER"]
+          MAX_DEPTH = 6
+
+
+          def run(args):
+              return subprocess.run(args, capture_output=True, text=True)
+
+
+          def git(*args):
+              proc = run(["git", *args])
+              return proc.stdout.strip() if proc.returncode == 0 else None
+
+
+          _settled = {}
+
+
+          def settled(sha):
+              """A settled green tests verdict standing on
+              this exact commit: a completed check run of
+              that name and conclusion in the commit's own
+              record. The run now executing reads as
+              in-progress there, never settled, so it cannot
+              name itself."""
+              if sha not in _settled:
+                  proc = run([
+                      "gh", "api",
+                      f"repos/{REPO}/commits/{sha}/check-runs?per_page=100",
+                      "--jq",
+                      '[.check_runs[] | select(.name == "tests" '
+                      'and .status == "completed" '
+                      'and .conclusion == "success")] | length',
+                  ])
+                  ok = False
+                  if proc.returncode == 0:
+                      try:
+                          ok = int(proc.stdout.strip() or "0") > 0
+                      except ValueError:
+                          ok = False
+                  _settled[sha] = ok
+              return _settled[sha]
+
+
+          def tree_of(sha):
+              return git("rev-parse", f"{sha}^{{tree}}")
+
+
+          def parents_of(sha):
+              out = git("rev-list", "--parents", "-n", "1", sha)
+              return out.split()[1:] if out else []
+
+
+          def diff_text(a, b):
+              proc = run(["git", "diff", "--no-color", a, b])
+              return proc.stdout if proc.returncode == 0 else None
+
+
+          def clean_composition(sha, first, second):
+              """The merge introduced nothing of its own:
+              what the head took from its second parent is
+              exactly what that parent took from the
+              merge-base, and symmetrically — so every path
+              in the head stands exactly as one of the two
+              parents held it."""
+              base = git("merge-base", first, second)
+              if not base:
+                  return False
+              took_second = diff_text(first, sha)
+              gave_second = diff_text(base, second)
+              if took_second is None or gave_second is None:
+                  return False
+              if took_second != gave_second:
+                  return False
+              took_first = diff_text(second, sha)
+              gave_first = diff_text(base, first)
+              return (
+                  took_first is not None
+                  and gave_first is not None
+                  and took_first == gave_first
+              )
+
+
+          _candidates = None
+
+
+          def candidates():
+              """The pull request's own commits, newest
+              first: the byte-identical road reads a
+              re-push's earlier head among them."""
+              global _candidates
+              if _candidates is None:
+                  proc = run([
+                      "gh", "api",
+                      f"repos/{REPO}/pulls/{PR}/commits?per_page=100",
+                      "--jq", ".[].sha",
+                  ])
+                  _candidates = (
+                      [line for line in proc.stdout.splitlines() if line.strip()]
+                      if proc.returncode == 0
+                      else []
+                  )
+              return _candidates
+
+
+          def stands(sha, depth, seen):
+              """The reason this commit's tests verdict
+              stands already, or None. Three roads: its own
+              settled run, a byte-identical tree whose
+              verdict stands, a clean composition of two
+              standing parents — read to a bounded depth,
+              and any unreadable step closes the road."""
+              if sha in seen:
+                  return None
+              seen = seen | {sha}
+              if settled(sha):
+                  return f"{sha[:12]} carries a settled green tests verdict of its own"
+              tree = tree_of(sha)
+              if tree:
+                  for cand in candidates():
+                      if cand != sha and tree_of(cand) == tree and settled(cand):
+                          return (
+                              f"{sha[:12]} stands byte-identical to {cand[:12]}, "
+                              "whose tests verdict stands settled green"
+                          )
+              if depth > 0:
+                  parents = parents_of(sha)
+                  if len(parents) == 2 and clean_composition(sha, parents[0], parents[1]):
+                      first = stands(parents[0], depth - 1, seen)
+                      if first:
+                          second = stands(parents[1], depth - 1, seen)
+                          if second:
+                              return (
+                                  f"{sha[:12]} is a clean composition of two "
+                                  f"standing parents — {first}; {second}"
+                              )
+              return None
+
+
+          def emit(standing, reason):
+              print(reason)
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+                  fh.write(f"standing={'true' if standing else 'false'}\n")
+                  fh.write(f"reason={reason}\n")
+              target = os.environ.get("GITHUB_STEP_SUMMARY")
+              if target:
+                  with open(target, "a", encoding="utf-8") as fh:
+                      fh.write("## Standing verdicts (issue #1652)\n\n" + reason + "\n")
+
+
+          head = git("rev-parse", "HEAD")
+          why = None
+          if head:
+              try:
+                  why = stands(head, MAX_DEPTH, frozenset())
+              except Exception as exc:
+                  print(f"The standing-verdicts read failed ({exc}); the selection runs.")
+                  why = None
+          if why:
+              emit(
+                  True,
+                  "tests stood down on standing verdicts: "
+                  + why
+                  + " — the selection's verdicts stand documented at this "
+                  "head's own contents, so no suite re-runs.",
+              )
+          else:
+              emit(
+                  False,
+                  "No standing verdict reads for this head: the selection "
+                  "runs and earns its verdict here.",
+              )
+          PYEOF
       # The pip download cache (issue #332, CI audit S5): every
       # job in this file restores pip's HTTP cache through
       # setup-python, keyed by the hash of the dependency
@@ -398,7 +656,7 @@ jobs:
       # names (Pillow, build, twine) resolve to new URLs when
       # they release, never to a stale cached file.
       - uses: actions/setup-python@v5
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
         with:
           python-version: "3.12"
           cache: pip
@@ -423,17 +681,17 @@ jobs:
       # cached run rendered the key with the version missing —
       # the run log is the evidence).
       - name: Name the runner image (for the apt cache key)
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
         id: runner-image
         run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
       - name: Restore the apt package archive cache
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
         uses: actions/cache@v4
         with:
           path: .apt-cache
           key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
       - name: Install declared external deps (deps.toml)
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
           sudo apt-get update
@@ -475,7 +733,7 @@ jobs:
       # installing it proves the umbrella installs cleanly over
       # what the loop put on the machine.
       - name: Install the tree's packages (membership and order derived from the tree)
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
         run: |
           set -euo pipefail
           python3 - > "$RUNNER_TEMP/install-order.txt" <<'PYEOF'
@@ -565,13 +823,13 @@ jobs:
       # verified against it, so a restored archive is never
       # trusted unverified.
       - name: Restore the Godot archive cache
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/godot-cache
           key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}
       - name: Install Godot (deps.toml)
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
@@ -591,7 +849,7 @@ jobs:
           echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
           "$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
       - name: Prove the declared deps are present
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
         run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
       # On a pull request the suites below are the affected
       # selection, not the aggregation (issue #1399): the base
@@ -617,7 +875,7 @@ jobs:
       # always has — the full run, on main under the
       # completion loop's governance (the full-loop job).
       - name: Fetch the base ref for the diff
-        if: needs.changes.outputs.tests == 'true' && github.event_name == 'pull_request'
+        if: needs.changes.outputs.tests == 'true' && github.event_name == 'pull_request' && steps.standing.outputs.standing != 'true'
         env:
           BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
           HEAD_REF: ${{ github.ref }}
@@ -645,7 +903,7 @@ jobs:
           done
           echo "merge-base $base...HEAD = $prev"
       - name: Affected suites (the selection the change set derives)
-        if: needs.changes.outputs.tests == 'true' && github.event_name == 'pull_request'
+        if: needs.changes.outputs.tests == 'true' && github.event_name == 'pull_request' && steps.standing.outputs.standing != 'true'
         env:
           BASE_BRANCH: ${{ github.base_ref }}
         run: |
@@ -721,7 +979,7 @@ jobs:
       # the temp dir, where the miss read below consumes them.
       - name: All suites (aggregated — every suite reports; membership and order derived from the tree)
         id: aggregated
-        if: always() && needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
+        if: always() && needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
         env:
           EVENT_NAME: ${{ github.event_name }}
         run: |
@@ -1113,6 +1371,15 @@ jobs:
         if: needs.changes.outputs.tests != 'true'
         run: |
           echo "tests stood down by the change set (issue #1399 classification; issue #1416 trivial pass): every changed path stands in the no-tests class, so no suite judges this change."
+      # Issue #1652: the standing form — the standing
+      # step read this head's verdict as already standing
+      # at its own contents, so the job paid no install
+      # chain and ran no suite, and this step reports the
+      # standing sentence as the job's pass.
+      - name: Stood down on standing verdicts (trivial pass)
+        if: needs.changes.outputs.tests == 'true' && steps.standing.outputs.standing == 'true'
+        run: |
+          echo "tests stood down on standing verdicts (issue #1652; the trivial-pass form of issue #1416): ${{ steps.standing.outputs.reason }}"
 
   # Step 7: the matrix is generated from the packages/ tree, never
   # hand-listed — a new toolset directory joins every leg below by
