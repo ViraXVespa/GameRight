@@ -983,6 +983,58 @@ def board_shaped_feed() -> dict:
     return {"events": events, "served_at": now, "viewers": 1}
 
 
+def ghost_feed() -> dict:
+    """The ghost specimen (GR #1697), live-shaped from the
+    journal's own rows: the canary diag-page-1040, started
+    on GameRight#1656 and finished against GameRight#1690 —
+    a mis-keyed finish, flagged worker.orphan_finish in the
+    act — beside the DepthDriver #1884 form (a finish, its
+    duplicate, and the orphan flag standing as the item's
+    latest work event), and one worker genuinely standing.
+    The projection closes the canary whole (its rows key
+    by desk and name), so the serve counts one worker; the
+    page's fold must read the same one, list the same one,
+    and stand neither ghost item on the board."""
+    now = int(time.time())
+    events: list[dict] = [
+        {"type": "issue.opened", "occurred_at": now - 3000,
+         "repo": "ViraXVespa/DepthDriver", "refs": {"issue": 1884},
+         "summary": "Issue #1884 opened — "
+                    "The orphan specimen"},
+        _worker("DepthDriver", "w-orphan", "DepthDriver#1884",
+                now - 2900),
+        {"type": "worker.finished", "occurred_at": now - 1200,
+         "sub_contact": "DepthDriver", "worker": "w-orphan",
+         "refs": {"issue_ref": "DepthDriver#1884"},
+         "summary": "worker finished"},
+        {"type": "worker.finished", "occurred_at": now - 1190,
+         "sub_contact": "DepthDriver", "worker": "w-orphan",
+         "refs": {"issue_ref": "DepthDriver#1884"},
+         "summary": "worker finished"},
+        {"type": "worker.orphan_finish",
+         "occurred_at": now - 1180,
+         "sub_contact": "DepthDriver", "worker": "w-orphan",
+         "refs": {"issue_ref": "DepthDriver#1884",
+                  "form": "duplicate"},
+         "summary": "worker orphan finish"},
+        _worker("GameRight", "w-canary", "GameRight#1656",
+                now - 2400),
+        {"type": "worker.finished", "occurred_at": now - 600,
+         "sub_contact": "GameRight", "worker": "w-canary",
+         "refs": {"issue_ref": "GameRight#1690"},
+         "summary": "worker finished"},
+        {"type": "worker.orphan_finish", "occurred_at": now - 540,
+         "sub_contact": "GameRight", "worker": "w-canary",
+         "refs": {"issue_ref": "GameRight#1690",
+                  "form": "mis-keyed"},
+         "summary": "worker orphan finish"},
+        _worker("GameRight", "w-standing", "GameRight#1701",
+                now - 300),
+    ]
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
 def grouped_workers_feed() -> dict:
     """The Workers grouping specimen (GR #1351, over
     #1453's marking): two workers standing open on one
@@ -3688,6 +3740,49 @@ class SignalingFitTests(unittest.TestCase):
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
+        finally:
+            page.close()
+
+    def test_no_ghost_stands_in_the_count_the_list_or_the_board(self):
+        holder = {"feed": ghost_feed()}
+        page = self._open(holder)
+        try:
+            # GR #1697: the canary's finish named another
+            # item than its start (the mis-keyed form the
+            # journal flags as an orphan finish), and the
+            # standing projection closed the worker whole —
+            # so the fold's count is the one worker genuinely
+            # standing, the work panel lists exactly that
+            # worker, and neither ghost item stands on the
+            # board: not the canary's item (its start's
+            # standing follows its worker's finish), not the
+            # finish's item, and not the item whose latest
+            # work event is the orphan flag itself (the flag
+            # is terminal vocabulary, not movement).
+            page.wait_for_function(
+                "() => document.querySelector("
+                "'#monitorwidgets .mwidget[data-panel=\"work\"]"
+                " .mwcount').textContent === '1'",
+                timeout=15000)
+            self.assertEqual(page.evaluate(
+                "document.querySelector("
+                "'#monitorwidgets .mwidget[data-panel=\"board\"]"
+                " .mwcount').textContent"), "1")
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="work"]')
+            page.wait_for_timeout(700)
+            tiles = page.evaluate("""() => [...document
+              .querySelectorAll('#tilesslot .tile')]
+              .map(t => t.textContent)""")
+            self.assertEqual(len(tiles), 1)
+            self.assertIn("w-standing", tiles[0])
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="board"]')
+            page.wait_for_timeout(700)
+            lines = page.evaluate("""() => [...document
+              .querySelectorAll('#boardslot .bline .bref')]
+              .map(s => s.textContent)""")
+            self.assertEqual(lines, ["#1701"])
         finally:
             page.close()
 

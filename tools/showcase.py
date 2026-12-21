@@ -1692,7 +1692,15 @@ const BLOCKED = new Set(["ci red", "pr ci red", "pr conflicted",
   "worker died", "flag raised", "duplicate detected",
   "proofless closure", "system unhealthy"]);
 const TERMINAL = new Set(["pr merged", "pr closed", "worker finished",
-  "job finished", "job failed", "issue closed"]);
+  "job finished", "job failed", "issue closed",
+  "worker orphan finish"]);
+// The orphan finish (GR #1419, GR #1697): the journal flags
+// a finish that landed with no standing start under its key
+// — the work it names is done, and the flag is the journal's
+// word for its finish, so an item whose latest work event
+// is the flag stands closed, never working. Before the flag
+// stood in this set the fold classed it as movement by
+// default, and its item stood open on the board forever.
 // Comment-class events are traffic, not state (#951 D2): they
 // move no item into hand, hold none there, and form no line.
 // An item's standing state is stated by its latest
@@ -1718,6 +1726,7 @@ const STATE_WORDS = {
   "pr merged": "merged", "pr closed": "closed",
   "worker finished": "finished", "job finished": "finished",
   "job failed": "failed", "issue closed": "closed",
+  "worker orphan finish": "finished — no start stood",
   "claim released": "released"
 };
 const OWNER = "ViraXVespa";
@@ -2428,6 +2437,7 @@ function fold(events) {
           // write worker.
           w.lifecycles.set(lk, { last: n, at,
             startedAt, segmentAt,
+            closedBy: n === "worker finished" ? e : null,
             phase: PHASES.indexOf(e.phase) >= 0 ? e.phase
               : (prev ? prev.phase : ""),
             door: e.door ? String(e.door)
@@ -2438,6 +2448,32 @@ function fold(events) {
                 : (prev && prev.last === "worker started"
                   ? !!prev.readonly : false))
               : (prev ? !!prev.readonly : false) });
+          // The mis-keyed finish (GR #1697): a finish whose
+          // item names no standing lifecycle of its worker —
+          // its start stands under another item (the canary
+          // diag-page-1040: started on GameRight#1656, the
+          // finish emitted against GameRight#1690 and flagged
+          // worker.orphan_finish, form mis-keyed, in the
+          // act). The standing projection closes the worker
+          // whole on any finish — its rows key by desk and
+          // name, never by item — so the fold closes the
+          // same way: the finish closes every other standing
+          // lifecycle of its worker that its movement
+          // precedes, job lifecycles apart (a job's finish
+          // closes its job alone), and each lifecycle it
+          // closes names this finish as its closing
+          // movement, so the item it opened can state it.
+          if (n === "worker finished" &&
+              lk.indexOf("job:") !== 0) {
+            for (const [k, lc] of w.lifecycles) {
+              if (k === lk || k.indexOf("job:") === 0) continue;
+              if (lc.last === "worker started" && lc.at <= at) {
+                w.lifecycles.set(k, { ...lc,
+                  last: "worker finished", at,
+                  closedBy: e });
+              }
+            }
+          }
         }
       }
     }
@@ -2445,6 +2481,23 @@ function fold(events) {
   for (const item of items.values()) {
     if (item.worker && item.desk) {
       const w = workerOf(item.desk, item.worker);
+      // An item its worker's start left standing (GR
+      // #1697): the item's latest work movement is a start
+      // whose lifecycle the worker's finish has since
+      // closed — under whatever item the finish named.
+      // The item states the finish, not the start: the
+      // work is done, and the board's word for the item is
+      // the finish's (the canary's item, GameRight#1656,
+      // read "working" hours after its worker finished on
+      // exactly this gap).
+      if (item.workLatest &&
+          normType(item.workLatest.type) === "worker started" &&
+          item.workLatest.worker === item.worker) {
+        const lc = w.lifecycles.get(item.key);
+        if (lc && lc.last === "worker finished" && lc.closedBy) {
+          item.workLatest = lc.closedBy;
+        }
+      }
       w.items.push(item);
       if (!w.last || item.latest.occurred_at > w.last) {
         w.last = item.latest.occurred_at;
