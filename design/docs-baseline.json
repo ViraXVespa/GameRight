@@ -1811,7 +1811,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 150612,
+    "bytes": 150693,
     "raises": [
       {
         "from": 63392,
@@ -2034,6 +2034,12 @@
         "to": 150612,
         "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
         "issue": "#1698"
+      },
+      {
+        "from": 150612,
+        "to": 150693,
+        "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
+        "issue": "#1691"
       }
     ]
   },
@@ -2237,7 +2243,7 @@
   },
  {
     "component": "guides",
-    "bytes": 886022,
+    "bytes": 886103,
     "raises": [
       {
         "from": null,
@@ -3132,6 +3138,12 @@
         "to": 886022,
         "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
         "issue": "#1698"
+      },
+      {
+        "from": 886022,
+        "to": 886103,
+        "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
+        "issue": "#1691"
       }
     ]
   },
