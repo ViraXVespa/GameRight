@@ -11,6 +11,11 @@ why, and worked examples.
 
 ## Start here
 
+- [what-is-gameright.md](what-is-gameright.md) — what
+  GameRight is, and why it exists: the concept in one page.
+- [how-it-works.md](how-it-works.md) — the systems at a
+  glance and how they correspond, one page per system
+  under [how/](how/).
 - [install.md](install.md) — take the metapackage, or only the
   toolsets you need.
 - [mcp-checkout.md](mcp-checkout.md) — the MCP server from

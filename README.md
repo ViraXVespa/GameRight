@@ -3,6 +3,8 @@
 [![PyPI version](https://img.shields.io/pypi/v/gameright.svg)](https://pypi.org/project/gameright/)
 [![Python versions](https://img.shields.io/pypi/pyversions/gameright.svg)](https://pypi.org/project/gameright/)
 
+[What is it?](docs/what-is-gameright.md) · [How it works](docs/how-it-works.md)
+
 A portable **agent coding harness for game development**,
 built to be token-efficient — a claim this project tests in
 the open, negative results included. Its centre is one
