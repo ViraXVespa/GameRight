@@ -27,15 +27,15 @@ module states no pool, order, or board of its own:
   named defect that refuses the evaluation — a signal that
   cannot read its record does not guess about it.
 - **The open set** is folded from the signaling journal, open
-  lifecycles only — a finished worker does not count, per the
-  standing rule. A worker pool folds ``worker.started`` /
-  ``worker.finished`` by worker id, attributed to the pool
+  lifecycles only — a finished or departed worker does not
+  count. A worker pool folds ``worker.started`` /
+  ``worker.finished`` / ``worker.departed`` by worker id, to the pool
   whose desk the started event's ``sub_contact`` names. A gpu
   pool folds ``gpu.job_started`` / ``gpu.job_finished`` /
   ``gpu.job_failed`` by the job id the events carry in their
   refs, attributed the same way. A journal read carrying dead
   letters refuses the evaluation: a torn lifecycle read could
-  manufacture a gap that is not there.
+  cause a false gap.
 - **The read-only class** (issue #1453) is the Author's
   standing policy (2026-12-10: "Update our worker policy so
   readonly workers don't count against the limits") in the
@@ -119,7 +119,7 @@ KIND = "staffing.understaffed"
 
 _START_TYPES = {"worker": ("worker.started",), "gpu": ("gpu.job_started",)}
 _END_TYPES = {
-    "worker": ("worker.finished",),
+    "worker": ("worker.finished", "worker.departed"),
     "gpu": ("gpu.job_finished", "gpu.job_failed"),
 }
 

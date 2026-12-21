@@ -173,8 +173,12 @@ _BLOCKED = {"ci red", "pr ci red", "pr conflicted",
             "worker died", "flag raised", "duplicate detected",
             "proofless closure", "system unhealthy"}
 _TERMINAL = {"pr merged", "pr closed", "worker finished",
+             "worker departed",
              "job finished", "job failed", "job retracted",
              "issue closed"}
+#: A departure closes the same lifecycle a finish closes.
+#: The stored kind stays ``worker departed``.
+_WORKER_CLOSE = frozenset({"worker finished", "worker departed"})
 _COMMENTS = {"comment created", "author commented",
              "principal commented"}
 
@@ -416,10 +420,10 @@ class LifecycleBook:
                 lifecycles[lk] = loose
                 del lifecycles[""]
             elif loose["last"] == "worker started" and \
-                    n == "worker finished" and \
+                    n in _WORKER_CLOSE and \
                     lifecycles.get(lk, {}).get("last") != "worker started":
                 lk = ""
-        if not lk and n == "worker finished":
+        if not lk and n in _WORKER_CLOSE:
             standing_key = None
             standing_at = -1.0
             for key, lc in lifecycles.items():
@@ -430,7 +434,7 @@ class LifecycleBook:
         prev = lifecycles.get(lk)
         standing = None
         form = None
-        if n == "worker finished":
+        if n in _WORKER_CLOSE:
             standing = prev is not None and prev["last"] == "worker started"
             if not standing:
                 if any(lc["last"] == "worker started"
@@ -444,7 +448,7 @@ class LifecycleBook:
             started_at = prev["startedAt"] if prev else None
             segment_at = prev["segmentAt"] if prev else None
             if n == "worker started":
-                if prev is None or prev["last"] == "worker finished":
+                if prev is None or prev["last"] in _WORKER_CLOSE:
                     started_at, segment_at = at, at
                 else:
                     started_at = started_at if (
@@ -766,7 +770,7 @@ class Fold:
                 w["runtime_dead"] = True
             if not w["last"] or e.get("occurred_at") > w["last"]:
                 w["last"] = e.get("occurred_at")
-            if n in ("worker started", "worker finished"):
+            if n == "worker started" or n in _WORKER_CLOSE:
                 self._lifecycle(w, ref, e, n)
 
     def _lifecycle(self, w: dict, ref: dict | None, e: dict, n: str) -> None:
@@ -785,10 +789,10 @@ class Fold:
                 lifecycles[lk] = loose
                 del lifecycles[""]
             elif loose["last"] == "worker started" and \
-                    n == "worker finished" and \
+                    n in _WORKER_CLOSE and \
                     lifecycles.get(lk, {}).get("last") != "worker started":
                 lk = ""
-        if not lk and n == "worker finished":
+        if not lk and n in _WORKER_CLOSE:
             standing_key = None
             standing_at = -1.0
             for key, lc in lifecycles.items():
@@ -801,7 +805,7 @@ class Fold:
             started_at = prev["startedAt"] if prev else None
             segment_at = prev["segmentAt"] if prev else None
             if n == "worker started":
-                if prev is None or prev["last"] == "worker finished":
+                if prev is None or prev["last"] in _WORKER_CLOSE:
                     started_at, segment_at = at, at
                 else:
                     started_at = started_at if (
