@@ -1169,7 +1169,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 97238,
+    "bytes": 99776,
     "raises": [
       {
         "from": null,
@@ -1566,6 +1566,12 @@
         "to": 97238,
         "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
         "issue": "#1698"
+      },
+      {
+        "from": 97238,
+        "to": 99776,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
       }
     ]
   },
@@ -2237,7 +2243,7 @@
   },
  {
     "component": "guides",
-    "bytes": 886022,
+    "bytes": 888560,
     "raises": [
       {
         "from": null,
@@ -3132,6 +3138,12 @@
         "to": 886022,
         "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
         "issue": "#1698"
+      },
+      {
+        "from": 886022,
+        "to": 888560,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
       }
     ]
   },
