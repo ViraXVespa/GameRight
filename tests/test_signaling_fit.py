@@ -3853,7 +3853,8 @@ class SignalingFitTests(unittest.TestCase):
                            "served_at": int(time.time()),
                            "viewers": 0}}
         page = self._browser.new_page(
-            viewport={"width": 360, "height": 800})
+            viewport={"width": 360, "height": 800},
+            device_scale_factor=2)
         page.route("**/*", lambda r: r.abort())
 
         def feed_route(route):
@@ -3874,8 +3875,29 @@ class SignalingFitTests(unittest.TestCase):
               figCount: document.querySelectorAll(
                 '#figstrip .widget').length,
               emptyShown: !document.getElementById('empty').hidden,
+              emptyText: document.getElementById('empty')
+                .textContent,
               treeNodes: document.querySelectorAll(
                 '#tree [data-node]').length,
+              desks: [...document.querySelectorAll(
+                '#tree [data-node^="desk:"]')].map(n => ({
+                  id: n.getAttribute('data-node'),
+                  quiet: n.classList.contains('stale'),
+                  shape: n.querySelector('.shape')
+                    ? n.querySelector('.shape').tagName : ''
+                })),
+              workers: document.querySelectorAll(
+                '#tree [data-node^="worker:"]').length,
+              scene: getComputedStyle(
+                document.getElementById('tree')).backgroundColor,
+              widgetsIdle: [...document.querySelectorAll(
+                '#monitorwidgets .mwidget')].every(
+                  n => n.classList.contains('idle')),
+              statsIdle: [...document.querySelectorAll(
+                '#monitorsrow .mstat')].every(
+                  n => n.classList.contains('idle')),
+              house: HOUSE_DESKS.slice(),
+              stands: deskStands({ workers: [] }, []),
               panelCounts: [...document.querySelectorAll(
                 '#monitorsrow .mstat .mcount')].map(
                   b => b.textContent),
@@ -3888,26 +3910,184 @@ class SignalingFitTests(unittest.TestCase):
             # An empty journal states no figures: the rows
             # stand hidden rather than reading a stillness
             # into silence. The scene stands in its resting
-            # state (§6.1): no node is drawn — the boards
-            # stand down and no worker stands — and the
-            # empty text stands over it, the house reading
-            # empty on the work's absence, not the desks'
-            # (GR #1436: the population stands in the
-            # record regardless, and the Desks counter
-            # reads it); the monitor panel stands collapsed
-            # over it, as it stands on every load, and the
-            # bar carries its four widgets — the Agents
-            # widget's face the Desks monitor's, the others
-            # named for their panels (GR #1351).
+            # state (§6.1, GR #1335): mostly black, the
+            # house's desks drawn as inactive monitors —
+            # squares, quiet, not removed — and the empty
+            # sentence over them. No worker stands. The
+            # population stays in the record (GR #1436)
+            # and the Desks counter reads it. The dock's
+            # monitors are idle. The panel stands
+            # collapsed, as on every load, and the bar
+            # carries its four widgets (GR #1351).
             self.assertTrue(facts["panelHidden"])
             self.assertTrue(facts["figHidden"])
             self.assertEqual(facts["figCount"], 0)
             self.assertTrue(facts["emptyShown"])
-            self.assertEqual(facts["treeNodes"], 0)
+            self.assertEqual(
+                " ".join(facts["emptyText"].replace(
+                    "\u2019", "'").split()),
+                "No one's here! Connect your agent(s) "
+                "to begin!")
+            self.assertEqual(facts["scene"], "rgb(7, 8, 10)")
+            self.assertEqual(facts["workers"], 0)
+            self.assertEqual(
+                sorted(d["id"] for d in facts["desks"]),
+                sorted("desk:" + name for name in (
+                    "DepthDriver", "GameRight",
+                    "WhatDwellsBelow", "Marketing", "Cutter",
+                    "The Critic", "Man on the Street",
+                    "Isekai")))
+            self.assertTrue(all(
+                d["quiet"] and d["shape"] == "rect"
+                for d in facts["desks"]))
+            self.assertEqual(facts["treeNodes"],
+                             1 + len(facts["desks"]))
+            self.assertEqual(facts["house"], [
+                "Main Chat", "DepthDriver", "GameRight",
+                "WhatDwellsBelow", "Marketing", "Cutter",
+                "The Critic", "Man on the Street", "Isekai"])
+            self.assertTrue(facts["stands"])
+            self.assertTrue(facts["widgetsIdle"])
+            self.assertTrue(facts["statsIdle"])
             self.assertEqual(facts["panelCounts"], ["0", "9", "0"])
             self.assertEqual(facts["barNames"],
                              ["Desks", "Work", "Board", "Triggers"])
             self.assertEqual(facts["barCounters"], 4)
+        finally:
+            page.close()
+
+    def test_the_depth_levels_are_navigable_scenes(self):
+        # GR #1335 item 1, at 720x1600 device pixels. Main
+        # Chat, Main Chat plus desks, and Main Chat plus
+        # desks plus workers are three scenes. A depth
+        # change draws a different layer. It does not
+        # delete a desk: deskStands stays true, the house
+        # list stays seeded, and the Desks counter does
+        # not move. The fresh view's boards switch stays
+        # off (GR #1464), so the workers' depth draws
+        # workers without desk squares until boards are
+        # asked for. The desks' depth draws the squares
+        # anyway — that level is the desks.
+        page = self._open({"feed": live_shaped_feed()}, dsf=2)
+        try:
+            def scene():
+                return page.evaluate("""() => {
+                  const ids = [...document.querySelectorAll(
+                    '#tree [data-node]')]
+                    .map(g => g.getAttribute('data-node'));
+                  const on = document.querySelector(
+                    '.depthbar button.on');
+                  const mon = {};
+                  for (const s of document.querySelectorAll(
+                      '#monitorsrow .mstat')) {
+                    mon[s.querySelector('.mname').textContent] =
+                      s.querySelector('.mcount').textContent;
+                  }
+                  const shapeOf = prefix => {
+                    const g = document.querySelector(
+                      '#tree [data-node' +
+                      (prefix ? '^="' + prefix + '"' : '="root"')
+                      + '] .shape');
+                    return g ? g.tagName : '';
+                  };
+                  const worker = document.querySelector(
+                    '#tree [data-node^="worker:"] .shape');
+                  const pts = worker
+                    ? worker.getAttribute('points').trim()
+                      .split(/\\s+/).length : 0;
+                  return {
+                    desks: ids.filter(
+                      i => i.startsWith('desk:')).sort(),
+                    workers: ids.filter(
+                      i => i.startsWith('worker:')).length,
+                    triggers: ids.filter(
+                      i => i.startsWith('trigger:')).length,
+                    root: ids.includes('root'),
+                    head: document.querySelector(
+                      '#tree [data-node="root"]').textContent,
+                    label: on.getAttribute('aria-label'),
+                    level: on.dataset.depth,
+                    mon, stands: deskStands({}, []),
+                    house: HOUSE_DESKS.length,
+                    rootShape: shapeOf(''),
+                    deskShape: shapeOf('desk:'),
+                    workerPoints: pts
+                  };
+                }""")
+
+            def go(level):
+                page.click("#settingsbtn")
+                page.click(
+                    f'#settingspanel [data-depth="{level}"]')
+                page.wait_for_timeout(500)
+                page.click("#settingsbtn")
+
+            full = scene()
+            self.assertEqual(full["level"], "3")
+            self.assertEqual(full["label"],
+                             "Main Chat plus desks plus workers")
+            self.assertGreater(full["workers"], 0)
+            self.assertEqual(full["desks"], [])
+            self.assertEqual(full["triggers"], 0)
+            self.assertTrue(full["root"])
+            self.assertIn("Muse", full["head"])
+            self.assertEqual(full["rootShape"], "circle")
+            self.assertEqual(full["workerPoints"], 3)
+            self.assertTrue(full["stands"])
+            self.assertEqual(full["house"], 9)
+            monitors = full["mon"]
+            self.assertEqual(monitors["Desks"], "9")
+
+            go(1)
+            chat = scene()
+            self.assertEqual(chat["label"], "Main Chat")
+            self.assertEqual(chat["level"], "1")
+            self.assertTrue(chat["root"])
+            self.assertEqual(chat["desks"], [])
+            self.assertEqual(chat["workers"], 0)
+            self.assertEqual(chat["triggers"], 0)
+            self.assertEqual(chat["mon"], monitors)
+            self.assertTrue(chat["stands"])
+            self.assertEqual(chat["house"], 9)
+            self.assertIn("Muse", chat["head"])
+
+            go(2)
+            desks = scene()
+            self.assertEqual(desks["label"],
+                             "Main Chat plus desks")
+            self.assertEqual(desks["workers"], 0)
+            self.assertEqual(desks["triggers"], 0)
+            self.assertEqual(desks["desks"], sorted(
+                "desk:" + name for name in (
+                    "DepthDriver", "GameRight",
+                    "WhatDwellsBelow", "Marketing", "Cutter",
+                    "The Critic", "Man on the Street",
+                    "Isekai")))
+            self.assertEqual(desks["deskShape"], "rect")
+            self.assertEqual(desks["rootShape"], "circle")
+            self.assertEqual(desks["mon"], monitors)
+            self.assertTrue(desks["stands"])
+            self.assertEqual(desks["house"], 9)
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
+
+            go(3)
+            back = scene()
+            self.assertGreater(back["workers"], 0)
+            self.assertEqual(back["desks"], [])
+            self.assertEqual(back["workerPoints"], 3)
+            self.assertEqual(back["mon"], monitors)
+            page.click("#settingsbtn")
+            page.check("#boardswitch")
+            page.wait_for_timeout(500)
+            with_boards = scene()
+            self.assertGreater(with_boards["workers"], 0)
+            self.assertEqual(with_boards["desks"], desks["desks"])
+            self.assertEqual(with_boards["mon"], monitors)
+            self.assertEqual(with_boards["workerPoints"], 3)
+            self.assertEqual(with_boards["deskShape"], "rect")
         finally:
             page.close()
 
@@ -4241,8 +4421,12 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(activity["stroke"],
                              "rgb(224, 165, 46)")
             timers = points["trigger:router-timers"]
+            # A point with no firing is quiet (GR #1470): the
+            # accessible name carries the scene word and the
+            # quiet mark the node already draws.
             self.assertTrue(
-                timers["aria"].endswith("never fired"))
+                timers["aria"].endswith(
+                    "never fired \u2014 quiet"))
             self.assertEqual(timers["fill"], "none")
             self.assertEqual(timers["stroke"],
                              "rgb(122, 129, 145)")

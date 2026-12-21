@@ -1022,6 +1022,12 @@ body {
   animation: scenebreath 7s ease-in-out infinite;
 }
 @keyframes scenebreath { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+/* A journal with no signal yet (GR #1335): the scene is
+   mostly black, and the house's desks stand in it as
+   inactive monitors. The breath stays down so the dark
+   reads as empty, not as a living room. */
+.tree.empty-scene { background: #07080a; }
+.tree.empty-scene::before { animation: none; opacity: .12; }
 .treefit { position: absolute; left: 0; top: 0; transform-origin: 0 0;
   transition: transform .45s ease; will-change: transform; }
 .tree svg { display: block; }
@@ -1621,9 +1627,12 @@ agent(s) to begin!</p>
 <input type="checkbox" id="animswitch" role="switch"></label>
 <div class="setrow depthset"><span>Depth</span>
 <div class="depthbar" role="group" aria-label="Depth">
-<button type="button" data-depth="1">Muse</button>
-<button type="button" data-depth="2">+ Desks</button>
-<button type="button" data-depth="3" class="on">+ Workers</button>
+<button type="button" data-depth="1"
+  aria-label="Main Chat">Main Chat</button>
+<button type="button" data-depth="2"
+  aria-label="Main Chat plus desks">+ desks</button>
+<button type="button" data-depth="3" class="on"
+  aria-label="Main Chat plus desks plus workers">+ workers</button>
 </div></div>
 <label class="setrow"><span>Triggers</span>
 <input type="checkbox" id="trigswitch" role="switch"></label>
@@ -4945,9 +4954,19 @@ function render(feed) {
   // and the channel carries nothing — settled history alone
   // does not people the page.
   const gpu = folded.gpu;
-  document.getElementById("empty").hidden =
-    !(workDesks === 0 && !gpu.tenant &&
-      gpu.staged.length === 0);
+  const sceneEmpty = workDesks === 0 && !gpu.tenant &&
+    gpu.staged.length === 0;
+  document.getElementById("empty").hidden = !sceneEmpty;
+  // The dock's heart monitors go inactive with the empty
+  // picture (GR #1335): the counts stay — the population
+  // is still nine desks — and the widgets dim, as a
+  // monitor with no one to monitor.
+  if (document.getElementById("tree").classList
+      .contains("empty-scene")) {
+    document.querySelectorAll(
+      "#monitorwidgets .mwidget, #monitorsrow .mstat")
+      .forEach(n => n.classList.add("idle"));
+  }
 
 }
 
@@ -5022,9 +5041,12 @@ function svgEl(tag, attrs) {
 // and as the correct things for other agent surfaces").
 // The root point is this house's agent surface, and it
 // reads under the surface's own name — Muse — never
-// under the role title. The shell's own namings of the
-// head (the legend, the depth bar's first rung) carry
-// the same name in their literals. The desk seam is a
+// under the role title. The legend carries that name.
+// The depth bar names the writeup's three levels
+// (GR #1335): Main Chat, Main Chat plus desks, Main
+// Chat plus desks plus workers. Main Chat is this
+// house's root desk; the point itself still reads
+// Muse. The desk seam is a
 // different question and stands as GR #1367 left it:
 // the main desk's style row and the journal's retired
 // stamps key on the role name still, folding to Main
@@ -5132,6 +5154,7 @@ function deskHasWork(d, ownItems) {
 // keep their own forms.
 function nodeQuiet(n) {
   if (!n) return false;
+  if (n.forceQuiet) return true;
   if (n.kind === "desk") {
     if (deskHasWork(n.desk, n.deskItems)) return false;
     const last = n.desk && n.desk.last;
@@ -5352,14 +5375,20 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       if (!deskStands(d, ownItems) && !vw.length) continue;
       // The boards layer (GR #1464): a board stands as
       // its desk, and the board's own switch governs
-      // that standing — off, no desk node stands, and
-      // the desk's workers stand at the root as the main
-      // desk's workers always have. The desk's homed
-      // trigger points stand in their home or not at
-      // all (the standing law at TRIG_CHAINS: a point
-      // homed in a desk stands when its desk stands),
-      // so they stand down with the board.
-      if (!layerOn.boards) {
+      // that standing — off, no desk node stands at the
+      // workers' depth, and the desk's workers stand at
+      // the root as the main desk's workers always have.
+      // The desks' depth is a different layer (GR #1335):
+      // Main Chat plus desks draws the population's
+      // squares whether or not the boards switch is on.
+      // The switch hides a drawing, it does not delete a
+      // desk — deskStands and HOUSE_DESKS are untouched.
+      // The desk's homed trigger points stand in their
+      // home or not at all (the standing law at
+      // TRIG_CHAINS: a point homed in a desk stands when
+      // its desk stands), so they stand down with the
+      // board.
+      if (!layerOn.boards && depthLevel >= 3) {
         for (const n of vw) root.children.push(n);
         continue;
       }
@@ -6944,39 +6973,82 @@ function nodeGroup(n) {
   });
   return g;
 }
+// The empty picture (GR #1335): a journal with no signal
+// yet draws the house's desks as inactive monitors on a
+// mostly black scene. The desks are not removed — the
+// fold still seeded them, and this drawing reads the
+// same declaration (HOUSE_DESKS). Main Chat is the root.
+// A finished worker is not drawn; none is connected.
+function emptyMonitorTree() {
+  const root = { id: "root", kind: "root", label: SURFACE_NAME,
+    desk: null, deskItems: [], openItems: [], children: [],
+    forceQuiet: true };
+  const byId = new Map([[root.id, root]]);
+  const rows = [];
+  for (const name of HOUSE_DESKS) {
+    const style = deskStyle(name);
+    if (style.label === "Orchestrator") continue;
+    rows.push({ name, style });
+  }
+  rows.sort((a, b) => (a.style.ord - b.style.ord) ||
+    (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  for (const row of rows) {
+    const d = { name: row.name, style: row.style, workers: [],
+      last: null };
+    const n = { id: "desk:" + row.name, kind: "desk",
+      label: row.style.label, desk: d, deskItems: [],
+      openItems: [], children: [], forceQuiet: true };
+    byId.set(n.id, n);
+    root.children.push(n);
+  }
+  return { root, byId };
+}
 function renderTree(folded, deskItems, events, now) {
-  // The resting state (§6.1): before the deployment's first
-  // signal the scene stands empty — no root, no channel —
-  // and the empty text stands over it alone. Presence is
-  // earned by the first signal: the Orchestrator appears
-  // when it arrives, and the scene grows from there. In the
-  // state life the events list carries only a patch's
-  // transients, so presence reads the state record instead:
-  // the record's window count, not the transient list.
+  // The resting state (§6.1, GR #1335): before the
+  // deployment's first signal the scene is mostly black,
+  // the house's desks stand as inactive monitors, and
+  // the empty sentence stands over them. The desks are
+  // drawn, not deleted. Presence of workers, triggers,
+  // and the channel is earned by the first signal. In
+  // the state life the events list carries only a
+  // patch's transients, so presence reads the state
+  // record instead: the record's window count, not the
+  // transient list.
   const standing = stateLife
     ? !!(lastFeed && lastFeed.state &&
          (lastFeed.state.windowEvents || 0) > 0)
     : events.length > 0;
+  const treeEl = document.getElementById("tree");
+  let root, byId, openKeys, settlingKeys;
   if (!standing) {
-    document.getElementById("treefit").replaceChildren();
-    nodeById = new Map();
+    treeEl.classList.add("empty-scene");
+    const built = emptyMonitorTree();
+    root = built.root;
+    byId = built.byId;
+    openKeys = new Set();
+    settlingKeys = new Set();
     prevNodeIds = new Set();
     prevOpenKeys = new Set();
-    return;
-  }
-  const openKeys = new Set();
-  for (const d of folded.desks.values()) {
-    for (const w of d.workers) if (w.open) openKeys.add(w.key);
-  }
-  const settlingKeys = new Set();
-  if (prevOpenKeys) {
-    for (const k of prevOpenKeys) {
-      if (!openKeys.has(k) && !settleShown.has(k)) settlingKeys.add(k);
+    events = [];
+    folded = null;
+  } else {
+    treeEl.classList.remove("empty-scene");
+    openKeys = new Set();
+    for (const d of folded.desks.values()) {
+      for (const w of d.workers) if (w.open) openKeys.add(w.key);
     }
+    settlingKeys = new Set();
+    if (prevOpenKeys) {
+      for (const k of prevOpenKeys) {
+        if (!openKeys.has(k) && !settleShown.has(k)) settlingKeys.add(k);
+      }
+    }
+    for (const k of openKeys) settleShown.delete(k);
+    const built = buildTree(folded, deskItems, settlingKeys,
+      events, now);
+    root = built.root;
+    byId = built.byId;
   }
-  for (const k of openKeys) settleShown.delete(k);
-  const { root, byId } = buildTree(folded, deskItems, settlingKeys,
-    events, now);
   nodeById = byId;
   const laidOut = layoutTree(root);
   const edges = laidOut.edges;
