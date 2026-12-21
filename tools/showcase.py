@@ -1690,7 +1690,8 @@ const WAITING = new Set(["job queued", "pr green", "gate changed",
   "question deadline", "stall"]);
 const BLOCKED = new Set(["ci red", "pr ci red", "pr conflicted",
   "worker died", "flag raised", "duplicate detected",
-  "proofless closure", "system unhealthy"]);
+  "proofless closure", "system unhealthy",
+  "worker flag stopped"]);
 const TERMINAL = new Set(["pr merged", "pr closed", "worker finished",
   "job finished", "job failed", "issue closed",
   "worker orphan finish"]);
@@ -1721,6 +1722,8 @@ const STATE_WORDS = {
   "ci red": "CI red", "pr ci red": "CI red",
   "pr conflicted": "conflicted", "worker died": "worker down",
   "flag raised": "flagged", "duplicate detected": "duplicate — stood down",
+  "worker flag stopped": "stopped on a flag",
+  "worker flag cleared": "working",
   "proofless closure": "closed without proof",
   "system unhealthy": "system unhealthy",
   "pr merged": "merged", "pr closed": "closed",
@@ -2200,7 +2203,8 @@ function fold(events) {
         direct: [], last: null, shade: 0, lifecycles: new Map(),
         open: false, jobHolder: false, stale: false,
         staleSince: null, openItem: null, statedPhase: "",
-        statedDoor: "", readonly: false };
+        statedDoor: "", readonly: false,
+        flagLoose: null, flagStop: null };
       workers.set(key, w);
       deskOf(deskName).workers.push(w);
     }
@@ -2355,7 +2359,55 @@ function fold(events) {
       w.direct.push(e);
       if (!w.last || e.occurred_at > w.last) w.last = e.occurred_at;
       const n = normType(e.type);
+      if (n === "worker flag stopped" || n === "worker flag cleared") {
+        // The flag stop (GR #1693, the host fold's own): a
+        // stop lands on the lifecycle it interrupted — the
+        // one its item keys, with the matching's own
+        // adoption of a standing ref-less lifecycle, or the
+        // standing lifecycle with the latest movement. A
+        // stop whose seat carries no standing lifecycle
+        // stands loose on the worker — the start never
+        // landed, which is the silence this state exists to
+        // name. A clearance closes the worker's stop whole.
+        let lk = ref ? ref.key : "";
+        if (lk && w.lifecycles.has("")) {
+          const looseLc = w.lifecycles.get("");
+          if (looseLc.last === "worker started" &&
+              !w.lifecycles.has(lk)) {
+            w.lifecycles.set(lk, looseLc);
+            w.lifecycles.delete("");
+          }
+        }
+        if (n === "worker flag cleared") {
+          for (const lc of w.lifecycles.values()) delete lc.flag;
+          w.flagLoose = null;
+        } else {
+          const refs = e.refs || {};
+          const flag = { species: String(refs.species || ""),
+            act: String(refs.act_blocked || ""),
+            tree: String(refs.tree || ""),
+            at: e.occurred_at };
+          let target = lk ? w.lifecycles.get(lk) : null;
+          if (!target || target.last !== "worker started") {
+            target = null;
+            let targetAt = -1;
+            for (const lc of w.lifecycles.values()) {
+              if (lc.last === "worker started" && lc.at >= targetAt) {
+                target = lc; targetAt = lc.at;
+              }
+            }
+          }
+          if (target) target.flag = flag;
+          else w.flagLoose = flag;
+        }
+      }
       if (n === "worker started" || n === "worker finished") {
+        // A lifecycle movement ends a loose stop (GR
+        // #1693): a start is the resumption it proves, a
+        // finish the end it closes — and the rebuild below
+        // carries no flag forward, so a stop carried on the
+        // lifecycle itself ends the same way.
+        w.flagLoose = null;
         // The lifecycle matching (#1222): the journal carries
         // two forms of a worker's start and finish — the
         // reader-observed form and the desk-emitted form —
@@ -2521,6 +2573,7 @@ function fold(events) {
     let openItem = null, openAt = -1, phaseAt = -1, doorAt = -1,
       roAt = -1;
     let deskOpen = false, jobOpen = false;
+    w.flagStop = null;
     for (const [lk, lc] of w.lifecycles) {
       if (lc.last !== "worker started") continue;
       w.open = true;
@@ -2552,6 +2605,14 @@ function fold(events) {
         roAt = lc.at;
         w.readonly = !!lc.readonly;
       }
+      // The flag stop (GR #1693), in the phase's own form:
+      // the newest stop standing on an open lifecycle is
+      // the worker's standing stop. A stop on a closed
+      // lifecycle is history, as a phase there is.
+      if (lc.flag && (!w.flagStop ||
+          tsMs(lc.flag.at) >= tsMs(w.flagStop.at))) {
+        w.flagStop = lc.flag;
+      }
       const it = items.get(lk) || null;
       if (it && tsMs(it.latest.occurred_at) >= openAt) {
         openAt = tsMs(it.latest.occurred_at); openItem = it;
@@ -2569,6 +2630,10 @@ function fold(events) {
         }
       }
     }
+    // The loose stop (GR #1693): a stop whose seat's start
+    // never landed stands on the worker itself, open or
+    // not — not working, not vanished.
+    if (!w.flagStop) w.flagStop = w.flagLoose;
     w.openItem = openItem;
     w.jobHolder = w.open && jobOpen && !deskOpen;
   }
@@ -2585,7 +2650,10 @@ function fold(events) {
     if (at > headMs) headMs = at;
   }
   for (const w of workers.values()) {
-    if (w.open && !w.jobHolder && w.last &&
+    // A stopped worker never ages stale (GR #1693): its
+    // silence is the named state on its record, not an
+    // absence — the stop explains it.
+    if (w.open && !w.jobHolder && !w.flagStop && w.last &&
         headMs - tsMs(w.last) > QUIET_MS) {
       w.stale = true;
       w.staleSince = w.last;
@@ -3375,7 +3443,9 @@ function chartSvg(series, mon) {
 }
 // The standing workers by kind (GR #1351's grouping
 // term): the counted set the Workers monitor headlines —
-// open desk workers, not job holders, not aged stale —
+// open desk workers, not job holders, not aged stale,
+// not stopped on a flag (GR #1693 — the stopped stand in
+// their own named state, in neither working class) —
 // split by the record's own marking (GR #1453): a worker
 // whose standing start carries the marking stands in the
 // read-only class; unmarked stands active. The split is
@@ -3387,7 +3457,7 @@ function workerClasses(folded) {
   if (folded) {
     for (const d of folded.desks.values()) {
       for (const w of d.workers) {
-        if (!w.open || w.jobHolder || w.stale) continue;
+        if (!w.open || w.jobHolder || w.stale || w.flagStop) continue;
         (w.readonly ? readonly : active).push(w);
       }
     }
@@ -4985,7 +5055,9 @@ function render(feed) {
     workerTotal = 0;
     for (const d of desks.values()) {
       for (const w of d.workers) {
-        if (w.open && !w.jobHolder && !w.stale) workerTotal += 1;
+        if (w.open && !w.jobHolder && !w.stale && !w.flagStop) {
+          workerTotal += 1;
+        }
       }
     }
     standingDesks = desks.size;
@@ -6639,9 +6711,10 @@ function nodeGroup(n) {
   // — the same facts its flyout names in plain words — and
   // its door likewise (#1162), where its desk stated one.
   const staleW = n.kind === "worker" && !!n.w.stale;
+  const flagW = n.kind === "worker" && !!n.w.flagStop;
   const quietN = nodeQuiet(n);
   const working = n.kind === "worker" && n.w.open && !staleW &&
-    st.cls === "move";
+    !flagW && st.cls === "move";
   const phaseCls = working && n.phase && fitDetail.phaseMotion
     ? " phase-" + n.phase : "";
   // A trigger point's label carries its routing beside
@@ -6655,7 +6728,7 @@ function nodeGroup(n) {
   const g = svgEl("g", {
     "class": "tnode" + (st.cls === "blocked" ? " blocked" : "") +
       (working ? " working" : "") +
-      ((staleW || quietN) ? " stale" : "") +
+      ((staleW || flagW || quietN) ? " stale" : "") +
       (n.kind === "worker" && n.w.readonly ? " readonly" : "") +
       phaseCls,
     "data-node": n.id, tabindex: "0", role: "button",
@@ -6686,6 +6759,16 @@ function nodeGroup(n) {
     // not running — and names its state to the reader.
     g.setAttribute("data-stale", "1");
     g.setAttribute("aria-label", aria + " — stale");
+  }
+  if (flagW) {
+    // The flag stop (GR #1693): the node stands in the
+    // graph in the aged form — present, visibly not
+    // running — under its own mark, naming the stop and
+    // its species to the reader.
+    g.setAttribute("data-flag-stop", n.w.flagStop.species || "1");
+    g.setAttribute("aria-label",
+      aria + " — stopped on a flag (" +
+      (n.w.flagStop.species || "flag") + ")");
   }
   if (quietN) {
     g.setAttribute("data-quiet", "1");
@@ -8137,6 +8220,18 @@ function workerPanelBody(n, now) {
       "stands in the scene, outside the pool's counted " +
       "set."));
   }
+  // A worker stopped on a flag is named as what it is
+  // (GR #1693): the stop is a state on its record — the
+  // flag's species, the act it blocked, the tree the seat
+  // stood in — not a silence, and its card says the same
+  // in words, with the span the stop has stood for.
+  if (w.flagStop) {
+    box.appendChild(el("p", "counts",
+      "Stopped on a flag — " + w.flagStop.species +
+      " · the act it blocked: " + w.flagStop.act +
+      " · in " + w.flagStop.tree +
+      " · stopped " + ago(w.flagStop.at, now) + "."));
+  }
   // The worker's GUIP phase (#1079), named with the kind of
   // read it is: the worker's own statement, or the page's
   // coarse read of its standing work — the two are never
@@ -8641,6 +8736,11 @@ function stateToFold(record) {
       lifecycles: new Map(Object.entries(r.lifecycles || {})),
       open: !!r.open, jobHolder: !!r.jobHolder,
       readonly: !!r.readonly,
+      // The flag stop (GR #1693), read from the record's
+      // own field: the stop the worker stands under — its
+      // species, the act it blocked, its tree, its moment
+      // — or nothing, where no stop stands.
+      flagStop: r.flagStop || null,
       stale: !!r.stale,
       staleSince: r.staleSince ?? null, openItem: null,
       statedPhase: r.statedPhase || "",

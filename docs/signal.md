@@ -1523,6 +1523,52 @@ claim nothing about what the store cannot see.
   work to a job under another identity and records no
   link), so it derives nothing and stands named in the
   census until the queue's record turns or links it.
+- **The flag stop** (issue #1693): a worker stopped in its
+  act by an execution-risk flag used to be a silence — the
+  seat stood frozen, no surface named it, and the schedule
+  around the stop died unrecorded (the census on the
+  issue's face: five specimens in a day, each found by a
+  human asking). The stop is a state now, in the signal
+  family's own vocabulary. The surface that sees the flag
+  emits in the act, through the wrapper's two flag acts
+  (`signal emit flag-stopped` / `flag-cleared`): the stop
+  names the seat, the tree it stood in, the act the flag
+  blocked, and the flag's species — `review-checkpoint`,
+  clearable on the standing review, or `approval`, whose
+  terms demand the Author's word. The record states the
+  notice's existence and species, never its text or the
+  flagged content: no field of the form can carry them,
+  and the envelope refuses a stop outside the form
+  (`worker.flag_stopped` / `worker.flag_cleared`, the
+  form's refusal in `envelope.py`). Both emission shapes
+  derive through the adapter's one conversion point, on
+  the finish's own terms: a flag record missing its
+  moment or its fields is refused where it died, never
+  derived half-formed and never skipped. The clearance is
+  the stop's own closing event in the same vocabulary,
+  stating its form — the Author's word, a re-seating, or
+  the review's pass. On the one standing projection the
+  stopped seat stands as a standing worker state: its
+  record carries the stop (species, act, tree, moment),
+  its item reads blocked, and the standing-worker count
+  names it as what it is — not working, not vanished —
+  under its own figure (`workersFlagStopped`) beside the
+  running and stale figures; a stopped worker never ages
+  stale, its silence being the named state rather than an
+  absence. The state closes on the clearance, on the
+  worker's finish or departure, or on a fresh start (the
+  resumption a re-seating's start itself proves). On the
+  page the stopped seat stands dimmed under its own mark,
+  and its card names the stop in words. This build is the
+  signal family's half — the vocabulary, the projection's
+  handling, the page's state. The runtime-side trigger
+  that calls the emit when a flag fires is house
+  machinery under the orchestrator's supervision and does
+  not wait on this build; the doctrine half (the clearance
+  sentence as a required field of every brief, the
+  approval species escalating in the act) is the
+  orchestrator's, and neither half waits on the other
+  silently.
 - **The GPU lane's account** (`signal gpu-account`, issue
   #1330): the productive account of the GPU channel as a
   computed fold over the journal's `gpu.*` events, read
