@@ -29,6 +29,11 @@ Emits §3.6-envelope events (envelope.py), ingress ``runtime``:
                               observed (the flip in the list)
     worker.heartbeat_missed   observed only — the router turns it
                               into the worker.died signal (§5 #4)
+    worker.flag_stopped       reported only (issue #1693) — the
+                              surface that sees the flag reports
+                              the stop in the act
+    worker.flag_cleared       reported only (issue #1693) — the
+                              clearance that closes the stop
 
 Each event's ``source_key`` is a function of the source record and
 the transition only — never of the intake path — so the same
@@ -37,6 +42,8 @@ movement derived by both paths keys identically and fires once:
     runtime:{worker_id}:started:{started_at:.3f}
     runtime:{worker_id}:finished:{finished_at:.3f}
     runtime:{worker_id}:heartbeat_missed:{last_heartbeat:.3f}
+    runtime:{worker_id}:flag_stopped:{stopped_at:.3f}
+    runtime:{worker_id}:flag_cleared:{cleared_at:.3f}
 
 Within one adapter process, a movement derived by either path is
 not re-derived by the other (the derived keys are the adapter's
@@ -88,10 +95,20 @@ to the build (flagged on issue #966, carried whole at #1018):
 * **Heartbeats are not journal events.** The lifecycle's heartbeat
   is carried by the source record's ``last_heartbeat`` and by the
   missed derivation when it stops. The emission log's acts are
-  the two wrapper acts; a well-formed line of any other act is
+  the four wrapper acts; a well-formed line of any other act is
   ignored by stated form (``intake_ignored``), a malformed line
   is an error (``intake_errors``) — both counts stand on the
   adapter, neither is ever an event.
+* **A flag act's identity is its moment (#1693).** A flag record
+  carrying no moment (the wrapper record's ``at``, the flat
+  record's ``emitted_at``) is malformed for identity purposes,
+  on the finish's own terms: no stamp is invented for it. A
+  flag record missing its form's fields — the stop's species,
+  act or tree, the clearance's form — is refused the same way:
+  at the conversion point in plain words, at the adapter's own
+  intake as an intake error. A flag act never derives silently
+  or half-formed; a stop the chain cannot state is announced
+  where it died, never skipped.
 * **Poll order.** One poll's events return in source order:
   sorted by ``occurred_at``, started before finished before
   heartbeat_missed at equal stamps.
@@ -123,10 +140,12 @@ import subprocess
 from pathlib import Path
 
 from .direction import direction_event
-from .envelope import make_event
+from .envelope import FLAG_CLEARANCES, FLAG_SPECIES, make_event
 from .sources import WorkerRecord
 
-_TYPE_ORDER = {"worker.started": 0, "worker.finished": 1, "worker.heartbeat_missed": 2}
+_TYPE_ORDER = {"worker.started": 0, "worker.flag_stopped": 1,
+               "worker.flag_cleared": 2, "worker.finished": 3,
+               "worker.heartbeat_missed": 4}
 
 
 def _worker_from_dict(data: dict) -> WorkerRecord:
@@ -186,7 +205,7 @@ def derive_emission(record, now: float, adapter: "RuntimeAdapter | None" = None)
             now=float(record.get("emitted_at") or now),
             ingress=record.get("actor", ""))
         return record.get("desk", ""), event
-    if kind in ("started", "finished"):
+    if kind in ("started", "finished", "flag-stopped", "flag-cleared"):
         worker_id = record.get("worker")
         if not isinstance(worker_id, str) or not worker_id:
             raise EmissionRefused(
@@ -212,12 +231,27 @@ def derive_emission(record, now: float, adapter: "RuntimeAdapter | None" = None)
         if kind == "finished":
             return record.get("desk", ""), adapter.report_finished(
                 worker, now, proof_ref=record.get("proof_ref", ""))
+        if kind in ("flag-stopped", "flag-cleared"):
+            # The flat flag record (#1693): the stop's fields
+            # ride the record's top level, its moment is the
+            # record's emitted_at — the conversion below
+            # refuses a record whose moment or fields the
+            # form cannot state.
+            if kind == "flag-stopped":
+                flag = {"species": record.get("species"),
+                        "act_blocked": record.get("act_blocked"),
+                        "tree": record.get("tree")}
+            else:
+                flag = {"clearance": record.get("clearance")}
+            return record.get("desk", ""), _derive_flag(
+                adapter, worker, kind, flag,
+                record.get("emitted_at"), now)
         return record.get("desk", ""), adapter.report_started(worker, now)
     raise EmissionRefused(
         "the record carries neither the wrapper's nested shape "
         "(an act over a worker record) nor the flat contract's "
-        f"kind (started, finished or directed) — its kind reads "
-        f"{kind!r}")
+        "kind (started, finished, directed or a flag act) — "
+        f"its kind reads {kind!r}")
 
 
 def _derive_nested(record: dict, now: float, adapter: "RuntimeAdapter"):
@@ -246,10 +280,66 @@ def _derive_nested(record: dict, now: float, adapter: "RuntimeAdapter"):
                 "finished_at, and no stamp is invented for it")
         return worker.sub_contact, adapter.report_finished(
             worker, now, proof_ref=str(record.get("proof_ref", "")))
+    if act in ("flag-stopped", "flag-cleared"):
+        return worker.sub_contact, _derive_flag(
+            adapter, worker, act, record.get("flag"),
+            record.get("at"), now)
     raise EmissionRefused(
         f"the nested record's act reads {act!r} — the wrapper's "
-        "two acts are started and finished, and no other act "
-        "derives")
+        "acts are started, finished and the two flag acts, and "
+        "no other act derives")
+
+
+def _derive_flag(adapter: "RuntimeAdapter", worker: WorkerRecord,
+                 act: str, flag, at, now: float):
+    """One flag record through the reported seam (#1693) — the
+    conversion both emission shapes derive through: the stop's
+    species, act and tree, or the clearance's form, validated
+    here in the envelope's own grammar. A record missing its
+    moment or its form's fields is refused in plain words
+    (:class:`EmissionRefused`): a flag act never derives
+    half-formed, and never skips silently."""
+    if not isinstance(flag, dict):
+        raise EmissionRefused(
+            "a flag emission carries no flag record — the stop's "
+            "species, act and tree, or the clearance's form, ride "
+            "it, and a flag act without them states nothing")
+    try:
+        stamp = float(at)
+    except (TypeError, ValueError):
+        raise EmissionRefused(
+            "a flag emission carries no moment — a flag act's "
+            "identity is its moment, and no stamp is invented "
+            "for it") from None
+    if act == "flag-stopped":
+        species = str(flag.get("species") or "")
+        if species not in FLAG_SPECIES:
+            raise EmissionRefused(
+                "a flag-stopped emission states the flag's "
+                "species — one of "
+                + ", ".join(FLAG_SPECIES)
+                + f"; this one states {species!r}")
+        act_blocked = str(flag.get("act_blocked") or "")
+        if not act_blocked.strip():
+            raise EmissionRefused(
+                "a flag-stopped emission names the act the flag "
+                "blocked; this one names none")
+        tree = str(flag.get("tree") or "")
+        if not tree.strip():
+            raise EmissionRefused(
+                "a flag-stopped emission names the tree the seat "
+                "stood in; this one names none")
+        return adapter.report_flag_stopped(
+            worker, now, species=species, act_blocked=act_blocked,
+            tree=tree, at=stamp)
+    clearance = str(flag.get("clearance") or "")
+    if clearance not in FLAG_CLEARANCES:
+        raise EmissionRefused(
+            "a flag-cleared emission states the clearance's "
+            "form — one of " + ", ".join(FLAG_CLEARANCES)
+            + f"; this one states {clearance!r}")
+    return adapter.report_flag_cleared(
+        worker, now, clearance=clearance, at=stamp)
 
 
 def _started_refs(worker: WorkerRecord) -> dict:
@@ -274,6 +364,14 @@ def _finished_key(worker: WorkerRecord, stamp: float) -> str:
 
 def _missed_key(worker: WorkerRecord) -> str:
     return f"runtime:{worker.worker_id}:heartbeat_missed:{worker.last_heartbeat:.3f}"
+
+
+def _flag_stopped_key(worker: WorkerRecord, stamp: float) -> str:
+    return f"runtime:{worker.worker_id}:flag_stopped:{stamp:.3f}"
+
+
+def _flag_cleared_key(worker: WorkerRecord, stamp: float) -> str:
+    return f"runtime:{worker.worker_id}:flag_cleared:{stamp:.3f}"
 
 
 class CommandRuntimeSource:
@@ -349,6 +447,51 @@ class RuntimeAdapter:
         self._finish_derived.add(worker.worker_id)
         return event
 
+    def report_flag_stopped(self, worker: WorkerRecord, now: float, *,
+                            species: str, act_blocked: str, tree: str,
+                            at: float):
+        """The flag stop (#1693), reported by the surface that
+        saw it, in the act: the seat, the tree, the act the
+        flag blocked and the flag's species — the notice's
+        existence and species, never its text or the flagged
+        content, which no field of the event carries."""
+        event = make_event(
+            "worker.flag_stopped", occurred_at=at, observed_at=now, provenance="reported",
+            source_key=_flag_stopped_key(worker, at),
+            source_record=worker.record_dict(), ingress=self.name,
+            sub_contact=worker.sub_contact, worker=worker.worker_id,
+            refs={"issue_ref": worker.issue_ref, "parent": worker.parent,
+                  "species": species, "act_blocked": act_blocked,
+                  "tree": tree},
+            summary=f"Worker {worker.worker_id} stopped on a flag ({species})",
+            line=worker.line,
+            phase=worker.phase,
+            door=worker.door,
+        )
+        self._derived.add(event.dedupe_key)
+        return event
+
+    def report_flag_cleared(self, worker: WorkerRecord, now: float, *,
+                            clearance: str, at: float):
+        """The stop's clearance (#1693): the closing event in
+        the same vocabulary — the seat and the clearance's
+        form (the Author's word, a re-seating, the review's
+        pass), and nothing the flag was about."""
+        event = make_event(
+            "worker.flag_cleared", occurred_at=at, observed_at=now, provenance="reported",
+            source_key=_flag_cleared_key(worker, at),
+            source_record=worker.record_dict(), ingress=self.name,
+            sub_contact=worker.sub_contact, worker=worker.worker_id,
+            refs={"issue_ref": worker.issue_ref, "parent": worker.parent,
+                  "clearance": clearance},
+            summary=f"Worker {worker.worker_id} flag stop cleared ({clearance})",
+            line=worker.line,
+            phase=worker.phase,
+            door=worker.door,
+        )
+        self._derived.add(event.dedupe_key)
+        return event
+
     # -- the reported intake: the wrappers' emission log ----------
 
     def _poll_emissions(self, now: float) -> list:
@@ -397,6 +540,18 @@ class RuntimeAdapter:
                 self.intake_errors += 1
                 return None
             return self.report_finished(worker, now, proof_ref=str(payload.get("proof_ref", "")))
+        if act in ("flag-stopped", "flag-cleared"):
+            # A flag act that cannot derive is an intake error
+            # (#1693), never an ignored line: the stop it
+            # carried is exactly the signal this chain exists
+            # not to lose.
+            try:
+                return _derive_flag(
+                    self, worker, act, payload.get("flag"),
+                    payload.get("at"), now)
+            except EmissionRefused:
+                self.intake_errors += 1
+                return None
         self.intake_ignored += 1
         return None
 

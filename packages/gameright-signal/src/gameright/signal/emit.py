@@ -54,6 +54,30 @@ it into the started event's refs, and the pool-staffing
 comparison excludes the worker from its counted set. A
 finished act states nothing — the class stands from the
 start that stated it.
+
+The flag acts (#1693) are the wrapper's other two: the
+surface that sees a worker stopped by an execution-risk
+flag emits ``flag-stopped`` in the act — the flag's
+species (``--species``: review-checkpoint or approval),
+the act the flag blocked (``--act-blocked``, in plain
+words), and the tree the seat stood in (``--tree``) — and
+the surface that clears the stop emits ``flag-cleared``
+with the clearance's form (``--clearance``: author-word,
+re-seat, or review-pass). The record's shape carries the
+act's own moment beside the worker record:
+
+    {"act": "flag-stopped" | "flag-cleared",
+     "worker": {the WorkerRecord the wrapper reports},
+     "flag": {the stop's species, act and tree, or the
+              clearance's form},
+     "at": the act's epoch moment}
+
+No field of either record can carry the flag notice's
+text or the flagged content: the form states that a flag
+stood, what kind it was, and what it stopped — nothing it
+was about. A flag act missing its form's fields is
+refused in plain words and nothing is written, on the
+standing acts' own terms.
 """
 
 from __future__ import annotations
@@ -66,15 +90,25 @@ from pathlib import Path
 from gameright.core.found import Found
 
 from .doorresolve import resolve_stated_door
-from .envelope import LINE_WORD_LIMIT, PHASES, door_refusal, line_word_count
+from .envelope import (
+    FLAG_CLEARANCES,
+    FLAG_SPECIES,
+    LINE_WORD_LIMIT,
+    PHASES,
+    door_refusal,
+    line_word_count,
+)
 from .sources import WorkerRecord
+
+_ACTS = ("started", "finished", "flag-stopped", "flag-cleared")
 
 
 def run_emit(args) -> Found:
     kind = str(getattr(args, "kind", "") or "")
-    if kind not in ("started", "finished"):
+    if kind not in _ACTS:
         return Found(
-            lines=[f"name the act: started or finished (got {kind!r})"],
+            lines=[f"name the act: started, finished, flag-stopped "
+                   f"or flag-cleared (got {kind!r})"],
             status="FAIL", fields={"ok": False})
     worker_id = str(getattr(args, "worker", "") or "")
     if not worker_id:
@@ -119,6 +153,43 @@ def run_emit(args) -> Found:
                    "the line is never trimmed for you."],
             status="FAIL", fields={"ok": False, "reason": "line over limit", "words": words})
 
+    flag: dict = {}
+    if kind == "flag-stopped":
+        species = str(getattr(args, "species", "") or "")
+        if species not in FLAG_SPECIES:
+            return Found(
+                lines=[f"refused: a flag stop states the flag's species — "
+                       f"one of {', '.join(FLAG_SPECIES)}; this one names "
+                       f"{species!r}. The species is the whole of what the "
+                       "record states about the flag — never its text."],
+                status="FAIL", fields={"ok": False, "reason": "species not stated", "species": species})
+        act_blocked = str(getattr(args, "act_blocked", "") or "")
+        if not act_blocked.strip():
+            return Found(
+                lines=["refused: a flag stop names the act the flag blocked "
+                       "(--act-blocked), in plain words — the read, the push, "
+                       "the install it stopped. A stop that does not say "
+                       "what it stopped is the silence this act exists to end."],
+                status="FAIL", fields={"ok": False, "reason": "act not stated"})
+        tree = str(getattr(args, "tree", "") or "")
+        if not tree.strip():
+            return Found(
+                lines=["refused: a flag stop names the tree the seat stood "
+                       "in (--tree) — a stop with no tree cannot be found "
+                       "again to be cleared."],
+                status="FAIL", fields={"ok": False, "reason": "tree not stated"})
+        flag = {"species": species, "act_blocked": act_blocked, "tree": tree}
+    elif kind == "flag-cleared":
+        clearance = str(getattr(args, "clearance", "") or "")
+        if clearance not in FLAG_CLEARANCES:
+            return Found(
+                lines=[f"refused: a clearance states its form — one of "
+                       f"{', '.join(FLAG_CLEARANCES)}; this one names "
+                       f"{clearance!r}. A stop closes only on a clearance "
+                       "the record holds."],
+                status="FAIL", fields={"ok": False, "reason": "clearance not stated", "clearance": clearance})
+        flag = {"clearance": clearance}
+
     path = getattr(args, "file", None)
     deployment = getattr(args, "deployment", None)
     if not path and deployment:
@@ -150,6 +221,9 @@ def run_emit(args) -> Found:
     )
     record = {"act": kind, "worker": worker.record_dict(),
               "proof_ref": str(getattr(args, "proof", "") or "") if kind == "finished" else ""}
+    if kind in ("flag-stopped", "flag-cleared"):
+        record["flag"] = flag
+        record["at"] = now
     target = Path(path)
     with target.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(record, sort_keys=True) + "\n")
