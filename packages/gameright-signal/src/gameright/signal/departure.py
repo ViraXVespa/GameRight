@@ -5,7 +5,9 @@ when it exits and the SQLite journal has no graceful-exit
 row; append none when that row is there. ``worker`` names
 the client. ``sub_contact`` is the desk the record is
 addressed to. A graceful-exit row is ``worker.finished``
-for that client.
+for that client in its current lifecycle — at or after
+the client's latest ``worker.started`` row. An earlier
+lifecycle's finish is not this lifecycle's grace.
 
 Linux: ``os.pidfd_open``, then ``poll``. ``os.waitid`` with
 ``P_PIDFD`` waits only for the caller's own child, so a
@@ -31,6 +33,7 @@ from .envelope import Event, make_event
 from .journal import SqliteJournal, journal_backend_for
 
 GRACEFUL_EXIT = "worker.finished"
+STARTED = "worker.started"
 DEPARTED = "worker.departed"
 
 _SYNCHRONIZE = 0x00100000
@@ -162,9 +165,22 @@ def _rows(journal) -> list[tuple[int, Event]]:
 
 
 def _graceful(rows: list[tuple[int, Event]], client: str) -> bool:
+    """True when a graceful finish stands in the client's
+    current lifecycle: at or after the client's latest
+    ``worker.started`` row — the fold the staffing
+    derivation reads lifecycles by. An earlier lifecycle's
+    finish does not suppress this lifecycle's departure.
+    Where the journal holds no started row for the client,
+    no earlier boundary stands in the record and a finish
+    suppresses as it always has."""
+    start: int | None = None
+    for seq, event in rows:
+        if event.type == STARTED and event.worker == client:
+            start = seq
     return any(
         event.type == GRACEFUL_EXIT and event.worker == client
-        for _, event in rows
+        and (start is None or seq >= start)
+        for seq, event in rows
     )
 
 
@@ -202,9 +218,10 @@ def departure_event(client: str, desk: str, pid: int, identity: str,
 def supervise(journal, *, pid: int, client: str, desk: str,
               now: float | None = None) -> Event | None:
     """Wait on ``pid``. Append one departure when the journal
-    holds no graceful-exit row for ``client``; append none
-    when it does. A second watch of a pid already recorded
-    as departed appends none. Returns the inserted event,
+    holds no graceful-exit row for ``client`` in its current
+    lifecycle; append none when it does. A second watch of
+    a pid already recorded as departed appends none.
+    Returns the inserted event,
     or None when nothing was appended."""
     pid, client, desk = _require(pid, client, desk)
     outcome, identity = wait_for_client(pid)

@@ -39,6 +39,24 @@ def _finish(worker: str, desk: str = "Build"):
     )
 
 
+def _start(worker: str, at: float, desk: str = "Build"):
+    return make_event(
+        "worker.started", occurred_at=at, observed_at=at,
+        provenance="reported", source_key=f"start:{worker}:{at}",
+        source_record={"worker": worker}, ingress="cli",
+        sub_contact=desk, worker=worker, summary=f"{worker} started",
+    )
+
+
+def _finish_at(worker: str, at: float, desk: str = "Build"):
+    return make_event(
+        GRACEFUL_EXIT, occurred_at=at, observed_at=at, provenance="reported",
+        source_key=f"grace:{worker}:{at}", source_record={"worker": worker},
+        ingress="cli", sub_contact=desk, worker=worker,
+        summary=f"{worker} stood down",
+    )
+
+
 class DepartureTests(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
@@ -117,6 +135,60 @@ class DepartureTests(unittest.TestCase):
         proc.terminate()
         self._stopped(thread, box)
         self.assertIsNone(box["event"])
+        self.assertEqual(_canon(self.journal), before)
+
+    def test_an_earlier_lifecycles_finish_does_not_suppress(self):
+        first = _start("seat", 1.0)
+        grace = _finish_at("seat", 2.0)
+        second = _start("seat", 3.0)
+        for event in (first, grace, second):
+            self.journal.append(event)
+        proc = self._spawn(30)
+        thread, box = self._watch(proc.pid)
+        self._still_waiting(thread, box)
+        proc.terminate()
+        self._stopped(thread, box)
+        event = box["event"]
+        self.assertIsNotNone(event)
+        self.assertEqual(event.type, DEPARTED)
+        self.assertEqual(
+            _canon(self.journal),
+            [first.canonical(), grace.canonical(), second.canonical(),
+             event.canonical()],
+        )
+        self.assertTrue(self.journal.verify().ok)
+        again = supervise(
+            self.journal, pid=proc.pid, client="seat", desk="Build", now=60.0,
+        )
+        self.assertIsNone(again)
+        self.assertEqual(len(_canon(self.journal)), 4)
+
+    def test_a_finish_inside_the_current_lifecycle_suppresses(self):
+        start = _start("seat", 1.0)
+        grace = _finish_at("seat", 2.0)
+        self.journal.append(start)
+        self.journal.append(grace)
+        before = _canon(self.journal)
+        proc = self._spawn(30)
+        thread, box = self._watch(proc.pid)
+        self._still_waiting(thread, box)
+        proc.terminate()
+        self._stopped(thread, box)
+        self.assertIsNone(box["event"])
+        self.assertEqual(_canon(self.journal), before)
+
+    def test_a_finish_in_the_new_lifecycle_suppresses(self):
+        rows = [
+            _start("seat", 1.0), _finish_at("seat", 2.0),
+            _start("seat", 3.0), _finish_at("seat", 4.0),
+        ]
+        for event in rows:
+            self.journal.append(event)
+        before = _canon(self.journal)
+        missing = 2**31 - 1
+        self.assertIsNone(supervise(
+            self.journal, pid=missing, client="seat", desk="Build", now=70.0,
+        ))
         self.assertEqual(_canon(self.journal), before)
 
     def test_already_gone_still_reads_the_journal(self):
