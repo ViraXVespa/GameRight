@@ -2355,7 +2355,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 34319,
+    "bytes": 34753,
     "raises": [
       {
         "from": 30147,
@@ -2368,6 +2368,12 @@
         "to": 34319,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 34319,
+        "to": 34753,
+        "reason": "GR #1682: test_stateview.py's docstring brought to the retired form its gate now proves - the growth is the retirement's account in the suite's own head",
+        "issue": "#1682"
       }
     ]
   },
@@ -2549,7 +2555,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1887947,
+    "bytes": 1888381,
     "raises": [
       {
         "from": 1430600,
@@ -2664,6 +2670,12 @@
         "to": 1889854,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 1887947,
+        "to": 1888381,
+        "reason": "GR #1682: test_stateview.py's docstring brought to the retired form its gate now proves - the growth is the retirement's account in the suite's own head",
+        "issue": "#1682"
       }
     ]
   }
