@@ -98,6 +98,18 @@ unwrapped one level, so a read saved straight from
 the connector's CLI judges the same as the bare
 payload.
 
+The serve form (issue #1698): with ``--serve URL``
+the command asks the signal serve for the verdict
+instead of judging handed reads — the serve composes
+it from the journal (the PR's own movements, judged
+through this same judge, in this same output form),
+and the seat spends no GitHub API on the asking. The
+Author's ruling stands at its head: "PR watchers
+shouldn't be polling at all... That's not how a
+signal system works." The file form stands untouched
+beside it — the watcher's reconcile fallback hands
+reads to the same judge through it.
+
 MCP classification (see ``gameright.core.mcp.ACCESS``):
 ``status pr-verify`` is a **read** — it reads the
 named read files and writes nothing.
@@ -105,6 +117,9 @@ named read files and writes nothing.
 from __future__ import annotations
 
 import json
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 from .statusprjudge import check_facts, judge, pr_facts
@@ -185,6 +200,76 @@ def _judged_table(checks_payload, pr_payload) -> list[str]:
     return rows
 
 
+def _serve_read(url: str) -> tuple[dict | None, str | None]:
+    """(answer, problem) for one serve read: the
+    pr-verdict route's JSON. An unreachable serve, an
+    HTTP refusal, or an answer that is not the route's
+    shape is a problem in plain words — the serve form
+    derives no verdict over an answer it cannot parse,
+    exactly as the file form derives none over a read
+    it cannot parse."""
+    try:
+        with urllib.request.urlopen(url, timeout=30) as response:
+            raw = response.read()
+    except urllib.error.HTTPError as exc:
+        try:
+            detail = json.loads(exc.read() or b"{}").get("error", "")
+        except (ValueError, AttributeError):
+            detail = ""
+        return None, f"the serve refused the read (HTTP {exc.code})" + (
+            f": {detail}" if detail else ""
+        )
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        return None, f"the serve at {url} cannot be reached ({exc})"
+    try:
+        answer = json.loads(raw)
+    except (ValueError, UnicodeDecodeError) as exc:
+        return None, f"the serve's answer is not JSON ({exc})"
+    if not isinstance(answer, dict) or not isinstance(answer.get("lines"), list):
+        return None, "the serve's answer is not the pr-verdict route's shape"
+    return answer, None
+
+
+def _serve_verdict(ctx, serve: str) -> tuple[str, dict]:
+    """The serve form of the verdict (issue #1698):
+    ask the signal serve, print its composition in the
+    standing output form, and return its standing. The
+    asking spends no GitHub API — the serve composes
+    from the journal, through the one judge."""
+    repo = str(getattr(ctx.args, "repo", "") or "").strip()
+    pr_raw = str(getattr(ctx.args, "pr", "") or "").strip()
+    issue_raw = str(getattr(ctx.args, "issue", "") or "").strip()
+    parts = repo.split("/")
+    if len(parts) != 2 or not all(parts) or not pr_raw.isdigit():
+        ctx.out.line(
+            "PR verify refused: the serve form names its PR — pass "
+            "--repo OWNER/REPO and --pr N beside --serve URL. No "
+            "verdict was derived."
+        )
+        return "FAIL", {"state": "refused", "error": "no-serve-target"}
+    query = {"repo": repo, "pr": pr_raw}
+    if issue_raw:
+        if not issue_raw.isdigit():
+            ctx.out.line(
+                "PR verify refused: --issue names an issue number. "
+                "No verdict was derived."
+            )
+            return "FAIL", {"state": "refused", "error": "bad-issue"}
+        query["issue"] = issue_raw
+    url = f"{serve.rstrip('/')}/pr-verdict?{urllib.parse.urlencode(query)}"
+    answer, problem = _serve_read(url)
+    if problem is not None:
+        ctx.out.line(f"PR verify refused: {problem}. No verdict was derived.")
+        return "FAIL", {"state": "refused", "error": "serve-read"}
+    for line in answer.get("table") or []:
+        ctx.out.line(str(line))
+    for line in answer["lines"]:
+        ctx.out.line(str(line))
+    fields = dict(answer.get("fields") or {})
+    fields.setdefault("state", answer.get("state"))
+    return str(answer.get("status") or "FAIL"), fields
+
+
 def pr_verify(ctx) -> tuple[str, dict]:
     """Handler for ``gameright status pr-verify``.
 
@@ -193,7 +278,12 @@ def pr_verify(ctx) -> tuple[str, dict]:
     landing's second half). An unreadable or
     misshapen read refuses in plain words before any
     verdict — the command never fabricates a verdict
-    over a read it cannot parse."""
+    over a read it cannot parse. With --serve, the
+    verdict is the serve's composition from the
+    journal instead (issue #1698)."""
+    serve = str(getattr(ctx.args, "serve", "") or "").strip()
+    if serve:
+        return _serve_verdict(ctx, serve)
     checks_payload, problem = _read_arg(ctx, "check_runs")
     if problem is not None:
         ctx.out.line(f"PR verify refused: {problem}. No verdict was derived.")

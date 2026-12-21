@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 209 commands · sha256: 5168205e11432b446296a16bd38f12da8398e53c027efbba490597ac3a832069 -->
+<!-- producer: gameright 0.3.9 · registry: 209 commands · sha256: 4b7f8d3dfb401a24e3cd53c49111fb0020e195c498c8e2910e012c1255c45692 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -353,7 +353,7 @@ RESULT PASS requester=default repos=3 read=3 failed=0 mode=rolling packet=/tmp/s
 </article>
 <article class="card" id="cmd-status-pr-verify" data-command="status pr-verify">
 <h3><code>gameright status pr-verify</code></h3>
-<p>A PR&#x27;s merge verdict from the connector&#x27;s canonical reads: the check-runs read (--check-runs) judged — newest cluster per name per suite, failures dominating, settled runs only, an empty read is no state — and the PR read (--pr-read); a merged PR read makes the landing verdict. Reads only.</p>
+<p>A PR&#x27;s merge verdict from the connector&#x27;s canonical reads: the check-runs read (--check-runs) judged — newest cluster per name per suite, failures dominating, settled runs only, an empty read is no state — and the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL the verdict is the signal serve&#x27;s composition from the journal instead (--repo OWNER/REPO --pr N [--issue M]): the seat asks the serve and spends no GitHub API (issue #1698). Reads only.</p>
 <p class="label">What it produces</p>
 <p>A pull request&#x27;s merge verdict, derived mechanically from the connector&#x27;s canonical reads handed over as saved files: the check-runs read judged by fixed rules — per check name the newest cluster kept, a run counting only once settled, an empty read never read as a state — and the PR read&#x27;s mergeability stated as its own half, the verdict their conjunction, MERGEABLE only on settled green over a mergeable PR. Red names the failing runs, unsettled is a wait rather than a colour, a conflicting PR is named with zero runs beside it read as the conflict&#x27;s own shape, and the combined-status payload is refused on its face as the wrong instrument&#x27;s artifact. A PR read standing merged turns the same run into the landing verdict, the closing issue&#x27;s state judged beside it when its read is handed over. An unreadable or misshapen read refuses in plain words; no verdict is fabricated, and the run writes nothing.</p>
 <p class="label">Who it is for</p>
