@@ -1145,7 +1145,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 89941,
+    "bytes": 90229,
     "raises": [
       {
         "from": null,
@@ -1503,8 +1503,14 @@
       },
       {
         "from": 89459,
-        "to": 89941,
-        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py",
+        "to": 89747,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
+      },
+      {
+        "from": 89747,
+        "to": 90229,
+        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py (re-derived over current main at the merge-up)",
         "issue": "#1556"
       }
     ]
@@ -2153,7 +2159,7 @@
   },
  {
     "component": "guides",
-    "bytes": 859987,
+    "bytes": 860275,
     "raises": [
       {
         "from": null,
@@ -2973,14 +2979,14 @@
       },
       {
         "from": 848415,
-        "to": 859860,
-        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py",
-        "issue": "#1556"
+        "to": 848703,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       },
       {
-        "from": 859860,
-        "to": 859987,
-        "reason": "GR #1556's walk cures: the guide's read-back and page verifications restated to what the machinery shows",
+        "from": 848703,
+        "to": 860275,
+        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py (re-derived over current main at the merge-up)",
         "issue": "#1556"
       }
     ]

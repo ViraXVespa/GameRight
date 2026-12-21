@@ -127,21 +127,34 @@ class WebhookPullRequestsTest(unittest.TestCase):
 
 
 class WebhookCheckRunSettlementTest(unittest.TestCase):
-    """The settled-red derivation (GR #1479): a completed
-    check run's delivery judged against the head's whole
-    check set, through the verdict core. Only a settled red
-    emits — red-so-far and settled green are silences, and a
-    delivery alone never fabricates a settlement."""
+    """The settlement derivation (GR #1479, GR #1538): a
+    completed check run's delivery judged against the
+    head's whole check set, through the verdict core. A
+    settled red emits ci.red; a settled green emits the
+    addressed wake (ci.wake) when a holder reader is
+    wired and the claims record names a holder — red-
+    so-far, an unheld green, and a green with no holder
+    reader are silences, and a delivery alone never
+    fabricates a settlement."""
 
     RED_RUNS = [
         {"name": "tests", "status": "completed", "conclusion": "failure", "suite": 55},
         {"name": "lint", "status": "completed", "conclusion": "success", "suite": 55},
+    ]
+    GREEN_RUNS = [
+        {"name": "tests", "status": "completed", "conclusion": "success", "suite": 55},
+        {"name": "docs", "status": "completed", "conclusion": "skipped", "suite": 55},
     ]
     SUITES = [{"id": 55, "status": "completed", "expected": 2}]
 
     def derive(self, payload, reader):
         return gw.events_from_webhook(CONFIG, "check_run", payload,
                                       observed_at=NOW, checks_reader=reader)
+
+    def derive_held(self, payload, reader, holder):
+        return gw.events_from_webhook(CONFIG, "check_run", payload,
+                                      observed_at=NOW, checks_reader=reader,
+                                      holder_reader=holder)
 
     def test_settled_red_fires_ci_red(self):
         events = self.derive(check_run_payload(), checks_facts(self.RED_RUNS, self.SUITES))
@@ -188,12 +201,54 @@ class WebhookCheckRunSettlementTest(unittest.TestCase):
         self.assertEqual(events, [])
 
     def test_settled_green_fires_nothing(self):
+        # No holder reader wired: the bare intake's green
+        # is silent, as it was before the wake stood.
         runs = [
             {"name": "tests", "status": "completed", "conclusion": "success", "suite": 55},
             {"name": "docs", "status": "completed", "conclusion": "skipped", "suite": 55},
         ]
         events = self.derive(check_run_payload(), checks_facts(runs, self.SUITES))
         self.assertEqual(events, [])
+
+    def test_settled_green_wakes_the_holder(self):
+        holder = lambda repo, pr: {"holder": "a seat", "issue": 30}
+        events = self.derive_held(check_run_payload(),
+                                  checks_facts(self.GREEN_RUNS, self.SUITES), holder)
+        self.assertEqual(types(events), ["ci.wake"])
+        event = events[0]
+        self.assertEqual(event.provenance, "observed")
+        self.assertEqual(event.ingress, "github-webhook")
+        self.assertEqual(event.repo, DD)
+        self.assertEqual(event.refs["pr"], 11)
+        self.assertEqual(event.refs["issue"], 30)
+        self.assertEqual(event.refs["holder"], "a seat")
+        self.assertEqual(event.refs["checks_state"], "success")
+        self.assertEqual(event.refs["head_sha"], "abc1234def")
+        self.assertIn("a seat", event.summary)
+        self.assertEqual(event.source_key, f"github:{DD}:pr:11:ci.wake@abc1234def")
+
+    def test_settled_green_unheld_fires_nothing(self):
+        # The claims record names no holder: silence by
+        # addressing — the event is never journaled.
+        events = self.derive_held(check_run_payload(),
+                                  checks_facts(self.GREEN_RUNS, self.SUITES),
+                                  lambda repo, pr: None)
+        self.assertEqual(events, [])
+
+    def test_two_prs_only_the_held_one_wakes(self):
+        def holder(repo, pr):
+            return {"holder": "a seat", "issue": 30} if pr == 11 else None
+
+        events = self.derive_held(check_run_payload(prs=(11, 12)),
+                                  checks_facts(self.GREEN_RUNS, self.SUITES), holder)
+        self.assertEqual(types(events), ["ci.wake"])
+        self.assertEqual(events[0].refs["pr"], 11)
+
+    def test_settled_red_with_a_holder_reader_still_fires_only_red(self):
+        holder = lambda repo, pr: {"holder": "a seat", "issue": 30}
+        events = self.derive_held(check_run_payload(),
+                                  checks_facts(self.RED_RUNS, self.SUITES), holder)
+        self.assertEqual(types(events), ["ci.red"])
 
     def test_no_reader_derives_nothing(self):
         events = gw.events_from_webhook(CONFIG, "check_run", check_run_payload(),

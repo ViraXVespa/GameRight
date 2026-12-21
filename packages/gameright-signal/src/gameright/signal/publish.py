@@ -379,7 +379,7 @@ class ViewerWindow:
 
 def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: AdapterConfig | None = None,
                  view_scope: tuple[str, ...] | None = None,
-                 privacy_marks=None, checks_reader=None, store=None):
+                 privacy_marks=None, checks_reader=None, holder_reader=None, store=None):
     config = config or AdapterConfig()
     # The opt-in view scope (GR #1323): the desk names a
     # viewer may scope its view to, as the deployment
@@ -974,10 +974,13 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 # and the delivery's board facts stand tabled
                 # in the typed store in the same act — no
                 # derivation stage stands between the door and
-                # the journal.
+                # the journal. The settled-green wake's holder
+                # read (GR #1538) rides the same conversion
+                # through the same seam.
                 events = convert("github.webhook", config, event_name, payload,
                                  observed_at=time.time(),
-                                 checks_reader=checks_reader)
+                                 checks_reader=checks_reader,
+                                 holder_reader=holder_reader)
                 if store is not None:
                     try:
                         table_webhook_payload(store, event_name, payload)
@@ -1537,7 +1540,7 @@ def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, p
           config: AdapterConfig | None = None,
           view_scope: tuple[str, ...] | None = None,
           privacy_marks_path: str | None = None, checks_reader=None,
-          store=None) -> None:
+          holder_reader=None, store=None) -> None:
     journal = open_journal(journal_path)
     if store is None:
         # The typed store stands in the journal's own
@@ -1558,7 +1561,7 @@ def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, p
         (host, port),
         make_handler(journal, tokens, webhook_secret, config, view_scope,
                      privacy_marks=marks, checks_reader=checks_reader,
-                     store=store))
+                     holder_reader=holder_reader, store=store))
     stop = threading.Event()
     pump = threading.Thread(
         target=_verification_pump, args=(journal, stop),

@@ -58,8 +58,15 @@ one run's conclusion is not a settlement, so a completed
 run's delivery is judged against the head's whole check set
 — read live where the deployment wires the read — through
 the watcher's verdict core, and only a settled red emits,
-as ``ci.red`` under the poll path's own key. Red-so-far and
-settled green emit nothing on this path.
+as ``ci.red`` under the poll path's own key. Red-so-far
+emits nothing on this path. A settled green emits the
+addressed wake (GR #1538): ``ci.wake``, once per PR
+standing on the head whose referenced issue carries a
+standing claim — the holder resolved live through the
+source's holder read where the source offers one, the
+judgment in ``ciwake``; an unheld settled green emits
+nothing, so the green's silence is by addressing, not
+by absence.
 
 Conformance notes (the ruling's execution, 2026-12-17): the poll
 path consumes ``sources.py``'s records (``IssueRecord``,
@@ -140,6 +147,7 @@ EVENT_TYPES = (
     "pr.conflicted",
     "ci.red",
     "ci.green",
+    "ci.wake",
     "gate.changed",
     "comment.created",
     "principal.commented",
@@ -688,10 +696,14 @@ class GitHubAdapter:
         # source reads a head's check facts; the fixture board
         # does not, and its deliveries derive nothing.
         checks_reader = getattr(self.source, "checks_for", None)
+        # The settled-green wake's holder read (GR #1538):
+        # the same seam — the source's, where it offers one.
+        holder_reader = getattr(self.source, "holder_for", None)
         events = convert(
             "github.webhook",
             self.config, event_name, payload,
             observed_at=self.clock(), checks_reader=checks_reader,
+            holder_reader=holder_reader,
         )
         if self.store is not None:
             table_webhook_payload(self.store, event_name, payload)

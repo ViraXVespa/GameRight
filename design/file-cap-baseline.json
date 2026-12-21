@@ -1321,7 +1321,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 44809,
+    "bytes": 45108,
     "raises": [
       {
         "from": 28449,
@@ -1355,8 +1355,14 @@
       },
       {
         "from": 44508,
-        "to": 44809,
-        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py",
+        "to": 44807,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
+      },
+      {
+        "from": 44807,
+        "to": 45108,
+        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py (re-derived over current main at the merge-up)",
         "issue": "#1556"
       }
     ]
@@ -1396,7 +1402,7 @@
       {
         "from": 19577,
         "to": 20023,
-        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py",
+        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py (re-derived over current main at the merge-up)",
         "issue": "#1556"
       }
     ]
@@ -1419,23 +1425,37 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/github_live.py",
-    "bytes": 11702,
+    "bytes": 13040,
     "raises": [
       {
         "from": 11483,
         "to": 11702,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
+      },
+      {
+        "from": 11702,
+        "to": 13040,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       }
     ]
   },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/github_webhook.py",
-  "bytes": 13887
- },
+    "path": "packages/gameright-signal/src/gameright/signal/github_webhook.py",
+    "bytes": 16918,
+    "raises": [
+      {
+        "from": 13887,
+        "to": 16918,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
-    "bytes": 29100,
+    "bytes": 29688,
     "raises": [
       {
         "from": 27697,
@@ -1448,6 +1468,12 @@
         "to": 29100,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
+      },
+      {
+        "from": 29100,
+        "to": 29688,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       }
     ]
   },
@@ -1509,7 +1535,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 75654,
+    "bytes": 75918,
     "raises": [
       {
         "from": 58431,
@@ -1537,8 +1563,14 @@
       },
       {
         "from": 74902,
-        "to": 75654,
-        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py",
+        "to": 75166,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
+      },
+      {
+        "from": 75166,
+        "to": 75918,
+        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py (re-derived over current main at the merge-up)",
         "issue": "#1556"
       }
     ]
@@ -1561,13 +1593,19 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/router.py",
-    "bytes": 42939,
+    "bytes": 44018,
     "raises": [
       {
         "from": 41004,
         "to": 42939,
         "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
+      },
+      {
+        "from": 42939,
+        "to": 44018,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       }
     ]
   },
@@ -1600,7 +1638,7 @@
       {
         "from": 15583,
         "to": 20451,
-        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py",
+        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py (re-derived over current main at the merge-up)",
         "issue": "#1556"
       }
     ]
@@ -1786,9 +1824,29 @@
   "bytes": 15448
  },
  {
-  "path": "packages/gameright-signal/tests/test_githubadapter_webhook.py",
-  "bytes": 14615
- },
+    "path": "packages/gameright-signal/tests/test_githubadapter_live.py",
+    "bytes": 10096,
+    "raises": [
+      {
+        "from": null,
+        "to": 10096,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
+      }
+    ]
+  },
+ {
+    "path": "packages/gameright-signal/tests/test_githubadapter_webhook.py",
+    "bytes": 17416,
+    "raises": [
+      {
+        "from": 14615,
+        "to": 17416,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/tests/test_gpuaccount.py",
   "bytes": 14685
@@ -1834,9 +1892,17 @@
     ]
   },
  {
-  "path": "packages/gameright-signal/tests/test_movement_suite.py",
-  "bytes": 27370
- },
+    "path": "packages/gameright-signal/tests/test_movement_suite.py",
+    "bytes": 29842,
+    "raises": [
+      {
+        "from": 27370,
+        "to": 29842,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-signal/tests/test_privacy.py",
   "bytes": 13970,
@@ -2037,7 +2103,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1759589,
+    "bytes": 1781202,
     "raises": [
       {
         "from": 1430600,
@@ -2113,8 +2179,14 @@
       },
       {
         "from": 1742672,
-        "to": 1760050,
-        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py",
+        "to": 1764285,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
+      },
+      {
+        "from": 1764285,
+        "to": 1781202,
+        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py (re-derived over current main at the merge-up)",
         "issue": "#1556"
       }
     ]

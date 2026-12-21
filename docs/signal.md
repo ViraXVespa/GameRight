@@ -1201,11 +1201,15 @@ enumeration taken by hand.
   while productive work waits), worker runtimes, the gates
   registry, and the flag surface. The principal's comment is a
   first-class event type of its own. A check-run delivery
-  derives the settled red (GR #1479): judged against the
-  head's whole check set through the watcher's verdict core,
-  a settled red enters the journal as `ci.red` and routes to
-  the holding desk; red-so-far and settled green derive
-  nothing.
+  derives the settlement's two events (GR #1479, GR #1538):
+  judged against the head's whole check set through the
+  watcher's verdict core, a settled red enters the journal
+  as `ci.red` and routes to the holding desk, and a settled
+  green enters as `ci.wake` — addressed to the one seat the
+  claims record names as holding an issue the PR references,
+  and to no one else, so the seat waiting on that green is
+  woken by the settlement itself instead of polling for it;
+  red-so-far and an unheld settled green derive nothing.
 - **The worker runtime** runs two deliberately redundant paths.
   Desks report through the shipped dispatch/finish wrapper
   (`gameright signal emit`), which appends one record per act
