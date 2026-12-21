@@ -1577,7 +1577,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 80436,
+    "bytes": 80488,
     "raises": [
       {
         "from": 58431,
@@ -1620,6 +1620,12 @@
         "to": 80436,
         "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
         "issue": "#1656"
+      },
+      {
+        "from": 80436,
+        "to": 80488,
+        "reason": "GR #1663: the GPU section's standing rows, the fold's GPU step the projection calls, and the corpus test",
+        "issue": "#1663"
       }
     ]
   },
@@ -1747,19 +1753,25 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/standing.py",
-    "bytes": 20133,
+    "bytes": 20180,
     "raises": [
       {
         "from": null,
         "to": 20133,
         "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
         "issue": "#1656"
+      },
+      {
+        "from": 20133,
+        "to": 20180,
+        "reason": "GR #1663: the GPU section's standing rows, the fold's GPU step the projection calls, and the corpus test",
+        "issue": "#1663"
       }
     ]
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 63059,
+    "bytes": 63291,
     "raises": [
       {
         "from": 57162,
@@ -1784,6 +1796,12 @@
         "to": 63059,
         "reason": "README.md",
         "issue": "#1436"
+      },
+      {
+        "from": 63059,
+        "to": 63291,
+        "reason": "GR #1663: the GPU section's standing rows, the fold's GPU step the projection calls, and the corpus test",
+        "issue": "#1663"
       }
     ]
   },
@@ -2241,7 +2259,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1834794,
+    "bytes": 1847157,
     "raises": [
       {
         "from": 1430600,
@@ -2338,6 +2356,12 @@
         "to": 1834794,
         "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
         "issue": "#1656"
+      },
+      {
+        "from": 1834794,
+        "to": 1847157,
+        "reason": "GR #1663: the GPU section's standing rows, the fold's GPU step the projection calls, and the corpus test",
+        "issue": "#1663"
       }
     ]
   }
