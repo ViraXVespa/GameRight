@@ -1,56 +1,33 @@
 """The changelog landing step: assignment at landing (issue #655).
 
-The sequential label is an auto-increment assignment only (the
-Author's ruling, 2026-12-14): the number is the machinery's to
-give at landing, not a claim an authoring desk makes. An entry
-in flight carries its bump and prose under the versionless
-working name ``next-<slug>.md``; when its change is about to
-merge, this step — run on the branch's clean checkout, against
-the live base ref — assigns the chain's next number, computed
-from the chain standing at that moment: the only moment the
-chain's tail is certainly known. Authoring never claims a
-number, so there is never anything to collide.
+The sequential label is an auto-increment the machinery gives at
+landing (the Author's ruling, 2026-12-14), not a claim an authoring
+desk makes. An entry in flight carries its bump and prose under
+``next-<slug>.md``; this step, on the branch's clean checkout
+against the live base ref, assigns the chain's next number from
+the chain standing then. A claimed label the chain has taken is
+renamed here, prose and bump byte-identical, before the merge.
+The module writes only entry filenames, as one commit, and re-runs
+the change check's naming verdict before it writes. A pooled repo
+has nothing to assign, and landing there is refused. The
+version-labelled shape (issue #761) is the same act over a
+provisional label. A same-label slug rename is not this step's
+act: the change check certifies it (``labelled_slug_renames``,
+issue #1294) — the removed and added names are the one entry,
+and a label that is dropped or changed is still a deletion.
 
-Names already claimed are the transition's second half: an
-in-flight entry whose label the chain's movement has taken is
-verified against the live chain here and corrected — renamed
-on the branch, mechanically, its prose and bump byte-identical
-— before the merge, not by a human after a red merged head.
-The correction is a rename of a unique-claim token: an entry
-filename in the unreleased pool carries no content, so the
-rename touches nothing but the name.
-
-Placement: the changelog family owns derivation
-(``gameright.core.changelogpool`` / ``changelog``); this module
-is derivation's consumer at merge time — the one step that
-writes to a branch, and it writes only entry filenames, as a
-single commit whose whole content the step's own output names.
-It judges nothing else about the change set: the change check
-keeps its authority, and this step re-runs that check's naming
-verdict over the post-assignment state before it writes, so a
-landing never commits an assignment the check would refuse.
-
-The step is sequential's machinery. A pooled pool derives one
-version for every entry, so its names cannot collide and there
-is nothing to assign: landing in a pooled repo is refused
-plainly, naming why.
-
-The step also serves the version-labelled shape (issue #761):
-a repo whose standing convention names every entry for a
-version label — the entry's own landing position in the
-version line — but whose labels are this step's assignments,
-never authoring claims. An entry in flight there carries the
-working name or a provisional label the machinery treats as
-unassigned; this step assigns the next label in the repo's own
-line, derived from the standing entries at the base ref,
-auto-increment only, and renames the entry as the landing's
-act. The rename of a provisional label is an assignment, not
-a correction: the label was never the author's to get wrong.
-That is the same doctrine on the second changelog shape — a
-landing-order fact is derived at landing, never hand-carried —
-and it ends the renumbering chain a version-labelled repo
-otherwise pays, one rename per landing that moves ahead of it.
+Names already claimed are corrected here, not by a person after a
+red merged head: the rename touches the filename only, because an
+unreleased entry's name carries no content of its own. Placement
+stays the changelog family's: derivation lives in changelogpool and
+changelog, and this module is the consumer that writes at merge.
+The step refuses a plan the naming verdict would refuse, and it
+refuses a checkout that is not the clean branch it contracts for.
+A naming refusal stops the commit: the post-assignment tree is
+re-judged first, and the step writes nothing the check refuses.
+The check's own words name that refusal.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
@@ -286,3 +263,37 @@ def _verify_plan(root: Path, base_ref: str, plan: LandingPlan) -> None:
             "the landing plan does not pass the change check's own "
             "naming verdict: " + "; ".join(naming)
         )
+
+def labelled_slug_renames(
+    removed: list[Entry], added: list[Entry],
+) -> dict[str, Entry] | None:
+    """Same-label slug renames (issue #1294), or None.
+
+    A labelled entry whose slug changes and whose label does
+    not is a correction, not a deletion: the removed name and
+    the added name are the one entry. Every removal must pair
+    with one added entry of the same label and a different
+    slug. An unlabelled removal, or a label that is dropped
+    or changed, is not this shape — None, and the deletion
+    stands.
+    """
+    if not removed:
+        return None
+    pool = [entry for entry in added if not entry.unlabelled]
+    used: set[int] = set()
+    pairs: dict[str, Entry] = {}
+    for old in removed:
+        if old.unlabelled:
+            return None
+        match = None
+        for index, new in enumerate(pool):
+            if index in used:
+                continue
+            if new.label == old.label and new.slug != old.slug:
+                match = (index, new)
+                break
+        if match is None:
+            return None
+        used.add(match[0])
+        pairs[match[1].name] = old
+    return pairs
