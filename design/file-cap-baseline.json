@@ -2275,7 +2275,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1821059,
+    "bytes": 1858929,
     "raises": [
       {
         "from": 1430600,
@@ -2377,6 +2377,18 @@
         "from": 1813758,
         "to": 1821059,
         "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table",
+        "issue": "#1659"
+      },
+      {
+        "from": 1813758,
+        "to": 1851628,
+        "reason": "the signal package gains the router defect cures: a scoped dependents read, the successor wake, a delivery read-back retry, claim release on landing, a partial-landing declaration, and act-successor delivery \u2014 composed over PR #1662's landing (main bf933ed2) by merge-up re-bank, record by record under the current pair",
+        "issue": "#1259"
+      },
+      {
+        "from": 1851628,
+        "to": 1858929,
+        "reason": "GR #1659's one-token signal growth (7,301 bytes) composing over the router-signal landing: the two baselines forked at 1,813,758 \u2014 main's chain carries GR #1666's raise to 1,851,628, this branch's carries GR #1659's to 1,821,059 \u2014 and the merged tree measures 1,858,929; this raise re-chains GR #1659's growth on top of the landed chain",
         "issue": "#1659"
       }
     ]
