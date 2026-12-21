@@ -91,11 +91,17 @@ class FrontierTests(unittest.TestCase):
         journal = SqliteJournal(self.tmp_path / "j.db")
         for i in range(10):
             journal.append(event(f"a:{i}", 1000.0 + i))
-        moved = journal.advance_verification(4)
-        self.assertEqual(moved, 4)
+        # Health reports the census and the frontier as it
+        # stands. It does not walk the chain (GR #1658).
         health = journal.health()
         self.assertTrue(health.chain_ok)
         self.assertEqual(health.events, 10)
+        self.assertEqual(health.chain_verified_through, 0)
+        moved = journal.advance_verification(4)
+        self.assertEqual(moved, 4)
+        self.assertEqual(journal.health().chain_verified_through, 4)
+        self.assertEqual(journal.advance_verification(100), 6)
+        health = journal.health()
         self.assertEqual(health.chain_verified_through, 10)
         self.assertGreater(health.chain_verified_at, 0)
         journal.close()
@@ -107,10 +113,13 @@ class FrontierTests(unittest.TestCase):
         health = journal.health()
         self.assertTrue(health.chain_ok)
         self.assertEqual(health.events, total)
-        self.assertLessEqual(health.chain_verified_through,
-                             HEALTH_ADVANCE_BUDGET)
-        # The next answers keep converging, budget by budget.
-        journal.health()
+        # The answer itself verifies nothing.
+        self.assertEqual(health.chain_verified_through, 0)
+        moved = journal.advance_verification(HEALTH_ADVANCE_BUDGET)
+        self.assertLessEqual(moved, HEALTH_ADVANCE_BUDGET)
+        self.assertEqual(
+            journal.health().chain_verified_through, HEALTH_ADVANCE_BUDGET)
+        journal.advance_verification(total)
         health = journal.health()
         self.assertEqual(health.chain_verified_through, total)
         journal.close()
@@ -130,11 +139,20 @@ class FrontierTests(unittest.TestCase):
         journal._db.commit()
         journal.close()
         fresh = SqliteJournal(path)
+        # Health has not walked, so it has not reached the
+        # tamper. The audit and the frontier do.
+        health = fresh.health()
+        self.assertTrue(health.chain_ok)
+        self.assertEqual(health.chain_verified_through, 0)
+        self.assertEqual(health.events, 6)
+        verdict = fresh.verify()
+        self.assertFalse(verdict.ok)
+        self.assertEqual(verdict.first_bad_seq, 3)
+        fresh.advance_verification(10)
         health = fresh.health()
         self.assertFalse(health.chain_ok)
         self.assertEqual(health.chain_first_bad_seq, 3)
         self.assertEqual(health.chain_verified_through, 2)
-        # Latched: later answers keep reporting it, cheaply.
         self.assertFalse(fresh.health().chain_ok)
         fresh.close()
 
@@ -142,6 +160,8 @@ class FrontierTests(unittest.TestCase):
         journal = SqliteJournal(self.tmp_path / "j.db")
         for i in range(6):
             journal.append(event(f"t:{i}", 1000.0 + i))
+        self.assertEqual(journal.advance_verification(100), 6)
+        self.assertEqual(journal.health().chain_verified_through, 6)
         self.assertTrue(journal.health().chain_ok)  # frontier at head
         row = journal._db.execute(
             "SELECT envelope FROM events WHERE seq = 2").fetchone()
@@ -211,8 +231,10 @@ class HealthRouteTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(body["events"], 3)
         self.assertIs(body["chain_ok"], True)
-        self.assertEqual(body["chain_verified_through"], 3)
-        self.assertGreater(body["chain_verified_at"], 0)
+        # The route does not walk. The frontier stays where
+        # the pump, which this handler does not start, left it.
+        self.assertEqual(body["chain_verified_through"], 0)
+        self.assertEqual(body["chain_verified_at"], 0)
         self.assertIsNone(body["chain_first_bad_seq"])
         # The store's own standing rides along (GR #1535): a
         # store that supervises its connection states it here;
@@ -221,12 +243,13 @@ class HealthRouteTests(unittest.TestCase):
         self.assertEqual(body["store_detail"], "")
 
     def test_health_route_first_answer_is_bounded_at_scale(self):
-        bulk_fill(self.journal, HEALTH_ADVANCE_BUDGET + 500)
+        total = HEALTH_ADVANCE_BUDGET + 500
+        bulk_fill(self.journal, total)
         status, body = self.get_health()
         self.assertEqual(status, 200)
         self.assertIs(body["chain_ok"], True)
-        self.assertLessEqual(body["chain_verified_through"],
-                             HEALTH_ADVANCE_BUDGET)
+        self.assertEqual(body["events"], total)
+        self.assertEqual(body["chain_verified_through"], 0)
 
 
 class UnansweringJournal:
@@ -268,17 +291,19 @@ class HealthScaleTests(unittest.TestCase):
         journal = SqliteJournal(Path(tmpdir.name) / "j.db")
         total = 24000
         bulk_fill(journal, total)
-        while journal.health().chain_verified_through < total:
-            pass  # converge, budget by budget, as the pump would
         started = time.perf_counter()
         health = journal.health()
         elapsed = time.perf_counter() - started
         self.assertTrue(health.chain_ok)
         self.assertEqual(health.events, total)
+        self.assertEqual(health.chain_verified_through, 0)
         self.assertLess(
             elapsed, 2.0,
-            f"a converged health answer took {elapsed:.2f}s at "
+            f"a health answer took {elapsed:.2f}s at "
             f"{total} events — the walk is back on the path")
+        while journal.advance_verification(8192):
+            pass
+        self.assertEqual(journal.health().chain_verified_through, total)
         journal.close()
         tmpdir.cleanup()
 
@@ -393,7 +418,9 @@ class PostgresHealthTests(unittest.TestCase):
         health = journal.health()
         self.assertTrue(health.chain_ok)
         self.assertEqual(health.events, 6)
-        self.assertEqual(health.chain_verified_through, 6)
+        self.assertEqual(health.chain_verified_through, 2)
+        self.assertEqual(journal.advance_verification(10), 4)
+        self.assertEqual(journal.health().chain_verified_through, 6)
         journal.close()
 
     def test_postgres_health_latches_a_tamper(self):
@@ -414,6 +441,13 @@ class PostgresHealthTests(unittest.TestCase):
         from gameright.signal.journal_postgres import PostgresJournal
 
         reopened = PostgresJournal(self.dsn)
+        health = reopened.health()
+        self.assertTrue(health.chain_ok)
+        self.assertEqual(health.chain_verified_through, 0)
+        verdict = reopened.verify()
+        self.assertFalse(verdict.ok)
+        self.assertEqual(verdict.first_bad_seq, 2)
+        reopened.advance_verification(10)
         health = reopened.health()
         self.assertFalse(health.chain_ok)
         self.assertEqual(health.chain_first_bad_seq, 2)

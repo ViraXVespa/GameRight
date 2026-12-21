@@ -44,12 +44,19 @@ class TypedStoreTests(unittest.TestCase):
         self._tmpdir.cleanup()
 
     def test_issue_row_reads_back_in_record_shape(self):
-        self.store.table_issue_row(record(7, labels=("priority:high",)))
+        self.store.table_issue_row(record(
+            7, labels=("priority:high",), body="the standing body"))
         got = self.store.issue_record(R, 7)
         self.assertIsNotNone(got)
         self.assertEqual(got.title, "issue 7")
         self.assertEqual(got.state, "open")
+        self.assertEqual(got.body, "the standing body")
         self.assertIn("priority:high", got.labels)
+        label_rows = self.store._db.execute(
+            "SELECT label FROM typed_issue_labels WHERE repo = ? AND number = ?",
+            (R, 7),
+        ).fetchall()
+        self.assertEqual([row[0] for row in label_rows], ["priority:high"])
 
     def test_claims_fold_from_comment_grammar(self):
         rec = record(9, comments=(
@@ -75,11 +82,13 @@ class TypedStoreTests(unittest.TestCase):
                           body="/release\nAgent: seat-one\nDate: 2026-12-20",
                           created_at=T0 + 10, updated_at=T0 + 10),
         ))
+        self.store.table_issue_row(rec)
         self.store.table_issue_claims(rec, claim_via="comment")
         self.assertEqual(self.store.holders(R, 9), [])
 
     def test_label_board_claim_stands_from_the_label(self):
         rec = record(11, labels=("claimed",))
+        self.store.table_issue_row(rec)
         self.store.table_issue_claims(rec, claim_via="label")
         self.assertEqual(len(self.store.standing_claims()), 1)
         rec2 = record(11, labels=())
@@ -87,6 +96,7 @@ class TypedStoreTests(unittest.TestCase):
         self.assertEqual(self.store.standing_claims(), [])
 
     def test_comment_claim_tables_one_delivery_at_a_time(self):
+        self.store.table_issue_row(record(12))
         self.store.table_comment_claim(
             R, 12, "/claim\nAgent: seat-two\nDate: 2026-12-20", "ViraXVespa", T0)
         self.assertEqual(self.store.holders(R, 12), ["seat-two"])

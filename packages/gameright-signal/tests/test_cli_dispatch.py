@@ -108,9 +108,14 @@ class CliDispatchTests(unittest.TestCase):
         # (GR #1535): ok here, named so a recovering store's
         # answer differs in kind, not in shape.
         verified_at = health.pop("chain_verified_at")
-        assert verified_at > 0
+        # Health names the census. The chain walk is the
+        # pump's, so the frontier may still stand at 0.
+        assert verified_at >= 0
+        through = health.pop("chain_verified_through")
+        assert through in (0, 1)
+        if through:
+            assert verified_at > 0
         assert health == {"events": 1, "chain_ok": True,
-                          "chain_verified_through": 1,
                           "chain_first_bad_seq": None,
                           "store": "ok", "store_detail": ""}
 
