@@ -205,7 +205,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 44919,
+    "bytes": 45087,
     "raises": [
       {
         "from": null,
@@ -368,6 +368,12 @@
         "to": 45130,
         "reason": "The merge-up roadmap remake over the current main renders the branch's sizes; banked under this issue's raise, the ROADMAP shrink on main banked with it.",
         "issue": "#1571"
+      },
+      {
+        "from": 44919,
+        "to": 45087,
+        "reason": "GR #1204's disposition record: the retired router timer's record grows docs/signal.md and the roadmap it renders",
+        "issue": "#1204"
       }
     ]
   },
@@ -1163,7 +1169,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 93648,
+    "bytes": 93713,
     "raises": [
       {
         "from": null,
@@ -1542,6 +1548,12 @@
         "to": 93648,
         "reason": "GR #1682: docs/signal.md's serving passage amended to the retired form - the window fold's functions and view retired, the standing reads named; the retirement's account is the growth",
         "issue": "#1682"
+      },
+      {
+        "from": 93648,
+        "to": 93713,
+        "reason": "GR #1204's disposition record: the retired router timer's record grows docs/signal.md and the roadmap it renders",
+        "issue": "#1204"
       }
     ]
   },
@@ -2093,7 +2105,7 @@
  },
  {
     "component": "doors",
-    "bytes": 73553,
+    "bytes": 73721,
     "raises": [
       {
         "from": null,
@@ -2196,12 +2208,18 @@
         "to": 73598,
         "reason": "Grok Build signal walk (GR #1318): the new guide under the guide tier and the signal door's new job, re-banked over current main at the PR #1654 review merge-up",
         "issue": "#1318"
+      },
+      {
+        "from": 73553,
+        "to": 73721,
+        "reason": "GR #1204's disposition record: the retired router timer's record grows docs/signal.md and the roadmap it renders",
+        "issue": "#1204"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 881113,
+    "bytes": 881178,
     "raises": [
       {
         "from": null,
@@ -3078,6 +3096,12 @@
         "to": 881427,
         "reason": "GR #1682: docs/signal.md's serving passage amended to the retired form - the window fold's functions and view retired, the standing reads named; the retirement's account is the growth",
         "issue": "#1682"
+      },
+      {
+        "from": 881113,
+        "to": 881178,
+        "reason": "GR #1204's disposition record: the retired router timer's record grows docs/signal.md and the roadmap it renders",
+        "issue": "#1204"
       }
     ]
   },
