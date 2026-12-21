@@ -527,6 +527,90 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual((status, fields["state"]), ("PASS", "mergeable"))
 
 
+class ServeFormTests(unittest.TestCase):
+    """The serve form (issue #1698): with --serve the
+    command asks the signal serve for the verdict the
+    serve composed from the journal, prints it in the
+    standing output form, and returns its standing —
+    spending no GitHub API on the asking. The serve
+    read is stubbed at the module's seam; no test
+    touches a network."""
+
+    ANSWER = {
+        "repo": "ViraXVespa/GameRight",
+        "pr": 11,
+        "issue": None,
+        "head_sha": "abc123",
+        "status": "PASS",
+        "state": "mergeable",
+        "lines": ["PR verify: MERGEABLE — settled green, mergeable."],
+        "table": ["PR verify: judged checks: name, status, conclusion",
+                  "tests\tcompleted\tsuccess"],
+        "fields": {"state": "mergeable", "checks": "green",
+                   "mergeability": "mergeable", "source": "journal"},
+        "served_at": 1_800_000_000.0,
+    }
+
+    def run_serve(self, read, **arg_overrides):
+        args = SimpleNamespace(
+            check_runs="", pr_read="", issue_read="",
+            serve="https://serve.example", repo="ViraXVespa/GameRight",
+            pr="11", issue="",
+        )
+        for key, value in arg_overrides.items():
+            setattr(args, key, value)
+        registry = Registry()
+        definitions.register(registry)
+        out = Reporter(io.StringIO())
+        ctx = Context(registry.get("status", "pr-verify"), args, out, registry)
+        original = statusprverify._serve_read
+        statusprverify._serve_read = read
+        try:
+            status, fields = statusprverify.pr_verify(ctx)
+        finally:
+            statusprverify._serve_read = original
+        return status, fields, out.buffered
+
+    def test_the_serve_verdict_passes_through(self):
+        asked = []
+
+        def read(url):
+            asked.append(url)
+            return dict(self.ANSWER), None
+
+        status, fields, lines = self.run_serve(read)
+        self.assertEqual((status, fields["state"]), ("PASS", "mergeable"))
+        self.assertEqual(fields["source"], "journal")
+        self.assertIn("/pr-verdict?", asked[0])
+        self.assertIn("repo=ViraXVespa%2FGameRight", asked[0])
+        self.assertIn("pr=11", asked[0])
+        # The judged table prints before the verdict lines,
+        # the file form's own order.
+        self.assertLess(
+            lines.index("PR verify: judged checks: name, status, conclusion"),
+            lines.index("PR verify: MERGEABLE — settled green, mergeable."))
+
+    def test_an_unreachable_serve_refuses_without_a_verdict(self):
+        status, fields, lines = self.run_serve(
+            lambda url: (None, "the serve cannot be reached"))
+        self.assertEqual((status, fields["error"]), ("FAIL", "serve-read"))
+        self.assertTrue(any("No verdict was derived" in line for line in lines))
+
+    def test_the_serve_form_names_its_pr_or_refuses(self):
+        def forbidden(url):
+            raise AssertionError("the serve was asked without a target")
+
+        status, fields, _ = self.run_serve(forbidden, repo="")
+        self.assertEqual((status, fields["error"]), ("FAIL", "no-serve-target"))
+        status, fields, _ = self.run_serve(forbidden, pr="abc")
+        self.assertEqual((status, fields["error"]), ("FAIL", "no-serve-target"))
+
+    def test_a_bad_issue_number_refuses(self):
+        status, fields, _ = self.run_serve(
+            lambda url: (dict(self.ANSWER), None), issue="x")
+        self.assertEqual((status, fields["error"]), ("FAIL", "bad-issue"))
+
+
 class RegistrationTests(unittest.TestCase):
     def test_the_command_is_registered_and_read_classified(self):
         registry = Registry()

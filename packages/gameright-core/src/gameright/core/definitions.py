@@ -786,7 +786,7 @@ def register(registry: Registry) -> None:
         Command(
             name="pr-verify",
             group="status",
-            help="A PR's merge verdict from the connector's canonical reads: the check-runs read (--check-runs) judged — newest cluster per name per suite, failures dominating, settled runs only, an empty read is no state — and the PR read (--pr-read); a merged PR read makes the landing verdict. Reads only.",
+            help="A PR's merge verdict from the connector's canonical reads: the check-runs read (--check-runs) judged — newest cluster per name per suite, failures dominating, settled runs only, an empty read is no state — and the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL the verdict is the signal serve's composition from the journal instead (--repo OWNER/REPO --pr N [--issue M]): the seat asks the serve and spends no GitHub API (issue #1698). Reads only.",
             handler="gameright.core.statusprverify:pr_verify",
             args=(
                 Arg(
@@ -800,6 +800,22 @@ def register(registry: Registry) -> None:
                 Arg(
                     "issue-read",
                     help="A file holding the closing issue's read (JSON), judged only when the PR read stands merged: the landing's issue half. Without it that half stands unread, named on the verdict.",
+                ),
+                Arg(
+                    "serve",
+                    help="The signal serve's URL: ask it for the verdict composed from the journal (issue #1698), instead of handing reads. Names its PR with --repo and --pr.",
+                ),
+                Arg(
+                    "repo",
+                    help="The repo the serve form names, OWNER/REPO.",
+                ),
+                Arg(
+                    "pr",
+                    help="The PR number the serve form names.",
+                ),
+                Arg(
+                    "issue",
+                    help="The closing issue number the serve form names, judged only for a landing.",
                 ),
             ),
         )

@@ -2948,6 +2948,34 @@ names it as the one remaining read, taken through
 `gh`. The command reads only; over MCP it classifies
 as a **read**.
 
+The serve form (issue #1698) asks the signal serve
+for the same verdict instead of handing reads:
+`gameright status pr-verify --serve <URL> --repo
+OWNER/REPO --pr N [--issue M]`. The Author's ruling
+stands at its head — "PR watchers shouldn't be
+polling at all... That's not how a signal system
+works." The serve composes the verdict from the
+journal (see the signal manual's pr-verdict read):
+the PR's own movements, judged through this same
+judge, in this same output form — so the two forms
+cannot differ by door, and the seat spends no GitHub
+API on the asking. The landing half rides the same
+composition: a merged record dispatches to the
+landing verdict, and a named closing issue's state
+reads from the journal's issue movements; the
+branch-deletion line stands as the judge words it,
+deletion being the repo setting's mechanical
+consequence of the merge the journal already
+carries. Two states are the serve form's own,
+because the journal states them positively: a head
+with no settlement in the record reads `unsettled`
+(the wait is the verdict — not an empty read, which
+is a handed-read shape), and a PR the journal
+carries no movement for reads `unknown`, never a
+silent green. The file form stands untouched beside
+it — the watcher's reconcile fallback hands reads
+to the same judge through it.
+
 The refused-route guard moved with the payload
 (issue #672, amended by #729): the skills store still
 refuses any bundled skill that names the legacy read

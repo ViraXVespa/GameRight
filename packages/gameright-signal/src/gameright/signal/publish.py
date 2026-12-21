@@ -49,6 +49,15 @@ One small HTTP service, standard library only:
   where the store stands. A journal that cannot answer the
   walk refuses named, in the health answer's form (a 503),
   never a partial composition.
+- ``GET /pr-verdict?repo=OWNER/REPO&pr=N[&issue=M]`` — one PR's
+  verdict composed from the journal at the serve (GR #1698,
+  prverdict.py): the standing output form ``gameright status
+  pr-verify`` prints, derived from the PR's own journal
+  movements through the one judge, so a seat asks the serve
+  and spends no GitHub API. Public like the feed; a repo
+  standing under the deployment's privacy marks is refused
+  whole, the verdict's lines being the repo's content in
+  derived form.
 - ``GET /feed`` — **the demo surface's live read** (the Author's
   requirement on #952, 2026-12-17; the route the §13 settlement
   stated on #969). Public, no credential — a static page
@@ -188,7 +197,7 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import privacy, statefold
+from . import privacy, prverdict, statefold
 from . import workerset
 from .envelope import Event, make_event
 from .githubadapter import AdapterConfig
@@ -1696,6 +1705,54 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     "dead_letters": read.dead_letters,
                     "latest": journal.count(),
                 })
+                return
+            if self.path == "/pr-verdict" or self.path.startswith("/pr-verdict?"):
+                # The pr-verdict read (GR #1698): one PR's
+                # verdict composed from the journal at the
+                # serve (prverdict.py), in pr-verify's
+                # standing output form — the route a seat
+                # asks instead of polling GitHub. Open like
+                # the state and feed reads; a repo standing
+                # under the deployment's privacy marks is
+                # refused whole, since the verdict's lines
+                # are the repo's content in derived form and
+                # cannot be censored piecemeal.
+                served_at = time.time()
+                query = urllib.parse.parse_qs(
+                    urllib.parse.urlparse(self.path).query)
+                repo = (query.get("repo") or [""])[0]
+                pr_raw = (query.get("pr") or [""])[0]
+                issue_raw = (query.get("issue") or [""])[0]
+                parts = repo.split("/")
+                if len(parts) != 2 or not all(parts):
+                    self._send(400, {"error": "the read names no repo — pass repo=OWNER/REPO"})
+                    return
+                try:
+                    pr_number = int(pr_raw)
+                    if pr_number <= 0:
+                        raise ValueError
+                except ValueError:
+                    self._send(400, {"error": "the read names no PR — pass pr=N, the PR's number"})
+                    return
+                issue_number = None
+                if issue_raw:
+                    try:
+                        issue_number = int(issue_raw)
+                        if issue_number <= 0:
+                            raise ValueError
+                    except ValueError:
+                        self._send(400, {"error": "the read's issue is not a number — pass issue=N or omit it"})
+                        return
+                if current_marks().marks_repo(repo):
+                    self._send(403, {
+                        "error": f"the repo {repo} stands under the deployment's "
+                                 "privacy marks — its verdict is not served"
+                    })
+                    return
+                answer = prverdict.verdict_for(
+                    journal, repo, pr_number, issue_number)
+                answer["served_at"] = served_at
+                self._send(200, answer, cors_origin=FEED_ORIGIN)
                 return
             if self.path == "/health":
                 try:
