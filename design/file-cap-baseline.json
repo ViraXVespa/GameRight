@@ -1753,7 +1753,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/standing.py",
-    "bytes": 20180,
+    "bytes": 20220,
     "raises": [
       {
         "from": null,
@@ -1766,6 +1766,12 @@
         "to": 20180,
         "reason": "GR #1663: the GPU section's standing rows, the fold's GPU step the projection calls, and the corpus test",
         "issue": "#1663"
+      },
+      {
+        "from": 20180,
+        "to": 20220,
+        "reason": "a standing worker closes on worker.departed",
+        "issue": "#1609"
       }
     ]
   },
@@ -2259,7 +2265,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1847157,
+    "bytes": 1847772,
     "raises": [
       {
         "from": 1430600,
@@ -2362,6 +2368,12 @@
         "to": 1847157,
         "reason": "GR #1663: the GPU section's standing rows, the fold's GPU step the projection calls, and the corpus test",
         "issue": "#1663"
+      },
+      {
+        "from": 1847157,
+        "to": 1847772,
+        "reason": "a standing worker closes on worker.departed",
+        "issue": "#1609"
       }
     ]
   }

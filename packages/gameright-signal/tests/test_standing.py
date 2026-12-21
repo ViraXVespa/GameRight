@@ -78,6 +78,17 @@ class StandingRowTests(unittest.TestCase):
         self.assertTrue(health.chain_ok)
         self.assertTrue(self.journal.verify().ok)
 
+    def test_a_departure_closes_the_standing_worker(self):
+        self.journal.append(event(
+            "d1", "worker.started", NOW - 20, worker="w9",
+            sub_contact="GameRight desk", summary="worker started"))
+        self.journal.append(event(
+            "d2", "worker.departed", NOW - 5, worker="w9",
+            sub_contact="GameRight desk", summary="worker departed"))
+        _head, record = self.journal.standing_record(NOW)
+        self.assertFalse(record["workers"]["GameRight desk|w9"]["open"])
+        self.assertEqual(record["counts"]["workers"], 0)
+
     def test_lookups_use_the_event_indexes(self):
         self.journal.append(event("s1", "worker.started", NOW, worker="w1"))
         type_plan = " ".join(

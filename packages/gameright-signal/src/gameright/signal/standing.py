@@ -296,7 +296,7 @@ def project(db, event, seq: int, *, postgres: bool) -> None:
     _project_item(c, e, ref, desk)
     if e.get("worker") and desk:
         _project_worker(c, e, n, desk, ref)
-        if n in ("worker started", "worker finished"):
+        if n in ("worker started", "worker finished", "worker departed"):
             c.exec(
                 "INSERT INTO standing_desks (name, last_at) VALUES (?, ?)"
                 " ON CONFLICT (name) DO UPDATE SET"
@@ -416,7 +416,7 @@ def _project_worker(c: _DB, e: dict, n: str, desk: str, ref: dict | None) -> Non
         open_flag = 1
         open_item = item_key or open_item
         readonly = 1 if (e.get("refs") or {}).get("readonly") else 0
-    elif n == "worker finished":
+    elif n in ("worker finished", "worker departed"):
         open_flag = 0
         open_item = None
     if n == "worker activity":
