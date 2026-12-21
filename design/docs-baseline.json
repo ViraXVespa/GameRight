@@ -2063,7 +2063,7 @@
  },
  {
     "component": "doors",
-    "bytes": 73358,
+    "bytes": 73607,
     "raises": [
       {
         "from": null,
@@ -2160,12 +2160,18 @@
         "to": 73358,
         "reason": "generic MCP and Grok pages re-derived over current main",
         "issue": "#1601"
+      },
+      {
+        "from": 73358,
+        "to": 73607,
+        "reason": "Grok Build setup walk added under the signal door",
+        "issue": "#1318"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 863267,
+    "bytes": 874421,
     "raises": [
       {
         "from": null,
@@ -3000,6 +3006,12 @@
         "to": 863267,
         "reason": "the guided setup's growth (GR #1556) composed with current main at the merge-up \u2014 GR #1586's token component landed under the guide: each raise chains from current main's recorded size to the merged tree's standing size",
         "issue": "#1556"
+      },
+      {
+        "from": 863267,
+        "to": 874421,
+        "reason": "Grok Build setup walk added under the signal door",
+        "issue": "#1318"
       }
     ]
   },
