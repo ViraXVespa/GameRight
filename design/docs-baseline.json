@@ -205,7 +205,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 44973,
+    "bytes": 44964,
     "raises": [
       {
         "from": null,
@@ -2063,7 +2063,7 @@
  },
  {
     "component": "doors",
-    "bytes": 73358,
+    "bytes": 73349,
     "raises": [
       {
         "from": null,
