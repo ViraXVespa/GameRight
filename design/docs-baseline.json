@@ -403,7 +403,7 @@
  },
  {
     "path": "docs/core.md",
-    "bytes": 41028,
+    "bytes": 41618,
     "raises": [
       {
         "from": 15484,
@@ -578,6 +578,12 @@
         "to": 41028,
         "reason": "the MCP freshness read and the setup and walk forms (GR #1665)",
         "issue": "#1665"
+      },
+      {
+        "from": 41028,
+        "to": 41618,
+        "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
+        "issue": "#1676"
       }
     ]
   },
@@ -2189,7 +2195,7 @@
   },
  {
     "component": "guides",
-    "bytes": 880410,
+    "bytes": 881000,
     "raises": [
       {
         "from": null,
@@ -3054,6 +3060,12 @@
         "to": 880410,
         "reason": "The run-plan account in docs/prove.md grows by the standing-verdicts rule's own statement (issue #1652): the design record moves with the change it documents; re-banked under the current pair on the second merge-up.",
         "issue": "#1652"
+      },
+      {
+        "from": 880410,
+        "to": 881000,
+        "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
+        "issue": "#1676"
       }
     ]
   },

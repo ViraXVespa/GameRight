@@ -1493,6 +1493,43 @@ class BoardSnapshotTests(TreeCase):
         self.assertIn("board snapshot", text)
         self.assertIn("pen-piece", text)
 
+    def test_snapshot_render_reads_no_board_live(self):
+        # Issue #1676: the snapshot holds the whole board read —
+        # records, row evidence, closing PRs — so a render
+        # standing on it makes no `gh` call at all. Before the
+        # cure, the second pass re-read the row evidence (one
+        # body-and-comments view per cited issue) and the
+        # merged-PR list live, and paid nearly the whole board
+        # read a second time.
+        snap = self.root / "board.json"
+        gh = clean_gh()
+        found = self.run_render(gh, board_records_out=str(snap))
+        self.assertEqual(found.status, "PASS", found.lines)
+        before = self.surfaces()
+        silent = FakeGh()
+        found = self.run_render(silent, board_records=str(snap))
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(silent.calls, [])
+        self.assertEqual(self.surfaces(), before)
+
+    def test_snapshot_without_evidence_degrades_named(self):
+        # A records-only snapshot — captured before the row
+        # evidence and the closing-PR read joined the one
+        # board read — cannot stand for a whole derivation,
+        # and the refusal names what it lacks.
+        snap = self.root / "board.json"
+        gh = clean_gh()
+        self.run_render(gh, board_records_out=str(snap))
+        data = json.loads(snap.read_text(encoding="utf-8"))
+        del data["evidence"]
+        del data["closing_prs"]
+        snap.write_text(json.dumps(data), encoding="utf-8")
+        found = self.run_render(gh, board_records=str(snap))
+        text = "\n".join(found.lines)
+        self.assertIn("state NOT derived", text)
+        self.assertIn("board snapshot", text)
+        self.assertIn("row evidence", text)
+
 
 class DriftReadTests(TreeCase):
     def setUp(self):
