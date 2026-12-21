@@ -1652,6 +1652,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/departure.py",
+    "bytes": 10508,
+    "raises": [
+      {
+        "from": null,
+        "to": 10508,
+        "reason": "the departure supervisor and its journal-equality tests, completed at the resumed landing: the cure commit growth the frozen merge-up had not yet banked",
+        "issue": "#1609"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
     "bytes": 16869
   },
@@ -2198,6 +2210,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_departure.py",
+    "bytes": 10760,
+    "raises": [
+      {
+        "from": null,
+        "to": 10760,
+        "reason": "the departure supervisor and its journal-equality tests, completed at the resumed landing: the cure commit growth the frozen merge-up had not yet banked",
+        "issue": "#1609"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_emit_command.py",
     "bytes": 14541
   },
@@ -2627,7 +2651,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1936715,
+    "bytes": 1940245,
     "raises": [
       {
         "from": 1430600,
@@ -2777,6 +2801,12 @@
         "from": 1935624,
         "to": 1936715,
         "reason": "the page fold closes a worker on worker.departed",
+        "issue": "#1609"
+      },
+      {
+        "from": 1936715,
+        "to": 1940245,
+        "reason": "the departure supervisor and its journal-equality tests, completed at the resumed landing: the cure commit growth the frozen merge-up had not yet banked",
         "issue": "#1609"
       }
     ]
