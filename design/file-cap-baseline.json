@@ -70,7 +70,7 @@
       {
         "from": 160884,
         "to": 161712,
-        "reason": "GR #1676's pull-form leg: the refuse-unless-asked pull (generateall.py, the generate command's --merge arg in definitions.py, its tests, and the docs/core.md account) \u2014 the phantom-merge cure weighed into GR #1676 beside the board-read cure",
+        "reason": "GR #1676's growth composed over current main, re-banked on the merge-up: the file-cap growth of both cure legs (the doc board-read files and the core pull-form files) banked as records appended to origin/main's standing chains, which stand untouched ahead of them",
         "issue": "#1676"
       }
     ]
@@ -156,7 +156,7 @@
       {
         "from": 23397,
         "to": 26903,
-        "reason": "GR #1676's pull-form leg: the refuse-unless-asked pull (generateall.py, the generate command's --merge arg in definitions.py, its tests, and the docs/core.md account) \u2014 the phantom-merge cure weighed into GR #1676 beside the board-read cure",
+        "reason": "GR #1676's growth composed over current main, re-banked on the merge-up: the file-cap growth of both cure legs (the doc board-read files and the core pull-form files) banked as records appended to origin/main's standing chains, which stand untouched ahead of them",
         "issue": "#1676"
       }
     ]
@@ -683,7 +683,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_found.py",
-    "bytes": 42230
+    "bytes": 42230,
+    "raises": [
+      {
+        "from": 42230,
+        "to": 43212,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_generate.py",
@@ -696,7 +704,7 @@
       {
         "from": 12595,
         "to": 14075,
-        "reason": "GR #1676's pull-form leg: the refuse-unless-asked pull (generateall.py, the generate command's --merge arg in definitions.py, its tests, and the docs/core.md account) \u2014 the phantom-merge cure weighed into GR #1676 beside the board-read cure",
+        "reason": "GR #1676's growth composed over current main, re-banked on the merge-up: the file-cap growth of both cure legs (the doc board-read files and the core pull-form files) banked as records appended to origin/main's standing chains, which stand untouched ahead of them",
         "issue": "#1676"
       }
     ]
@@ -1024,7 +1032,7 @@
       {
         "from": 222656,
         "to": 231813,
-        "reason": "GR #1676's cure: the roadmap board read made whole \u2014 the snapshot carries the row evidence and closing-PR map, and the capture reads concurrently (roadmap.py), with its snapshot tests (test_roadmap.py)",
+        "reason": "GR #1676's growth composed over current main, re-banked on the merge-up: the file-cap growth of both cure legs (the doc board-read files and the core pull-form files) banked as records appended to origin/main's standing chains, which stand untouched ahead of them",
         "issue": "#1676"
       }
     ]
@@ -1080,7 +1088,7 @@
       {
         "from": 135377,
         "to": 137135,
-        "reason": "GR #1676's cure: the roadmap board read made whole \u2014 the snapshot carries the row evidence and closing-PR map, and the capture reads concurrently (roadmap.py), with its snapshot tests (test_roadmap.py)",
+        "reason": "GR #1676's growth composed over current main, re-banked on the merge-up: the file-cap growth of both cure legs (the doc board-read files and the core pull-form files) banked as records appended to origin/main's standing chains, which stand untouched ahead of them",
         "issue": "#1676"
       }
     ]
@@ -1207,7 +1215,15 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 37774
+    "bytes": 37774,
+    "raises": [
+      {
+        "from": 37774,
+        "to": 38725,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/tests/test_ship.py",
@@ -1439,7 +1455,15 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_diffsemantics.py",
-    "bytes": 12745
+    "bytes": 12745,
+    "raises": [
+      {
+        "from": 12745,
+        "to": 13369,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/tests/test_facadegraph.py",
@@ -2369,8 +2393,14 @@
       },
       {
         "from": 5419016,
+        "to": 5419998,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      },
+      {
+        "from": 5419998,
         "to": 5424830,
-        "reason": "GR #1676's pull-form leg: the refuse-unless-asked pull (generateall.py, the generate command's --merge arg in definitions.py, its tests, and the docs/core.md account) \u2014 the phantom-merge cure weighed into GR #1676 beside the board-read cure",
+        "reason": "GR #1676's growth composed over current main, re-banked on the merge-up: the file-cap growth of both cure legs (the doc board-read files and the core pull-form files) banked as records appended to origin/main's standing chains, which stand untouched ahead of them",
         "issue": "#1676"
       }
     ]
@@ -2382,7 +2412,7 @@
       {
         "from": 874858,
         "to": 885773,
-        "reason": "GR #1676's cure: the roadmap board read made whole \u2014 the snapshot carries the row evidence and closing-PR map, and the capture reads concurrently (roadmap.py), with its snapshot tests (test_roadmap.py)",
+        "reason": "GR #1676's growth composed over current main, re-banked on the merge-up: the file-cap growth of both cure legs (the doc board-read files and the core pull-form files) banked as records appended to origin/main's standing chains, which stand untouched ahead of them",
         "issue": "#1676"
       }
     ]
@@ -2396,6 +2426,12 @@
         "to": 651532,
         "reason": "ship 4.8 version parse and declared-engine pin choice, split out of ship.py",
         "issue": "#1321"
+      },
+      {
+        "from": 651532,
+        "to": 652483,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
       }
     ]
   },
@@ -2424,6 +2460,12 @@
         "to": 1352639,
         "reason": "prove",
         "issue": "#1563"
+      },
+      {
+        "from": 1352639,
+        "to": 1353790,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
       }
     ]
   },
