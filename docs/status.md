@@ -918,10 +918,12 @@ with no journal hold at all reads **unrecorded** (a
 hand-set assignee: held on the board, its holder unknown
 to the journal) — or **scan-bounded** where fresh board
 activity stands inside the window: the journal leg reads
-through a windowed scan of the journal's tail (the newest
-50,000 events; the span stands in the read's provenance),
-and a scan-bounded reading says the holder may stand
-beyond the scan, so no machinery acts over it. The
+through the serve's composed claims read — one request
+over the newest 50,000 events, the answer composed at
+the serve with its span (issue #1691); the span stands
+in the read's provenance — and a scan-bounded reading
+says the holder may stand beyond the window, so no
+machinery acts over it. The
 journal leg is declared beside the form — `claims_journal:`
 names the publish door's base `url:` and the `actor:` its
 token authenticates; the token itself rides the run's

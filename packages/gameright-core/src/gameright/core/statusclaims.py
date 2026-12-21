@@ -140,9 +140,10 @@ lapse residue and the assignment an **assignment
 fossil**; an assignment with no journal hold reads
 **unrecorded**, or **scan-bounded** where fresh board
 activity stands inside the window — the journal read is
-a windowed scan, and no machinery acts over a hold it
-cannot see whole. An assignment board whose journal
-cannot be read stands unverified, never zero.
+the serve's composed read over its stated window, and
+no machinery acts over a hold it cannot see whole. An
+assignment board whose journal cannot be read stands
+unverified, never zero.
 
 The gate judges the standing board. Two claims that
 overlapped in the past but no longer stand live together
@@ -1078,12 +1079,13 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
             if span:
                 repo_entry["journal_span"] = span
                 journal_clauses.append(
-                    f"{repo}'s claim events read from the "
-                    f"journal's tail at {_iso(moment)}: seq "
-                    f"{span.get('from_seq')}–{span.get('latest')}, "
+                    f"{repo}'s claim events composed by the "
+                    f"serve in one request at {_iso(moment)}: "
+                    f"seq {span.get('from_seq')}–"
+                    f"{span.get('latest')}, "
                     f"{span.get('scanned')} events scanned, "
                     f"{span.get('claim_events')} claim events "
-                    "found (the windowed scan's stated bound, "
+                    "found (the composed read's stated span, "
                     "issue #1460)"
                 )
         repos.append(repo_entry)
