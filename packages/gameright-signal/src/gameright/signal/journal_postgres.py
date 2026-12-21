@@ -480,13 +480,16 @@ class PostgresJournal:
         events = self.count()
         return self._frontier.result(events)
 
-    # -- the state view (GR #1260, the SQL-view form) --------
-    # The standing state the page consumes is computed at the
-    # journal, as the signal_state view (stateview.py): one
-    # query returning the state whole at the journal's head,
-    # so the endpoint's first call stands the page complete.
-    # The schema is versioned with the package and applied at
-    # open (apply_state_schema, called from __init__).
+    # -- the state reads (GR #1260's door, GR #1656's form) --
+    # The standing state the page consumes is composed at the
+    # journal from the standing rows, by the reads below: the
+    # record whole at the journal's head, so the endpoint's
+    # first call stands the page complete. The SQL-view form
+    # this door first carried — the signal_state view
+    # (stateview.py) returning the state in one query —
+    # stands retired (GR #1656, completed by GR #1682). The
+    # schema is versioned with the package and applied whole
+    # at every open.
     #
     # The state reads run on their own connections, never
     # the journal's (GR #1300): a state computation at the
