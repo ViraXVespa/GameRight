@@ -251,9 +251,6 @@ CLASS: dict[str, Entry] = {
         (("record", False), ("run", False)), "the proof read, unrecorded"
     ),
     "setup starter": _handler(STAND_DOWN),
-    "setup warm-venv": _down(
-        "The warm-venv surface", "its venv materialization"
-    ),
     # status — the packet takes its read form in its handler
     # (issue #944); the claim family stands down in theirs.
     # populate and bot-status honour --dry-run; friction-scrape

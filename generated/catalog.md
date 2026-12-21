@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 210 commands · sha256: d218ba43e9868443fe7616b9decab1aa08c1e564a560a265cd66f31bd54f5dc7
+Producer: gameright 0.3.9 · registry: 209 commands · sha256: 5168205e11432b446296a16bd38f12da8398e53c027efbba490597ac3a832069
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1479,17 +1479,6 @@ Arguments:
 
 - `--root` (option, str) — Repo tree to verify (default: the project tree the working directory is in).
 - `--diff` (option, str) — Scope the read to a change set (issue #1399): a file holding `git diff --name-status` output — the dialect the changelog check consumes. Only the surfaces the change triggers are rendered, by the commit-time hook's own triggering discipline over the same declarations (a surface stands triggered when a changed path stands in its declared inputs or outputs; the baselines surface by its own rule); every surface not rendered is named not triggered, with the rule stated, so a scoped pass never reads as a full one. A diff file that cannot be read, or one naming no changed path, refuses the read in plain words rather than verifying nothing and passing. Without --diff the read stands over every declared surface, as it always has — the form a push, a manual run, and any caller without a diff receives.
-
-### `gameright setup warm-venv`
-
-Materialize a seat's tree venv from the shared warm template (issue #1480): the template — one venv per (repo, interpreter, extras) fingerprint under ~/.venvs/.warm/, holding the interpreter and the extras payload (Pillow by default) — is built once and reused by every seat whose fingerprint matches; the seat's own venv at --out is a copy of it with the template's path rewritten to its own, then only the seat-specific step runs, the tree's packages editable-installed against --root's tree, and an import proof. The run reports its own spans (template, copy, editable, proof, total). An --out that already stands refuses: a seat's environment is never overwritten.
-
-Arguments:
-
-- `--root` (option, str) — The seat's tree: the repo the venv serves and the tree its editable installs point at (default: the project tree the working directory is in).
-- `--out` (option, str, required) — The seat venv to materialize; it must not stand yet.
-- `--extra` (option, str, repeatable) — A third-party payload distribution the template carries (repeatable; default: Pillow, the GameRight seat form's payload). The tree's own packages are never extras — they are the editable loop.
-- `--rebuild` (flag) — Rebuild the template even when its fingerprint stands, and retire the repo's superseded templates after the new one proves.
 
 ## status — Report progress from watched-repo packets, and the Refactorer's worklist.
 
