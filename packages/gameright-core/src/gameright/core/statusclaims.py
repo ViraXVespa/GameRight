@@ -22,18 +22,27 @@ record and gates it:
 
 **The grammar** is the protocol's canonical format: a
 comment opening with ``/claim`` (its first non-blank line)
-and carrying ``Agent:`` / ``Row:`` / ``Date:`` lines. The
+and carrying ``Agent:`` and ``Date:`` lines, plus the
+ledger line that is actually in force. GameRight's claim
+act posts ``Row:`` (``<system> — batch: <name>``, or the
+door form ``none — door:<door>``). An Address-form comment
+carries ``Address:`` instead — a door, a ``door.job``
+address, or an exception word (``programme``, ``none``,
+``underdetermined``) — and the ledger reads that line too.
+A comment that carries both must name the same claim. The
 Active Work cross-check (step 1, ``statusactive``) reads
 the grammar loosely — a claim counts there on a valid date
 alone, because that check only asks whether a stream has
-live work. The ledger is the full-grammar reader: all three
-fields are required, the ``Row:`` line's shape is parsed
-out (``<system> — batch: <name>``, or the door form
-``none — door:<door>``), and a comment that opens with
-``/claim`` but fails the grammar — a field missing or
-empty, a date that is not a real YYYY-MM-DD date — is a
+live work. The ledger is the full-grammar reader: a
+comment that opens with ``/claim`` but fails the grammar
+— a field missing or empty, a date that is not a real
+YYYY-MM-DD date, the two lines disagreeing — is a
 **malformed** record of its own class, named with its
-defect, never guessed into validity.
+defect, never guessed into validity. The door slot on the
+claim act accepts a name only when ``design/routes.yaml``
+names that door; this reader still parses a Row comment
+whose door token the map does not name, so a hold already
+on the board stays a hold.
 
 **Liveness** is step 1's definition, extended by the half
 step 1 deferred to this step. A claim is live while its
@@ -204,13 +213,15 @@ LAPSE = statusactive.LAPSE
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _BATCH_SEP = " — batch:"
 _DOOR_PREFIX = "none — door:"
+_ADDRESS_EXCEPTIONS = frozenset({"programme", "none", "underdetermined"})
 
 PROVENANCE = (
     "boards read through `gh` at {at}: open issues with "
     "their comments from `gh issue list --state open "
     "--json number,comments`, parsed in the contributor "
     "protocol §3 grammar (a comment opening /claim, with "
-    "Agent:/Row:/Date: lines; a comment opening /release, "
+    "Agent: and Date: lines and either an Address: line or "
+    "a Row: line; a comment opening /release, "
     "with Agent:/Date: lines, ending its agent's hold); open PRs from `gh pr list "
     "--state open --json number,title,body,createdAt,"
     "updatedAt`, a PR referencing an issue by its #number "
@@ -226,38 +237,16 @@ PROVENANCE = (
 # ---------------------------------------------------------------------------
 
 
-def parse_claim_record(body: object) -> dict | None:
-    """One comment's claim, in the full protocol §3 grammar.
+def _parse_row_fields(row_line: str) -> dict:
+    """The ``Row:`` line's fields, or a malformed defect.
 
-    None when the comment is not a claim comment at all (it
-    does not open with ``/claim``). A claim comment that
-    fails the grammar returns ``{"malformed": <the defect,
-    in plain words>}`` — a missing or empty ``Agent:``,
-    ``Row:`` or ``Date:`` field, a door form naming no
-    door, a date that is not a real YYYY-MM-DD date. A
-    well-formed claim returns its fields: ``agent``, the
-    ``row`` system (``"none"`` for door-keyed work), the
-    ``batch`` ("" when the Row line names none), the
-    ``door`` ("" unless door-keyed), and the ``date``."""
-    if not isinstance(body, str):
-        return None
-    lines = [line.strip() for line in body.splitlines()]
-    lines = [line for line in lines if line]
-    if not lines or lines[0] != "/claim":
-        return None
-    fields: dict[str, str] = {}
-    for line in lines[1:]:
-        for key in ("Agent", "Row", "Date"):
-            if key not in fields and line.startswith(key + ":"):
-                fields[key] = line.partition(":")[2].strip()
-    agent = fields.get("Agent")
-    if agent is None:
-        return {"malformed": "it carries no Agent: line"}
-    if not agent:
-        return {"malformed": "its Agent: line names no agent"}
-    row_line = fields.get("Row")
-    if row_line is None:
-        return {"malformed": "it carries no Row: line"}
+    The shape is unchanged from the claim act's own
+    block: ``<system> — batch: <name>``, or
+    ``none — door:<door>``. The door token is kept
+    whole. Whether that token is a door in
+    ``design/routes.yaml`` is the claim act's check;
+    this reader does not drop a hold for a token the
+    map does not name."""
     if not row_line:
         return {"malformed": "its Row: line is empty"}
     row, batch, door = row_line, "", ""
@@ -272,6 +261,170 @@ def parse_claim_record(body: object) -> dict | None:
         batch = batch.strip()
         if not row:
             return {"malformed": "its Row: line names no system"}
+    return {
+        "row": row,
+        "batch": batch,
+        "door": door,
+        "job": "",
+        "exception": "",
+    }
+
+
+def _parse_address_fields(address: str) -> dict:
+    """The ``Address:`` line's fields, or a malformed defect.
+
+    A door, a ``door.job`` address, or an exception word
+    (``programme``, ``none``, ``underdetermined``). The
+    optional batch is the same ``— batch:`` separator the
+    Row line uses. The door is the name before the dot;
+    the job is the rest, and it is not a second door list."""
+    if not address:
+        return {"malformed": "its Address: line is empty"}
+    left, batch = address, ""
+    if _BATCH_SEP in address:
+        left, _sep, batch = address.rpartition(_BATCH_SEP)
+        left, batch = left.strip(), batch.strip()
+        if not left:
+            return {"malformed": "its Address: line names no address"}
+        if not batch:
+            return {"malformed": "its Address: line names no batch"}
+    else:
+        left = address.strip()
+    if left in _ADDRESS_EXCEPTIONS:
+        return {
+            "row": "none",
+            "batch": batch,
+            "door": "",
+            "job": "",
+            "exception": left,
+        }
+    name, dot, job = left.partition(".")
+    name, job = name.strip(), job.strip()
+    if (
+        not name
+        or any(ch.isspace() for ch in name)
+        or (dot and not job)
+        or "." in job
+        or any(ch.isspace() for ch in job)
+    ):
+        return {
+            "malformed": (
+                "its Address: line is not a door, a "
+                "door.job address, or an exception word "
+                "(programme, none, underdetermined)"
+            )
+        }
+    return {
+        "row": "none",
+        "batch": batch,
+        "door": name,
+        "job": job,
+        "exception": "",
+    }
+
+
+def _same_claim(left: dict, right: dict) -> bool:
+    return all(
+        left.get(key, "") == right.get(key, "")
+        for key in ("row", "batch", "door", "job")
+    )
+
+
+def _bind_door(parsed: dict, doors: set[str] | None) -> dict:
+    """Refuse a door the supplied set does not name.
+
+    ``doors`` is None when the caller is reading a
+    ledger it must not rewrite — a past door token
+    stays a claim. The claim act passes the set it
+    read from ``design/routes.yaml`` so a block it is
+    about to post cannot name a door the file does
+    not."""
+    if "malformed" in parsed or doors is None:
+        return parsed
+    door = parsed.get("door") or ""
+    if door and door not in doors:
+        return {
+            "malformed": (
+                f"its door {door} is not a door in "
+                "design/routes.yaml. The door slot "
+                "accepts a name only when that file "
+                "names the door. A task-group name is "
+                "not a door."
+            )
+        }
+    return parsed
+
+
+def parse_claim_record(
+    body: object, doors: set[str] | None = None
+) -> dict | None:
+    """One comment's claim, in the full protocol §3 grammar.
+
+    None when the comment is not a claim comment at all (it
+    does not open with ``/claim``). A claim comment that
+    fails the grammar returns ``{"malformed": <the defect,
+    in plain words>}`` — a missing or empty ``Agent:`` or
+    ``Date:``, neither an ``Address:`` nor a ``Row:`` line,
+    the two lines naming different claims, a door form
+    naming no door, a date that is not a real YYYY-MM-DD
+    date. When ``doors`` is given, a door that set does
+    not name is malformed too. A well-formed claim returns
+    its fields: ``agent``, the ``row`` system (``"none"``
+    for door-keyed work), the ``batch`` ("" when the line
+    names none), the ``door`` ("" unless door-keyed; on an
+    address, the name before the dot), ``job`` ("" unless
+    the address is ``door.job``), ``exception`` ("" unless
+    the address is an exception word), and the ``date``."""
+    if not isinstance(body, str):
+        return None
+    lines = [line.strip() for line in body.splitlines()]
+    lines = [line for line in lines if line]
+    if not lines or lines[0] != "/claim":
+        return None
+    fields: dict[str, str] = {}
+    for line in lines[1:]:
+        for key in ("Agent", "Address", "Row", "Date"):
+            if key not in fields and line.startswith(key + ":"):
+                fields[key] = line.partition(":")[2].strip()
+    agent = fields.get("Agent")
+    if agent is None:
+        return {"malformed": "it carries no Agent: line"}
+    if not agent:
+        return {"malformed": "its Agent: line names no agent"}
+    address_line = fields.get("Address")
+    row_line = fields.get("Row")
+    if address_line is None and row_line is None:
+        return {
+            "malformed": (
+                "it carries no Address: line and no Row: line"
+            )
+        }
+    address_fields = (
+        _parse_address_fields(address_line)
+        if address_line is not None
+        else None
+    )
+    row_fields = (
+        _parse_row_fields(row_line) if row_line is not None else None
+    )
+    if address_fields is not None and "malformed" in address_fields:
+        return address_fields
+    if row_fields is not None and "malformed" in row_fields:
+        return row_fields
+    if address_fields is not None and row_fields is not None:
+        if not _same_claim(address_fields, row_fields):
+            return {
+                "malformed": (
+                    "its Address: line and its Row: line do "
+                    "not name the same claim"
+                )
+            }
+        parsed = {**row_fields, **address_fields}
+    else:
+        parsed = address_fields or row_fields or {}
+    parsed = _bind_door(parsed, doors)
+    if "malformed" in parsed:
+        return parsed
     date_text = fields.get("Date")
     if date_text is None:
         return {"malformed": "it carries no Date: line"}
@@ -291,13 +444,9 @@ def parse_claim_record(body: object) -> dict | None:
                 "real date"
             )
         }
-    return {
-        "agent": agent,
-        "row": row,
-        "batch": batch,
-        "door": door,
-        "date": date_text,
-    }
+    parsed["agent"] = agent
+    parsed["date"] = date_text
+    return parsed
 
 
 def parse_release_record(body: object) -> dict | None:
@@ -509,6 +658,8 @@ def issue_ledger(
                     "row": current_parsed["row"],
                     "batch": current_parsed["batch"],
                     "door": current_parsed["door"],
+                    "job": current_parsed.get("job", ""),
+                    "exception": current_parsed.get("exception", ""),
                     "date": current_parsed["date"],
                     "since": _iso(first_at),
                     "claimed_at": _iso(last_at),
@@ -536,6 +687,8 @@ def issue_ledger(
                 "row": current_parsed["row"],
                 "batch": current_parsed["batch"],
                 "door": current_parsed["door"],
+                "job": current_parsed.get("job", ""),
+                "exception": current_parsed.get("exception", ""),
                 "date": current_parsed["date"],
                 "since": _iso(first_at),
                 "claimed_at": _iso(last_at),
@@ -1080,9 +1233,17 @@ def _display(repo: str) -> str:
 
 
 def _scope_words(claim: dict) -> str:
-    if claim["door"]:
-        return f"door {claim['door']} (no row)"
-    if claim["batch"]:
+    door = claim.get("door") or ""
+    job = claim.get("job") or ""
+    if door:
+        name = f"{door}.{job}" if job else door
+        if claim.get("batch"):
+            return f"door {name}, batch {claim['batch']}"
+        return f"door {name} (no row)"
+    exception = claim.get("exception") or ""
+    if exception:
+        return f"no door ({exception})"
+    if claim.get("batch"):
         return f"row {claim['row']}, batch {claim['batch']}"
     return f"row {claim['row']}"
 
