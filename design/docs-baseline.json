@@ -205,7 +205,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 44973,
+    "bytes": 44964,
     "raises": [
       {
         "from": null,
@@ -2063,7 +2063,7 @@
  },
  {
     "component": "doors",
-    "bytes": 73607,
+    "bytes": 73598,
     "raises": [
       {
         "from": null,
@@ -2162,9 +2162,9 @@
         "issue": "#1601"
       },
       {
-        "from": 73358,
-        "to": 73607,
-        "reason": "Grok Build setup walk added under the signal door",
+        "from": 73349,
+        "to": 73598,
+        "reason": "Grok Build signal walk (GR #1318): the new guide under the guide tier and the signal door's new job, re-banked over current main at the PR #1654 review merge-up",
         "issue": "#1318"
       }
     ]
@@ -3010,7 +3010,7 @@
       {
         "from": 863267,
         "to": 874421,
-        "reason": "Grok Build setup walk added under the signal door",
+        "reason": "Grok Build signal walk (GR #1318): the new guide under the guide tier and the signal door's new job, re-banked over current main at the PR #1654 review merge-up",
         "issue": "#1318"
       }
     ]

@@ -1374,8 +1374,8 @@
       {
         "from": 46016,
         "to": 46317,
-        "reason": "the guided setup's growth (GR #1556) composed with current main at the merge-up \u2014 GR #1586's token component landed under the guide: each raise chains from current main's recorded size to the merged tree's standing size",
-        "issue": "#1556"
+        "reason": "Merge-up union with PR #1651 (GR #1556) under the words rework: the combined tree's file-cap growth re-banked record by record under the current pair",
+        "issue": "#1596"
       }
     ]
   },
@@ -1420,8 +1420,8 @@
       {
         "from": 20352,
         "to": 20798,
-        "reason": "the guided setup's growth (GR #1556) composed with current main at the merge-up \u2014 GR #1586's token component landed under the guide: each raise chains from current main's recorded size to the merged tree's standing size",
-        "issue": "#1556"
+        "reason": "Merge-up union with PR #1651 (GR #1556) under the words rework: the combined tree's file-cap growth re-banked record by record under the current pair",
+        "issue": "#1596"
       }
     ]
   },
@@ -1606,8 +1606,8 @@
       {
         "from": 75166,
         "to": 75918,
-        "reason": "the guided setup's growth (GR #1556) composed with current main at the merge-up \u2014 GR #1586's token component landed under the guide: each raise chains from current main's recorded size to the merged tree's standing size",
-        "issue": "#1556"
+        "reason": "Merge-up union with PR #1651 (GR #1556) under the words rework: the combined tree's file-cap growth re-banked record by record under the current pair",
+        "issue": "#1596"
       }
     ]
   },
@@ -1680,8 +1680,8 @@
       {
         "from": 16669,
         "to": 21537,
-        "reason": "the guided setup's growth (GR #1556) composed with current main at the merge-up \u2014 GR #1586's token component landed under the guide: each raise chains from current main's recorded size to the merged tree's standing size",
-        "issue": "#1556"
+        "reason": "Merge-up union with PR #1651 (GR #1556) under the words rework: the combined tree's file-cap growth re-banked record by record under the current pair",
+        "issue": "#1596"
       }
     ]
   },
@@ -2248,6 +2248,12 @@
         "to": 2855469,
         "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
         "issue": "#1586"
+      },
+      {
+        "from": 1786952,
+        "to": 1803869,
+        "reason": "Merge-up union with PR #1651 (GR #1556) under the words rework: the combined tree's file-cap growth re-banked record by record under the current pair",
+        "issue": "#1596"
       }
     ]
   }

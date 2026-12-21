@@ -8993,7 +8993,9 @@ _SIGNALING_STORY_JS_TEMPLATE = """\
 # pages: the template above carries a /*__NOTES__*/ slot, and
 # each page binds it with its own edit notes. The story
 # page's notes stand as they landed with GR #1571's cures;
-# the words page's carry its own two edits (GR #1596).
+# the words page's carry its own edits (GR #1596: the colour,
+# the naming, the rework of 2026-12-20, and the founding
+# correction that followed it the same evening).
 STORY_NOTES_JS = """\
 {
     "1": { kicker: "Edit note 1 \u00b7 the setup, added",
@@ -9011,7 +9013,13 @@ WORDS_NOTES_JS = """\
     "1": { kicker: "Edit note 1 \u00b7 the colour",
       text: "The Author\u2019s text stands in magenta \u2014 #FF00FF \u2014 on the Author\u2019s direction, 2026-12-20." },
     "2": { kicker: "Edit note 2 \u00b7 the naming",
-      text: "Through the tale\u2019s narration, the Author\u2019s pronouns are replaced with \u201cthe Author\u201d, and \u201cmain\u201d is named \u201cMain Chat\u201d \u2014 on the Author\u2019s direction, 2026-12-20. Quotations and the accounts keep their own words." }
+      text: "Through the tale\u2019s narration, the Author\u2019s pronouns are replaced with \u201cthe Author\u201d, and \u201cmain\u201d is named \u201cMain Chat\u201d \u2014 on the Author\u2019s direction, 2026-12-20. Quotations and the accounts keep their own words." },
+    "3": { kicker: "Edit note 3 \u00b7 the rework",
+      text: "This tale first opened on December 19, and its first and last chapters were one event. On the Author\u2019s findings, 2026-12-20, it is reworked: it opens at the founding ask itself, the December 19 direction stands in its own place, and tonight\u2019s handover stands as its latest chapter." },
+    "4": { kicker: "Edit note 4 · her account, tonight",
+      text: "This account was added after the tale stood reworked: the Author stated the design philosophy in the Marketing chat on 2026-12-20. It stands in the Author’s own words; the narration around it is unchanged." },
+    "5": { kicker: "Edit note 5 \u00b7 the founding, corrected",
+      text: "This chapter first reported the founding ask\u2019s words lost, on a completed dig. The house\u2019s audit programme found them the same evening, in the main chat\u2019s own transcript; the chapter is rebuilt on the ask itself. The dig\u2019s corrected result stands in the landing record on this page\u2019s issue \u2014 corrected, not erased." }
   }"""
 
 SIGNALING_STORY_JS = _SIGNALING_STORY_JS_TEMPLATE.replace(
