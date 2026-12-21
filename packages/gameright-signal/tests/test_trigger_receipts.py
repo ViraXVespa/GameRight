@@ -262,10 +262,11 @@ def check_run_body() -> bytes:
 class WebhookCheckRunReceiptTests(unittest.TestCase):
     """The settled red at the intake's own door (GR #1479,
     and GR #1514's shrink): a check-run delivery whose head
-    stands settled red derives its ``ci.red`` and earns no
-    quiet receipt; one whose head has not settled red keeps
-    the receipt — its class is the genuinely unmoved, and it
-    shrinks by exactly the settled reds."""
+    stands settled red derives its ``ci.red`` (and, since
+    GR #1698, its settlement record ``ci.settled``) and
+    earns no quiet receipt; one whose head has not settled
+    red keeps the receipt — its class is the genuinely
+    unmoved, and it shrinks by exactly the settled reds."""
 
     RED_RUNS = [
         {"name": "tests", "status": "completed", "conclusion": "failure", "suite": 55},
@@ -311,9 +312,10 @@ class WebhookCheckRunReceiptTests(unittest.TestCase):
     def test_a_settled_red_derives_its_event_and_no_receipt(self):
         status, payload = self.post(check_run_body())
         self.assertEqual(status, 200)
-        self.assertEqual(payload["appended"], 1)
-        self.assertEqual([ev.type for ev in self.events()], ["ci.red"])
-        self.assertEqual(self.events()[0].refs["pr"], 11)
+        self.assertEqual(payload["appended"], 2)
+        self.assertEqual(
+            [ev.type for ev in self.events()], ["ci.settled", "ci.red"])
+        self.assertEqual(self.events()[1].refs["pr"], 11)
 
     def test_a_red_so_far_delivery_keeps_its_quiet_receipt(self):
         self.facts = ([

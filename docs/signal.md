@@ -85,7 +85,9 @@ signal privacy`, refreshed on the census rhythm, never a
 hand-kept list — name the marked repos, and every read
 form's answer (`/state`, `/feed`, `/tail`, and any
 derivation of them) passes through the censorship before
-it is sent. A marked repo stands present as a censored
+it is sent. One read refuses instead of censoring: the
+pr-verdict read below, whose answer is a marked repo's
+content in derived form and cannot be censored piecemeal. A marked repo stands present as a censored
 entry: its name reads as the marker, its items carry the
 standing censored title, and none of its content strings —
 titles, bodies, comment text, branch names — leave the
@@ -1151,6 +1153,56 @@ no supervisor could see as a failure. No second
 supervisor stands in the cure; the serve reads its own
 store, beside the pumps that already do.
 
+## The pr-verdict read (GR #1698)
+
+The Author's ruling: "PR watchers shouldn't be polling
+at all... That's not how a signal system works." The
+verdict a seat used to poll GitHub for, per PR per
+round, already stands in the journal — so the serve
+composes it: `GET /pr-verdict?repo=OWNER/REPO&pr=N
+[&issue=M]` answers one PR's verdict in `gameright
+status pr-verify`'s standing output form, and the
+command's serve form (`--serve`, see the status
+manual) asks it, spending no GitHub API. The
+composition (`prverdict.py`) is a read of the journal
+at request time, in the one projection's family: it
+folds the PR's movements — the latest PR movement's
+refs lifted into a PR payload, the latest settlement
+standing on the current head lifted into a check-runs
+payload — and judges them through the one judge
+(`gameright.core.statusprjudge`), so the serve's
+verdict cannot differ from the handed-read form's by
+door. The landing half rides the same composition: a
+merged movement dispatches to the judge's landing
+verdict, and a named closing issue's state reads from
+the journal's issue movements.
+
+The read is bounded by the head's own establishment:
+gathering scans backward from the journal's head and
+stops at the movement that established the head under
+judgement (or at the PR's opening), since no
+settlement for that head can stand earlier. Two
+states are the composition's own, because the journal
+states them positively: a head with no settlement in
+the record reads **unsettled** — the wait is the
+verdict — and a PR the journal carries no movement
+for reads **unknown**, never a silent green; the
+unknown is the read's one unbounded case, since
+saying nothing stands requires reading to the
+journal's start. A movement derived before the refs
+carried the verdict's facts reads as no record, never
+as a fabricated one. The route is public like the
+feed; a repo standing under the deployment's privacy
+marks is refused whole, the verdict's lines being the
+repo's content in derived form. Two remainders stand
+named on the card's face, not built: the poll path's
+`ci.green` carries the rollup word only and no run
+set, so the composition does not read it; and a
+same-verdict re-settlement on one head collapses to
+the first recorded settlement under the journal's
+dedupe discipline, as `ci.red`'s does — a re-run flip
+lands, a same-colour re-run does not re-record.
+
 ## The typed store (GR #1565)
 
 The chain's own traffic once stood dominated by its
@@ -1276,15 +1328,26 @@ claim nothing about what the store cannot see.
   while productive work waits), worker runtimes, the gates
   registry, and the flag surface. The principal's comment is a
   first-class event type of its own. A check-run delivery
-  derives the settlement's two events (GR #1479, GR #1538):
-  judged against the head's whole check set through the
-  watcher's verdict core, a settled red enters the journal
-  as `ci.red` and routes to the holding desk, and a settled
-  green enters as `ci.wake` — addressed to the one seat the
-  claims record names as holding an issue the PR references,
-  and to no one else, so the seat waiting on that green is
-  woken by the settlement itself instead of polling for it;
-  red-so-far and an unheld settled green derive nothing.
+  derives the settlement's events (GR #1479, GR #1538,
+  GR #1698): judged against the head's whole check set
+  through the watcher's verdict core, every settlement
+  enters the journal as its record, `ci.settled` — the
+  fact itself, holder-free, its judged run set riding its
+  refs — and the routing forms fire beside it: a settled
+  red enters as `ci.red` and routes to the holding desk,
+  and a settled green enters as `ci.wake` — addressed to
+  the one seat the claims record names as holding an issue
+  the PR references, and to no one else, so the seat
+  waiting on that green is woken by the settlement itself
+  instead of polling for it. The holder gate governs the
+  wake's addressing, never the record: an unheld settled
+  green records and wakes no one; red-so-far derives
+  nothing. A PR movement's refs likewise carry the
+  verdict's facts (head, state, merge instant,
+  mergeability reading, draft hold) — the journal
+  persists the envelope, never the source record, so
+  the facts a journal-side composition reads ride the
+  refs the derivation stamps.
 - **The worker runtime** runs two deliberately redundant paths.
   Desks report through the shipped dispatch/finish wrapper
   (`gameright signal emit`), which appends one record per act

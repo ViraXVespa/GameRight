@@ -486,7 +486,23 @@ def _pr_poll_events(
 ) -> list[Event]:
     events: list[Event] = []
     n = new["number"]
-    refs = {"pr": n}
+    # The verdict's facts ride the refs, as on the webhook
+    # path (github_webhook._pr_refs): the journal persists
+    # the envelope, never the source record, so the serve's
+    # pr-verdict composition (GR #1698) reads exactly these.
+    # The flat record carries no mergeable_state word and no
+    # draft hold — the definite flag stands in their place.
+    refs = {
+        "pr": n,
+        "head_sha": new.get("head_sha", ""),
+        "state": new.get("state", ""),
+        "merged": bool(new.get("merged")),
+        "merged_at": iso_ts(new["merged_at"]) if new.get("merged_at") else "",
+        "merge_commit_sha": "",
+        "draft": False,
+    }
+    if isinstance(new.get("mergeable"), bool):
+        refs["mergeable"] = new["mergeable"]
     updated = iso_ts(new.get("updated_at") or 0.0)
     if old is None:
         if new["state"] == "open":
