@@ -122,6 +122,7 @@ GATE_SPECIMENS: dict[str, tuple[dict, dict]] = {
     "ship mips": ({}, {"check": True}),
     "doc changelog": ({"action": "assemble"}, {"action": "check"}),
     "doc code-map": ({"action": "sync"}, {"action": "check"}),
+    "doc mcp-fresh": ({"refresh": True}, {}),
     "doc mcp-providers": ({"action": "enumerate"}, {"action": "list"}),
     "doc new": ({}, {"dry_run": True}),
     "doc patch": ({}, {"dry_run": True}),
