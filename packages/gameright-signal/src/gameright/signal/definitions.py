@@ -124,6 +124,15 @@ def register(registry: Registry) -> None:
         ),
     ))
     registry.register(_cmd(
+        "gh-access",
+        "The GitHub access token's standing read (issue #1586): the token component's verification act — the host's access classified from gh auth status plus one bounded read per watched repo: standing (account named, watched repos read back), absent (no gh, or no authentication standing), rejected (GitHub refuses the read), or cannot-read naming the repo. Read-only; the token's value is never read — the account login is the most it names.",
+        "gh_access_cmd",
+        args=(
+            Arg("repos", help="Comma-separated watched repos, e.g. owner/repo,owner/repo (without --deployment)."),
+            Arg("deployment", help="Deployment directory: the watched repos are its config's own."),
+        ),
+    ))
+    registry.register(_cmd(
         "board-reconcile",
         "The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. Under --apply with a journal named, the flags are also emitted into the journal as events and routed (issue #1183), and the grouping axis's flags are journal-carried, not posted (issue #1368).",
         "board_reconcile_cmd",

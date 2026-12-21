@@ -209,6 +209,7 @@ doors:
       reconciler: docs/signal.md
       measures: docs/signal.md
       merge-regen: docs/signal.md
+      gh-access: docs/signal.md
   slice:
     file: docs/slice.md
     read_when: the slice worker protocol — session-plan cards, the context index, or the packet

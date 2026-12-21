@@ -1145,7 +1145,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 89747,
+    "bytes": 92739,
     "raises": [
       {
         "from": null,
@@ -1506,6 +1506,12 @@
         "to": 89747,
         "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
         "issue": "#1538"
+      },
+      {
+        "from": 89747,
+        "to": 92739,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
       }
     ]
   },
@@ -2153,7 +2159,7 @@
   },
  {
     "component": "guides",
-    "bytes": 848703,
+    "bytes": 851695,
     "raises": [
       {
         "from": null,
@@ -2976,6 +2982,12 @@
         "to": 848703,
         "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
         "issue": "#1538"
+      },
+      {
+        "from": 848703,
+        "to": 851695,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
       }
     ]
   },

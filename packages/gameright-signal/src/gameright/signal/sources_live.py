@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import subprocess
 
+from .ghaccess import run_gh
 from .sources import (
     CommentRecord,
     IssueRecord,
@@ -26,11 +27,11 @@ from .sources import (
 
 
 def _gh_json(args: list[str]) -> list | dict:
-    proc = subprocess.run(
-        ["gh", "api", "--paginate", *args],
-        capture_output=True, text=True, check=True,
-    )
-    text = proc.stdout.strip()
+    # Through the one access boundary (ghaccess.run_gh,
+    # GR #1586): a failure on the token itself raises
+    # GitHubAccessRefused naming the component; any other
+    # failure raises the CalledProcessError it always did.
+    text = run_gh(["gh", "api", "--paginate", *args]).strip()
     if not text:
         return []
     # --paginate concatenates page bodies; each page is one JSON value.
