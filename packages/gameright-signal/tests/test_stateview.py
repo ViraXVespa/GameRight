@@ -1,21 +1,29 @@
-"""The SQL state view (GR #1260, the re-form): the standing
-state computed at the journal as an SQL view on the Postgres
-backend, held to the event fold's output on the same corpus.
+"""The SQL state view (GR #1260, the re-form; the form
+retired by GR #1656, completed by GR #1682): the standing
+state was computed at the journal as an SQL view on the
+Postgres backend, held to the event fold's output on the
+same corpus.
 
 The Author's direction (2026-12-18 19:58 CST, on #1260's
 face): "You should have an SQL view that gets everything it
 needs as the first call." So on the Postgres backend — the
-deployment's — the state the page consumes is computed by
+deployment's — the state the page consumes was computed by
 one query at the journal (stateview.py's signal_state view
 and its functions) and served as the endpoint's first call;
-statefold remains the fixture's judge and the serving form
-on the local backends. This suite is the parity gate for
+statefold remained the fixture's judge and the serving form
+on the local backends. This suite was the parity gate for
 that form: the view's record and the fold's record, over
-the fit suite's own parity corpus, must agree field by
+the fit suite's own parity corpus, had to agree field by
 field — subjects, triggers, counts, figures, and both
-series — and the cursor subjects the patch diffs must
-agree likewise. A divergence fails here, loudly, instead
-of drifting.
+series — and the cursor subjects the patch diffs had to
+agree likewise. A divergence failed here, loudly, instead
+of drifting. The form stands retired: the page reads
+standing rows, the view and its functions stand removed
+from the schema, and the parity tests stand retired with
+them (the suite's own skips). What stands live in this
+suite is the retirement's own gate — the series function
+gone and an append standing — and the specimens the
+standing reads carry.
 
 The corpus builders are the fit suite's own (tests/
 test_signaling_fit.py's parity_feed / parity_day_feed),
@@ -25,10 +33,11 @@ corpus without importing the browser suite.
 The canonical-identity specimen (GR #1282) stands apart
 from parity by design: a seat the desk's emissions name by
 its short id and the reader observes under its full UUID
-is one worker in the view — the records join on the
-canonical id, and a finished landing on the short record
-dissolves the seat. The fold carries no such join; the
-cure's home is the view, and this specimen is its proof.
+is one worker in the standing record — the records join on
+the canonical id, and a finished landing on the short
+record dissolves the seat. The fold carries no such join;
+the cure's home is the standing derivation, and this
+specimen is its proof.
 
 The server class stands only where
 ``GAMERIGHT_TEST_POSTGRES_DSN`` names a reachable server
