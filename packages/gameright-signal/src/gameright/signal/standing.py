@@ -11,6 +11,21 @@ The census is a single row, bumped by a trigger on insert,
 so ``/health`` and ``/feed`` report the event total without
 ``SELECT COUNT(*) FROM events``. A journal opened over rows
 the trigger never saw seeds that one row once, at open.
+
+The rows themselves prime the same way (GR #1690). A
+journal whose standing rows were never derived from its
+log — the deployment this build first shipped to, whose
+rows began empty over a full log at the switch; any fresh
+deployment; any loss of the derived tables — paints an
+empty house until new movements accumulate, and a worker
+whose next movement is its finish never appears at all.
+The open that finds the log standing with no prime record
+derives the rows from the log once, in the append path's
+own projected form, and writes the record; an open over a
+primed journal performs no replay. The prime is the one
+derivation's own past tense: the journal is the only
+source, and the rows are its projection, at append or at
+prime, never a second fold's.
 """
 
 from __future__ import annotations
@@ -18,17 +33,43 @@ from __future__ import annotations
 import json
 import time
 
+from .envelope import Event, UnknownSchema
 from .gpustanding import ensure_gpu, project_gpu, read_gpu
 from .statefold import (
     FIG_KIND_TYPES,
     HOUSE_DESKS,
+    STALE_AGE_SECONDS,
     desk_for,
     desk_name,
     desk_style,
     item_ref,
     item_title,
     norm_type,
+    type_class,
 )
+
+#: The series read's bound (GR #1690): the samples stand one
+#: per appended event, and the read that returns them whole
+#: grows with the journal — the deployment's read crossed
+#: 400,000 points and a ~30 MB body. The read strides its
+#: points to at most this many, first and last kept: the
+#: chart's shape stands, the body is bounded.
+SERIES_MAX_POINTS = 1440
+
+#: The worker-silence measure's bound (GR #1690): the
+#: journal panel carries how long worker traffic has been
+#: silent, read off the standing rows — the latest worker
+#: movement against the log's own head. Silence past this
+#: bound, while the journal itself still moves, is the
+#: named state ``workerSilent``: an absence read off the
+#: one source, not inferred per consumer.
+WORKER_SILENCE_SECONDS = 1800.0
+
+#: One prime chunk's events (GR #1690): the replay commits
+#: per chunk, so an interrupted prime leaves a self-
+#: consistent prefix standing and its resume re-derives
+#: whole — the record is written only by a completed prime.
+PRIME_CHUNK = 10000
 
 
 class _DB:
@@ -183,12 +224,29 @@ def ensure(db, *, postgres: bool, migrate: bool = True) -> None:
         )
         """
     )
+    c.exec(
+        """
+        CREATE TABLE IF NOT EXISTS standing_prime (
+            id INTEGER PRIMARY KEY,
+            primed_through INTEGER NOT NULL DEFAULT 0,
+            primed_at REAL
+        )
+        """
+    )
     if not postgres or migrate:
         c.exec(
             "CREATE INDEX IF NOT EXISTS events_by_type ON events(type)"
         )
         c.exec(
             "CREATE INDEX IF NOT EXISTS events_by_repo ON events(repo)"
+        )
+        # The read's hour (GR #1690): the journal panel's
+        # lastHour counts the log's trailing hour off this
+        # index, one bounded statement — the panel's figure
+        # is derived, never a scan and never a constant.
+        c.exec(
+            "CREATE INDEX IF NOT EXISTS events_by_occurred"
+            " ON events(occurred_at)"
         )
     c.exec(
         "CREATE INDEX IF NOT EXISTS standing_figure_hits_at "
@@ -285,6 +343,100 @@ def census_total(db, *, postgres: bool) -> int:
         "SELECT events_total FROM journal_census WHERE id = 1"
     )
     return int(row[0]) if row else 0
+
+
+def primed(db, *, postgres: bool) -> bool:
+    """Whether a completed prime's record stands (GR #1690).
+
+    The record is the prime's only word: written in the
+    completing chunk's commit, it says the standing rows
+    were derived from the log whole, through the seq it
+    names. Its absence over a standing log is the unprimed
+    state, whatever rows happen to stand.
+    """
+    row = _DB(db, postgres).one(
+        "SELECT id FROM standing_prime WHERE id = 1"
+    )
+    return row is not None
+
+
+def needs_prime(db, *, postgres: bool) -> bool:
+    """Whether the open owes this journal its prime: a log
+    standing (the census head past zero) with no completed
+    prime's record. A journal born empty owes none — its
+    rows accrue from birth, and its open writes the record
+    at zero instead (see :func:`prime`)."""
+    if primed(db, postgres=postgres):
+        return False
+    census = _DB(db, postgres).one(
+        "SELECT head_seq FROM journal_census WHERE id = 1"
+    )
+    return bool(census and int(census[0]) > 0)
+
+
+def prime(db, *, postgres: bool) -> dict:
+    """Derive the standing rows from the log, once (GR #1690).
+
+    The replay is the append path's own derivation —
+    :func:`project`, in seq order, over the whole log — so
+    a primed journal's rows are the rows its appends would
+    have built, by construction, not a second fold's. The
+    derived tables clear first; the census row's totals are
+    the trigger's and are not touched (its last-type and
+    last-at reset, and the replay rewrites them per event,
+    ending at the head's). Commits land per chunk, so an
+    interrupted prime leaves a self-consistent prefix; the
+    completion record writes only in the final chunk's
+    commit, so an interrupted prime's next open re-derives
+    whole rather than trusting the prefix. Envelopes the
+    journal's own reads dead-letter are skipped on the
+    same terms and counted. A journal born empty primes
+    trivially: no replay, the record at zero.
+    """
+    c = _DB(db, postgres)
+    for tbl in (
+        "standing_workers", "standing_items", "standing_triggers",
+        "standing_kinds", "standing_samples",
+        "standing_figure_hits", "standing_gpu",
+    ):
+        c.exec(f"DELETE FROM {tbl}")
+    c.exec("UPDATE standing_desks SET last_at = NULL")
+    c.exec(
+        "UPDATE journal_census SET last_type = '', last_at = NULL"
+        " WHERE id = 1"
+    )
+    db.commit()
+    dead = 0
+    done = 0
+    last = 0
+    while True:
+        rows = c.all(
+            "SELECT seq, envelope FROM events"
+            " WHERE seq > ? AND seq <= ? ORDER BY seq",
+            (last, last + PRIME_CHUNK),
+        )
+        if not rows:
+            break
+        for seq, envelope_text in rows:
+            last = int(seq)
+            try:
+                ev = Event.from_dict(json.loads(envelope_text))
+            except (UnknownSchema, ValueError, TypeError):
+                dead += 1
+                continue
+            project(db, ev, int(seq), postgres=postgres)
+            done += 1
+        db.commit()
+    c.exec(
+        "INSERT INTO standing_prime (id, primed_through, primed_at)"
+        " VALUES (1, ?, ?)"
+        " ON CONFLICT (id) DO UPDATE SET"
+        " primed_through = excluded.primed_through,"
+        " primed_at = excluded.primed_at",
+        (last, time.time()),
+    )
+    db.commit()
+    return {"events": done, "dead": dead, "primed_through": last}
 
 
 def project(db, event, seq: int, *, postgres: bool) -> None:
@@ -579,31 +731,127 @@ def read_record(db, *, postgres: bool, now: float | None = None) -> tuple[int, d
             "SELECT type, n FROM standing_kinds ORDER BY n DESC, type LIMIT 6"
         )
     ]
-    open_workers = sum(1 for w in workers.values() if w["open"])
+    gpu = read_gpu(c)
+    # The record's derivations (GR #1690): the figures the
+    # fold computed and this build read as constants — the
+    # journal's trailing hour, the job holders, the stale
+    # aging — derived here from the rows and the log's own
+    # head, in the fold's own rules (statefold's counts and
+    # _apply_stale, journal_evidence's hour). The corpus
+    # head is the log's latest movement, as the fold reads
+    # it: the figures are functions of the record's
+    # contents, the same in every form that builds the
+    # record over the same log.
+    head_row = c.one("SELECT MAX(occurred_at) FROM events")
+    head_at = (
+        float(head_row[0])
+        if head_row and head_row[0] is not None else None
+    )
+    last_hour = 0
+    if head_at is not None:
+        row = c.one(
+            "SELECT COUNT(*) FROM events WHERE occurred_at >= ?",
+            (head_at - 3600.0,),
+        )
+        last_hour = int(row[0]) if row else 0
+    gpu_jobs = gpu.get("jobs") or {}
+    for w in workers.values():
+        if not w["open"] or w["desk"] in HOUSE_DESKS:
+            continue
+        # The fold's job holder: an open worker standing
+        # on a job item, under no house desk — machinery,
+        # whose standing is the chain's. The job item
+        # stands on the channel's own job set where the
+        # channel carries it, else on its latest movement
+        # not being terminal (statefold._job_item_stands).
+        keys = list(w["items"])
+        if w["openItem"] and w["openItem"] not in keys:
+            keys.append(w["openItem"])
+        for key in keys:
+            item = items.get(key)
+            if item is None or item["kind"] != "job":
+                continue
+            job_key = key[4:] if key.startswith("job:") else key
+            job = gpu_jobs.get(job_key)
+            if job is not None:
+                stands = job.get("status") in ("queued", "running")
+            else:
+                work = item.get("workLatest") or {}
+                stands = type_class(work.get("type")) != "terminal"
+            if stands:
+                w["jobHolder"] = True
+                break
+    stale_count = 0
+    for w in workers.values():
+        if not w["open"] or w["jobHolder"] or w["last"] is None:
+            continue
+        # The fold's stale aging, the silent clause: the
+        # standing record carries no runtime sighting, so
+        # an open worker whose last movement stands more
+        # than the stale age behind the corpus head is
+        # stale, with staleSince its last movement.
+        if head_at is not None and (
+            head_at - float(w["last"]) > STALE_AGE_SECONDS
+        ):
+            w["stale"] = True
+            w["staleSince"] = w["last"]
+            stale_count += 1
+    # The worker-silence measure (GR #1690): worker
+    # traffic's latest movement, read off the standing
+    # rows, against the log's own head — and the named
+    # silent state, which stands only while the journal
+    # itself still moves (its latest movement inside the
+    # same bound): an absence read off the one source.
+    worker_last = max(
+        (float(w["last"]) for w in workers.values()
+         if w["last"] is not None),
+        default=None,
+    )
+    silent_seconds = (
+        head_at - worker_last
+        if head_at is not None and worker_last is not None else None
+    )
+    journal_fresh = (
+        head_at is not None and last_at is not None
+        and head_at - float(last_at) <= WORKER_SILENCE_SECONDS
+    )
+    worker_silent = bool(journal_fresh and (
+        worker_last is None
+        or (silent_seconds is not None
+            and silent_seconds > WORKER_SILENCE_SECONDS)
+    ))
     record = {
         "items": items,
         "workers": workers,
         "desks": desks,
-        "gpu": read_gpu(c),
+        "gpu": gpu,
         "triggers": {"fired": fired, "webhooks": {}, "reported": None},
         "counts": {
             "desks": len(desks),
-            "workers": open_workers,
-            "jobHolders": 0,
-            "workersStale": 0,
+            "workers": sum(
+                1 for w in workers.values()
+                if w["open"] and not w["jobHolder"] and not w["stale"]
+            ),
+            "jobHolders": sum(
+                1 for w in workers.values()
+                if w["open"] and w["jobHolder"]
+            ),
+            "workersStale": stale_count,
         },
         "windowEvents": total,
         "journal": {
             "total": total,
             "window": total,
-            "lastHour": 0,
+            "lastHour": last_hour,
             "latest": (
                 {"type": last_type, "at": last_at} if last_type else None
             ),
             "kinds": kinds,
+            "workerLastAt": worker_last,
+            "workerSilentSeconds": silent_seconds,
+            "workerSilent": worker_silent,
         },
         "figures": _figures(c, moment),
-        "series": series(db, postgres=postgres),
     }
     return head, record
 
@@ -635,6 +883,12 @@ def _figures(c: _DB, now: float) -> dict:
 
 
 def series(db, *, postgres: bool) -> dict:
+    """The samples series in the page's shape. The series
+    is not part of the state composition (GR #1690, the
+    Author's ruling: a state read carries current state
+    only) — it answers behind its own route, and past
+    SERIES_MAX_POINTS the points stride, so that read
+    stays bounded however long the history stands."""
     rows = _DB(db, postgres).all(
         "SELECT at, desks, workers, users FROM standing_samples"
         " ORDER BY at, id"
@@ -650,6 +904,16 @@ def series(db, *, postgres: bool) -> dict:
     ]
     if not pts:
         return {"t0": 0.0, "t1": 0.0, "pts": []}
+    if len(pts) > SERIES_MAX_POINTS:
+        # The bound (GR #1690): stride the points to the
+        # cap, first and last kept — the chart's shape
+        # stands over the whole span, and the read's body
+        # stops growing with the journal.
+        stride = -(-len(pts) // SERIES_MAX_POINTS)
+        bounded = pts[::stride]
+        if bounded[-1] is not pts[-1]:
+            bounded.append(pts[-1])
+        pts = bounded
     return {"t0": pts[0]["t"], "t1": pts[-1]["t"], "pts": pts}
 
 
