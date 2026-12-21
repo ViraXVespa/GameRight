@@ -997,7 +997,15 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 222656
+    "bytes": 231813,
+    "raises": [
+      {
+        "from": 222656,
+        "to": 231813,
+        "reason": "GR #1676's cure: the roadmap board read made whole \u2014 the snapshot carries the row evidence and closing-PR map, and the capture reads concurrently (roadmap.py), with its snapshot tests (test_roadmap.py)",
+        "issue": "#1676"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap_diagnose.py",
@@ -1045,7 +1053,15 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 135377
+    "bytes": 137135,
+    "raises": [
+      {
+        "from": 135377,
+        "to": 137135,
+        "reason": "GR #1676's cure: the roadmap board read made whole \u2014 the snapshot carries the row evidence and closing-PR map, and the capture reads concurrently (roadmap.py), with its snapshot tests (test_roadmap.py)",
+        "issue": "#1676"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_diagnose.py",
@@ -2333,7 +2349,15 @@
   },
   {
     "component": "doc",
-    "bytes": 874858
+    "bytes": 885773,
+    "raises": [
+      {
+        "from": 874858,
+        "to": 885773,
+        "reason": "GR #1676's cure: the roadmap board read made whole \u2014 the snapshot carries the row evidence and closing-PR map, and the capture reads concurrently (roadmap.py), with its snapshot tests (test_roadmap.py)",
+        "issue": "#1676"
+      }
+    ]
   },
   {
     "component": "godot",
