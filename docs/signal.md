@@ -1084,22 +1084,30 @@ Author, 2026-12-18: "You should have an SQL view that
 gets everything it needs as the first call."). The
 `signal_state` view and its functions
 (`gameright.signal.stateview`, versioned with the package
-and applied when a Postgres journal opens) return the
+and applied when a Postgres journal opens) returned the
 standing state whole in one statement — the record and
-the head it stands at together — and the endpoint serves
+the head it stands at together — and the endpoint served
 the view's rows as its first call, so on refresh the
-page stands complete from that call and nothing arrives
-in phases behind it. The patch's other side is the same
-journal's subjects function at the reader's cursor; the
-expansion and the scrub are its series and point
-functions; the viewer samples stand in the journal's own
+page stood complete from that call and nothing arrived
+in phases behind it. **That form stands retired**
+(GR #1656, completed by GR #1682): the page reads
+standing rows — the endpoint composes from the journal's
+standing rows and the `standing_samples` table — and the
+view and its composition functions stand removed from
+the schema a Postgres open applies. The patch's other
+side is the same journal's subjects function at the
+reader's cursor; the expansion and the scrub were its
+series and point functions, whose reads are now the
+standing series and counts over `standing_samples`; the
+viewer samples stand in the journal's own
 table, noted by the endpoint on each read. The fold
 remains the parity fixture's judge and the serving form
 on the local backends (SQLite / JSONL), where no SQL
 view stands: a second fixture holds the view's record
 and the fold's record to the same output on the same
-corpus, field by field. Worker identity in the view is
-**canonical** (#1282): a seat's records join on the
+corpus, field by field. Worker identity in the record is
+**canonical** (#1282) — the view's join, carried now by
+the standing derivation: a seat's records join on the
 shortest prefix-related id standing in the window — the
 short form its desk's emissions carry and the full UUID
 the reader observes are one worker — so a finished
