@@ -1456,8 +1456,9 @@ def diff_records(old: dict, new: dict) -> tuple[dict, dict]:
 # closed items, the firings' history — arrives with the
 # whole record behind the paint, over the standing forms.
 # The SQL form (stateview.py's signal_bounded) derives the
-# same slice from the view's record; the parity fixture
-# holds the two derivations to the same output.
+# same slice from the standing record it is handed; the
+# parity fixture held the two derivations to the same
+# output while the view form stood (retired, GR #1656).
 # ------------------------------------------------------------------
 
 def bounded_record(record: dict) -> dict:

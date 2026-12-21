@@ -707,16 +707,17 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 cursor_cache.pop(next(iter(cursor_cache)))
         return record
 
-    # The SQL-view path (GR #1260, the re-form): on the
-    # Postgres backend the journal itself computes the
-    # standing state — the signal_state view (stateview.py)
-    # returns it whole in one statement, the record and the
-    # head it stands at together — and the endpoint serves
-    # the view's rows, so the page stands complete from its
-    # first call. The fold above remains the serving path on
-    # the local backends (SQLite / JSONL, where no SQL view
-    # stands) and the parity fixture's judge on every
-    # backend.
+    # The journal-composed path (GR #1260's door, GR #1656's
+    # form): on the Postgres backend the journal itself
+    # composes the standing state from its standing rows —
+    # state_record returns it whole, the record and the head
+    # it stands at together — and the endpoint serves that
+    # record, so the page stands complete from its first
+    # call. (The path's first form served the signal_state
+    # view's rows; the view stands retired, GR #1656
+    # completed by GR #1682.) The fold above remains the
+    # serving path on the local backends (SQLite / JSONL)
+    # and the parity fixture's judge on every backend.
     view_backed = hasattr(journal, "state_record")
 
     def view_head_record(served_at: float):

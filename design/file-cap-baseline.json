@@ -1745,13 +1745,19 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
-    "bytes": 25761,
+    "bytes": 25901,
     "raises": [
       {
         "from": 18674,
         "to": 27294,
         "reason": "docs/signal.md",
         "issue": "#1535"
+      },
+      {
+        "from": 25761,
+        "to": 25901,
+        "reason": "GR #1682: the serve-open cure's growth composed with current main at the merge-up - PR #1670 (GR #1663) landed under the branch: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1682"
       }
     ]
   },
@@ -1797,7 +1803,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 80488,
+    "bytes": 80583,
     "raises": [
       {
         "from": 58431,
@@ -1846,6 +1852,12 @@
         "to": 80488,
         "reason": "the standing rows carry the GPU section (GR #1663): the gpustanding projection and its corpus tests, the statefold derivation extraction, the publish seq patch, and standing.read_record carrying the derived section \u2014 composed at landing over PR #1660's merge (main ca570325), with GR #1609's departure-close rider growth in standing.py and test_standing banked in the same act, record by record under the current pair",
         "issue": "#1663"
+      },
+      {
+        "from": 80488,
+        "to": 80583,
+        "reason": "GR #1682: the serve-open cure's growth composed with current main at the merge-up - PR #1670 (GR #1663) landed under the branch: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1682"
       }
     ]
   },
@@ -1997,7 +2009,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 63291,
+    "bytes": 63353,
     "raises": [
       {
         "from": 57162,
@@ -2028,12 +2040,18 @@
         "to": 63291,
         "reason": "the standing rows carry the GPU section (GR #1663): the gpustanding projection and its corpus tests, the statefold derivation extraction, the publish seq patch, and standing.read_record carrying the derived section \u2014 composed at landing over PR #1660's merge (main ca570325), with GR #1609's departure-close rider growth in standing.py and test_standing banked in the same act, record by record under the current pair",
         "issue": "#1663"
+      },
+      {
+        "from": 63291,
+        "to": 63353,
+        "reason": "GR #1682: the serve-open cure's growth composed with current main at the merge-up - PR #1670 (GR #1663) landed under the branch: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1682"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 90335,
+    "bytes": 88428,
     "raises": [
       {
         "from": 89646,
@@ -2373,7 +2391,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 34319,
+    "bytes": 34753,
     "raises": [
       {
         "from": 30147,
@@ -2386,6 +2404,12 @@
         "to": 34319,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 34319,
+        "to": 34753,
+        "reason": "GR #1682: test_stateview.py's docstring brought to the retired form its gate now proves - the growth is the retirement's account in the suite's own head",
+        "issue": "#1682"
       }
     ]
   },
@@ -2567,7 +2591,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1902832,
+    "bytes": 1901656,
     "raises": [
       {
         "from": 1430600,
@@ -2682,6 +2706,12 @@
         "to": 1889854,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 1887947,
+        "to": 1888381,
+        "reason": "GR #1682: test_stateview.py's docstring brought to the retired form its gate now proves - the growth is the retirement's account in the suite's own head",
+        "issue": "#1682"
       },
       {
         "from": 1889854,

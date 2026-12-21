@@ -1163,7 +1163,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 93221,
+    "bytes": 93648,
     "raises": [
       {
         "from": null,
@@ -1536,6 +1536,12 @@
         "to": 93221,
         "reason": "the guided setup's growth (GR #1556) composed with current main at the merge-up \u2014 GR #1586's token component landed under the guide: each raise chains from current main's recorded size to the merged tree's standing size",
         "issue": "#1556"
+      },
+      {
+        "from": 93221,
+        "to": 93648,
+        "reason": "GR #1682: docs/signal.md's serving passage amended to the retired form - the window fold's functions and view retired, the standing reads named; the retirement's account is the growth",
+        "issue": "#1682"
       }
     ]
   },
@@ -2195,7 +2201,7 @@
   },
  {
     "component": "guides",
-    "bytes": 881000,
+    "bytes": 881427,
     "raises": [
       {
         "from": null,
@@ -3066,6 +3072,12 @@
         "to": 881000,
         "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
+      },
+      {
+        "from": 881000,
+        "to": 881427,
+        "reason": "GR #1682: docs/signal.md's serving passage amended to the retired form - the window fold's functions and view retired, the standing reads named; the retirement's account is the growth",
+        "issue": "#1682"
       }
     ]
   },
