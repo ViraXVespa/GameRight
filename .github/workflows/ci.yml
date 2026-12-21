@@ -66,6 +66,32 @@ on:
 # single trivial step to report the stood-down sentence as
 # a pass. Non-required jobs keep the skip form, and the
 # classification's outputs and triggers are unchanged.
+#
+# Issue #1563: the run plan follows the Author's spec —
+# the partial on the PR, the full on main. On a pull
+# request the tests job derives the change's selection
+# (issue #844's derivation, keyed by door/job from the
+# routes map: a file no test imports selects the suites of
+# the doors it keys to, where the unkeyed remainder keeps
+# the whole-suite safe default) and the aggregated step
+# runs exactly the selection's suites, in the aggregated
+# step's own form — the subset is the ordinary path, not a
+# second runner. The selection's precision (suites selected
+# against suites the change touches) stands in the step's
+# output. On main, the full corpus runs as a completion
+# loop, not a per-merge queue: the full-loop job below
+# stands a push's full form down when an earlier full run
+# still stands in flight, and the running run's own
+# completion step dispatches exactly one more run when
+# main moved under it — at most one in flight, at most one
+# owed, and no merge's run is ever cancelled by a later
+# merge. A full run that fails a suite the merged range's
+# selection never ran names the miss in its own job and
+# files it as a selection defect against the keying, so
+# the map is cured rather than the landed change
+# re-judged. The known seam, stated once: a full run
+# cancelled outright owes its re-run to the next merge,
+# whose push opens the loop again.
 
 permissions:
   contents: read
@@ -280,18 +306,87 @@ jobs:
           print("\n".join(lines))
           PYEOF
 
+  # Issue #1563: the completion loop's entry judge (the
+  # header carries the loop's whole account). On a push to
+  # main — or a dispatch against main, the loop's own owed
+  # re-run arriving — this job asks whether an earlier
+  # run's tests job still stands queued or in progress; if
+  # one does, this run's full form stands down on its
+  # verdict (run_full=false, the holder named in the
+  # output), and the holder's completion step owes the
+  # re-run. On every other event the job stands skipped and
+  # its outputs read empty, which every consumer below
+  # treats as "not stood down" — a pull request's run is
+  # never the loop's to stand down.
+  full-loop:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run_full: ${{ steps.judge.outputs.run_full }}
+      holder: ${{ steps.judge.outputs.holder }}
+    steps:
+      - name: Judge the completion loop against the full runs in flight
+        id: judge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWN_ID: ${{ github.run_id }}
+        run: |
+          holder=""
+          for status in in_progress queued; do
+            ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=$status&per_page=30" --jq '.workflow_runs[].id')
+            for id in $ids; do
+              if [ "$id" = "$OWN_ID" ] || [ "$id" -gt "$OWN_ID" ]; then
+                continue
+              fi
+              state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select(.name == "tests") | .status] | first // ""')
+              if [ "$state" = "in_progress" ] || [ "$state" = "queued" ]; then
+                holder="$id"
+                break 2
+              fi
+            done
+          done
+          if [ -n "$holder" ]; then
+            echo "run_full=false" >> "$GITHUB_OUTPUT"
+            echo "holder=$holder" >> "$GITHUB_OUTPUT"
+            echo "The full run stands in flight under run $holder (issue #1563, the completion loop): this merge queues no run of its own — the holder's completion re-runs against the latest main if the branch moved under it."
+          else
+            echo "run_full=true" >> "$GITHUB_OUTPUT"
+            echo "holder=" >> "$GITHUB_OUTPUT"
+            echo "No earlier full run stands in flight: this run carries the full corpus for the merges it covers."
+          fi
+
   tests:
     # Issue #1416: `tests` is a required context, so the job
     # itself never skips — the classification gates its steps
     # instead, and the trivial step at the end reports the
     # stood-down sentence as a pass when they all stand down.
-    needs: changes
+    # Issue #1563: the job also answers to the completion
+    # loop (the full-loop job above): on a push the loop's
+    # verdict gates every heavy step, and a stood-down run
+    # reports the loop's sentence as its pass. The job-level
+    # if names the changes verdict outright because a needed
+    # job that stands skipped — the loop judge, on every
+    # non-push event — must not skip this one with it; a
+    # loop judge that fails reads as "not stood down", so a
+    # broken judge costs a duplicate run, never a missed
+    # verdict. The widened permissions are this job's alone:
+    # the loop's completion step dispatches the owed run
+    # (actions) and the miss read files its defects (issues).
+    if: ${{ !cancelled() && needs.changes.result == 'success' }}
+    needs: [changes, full-loop]
+    permissions:
+      contents: read
+      actions: write
+      issues: write
     runs-on: ubuntu-latest
     env:
       GODOT_VERSION: "4.7.2"
     steps:
       - uses: actions/checkout@v4
-        if: needs.changes.outputs.tests == 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
       # The pip download cache (issue #332, CI audit S5): every
       # job in this file restores pip's HTTP cache through
       # setup-python, keyed by the hash of the dependency
@@ -303,7 +398,7 @@ jobs:
       # names (Pillow, build, twine) resolve to new URLs when
       # they release, never to a stale cached file.
       - uses: actions/setup-python@v5
-        if: needs.changes.outputs.tests == 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
         with:
           python-version: "3.12"
           cache: pip
@@ -328,17 +423,17 @@ jobs:
       # cached run rendered the key with the version missing —
       # the run log is the evidence).
       - name: Name the runner image (for the apt cache key)
-        if: needs.changes.outputs.tests == 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
         id: runner-image
         run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
       - name: Restore the apt package archive cache
-        if: needs.changes.outputs.tests == 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
         uses: actions/cache@v4
         with:
           path: .apt-cache
           key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
       - name: Install declared external deps (deps.toml)
-        if: needs.changes.outputs.tests == 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
           sudo apt-get update
@@ -380,7 +475,7 @@ jobs:
       # installing it proves the umbrella installs cleanly over
       # what the loop put on the machine.
       - name: Install the tree's packages (membership and order derived from the tree)
-        if: needs.changes.outputs.tests == 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
         run: |
           set -euo pipefail
           python3 - > "$RUNNER_TEMP/install-order.txt" <<'PYEOF'
@@ -470,13 +565,13 @@ jobs:
       # verified against it, so a restored archive is never
       # trusted unverified.
       - name: Restore the Godot archive cache
-        if: needs.changes.outputs.tests == 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/godot-cache
           key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}
       - name: Install Godot (deps.toml)
-        if: needs.changes.outputs.tests == 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
@@ -496,26 +591,31 @@ jobs:
           echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
           "$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
       - name: Prove the declared deps are present
-        if: needs.changes.outputs.tests == 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
         run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
       # On a pull request the suites below are the affected
       # selection, not the aggregation (issue #1399): the base
       # ref is fetched in the checks workflow's standing
-      # deepen form, the derivation (issue #844 — the import
-      # graph over the change set) is printed first so the
-      # run's own record carries which suites were selected
-      # and why, and then the selection runs. The derivation's
-      # own fallbacks stand inside it: a change it cannot
-      # judge — a workflow file, the root build declaration,
-      # the derivation's own declaration, an unmapped path, a
-      # code change no suite covers — selects the whole suite,
-      # and a words-only change selects nothing and reports
-      # INFO (exit 0). The environment is the one the steps
-      # above built — the same installs, deps and Godot — so
-      # the selection is judged under the aggregated run's own
-      # conditions. On a push or a dispatch the aggregated
-      # step below stands unchanged: the full run is the
-      # backstop.
+      # deepen form, and the derivation (issue #844 — the
+      # import graph over the change set, keyed by door/job
+      # since issue #1563) is printed so the run's own record
+      # carries which suites were selected, why, and how
+      # precise the selection stands against the suites the
+      # change touches. The derivation's own fallbacks stand
+      # inside it: a change it cannot judge — a workflow
+      # file, the root build declaration, the derivation's
+      # own declaration, an unmapped path, a code change no
+      # suite covers and no door keys — selects the whole
+      # suite, and a words-only change selects nothing and
+      # reports INFO (exit 0). The aggregated step below then
+      # runs exactly the selection's suites, in its own form:
+      # the subset is the ordinary path (issue #1563). The
+      # environment is the one the steps above built — the
+      # same installs, deps and Godot — so the selection is
+      # judged under the aggregated run's own conditions. On
+      # a push or a dispatch the aggregated step stands as it
+      # always has — the full run, on main under the
+      # completion loop's governance (the full-loop job).
       - name: Fetch the base ref for the diff
         if: needs.changes.outputs.tests == 'true' && github.event_name == 'pull_request'
         env:
@@ -549,8 +649,7 @@ jobs:
         env:
           BASE_BRANCH: ${{ github.base_ref }}
         run: |
-          python3 -m gameright prove affected-tests --root . --base "origin/$BASE_BRANCH" --pr
-          python3 -m gameright prove affected-tests --root . --base "origin/$BASE_BRANCH" --pr --run
+          python3 -m gameright prove affected-tests --root . --base "origin/$BASE_BRANCH" --pr --suites-out "$RUNNER_TEMP/selected-suites.txt"
       # The suites run shortest → longest (Vira's direction,
       # 2026-12-09), sorted by the duration each suite declares in
       # its own pyproject ([tool.gameright] suite_seconds — medians
@@ -608,8 +707,23 @@ jobs:
       # step above runs instead of this aggregation; on a push
       # or a dispatch this step stands exactly as it always
       # has — the full run, the backstop.
+      # Issue #1563: the step now runs on a pull request too,
+      # in the run plan's subset form — the derivation below
+      # still derives every suite and its order, and the
+      # order is then filtered to the selection the affected
+      # step wrote, so the PR runs its selection through this
+      # same runner and no other. An empty selection on a
+      # pull request runs nothing and says so in the
+      # unmeasured form (issue #1011): no test outcome stands
+      # behind the step's pass. On a push the loop's verdict
+      # gates the step with the rest of the job, and the
+      # step's failing suites are written as directories to
+      # the temp dir, where the miss read below consumes them.
       - name: All suites (aggregated — every suite reports; membership and order derived from the tree)
-        if: always() && needs.changes.outputs.tests == 'true' && github.event_name != 'pull_request'
+        id: aggregated
+        if: always() && needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set +e
           python3 - "$RUNNER_TEMP/suite-order.txt" <<'PYEOF'
@@ -687,6 +801,33 @@ jobs:
           if [ $? -ne 0 ]; then
             echo "::error::Suite derivation failed; no suites ran."
             exit 1
+          fi
+          # Issue #1563: on a pull request the derived order
+          # is filtered to the selection the affected step
+          # wrote — the run plan's subset, executed by this
+          # same runner. A selection file that stands missing
+          # (the selection step failed above; its own red
+          # carries the job) or an intersection that stands
+          # empty (the change selected no suite) runs nothing
+          # and says so in the unmeasured form (issue #1011).
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            selected="$RUNNER_TEMP/selected-suites.txt"
+            if [ ! -s "$selected" ]; then
+              echo "The selection stands empty or unwritten, so no suite runs under it: this step's pass is unmeasured — no test outcome stands behind it (issue #1011)."
+              : > "$RUNNER_TEMP/failing-suites.txt"
+              exit 0
+            fi
+            awk -F'\t' 'NR==FNR { want[$1] = 1; next } ($2 in want)' \
+              "$selected" "$RUNNER_TEMP/suite-order.txt" \
+              > "$RUNNER_TEMP/suite-order-filtered.txt"
+            mv "$RUNNER_TEMP/suite-order-filtered.txt" "$RUNNER_TEMP/suite-order.txt"
+            if [ ! -s "$RUNNER_TEMP/suite-order.txt" ]; then
+              echo "The selection names no suite in the derived order, so no suite runs under it: this step's pass is unmeasured — no test outcome stands behind it (issue #1011)."
+              : > "$RUNNER_TEMP/failing-suites.txt"
+              exit 0
+            fi
+            echo "Pull request run plan (issue #1563): the aggregated run executes the selection's suites only:"
+            cat "$RUNNER_TEMP/suite-order.txt"
           fi
           # The warnings dedupe (issue #698): each suite's output
           # streams through a filter that lifts warning blocks out
@@ -843,6 +984,21 @@ jobs:
           done < "$RUNNER_TEMP/suite-order.txt"
           python3 "$RUNNER_TEMP/warnings-summary.py" \
             "$RUNNER_TEMP/warning-counts.jsonl"
+          # Issue #1563: the failing suites stand written as
+          # directories for the miss read below — the names
+          # the summary speaks are translated back through
+          # the derived order, and the file stands (empty)
+          # on a green run too, so the read can tell "no
+          # failures" from "never written".
+          : > "$RUNNER_TEMP/failing-suites.txt"
+          if [ -n "$failed" ]; then
+            printf '%s' "$failed" | tr ',' '\n' | while read -r name; do
+              name=$(printf '%s' "$name" | tr -d ' ')
+              [ -z "$name" ] && continue
+              awk -F'\t' -v n="$name" '$1 == n { print $2 }' \
+                "$RUNNER_TEMP/suite-order.txt" >> "$RUNNER_TEMP/failing-suites.txt"
+            done
+          fi
           echo "---- suite summary ----"
           if [ -n "$failed" ]; then
             echo "::error::Failing suites: $failed"
@@ -853,6 +1009,103 @@ jobs:
             exit 1
           fi
           echo "All suites passed."
+      # Issue #1563: the miss read — the feedback loop that
+      # keeps the keying honest. When this full run failed a
+      # suite, the read finds the last full run's head in the
+      # record (the most recent earlier run on main whose
+      # aggregated step actually ran), derives the merged
+      # range's PR selection against it, and files every
+      # failing suite the selection never ran as a selection
+      # defect — against the keying (design/affected.yaml,
+      # design/routes.yaml), never against the change that
+      # landed. No earlier full run in the record: the read
+      # stands down named and this run sets the baseline. A
+      # green run files nothing and says so.
+      - name: Name the selection misses the full run caught
+        if: always() && needs.full-loop.outputs.run_full == 'true' && (steps.aggregated.outcome == 'success' || steps.aggregated.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWN_ID: ${{ github.run_id }}
+        run: |
+          failing="$RUNNER_TEMP/failing-suites.txt"
+          if [ ! -s "$failing" ]; then
+            echo "The full run caught no failing suite, so no miss read stands."
+            exit 0
+          fi
+          base=""
+          ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=completed&per_page=30" --jq '.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | .id')
+          for id in $ids; do
+            if [ "$id" -ge "$OWN_ID" ]; then
+              continue
+            fi
+            ran=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select(.name == "tests") | .steps[]? | select(.name | startswith("All suites")) | .conclusion] | first // ""')
+            if [ "$ran" = "success" ] || [ "$ran" = "failure" ]; then
+              base=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq .head_sha)
+              break
+            fi
+          done
+          if [ -z "$base" ]; then
+            echo "No earlier full run stands in the record to read misses against; this run sets the baseline and the miss read stands down."
+            exit 0
+          fi
+          depth=64
+          while ! git cat-file -e "$base^{commit}" 2>/dev/null; do
+            if [ "$depth" -gt 4096 ]; then
+              echo "The last full run's head ($base) could not be fetched into this checkout, so the miss read stands down named; the failure above stands on its own."
+              exit 0
+            fi
+            git fetch --no-tags --deepen=$depth origin "+refs/heads/main:refs/remotes/origin/main"
+            depth=$((depth * 2))
+          done
+          python3 -m gameright prove affected-tests --root . --base "$base" --misses --failed-suites "$(paste -sd, "$failing")" --misses-out "$RUNNER_TEMP/miss-suites.txt"
+          if [ ! -s "$RUNNER_TEMP/miss-suites.txt" ]; then
+            echo "No selection misses: every failing suite stood inside the selection that judged its change."
+            exit 0
+          fi
+          while IFS= read -r suite; do
+            if [ -z "$suite" ]; then
+              continue
+            fi
+            title="Selection defect: $suite failed on main outside the selection"
+            existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq 'length')
+            if [ "$existing" = "0" ]; then
+              gh issue create --title "$title" --body "The full run on main (run $OWN_ID, testing $GITHUB_SHA) failed the suite \`$suite\`, and the selection that judged the merged range since the last full run ($base) never ran it. The miss files against the selection's keying — design/affected.yaml and the door map in design/routes.yaml — not against the change that landed: the loop that keeps the keying honest (issue #1563) names it here so the map is cured, not the change re-judged. The run's own log carries the failure's account."
+              echo "Filed the selection defect for $suite."
+            else
+              echo "A selection-defect filing for $suite already stands open; not duplicated."
+            fi
+          done < "$RUNNER_TEMP/miss-suites.txt"
+      # Issue #1563: the completion loop closes here. If
+      # main moved while this run ran, exactly one more run
+      # is dispatched against the latest main — the owed
+      # run, which enters through the full-loop judge like
+      # any other and closes the same way. If main stands
+      # where this run tested it, nothing is owed and the
+      # loop ends. A merge never interrupts this run and
+      # never queues one of its own; this step is the only
+      # place a follow-up full run is ever dispatched.
+      - name: Close the completion loop (dispatch the owed run if main moved)
+        if: always() && needs.full-loop.outputs.run_full == 'true' && (steps.aggregated.outcome == 'success' || steps.aggregated.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED: ${{ github.sha }}
+        run: |
+          now=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
+          if [ "$now" != "$TESTED" ]; then
+            gh workflow run ci.yml --ref main
+            echo "Main moved under this run ($TESTED -> $now): one more full run stands dispatched against the latest main, and the loop closes when a run completes with main unmoved (issue #1563)."
+          else
+            echo "Main stands where this run tested it ($TESTED): the completion loop closes with nothing owed."
+          fi
+      # Issue #1563: the loop's trivial form — the full form
+      # stood down because an earlier full run stands in
+      # flight; the job paid no install chain and ran no
+      # suite, and this step reports the loop's sentence as
+      # its pass (the trivial-pass form of issue #1416).
+      - name: Stood down by the completion loop (trivial pass)
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full == 'false'
+        run: |
+          echo "tests stood down by the completion loop (issue #1563; the trivial-pass form of issue #1416): the full run stands in flight under run ${{ needs.full-loop.outputs.holder }}, whose completion owes this merge its re-run against the latest main — so this run pays no install chain and runs no suite."
       # Issue #1416: the trivial form — every step above stood
       # down under the classification, so this step reports
       # the stood-down sentence as the job's pass.
@@ -996,7 +1249,16 @@ jobs:
     # `legs` output) and the per-leg gate below stands the
     # leg's steps down inside the job — a stood-down leg
     # reports its trivial pass instead of never standing.
-    needs: [list-packages, build-wheels, changes]
+    # Issue #1563: on a push the completion loop's verdict
+    # (the full-loop job) stands every leg down with the
+    # tests job's full form — the legs are the corpus too,
+    # and a merge the loop covers owes them to the owed
+    # re-run, not to a run of its own. The job-level if
+    # names its standing needs outright because a needed
+    # job that stands skipped — the loop judge, on every
+    # non-push event — must not skip this one with it.
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.list-packages.result == 'success' && needs.build-wheels.result == 'success' }}
+    needs: [list-packages, build-wheels, changes, full-loop]
     runs-on: ubuntu-latest
     env:
       GODOT_VERSION: "4.7.2"
@@ -1013,6 +1275,7 @@ jobs:
         env:
           AFFECTED: ${{ needs.list-packages.outputs.affected }}
           PACKAGE: ${{ matrix.package }}
+          RUN_FULL: ${{ needs.full-loop.outputs.run_full }}
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'PYEOF'
           import json
@@ -1021,13 +1284,22 @@ jobs:
               affected = json.loads(os.environ.get("AFFECTED") or "[]")
           except ValueError:
               affected = []
-          active = os.environ.get("PACKAGE", "") in affected
+          loop_down = os.environ.get("RUN_FULL", "") == "false"
+          active = os.environ.get("PACKAGE", "") in affected and not loop_down
           print(f"active={'true' if active else 'false'}")
+          print(f"stood_down_by={'loop' if loop_down else 'classification'}")
           PYEOF
       - name: Stood down by the change set (trivial pass)
         if: steps.leg.outputs.active != 'true'
+        env:
+          STOOD_DOWN_BY: ${{ steps.leg.outputs.stood_down_by }}
+          HOLDER: ${{ needs.full-loop.outputs.holder }}
         run: |
-          echo "package-independence (${{ matrix.package }}) stood down by the change set (issue #1399 classification; issue #1416 trivial pass): the change touches neither this package nor a package it depends on."
+          if [ "$STOOD_DOWN_BY" = "loop" ]; then
+            echo "package-independence (${{ matrix.package }}) stood down by the completion loop (issue #1563; the trivial-pass form of issue #1416): the full run stands in flight under run $HOLDER, whose owed re-run against the latest main carries this leg's verdict."
+          else
+            echo "package-independence (${{ matrix.package }}) stood down by the change set (issue #1399 classification; issue #1416 trivial pass): the change touches neither this package nor a package it depends on."
+          fi
       - uses: actions/checkout@v4
         if: steps.leg.outputs.active == 'true'
       - uses: actions/setup-python@v5

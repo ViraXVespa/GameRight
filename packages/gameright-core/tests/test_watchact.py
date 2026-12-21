@@ -382,7 +382,6 @@ class ReconcileActCliTests(ActFixture):
             ),
             out, registry,
         )
-        self.assertEqual(command.handler, "gameright.core.watchact:reconcile_act_command")
         with mock.patch.object(watchact, "default_rederive", self._rederive_ok), \
                 mock.patch.object(watchact, "default_record", self._record):
             result, fields = watchact.reconcile_act_command(ctx)

@@ -102,12 +102,16 @@ class CliDispatchTests(unittest.TestCase):
                     raise AssertionError("signal serve did not come up on its port")
                 time.sleep(0.1)
         # The health form (GR #1346): the count, the chain's
-        # standing, and the frontier's position stated in numbers.
+        # standing, and the frontier's position stated in
+        # numbers — and the store's own standing beside them
+        # (GR #1535): ok here, named so a recovering store's
+        # answer differs in kind, not in shape.
         verified_at = health.pop("chain_verified_at")
         assert verified_at > 0
         assert health == {"events": 1, "chain_ok": True,
                           "chain_verified_through": 1,
-                          "chain_first_bad_seq": None}
+                          "chain_first_bad_seq": None,
+                          "store": "ok", "store_detail": ""}
 
         code, out = _run(
             ["signal", "publish", "worker.started", "--summary", "started via the CLI",
@@ -200,6 +204,36 @@ class CliDispatchTests(unittest.TestCase):
         )
         assert code == 0 and "published at seq 2" in out
 
+    def test_figcheck_via_cli(self):
+        # The figure reconciliation pass (GR #1539-#1542)
+        # through the CLI surface: a report run over a fresh
+        # deployment reads its figures against their
+        # primaries and appends nothing; the queue primary
+        # stands unconfigured in this deployment, so its
+        # figures stand named unreadable in the report — and
+        # under --apply the cycle's emission lands, the
+        # health receipt among it.
+        logs = self.tmp_path / "_logs"
+        root = self.tmp_path / "deployment"
+        code, out = _run(
+            ["signal", "setup", "--root", str(root), "--repos", R,
+             "--agents", "orchestrator"],
+            logs,
+        )
+        assert code == 0 and "RESULT PASS" in out
+
+        code, out = _run(
+            ["signal", "figcheck", "--deployment", str(root)], logs)
+        assert code == 0 and "RESULT PASS" in out
+        assert "figure reconciler:" in out
+        assert "queue read: unreadable" in out
+
+        code, out = _run(
+            ["signal", "figcheck", "--deployment", str(root),
+             "--apply"], logs)
+        assert code == 0 and "RESULT PASS" in out
+        assert "appended" in out and "event(s) to the journal" in out
+
     def test_staffing_refusals_via_cli(self):
         # The staffing signal's offline-provable surface (its live
         # comparison is the module suite's ground): with no pools
@@ -223,3 +257,16 @@ class CliDispatchTests(unittest.TestCase):
         code, out = _run(
             ["signal", "staffing", "--deployment", str(root), "--pools", str(bad)], logs)
         assert code != 0 and "does not parse" in out and "names no boards" in out
+
+    def test_signal_wake_script_refuses_an_unaddressed_desk_via_cli(self):
+        # The generic wake hook (GR #1565) generates from the
+        # store's desk registry: a desk the registry does not
+        # address is refused in plain words at the CLI surface
+        # — a hook for an unregistered desk would wake nobody.
+        logs = self.tmp_path / "_logs"
+        code, out = _run(
+            ["signal", "wake-script", "--journal",
+             str(self.tmp_path / "journal.db"), "--desk", "GameRight"],
+            logs,
+        )
+        assert code != 0 and "names no chat" in out

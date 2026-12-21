@@ -352,7 +352,9 @@ class ComposedClaimsTests(unittest.TestCase):
         # counted, never enumerated: no agent, no defect text.
         self.assertNotIn("Seat C", joined)
         self.assertNotIn("its Date: line is bad", joined)
-        self.assertIn("1 lapsed, 0 released and 1 malformed", joined)
+        self.assertIn(
+            "1 lapsed, 0 released, 1 malformed, 0 unrecorded "
+            "and 0 scan-bounded", joined)
         self.assertIn("claims-check", joined)
 
 

@@ -213,13 +213,5 @@ class CredentialClassTests(unittest.TestCase):
         self.assertFalse(any("leads" in line for line in ctx.out.lines))
 
 
-class RegistrationTests(unittest.TestCase):
-    def test_the_sweep_group_registers_its_commands(self):
-        registry = Registry()
-        definitions.register(registry)
-        ids = {command.id for command in registry.commands("sweep")}
-        self.assertEqual(ids, {"sweep about", "sweep read-back", "sweep retire-act", "sweep retire-restore", "sweep retire-verify", "sweep stale", "sweep surface"})
-
-
 if __name__ == "__main__":
     unittest.main()

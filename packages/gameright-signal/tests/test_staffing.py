@@ -353,5 +353,47 @@ class GpuPoolTests(unittest.TestCase):
         self.assertEqual(open_members(events, self.GPU_POOLS[0]), {})
 
 
+class AssignmentFormClaimedTests(unittest.TestCase):
+    """The claimed read on an assignment-form board (issue
+    #1460): the assignment field is the hold; labels and
+    claim comments are not read there, and the holder's
+    identity is the journal's fact, never this reader's."""
+
+    def test_an_assignee_standing_is_claimed(self):
+        issue = IssueRecord(repo=R, number=7, title="held", state="open",
+                            assignees=("acme",))
+        self.assertTrue(issue_claimed(issue, "assignment"))
+
+    def test_no_assignee_is_unclaimed_even_with_a_claim_comment(self):
+        claim = CommentRecord(
+            id="1", author="someone", body="/claim\nAgent: seat\n",
+            created_at=T0, updated_at=T0)
+        issue = IssueRecord(repo=R, number=7, title="open", state="open",
+                            comments=(claim,))
+        self.assertFalse(issue_claimed(issue, "assignment"))
+
+    def test_the_comment_form_still_reads_the_comment(self):
+        claim = CommentRecord(
+            id="1", author="someone", body="/claim\nAgent: seat\n",
+            created_at=T0, updated_at=T0)
+        issue = IssueRecord(repo=R, number=7, title="open", state="open",
+                            comments=(claim,))
+        self.assertTrue(issue_claimed(issue))
+        self.assertFalse(issue_claimed(issue, "assignment"))
+
+    def test_buildable_heads_skip_assigned_issues_on_assignment_boards(self):
+        gh = board(0)
+        gh.add_issue(IssueRecord(repo=R, number=201, title="held",
+                                 state="open", assignees=("acme",)))
+        gh.add_issue(IssueRecord(repo=R, number=202, title="free",
+                                 state="open"))
+        heads = buildable_heads(gh, POOLS[0], set(), {R: "assignment"})
+        self.assertEqual([h.number for h in heads], [202])
+        # Under the comment form the same assigned issue is a
+        # buildable head: the forms are different grammars.
+        heads = buildable_heads(gh, POOLS[0], set())
+        self.assertEqual([h.number for h in heads], [201, 202])
+
+
 if __name__ == "__main__":
     unittest.main()

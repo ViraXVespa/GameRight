@@ -65,9 +65,6 @@ def register(registry: Registry) -> None:
             Arg("issue-ref", help="The work's reference in the desks' form, e.g. GameRight#951 (carried as the record's issue_ref)."),
             Arg("desk", help="The desk the movement names (the envelope's sub_contact) — for a direction event (type principal.directed, issue #1082), the desk the Author directed."),
             Arg("worker", help="The worker the movement names — for a direction event, the worker the Author directed, where the direction was aimed at one."),
-            Arg("chat", help="For a facepalm event (type principal.facepalm, issue #1377), the chat the Author's marker landed in (carried as the record's chat ref)."),
-            Arg("message", help="For a facepalm event, the message the marker stands on (carried as the record's message ref) — for a reaction, the message reacted to; for text, her message itself."),
-            Arg("form", help="For a facepalm event, the marker's form: reaction or message."),
             Arg("source-key", help="The source record's identity (default: a CLI-stamped key)."),
             Arg("ingress", help="Ingress name for a direct journal publish (default: cli)."),
             Arg("url", help="Deployment endpoint base URL (with --token)."),
@@ -117,6 +114,16 @@ def register(registry: Registry) -> None:
         args=(Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo."),),
     ))
     registry.register(_cmd(
+        "privacy",
+        "Derive the per-repo privacy marks from GitHub (issue #1471): read each repo's own visibility and write the marks file the serve layer censors private repos by — the census rhythm's refresh act, never a hand-kept list.",
+        "privacy_cmd",
+        args=(
+            Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo (without --deployment)."),
+            Arg("deployment", help="Deployment directory: the repos are its config's own, and the marks file lands beside it under its standing name."),
+            Arg("out", help="The marks file to write (default with --deployment: privacy-marks.json beside it)."),
+        ),
+    ))
+    registry.register(_cmd(
         "board-reconcile",
         "The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. Under --apply with a journal named, the flags are also emitted into the journal as events and routed (issue #1183), and the grouping axis's flags are journal-carried, not posted (issue #1368).",
         "board_reconcile_cmd",
@@ -130,6 +137,33 @@ def register(registry: Registry) -> None:
             Arg("desks", help="Board-desks record file (JSON: repo -> the owning desk's name); default: the deployment's board_desks."),
             Arg("state", help="Flag latch state file (default: board-flag-state.json beside the deployment or journal)."),
             Arg("inbox", help="Signal inbox JSONL for the routed flags (default: the deployment's)."),
+        ),
+    ))
+    registry.register(_cmd(
+        "figcheck",
+        "The standing figure reconciliation pass (issues #1539-#1542): one run comparing the served record's figures against their primaries — the runtime's live seats, the queue's own snapshot, the journal's own count — reported; under --apply, the cycle's emission lands in the journal (the queue figures' corrections, one reconcile.diverged per standing divergence, the queue read's standing, and the pass's health receipt).",
+        "figcheck_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("runtime-root", help="The runtime's agents root (the live seat record's home); default: the deployment's agents_root, else ~/agents. An unreadable root leaves the workers figure uncompared, named in the report."),
+            Arg("queue-state", help="Queue-state document (the live read's snapshot shape): the queue figures' primary, read from the document instead of the live queue."),
+            Arg("queue-host", help="The queue host for the live queue read (default: the deployment's declared queue host)."),
+            Arg("queue-dir", help="The queue directory on its host (default: the deployment's declared queue directory)."),
+            Arg("queue-ssh-config", help="The ssh client config for the live queue read."),
+            Arg("apply", kind="flag", help="Append the cycle's emission to the journal. Without it the run only reports."),
+        ),
+    ))
+    registry.register(_cmd(
+        "merge-regen",
+        "The merge-event regeneration trigger (issue #1591): one run over the journal's new pr.merged events — each merge into a configured target branch fires the standing render act (gameright setup generate's remake) on the target's managed checkout, so generated surfaces regenerate because the merge happened, not because a seat paid a merge-up. Reported; under --apply, each fire's outcome lands in the journal: regen.rendered (committed to the branch), regen.current (the read fired, the tree already stood current), or regen.failed (the failure in plain words — a failed fire lags surfaces, never breaks sources).",
+        "merge_regen_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory (reads its journal and regen_targets)."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("targets", help="Regen targets record file (JSON: repo -> {branches, checkout, remote, identity_name, identity_email}); default: the deployment's regen_targets."),
+            Arg("state", help="Cursor state file (default: merge-regen-state.json beside the deployment or journal). The cursor is a reading bound only — outcomes stand in the journal and re-derive their own stand-downs."),
+            Arg("apply", kind="flag", help="Fire the acts and append the outcomes. Without it the run only reports the fires standing due."),
         ),
     ))
     registry.register(_cmd(
@@ -165,6 +199,19 @@ def register(registry: Registry) -> None:
             Arg("pools", help="Pools record file (JSON); default: the deployment's staffing_pools."),
             Arg("state", help="Episode state file (default: staffing-state.json beside the deployment or journal)."),
             Arg("inbox", help="Signal inbox JSONL (default: the deployment's)."),
+            Arg("board", help="Board source: journal (the typed store — the evaluation derives from the chain's own record at zero GitHub calls; the default, or the deployment's staffing_board) or live (the boards read fresh through the CLI source)."),
+        ),
+    ))
+    registry.register(_cmd(
+        "wake-script",
+        "Print the generic event-to-chat wake hook for one desk (issue #1565): the platform hook's script and worker instruction, generated from the desk's registry entry — the script asks the serve for the desk's undelivered delivery rows and wakes with them; delivery state stands in the store, never in a cursor file.",
+        "wake_script_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory (reads its journal for the desk registry, and its endpoint)."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("desk", help="The desk to generate the wake hook for."),
+            Arg("endpoint", help="The serve's base URL (default: the deployment's, else http://127.0.0.1:18790)."),
+            Arg("token-file", help="The token file the script reads its publish token from (default: the deployment's orchestrator token)."),
         ),
     ))
     registry.register(_cmd(

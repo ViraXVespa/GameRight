@@ -102,6 +102,7 @@ from datetime import datetime, timezone
 from typing import Callable, Protocol
 
 from .conventions import parse_claim
+from .convert import convert, table_boundary, table_webhook_payload
 from .envelope import Event, make_event
 from .sources import CommentRecord, GitHubSource, IssueRecord, PRRecord
 
@@ -120,6 +121,14 @@ CLAIM_LABEL = "claimed"
 #: transitions; "comment" boards derive them from claim comments.
 CLAIM_VIA_LABEL = "label"
 CLAIM_VIA_COMMENT = "comment"
+#: "assignment" boards (issue #1460) carry their claims in
+#: the issue's assignment field, with the holder's identity
+#: in the journal's claim events — events the claim act
+#: itself appends. This adapter derives nothing for such a
+#: board: neither the comment derivation nor the label
+#: derivation fires, so an observed claim is never
+#: double-fired beside the act's own reported event.
+CLAIM_VIA_ASSIGNMENT = "assignment"
 
 #: Rollup conclusions that make a head red. Anything else completed
 #: counts toward green; a head with runs still in flight is
@@ -172,9 +181,11 @@ class AdapterConfig:
     #: no ``principal.commented`` events.
     principal_login: str = ""
     gate_labels: frozenset = GATE_LABELS
-    #: repo -> CLAIM_VIA_LABEL | CLAIM_VIA_COMMENT; a repo absent
-    #: from the map is read by comment, the §4.0 default for boards
-    #: that never received the label.
+    #: repo -> CLAIM_VIA_LABEL | CLAIM_VIA_COMMENT |
+    #: CLAIM_VIA_ASSIGNMENT; a repo absent from the map is read
+    #: by comment, the §4.0 default for boards that never
+    #: received the label. An assignment board derives no
+    #: claim events here (see CLAIM_VIA_ASSIGNMENT).
     claim_boards: dict = field(default_factory=dict)
 
     def claim_via(self, repo: str) -> str:
@@ -634,12 +645,12 @@ def poll_once(
             old_issues = state.issues.get(repo, {})
             for record in issue_records:
                 events.extend(
-                    _issue_poll_events(config, repo, old_issues.get(str(record["number"])), record, observed_at)
+                    convert("github.issue", config, repo, old_issues.get(str(record["number"])), record, observed_at)
                 )
             old_prs = state.prs.get(repo, {})
             for record in pr_records:
                 events.extend(
-                    _pr_poll_events(config, repo, old_prs.get(str(record["number"])), record, observed_at)
+                    convert("github.pr", config, repo, old_prs.get(str(record["number"])), record, observed_at)
                 )
         new_state.issues[repo] = {str(r["number"]): r for r in issue_records}
         new_state.prs[repo] = {str(r["number"]): r for r in pr_records}
@@ -665,16 +676,21 @@ class GitHubAdapter:
         source: GitHubSource | None = None,
         *,
         clock: Callable[[], float] = time.time,
+        store=None,
     ) -> None:
         self.config = config
         self.sink = sink
         self.source = source
         self.clock = clock
         self.poll_state = PollState()
+        # The typed store the boundary maintains (GR #1565):
+        # where one stands bound, every record this adapter
+        # reads and every payload it converts stands tabled,
+        # so the store's typed form derives from the same
+        # reads as the journal's movements.
+        self.store = store
 
     def handle_webhook(self, event_name: str, payload: dict) -> list[Event]:
-        from .github_webhook import events_from_webhook
-
         # The settled-red derivation's live read (GR #1479):
         # the source's, where the source offers one — the live
         # source reads a head's check facts; the fixture board
@@ -683,11 +699,14 @@ class GitHubAdapter:
         # The settled-green wake's holder read (GR #1538):
         # the same seam — the source's, where it offers one.
         holder_reader = getattr(self.source, "holder_for", None)
-        events = events_from_webhook(
+        events = convert(
+            "github.webhook",
             self.config, event_name, payload,
             observed_at=self.clock(), checks_reader=checks_reader,
             holder_reader=holder_reader,
         )
+        if self.store is not None:
+            table_webhook_payload(self.store, event_name, payload)
         for event in events:
             self.sink(event)
         return events
@@ -699,6 +718,14 @@ class GitHubAdapter:
         events, self.poll_state = poll_once(
             self.config, self.source, self.poll_state, observed_at=observed_at
         )
+        if self.store is not None:
+            for repo in self.config.repos:
+                table_boundary(
+                    self.store, repo=repo,
+                    issue_records=self.poll_state.issues.get(repo, {}).values(),
+                    pr_records=self.poll_state.prs.get(repo, {}).values(),
+                    claim_via=self.config.claim_via(repo),
+                )
         for event in events:
             self.sink(event)
         return events

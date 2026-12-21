@@ -503,6 +503,10 @@
     "signal board-reconcile": {
       "produces": "The board-state reconciler's one run over the named repos' boards: the reconcile set — blocked labels whose native blockers have all closed and whose faces name no other bar — and the flag set (a blocked label with no link and no bar named, a spent link whose stated bar has moved on, a filing with no triage state past the grace window), reported, and under --apply acted and posted."
     },
+    "signal figcheck": {
+      "produces": "The standing figure reconciliation pass's one run: each served figure of the signal record compared against its primary derivation — the worker set against the runtime's live seat record, the job holders and the GPU tenant against the queue's own snapshot, the journal figure against the journal's own count — reported, and under --apply landed in the journal: the queue figures' corrections in the queue adapter's own form, one reconcile.diverged per standing divergence naming the figure, the derived value, and the primary value, the queue read's own standing, and the pass's health receipt under the figure-reconciler trigger. A figure whose primary cannot be read stands named unreadable in the report, never improvised around.",
+      "example": "gameright signal figcheck --deployment ./signaling --apply"
+    },
     "signal capture-review": {"produces": "The signaling page's review capture set, taken in one run at the Author's screen target: the scene at its three standing depths, a worker's flyout, the monitor panel standing and expanded, and every trigger card in census order — each capture stamped with the build it was taken from, in one folder under the set's name, with a manifest naming what the set holds."},
     "signal census": {
       "produces": "The lost-waits census over the named repos' live boards: every open item whose wait is declared somewhere but not carried on its face, counted and named — the reconciler's standing measurement, run on demand."
@@ -516,8 +520,15 @@
     "signal handover": {
       "produces": "A seat's handover brief generated from the records alone: open claims with their declared expectations and deadlines, in-flight PRs with their CI state, pending decision packets with their defaults, and the gates in force."
     },
+    "signal merge-regen": {
+      "produces": "The merge-event regeneration trigger's one run over the journal's new pr.merged events: each merge into a configured target branch resolved live against its PR's own record and fired — the standing render act (gameright setup generate's remake) run on the target's managed checkout, positioned at the branch's current head, its changes committed to the branch and pushed under a declared render identity — reported, and under --apply landed in the journal as exactly one outcome per fire: regen.rendered, regen.current (the stand-down as its own fact), or regen.failed with the failure in plain words, plus the run's health receipt under the merge-render trigger. A failed fire lags the generated surfaces, never breaks the sources, and the next merge's fire re-derives the whole tree.",
+      "example": "gameright signal merge-regen --deployment ./signaling --apply"
+    },
     "signal metrics": {
       "produces": "The signaling measures over a deployment's journal and signal record: movement latency, lost waits, signal coverage, and coordination cost per landing — the instrumentation the efficiency benchmark reads."
+    },
+    "signal privacy": {
+      "produces": "The deployment's privacy marks, derived: each repo's own GitHub visibility read through the gh CLI and the marks file written beside the deployment — the serve layer's censorship set (issue #1471), refreshed on the census rhythm and never hand-kept; a marked repo's content strings never leave the server."
     },
     "signal publish": {
       "produces": "One movement event, published: to a deployment's endpoint with the caller's per-agent token (the server stamps the ingress from the token), or straight into a journal file."
@@ -536,6 +547,9 @@
     },
     "signal token": {
       "produces": "The deployment's per-agent publish tokens, managed: one issued (shown once, stored only as its hash), one revoked, or the agents on file listed."
+    },
+    "signal wake-script": {
+      "produces": "One desk's generic wake hook, generated from the desk's registry entry: a script that asks the store for the desk's undelivered delivery rows and acknowledges them — no cursor, no event-stream tail; the platform's hook delivery is the wake's carrier. An unaddressed desk is refused in plain words."
     },
     "slice about": {
       "produces": "The slice department's own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from."

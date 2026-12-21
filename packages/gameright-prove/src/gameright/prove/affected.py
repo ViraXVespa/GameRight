@@ -11,10 +11,17 @@ tree's own structure and declaration instead:
   (paths whose change selects the whole suite), ``always_run``
   (tree-wide tests, unioned into the PR selection),
   ``no_tests`` (words and generated surfaces), ``e2e``
-  patterns, and ``guards`` (each guard's inputs). No
+  patterns, ``guards`` (each guard's inputs), and the door
+  keying (issue #1563): ``suites`` (a test root's stated
+  door/job addresses), ``paths`` (path patterns keyed to
+  door/job addresses) and ``always_suites`` (suites unioned
+  into the PR selection whole). No
   declaration: test roots are discovered on disk and the
   standing defaults stand. A declaration that cannot be read
-  is refused in plain words, never silently defaulted past.
+  is refused in plain words, never silently defaulted past,
+  and a keying address the routes map does not carry is
+  refused the same way — the keying is judged against the
+  map, never asserted past it.
 - **The scope** is this tree's own tests. Discovery does not
   claim a ``tests`` directory that stands inside a nested
   tree — a subtree carrying its own project marks (its own
@@ -31,10 +38,16 @@ tree's own structure and declaration instead:
   scope stands on the selection's face.
 - **The derivation** is the tree's own import graph
   (``affectedmap``): a changed module selects the tests that
-  reach it, each named with its derivation.
+  reach it, each named with its derivation. Where the graph
+  is silent — a file no test imports — the door keying
+  (``affecteddoors``, issue #1563) answers with the suites
+  of the doors the file keys to, so a baseline, a rules
+  file or an unimported module earns its door's suite
+  instead of the corpus.
 - **The safe default** is the placeholder's: a full trigger,
-  an unmapped path, or a code change no test imports selects
-  the whole suite. Words-only changes select nothing.
+  an unmapped path, or a code change no test imports and no
+  door keys selects the whole suite. Words-only changes
+  select nothing.
 - **The CI surface** is generated, not copied: ``--emit-ci``
   (``affectedrun``) writes the workflow an adopter's CI runs.
 
@@ -50,6 +63,15 @@ from pathlib import Path
 
 from gameright.core.found import _subset_scan_problem, parse_routes
 
+from .affecteddoors import (
+    _door_doc_addresses,
+    check_addresses,
+    door_universe,
+    doors_of,
+    package_doors,
+    path_addresses,
+    suite_keying,
+)
 from .affectedmap import _import_graph, _match, _walk, module_name
 
 AFFECTED_FILE = "design/affected.yaml"
@@ -78,6 +100,15 @@ class Declaration:
     no_tests: tuple[str, ...] = DEFAULT_NO_TESTS
     e2e: tuple[str, ...] = ()
     guards: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    # The door keying (issue #1563): a test root's stated
+    # door/job addresses, path patterns keyed to addresses,
+    # and the suites the PR selection unions whole. Empty in
+    # a tree that declares none — the derived keying (the
+    # routes join through each suite's package) then stands
+    # on its own, and a tree with no routes map keys nothing.
+    suites: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    paths: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    always_suites: tuple[str, ...] = ()
     declared: bool = False
     # Nested trees discovery passed over (their tests are
     # their own, never this tree's selection); empty when the
@@ -91,6 +122,12 @@ class Selection:
     full_suite: bool
     full_reason: str
     changed: list[str]
+    # The pure import-graph reach of the change set (test
+    # file -> derivation), computed before any fallback or
+    # union: the yardstick the precision figure reads
+    # (issue #1563) — what the change touches, stated apart
+    # from what the run plan selects.
+    touched: dict[str, str] = field(default_factory=dict)
 
 
 def _as_list(value: object) -> list[str]:
@@ -133,6 +170,39 @@ def load_declaration(root: Path) -> tuple[Declaration, str]:
             str(name): tuple(_as_list(patterns))
             for name, patterns in guards.items()
         }
+    suites = data.get("suites")
+    if isinstance(suites, dict):
+        decl.suites = {
+            str(name): tuple(_as_list(addresses))
+            for name, addresses in suites.items()
+        }
+    paths = data.get("paths")
+    if isinstance(paths, dict):
+        decl.paths = {
+            str(pattern): tuple(_as_list(addresses))
+            for pattern, addresses in paths.items()
+        }
+    decl.always_suites = tuple(_as_list(data.get("always_suites")))
+    if decl.suites or decl.paths:
+        # The keying is judged against the routes map at the
+        # read (issue #1563): an address naming a door the
+        # map does not carry, or a job its door does not
+        # carry, is a declaration defect, refused in plain
+        # words like an unreadable declaration — keying
+        # asserted past the map would select on a guess.
+        universe, map_problem = door_universe(root)
+        if map_problem:
+            return Declaration(), (
+                f"{AFFECTED_FILE} keys suites/paths by door, but the "
+                f"routes map cannot be read to judge the keying: {map_problem}."
+            )
+        for where, mapping in (("suites", decl.suites), ("paths", decl.paths)):
+            for key, addresses in mapping.items():
+                problem = check_addresses(addresses, universe)
+                if problem:
+                    return Declaration(), (
+                        f"{AFFECTED_FILE} {where} entry {key!r}: {problem}."
+                    )
     return decl, ""
 
 
@@ -223,11 +293,65 @@ def _reaching_tests(
     return found
 
 
+def _reached_for(
+    root: Path, decl: Declaration, reverse: dict[str, set[str]], f: str
+) -> dict[str, str]:
+    """The tests reaching one changed file through the import
+    graph: a Python file's own module reach, or — for a
+    non-Python file — the reach of its nearest enclosing
+    Python package (the tests that read it are the tests that
+    import its package). Empty when the graph reaches no test
+    from it at all."""
+    if f.endswith(".py"):
+        return _reaching_tests(root, decl, reverse, module_name(root, f))
+    parts = list(Path(f).parts[:-1])
+    for i in range(len(parts), 0, -1):
+        pkg_dir = root.joinpath(*parts[:i])
+        if (pkg_dir / "__init__.py").is_file():
+            pkg = module_name(root, "/".join(parts[:i]) + "/__init__.py")
+            return _reaching_tests(root, decl, reverse, pkg)
+    return {}
+
+
+def _reachability(
+    root: Path,
+    decl: Declaration,
+    reverse: dict[str, set[str]],
+    changed: list[str],
+    all_set: set[str],
+) -> tuple[dict[str, str], set[str]]:
+    """(touched, reached files): the pure import-graph reach
+    of the change set — every test a changed file reaches,
+    with its derivation, and the files that reached at least
+    one test (or are tests themselves). No fallbacks, no
+    unions: the yardstick the precision figure reads
+    (issue #1563), stated apart from what the run plan then
+    selects."""
+    touched: dict[str, str] = {}
+    reached_files: set[str] = set()
+    for f in changed:
+        if f in all_set:
+            touched.setdefault(f, "the changed file is itself a test")
+            reached_files.add(f)
+            continue
+        if any(_match(f, p) for p in decl.no_tests):
+            continue
+        reached = _reached_for(root, decl, reverse, f)
+        if reached:
+            reached_files.add(f)
+        for test, chain in reached.items():
+            touched.setdefault(test, f"{f} changed; {chain}")
+    return touched, reached_files
+
+
 def select_affected(
     root: Path, decl: Declaration, files: list[str], *, pr: bool = False
 ) -> Selection:
     changed = sorted(files)
     all_tests = all_test_files(root, decl)
+    all_set = set(all_tests)
+    reverse = _import_graph(root)
+    touched, reached_files = _reachability(root, decl, reverse, changed, all_set)
     for f in changed:
         if any(_match(f, t) or f == t for t in decl.full_triggers):
             return Selection(
@@ -235,46 +359,54 @@ def select_affected(
                 True,
                 f"full trigger: {f}",
                 changed,
+                touched,
             )
-    reverse = _import_graph(root)
-    selected: dict[str, str] = {}
+    selected: dict[str, str] = dict(touched)
+    # The door keying (issue #1563) answers where the import
+    # graph is silent: a changed file no test reaches keys to
+    # its doors, and the suites keyed to those doors stand as
+    # its verdict. A file no door keys either keeps the safe
+    # default below — the keying narrows what the map can
+    # judge, never what it cannot.
+    keying, _unkeyed = suite_keying(root, decl.test_roots, decl.suites)
+    by_package = package_doors(root)
+    doc_addresses = _door_doc_addresses(root)
     unmapped: list[str] = []
     for f in changed:
-        if f in all_tests:
-            selected[f] = "the changed file is itself a test"
+        if f in all_set or f in reached_files:
             continue
         if any(_match(f, p) for p in decl.no_tests):
             continue
-        if f.endswith(".py"):
-            reached = _reaching_tests(root, decl, reverse, module_name(root, f))
-            if reached:
-                for test, chain in reached.items():
-                    selected.setdefault(test, f"{f} changed; {chain}")
-            else:
-                unmapped.append(f)
-            continue
-        # A non-Python file: the tests of its nearest enclosing
-        # Python package are the tests that read it; no package, no
-        # mapping.
-        parts = list(Path(f).parts[:-1])
-        reached: dict[str, str] = {}
-        for i in range(len(parts), 0, -1):
-            pkg_dir = root.joinpath(*parts[:i])
-            if (pkg_dir / "__init__.py").is_file():
-                pkg = module_name(root, "/".join(parts[:i]) + "/__init__.py")
-                reached = _reaching_tests(root, decl, reverse, pkg)
-                break
-        if reached:
-            for test, chain in reached.items():
-                selected.setdefault(test, f"{f} changed; {chain}")
-        else:
+        addresses = path_addresses(
+            root,
+            f,
+            path_keys=decl.paths,
+            keying=keying,
+            by_package=by_package,
+            doc_addresses=doc_addresses,
+        )
+        doors = doors_of(addresses)
+        if not doors:
             unmapped.append(f)
+            continue
+        for troot, suite_addresses in keying.items():
+            if not set(doors_of(suite_addresses)) & set(doors):
+                continue
+            for t in all_tests:
+                if t.startswith(troot + "/"):
+                    selected.setdefault(
+                        t,
+                        f"{f} keys to {', '.join(addresses)} (door keying, "
+                        "issue #1563); no test imports it, so its door's "
+                        "suite stands as its verdict",
+                    )
     if unmapped:
         return Selection(
             {t: f"unmapped change: {unmapped[0]} — safe default, the whole suite" for t in all_tests},
             True,
             f"unmapped change: {', '.join(unmapped)}",
             changed,
+            touched,
         )
     if not selected and any(
         not any(_match(f, p) for p in decl.no_tests) for f in changed
@@ -284,6 +416,7 @@ def select_affected(
             True,
             "code changed with no test of its own",
             changed,
+            touched,
         )
     if pr:
         test_set = set(all_tests)
@@ -291,7 +424,14 @@ def select_affected(
             rel = name if name in test_set else _module_to_test_file(root, decl, name)
             if rel:
                 selected.setdefault(rel, "always-run: its verdict depends on the tree as a whole")
-    return Selection(selected, False, "", changed)
+        for troot in decl.always_suites:
+            for t in all_tests:
+                if t.startswith(troot + "/"):
+                    selected.setdefault(
+                        t,
+                        "always-run suite: its verdict depends on the tree as a whole",
+                    )
+    return Selection(selected, False, "", changed, touched)
 
 
 def _module_to_test_file(root: Path, decl: Declaration, name: str) -> str | None:

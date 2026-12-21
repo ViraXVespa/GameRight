@@ -363,7 +363,8 @@ class SettingsRenderTests(unittest.TestCase):
         self.assertNotIn("gameright-setting", body)
         self.assertEqual(
             fields["settings"],
-            "understand_web_search on (recorded)")
+            "understand_web_search on (recorded); "
+            "flow_gather on (default)")
 
     def test_the_setting_off_serves_no_search_step(self):
         ctx, out = self._ctx_at(self._tree(False))
@@ -372,10 +373,19 @@ class SettingsRenderTests(unittest.TestCase):
         body = "\n".join(out.buffered)
         self.assertNotIn("prior art", body)
         self.assertNotIn("gameright-setting", body)
-        self.assertIn("4. With gather off", body)
+        # The tree declares no flow combination, so the
+        # gather toggle stands at its default (on) and
+        # the served text carries no gather-off step at
+        # all (issue #1442); the questionnaire step
+        # renumbers into the search step's place.
+        self.assertNotIn("close the seed", body)
+        self.assertIn(
+            "4. An answered task needs no repeated opening "
+            "questionnaire", body)
         self.assertEqual(
             fields["settings"],
-            "understand_web_search off (recorded)")
+            "understand_web_search off (recorded); "
+            "flow_gather on (default)")
 
     def test_an_unrecorded_setting_serves_the_default(self):
         ctx, out = self._ctx_at(self._tree(None))
@@ -385,7 +395,8 @@ class SettingsRenderTests(unittest.TestCase):
         self.assertNotIn("prior art", body)
         self.assertEqual(
             fields["settings"],
-            "understand_web_search off (default)")
+            "understand_web_search off (default); "
+            "flow_gather on (default)")
 
     def test_an_unreadable_block_refuses_the_serve(self):
         root = self._tree(True)
@@ -410,7 +421,8 @@ class SettingsRenderTests(unittest.TestCase):
         self.assertNotIn("gameright-setting", body)
         self.assertEqual(
             fields["settings"],
-            "understand_web_search on (recorded)")
+            "understand_web_search on (recorded); "
+            "flow_gather on (default)")
 
 
 class ChangelogModeRenderTests(unittest.TestCase):
@@ -524,6 +536,121 @@ class ChangelogModeRenderTests(unittest.TestCase):
         self.assertNotIn("gameright-setting", body)
         self.assertEqual(
             fields["settings"], "changelog_mode pooled (recorded)")
+
+
+FLOW_DECLARATION = """\
+steps:
+  gather:
+    kind: harness
+    impl: assembly
+    enabled: {gather}
+  understand:
+    kind: agent
+    language: flow-understand
+    needs: [task]
+    produces: [approach]
+    enabled: {understand}
+  implement:
+    kind: agent
+    language: flow-implement
+    needs: [task, approach]
+    produces: [diff]
+  prove:
+    kind: harness
+    impl: prove-cases
+    needs: [diff]
+    produces: [verdicts]
+"""
+
+
+class FlowToggleRenderTests(unittest.TestCase):
+    """Issue #1442: the flow step languages print in the
+    one unconditional form the tree's flow declaration
+    shapes — the understand language under the gather
+    toggle, the implement language under the understand
+    toggle — read from the tree's own design/flow.yaml,
+    so a toggle change serves the new form with no edit
+    to the skills' source."""
+
+    def _ctx_at(self, root, name):
+        registry = load_registry()
+        command = registry.get("doc", "skills")
+        out = Reporter(io.StringIO())
+        args = SimpleNamespace(
+            name=name, route=None, pack=None, root=str(root))
+        return Context(command, args, out, registry), out
+
+    def _tree(self, gather="true", understand="true"):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        folder = root / "design"
+        folder.mkdir()
+        (folder / "flow.yaml").write_text(
+            FLOW_DECLARATION.format(
+                gather=gather, understand=understand),
+            encoding="utf-8")
+        return root
+
+    def test_gather_off_serves_the_seed_closing_step(self):
+        ctx, out = self._ctx_at(
+            self._tree(gather="false"), "flow-understand")
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn("4. There is no packet: close the seed", body)
+        self.assertNotIn("With gather off", body)
+        self.assertNotIn("gameright-setting", body)
+        self.assertEqual(
+            fields["settings"],
+            "understand_web_search off (default); "
+            "flow_gather off (recorded)")
+
+    def test_gather_on_serves_no_seed_closing_step(self):
+        ctx, out = self._ctx_at(self._tree(), "flow-understand")
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertNotIn("close the seed", body)
+        self.assertNotIn("gameright-setting", body)
+        self.assertEqual(
+            fields["settings"],
+            "understand_web_search off (default); "
+            "flow_gather on (recorded)")
+
+    def test_understand_off_serves_the_brief_form(self):
+        ctx, out = self._ctx_at(
+            self._tree(understand="false"), "flow-implement")
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn(
+            "the task and the packet are the whole brief", body)
+        self.assertIn("the brief's declared scope", body)
+        self.assertNotIn("the approach's declared scope", body)
+        self.assertNotIn("gameright-setting", body)
+        self.assertEqual(
+            fields["settings"], "flow_understand off (recorded)")
+
+    def test_a_toggle_change_serves_the_new_form(self):
+        root = self._tree(gather="true")
+        ctx, out = self._ctx_at(root, "flow-understand")
+        status, _fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        self.assertNotIn(
+            "close the seed", "\n".join(out.buffered))
+        (root / "design" / "flow.yaml").write_text(
+            FLOW_DECLARATION.format(gather="false", understand="true"),
+            encoding="utf-8")
+        ctx, out = self._ctx_at(root, "flow-understand")
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        self.assertIn(
+            "close the seed", "\n".join(out.buffered))
+        self.assertEqual(
+            fields["settings"],
+            "understand_web_search off (default); "
+            "flow_gather off (recorded)")
 
 
 class OptionalPositionalTests(unittest.TestCase):

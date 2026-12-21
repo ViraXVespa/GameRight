@@ -66,6 +66,36 @@ house — every desk, every worker, at all times. Scoping
 hides; it never gates presence, and the record itself is
 served whole either way.
 
+The record's desk set itself is declared, not derived
+(GR #1436). The desks with chats in the house — the
+reader's census standing — stand in every record whole,
+working or not: a desk whose last worker finishes stands
+drawn, empty, and the counts' desk figure is the set the
+page draws. Automatic presence composes with the
+declaration, as above: a foreign desk stands on its
+workers' lifecycles. A name carried by no lifecycle —
+machinery, whose standing is the chain's as points, or
+a specimen's stamp — keys no desk at all; its workers
+fold under their own name and stand in no desk's list.
+The view scope's sibling is not the viewer's to honor at
+all. A repo GitHub reads as **private** is censored at the
+serve layer (GR #1471): the deployment's privacy marks —
+derived from each repo's own visibility by `gameright
+signal privacy`, refreshed on the census rhythm, never a
+hand-kept list — name the marked repos, and every read
+form's answer (`/state`, `/feed`, `/tail`, and any
+derivation of them) passes through the censorship before
+it is sent. A marked repo stands present as a censored
+entry: its name reads as the marker, its items carry the
+standing censored title, and none of its content strings —
+titles, bodies, comment text, branch names — leave the
+server, while its event kinds, moments and counts stand.
+The stored journal is untouched, so the censorship is a
+serve act alone: a repo the Author makes public serves
+whole again with no data cure, and a repo made private is
+censored from the first serve after the marks refresh. A
+deployment with no marks file serves as it always has.
+
 ## The journal is the record
 
 Every movement lands in an **append-only, hash-chained journal**
@@ -455,25 +485,108 @@ panel's new state leaves, so the fit — the whole scene
 at phone size, no scrolling in either direction — holds
 in both states of the panel.
 
+The **panel system** (GR #1351, the Author's correction
+of 2026-12-19: the three monitors were merged into one
+monitor instead of standing as three independent
+monitors inside one Agents panel, and the panel system
+around them was lost with the merge). The dock's strip
+holds several **monitor widgets**, differentiated by
+their colour stylings, and each widget opens its own
+**panel** — the panels are different surfaces, not one
+panel with sections. The **Agents panel** carries the
+three monitors — Users, Desks, Workers — standing
+independent, each with its own counter and its own
+chart; the movement figures stand housed under them.
+The **Work panel** carries the work in hand. The
+**Board panel** carries the restored board views
+(below). The **Triggers panel** carries the triggers
+view, last in the panel family. The choreography: the
+Agents widget's face is a monitor's widget — the
+selected monitor's name, count and trace in its colour,
+the Desks monitor standing as the face before any
+visit; inside the panel one monitor stands selected,
+its background slightly different; a tap on another
+swaps the selection; a tap on the selected expands it
+to fill the panel, its chart labelled, its scrub
+reading that monitor's count at the dragged moment.
+Back unwinds in stages — expanded, panel, strip — and
+collapsing lands the strip's identity on the widget the
+panel came from: for Agents, the selected monitor's
+widget stands as the strip's face. While a panel
+stands, its widget's tap is Back; another widget's tap
+switches panels. A panel's region under its head is
+bounded and scrolls inside itself, so opening a panel
+never takes the scene the page exists to show; the fit
+holds in a panel's open state as in its shut one.
+
+The **Workers monitor groups the standing workers by
+kind** (the Author's term on #1351, 2026-12-19): a
+class account under its head states the two classes
+apart — the active count and the read-only count — and
+its expanded form groups the workers themselves:
+together (one list, the read-only class tagged on its
+workers), apart (two headed groups), or one class
+without the other, under a class switch naming the
+classes it shows. The classes are the record's own
+marking (#1453): a worker whose standing start carries
+the marking is read-only; unmarked is active, never a
+third state. The page's fold reads the marking from the
+starts; the served record's worker record does not
+carry it yet — that state-to-page leg is #1455's named
+scope, and the grouping reads the record's field where
+it stands, so #1455's landing completes the state
+life's grouping with no page change. The expanded
+Workers monitor also carries the **seat account** — per
+pool, the working seats, the read-only seats named
+apart (never inside the counted set, the staffing
+derivation's own rule), the reserved seat standing as a
+seat while the pool stands below its order, and the
+order — read from the served record's staffing section
+in the staffing record's own form, standing absent
+where the record carries no section: the monitor shows
+what the record states and invents nothing. The
+section's supply leg stands filed as #1550.
+
+The **Board panel restores the board views** the
+re-founded page removed instead of relocating (the
+Author's missing-75% term on #1351, 2026-12-19),
+enumerated from the page's own history — the interim
+page's sections before the #1207 rebuild: **Open
+issues** (the journal's open issue items standing as
+their own view, newest work movement first), **Recently
+closed** (the retired Landed in the last hour under her
+name for the view: terminal items whose last work
+movement stands within the hour, capped at eight with
+its more-line), **Waiting** (the retired section whole,
+its historical derivation in the fold's own terms: an
+item no worker holds whose standing is a wait or a
+block, or whose latest movement is an issue's opening
+or reopening, oldest first, capped at twelve with its
+more-line), and **Latest** (the retired moves diary in
+plain words, re-derived over the fold's items — every
+item with a work movement, newest first, capped at ten,
+each standing by its latest movement's plain line where
+the record carries one; directions stand nowhere in
+it, under the standing discipline). Working now is not
+among them: it was never lost — it stands as the work
+in hand, in the Work panel.
+
 The board's **triggers view** (#1173, the Author's
 direction of 2026-12-18: "The point of the signal page
 is to see every signal as it happens so I can diagnose
-issues visually") stands in the page's order, last
-among the panel's sections, directly above the bottom
-panel — after Landed in the last hour, as the
-machinery's own state stands after the movement it
-carries. **Every signal trigger stands named, with its
-last firing, its cadence, and its state** — a firing, a
-silence, and a failure three different visible states,
-and a trigger with no firing yet reads as never fired,
-not as absent. The view reads the journal as it
-stands; it authors nothing. The panel's lower region —
-the movement figures and this view — is bounded and
-scrolls inside itself, under the monitors row: the
-census stands seventeen rows tall, and opening the
+issues visually") stands in the Triggers panel, last in
+the panel family — the machinery's own state standing
+after the movement it carries. **Every signal trigger
+stands named, with its last firing, its cadence, and
+its state** — a firing, a silence, and a failure three
+different visible states, and a trigger with no firing
+yet reads as never fired, not as absent. The view reads
+the journal as it stands; it authors nothing. The
+panel's region is bounded and scrolls inside itself:
+the census stands seventeen rows tall, and opening the
 panel never takes the scene the page exists to show;
-the fit holds in the panel's open state as in its
-shut one.
+the fit holds in the panel's open state as in its shut
+one.
 
 The triggers also stand **in the graph itself** (#1233,
 the Author's form, 2026-12-18: "Like... More points in
@@ -621,14 +734,6 @@ journal presence, and its gap, as denominated on
   exits. Its routing is journaled and displayed beyond
   its ingress act: this page reads it; the evaluator
   reads lifecycle, not activity.
-- **The Author's 🤦** (key `author-facepalm`): a firing
-  per marker the facepalm reader lands — one
-  `trigger.fired` (delivered) beside each
-  `principal.facepalm` event, in the firing form below.
-  Its routing is shown live: the firing's own event
-  travels on the signal page under livestream mode,
-  to the desk the marker landed on; with the mode off,
-  the marker and its trace stand in the journal only.
 - **Staffing runner** (key `staffing-runner`): a firing
   per five-minute cycle — latched when it fires,
   quiet when staffed, failed on defects. Its routing is
@@ -671,6 +776,14 @@ journal presence, and its gap, as denominated on
   acts and the label/link flags land on the boards'
   faces; the grouping flags' delivery is the journal
   itself (issue #1368).
+- **Figure reconciler** (key `figure-reconciler`): a
+  firing per reconciler cycle — delivered when a served
+  figure diverges from its primary or a correction
+  lands, quiet when every figure agrees. Its routing
+  is the journal itself: the divergences stand as
+  `reconcile.diverged` events, and this page is their
+  reader (issues #1539–#1542; the pass's own account
+  stands at the end of this document).
 - **Warden** (key `warden`): a firing at each relaunch
   of the reader, naming the exit it answers.
   Its routing is acted-on where it fires: the relaunch
@@ -710,7 +823,30 @@ journal presence, and its gap, as denominated on
   PR, its merged-at, the predecessor, the successor);
   a predecessor staging no successor is counted
   addressed-to-no-one in the router's status, so the
-  silence is an addressing, not an absence.
+  silence is an addressing, not an absence. The
+  recipient derivation itself stands in the store form
+  (#1598): the holder join is a query over the claims
+  table and a delivery is a row, derived by the shipped
+  `boardroute` read — the registry had named this
+  derivation since the rewire, and until this landing
+  no shipped module carried it; the inbox form's
+  consumer held the rule alone, in deployment code.
+  The derivation carries the default in the store's
+  own terms: a board event on an issue no worker
+  holds is addressed to the owning desk, which holds
+  its pool's unclaimed work, and the row reads as
+  defaulted in its own refs
+  (`routed: no-holder`, the join `no-holder-fallback`),
+  never indistinguishable from a held delivery, which
+  names its holder and its join. A derivation that
+  yields an empty desk refuses by name and writes no
+  row — an empty recipient is a defect in the pass,
+  not a delivery. Two clauses of the table still await
+  an ingress that journals them, as the router's own
+  account has always stated: a priority raise and a
+  blocked-by link derive no journal event, so no
+  derivation routes them yet; the day an ingress
+  journals them, the derivation's rows consume them.
 - **Wiring consumer** (key `wiring-consumer`): landed
   (#1409) — main's carried due conditions, watched
   against the journal; when one lands, a `wiring.fired`
@@ -819,73 +955,6 @@ movement of any item — they fold into no item's state,
 no desk, and no worker on the board; they stand beside
 the movement, as the principal's word, or they do not
 stand at all.
-
-The mode carries a second principal event beside the
-direction: the **facepalm event**, `principal.facepalm`
-(issue #1377, the Author's commission of 2026-12-19:
-"I'mma incorporate this into a live signal chain so you
-can watch my disappointment in the clankers happen in
-real time"). A 🤦 she lands in a work chat — as a
-reaction on a message, or in her own message's text —
-becomes one journal event, derived by a deterministic
-reader: an agent-turn poll of the runtime's own record
-on a two-minute cadence (the runtime's store is
-agent-mediated, the activity poller's standing fact),
-whose deterministic half is a deployment ingest in the
-activity poller's form — a durable cursor over the two
-source forms, events written to a durable outbox before
-delivery, delivery verified by the journal's read-back
-anchored at the publish answer's own seq, and state
-advancing only after the events stand in the outbox.
-The cursor initializes at the reader's first run: the
-chain carries markers from the reader's standing
-forward, and no history is backfilled. The event
-states the desk the chat belongs to (in `sub_contact`,
-from the deployment's chat map; a chat the map does not
-name falls back to the chat's own title, and a firing
-is never dropped for a missing name) and, in `refs`,
-the chat, the message the marker stands on (for a
-reaction, the message reacted to; for text, her message
-itself), and its form. Its provenance is `observed` —
-derived from the runtime's record, reported by no desk
-— and its summary is the deriver's mechanical statement
-("The Author 🤦 in {desk}"), built from the event's own
-fields: the chain carries that she landed the marker,
-and where — never what she said, and no model's reading
-stands anywhere in the path. The form is enforced in
-the envelope at every door: a facepalm naming no desk,
-carrying no chat or no message, or naming a form
-outside the two is refused in plain words. A desk
-records one through the publish route (`gameright
-signal publish principal.facepalm --desk ... --chat ...
---message ... --form reaction|message`, to an endpoint
-or straight into a journal); the standing reader builds
-through the deriver directly, with its source record
-hashed into the envelope in the family's form.
-
-**Recording is not gated by the mode**, for the
-facepalm as for the direction: the reader lands every
-marker whether or not any page is watching, and the
-mode gates only the page's carrying, on the direction
-gate's own terms — a facepalm stands on the page only
-where its moment is at or after the moment the mode
-was set in that viewing, so a marker recorded while
-the mode stood off is never retro-shown. A fresh
-facepalm travels from the root to the desk it landed
-on as it arrives — to the root itself where that desk
-does not stand in the tree, so a firing that arrived is
-shown to have arrived — in its own colour, its
-mechanical summary as its text, its meta naming the
-Author and the desk it landed on. With the mode off
-the page carries no facepalm events and shows no
-placeholder for them: off means absent. Facepalm events
-are not movement of any item — they fold into no
-item's state, no desk, and no worker on the board; they
-stand beside the movement, as the principal's act, or
-they do not stand at all. Each landed marker also fires
-the census's `author-facepalm` trace (above), so the
-trigger stands represented with its firings like every
-other signal in the chain.
 
 The app screen's text joins the board through the
 **activity poller**: an agent-mediated poll of the
@@ -1042,6 +1111,86 @@ state form, in Batch A's staged/delta form (#1223); the
 state life takes effect on the live page when the
 deployment next upgrades onto a release carrying it.
 
+The Postgres store supervises its own connection (#1535).
+The journal's main connection is a process-lifetime object,
+and a server-side loss — the database restarted, the
+backend terminated — is a recoverable state the store
+treats as one: an operation that meets the lost connection
+hands it to a recovery standing inside a stated bound
+(120 seconds), which retries the re-establishment on a
+bounded backoff until a fresh connection answers a probe,
+and the operation retries on it. While a recovery stands
+in flight the health answer names the state — `store:
+recovering`, with the bound and the outage's elapsed span,
+the count stated as the last the store answered — instead
+of a bare refusal. The bound exhausted, the store latches
+the connection lost and refuses every operation with the
+reason named, and the serve ends on the same word: its
+own watch reads the store's state and stops the server,
+so the deployment's restart-on-failure supervision fires
+— where before the cure a serve whose connection died
+stood live and silent indefinitely, answering a refusal
+no supervisor could see as a failure. No second
+supervisor stands in the cure; the serve reads its own
+store, beside the pumps that already do.
+
+## The typed store (GR #1565)
+
+The chain's own traffic once stood dominated by its
+evaluation churn: the journal was one undifferentiated
+log, and every question a component asked of it was
+answered by re-deriving state from the log — a staffing
+evaluation that re-read the boards it had already read,
+a router that re-parsed claim comments to know who held
+an issue, a page whose two derivations could drift apart
+on the same corpus. The re-derived form keeps the journal
+as the movements record and stands the chain's **facts**
+beside it in typed tables, in the journal's own database
+(`gameright.signal.typedstore`): issues, claims,
+deliveries, evaluations, and the desk and component
+registries.
+
+Conversion happens **at the boundary**, in one registry
+(`gameright.signal.convert`): every intake path — the
+serve's webhook door, the adapter's poll — converts its
+source records into envelope events through the registry,
+and the boundary tables what it read in the same act, so
+the store's board is complete by construction rather than
+by a later pass. A webhook payload is a gateway to the
+store, not an object of its own: the delivery's issue
+object tables its row, its comment folds its claim.
+
+The staffing evaluation derives from the store. Its board
+is the typed issues and claims tables read through the
+sources' own shape, and its cycle makes **exactly zero
+GitHub API calls** — every fact it reads already flowed
+through the chain. A store whose board stands unseeded
+refuses in plain words rather than reading an empty board
+as no work. The evaluation's own health stands in the
+store too: every cycle records its outcome in the
+evaluations table — `ok`, `failed`, and `refused` for the
+dead-letter case, whose dead count stands on the record —
+so a dead evaluation is a row a reader can see, never a
+silence, and the serve's `/health` answer carries the
+last evaluations beside the journal's health.
+
+Routing is a query over the claims table
+(`router.route_query`): who holds an issue is one read,
+and the router's own claim movements write through to the
+same table in the act, so the query and the router read
+one derivation — the store's. Delivery is rows in the
+deliveries table: a signal addressed to a desk stands as
+a row until the serve's `/deliveries/ack` route marks it
+delivered, and a desk's wake hook is one generic script
+(`gameright signal wake-script`, generated from the
+desk's registry entry) that asks the store for the desk's
+undelivered rows and acknowledges them — no cursor, no
+event-stream tail; the platform's own hook delivery is
+the wake's carrier, and the row is its record. The drawn
+set of desks and components derives from the store's
+registries (`TypedStore.drawn_set`), never from an
+enumeration taken by hand.
+
 ## The pieces
 
 - **Adapters** translate each source's movement into envelope
@@ -1065,7 +1214,18 @@ deployment next upgrades onto a release carrying it.
   Desks report through the shipped dispatch/finish wrapper
   (`gameright signal emit`), which appends one record per act
   to the deployment's emissions file; the runtime adapter's
-  intake tails that file. The observed path cross-checks it
+  intake tails that file. The file carries two standing record
+  shapes — the wrapper's nested record and the flat record a
+  deployment's local emit form writes — and both derive
+  through the adapter's one conversion point
+  (`derive_emission`, #1577), the way a directed record
+  derives through the shipped direction builder: whichever
+  shape a record stands in, its movement keys identically
+  and fires once. A record in neither shape is refused in
+  plain words at the intake, and the carrying door announces
+  the refusal where the record died — a dropped record is a
+  visible state with its reason standing, never a silent
+  skip a cursor passes over. The observed path cross-checks it
   against the runtime's own record through a live source —
   the session-file source reads the transcripts the runtime
   writes (one folder per agent under a configured root),
@@ -1100,7 +1260,20 @@ deployment next upgrades onto a release carrying it.
   read-only standing stands in the fold — present, and
   named in the reading and the firing's evidence — and
   outside the count the order judges, per the Author's
-  worker policy (2026-12-10). Their
+  worker policy (2026-12-10). The standing's path to
+  the page (issue #1455) is the one marking the whole
+  way: stated on the started emission (`signal emit
+  --readonly`), carried on the started event's refs by
+  the runtime adapter, read by the staffing comparison
+  from those refs, and carried through both folds —
+  the SQL view's lifecycle walk and the event fold —
+  onto the worker record the page renders from. On
+  the page a read-only worker draws as a hollow
+  triangle in its desk's colour — present in the
+  scene, visibly not a counted seat — and its card
+  and the legend name the standing in words. A worker
+  the data does not mark draws as a write worker;
+  there is no third state. Their
   episode arithmetic is one **sustained-condition primitive**:
   a condition stated with a hold fires once per episode,
   at the first read where the condition has stood continuously
@@ -1394,3 +1567,178 @@ signal is expected from such an ingress, and none is
 inferred, anywhere in the chain. An agent with no
 declaration stands in the default substrate mode, and its
 reads are exactly what they were before the mode existed.
+
+## The figure reconciliation pass
+
+The served record's figures are derivations, and a
+derivation can drift from the thing it derives from. The
+chain-derivation census of 2026-12-20 (issues #1539–#1542)
+found the drift standing in four families at once — a
+worker standing twice under two ids, job holders counted
+over jobs the queue had already closed, a GPU tenant
+standing as running ten hours after the queue closed it,
+the journal node's count reading its window as its length
+— reconciled against their primaries by nothing, so the
+divergence was invisible until a census was commissioned
+by hand. The cures and the standing watch:
+
+- **Identity is canonical at ingest.** A worker is keyed
+  by its runtime id. The publish intake binds a
+  desk-emitted name to that id as an alias — by a binding
+  the journal already carries, or by the same-item
+  standing join (exactly one runtime-id worker at the
+  desk standing on the event's item) — rewrites the
+  emission under the id with the name carried in its
+  refs (`worker_named`), and closes the name's own
+  standing lifecycles in the act with a derived finish.
+  A name never binds to another name, and never on an
+  ambiguous join; an unprovable name stands as emitted.
+- **Job holders read the channel's jobs map.** A job
+  item confers holder standing only while the fold's (or
+  the view's) own jobs map holds the job queued or
+  running — never from the item's latest event alone, so
+  a holder falls the act its job's terminal lands. A
+  lifecycle standing on an item the board has closed (a
+  merged or closed PR, a closed issue) confers no
+  standing at all.
+- **The tenant reads the queue's reads.** The fold and
+  the view carry the latest queue read's standing
+  (`gpu.queue_unreadable` / `gpu.queue_readable`, the
+  record's `queueRead`): while an unreadable read stands
+  latest, the channel serves no tenant and no staged
+  set, and claims neither rest nor held — the tenant is
+  unknown, not idle. A job the queue has no record of is
+  closed by a derived `gpu.job_retracted`, never left
+  standing as running.
+- **The journal's count is the journal's length.** The
+  record's journal leg carries `total` — the journal's
+  own count at the record's head — and `window`, the
+  window's count under its own name; the page's node
+  reads both, labelled. (Sequences are not dense: the
+  total is a count, never a maximum sequence.)
+- **The stale figure follows the runtime's record.** A
+  worker the runtime's events have pronounced dead
+  (`worker.heartbeat_missed`, `worker.died`) ages out of
+  the running figure at once; a worker the runtime still
+  holds — its record seen in the window, no death
+  derived — does not age out on silence. The two-hour
+  silence remains the backstop for a worker the runtime
+  has never spoken for.
+
+Over those derivations stands the pass itself
+(`gameright signal figcheck`, `figcheck.py`): on the
+deployment's own cycle it compares each served figure
+against its primary derivation — the worker set against
+the runtime's live seat record (the worker-set check's
+comparison), the job holders and the GPU tenant against
+the queue's own snapshot, the journal figure against the
+journal's own count. A divergence appends a
+`reconcile.diverged` event naming the figure, the
+derived value, and the primary value, keyed by the
+judged state's fingerprint, so a standing divergence
+re-derived next cycle dedupes and a changed one fires
+afresh. For the queue figures the pass also carries the
+correction: a job the record holds open that the queue
+holds terminal earns the queue adapter's own terminal
+event (the adapter's source key, so the adapter's later
+derivation dedupes to one), and a record-standing job no
+queue record anywhere names earns its retraction once
+its last journal movement stands an hour old. The pass's
+own health stands in the record like every other unit's:
+one `trigger.fired` receipt per cycle under the
+`figure-reconciler` key, delivered when divergences or
+corrections stand, quiet when every figure agrees. A
+figure whose primary cannot be read is named, never
+improvised around: a failed queue read marks its figures
+unreadable for the cycle and retracts nothing, and an
+unreadable runtime record leaves the worker figure
+uncompared, stated in the run's report.
+
+## The merge-event regeneration
+
+A generated surface derives from the tree's sources, so
+every merge into a watched branch can stale the surfaces
+the branch carries — and until this leg landed, the cure
+was a seat's: the next PR to touch a shared generated
+file paid a manual merge-up and re-derivation by hand
+(the specimen stands on issue #1591's face: two sibling
+PRs re-derived the same baselines over the same main,
+and the second landing stranded the first's branch).
+The direction's fifth leg makes the merge itself the
+trigger: programmatic signal events regenerate the
+generative files whenever a PR merges into a configured
+target branch.
+
+The trigger (`gameright signal merge-regen`,
+`mergeregen.py`) is a chain consumer in the one-shot
+form the figure reconciliation pass set: a run reads the
+journal forward from its cursor for `pr.merged` events
+on the configured repos, and each merge resolves live
+before any act — the PR's own record names its base
+branch and its merge commit, and the fire judges those,
+never the event's summary prose. The targets stand in a
+record the deployment declares (`regen_targets`, or a
+`--targets` file): per repo, the branches whose merges
+fire, the managed checkout the act renders in, the
+remote, and the render identity where the record
+declares one. A merge into a branch the target does not
+configure is named in the run's report and earns no
+event — it is not this trigger's fire.
+
+The act is the standing render act itself —
+gameright-core's `generate_all_run`, the remake half of
+`gameright setup generate` — reached, not duplicated.
+The trigger positions its managed checkout (its own
+tree, never a seat's) at the target branch's current
+head, the merged tree as it stands with the merge
+commit inside it, and runs the remake with no pull: the
+positioning is the pull. What the renders changed is
+committed to the branch and pushed, under a declared
+render identity — the target's record names it, or the
+checkout's own git configuration carries it; where
+neither stands the act refuses in plain words rather
+than authoring a commit under a name nobody declared.
+The freeze is the merge (the design record for the
+flow, `design/freeze-pull-generate.md`); the record
+there named a push-fired workflow as the trigger, and
+the journal form supersedes it on the direction's word,
+with a safety the push form had to buy with path
+exclusions: a render commit is a push but not a merge,
+so a trigger keyed on the merge event cannot loop on
+its own output.
+
+Every fire earns exactly one outcome event in the
+journal, keyed `regen:<repo>:pr:<n>`: `regen.rendered`
+(the act regenerated and committed; the render commit,
+the positioned head, and the remade surfaces stand in
+its record), `regen.current` (the read fired and the
+merged tree already stood current — the stand-down as
+its own journal fact, not an absence), or
+`regen.failed` (the live read unreadable, the PR
+standing unmerged under its own merge event, the
+checkout dirty or unpositionable, no identity declared,
+the render refused, the commit or push refused — the
+failure's plain words stand in the event). A failed
+fire lags the surfaces, never breaks the sources: the
+merged tree stands regardless, the failure stands in
+the journal where it is seen, and the next merge's fire
+re-derives the whole tree, with the hand cure
+(`gameright setup generate` in the checkout) beside it.
+Idempotence is derived, not remembered: an outcome
+stands in the journal under its fire's key, and a run
+that re-reads a merge — its cursor written after the
+outcome, or lost — finds the outcome in its own window
+and stands the fire down; the cursor is a reading
+bound, never the record of what fired. The run's own
+health receipts like every other unit's: one
+`trigger.fired` per applied run under the
+`merge-render` key, delivered when outcomes stand,
+quiet when no fire did.
+
+What the trigger does not carry: the deployment's
+standing cycle that calls it, the live targets record's
+contents, and the render identity's push standing under
+branch protection are the deployment act, named in the
+landing record on issue #1591 — the build lands the
+trigger and its record; the wiring is a separate,
+stated act, as the figure pass's adoption was.

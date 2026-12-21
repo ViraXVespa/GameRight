@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 204 commands · sha256: 840b5f215f8cb4e5dd979dfc5889dc2388c95def39039887266f80c919733e24
+Producer: gameright 0.3.9 · registry: 208 commands · sha256: a030100e2f582773fe967014cd42a68557dc68437cc8f774006a392437807529
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -148,7 +148,7 @@ Arguments: none.
 
 ### `gameright prove affected-tests`
 
-Affected-test selection for adopter CI (issue #844), the coupled form of a tree's tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree's own import graph and its design/affected.yaml declaration, each selected test named with its derivation. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.
+Affected-test selection for adopter CI (issue #844), the coupled form of a tree's tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree's own import graph and its design/affected.yaml declaration, each selected test named with its derivation. Where the graph is silent the door keying answers (issue #1563): a file no test imports selects the suites of the doors it keys to in design/routes.yaml. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set and states the run plan at suite grain with its precision figure; --suites-out writes the plan's suites; --misses reads a main full run's failing suites against a range's selection and names the selection misses; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.
 
 Arguments:
 
@@ -162,6 +162,10 @@ Arguments:
 - `--guards` (flag) — Print the guards the change can stale, one per line.
 - `--e2e-needed` (flag) — Print true/false: does the change touch the declaration's e2e patterns?
 - `--emit-ci` (option, str) — Write the generated CI workflow to this repo-relative path and stop.
+- `--suites-out` (option, str) — With --pr: also write the run plan's suite directories, one per line, to this path (repo-relative or absolute) — the list a board run then executes, so the PR runs its selection and nothing else (issue #1563).
+- `--misses` (flag) — The main-side miss read (issue #1563): with --base naming the last full run's head, read the merged range's PR selection and name the suites in --failed-suites that stand outside it — selection defects against the keying.
+- `--failed-suites` (option, str) — Comma-separated suite directories a main full run failed; read by --misses.
+- `--misses-out` (option, str) — With --misses: also write the miss suite directories, one per line, to this path (repo-relative or absolute).
 
 ### `gameright prove baselines`
 
@@ -1529,7 +1533,7 @@ Arguments:
 
 ### `gameright status claims-check`
 
-Read the claims ledger across the watched repos: every §3 claim parsed in the §3 grammar, its liveness computed over 48 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.
+Read the claims ledger across the watched repos: every §3 claim parsed in the §3 grammar, its liveness computed over 2 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.
 
 Arguments:
 
@@ -2292,6 +2296,21 @@ Arguments:
 - `--deployment` (option, str) — Deployment directory (the emissions file is its emissions.jsonl).
 - `--root` (option, str) — The tree whose carried map (design/routes.yaml) the stated door resolves against (default: the nearest tree carrying the map over the working directory).
 
+### `gameright signal figcheck`
+
+The standing figure reconciliation pass (issues #1539-#1542): one run comparing the served record's figures against their primaries — the runtime's live seats, the queue's own snapshot, the journal's own count — reported; under --apply, the cycle's emission lands in the journal (the queue figures' corrections, one reconcile.diverged per standing divergence, the queue read's standing, and the pass's health receipt).
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory.
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--runtime-root` (option, str) — The runtime's agents root (the live seat record's home); default: the deployment's agents_root, else ~/agents. An unreadable root leaves the workers figure uncompared, named in the report.
+- `--queue-state` (option, str) — Queue-state document (the live read's snapshot shape): the queue figures' primary, read from the document instead of the live queue.
+- `--queue-host` (option, str) — The queue host for the live queue read (default: the deployment's declared queue host).
+- `--queue-dir` (option, str) — The queue directory on its host (default: the deployment's declared queue directory).
+- `--queue-ssh-config` (option, str) — The ssh client config for the live queue read.
+- `--apply` (flag) — Append the cycle's emission to the journal. Without it the run only reports.
+
 ### `gameright signal gpu-account`
 
 The GPU lane's productive account over a stated window (issue #1330): the fold over the journal's gpu.* events — who held the card and for how long, what completed, the productive/background split, and waiting with its causes. The queue's records (a --queue-state document, the live read's shape) are the lane's second source.
@@ -2317,6 +2336,18 @@ Arguments:
 - `--worker` (option, str) — The worker the brief is for.
 - `--gates` (option, str) — Gates registry file to read gates from.
 
+### `gameright signal merge-regen`
+
+The merge-event regeneration trigger (issue #1591): one run over the journal's new pr.merged events — each merge into a configured target branch fires the standing render act (gameright setup generate's remake) on the target's managed checkout, so generated surfaces regenerate because the merge happened, not because a seat paid a merge-up. Reported; under --apply, each fire's outcome lands in the journal: regen.rendered (committed to the branch), regen.current (the read fired, the tree already stood current), or regen.failed (the failure in plain words — a failed fire lags surfaces, never breaks sources).
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory (reads its journal and regen_targets).
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--targets` (option, str) — Regen targets record file (JSON: repo -> {branches, checkout, remote, identity_name, identity_email}); default: the deployment's regen_targets.
+- `--state` (option, str) — Cursor state file (default: merge-regen-state.json beside the deployment or journal). The cursor is a reading bound only — outcomes stand in the journal and re-derive their own stand-downs.
+- `--apply` (flag) — Fire the acts and append the outcomes. Without it the run only reports the fires standing due.
+
 ### `gameright signal metrics`
 
 The four measures over a deployment's journal and signal record (latency, lost waits, coverage, cost per landing).
@@ -2327,6 +2358,16 @@ Arguments:
 - `--journal` (option, str) — Journal path (without --deployment).
 - `--inbox` (option, str) — Signal inbox JSONL (default: the deployment's).
 - `--repos` (option, str) — Comma-separated repos — when given, the lost-waits census joins the measures.
+
+### `gameright signal privacy`
+
+Derive the per-repo privacy marks from GitHub (issue #1471): read each repo's own visibility and write the marks file the serve layer censors private repos by — the census rhythm's refresh act, never a hand-kept list.
+
+Arguments:
+
+- `--repos` (option, str) — Comma-separated repos, e.g. owner/repo,owner/repo (without --deployment).
+- `--deployment` (option, str) — Deployment directory: the repos are its config's own, and the marks file lands beside it under its standing name.
+- `--out` (option, str) — The marks file to write (default with --deployment: privacy-marks.json beside it).
 
 ### `gameright signal publish`
 
@@ -2343,9 +2384,6 @@ Arguments:
 - `--issue-ref` (option, str) — The work's reference in the desks' form, e.g. GameRight#951 (carried as the record's issue_ref).
 - `--desk` (option, str) — The desk the movement names (the envelope's sub_contact) — for a direction event (type principal.directed, issue #1082), the desk the Author directed.
 - `--worker` (option, str) — The worker the movement names — for a direction event, the worker the Author directed, where the direction was aimed at one.
-- `--chat` (option, str) — For a facepalm event (type principal.facepalm, issue #1377), the chat the Author's marker landed in (carried as the record's chat ref).
-- `--message` (option, str) — For a facepalm event, the message the marker stands on (carried as the record's message ref) — for a reaction, the message reacted to; for text, her message itself.
-- `--form` (option, str) — For a facepalm event, the marker's form: reaction or message.
 - `--source-key` (option, str) — The source record's identity (default: a CLI-stamped key).
 - `--ingress` (option, str) — Ingress name for a direct journal publish (default: cli).
 - `--url` (option, str) — Deployment endpoint base URL (with --token).
@@ -2393,6 +2431,7 @@ Arguments:
 - `--pools` (option, str) — Pools record file (JSON); default: the deployment's staffing_pools.
 - `--state` (option, str) — Episode state file (default: staffing-state.json beside the deployment or journal).
 - `--inbox` (option, str) — Signal inbox JSONL (default: the deployment's).
+- `--board` (option, str) — Board source: journal (the typed store — the evaluation derives from the chain's own record at zero GitHub calls; the default, or the deployment's staffing_board) or live (the boards read fresh through the CLI source).
 
 ### `gameright signal tail`
 
@@ -2415,6 +2454,18 @@ Arguments:
 - `--agent` (option, str) — Agent name (for issue/revoke).
 - `--tokens` (option, str) — Token file path.
 - `--deployment` (option, str) — Deployment directory (reads its token file).
+
+### `gameright signal wake-script`
+
+Print the generic event-to-chat wake hook for one desk (issue #1565): the platform hook's script and worker instruction, generated from the desk's registry entry — the script asks the serve for the desk's undelivered delivery rows and wakes with them; delivery state stands in the store, never in a cursor file.
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory (reads its journal for the desk registry, and its endpoint).
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--desk` (option, str) — The desk to generate the wake hook for.
+- `--endpoint` (option, str) — The serve's base URL (default: the deployment's, else http://127.0.0.1:18790).
+- `--token-file` (option, str) — The token file the script reads its publish token from (default: the deployment's orchestrator token).
 
 ## slice — The worker protocol: a slice's session-plan card seeded from the carried map, its tool-maintained context index, and the packet built from the index.
 

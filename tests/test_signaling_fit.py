@@ -40,12 +40,12 @@ and asserting the rendered facts:
   (issue #1079);
 - the controls stand in the bottom panel's dock — the
   monitor panel, the settings surface, and the one-row
-  monitor bar carrying the monitors' widget and the
+  monitor bar carrying the monitor widgets and the
   gear, in the re-derived order — and work from there:
   the gear opens the settings surface, its depth bar
   changes the depth, its switch wakes the motion the
-  page loads without, the widget's monitors open and
-  stage the panel — while no header stands to carry any
+  page loads without, the widgets open and stage their
+  panels — while no header stands to carry any
   of them and the fit still holds (issue #1080:
   everything except the main panel inside the bottom
   UI controls, the Author's spec; re-derived by #1167,
@@ -155,12 +155,38 @@ and asserting the rendered facts:
   worker silent past the stale age stands in the graph
   aged — dimmed, dashed, named stale — not in the count
   as running, in both lives;
-- the triggers view stands in the panel (§6.6, #1173):
-  every census trigger as a row — a firing standing
-  with its time, a refusal standing as its row's state,
-  a trigger with no firing reading as never fired —
-  and the fit holds with the panel open on the section,
-  at the Author's target as denominated above.
+- the triggers view stands in the Triggers panel
+  (§6.6, #1173): every census trigger as a row — a
+  firing standing with its time, a refusal standing as
+  its row's state, a trigger with no firing reading as
+  never fired — and the fit holds with the Triggers
+  panel open, at the Author's target as denominated
+  above;
+- the widgets open different panels (GR #1351): the
+  Agents widget opens the Agents panel on its face
+  monitor, the Work widget opens the panel carrying
+  the work in hand, the Board widget opens the panel
+  carrying the restored board views, the Triggers
+  widget opens the panel carrying the trigger rows —
+  one panel standing at a time, each panel a different
+  surface;
+- the Board panel carries the restored board views
+  (GR #1351, the Author's missing-75% term): Open
+  issues standing as their own view, Recently closed
+  carrying the last hour's terminal items, Waiting
+  carrying the unheld waits and blocks and the fresh
+  openings, Latest carrying the newest work movements
+  in plain lines — each a monitor with its counter,
+  the selected monitor's lines under the row;
+- the Workers monitor groups the standing workers by
+  kind (GR #1351, over #1453's marking): its class
+  account states the active and read-only counts
+  apart, and its expanded form groups the workers
+  themselves — together with the read-only class
+  tagged, apart in two headed groups, or one class
+  without the other — and carries the seat account
+  where the served record states a staffing section,
+  standing absent where it states none.
 
 The suite runs wherever a browser stands — this machine
 included. Where none stands it skips, with the reason on
@@ -191,7 +217,8 @@ CORS = {"access-control-allow-origin": "*"}
 
 def _worker(desk: str, wid: str, ref: str, at: int,
             line: str | None = None, phase: str | None = None,
-            door: str | None = None) -> dict:
+            door: str | None = None,
+            readonly: bool = False) -> dict:
     e = {"type": "worker started", "occurred_at": at,
          "sub_contact": desk, "worker": wid, "refs": {"issue_ref": ref}}
     if line:
@@ -201,6 +228,11 @@ def _worker(desk: str, wid: str, ref: str, at: int,
         e["phase"] = phase
     if door:
         e["door"] = door
+    if readonly:
+        # The read-only marking (GR #1453) rides the
+        # started movement's refs, as the dispatch writes
+        # it and the runtime's record carries it.
+        e["refs"]["readonly"] = True
     return e
 
 
@@ -272,6 +304,40 @@ def door_two_desk_feed() -> dict:
                 now - 1800, phase="prove", door="the rename chain"),
         _worker("GameRight", "w-loose", "GameRight#1162",
                 now - 1200, phase="gather"),
+    ]
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def population_feed() -> dict:
+    """The desk population specimen (#1436): the drawn desk
+    set is the declared population, not the feed's activity.
+    One desk's only worker has finished (GameRight), one
+    desk works (DepthDriver), the rest of the house never
+    appears — and two names the old fold keyed forever
+    stand in the feed: a specimen's stamp on an item alone,
+    and the queue poller's job. The drawn set is the nine,
+    exactly: the finished worker's desk stands empty, the
+    silent desks stand, and neither specimen name keys a
+    desk."""
+    now = int(time.time())
+    events = [
+        _worker("GameRight", "w-done", "GameRight#1436",
+                now - 1200),
+        {"type": "worker finished", "occurred_at": now - 300,
+         "sub_contact": "GameRight", "worker": "w-done",
+         "refs": {"issue_ref": "GameRight#1436"}},
+        _worker("DepthDriver", "w-live", "DepthDriver#2601",
+                now - 900),
+        {"type": "issue.opened", "occurred_at": now - 800,
+         "sub_contact": "Specimen Desk",
+         "repo": "ViraXVespa/GameRight",
+         "refs": {"issue": 9999},
+         "summary": "ViraXVespa/GameRight#9999 Issue opened: "
+                    "A specimen the census caught"},
+        {"type": "job started", "occurred_at": now - 700,
+         "sub_contact": "queue-poller", "worker": "poller-1",
+         "refs": {"job_id": "job-specimen-1"}},
     ]
     events.sort(key=lambda e: e["occurred_at"])
     return {"events": events, "served_at": now, "viewers": 1}
@@ -480,6 +546,52 @@ def stale_shaped_feed() -> dict:
            summary="worker started"),
     ]
     return {"events": events, "served_at": now, "viewers": 1}
+
+
+def readonly_shaped_feed() -> dict:
+    """The read-only specimen (GR #1455): one desk with
+    two workers standing side by side — an audit worker
+    whose started carries the read-only standing on its
+    refs (the marking GR #1453 put there), and a build
+    worker whose started carries no marking. The first
+    draws hollow, the second filled: the page
+    distinguishes only what the data marks, and an
+    unmarked worker draws as a write worker."""
+    now = int(time.time())
+
+    def ev(seq, type_, at, **fields):
+        base = {
+            "event_id": f"ro-{seq}",
+            "type": type_,
+            "occurred_at": at,
+            "observed_at": at,
+            "provenance": "reported",
+            "source_key": f"ro:{seq}",
+            "source_hash": "",
+            "ingress": "script-reader",
+            "sub_contact": None,
+            "worker": None,
+            "refs": {},
+            "summary": type_,
+            "repo": None,
+            "seq": seq,
+        }
+        base.update(fields)
+        return base
+
+    events = [
+        ev(1, "worker started", now - 600, worker="w-audit",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1455",
+                 "readonly": True},
+           summary="worker started"),
+        ev(2, "worker started", now - 500, worker="w-build",
+           sub_contact="GameRight",
+           refs={"issue_ref": "GameRight#1456"},
+           summary="worker started"),
+    ]
+    return {"events": events, "served_at": now, "viewers": 1}
+
 
 
 def gap_shaped_feed() -> dict:
@@ -808,6 +920,63 @@ def figures_day_feed() -> dict:
     for i in range(12):
         events.append(_worker("GameRight", f"w-day{i + 1}",
                               f"GameRight#{3401 + i}", at + i * 30))
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def board_shaped_feed() -> dict:
+    """The Board panel's specimen (GR #1351): four items
+    standing in the journal's window — an open issue a
+    worker holds, an open issue nobody holds, an issue
+    closed inside the hour, and a PR merged inside the
+    hour, the merge the newest movement of the four."""
+    now = int(time.time())
+    repo = "ViraXVespa/GameRight"
+    events: list[dict] = [
+        {"type": "issue.opened", "occurred_at": now - 3000,
+         "repo": repo, "refs": {"issue": 2403},
+         "summary": "Issue #2403 opened — "
+                    "The closed specimen"},
+        {"type": "pr.opened", "occurred_at": now - 2000,
+         "repo": repo, "refs": {"pr": 2404},
+         "summary": "PR #2404 opened — "
+                    "The merged specimen"},
+        {"type": "issue.opened", "occurred_at": now - 1500,
+         "repo": repo, "refs": {"issue": 2401},
+         "summary": "Issue #2401 opened — "
+                    "The held specimen"},
+        _worker("GameRight", "w-board", "GameRight#2401",
+                now - 1400),
+        {"type": "issue.opened", "occurred_at": now - 1300,
+         "repo": repo, "refs": {"issue": 2402},
+         "summary": "Issue #2402 opened — "
+                    "The waiting specimen"},
+        {"type": "issue.closed", "occurred_at": now - 1200,
+         "repo": repo, "refs": {"issue": 2403},
+         "summary": "Issue #2403 closed — "
+                    "The closed specimen"},
+        {"type": "pr.merged", "occurred_at": now - 600,
+         "repo": repo, "refs": {"pr": 2404},
+         "summary": "PR #2404 merged — "
+                    "The merged specimen"},
+    ]
+    events.sort(key=lambda e: e["occurred_at"])
+    return {"events": events, "served_at": now, "viewers": 1}
+
+
+def grouped_workers_feed() -> dict:
+    """The Workers grouping specimen (GR #1351, over
+    #1453's marking): two workers standing open on one
+    desk — one dispatched read-only, its started carrying
+    the marking in its refs, and one unmarked, standing
+    active by the record's own rule."""
+    now = int(time.time())
+    events = [
+        _worker("GameRight", "w-active", "GameRight#2301",
+                now - 900),
+        _worker("GameRight", "w-reader", "GameRight#2302",
+                now - 600, readonly=True),
+    ]
     events.sort(key=lambda e: e["occurred_at"])
     return {"events": events, "served_at": now, "viewers": 1}
 
@@ -1323,6 +1492,12 @@ def _state_answer(holder: dict, query: dict) -> dict:
         for d in record["desks"].values():
             d["workers"] = [k for k in d["workers"]
                             if k not in gap]
+    if "staffing" in holder:
+        # GR #1351's seat-account specimen shape: the
+        # staged record carries the staffing section in
+        # the form GR #1550's supply leg will serve it —
+        # the page reads the section where it stands.
+        record["staffing"] = holder["staffing"]
     answer = {"envelope": "signaling-state/1", "served_at": now,
               "viewers": 1, "latest": head, "state": record}
     if "view_scope" in holder:
@@ -1429,6 +1604,7 @@ def _record_projection(events: list) -> dict:
             ref = w["scanRef"]
         workers[key] = {
             "open": w["open"], "jobHolder": w["jobHolder"],
+            "readonly": w["readonly"],
             "stale": w["stale"], "staleSince": w["staleSince"],
             "statedPhase": w["statedPhase"],
             "statedDoor": w["statedDoor"], "shade": w["shade"],
@@ -2167,7 +2343,8 @@ class SignalingFitTests(unittest.TestCase):
     def _stack_rows(self, page) -> dict:
         return page.evaluate("""() => {
           const nodes = [...nodeById.values()];
-          const desk = nodes.find(n => n.kind === 'desk');
+          const desk = nodes.find(
+            n => n.id === 'desk:GameRight');
           const workers = nodes.filter(n => n.kind === 'worker')
             .map(n => ({ id: n.id, x: n.x, y: n.y }));
           const rows = [];
@@ -2242,7 +2419,8 @@ class SignalingFitTests(unittest.TestCase):
             self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const nodes = [...nodeById.values()];
-              const desk = nodes.find(n => n.kind === 'desk');
+              const desk = nodes.find(
+                n => n.id === 'desk:GameRight');
               const at = id => nodes.find(
                 n => n.kind === 'worker' && n.id.endsWith(id));
               const pick = id => { const n = at(id);
@@ -2277,22 +2455,35 @@ class SignalingFitTests(unittest.TestCase):
         # Her direction (GR #1350, 2026-12-19): "Your
         # current desk layout is a horizontally aligned
         # line. They should be offset vertically so they
-        # can be better grouped for visibility." Seven
-        # desks stand in the wide set: under the grouped
-        # dealing no two desks share a top — every desk's
-        # y is its own, the offsets growing in dealing
-        # order — and the desks spread across more than
-        # one row and more than one column, grouped in the
-        # area instead of strung along it. The fit holds
-        # over the dealing as over every form before it.
+        # can be better grouped for visibility." The wide
+        # set stands composed (GR #1436): the population's
+        # desk nodes — eight, Main Chat standing as the
+        # root — plus the feed's one foreign desk on its
+        # workers' lifecycles (Grok); the feed's other
+        # names resolve into the population through the
+        # naming table's aliases (DepthDriver HQ to
+        # DepthDriver, WDB hub to WhatDwellsBelow), as
+        # they always have. Under the grouped dealing no
+        # two desks
+        # share a top — every desk's y is its own, the
+        # offsets growing in dealing order — and the desks
+        # spread across more than one row and more than
+        # one column, grouped in the area instead of strung
+        # along it. The fit holds over the dealing as over
+        # every form before it.
         holder = {"feed": wide_shaped_feed()}
         page = self._open(holder)
         try:
             self._stand_full_set(page)
             places = self._desk_places(page)
-            self.assertEqual(len(places), 7)
+            self.assertEqual(sorted(places), sorted(
+                "desk:" + name for name in (
+                    "DepthDriver", "GameRight",
+                    "WhatDwellsBelow", "Marketing", "Cutter",
+                    "The Critic", "Man on the Street", "Isekai",
+                    "Grok")))
             ys = [p["y"] for p in places.values()]
-            self.assertEqual(len(set(ys)), 7,
+            self.assertEqual(len(set(ys)), len(places),
                              "two desks share a top: the line "
                              "stands")
             xs = {p["x"] for p in places.values()}
@@ -2301,6 +2492,45 @@ class SignalingFitTests(unittest.TestCase):
             self.assertLessEqual(facts["scrollW"], facts["clientW"])
             self.assertLessEqual(facts["scrollH"], facts["clientH"])
             self.assertEqual(facts["outside"], 0)
+        finally:
+            page.close()
+
+    def test_the_desk_set_is_the_population_not_the_feed(self):
+        # GR #1436: desks never dissolve. The drawn desk set
+        # is the declared population — the desks with chats
+        # in the house — whatever the feed carries: a desk
+        # whose last worker finished stands drawn, empty; a
+        # desk the feed never names stands; and a name the
+        # fold once keyed forever — a specimen's stamp, the
+        # queue poller's job — keys no desk at all.
+        holder = {"feed": population_feed()}
+        page = self._open(holder)
+        try:
+            self._stand_full_set(page)
+            desks = page.evaluate("""() => [...document
+              .querySelectorAll('#tree [data-node^="desk:"]')]
+              .map(n => n.getAttribute('data-node'))""")
+            # The population stands drawn whole: eight desk
+            # nodes, and the ninth — Main Chat — stands as
+            # the root itself, the graph's head under its own
+            # name, as it always has.
+            self.assertEqual(sorted(desks), sorted(
+                "desk:" + name for name in (
+                    "DepthDriver", "GameRight",
+                    "WhatDwellsBelow", "Marketing", "Cutter",
+                    "The Critic", "Man on the Street",
+                    "Isekai")),
+                "the drawn desk set is the population")
+            self.assertIsNotNone(page.query_selector(
+                '#tree [data-node="root"]'),
+                "the main desk stands as the root")
+            workers = page.evaluate("""() => [...document
+              .querySelectorAll('#tree [data-node^="worker:"]')]
+              .map(n => n.getAttribute('data-node'))""")
+            self.assertEqual(workers,
+                             ["worker:DepthDriver|w-live"],
+                             "the finished worker dissolved; "
+                             "its desk stands empty")
         finally:
             page.close()
 
@@ -2578,12 +2808,12 @@ class SignalingFitTests(unittest.TestCase):
         # form for the re-derived plan to govern. The
         # re-founded build's form (§6.2/§6.5, #1207), as
         # cured on the Author's witness findings (#1219)
-        # and re-derived by Batch B (#1234):
-        # the bottom UI is exactly one row — the monitors'
-        # one widget and the settings gear — and the
+        # and re-derived by GR #1351:
+        # the bottom UI is exactly one row — the monitor
+        # widgets and the settings gear — and the
         # controls this specimen measures are the dock's
-        # whole standing set: the widget's one monitor
-        # area and the gear.
+        # whole standing set: the four widgets and the
+        # gear.
         holder = {"feed": live_shaped_feed()}
         page = self._open(holder, width=360, height=800, dsf=2)
         try:
@@ -2591,7 +2821,7 @@ class SignalingFitTests(unittest.TestCase):
                 return page.evaluate("""() => {
                   const dock = document.querySelector('.stripdock');
                   const controls = [...dock.querySelectorAll(
-                    '#monitorwidget .marea, #settingsbtn')];
+                    '#monitorwidgets .mwidget, #settingsbtn')];
                   return {
                     dpr: window.devicePixelRatio,
                     dockScrollW: dock.scrollWidth,
@@ -2608,7 +2838,8 @@ class SignalingFitTests(unittest.TestCase):
 
             for state in ("standing", "expanded"):
                 if state == "expanded":
-                    page.click('.marea')
+                    page.click(
+                      '#monitorwidgets .mwidget[data-panel="agents"]')
                     # The panel's opening re-fits the tree;
                     # its transition settles before any box
                     # is measured.
@@ -2618,7 +2849,7 @@ class SignalingFitTests(unittest.TestCase):
                 self.assertLessEqual(facts["dockScrollW"],
                                      facts["dockClientW"] + 1.5)
                 self.assertLessEqual(facts["docScrollW"], 360 + 1.5)
-                self.assertEqual(len(facts["edges"]), 2)
+                self.assertEqual(len(facts["edges"]), 5)
                 for edge in facts["edges"]:
                     self.assertGreaterEqual(edge["left"], -1.5,
                                             edge["label"])
@@ -2766,20 +2997,20 @@ class SignalingFitTests(unittest.TestCase):
             page.close()
 
     def test_a_facepalm_stands_nowhere_on_the_page(self):
-        # The facepalm (#1377) rides the livestream gate on
-        # the direction's own terms — and the gate has no
-        # control on the page (#1449): off in every viewing
-        # the page serves, a marker stands nowhere — not on
-        # a cold page, not under the `livestream` parameter
-        # (which enables nothing), and not under a stored
+        # The facepalm kind (#1377) is retired whole
+        # (GR #1566): no reader lands it, no deriver builds
+        # it, and the page carries no carriage for it in
+        # any form — so a facepalm event standing in a feed
+        # (the standing journal's record carries its past
+        # events, and a feed may carry one still) stands
+        # nowhere on the page: not on a cold page, not
+        # under the `livestream` parameter (which enables
+        # nothing), and not under a stored
         # `signal-livestream` value a browser still holds
         # from the switch's form (the key is inert, read by
-        # nothing), fresh or recorded. Its carriage under
-        # the mode — a fresh one traveling to the desk it
-        # landed on as it arrives, in its own colour, its
-        # mechanical summary as its text, its meta naming
-        # the Author as its source — stands in the
-        # traveller layer for the route she states.
+        # nothing), fresh or recorded. Where the specimen
+        # once judged a gate's discipline, it now judges
+        # the retirement's: there is nothing left to gate.
         def facepalm_feed():
             feed = directed_feed()
             feed["events"] = [
@@ -2877,18 +3108,20 @@ class SignalingFitTests(unittest.TestCase):
         finally:
             page.close()
 
-    def test_principal_events_travel_through_a_crowded_gather(self):
+    def test_a_direction_travels_through_a_crowded_gather(self):
         # The crowded gather (#1401): in the state life a
         # patch batches everything the journal did while
-        # the patch was being computed, so a direction and
-        # a facepalm can arrive inside a crowd of ordinary
-        # movements. The traveller cap binds the movements;
-        # a principal event is not a movement in that
-        # traffic and never competes with it for the last
-        # six — the Author's word is not dropped by the
-        # crowd it arrived in. Both principal kinds travel
-        # out of one crowded gather, under the mode, in
-        # their own marks.
+        # the patch was being computed, so a direction can
+        # arrive inside a crowd of ordinary movements. The
+        # traveller cap binds the movements; a principal
+        # event is not a movement in that traffic and never
+        # competes with it for the last six — the Author's
+        # word is not dropped by the crowd it arrived in.
+        # The specimen once judged both principal kinds
+        # out of one crowded gather; the facepalm kind is
+        # retired whole (GR #1566), and the direction —
+        # the surviving principal kind — carries the cap
+        # exemption alone.
         holder = {"feed": directed_feed()}
         page = self._open(holder, url="http://signaling.test/")
         try:
@@ -2914,24 +3147,6 @@ class SignalingFitTests(unittest.TestCase):
                 "line_source": "authored",
                 "summary":
                     "The Author directed GameRight at GameRight#1082"})
-            # The facepalm lands on a different desk than
-            # the direction: one traveller stands per
-            # target, so two principal events aimed at one
-            # node would replace each other by that standing
-            # discipline — the crowd, not the pairing, is
-            # what this specimen judges. Its desk stands
-            # nowhere in this feed's tree, so it lands at
-            # the root, as a marker that arrived is shown
-            # to have arrived.
-            feed["events"].append({
-                "type": "principal.facepalm", "event_id": "fp-crowd",
-                "occurred_at": now, "provenance": "observed",
-                "ingress": "orchestrator",
-                "sub_contact": "WhatDwellsBelow hub",
-                "refs": {"chat": "chat-wdb",
-                         "message": "msg-crowd",
-                         "form": "reaction"},
-                "summary": "The Author 🤦 in WhatDwellsBelow hub"})
             for i in range(8):
                 feed["events"].append({
                     "type": "worker activity",
@@ -2948,10 +3163,6 @@ class SignalingFitTests(unittest.TestCase):
                 "document.querySelectorAll("
                 "'#tree .traveler.direction').length === 1",
                 timeout=15000)
-            page.wait_for_function(
-                "document.querySelectorAll("
-                "'#tree .traveler.facepalm').length === 1",
-                timeout=15000)
             texts = page.evaluate(
                 "[...document.querySelectorAll('#tree .traveler')]"
                 ".map(t => t.textContent)")
@@ -2959,9 +3170,6 @@ class SignalingFitTests(unittest.TestCase):
                        if "Hold the release" in t]
             self.assertEqual(len(carried), 1)
             self.assertIn("The Author", carried[0])
-            palmed = [t for t in texts if "🤦" in t]
-            self.assertEqual(len(palmed), 1)
-            self.assertIn("The Author", palmed[0])
         finally:
             page.close()
 
@@ -3064,7 +3272,11 @@ class SignalingFitTests(unittest.TestCase):
           }
           const exp = document.querySelector('.monitor.expanded');
           const ident = document.querySelector(
-            '#monitorwidget.identity');
+            '#monitorwidgets .mwidget.identity');
+          const sel = document.querySelector(
+            '#monitorsrow .monitor.selected');
+          const openPage = [...document.querySelectorAll(
+            '.panelpage')].find(p => !p.hidden);
           return {
             panelHidden: panel.hidden,
             panelVisible: visible(panel),
@@ -3074,6 +3286,9 @@ class SignalingFitTests(unittest.TestCase):
             figuresVisible: visible(
               document.getElementById('figstrip')),
             expanded: exp ? exp.dataset.monitor : null,
+            selected: sel ? sel.dataset.monitor : null,
+            openPanel: openPage
+              ? openPage.id.replace('panel-', '') : null,
             identity: ident ? ident.dataset.identity : null
           };
         }""")
@@ -3082,63 +3297,81 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": figures_hour_feed()}
         page = self._open(holder)
         try:
-            # The re-derived panel (§6.2, #1207) as cured
-            # on the Author's witness findings (#1219) in a
-            # real browser over a feed with movement in it:
-            # the panel stands collapsed on load — the bar's
-            # one widget carries the monitor area whole, the
-            # three counters in one head over the combined
-            # chart; the counters stand exact over this feed
-            # (one desk
-            # standing, two workers open of the three who
-            # started, the feed's one viewer), read here
-            # from the panel area's own stats — and the fit
-            # holds with the panel collapsed.
+            # The panel system (§6.2, GR #1351) in a real
+            # browser over a feed with movement in it: the
+            # panel stands collapsed on load — the bar's
+            # widgets stand with their panels shut, the
+            # Agents widget's face the Desks monitor's
+            # widget; the counters stand exact over this
+            # feed (the desk population standing — the
+            # house's nine, GR #1436 — two workers open of
+            # the three who started, the feed's one
+            # viewer), read here from the Agents panel's
+            # own stats — and the fit holds with the panel
+            # collapsed.
             facts = self._panel_facts(page)
             self.assertTrue(facts["panelHidden"])
             self.assertFalse(facts["panelVisible"])
             self.assertEqual(facts["counts"],
-                             {"users": "1", "desks": "1",
+                             {"users": "1", "desks": "9",
                               "workers": "2"})
+            self.assertEqual(facts["selected"], "desks")
+            self.assertEqual(facts["identity"], None)
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
-            # The widget is the control: tapping the area in
-            # the bar's widget opens the panel on the area —
-            # the widget carrying the area's identity — with
-            # the movement figures housed
-            # under the monitors, and the tree re-fits to
-            # the area the open panel leaves.
-            page.click('.marea')
+            # The widget is the control: tapping the Agents
+            # widget opens the Agents panel on its face
+            # monitor — the Desks monitor standing selected
+            # — with the movement figures housed under the
+            # monitors, and the tree re-fits to the area the
+            # open panel leaves.
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="agents"]')
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertFalse(facts["panelHidden"])
             self.assertTrue(facts["panelVisible"])
-            self.assertEqual(facts["identity"], "area")
+            self.assertEqual(facts["openPanel"], "agents")
+            self.assertEqual(facts["selected"], "desks")
             self.assertEqual(facts["figures"], 5)
             self.assertTrue(facts["figuresVisible"])
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
-            # The expansion tap lives on the panel's own
-            # section — the bar's tap on the open area is
+            # A tap on another monitor swaps the selection —
+            # no stage is pushed, the backgrounds swap — and
+            # a tap on the selected monitor expands it: the
+            # expansion tap lives on the panel's own card,
+            # the bar widget's tap on the open panel being
             # Back (item 10), so the staged discipline's
-            # second tap is read where §6.2 puts it, on the
-            # area itself in the panel.
-            page.click('.monitor[data-monitor="area"]')
+            # taps are read where §6.2 puts them, on the
+            # monitors themselves in the panel.
+            page.click('.monitor[data-monitor="workers"]')
+            page.wait_for_timeout(300)
+            facts = self._panel_facts(page)
+            self.assertEqual(facts["selected"], "workers")
+            self.assertEqual(facts["expanded"], None)
+            page.click('.monitor[data-monitor="desks"]')
+            page.wait_for_timeout(300)
+            facts = self._panel_facts(page)
+            self.assertEqual(facts["selected"], "desks")
+            page.click('.monitor[data-monitor="desks"]')
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
-            self.assertEqual(facts["expanded"], "area")
+            self.assertEqual(facts["expanded"], "desks")
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
-            # The scrub: a thumb-drag on the expanded chart
-            # reads the counts at the dragged moment — the
-            # tooltip follows the thumb and names the values,
-            # all three on the one chart (#1234).
+            # The scrub: a thumb-drag on the expanded
+            # monitor's chart reads that monitor's count at
+            # the dragged moment — the tooltip follows the
+            # thumb and names the monitor's value, its own
+            # reading alone (GR #1351: the monitors scrub
+            # separately, as they stand separately).
             chart = page.query_selector(
                 '.monitor.expanded .mchart')
             box = chart.bounding_box()
@@ -3151,82 +3384,92 @@ class SignalingFitTests(unittest.TestCase):
             tip = page.evaluate(
                 "document.querySelector('.monitor.expanded "
                 ".mtooltip')?.textContent || ''")
-            self.assertIn("Workers", tip)
             self.assertIn("Desks", tip)
+            self.assertNotIn("Workers", tip)
             page.mouse.up()
             # Back unwinds in stages: the first Back shrinks
-            # the expanded chart, the panel standing open on
-            # the area still. Its landing state is recorded —
-            # the strip walk below reads its own landings
+            # the expanded monitor, the panel standing open
+            # still. Its landing state is recorded — the
+            # strip walk below reads its own landings
             # against it.
             page.go_back()
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertEqual(facts["expanded"], None)
             self.assertFalse(facts["panelHidden"])
-            self.assertEqual(facts["identity"], "area")
+            self.assertEqual(facts["openPanel"], "agents")
             back_stage1 = {k: facts[k] for k in
-                           ("expanded", "panelHidden", "identity")}
+                           ("expanded", "panelHidden", "openPanel")}
             # The second Back collapses the panel into the
-            # area's widget, the resting bar's identity.
+            # selected monitor's widget, which becomes the
+            # resting bar's identity.
             page.go_back()
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertTrue(facts["panelHidden"])
-            self.assertEqual(facts["identity"], "area")
+            self.assertEqual(facts["identity"], "agents:desks")
             back_stage0 = {k: facts[k] for k in
                            ("panelHidden", "identity")}
             # The strip tap is Back (the Author's witness
             # finding, item 10 on #1219, with her
             # clarification: "The tap should do the same
             # thing as back, btw."). The panel re-opens by
-            # the widget's tap and re-expands by its
-            # section's, and then the bottom strip's own tap
-            # on the area unwinds it —
-            # one act with two surfaces: each strip landing
-            # reads exactly as the Back landing from the
-            # same stage read above.
-            page.click('.marea')
+            # the Agents widget's tap and re-expands by its
+            # selected monitor's, and then the widget's own
+            # tap unwinds it — one act with two surfaces:
+            # each strip landing reads exactly as the Back
+            # landing from the same stage read above.
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="agents"]')
             page.wait_for_timeout(300)
-            page.click('.monitor[data-monitor="area"]')
+            page.click('.monitor[data-monitor="desks"]')
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
-            self.assertEqual(facts["expanded"], "area")
-            page.click('.marea')
+            self.assertEqual(facts["expanded"], "desks")
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="agents"]')
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertEqual(
                 {k: facts[k] for k in back_stage1}, back_stage1)
-            page.click('.marea')
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="agents"]')
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertEqual(
                 {k: facts[k] for k in back_stage0}, back_stage0)
-            # The work-in-hand tiles (item 11 on #1219):
-            # the panel re-opens and its tiles section
-            # stands after the figures — one tile per open
+            # The work-in-hand tiles (item 11 on #1219)
+            # stand in the Work panel, their own surface:
+            # the Work widget opens it — one tile per open
             # worker over this feed, each carrying its
             # item's number and its PR state in words (no
             # PR ties to either worker here, and the tile
             # says so plainly) — and a tile's tap opens the
             # worker's flyout, the detail reached without
-            # returning to the scene.
-            page.click('.marea')
+            # returning to the scene. Each slot stands in
+            # its own panel: the figures in the Agents
+            # panel, the tiles in the Work panel, the
+            # triggers in the Triggers panel.
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="work"]')
             page.wait_for_timeout(700)
+            facts = self._panel_facts(page)
+            self.assertEqual(facts["openPanel"], "work")
             tiles = page.evaluate("""() => {
               const slot = document.getElementById('tilesslot');
-              const order = [...document.querySelector(
-                '.panelscroll').children].map(c => c.id);
+              const home = id => document.getElementById(id)
+                .closest('.panelpage').id;
               return {
-                order,
+                homes: { fig: home('figstrip'),
+                  tiles: home('tilesslot'),
+                  triggers: home('triggerslot') },
                 tiles: [...slot.querySelectorAll('.tile')]
                   .map(t => t.textContent)
               };
             }""")
-            self.assertLess(tiles["order"].index("figstrip"),
-                            tiles["order"].index("tilesslot"))
-            self.assertLess(tiles["order"].index("tilesslot"),
-                            tiles["order"].index("triggerslot"))
+            self.assertEqual(tiles["homes"], {
+                "fig": "panel-agents", "tiles": "panel-work",
+                "triggers": "panel-triggers"})
             self.assertEqual(len(tiles["tiles"]), 2)
             self.assertTrue(any("#2201" in t
                                 for t in tiles["tiles"]))
@@ -3246,6 +3489,239 @@ class SignalingFitTests(unittest.TestCase):
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
             self.assertEqual(fit["outside"], 0)
+        finally:
+            page.close()
+
+    def test_the_widgets_open_different_panels(self):
+        holder = {"feed": figures_hour_feed()}
+        page = self._open(holder)
+        try:
+            # GR #1351: each widget opens its own panel —
+            # different surfaces, one standing at a time.
+            # The Work widget opens the panel carrying the
+            # work in hand; the Triggers widget switches
+            # the standing panel to the trigger rows; the
+            # Agents widget returns to the monitors.
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="work"]')
+            page.wait_for_timeout(700)
+            facts = self._panel_facts(page)
+            self.assertEqual(facts["openPanel"], "work")
+            self.assertTrue(page.evaluate(
+                "document.getElementById('panel-agents')"
+                ".hidden"))
+            self.assertFalse(page.evaluate(
+                "document.getElementById('panel-work')"
+                ".hidden"))
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="triggers"]')
+            page.wait_for_timeout(700)
+            facts = self._panel_facts(page)
+            self.assertEqual(facts["openPanel"], "triggers")
+            self.assertTrue(page.evaluate(
+                "document.getElementById('panel-work')"
+                ".hidden"))
+            self.assertGreater(page.evaluate(
+                "document.querySelectorAll("
+                "'#triggerslot .trigger').length"), 0)
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="agents"]')
+            page.wait_for_timeout(700)
+            facts = self._panel_facts(page)
+            self.assertEqual(facts["openPanel"], "agents")
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
+        finally:
+            page.close()
+
+    def test_the_board_panel_carries_the_restored_views(self):
+        holder = {"feed": board_shaped_feed()}
+        page = self._open(holder)
+        try:
+            # GR #1351, the missing-75% term: the Board
+            # widget's count is the open issues standing,
+            # and its panel carries the four restored
+            # views as monitors — Open issues 2, Recently
+            # closed 2 (the closed issue and the merged
+            # PR, both terminal inside the hour), Waiting
+            # 1 (the unheld opening alone), Latest 4.
+            self.assertEqual(page.evaluate(
+                "document.querySelector("
+                "'#monitorwidgets .mwidget[data-panel=\"board\"]"
+                " .mwcount').textContent"), "2")
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="board"]')
+            page.wait_for_timeout(700)
+            counts = page.evaluate("""() => {
+              const out = {};
+              for (const s of document.querySelectorAll(
+                  '#boardrow .mstat')) {
+                out[s.dataset.monitor] =
+                  s.querySelector('.mcount').textContent;
+              }
+              return out;
+            }""")
+            self.assertEqual(counts, {
+                "open": "2", "closed": "2",
+                "waiting": "1", "latest": "4"})
+            # The selected view's lines stand under the
+            # row: Open issues stands selected first,
+            # carrying both open issues, newest work
+            # movement first — the waiting specimen's
+            # opening stands newer than the held one's
+            # start.
+            lines = page.evaluate("""() => [...document
+              .querySelectorAll('#boardslot .bline .bref')]
+              .map(s => s.textContent)""")
+            self.assertEqual(lines, ["#2402", "#2401"])
+            titles = page.evaluate("""() => [...document
+              .querySelectorAll('#boardslot .bline .btitle')]
+              .map(s => s.textContent)""")
+            self.assertEqual(titles, ["The waiting specimen",
+                                      "The held specimen"])
+            # Recently closed carries the hour's terminal
+            # items, newest first.
+            page.click('.monitor[data-monitor="closed"]')
+            page.wait_for_timeout(300)
+            lines = page.evaluate("""() => [...document
+              .querySelectorAll('#boardslot .bline .bref')]
+              .map(s => s.textContent)""")
+            self.assertEqual(lines, ["#2404", "#2403"])
+            # Waiting carries the unheld opening alone.
+            page.click('.monitor[data-monitor="waiting"]')
+            page.wait_for_timeout(300)
+            lines = page.evaluate("""() => [...document
+              .querySelectorAll('#boardslot .bline .bref')]
+              .map(s => s.textContent)""")
+            self.assertEqual(lines, ["#2402"])
+            # Latest carries every item's newest movement,
+            # the merge first.
+            page.click('.monitor[data-monitor="latest"]')
+            page.wait_for_timeout(300)
+            lines = page.evaluate("""() => [...document
+              .querySelectorAll('#boardslot .bline .bref')]
+              .map(s => s.textContent)""")
+            self.assertEqual(lines[0], "#2404")
+            self.assertEqual(sorted(lines),
+                             ["#2401", "#2402", "#2403", "#2404"])
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
+        finally:
+            page.close()
+
+    def test_the_workers_monitor_groups_by_kind(self):
+        holder = {"feed": grouped_workers_feed()}
+        page = self._open(holder)
+        try:
+            # GR #1351 over #1453's marking: the Workers
+            # monitor's class account states the classes
+            # apart — one active, one read-only — and its
+            # expanded form groups the workers themselves.
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="agents"]')
+            page.wait_for_timeout(700)
+            account = page.evaluate(
+                "document.querySelector("
+                "'.monitor[data-monitor=\"workers\"] .mclasses')"
+                ".textContent")
+            self.assertIn("Active 1", account)
+            self.assertIn("Read-only 1", account)
+            page.click('.monitor[data-monitor="workers"]')
+            page.wait_for_timeout(300)
+            page.click('.monitor[data-monitor="workers"]')
+            page.wait_for_timeout(700)
+            # Together, the standing form: one list, the
+            # read-only worker tagged with its class.
+            together = page.evaluate("""() => {
+              const card = document.querySelector(
+                '.monitor[data-monitor="workers"]');
+              return {
+                names: [...card.querySelectorAll(
+                  '.wlist .wname')].map(s => s.textContent),
+                tags: [...card.querySelectorAll(
+                  '.wlist .wtag')].map(s => s.textContent),
+                account: !!card.querySelector('.seataccount')
+              };
+            }""")
+            self.assertEqual(together["names"],
+                             ["w-active", "w-reader"])
+            self.assertEqual(together["tags"], ["read-only"])
+            # No staffing section stands in this life's
+            # record, so no seat account stands: the
+            # monitor shows what the record states.
+            self.assertFalse(together["account"])
+            # Apart: two headed groups, each with its own.
+            page.click(
+              '.wswitch button[data-classview="apart"]')
+            page.wait_for_timeout(300)
+            apart = page.evaluate("""() => {
+              const card = document.querySelector(
+                '.monitor[data-monitor="workers"]');
+              return [...card.querySelectorAll('.wgroup')]
+                .map(g => ({
+                  head: g.querySelector('.wghead')
+                    .textContent,
+                  names: [...g.querySelectorAll(
+                    '.wlist .wname')].map(
+                      s => s.textContent)
+                }));
+            }""")
+            self.assertEqual(apart, [
+                {"head": "Active · 1", "names": ["w-active"]},
+                {"head": "Read-only · 1",
+                 "names": ["w-reader"]}])
+            # One class without the other: the read-only
+            # group stands alone.
+            page.click(
+              '.wswitch button[data-classview="readonly"]')
+            page.wait_for_timeout(300)
+            only = page.evaluate("""() => {
+              const card = document.querySelector(
+                '.monitor[data-monitor="workers"]');
+              return [...card.querySelectorAll(
+                '.wlist .wname')].map(s => s.textContent);
+            }""")
+            self.assertEqual(only, ["w-reader"])
+        finally:
+            page.close()
+
+    def test_the_seat_account_reads_the_staffing_section(self):
+        feed = parity_feed()
+        holder = {"events": feed["events"],
+                  "served_at": feed["served_at"],
+                  "staffing": {"pools": [{
+                      "name": "GameRight", "desk": "GameRight",
+                      "order": 7, "open": 5, "readonly": 1,
+                      "reserved": 1}]}}
+        page = self._open_state(holder)
+        try:
+            # GR #1351's reserved-seat term, on a staged
+            # record carrying the staffing section in the
+            # form GR #1550's supply leg will serve: the
+            # expanded Workers monitor carries the seat
+            # account — the pool's working seats, its
+            # read-only seats named apart, its reserved
+            # seat standing as a seat, and its order.
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="agents"]')
+            page.wait_for_timeout(700)
+            page.click('.monitor[data-monitor="workers"]')
+            page.wait_for_timeout(300)
+            page.click('.monitor[data-monitor="workers"]')
+            page.wait_for_timeout(700)
+            text = page.evaluate(
+                "document.querySelector("
+                "'.monitor[data-monitor=\"workers\"] "
+                ".seataccount')?.textContent || ''")
+            self.assertIn("GameRight", text)
+            self.assertIn("5 working", text)
+            self.assertIn("1 read-only", text)
+            self.assertIn("1 reserved", text)
+            self.assertIn("order 7", text)
         finally:
             page.close()
 
@@ -3326,42 +3802,45 @@ class SignalingFitTests(unittest.TestCase):
                 '#monitorsrow .mstat .mcount')].map(
                   b => b.textContent),
               barNames: [...document.querySelectorAll(
-                '#monitorwidget .mstat .mname')].map(
+                '#monitorwidgets .mwidget .mwname')].map(
                   s => s.textContent),
               barCounters: document.querySelectorAll(
-                '#monitorwidget .mstat b').length
+                '#monitorwidgets .mwidget .mwcount').length
             })""")
             # An empty journal states no figures: the rows
             # stand hidden rather than reading a stillness
             # into silence. The scene stands in its resting
-            # state (§6.1): no node stands — presence is
-            # earned by the first signal — and the empty
-            # text stands over it; the monitor panel stands
-            # collapsed over it, as it stands on every load,
-            # the area's counters reading the empty house,
-            # and the bar's widget carries the one area
-            # whole — the three counters standing in its
-            # head as in the panel's (#1234).
+            # state (§6.1): no node is drawn — the boards
+            # stand down and no worker stands — and the
+            # empty text stands over it, the house reading
+            # empty on the work's absence, not the desks'
+            # (GR #1436: the population stands in the
+            # record regardless, and the Desks counter
+            # reads it); the monitor panel stands collapsed
+            # over it, as it stands on every load, and the
+            # bar carries its four widgets — the Agents
+            # widget's face the Desks monitor's, the others
+            # named for their panels (GR #1351).
             self.assertTrue(facts["panelHidden"])
             self.assertTrue(facts["figHidden"])
             self.assertEqual(facts["figCount"], 0)
             self.assertTrue(facts["emptyShown"])
             self.assertEqual(facts["treeNodes"], 0)
-            self.assertEqual(facts["panelCounts"], ["0", "0", "0"])
+            self.assertEqual(facts["panelCounts"], ["0", "9", "0"])
             self.assertEqual(facts["barNames"],
-                             ["Users", "Desks", "Workers"])
-            self.assertEqual(facts["barCounters"], 3)
+                             ["Desks", "Work", "Board", "Triggers"])
+            self.assertEqual(facts["barCounters"], 4)
         finally:
             page.close()
 
     def test_the_triggers_view_stands_in_the_panel(self):
         # The triggers view (§6.6; #1173) in a real browser
         # at the Author's target — 360x800 CSS px (720x1600
-        # device px at DPR 2): the panel opened on the
-        # triggers section, a firing standing in its row
-        # with its time, a refusal standing as its row's
-        # state, and a trigger with no firing reading as
-        # never fired, not as absent. The page does not
+        # device px at DPR 2): the Triggers panel opened by
+        # its widget (GR #1351), a firing standing in its
+        # row with its time, a refusal standing as its
+        # row's state, and a trigger with no firing reading
+        # as never fired, not as absent. The page does not
         # widen past the viewport and the tree still fits
         # the area the open panel leaves.
         now = int(time.time())
@@ -3390,7 +3869,8 @@ class SignalingFitTests(unittest.TestCase):
         holder = {"feed": feed}
         page = self._open(holder, dsf=2)
         try:
-            page.click('.marea')
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="triggers"]')
             page.wait_for_timeout(700)
             rows = page.evaluate("""() => {
               const out = {};
@@ -3406,7 +3886,12 @@ class SignalingFitTests(unittest.TestCase):
               }
               return out;
             }""")
-            self.assertEqual(len(rows), 19,
+            # The count is the census's own (GR #1531, the
+            # form GR #1523 asks): the page's TRIGGERS
+            # length, read here, so the numeral moves when
+            # the census does.
+            census = page.evaluate("() => TRIGGERS.length")
+            self.assertEqual(len(rows), census,
                              "every census trigger stands as a row")
             queue = rows["Queue poller"]
             self.assertEqual(queue["state"], "standing")
@@ -3444,9 +3929,8 @@ class SignalingFitTests(unittest.TestCase):
         # in its own desk's place, the assigner in the
         # GameRight desk's, the queue poller's point in the
         # lane's column, the boards' round trip and the
-        # staffing chains chained off the root, the Author's
-        # own point off the root alone — each point reading
-        # its state
+        # staffing chains chained off the root — each point
+        # reading its state
         # on itself: a fresh delivered firing filled in the
         # scene's working green and named firing, a refusal
         # in the defect red under the blocked class, a quiet
@@ -3504,13 +3988,13 @@ class SignalingFitTests(unittest.TestCase):
               }
               return out;
             }""")
-            # The count is the census's own (GR #1531):
-            # TRIGGERS in tools/showcase.py stands at 19
-            # rows, re-counted at GR #1461's landing —
-            # the numeral is re-derived from the census
-            # when the census grows, never re-litigated
-            # as behaviour.
-            self.assertEqual(len(points), 19,
+            # The count is the census's own (GR #1531, the
+            # form GR #1523 asks): the page's TRIGGERS
+            # length, read here, so the numeral moves when
+            # the census does. A restated constant is how
+            # 18 survived GR #1566 after the census grew.
+            census = page.evaluate("() => TRIGGERS.length")
+            self.assertEqual(len(points), census,
                              "every census trigger stands as a "
                              "point in the graph")
             heads = page.evaluate("""() => {
@@ -3535,9 +4019,7 @@ class SignalingFitTests(unittest.TestCase):
             # order, and link one to the next — the chain's
             # head itself hanging off nothing drawn, the
             # chain being its own (GR #1461); the queue
-            # poller stands in the lane's column; the
-            # Author's point hangs off nothing drawn
-            # either.
+            # poller stands in the lane's column.
             geo = page.evaluate("""() => {
               const centre = g => {
                 const s = g.querySelector('.shape');
@@ -3657,10 +4139,6 @@ class SignalingFitTests(unittest.TestCase):
                 any(parent_is("trigger:queue-poller", c)
                     for c in geo["gpu"].values()),
                 "the queue poller hangs in the lane's chain")
-            self.assertNotIn(
-                "trigger:author-facepalm", geo["parents"],
-                "the Author's point hangs off nothing drawn "
-                "— it stands as the chain's own (GR #1461)")
             # The head reads under the surface's own name
             # (GR #1461): Muse, never the role title.
             head_text = page.evaluate(
@@ -3841,7 +4319,12 @@ class SignalingFitTests(unittest.TestCase):
               }
               return out;
             }""")
-            self.assertEqual(len(arias), 19,
+            # The count is the census's own (GR #1531, the
+            # form GR #1523 asks): the page's TRIGGERS
+            # length, read here, so the numeral moves when
+            # the census does.
+            census = page.evaluate("() => TRIGGERS.length")
+            self.assertEqual(len(arias), census,
                              "every census trigger stands as a "
                              "point in the graph")
             self.assertIn("journal only",
@@ -3901,8 +4384,11 @@ class SignalingFitTests(unittest.TestCase):
                 .dispatchEvent(new MouseEvent('click',
                   {bubbles: true}));
             }""")
-            # The panel's cards state the routing too.
-            page.click('.marea')
+            # The Triggers panel's cards state the routing
+            # too (GR #1351: the view stands in its own
+            # panel, opened by its widget).
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="triggers"]')
             page.wait_for_timeout(700)
             routes = page.evaluate("""() => {
               const out = {};
@@ -3914,7 +4400,7 @@ class SignalingFitTests(unittest.TestCase):
               }
               return out;
             }""")
-            self.assertEqual(len(routes), 19,
+            self.assertEqual(len(routes), census,
                              "every census trigger stands as a row")
             self.assertEqual(
                 routes["GitHub webhook — GameRight"],
@@ -4198,6 +4684,7 @@ class SignalingFitTests(unittest.TestCase):
             const face = workerFace(w);
             workers[k] = {
               open: w.open, jobHolder: w.jobHolder,
+              readonly: w.readonly,
               stale: w.stale, staleSince: w.staleSince,
               statedPhase: w.statedPhase,
               statedDoor: w.statedDoor, shade: w.shade,
@@ -4208,7 +4695,7 @@ class SignalingFitTests(unittest.TestCase):
                   last: lc.last, at: lc.at,
                   startedAt: lc.startedAt,
                   segmentAt: lc.segmentAt, phase: lc.phase,
-                  door: lc.door }])),
+                  door: lc.door, readonly: lc.readonly }])),
               items: w.items.map(i => i.key),
               face: { label: face.label, line: face.line,
                 activity: face.activity, screen: face.screen,
@@ -4446,7 +4933,10 @@ class SignalingFitTests(unittest.TestCase):
             holder: read(node('worker:DepthDriver|gpu-feeder')) };
         }""")
         self.assertEqual(facts["monitors"]["Workers"], "1")
-        self.assertEqual(facts["monitors"]["Desks"], "2")
+        # The desks figure is the population (GR #1436):
+        # the house's nine stand in the count, not the
+        # feed's two desks with work in hand.
+        self.assertEqual(facts["monitors"]["Desks"], "9")
         self.assertIsNotNone(facts["holder"])
         self.assertIsNotNone(facts["stale"])
         self.assertIn(" stale", " " + facts["stale"]["cls"])
@@ -4470,8 +4960,10 @@ class SignalingFitTests(unittest.TestCase):
         # workers" read stood in. The drawing shows the
         # gap honestly — one worker node stands — and the
         # monitors still read the state's figures, in the
-        # bar and in the panel alike: the count is the
-        # state's count, by construction.
+        # bar's widgets and in the panel alike (GR #1351:
+        # the Agents widget's face reads the Desks figure,
+        # the Work widget reads the Workers figure): the
+        # count is the state's count, by construction.
         feed = gap_shaped_feed()
         holder = {"events": feed["events"],
                   "served_at": feed["served_at"],
@@ -4489,17 +4981,29 @@ class SignalingFitTests(unittest.TestCase):
                 }
                 return mon;
               };
+              const face = document.querySelector(
+                '#monitorwidgets .mwidget[data-panel="agents"]');
+              const work = document.querySelector(
+                '#monitorwidgets .mwidget[data-panel="work"]');
               return {
-                bar: read('#monitorwidget'),
+                bar: {
+                  [face.querySelector('.mwname').textContent]:
+                    face.querySelector('.mwcount').textContent,
+                  Workers: work.querySelector(
+                    '.mwcount').textContent
+                },
                 row: read('#monitorsrow'),
                 drawn: document.querySelectorAll(
                   '#tree [data-node^="worker:"]').length };
             }""")
             self.assertEqual(facts["drawn"], 1)
             self.assertEqual(facts["bar"]["Workers"], "3")
-            self.assertEqual(facts["bar"]["Desks"], "2")
+            # The served record's desk figure is the
+            # population (GR #1436): the house's nine stand
+            # in the count, not the feed's two active desks.
+            self.assertEqual(facts["bar"]["Desks"], "9")
             self.assertEqual(facts["row"]["Workers"], "3")
-            self.assertEqual(facts["row"]["Desks"], "2")
+            self.assertEqual(facts["row"]["Desks"], "9")
         finally:
             page.close()
 
@@ -4548,10 +5052,15 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(len(series["pts"]), 41)
             # The expansion act reaches the standing window:
             # one on-demand answer, points only, and the
-            # chart's span becomes the day.
-            page.click('.marea')
+            # chart's span becomes the day. The acts are the
+            # panel system's (GR #1351): the Agents widget
+            # opens its panel, and the selected monitor's
+            # own tap — the Desks monitor stands selected —
+            # expands it.
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="agents"]')
             page.wait_for_timeout(300)
-            page.click('.monitor[data-monitor="area"]')
+            page.click('.monitor[data-monitor="desks"]')
             page.wait_for_function(
                 "stateLong && stateLong.latest === stateCursor",
                 timeout=15000)
@@ -5055,6 +5564,110 @@ class SignalingFitTests(unittest.TestCase):
                              "at work")
         finally:
             page.close()
+
+    def test_readonly_workers_draw_hollow(self):
+        # GR #1455's acceptance on the page itself, in
+        # both lives: a read-only worker and a write
+        # worker stand side by side — the marked worker
+        # hollow, marked on its node, named in the legend
+        # and in its own card; the unmarked worker filled
+        # as a write worker stands. The distinction holds
+        # at the standing depth levels wherever the
+        # worker forms themselves hold.
+        feed = readonly_shaped_feed()
+        served = _served_corpus(feed["events"])
+        holder = {"feed": {**feed, "events": served}}
+        page = self._open(holder)
+        try:
+            self._assert_the_readonly_pair(page)
+        finally:
+            page.close()
+        state_holder = {"events": feed["events"],
+                        "served_at": feed["served_at"]}
+        page = self._open_state(state_holder)
+        try:
+            self._assert_the_readonly_pair(page)
+        finally:
+            page.close()
+
+    def _assert_the_readonly_pair(self, page):
+        def scene():
+            return page.evaluate("""() => {
+              const node = id => document.querySelector(
+                '[data-node="' + id + '"]');
+              const read = g => {
+                if (!g) return null;
+                const shape = g.querySelector('.shape');
+                return {
+                  cls: g.getAttribute('class'),
+                  ro: g.getAttribute('data-readonly'),
+                  aria: g.getAttribute('aria-label'),
+                  fill: shape ? shape.getAttribute('fill')
+                              : null,
+                  stroke: shape ? shape.getAttribute('stroke')
+                                : null };
+              };
+              return {
+                audit: read(node('worker:GameRight|w-audit')),
+                build: read(node('worker:GameRight|w-build')) };
+            }""")
+
+        facts = scene()
+        self.assertIsNotNone(facts["audit"])
+        self.assertIsNotNone(facts["build"])
+        self.assertEqual(facts["audit"]["ro"], "1")
+        self.assertIn(" readonly", " " + facts["audit"]["cls"])
+        self.assertEqual(facts["audit"]["fill"], "none",
+                         "the read-only worker fills in")
+        self.assertTrue(facts["audit"]["stroke"],
+                        "the hollow form carries no outline")
+        self.assertTrue(
+            facts["audit"]["aria"].endswith("— read-only"),
+            facts["audit"]["aria"])
+        self.assertIsNone(facts["build"]["ro"])
+        self.assertNotEqual(facts["build"]["fill"], "none",
+                            "the write worker draws hollow")
+        named = page.evaluate("""() => {
+          document.getElementById('legendbtn').click();
+          const legend = document.getElementById(
+            'legendpop').textContent;
+          const g = document.querySelector(
+            '[data-node="worker:GameRight|w-audit"]');
+          g.dispatchEvent(new MouseEvent('click',
+            { bubbles: true }));
+          const p = document.getElementById('nodepanel');
+          return { legend,
+            panel: p.hidden ? '' : p.textContent,
+            fig: p.querySelector('.fig').className };
+        }""")
+        self.assertIn("Read-only worker", named["legend"],
+                      "the legend names the form")
+        self.assertIn("read-only worker", named["panel"],
+                      "the card names the standing")
+        self.assertIn("hollow", named["fig"],
+                      "the card's figure is the hollow form")
+        # The standing depth levels: wherever the worker
+        # forms themselves stand, the distinction stands
+        # with them — the form rides the shape, which no
+        # depth thins.
+        for depth in ("2", "1"):
+            page.evaluate(
+                """d => {
+                  const b = document.querySelector(
+                    '#settingspanel [data-depth="' + d + '"]');
+                  if (b) b.click();
+                }""", depth)
+            page.wait_for_timeout(400)
+            facts = scene()
+            if facts["audit"] is not None:
+                self.assertEqual(facts["audit"]["ro"], "1")
+                self.assertEqual(facts["audit"]["fill"], "none",
+                                 f"depth {depth} fills the "
+                                 "read-only form in")
+            if facts["build"] is not None:
+                self.assertIsNone(facts["build"]["ro"])
+                self.assertNotEqual(facts["build"]["fill"],
+                                    "none")
 
     def test_the_orchestrator_draws_as_a_circle(self):
         # The Orchestrator's own form (GR #1344): the

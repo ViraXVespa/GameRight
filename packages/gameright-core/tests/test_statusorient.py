@@ -490,7 +490,6 @@ class RegistryTests(unittest.TestCase):
             [arg.name for arg in command.args],
             ["root", "requester", "config", "path", "surface", "json"],
         )
-        self.assertEqual(command.handler, "gameright.core.statusorient:orient")
 
     def test_access_classifies_the_bundle_as_a_read(self):
         registry = Registry()

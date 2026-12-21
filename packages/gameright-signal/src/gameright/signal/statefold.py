@@ -173,7 +173,8 @@ _BLOCKED = {"ci red", "pr ci red", "pr conflicted",
             "worker died", "flag raised", "duplicate detected",
             "proofless closure", "system unhealthy"}
 _TERMINAL = {"pr merged", "pr closed", "worker finished",
-             "job finished", "job failed", "issue closed"}
+             "job finished", "job failed", "job retracted",
+             "issue closed"}
 _COMMENTS = {"comment created", "author commented",
              "principal commented"}
 
@@ -235,6 +236,24 @@ _DESK_ALIASES = {
     "WhatDwellsBelow hub": "WhatDwellsBelow",
     "Orchestrator": "Main Chat",
 }
+
+#: The house's desks (GR #1436): the desks with chats in
+#: the house, as the reader's census stands them. The
+#: population is declared, never derived — a desk stands
+#: in the record because it exists, not because the
+#: window's activity happened to name it. A name the
+#: population does not carry stands as a desk only on a
+#: desk worker's standing (GR #1323's automatic presence,
+#: applied in the fold's finish): machinery and specimen
+#: names, carried by no lifecycle, key no desk at all —
+#: their workers fold under their own name and stand in
+#: no desk's list. A new desk joins the house by joining
+#: this declaration.
+HOUSE_DESKS = (
+    "Main Chat", "DepthDriver", "GameRight", "WhatDwellsBelow",
+    "Marketing", "Cutter", "The Critic", "Man on the Street",
+    "Isekai",
+)
 
 
 def desk_name(name):
@@ -455,11 +474,19 @@ class Fold:
 
     def __init__(self) -> None:
         self.items: dict[str, dict] = {}
-        self.desks: dict[str, dict] = {}
+        # The desks stand seeded from the declared
+        # population (GR #1436): every desk of the house
+        # stands in the fold from its construction, working
+        # or not, and no event keys another.
+        self.desks: dict[str, dict] = {
+            name: {"name": name, "style": desk_style(name),
+                   "workers": [], "last": None}
+            for name in HOUSE_DESKS}
         self.workers: dict[str, dict] = {}
         self.gpu_jobs: dict[str, dict] = {}
         self.gpu_alias: dict[str, str] = {}
         self.gpu_idle: dict | None = None
+        self.gpu_read: dict | None = None
         self.gpu: dict = {"jobs": self.gpu_jobs, "tenant": None,
                           "staged": [], "idle": None,
                           "rest": True, "held": False}
@@ -488,7 +515,9 @@ class Fold:
                       "name": worker_name, "items": [], "direct": [],
                       "last": None, "shade": 0, "lifecycles": {},
                       "open": False, "open_item": None,
-                      "stated_phase": "", "stated_door": ""}
+                      "stated_phase": "", "stated_door": "",
+                      "readonly": False,
+                      "runtime_dead": False, "runtime_seen": False}
             self.workers[key] = worker
             self._desk_of(desk_name)["workers"].append(worker)
         return worker
@@ -498,8 +527,17 @@ class Fold:
         raw_type = str(e.get("type") or "").replace("_", ".")
         if raw_type.startswith("gpu."):
             gr = e.get("refs") or {}
-            if norm_type(e.get("type")) == "tenant idle":
+            gn = norm_type(e.get("type"))
+            if gn == "tenant idle":
                 self.gpu_idle = e
+            if gn in ("queue unreadable", "queue readable"):
+                read = {"state": "unreadable"
+                        if gn == "queue unreadable" else "readable",
+                        "at": e.get("occurred_at"),
+                        "summary": e.get("summary") or ""}
+                if self.gpu_read is None or ts_ms(read["at"]) >= \
+                        ts_ms(self.gpu_read.get("at")):
+                    self.gpu_read = read
             if gr.get("job_id"):
                 self._add_gpu_job(e, gr)
         # The triggers' evidence rides the same pass.
@@ -532,10 +570,13 @@ class Fold:
                 self.reported = e.get("occurred_at")
         # A direction event is the principal's word, not
         # movement of any item: it folds into no item's state,
-        # no desk, and no worker. A facepalm event (#1377)
-        # is the principal's act in the same sense: it folds
-        # into nothing either — the page carries it under
-        # livestream mode, read from the events themselves.
+        # no desk, and no worker. A facepalm event (#1377,
+        # retired whole by #1566 — its kind, its reader, and
+        # its page carriage are gone) is named here still
+        # because the standing journal's own record carries
+        # its past events, and they fold into nothing either:
+        # this exclusion is the record's reading rule, not a
+        # standing part of the chain.
         if norm_type(e.get("type")) in (
                 "principal directed", "principal facepalm"):
             return
@@ -592,9 +633,13 @@ class Fold:
         if e.get("worker") and desk:
             w = self._worker_of(desk, e["worker"])
             w["direct"].append(e)
+            if e.get("ingress") == "runtime":
+                w["runtime_seen"] = True
+            n = norm_type(e.get("type"))
+            if n in ("worker heartbeat missed", "worker died"):
+                w["runtime_dead"] = True
             if not w["last"] or e.get("occurred_at") > w["last"]:
                 w["last"] = e.get("occurred_at")
-            n = norm_type(e.get("type"))
             if n in ("worker started", "worker finished"):
                 self._lifecycle(w, ref, e, n)
 
@@ -649,8 +694,10 @@ class Fold:
         elif gn == "job started":
             job["status"] = "running"
             job["startedAt"] = ts_ms(e.get("occurred_at"))
-        elif gn in ("job finished", "job failed"):
-            job["status"] = "finished" if gn == "job finished" else "failed"
+        elif gn in ("job finished", "job failed", "job retracted"):
+            job["status"] = ("finished" if gn == "job finished"
+                             else "failed" if gn == "job failed"
+                             else "retracted")
             job["endedAt"] = ts_ms(e.get("occurred_at"))
 
     def _lifecycle(self, w: dict, ref: dict | None, e: dict, n: str) -> None:
@@ -691,6 +738,25 @@ class Fold:
                     started_at = started_at if (
                         started_at is not None and started_at < at) else at
                     segment_at = at
+            # The worker's read-only standing (GR #1455,
+            # carrying the marking GR #1453 put on the
+            # started event's refs): a started that states
+            # it sets it; a duplicate started on the same
+            # lifecycle stating nothing keeps the standing
+            # the lifecycle already carries — the two forms
+            # of one start do not all carry the ref; a fresh
+            # lifecycle states its own, and its silence is a
+            # write worker, never an inherited standing.
+            if n == "worker started":
+                if (e.get("refs") or {}).get("readonly"):
+                    readonly = True
+                elif prev is not None and \
+                        prev["last"] == "worker started":
+                    readonly = bool(prev.get("readonly"))
+                else:
+                    readonly = False
+            else:
+                readonly = bool(prev.get("readonly")) if prev else False
             lifecycles[lk] = {
                 "last": n, "at": at, "startedAt": started_at,
                 "segmentAt": segment_at,
@@ -698,9 +764,28 @@ class Fold:
                          else (prev["phase"] if prev else ""),
                 "door": str(e["door"]) if e.get("door")
                         else (prev["door"] if prev else ""),
+                "readonly": readonly,
             }
 
     # -- the standing-state post-pass ------------------------------
+    @staticmethod
+    def _item_board_closed(item: dict | None) -> bool:
+        if item is None:
+            return False
+        if item.get("pr_state") in ("merged", "closed"):
+            return True
+        work = item.get("work_latest")
+        return bool(work and norm_type(work.get("type")) == "issue closed")
+
+    def _job_item_stands(self, item: dict) -> bool:
+        key = str(item.get("key") or "")
+        job_key = key[4:] if key.startswith("job:") else key
+        job = self.gpu_jobs.get(job_key)
+        if job is not None:
+            return job.get("status") in ("queued", "running")
+        latest = item.get("latest") or {}
+        return type_class(latest.get("type")) != "terminal"
+
     def finish(self) -> None:
         for w in self.workers.values():
             w["items"] = []
@@ -730,27 +815,41 @@ class Fold:
             w["open_item"] = None
             w["stated_phase"] = ""
             w["stated_door"] = ""
+            w["readonly"] = False
             open_item = None
             open_at = -1.0
             phase_at = -1.0
             door_at = -1.0
+            ro_at = -1.0
             desk_open = False
             job_open = False
             for lk, lc in w["lifecycles"].items():
                 if lc["last"] != "worker started":
                     continue
-                w["open"] = True
                 it = self.items.get(lk)
+                if self._item_board_closed(it):
+                    continue
                 if not lk or it is None or it["kind"] != "job":
                     desk_open = True
+                elif not self._job_item_stands(it):
+                    continue
                 else:
                     job_open = True
+                w["open"] = True
                 if lc["phase"] and lc["at"] >= phase_at:
                     phase_at = lc["at"]
                     w["stated_phase"] = lc["phase"]
                 if lc["door"] and lc["at"] >= door_at:
                     door_at = lc["at"]
                     w["stated_door"] = lc["door"]
+                # The worker's read-only standing (GR
+                # #1455), in the phase's own form: the
+                # newest open lifecycle's standing stands —
+                # a standing on a closed lifecycle is
+                # history, as a phase there is.
+                if lc["at"] >= ro_at:
+                    ro_at = lc["at"]
+                    w["readonly"] = bool(lc.get("readonly"))
                 if it is not None and \
                         ts_ms(it["latest"]["occurred_at"]) >= open_at:
                     open_at = ts_ms(it["latest"]["occurred_at"])
@@ -758,8 +857,7 @@ class Fold:
                 elif open_item is None:
                     open_item = it
             for item in w["items"]:
-                if item["kind"] == "job" and \
-                        type_class(item["latest"]["type"]) != "terminal":
+                if item["kind"] == "job" and self._job_item_stands(item):
                     w["open"] = True
                     job_open = True
                     if ts_ms(item["latest"]["occurred_at"]) >= open_at:
@@ -768,6 +866,23 @@ class Fold:
             w["job_holder"] = bool(w["open"] and job_open
                                    and not desk_open)
             w["open_item"] = open_item
+        # The population's complement (GR #1436): a name
+        # outside the declared population stands as a desk
+        # only on a desk worker's standing — a worker
+        # carrying a lifecycle, the desk's own movement's
+        # form (GR #1323's automatic presence: a foreign
+        # desk present from its activity). A name carried
+        # by no worker at all, or only by job holders —
+        # machinery, whose standing is the chain's, and
+        # specimens — keys no desk: its workers keep their
+        # records under their own name and stand in no
+        # desk's list, and its name leaves the desk set
+        # here, before the shades are dealt.
+        for name in [n for n in self.desks
+                     if n not in HOUSE_DESKS]:
+            if not any(w["lifecycles"]
+                       for w in self.desks[name]["workers"]):
+                del self.desks[name]
         for d in self.desks.values():
             for i, w in enumerate(d["workers"]):
                 w["shade"] = _SHADE_STEPS[i % len(_SHADE_STEPS)]
@@ -793,55 +908,48 @@ class Fold:
                         all(j is not s for s in staged):
                     staged.append(j)
         staged.sort(key=lambda j: j["queuedAt"] or 0)
+        if self.gpu_read is not None and \
+                self.gpu_read.get("state") == "unreadable":
+            # The queue read failed: the channel's state is
+            # unknown, never a rest and never a held wait.
+            tenant = None
+            staged = []
+            rest = False
+            held = False
+        else:
+            rest = tenant is None and not staged
+            held = tenant is None and bool(staged)
         self.gpu = {"jobs": self.gpu_jobs, "tenant": tenant,
                     "staged": staged, "idle": self.gpu_idle,
-                    "rest": tenant is None and not staged,
-                    "held": tenant is None and bool(staged)}
+                    "rest": rest, "held": held}
 
     # -- reads over the finished fold -------------------------------
-    def _desk_items(self) -> dict:
-        """The page's deskItemsOf: items no worker holds,
-        grouped by their desk (None for no desk)."""
-        grouped: dict = {}
-        for item in self.items.values():
-            if item["worker"]:
-                continue
-            grouped.setdefault(item["desk"], []).append(item)
-        return grouped
-
-    @staticmethod
-    def _item_open(item: dict) -> bool:
-        work = item["work_latest"]
-        cls = type_class(work["type"]) if work else None
-        return cls in ("move", "wait", "blocked")
-
     def counts(self) -> dict:
         """The monitors' counts as the page's countsAt reads
-        them from a finished fold: standing desks (an open
-        worker, or desk-level items still open), the open
-        set of desk workers, and the open job holders
-        beside it (GR #1365) — the header's worker count
+        them from a finished fold: the desks are the house's
+        declared population (GR #1436) — every desk of the
+        house stands, working or not — plus any foreign
+        desk standing on its workers' lifecycles (GR #1323),
+        so the count is the desk set the record carries and
+        the drawing reads the same set — beside the open
+        set of desk workers and the open
+        job holders (GR #1365): the header's worker count
         is the desk workers alone, and the two sets stand
-        distinct in the record. These are the structural
-        counts; the standing record's stale aging (the
-        workers a silence has aged out of the running
-        figure, GR #1365) is applied over them at
-        build_record, the record's own tense — the series
-        and the point read keep this form."""
-        grouped = self._desk_items()
-        desks = 0
-        workers = 0
-        holders = 0
-        for d in self.desks.values():
-            own = grouped.get(d["name"]) or []
-            if any(w["open"] for w in d["workers"]) or \
-                    any(self._item_open(i) for i in own):
-                desks += 1
-            workers += sum(1 for w in d["workers"]
-                           if w["open"] and not w["job_holder"])
-            holders += sum(1 for w in d["workers"]
-                           if w["open"] and w["job_holder"])
-        return {"desks": desks, "workers": workers,
+        distinct in the record. The worker figures read the
+        fold's workers whole, a desk's list or none: a
+        worker under a name the population does not carry
+        counts as it stands, it simply stands in no desk.
+        These are the structural counts; the standing
+        record's stale aging (the workers a silence has
+        aged out of the running figure, GR #1365) is
+        applied over them at build_record, the record's
+        own tense — the series and the point read keep
+        this form."""
+        workers = sum(1 for w in self.workers.values()
+                      if w["open"] and not w["job_holder"])
+        holders = sum(1 for w in self.workers.values()
+                      if w["open"] and w["job_holder"])
+        return {"desks": len(self.desks), "workers": workers,
                 "jobHolders": holders}
 
     def trigger_evidence(self) -> dict:
@@ -975,6 +1083,9 @@ def _worker_record(w: dict) -> dict:
         "key": w["key"], "desk": w["desk"], "name": w["name"],
         "shade": w["shade"], "open": w["open"],
         "jobHolder": w["job_holder"],
+        "readonly": w["readonly"],
+        "runtimeDead": bool(w.get("runtime_dead")),
+        "runtimeSeen": bool(w.get("runtime_seen")),
         "stale": False, "staleSince": None,
         "openItem": w["open_item"]["key"] if w["open_item"] else None,
         "statedPhase": w["stated_phase"], "statedDoor": w["stated_door"],
@@ -1019,6 +1130,7 @@ def _gpu_record(fold: Fold) -> dict:
                   "summary": idle.get("summary") or ""}
                  if idle is not None else None),
         "rest": gpu["rest"], "held": gpu["held"],
+        "queueRead": fold.gpu_read,
     }
 
 
@@ -1175,7 +1287,9 @@ def _apply_stale(record: dict, ordered: list[dict]) -> None:
             continue
         if w.get("last") is None:
             continue
-        if head - ts_ms(w["last"]) / 1000.0 > STALE_AGE_SECONDS:
+        silent = head - ts_ms(w["last"]) / 1000.0 > STALE_AGE_SECONDS
+        if w.get("runtimeDead") or \
+                (not w.get("runtimeSeen") and silent):
             w["stale"] = True
             w["staleSince"] = w["last"]
             stale += 1
@@ -1183,7 +1297,7 @@ def _apply_stale(record: dict, ordered: list[dict]) -> None:
     record["counts"]["workersStale"] = stale
 
 
-def journal_evidence(ordered: list[dict]) -> dict:
+def journal_evidence(ordered: list[dict], total: int | None = None) -> dict:
     """The journal's own intake over the window (GR #1515):
     how much landed, how much of it in the head's trailing
     hour, the latest entry, and the kinds' counts, largest
@@ -1195,7 +1309,8 @@ def journal_evidence(ordered: list[dict]) -> dict:
     contents, the same in every form that builds the
     record over the same window."""
     if not ordered:
-        return {"total": 0, "lastHour": 0, "latest": None,
+        return {"total": total if total is not None else 0,
+                "window": 0, "lastHour": 0, "latest": None,
                 "kinds": []}
     head = ordered[-1]
     head_ms = ts_ms(head.get("occurred_at"))
@@ -1208,14 +1323,16 @@ def journal_evidence(ordered: list[dict]) -> dict:
             last_hour += 1
     top = sorted(kinds.items(),
                  key=lambda kv: (-kv[1], kv[0]))[:6]
-    return {"total": len(ordered), "lastHour": last_hour,
+    return {"total": total if total is not None else len(ordered),
+            "window": len(ordered), "lastHour": last_hour,
             "latest": {"type": norm_type(head.get("type")),
                        "at": head.get("occurred_at")},
             "kinds": [{"type": t, "count": c} for t, c in top]}
 
 
 def build_record(pairs: list, *, now: float, samples: list,
-                 subjects_only: bool = False) -> dict:
+                 subjects_only: bool = False,
+                 journal_total: int | None = None) -> dict:
     """The standing state over (seq, Event) pairs: the
     subjects, the triggers' evidence, the counts, the
     journal's own intake — and, unless subjects_only, the
@@ -1232,7 +1349,7 @@ def build_record(pairs: list, *, now: float, samples: list,
     record["counts"] = fold.counts()
     _apply_stale(record, ordered)
     record["windowEvents"] = len(ordered)
-    record["journal"] = journal_evidence(ordered)
+    record["journal"] = journal_evidence(ordered, journal_total)
     if not subjects_only:
         now_ms = now * 1000.0
         record["figures"] = figures(ordered, now_ms)

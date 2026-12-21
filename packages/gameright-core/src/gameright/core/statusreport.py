@@ -52,7 +52,7 @@ The boards' claims are ledgered the same way (issue #508,
 ``gameright.core.statusclaims``): every contributor-
 protocol §3 claim on the watched boards is parsed in the
 full grammar and judged — who holds what, since when,
-lapse computed over the protocol's 48 hours — and the
+lapse computed over the protocol's 2 hours — and the
 verdicts are structured into the packet's ``claims``
 section, their plain-words lines printed in the same
 Active Work area. No issue may stand under two live

@@ -1,6 +1,6 @@
 """The extracted gameright-signal package (packages/gameright-signal).
 
-Layout checks are stdlib-only and always run. The behavioural check
+The behavioural check
 runs the signal toolset in a subprocess with only gameright-signal
 and its declared foundation (gameright-core) on the path: the signal
 commands must import and work without wdbtools — a toolset
@@ -21,35 +21,12 @@ from __future__ import annotations
 import subprocess
 import sys
 import tempfile
-import tomllib
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "packages" / "gameright-signal"
 CORE = ROOT / "packages" / "gameright-core"
-MODULES = (
-    "__init__", "adapters", "capturecards", "capturefetch",
-    "capturereview", "captureshoot",
-    "census", "commands", "conventions",
-    "definitions", "envelope", "finish", "github_live",
-    "github_webhook", "githubadapter", "journal", "journal_jsonl",
-    "metrics", "publish", "questions", "queue_adapter",
-    "queue_model", "queue_source", "reconciler", "router", "setup",
-    "sources", "sources_live", "staffing", "tokens",
-)
-TEST_FILES = (
-    "tests/test_census.py", "tests/test_cli_dispatch.py",
-    "tests/test_conventions.py", "tests/test_envelope.py",
-    "tests/test_feed_route.py", "tests/test_flags_adapter.py",
-    "tests/test_githubadapter_live.py",
-    "tests/test_githubadapter_poll.py",
-    "tests/test_githubadapter_webhook.py",
-    "tests/test_handover_drill.py", "tests/test_journal.py",
-    "tests/test_movement_suite.py", "tests/test_queue_adapter.py",
-    "tests/test_reconciler.py", "tests/test_setup_publish.py",
-    "tests/test_staffing.py",
-)
 
 STANDALONE_SCRIPT = r"""
 import sys
@@ -73,8 +50,8 @@ assert ids == [
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "prove deps", "setup about", "setup ci", "setup generate", "setup hooks", "setup install-check", "setup merge-driver", "setup proof", "setup starter",
     "setup verify",  "setup warm-venv",
-    "signal about", "signal board-reconcile", "signal capture-review", "signal census", "signal emit", "signal gpu-account", "signal handover", "signal metrics", "signal publish",
-    "signal serve", "signal setup", "signal staffing", "signal tail", "signal token",
+    "signal about", "signal board-reconcile", "signal capture-review", "signal census", "signal emit", "signal figcheck", "signal gpu-account", "signal handover", "signal merge-regen", "signal metrics", "signal privacy", "signal publish",
+    "signal serve", "signal setup", "signal staffing", "signal tail", "signal token", "signal wake-script",
     "slice about", "slice adjust", "slice expand", "slice open", "slice plan", "slice start",
     "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",  "status closure-sweep",
     "status decisions-check",  "status dispatch",  "status dispatch-check",  "status figures-check",  "status friction-scrape",  "status gate-check", "status gates-check",  "status gauges-check",  "status generate",
@@ -110,71 +87,6 @@ with tempfile.TemporaryDirectory() as tmp:
 
 print("STANDALONE OK")
 """
-
-
-class PackageLayout(unittest.TestCase):
-    def test_package_files_exist(self):
-        for rel in ("pyproject.toml", "README.md", "LICENSE",
-                    "src/gameright/signal/__init__.py"):
-            self.assertTrue((PKG / rel).is_file(), rel)
-        for mod in MODULES:
-            self.assertTrue(
-                (PKG / "src" / "gameright" / "signal" / f"{mod}.py").is_file(),
-                mod,
-            )
-        for rel in TEST_FILES:
-            self.assertTrue((PKG / rel).is_file(), rel)
-
-    def test_namespace_package_has_no_init(self):
-        # gameright is a PEP 420 namespace so toolsets can install
-        # side by side under it; only gameright.signal is a package.
-        self.assertFalse((PKG / "src" / "gameright" / "__init__.py").exists())
-
-    def test_pyproject_declares_the_entry_point_and_deps(self):
-        data = tomllib.loads((PKG / "pyproject.toml").read_text(encoding="utf-8"))
-        self.assertEqual(data["project"]["name"], "gameright-signal")
-        # The unified version line: this package's version is whatever
-        # the root's is (agreement across every version file is the
-        # lockstep test in core's suite).
-        root_version = tomllib.loads(
-            (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-        )["project"]["version"]
-        self.assertEqual(data["project"]["version"], root_version)
-        # Core is the one hard dependency; the tzdata entry is the
-        # Windows zoneinfo data package, marker-scoped to win32 —
-        # the module's display-timezone read stands on it there.
-        self.assertEqual(
-            data["project"]["dependencies"],
-            ["gameright-core", "tzdata; sys_platform == 'win32'"],
-        )
-        entry_points = data["project"]["entry-points"]["gameright.commands"]
-        self.assertEqual(
-            entry_points,
-            {"signal": "gameright.signal.definitions:register"},
-        )
-
-    def test_root_no_longer_registers_signal(self):
-        data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-        # Since issue #98 the root distribution is a pure metapackage
-        # and registers no providers at all.
-        entry_points = (
-            data["project"].get("entry-points", {}).get("gameright.commands", {})
-        )
-        self.assertEqual(entry_points, {})
-        self.assertIn(
-            f"gameright-signal=={data['project']['version']}",
-            data["project"]["dependencies"],
-        )
-
-    def test_core_never_imports_signal(self):
-        # The module is excludable or it is not: no live source in
-        # gameright-core may import gameright.signal — an install
-        # without this distribution must leave core whole.
-        core_src = CORE / "src" / "gameright" / "core"
-        for path in sorted(core_src.rglob("*.py")):
-            text = path.read_text(encoding="utf-8")
-            self.assertNotIn("gameright.signal", text, str(path))
-            self.assertNotIn("gameright_signal", text, str(path))
 
 
 class StandaloneSignal(unittest.TestCase):

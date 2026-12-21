@@ -13,6 +13,8 @@ why, and worked examples.
 
 - [install.md](install.md) — take the metapackage, or only the
   toolsets you need.
+- [mcp-checkout.md](mcp-checkout.md) — the MCP server from
+  this checkout, for people changing GameRight itself.
 - [setup.md](setup.md) — the external deps the tools require,
   and the `gameright prove deps` gate that proves a machine is
   set up.
@@ -75,6 +77,10 @@ Generic tooling (any project):
   federated registry, the contract kit, generation, the MCP
   server — and core's own commands, `gameright doc changelog`,
   `gameright prove deps` and `gameright doc mcp`.
+- [mcp.md](mcp.md) — register the MCP server on any host, and
+  tell that it answered.
+- [grok-build.md](grok-build.md) — Grok Build's project file,
+  doctor check, and lane brief.
 - [look.md](look.md) — `gameright-look`: context packets and
   the find batch.
 - [prove.md](prove.md) — `gameright-prove`: the static checks

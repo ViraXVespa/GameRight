@@ -19,13 +19,14 @@ from .boardstate import (
     reconcile_board,
 )
 from .census import run_census
-from .envelope import DIRECTED_TYPE, FACEPALM_TYPE, make_event
+from .envelope import DIRECTED_TYPE, make_event
 from .finish import generate_handover
 from .githubadapter import AdapterConfig
 from .journal import open_journal
 from .tokens import TokenStore
 from .gpuaccount import compute_account, render_account
 from .metrics import compute_measures, render_measures
+from .privacy import MARKS_FILENAME, derive_marks, write_marks
 from .publish import publish_event, serve
 from .setup import SETUP_STEPS, load_deployment, run_setup
 from .sources import FileGates
@@ -74,6 +75,64 @@ def setup_cmd(ctx) -> tuple[str, dict]:
     return _emit(ctx, found)
 
 
+def _privacy_marks_path(deployment: str, config: dict) -> str | None:
+    """The deployment's privacy marks file (GR #1471): the
+    path its config declares (``privacy_marks``, absolute or
+    beside the deployment), else the standing filename
+    beside the deployment — standing only when the file
+    itself stands, so a deployment the census has not
+    derived marks for serves uncensored, as it did before."""
+    declared = config.get("privacy_marks")
+    if declared:
+        path = Path(declared)
+        if not path.is_absolute():
+            path = Path(deployment) / path
+        return str(path) if path.exists() else None
+    standing = Path(deployment) / MARKS_FILENAME
+    return str(standing) if standing.exists() else None
+
+
+def privacy_cmd(ctx) -> tuple[str, dict]:
+    """The privacy marks derivation (GR #1471): read each
+    named repo's own visibility from GitHub and write the
+    marks file the serve layer censors by — the census
+    rhythm's refresh act, never a hand-kept list. With
+    --deployment, the repos are the deployment config's own
+    and the file lands beside it under its standing name."""
+    deployment = getattr(ctx.args, "deployment", None)
+    out = getattr(ctx.args, "out", None)
+    if deployment:
+        config = load_deployment(deployment)
+        repos = [str(repo) for repo in config.get("repos", [])]
+        out = out or str(Path(deployment) / MARKS_FILENAME)
+    else:
+        repos = _split(getattr(ctx.args, "repos", ""))
+    if not repos:
+        return _emit(ctx, Found(
+            lines=["name the repos to derive marks for "
+                   "(--repos owner/repo,...) or a deployment "
+                   "(--deployment DIR)"],
+            status="FAIL", fields={"ok": False}))
+    if not out:
+        return _emit(ctx, Found(
+            lines=["name the marks file to write (--out PATH), "
+                   "or a deployment to write it beside"],
+            status="FAIL", fields={"ok": False}))
+    marks = derive_marks(repos)
+    write_marks(out, marks, read_at=time.time())
+    private = sorted(repo for repo, is_private in marks.items()
+                     if is_private)
+    lines = [f"{repo}: {'private' if is_private else 'public'}"
+             for repo, is_private in sorted(marks.items())]
+    lines.append(
+        f"marks written to {out}: {len(private)} of "
+        f"{len(marks)} repos private")
+    return _emit(ctx, Found(
+        lines=lines, status="PASS",
+        fields={"repos": len(marks), "private": len(private),
+                "out": out}))
+
+
 def serve_cmd(ctx) -> tuple[str, dict]:
     deployment = getattr(ctx.args, "deployment", None)
     if deployment:
@@ -100,6 +159,7 @@ def serve_cmd(ctx) -> tuple[str, dict]:
         serve(config["journal"], config["tokens"], config["webhook_secret"], config["host"],
               int(config["port"]), adapter_config,
               view_scope=tuple(config.get("view_scope") or ()) or None,
+              privacy_marks_path=_privacy_marks_path(deployment, config),
               checks_reader=live.checks_for, holder_reader=live.holder_for)
     else:
         serve(
@@ -146,45 +206,6 @@ def publish_cmd(ctx) -> tuple[str, dict]:
             return _emit(ctx, Found(
                 lines=[f"refused: {exc}"],
                 status="FAIL", fields={"ok": False, "reason": "direction refused"},
-            ))
-        if url:
-            result = publish_event(url, getattr(ctx.args, "token") or "",
-                                   event.to_dict())
-            return _emit(ctx, Found(
-                lines=[f"published at seq {result['seq']} (inserted: {result['inserted']})"],
-                status="PASS", fields={"seq": result["seq"], "inserted": result["inserted"]},
-            ))
-        journal, _config = _journal_for(ctx)
-        result = journal.append(event)
-        journal.close()
-        return _emit(ctx, Found(
-            lines=[f"journaled at seq {result.seq} (inserted: {result.inserted})"],
-            status="PASS", fields={"seq": result.seq, "inserted": result.inserted},
-        ))
-    if event_type == FACEPALM_TYPE:
-        # A facepalm event (issue #1377) builds through its
-        # deriver, so its key and record line take the
-        # denominated form, and the envelope's refusal of a
-        # malformed one is named here in plain words rather
-        # than raised through the dispatch. Its clock is the
-        # caller's stamp only in this door's form: the
-        # deployment's reader builds through the deriver
-        # directly, with the source record's own moment.
-        from .facepalm import facepalm_event
-
-        try:
-            event = facepalm_event(
-                desk=desk,
-                chat=getattr(ctx.args, "chat", "") or "",
-                message=getattr(ctx.args, "message", "") or "",
-                form=getattr(ctx.args, "form", "") or "",
-                occurred_at=now, ingress=getattr(ctx.args, "ingress", "") or "cli",
-                source_key=getattr(ctx.args, "source_key") or "",
-            )
-        except ValueError as exc:
-            return _emit(ctx, Found(
-                lines=[f"refused: {exc}"],
-                status="FAIL", fields={"ok": False, "reason": "facepalm refused"},
             ))
         if url:
             result = publish_event(url, getattr(ctx.args, "token") or "",
@@ -357,6 +378,180 @@ def board_reconcile_cmd(ctx) -> tuple[str, dict]:
             lines.extend(emit_lines)
             fields.update(emit_fields)
     return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))
+
+
+def figcheck_cmd(ctx) -> tuple[str, dict]:
+    """One run of the standing figure reconciliation pass
+    (GR #1539–#1542, figcheck.py): the served record's figures
+    compared against their primaries — the runtime's live seat
+    record, the queue's own snapshot, the journal's own count.
+    A report run appends nothing; under --apply the cycle's
+    emission lands in the journal: the queue figures'
+    corrections, one reconcile.diverged per standing
+    divergence, the queue read's own standing, and the pass's
+    health receipt."""
+    from . import statefold
+    from .figcheck import evaluate_figcheck, figcheck_events
+    from .queue_model import QueueConfig
+    from .queue_source import DictQueueSource, LiveQueueSource
+    from .runtime_source import SessionFilesSource
+
+    journal, config = _journal_for(ctx)
+    now = time.time()
+    try:
+        pairs = journal.read_window(now - 86400.0).events
+        journal_total = journal.count()
+    except Exception as exc:  # the journal itself unreadable: named, never a zero
+        journal.close()
+        return _emit(ctx, Found(
+            lines=[f"the journal cannot be read: {exc}"],
+            status="FAIL", fields={"ok": False}))
+    if hasattr(journal, "state_record"):
+        _latest, record = journal.state_record(now)
+    else:
+        record = statefold.build_record(
+            pairs, now=now, samples=[], journal_total=journal_total)
+    runtime_root = getattr(ctx.args, "runtime_root", None) \
+        or config.get("agents_root") or str(Path.home() / "agents")
+    runtime_records = None
+    if Path(runtime_root).is_dir():
+        try:
+            runtime_records = SessionFilesSource(runtime_root).workers()
+        except Exception:
+            runtime_records = None
+    queue_facts = config.get("queue") if isinstance(
+        config.get("queue"), dict) else {}
+    queue_source = None
+    queue_config = QueueConfig()
+    queue_state_path = getattr(ctx.args, "queue_state", None)
+    if queue_state_path:
+        try:
+            queue_source = DictQueueSource(json.loads(
+                Path(queue_state_path).read_text(encoding="utf-8")))
+        except (OSError, json.JSONDecodeError) as exc:
+            journal.close()
+            return _emit(ctx, Found(
+                lines=[f"the queue-state document at {queue_state_path} "
+                       f"cannot be read: {exc}"],
+                status="FAIL", fields={"ok": False}))
+    else:
+        queue_config = QueueConfig(
+            host=getattr(ctx.args, "queue_host", None)
+            or queue_facts.get("host", ""),
+            queue_dir=getattr(ctx.args, "queue_dir", None)
+            or queue_facts.get("queue_dir", ""),
+            ssh_config=getattr(ctx.args, "queue_ssh_config", None)
+            or queue_facts.get("ssh_config", ""),
+            queue_repo=queue_facts.get("queue_repo", ""),
+            sub_contacts=dict(queue_facts.get("sub_contacts") or {}),
+            staging_owner=queue_facts.get("staging_owner", ""),
+            watch_lock_path=queue_facts.get("watch_lock_path", ""),
+        )
+        if queue_config.host and queue_config.queue_dir:
+            queue_source = LiveQueueSource(queue_config)
+        else:
+            queue_config = QueueConfig()
+    evaluation = evaluate_figcheck(
+        record=record, journal_total=journal_total,
+        journal_window=len(pairs), runtime_records=runtime_records,
+        queue_source=queue_source, now=now, config=queue_config)
+    lines = [f"{d.figure}: {d.detail}" for d in evaluation.divergences]
+    lines += [f"correction: {ev.type} — {ev.summary}"
+              for ev in evaluation.corrections]
+    if runtime_records is None:
+        lines.append(f"workers: the runtime record at {runtime_root} "
+                     f"is unreadable — the figure stands uncompared "
+                     f"this cycle")
+    lines.append(f"queue read: {evaluation.queue_state}"
+                 + (f" ({evaluation.queue_error})"
+                    if evaluation.queue_error else ""))
+    lines.append(f"figure reconciler: {evaluation.outcome} — "
+                 f"{len(evaluation.divergences)} divergence(s), "
+                 f"{len(evaluation.corrections)} correction(s)")
+    fields = {"divergences": len(evaluation.divergences),
+              "corrections": len(evaluation.corrections),
+              "queue_state": evaluation.queue_state,
+              "applied": False, "appended": 0}
+    if getattr(ctx.args, "apply", False):
+        previous = ((record.get("gpu") or {}).get("queueRead") or {})
+        appended = 0
+        for event in figcheck_events(
+                evaluation, now=now,
+                previous_queue_state=previous.get("state")):
+            if journal.append(event).inserted:
+                appended += 1
+        fields["applied"] = True
+        fields["appended"] = appended
+        lines.append(f"appended {appended} event(s) to the journal")
+    journal.close()
+    return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))
+
+
+def merge_regen_cmd(ctx) -> tuple[str, dict]:
+    """One run of the merge-event regeneration trigger
+    (GR #1591, mergeregen.py): read the journal forward
+    from the run's cursor for merges on the configured
+    target branches and fire the standing render act on
+    each, on its target's managed checkout. A report run
+    names the fires standing due and fires nothing; under
+    --apply each fire's outcome lands in the journal
+    (rendered, already current, or failed in plain words)
+    and the cursor advances. The targets stand in the
+    --targets record or the deployment's regen_targets;
+    the state stands beside the deployment or journal, as
+    the latch records do."""
+    from .mergeregen import parse_targets, run_regen
+
+    journal, config = _journal_for(ctx)
+    targets_record = None
+    targets_path = getattr(ctx.args, "targets", None)
+    if targets_path:
+        try:
+            targets_record = json.loads(
+                Path(targets_path).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            journal.close()
+            return _emit(ctx, Found(
+                lines=[f"the regen targets record at "
+                       f"{targets_path} cannot be read: {exc}"],
+                status="FAIL", fields={"ok": False}))
+    elif isinstance(config.get("regen_targets"), dict):
+        targets_record = config["regen_targets"]
+    if targets_record is None:
+        journal.close()
+        return _emit(ctx, Found(
+            lines=["no regen targets: name --targets FILE or "
+                   "declare regen_targets in the deployment"],
+            status="FAIL", fields={"ok": False}))
+    try:
+        targets = parse_targets(targets_record)
+    except ValueError as exc:
+        journal.close()
+        return _emit(ctx, Found(lines=[str(exc)], status="FAIL",
+                                fields={"ok": False}))
+    deployment = getattr(ctx.args, "deployment", None)
+    state_path = getattr(ctx.args, "state", None)
+    if not state_path and deployment:
+        state_path = str(Path(deployment) / "merge-regen-state.json")
+    if not state_path:
+        state_path = str(Path(getattr(ctx.args, "journal"))
+                         .with_suffix(".merge-regen-state.json"))
+    state: dict = {}
+    if Path(state_path).is_file():
+        try:
+            state = json.loads(
+                Path(state_path).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            state = {}  # a lost cursor re-derives its stand-downs from the journal
+    run = run_regen(journal, targets, state,
+                    apply=bool(getattr(ctx.args, "apply", False)))
+    if run.next_state != state:
+        Path(state_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(state_path).write_text(
+            json.dumps(run.next_state, indent=1, sort_keys=True),
+            encoding="utf-8")
+    journal.close()
+    return _emit(ctx, run.found)
 
 
 def _emit_flag_events(ctx, plan) -> tuple[list[str], dict] | Found:
@@ -546,13 +741,47 @@ def staffing_cmd(ctx) -> tuple[str, dict]:
         journal.close()
         return _emit(ctx, Found(lines=[f"the pools record does not parse: {exc}"],
                                 status="FAIL", fields={"ok": False}))
+    # The board the evaluation reads (GR #1565): the typed
+    # store is the re-derived form — the boards' facts stand
+    # tabled at the boundary from the movements the chain
+    # already carried, and the evaluation derives from them
+    # at exactly zero GitHub calls. The live form stands as
+    # the named alternative: the boards read fresh, at the
+    # census's measured price. The deployment declares its
+    # form (staffing_board); the flag overrides it.
+    from .typedstore import StoreBoard, open_typed_store
+
+    journal_ref = config.get("journal") or getattr(ctx.args, "journal", None)
+    board = getattr(ctx.args, "board", None) or config.get("staffing_board") or "journal"
+    store = None
+    if journal_ref:
+        try:
+            store = open_typed_store(journal_ref)
+        except Exception as exc:
+            if board == "journal":
+                journal.close()
+                return _emit(ctx, Found(
+                    lines=[f"the typed store cannot be opened: {exc}"],
+                    status="FAIL", fields={"ok": False, "board": board}))
     read = journal.read()
     if read.dead_letters:
+        if store is not None:
+            # The refusal itself is a named, counted state in
+            # the store (GR #1562's carried need): an
+            # evaluation that cannot read its journal is a
+            # signal, not a silence.
+            store.record_evaluation(
+                "staffing", at=time.time(), outcome="refused",
+                detail=(f"the journal read carries {len(read.dead_letters)} "
+                        "dead letter(s); the evaluation refused"),
+                dead_letters=len(read.dead_letters))
+            store.close()
         journal.close()
         return _emit(ctx, Found(
             lines=[f"the journal read carries {len(read.dead_letters)} dead letter(s) — "
                    "a torn lifecycle read refuses the evaluation rather than manufacturing a gap"],
-            status="FAIL", fields={"ok": False, "dead_letters": len(read.dead_letters)}))
+            status="FAIL", fields={"ok": False, "dead_letters": len(read.dead_letters),
+                                    "board": board}))
     events = [event for _seq, event in read.events]
     deployment = getattr(ctx.args, "deployment", None)
     state_path = getattr(ctx.args, "state", None)
@@ -567,12 +796,48 @@ def staffing_cmd(ctx) -> tuple[str, dict]:
         except (OSError, json.JSONDecodeError):
             state = {}  # a lost latch record re-opens episodes (staffing.py's stated term)
     repos = sorted({repo for pool in pools for repo in pool.repos})
+    now = time.time()
+    if board == "journal":
+        if store is None:
+            journal.close()
+            return _emit(ctx, Found(
+                lines=["the journal board form names no typed store — "
+                       "the journal reference is unknown to this command"],
+                status="FAIL", fields={"ok": False, "board": board}))
+        unseeded = [repo for repo in repos if store.issues_table_empty(repo)]
+        if len(unseeded) == len(repos):
+            store.record_evaluation(
+                "staffing", at=now, outcome="failed",
+                detail=("the store's board stands unseeded for every pool board — "
+                        "the boundary's poll baseline seeds it"))
+            store.close()
+            journal.close()
+            return _emit(ctx, Found(
+                lines=["the store's board stands unseeded — no issue rows tabled for "
+                       + ", ".join(repos)
+                       + "; the boundary's poll baseline seeds the store, and an "
+                         "evaluation over an unseeded board would read an empty "
+                         "board as no buildable work, the silence this form refuses"],
+                status="FAIL", fields={"ok": False, "board": board,
+                                        "unseeded": unseeded}))
+        source = StoreBoard(store)
+    else:
+        source = GhGitHubSource(repos)
+        unseeded = []
     try:
-        report, next_state = evaluate(pools, events, GhGitHubSource(repos), state, time.time())
+        report, next_state = evaluate(
+            pools, events, source, state, now,
+            claim_boards=dict(config.get("claim_boards", {})),
+        )
     except Exception as exc:  # a board that cannot be read is a named unknown, never a zero
+        if store is not None:
+            store.record_evaluation(
+                "staffing", at=now, outcome="failed",
+                detail=f"a board read failed: {exc}")
+            store.close()
         journal.close()
         return _emit(ctx, Found(lines=[f"a board read failed: {exc}"],
-                                status="FAIL", fields={"ok": False}))
+                                status="FAIL", fields={"ok": False, "board": board}))
     for event in report.events:
         journal.append(event)
     inbox = getattr(ctx.args, "inbox", None) or config.get("inbox")
@@ -581,10 +846,36 @@ def staffing_cmd(ctx) -> tuple[str, dict]:
         sink = ListSink(inbox)
         for signal in report.signals:
             sink.emit(signal)
+    # Delivery as rows (GR #1565): a firing's signals also
+    # stand as delivery rows — the wake's carrier in the
+    # re-derived form. The row is the delivery fact; the
+    # chat the platform addresses stands on it where the
+    # desk registry names one, and the inbox file stands
+    # beside the rows as the carrier for any receiver the
+    # registry has not yet addressed.
+    deliveries = 0
+    if store is not None:
+        for signal in report.signals:
+            store.add_delivery(
+                desk=signal.receiver, kind=signal.kind,
+                summary=signal.summary, refs=dict(signal.refs), at=now)
+            deliveries += 1
     Path(state_path).parent.mkdir(parents=True, exist_ok=True)
     Path(state_path).write_text(json.dumps(next_state, indent=1, sort_keys=True), encoding="utf-8")
+    fired = sum(1 for r in report.readings if r.action == "fired")
+    if store is not None:
+        store.record_evaluation(
+            "staffing", at=now, outcome="ok",
+            detail=(f"{len(report.readings)} pool(s), {fired} fired, "
+                    f"board read from {board}"))
+        store.close()
     journal.close()
     lines = []
+    if board == "journal":
+        lines.append("board: the typed store — zero GitHub calls this evaluation")
+        for repo in unseeded:
+            lines.append(f"the store's board stands unseeded for {repo} — "
+                         "its heads read as the store carries them, stated, not assumed")
     for reading in report.readings:
         pool = reading.pool
         base = (f"{pool.name}: {reading.open_count} of {pool.order} standing, "
@@ -598,10 +889,69 @@ def staffing_cmd(ctx) -> tuple[str, dict]:
             lines.append(f"{base} — latched (fired this episode, silent until the condition clears)")
         else:
             lines.append(f"{base} — silent")
-    fired = sum(1 for r in report.readings if r.action == "fired")
+    fields = {"pools": len(report.readings), "fired": fired,
+              "signals": len(report.signals), "state": state_path,
+              "board": board, "deliveries": deliveries}
+    if board == "journal":
+        fields["github_calls"] = 0
+    return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))
+
+
+def wake_script_cmd(ctx) -> tuple[str, dict]:
+    """Generate one desk's wake hook (GR #1565): the generic
+    script and the worker instruction, from the desk's
+    registry entry in the typed store. The desk must stand
+    registered with its chat — the hook's delivery field
+    addresses that chat, and a hook for an unregistered desk
+    would wake nobody, so the command refuses rather than
+    generating a silent one."""
+    from .deliveries import wake_prompt, wake_script
+    from .typedstore import open_typed_store
+
+    desk = str(getattr(ctx.args, "desk", "") or "").strip()
+    if not desk:
+        return _emit(ctx, Found(lines=["name the desk (--desk)"],
+                                status="FAIL", fields={"ok": False}))
+    deployment = getattr(ctx.args, "deployment", None)
+    config: dict = {}
+    journal_ref = getattr(ctx.args, "journal", None)
+    if deployment:
+        config = load_deployment(deployment)
+        journal_ref = config.get("journal")
+    if not journal_ref:
+        return _emit(ctx, Found(
+            lines=["name a deployment (--deployment DIR) or a journal (--journal PATH)"],
+            status="FAIL", fields={"ok": False}))
+    store = open_typed_store(journal_ref)
+    chat_id = store.desk_chat(desk)
+    store.close()
+    if not chat_id:
+        return _emit(ctx, Found(
+            lines=[f"the desk registry names no chat for {desk} — register the desk "
+                   "in the typed store (typed_desks) before generating its wake hook"],
+            status="FAIL", fields={"ok": False, "desk": desk}))
+    endpoint = (getattr(ctx.args, "endpoint", None)
+                or config.get("wake_endpoint")
+                or "http://127.0.0.1:18790")
+    token_file = getattr(ctx.args, "token_file", None)
+    if not token_file and deployment:
+        token_file = str(Path(deployment) / "orchestrator.token")
+    if not token_file:
+        return _emit(ctx, Found(
+            lines=["name the token file the script reads (--token-file)"],
+            status="FAIL", fields={"ok": False, "desk": desk}))
+    script = wake_script(desk, endpoint, token_file)
+    prompt = wake_prompt(desk)
+    lines = [
+        f"wake hook for {desk}: delivery addressed to chat {chat_id}",
+        "--- hook script (the hook's script field) ---",
+        *script.splitlines(),
+        "--- worker instruction (the hook's prompt field) ---",
+        prompt,
+    ]
     return _emit(ctx, Found(lines=lines, status="PASS",
-                            fields={"pools": len(report.readings), "fired": fired,
-                                    "signals": len(report.signals), "state": state_path}))
+                            fields={"desk": desk, "chat_id": chat_id,
+                                    "endpoint": endpoint}))
 
 
 def token_cmd(ctx) -> tuple[str, dict]:

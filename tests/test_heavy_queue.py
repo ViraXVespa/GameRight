@@ -25,7 +25,17 @@ scratch queue home:
   orphaned on its record by the runner's next cycle,
   never left holding a cap slot silently;
 - wait carries the job's own outcome: 0 on success, the
-  job's own exit code on failure, 2 for an unknown job.
+  job's own exit code on failure, 2 for an unknown job;
+- a suite submission that names no need is refused, and a
+  job that names no worker is refused (issue #1508);
+- a job waiting behind a tenant is cancelled, never
+  started, when a pr.merged landing names its need, and
+  the tenant is left running (issue #1508);
+- a worker.finished landing stops that worker's running
+  job and leaves another worker's job uncancelled;
+- a wait that crosses the stated bound writes one signal
+  into the journal and into the worker's hands while the
+  job is still waiting.
 
 Every act drives the tool as a separate process against
 the scratch home — the cross-seat form the queue exists
@@ -71,7 +81,37 @@ class HeavyQueueTests(unittest.TestCase):
         self.home = Path(self.tmp.name) / "queue-home"
 
     def tearDown(self):
+        self._stop_home()
         self.tmp.cleanup()
+
+    def _stop_home(self):
+        pids = []
+        pidfile = self.home / "runner.pid"
+        if pidfile.exists():
+            try:
+                pids.append(int(pidfile.read_text().split()[0]))
+            except (OSError, ValueError, IndexError):
+                pass
+        jobs = self.home / "jobs"
+        if jobs.exists():
+            for path in jobs.glob("*.json"):
+                try:
+                    rec = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    continue
+                for key in ("runner_pid", "command_pid"):
+                    if rec.get(key):
+                        pids.append(int(rec[key]))
+        for pid in pids:
+            if os.name == "nt":
+                subprocess.run(
+                    ["taskkill", "/F", "/T", "/PID", str(pid)],
+                    capture_output=True)
+            else:
+                try:
+                    os.kill(pid, 15)
+                except OSError:
+                    pass
 
     # -- the tool, driven as its own process --------------------
 
@@ -86,10 +126,18 @@ class HeavyQueueTests(unittest.TestCase):
                              f"{args}: {proc.stdout}\n{proc.stderr}")
         return proc
 
-    def submit(self, job_class, title, command, door="test-door"):
-        proc = self.cli("submit", "--by", "test-seat", "--door", door,
-                        "--class", job_class, "--title", title,
-                        "--command", command, expect=0)
+    def submit(self, job_class, title, command, door="test-door",
+               worker="test-worker", need=None, desk=None):
+        args = ["submit", "--by", "test-seat", "--worker", worker,
+                "--door", door, "--class", job_class, "--title", title,
+                "--command", command]
+        if job_class == "suite" and need is None:
+            need = "issue:test"
+        if need is not None:
+            args.extend(["--need", need])
+        if desk is not None:
+            args.extend(["--desk", desk])
+        proc = self.cli(*args, expect=0)
         return proc.stdout.strip()
 
     def record(self, job_id):
@@ -132,7 +180,7 @@ class HeavyQueueTests(unittest.TestCase):
     def test_enforcement_off_runs_at_once_and_reads_back(self):
         self.cli("settings", "--enforcement", "off", expect=0)
         self.assertIn("enforcement OFF", self.status_text())
-        job = self.submit("release-check", "unqueued check", "true")
+        job = self.submit("release-check", "unqueued check", "exit 0")
         self.cli("wait", job, expect=0)
         rec = self.record(job)
         self.assertEqual(rec["mode"], "unqueued")
@@ -153,7 +201,7 @@ class HeavyQueueTests(unittest.TestCase):
     def test_unknown_class_refused_naming_the_value(self):
         proc = self.cli("submit", "--by", "test-seat", "--door", "d",
                         "--class", "bogus-class", "--title", "nope",
-                        "--command", "true", expect=2)
+                        "--command", "exit 0", expect=2)
         self.assertIn("bogus-class", proc.stderr)
         self.assertIn("unknown class", proc.stderr)
 
@@ -164,7 +212,7 @@ class HeavyQueueTests(unittest.TestCase):
         self.assertIn("settings UNKNOWN", self.status_text())
         proc = self.cli("submit", "--by", "test-seat", "--door", "d",
                         "--class", "suite", "--title", "nope",
-                        "--command", "true", expect=2)
+                        "--command", "exit 0", expect=2)
         self.assertIn("UNKNOWN", proc.stderr)
 
     def test_insane_settings_read_unknown(self):
@@ -201,7 +249,7 @@ class HeavyQueueTests(unittest.TestCase):
         jobs.mkdir(parents=True)
         (jobs / f"{planted['id']}.json").write_text(json.dumps(planted))
         # A fresh submit wakes the runner; its cycle names the orphan.
-        quick = self.submit("suite", "quick job", "true")
+        quick = self.submit("suite", "quick job", "exit 0")
         self.cli("wait", quick, expect=0)
 
         def orphan_named():
@@ -219,6 +267,134 @@ class HeavyQueueTests(unittest.TestCase):
     def test_wait_on_unknown_job_is_2(self):
         proc = self.cli("wait", "no-such-job")
         self.assertEqual(proc.returncode, 2)
+
+    # -- the tie and the signal (issue #1508) --------------------
+
+    def _event(self, name, event):
+        path = Path(self.tmp.name) / name
+        path.write_text(json.dumps(event), encoding="utf-8")
+        return path
+
+    def test_a_suite_must_name_its_need_and_its_worker(self):
+        missing_need = self.cli(
+            "submit", "--by", "test-seat", "--worker", "w",
+            "--door", "d", "--class", "suite", "--title", "unnamed",
+            "--command", "exit 0", expect=2)
+        self.assertIn("names its need", missing_need.stderr)
+        missing_worker = self.cli(
+            "submit", "--by", "test-seat", "--door", "d",
+            "--class", "media", "--title", "unnamed",
+            "--need", "issue:1", "--command", "exit 0", expect=2)
+        self.assertIn("worker id", missing_worker.stderr)
+        refused = self._event("opened.json", {
+            "type": "pr.opened",
+            "repo": "ViraXVespa/GameRight",
+            "refs": {"pr": 1},
+        })
+        proc = self.cli("consume", "--event", str(refused), expect=2)
+        self.assertIn("not a pr.merged", proc.stderr)
+
+    def test_a_merged_need_cancels_the_job_waiting_behind_a_tenant(self):
+        tenant = self.submit(
+            "suite", "tenant suite", "sleep 5",
+            worker="tenant-worker", need="ViraXVespa/GameRight#1")
+        specimen = self.submit(
+            "suite", "orphaned need", "sleep 30",
+            worker="seat-worker", need="ViraXVespa/GameRight#1507")
+
+        def queued():
+            text = self.status_text()
+            return (f"running: {tenant}" in text
+                    and f"1. {specimen}" in text)
+
+        self.assertTrue(_poll(queued), self.status_text())
+        landing = self._event("merged.json", {
+            "type": "pr.merged",
+            "repo": "ViraXVespa/GameRight",
+            "refs": {"pr": 1507},
+        })
+        out = self.cli("consume", "--event", str(landing), expect=0).stdout
+        self.assertIn(specimen, out)
+        self.assertNotIn(tenant, out)
+        rec = self.record(specimen)
+        self.assertEqual(rec["status"], "cancelled")
+        self.assertNotIn("started_at", rec)
+        self.assertIn(
+            "need closed: ViraXVespa/GameRight#1507 merged",
+            rec["cancel_cause"])
+        self.assertEqual(self.record(tenant)["status"], "running")
+        self.cli("wait", tenant, expect=0)
+        # One runner cycle after the cap frees must not start it.
+        time.sleep(2.5)
+        later = self.record(specimen)
+        self.assertEqual(later["status"], "cancelled")
+        self.assertNotIn("started_at", later)
+        self.assertEqual(self.cli("wait", specimen).returncode, 1)
+
+    def test_a_dissolved_seat_stops_its_running_job_only(self):
+        running = self.submit(
+            "suite", "running suite", "sleep 40",
+            worker="seat-4d3a610c", need="ViraXVespa/GameRight#1480")
+        other = self.submit(
+            "suite", "other suite", "sleep 1",
+            worker="other-worker", need="ViraXVespa/GameRight#2")
+
+        def is_running():
+            return self.record(running).get("status") == "running"
+
+        self.assertTrue(_poll(is_running), self.status_text())
+        landing = self._event("finished.json", {
+            "type": "worker.finished",
+            "worker": "seat-4d3a610c",
+            "refs": {"issue_ref": "ViraXVespa/GameRight#1480"},
+        })
+        self.cli("consume", "--event", str(landing), expect=0)
+        rec = self.record(running)
+        self.assertEqual(rec["status"], "cancelled")
+        self.assertIn("started_at", rec)
+        self.assertIn(
+            "seat dissolved: worker seat-4d3a610c", rec["cancel_cause"])
+        self.assertIn("need ViraXVespa/GameRight#1480", rec["cancel_cause"])
+        self.assertNotEqual(self.record(other)["status"], "cancelled")
+        # The stopped command's own exit must not rewrite the cause.
+        time.sleep(1.5)
+        self.assertEqual(self.record(running)["status"], "cancelled")
+
+    def test_a_wait_past_the_bound_is_signaled_while_the_seat_stands(self):
+        self.cli("settings", "--wait-bound", "1", expect=0)
+        self.submit(
+            "suite", "tenant suite", "sleep 8",
+            worker="tenant-worker", need="issue:tenant")
+        specimen = self.submit(
+            "suite", "long wait", "sleep 30",
+            worker="seat-worker", need="ViraXVespa/GameRight#1507",
+            desk="GameRight")
+
+        def signaled():
+            path = self.home / "journal.jsonl"
+            if not path.exists():
+                return False
+            rows = [json.loads(line) for line in
+                    path.read_text(encoding="utf-8").splitlines()
+                    if line.strip()]
+            return any(row.get("type") == "heavy-queue.wait"
+                       and row.get("job_id") == specimen
+                       for row in rows)
+
+        self.assertTrue(_poll(signaled, timeout=15), self.status_text())
+        rec = self.record(specimen)
+        self.assertEqual(rec["status"], "waiting")
+        self.assertNotIn("started_at", rec)
+        self.assertIn("wait_signaled_at", rec)
+        hands = json.loads(
+            (self.home / "hands" / "seat-worker.json").read_text(
+                encoding="utf-8"))
+        self.assertEqual(hands["worker_id"], "seat-worker")
+        self.assertEqual(hands["signals"][0]["desk"], "GameRight")
+        self.assertEqual(hands["signals"][0]["bound_seconds"], 1)
+        shown = self.cli("hands", "--worker", "seat-worker", expect=0).stdout
+        self.assertIn(specimen, shown)
+        self.assertIn("signaled", self.status_text())
 
 
 class HomeResolutionTests(unittest.TestCase):

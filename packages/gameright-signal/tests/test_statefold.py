@@ -31,9 +31,10 @@ def ev(type_, at, **fields):
         source_record={}, **fields)
 
 
-def record(events, now=NOW, samples=()):
+def record(events, now=NOW, samples=(), journal_total=None):
     pairs = [(i + 1, e) for i, e in enumerate(events)]
-    return statefold.build_record(pairs, now=now, samples=list(samples))
+    return statefold.build_record(pairs, now=now, samples=list(samples),
+                                  journal_total=journal_total)
 
 
 class JournalEvidenceTests(unittest.TestCase):
@@ -71,8 +72,20 @@ class JournalEvidenceTests(unittest.TestCase):
     def test_the_journal_leg_of_an_empty_window(self):
         rec = record([])
         self.assertEqual(rec["journal"],
-                         {"total": 0, "lastHour": 0,
+                         {"total": 0, "window": 0, "lastHour": 0,
                           "latest": None, "kinds": []})
+
+    def test_the_journal_total_is_the_journals_length(self):
+        # GR #1542: the node's count is the journal's length,
+        # named by the caller that read it; the window's count
+        # stands under its own name beside it.
+        rec = record([
+            ev("worker.started", NOW - 300, worker="w1",
+               sub_contact="GameRight desk"),
+        ], journal_total=232098)
+        self.assertEqual(rec["journal"]["total"], 232098)
+        self.assertEqual(rec["journal"]["window"], 1)
+        self.assertEqual(rec["windowEvents"], 1)
 
 
 class WebhookEvidenceTests(unittest.TestCase):
@@ -156,6 +169,70 @@ class LifecycleMatchingTests(unittest.TestCase):
         self.assertEqual(worker["openItem"], "GameRight#1260")
 
 
+class ReadonlyStandingTests(unittest.TestCase):
+    """The read-only standing's carry through the fold
+    (GR #1455): the marking GR #1453 put on the started
+    event's refs stands on the worker record the page
+    renders from — the same refs the staffing comparison
+    reads, no second derivation."""
+
+    def test_a_marked_started_stands_readonly(self):
+        rec = record([
+            ev("worker.started", NOW - 600, worker="w-audit",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1455",
+                     "readonly": True}),
+            ev("worker.started", NOW - 500, worker="w-build",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1455"}),
+        ])
+        audit = rec["workers"]["GameRight desk|w-audit"]
+        build = rec["workers"]["GameRight desk|w-build"]
+        self.assertTrue(audit["readonly"])
+        (lc,) = audit["lifecycles"].values()
+        self.assertTrue(lc["readonly"])
+        # The default is the standing form, never a third
+        # state: an unmarked worker is a write worker.
+        self.assertFalse(build["readonly"])
+
+    def test_a_duplicate_started_keeps_the_standing(self):
+        # The two forms of one start do not all carry the
+        # ref: the desk-emitted form states the standing,
+        # the reader-observed duplicate states nothing,
+        # and the lifecycle keeps what it carries.
+        rec = record([
+            ev("worker.started", NOW - 600, worker="w-audit",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1455",
+                     "readonly": True}),
+            ev("worker.started", NOW - 550, worker="w-audit",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1455"}),
+        ])
+        worker = rec["workers"]["GameRight desk|w-audit"]
+        self.assertTrue(worker["readonly"])
+
+    def test_a_fresh_lifecycle_states_its_own(self):
+        # A worker whose read-only lifecycle finished and
+        # who starts again unmarked is a write worker:
+        # the standing is the lifecycle's, not the name's.
+        rec = record([
+            ev("worker.started", NOW - 900, worker="w-audit",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1455",
+                     "readonly": True}),
+            ev("worker.finished", NOW - 800, worker="w-audit",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1455"}),
+            ev("worker.started", NOW - 700, worker="w-audit",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1456"}),
+        ])
+        worker = rec["workers"]["GameRight desk|w-audit"]
+        self.assertTrue(worker["open"])
+        self.assertFalse(worker["readonly"])
+
+
 class GpuAliasingTests(unittest.TestCase):
     def test_a_late_alias_merges_the_job_id_keyed_record(self):
         rec = record([
@@ -202,9 +279,13 @@ class FiguresAndSeriesTests(unittest.TestCase):
         # FIG order: issues, PRs, landings, started, finished.
         self.assertEqual(rec["figures"]["hour"], [0, 0, 0, 1, 0])
         self.assertEqual(rec["figures"]["day"], [1, 0, 0, 2, 0])
-        self.assertEqual(rec["counts"], {"desks": 1, "workers": 2,
-                                         "jobHolders": 0,
-                                         "workersStale": 0})
+        # Desks: the population plus the fixture stamp
+        # "GameRight desk", a name outside it standing on
+        # its workers' lifecycles (GR #1436 with #1323).
+        self.assertEqual(rec["counts"],
+                         {"desks": len(statefold.HOUSE_DESKS) + 1,
+                          "workers": 2, "jobHolders": 0,
+                          "workersStale": 0})
 
     def test_the_default_series_reads_the_last_ten_minutes(self):
         rec = record(self.EVENTS)
@@ -400,7 +481,11 @@ class AutomaticPresenceTests(unittest.TestCase):
     present in the record whole: the desk in the desk set,
     its workers counted, the bounded first paint carrying
     both. The Isekai specimen: a desk that was never
-    provisioned, present from its activity alone."""
+    provisioned, present from its activity alone. GR #1436
+    carries the standing further: the desk stands in the
+    record before any activity, as one of the declared
+    population, and the counts' desk figure is the
+    population."""
 
     EVENTS = [
         ev("worker.started", NOW - 600, worker="w-isekai-1",
@@ -420,7 +505,12 @@ class AutomaticPresenceTests(unittest.TestCase):
         worker = rec["workers"]["Isekai|w-isekai-1"]
         self.assertTrue(worker["open"])
         self.assertEqual(worker["desk"], "Isekai")
-        self.assertEqual(rec["counts"]["desks"], 2)
+        # The population, plus this journal's second desk
+        # standing on its worker's lifecycle: the fixture
+        # stamp "GameRight desk" is a name outside the
+        # population (GR #1436's composition with #1323).
+        self.assertEqual(rec["counts"]["desks"],
+                         len(statefold.HOUSE_DESKS) + 1)
         self.assertEqual(rec["counts"]["workers"], 2)
 
     def test_the_bounded_record_carries_the_new_desk(self):
@@ -429,11 +519,117 @@ class AutomaticPresenceTests(unittest.TestCase):
         self.assertIn("Isekai|w-isekai-1", bounded["workers"])
 
 
+class DeskPopulationTests(unittest.TestCase):
+    """GR #1436: the record's desks are the house's
+    declared population — every desk of the house stands,
+    working or not; a name the population does not carry
+    stands only on a lifecycle-carrying worker (GR #1323's
+    automatic presence), and machinery and specimen names
+    key no desk; the counts' desk figure is the record's
+    desk set, and the series reads the population at
+    every point."""
+
+    def test_the_population_stands_before_any_activity(self):
+        rec = record([])
+        self.assertEqual(set(rec["desks"]),
+                         set(statefold.HOUSE_DESKS))
+        self.assertEqual(rec["counts"]["desks"],
+                         len(statefold.HOUSE_DESKS))
+        for desk in rec["desks"].values():
+            self.assertEqual(desk["workers"], [])
+            self.assertIsNone(desk["last"])
+            self.assertEqual(desk["style"],
+                             statefold.desk_style(desk["name"]))
+
+    def test_a_name_carried_by_no_lifecycle_keys_no_desk(self):
+        rec = record([
+            # A specimen's name, carried by an item alone:
+            # no worker, no lifecycle.
+            ev("issue.opened", NOW - 600,
+               sub_contact="Specimen Desk",
+               refs={"issue_ref": "GameRight#1"}),
+            # Machinery: a job holder's standing, the
+            # queue adapter's form — a job item and no
+            # lifecycle.
+            ev("job.started", NOW - 500, worker="poller-actor",
+               sub_contact="queue-poller",
+               refs={"job_id": "job-1",
+                     "job_title": "the sizes sweep",
+                     "issue": "DepthDriver#2340"}),
+        ])
+        self.assertEqual(set(rec["desks"]),
+                         set(statefold.HOUSE_DESKS))
+        # The machinery worker stands in the record whole,
+        # under its own name, in no desk's list — and the
+        # holder figure still reads it.
+        holder = rec["workers"]["queue-poller|poller-actor"]
+        self.assertTrue(holder["open"])
+        self.assertTrue(holder["jobHolder"])
+        for desk in rec["desks"].values():
+            self.assertNotIn("queue-poller|poller-actor",
+                             desk["workers"])
+        self.assertEqual(rec["counts"]["workers"], 0)
+        self.assertEqual(rec["counts"]["jobHolders"], 1)
+        self.assertEqual(rec["counts"]["desks"],
+                         len(statefold.HOUSE_DESKS))
+
+    def test_a_foreign_desk_stands_on_its_workers_lifecycles(self):
+        # GR #1323's automatic presence, composed with the
+        # population: a foreign desk present from its
+        # activity — its worker carries a lifecycle, so
+        # the desk stands beside the population.
+        rec = record([
+            ev("worker.started", NOW - 600, worker="grok-w1",
+               sub_contact="Grok", refs={}),
+        ])
+        self.assertIn("Grok", rec["desks"])
+        self.assertEqual(rec["desks"]["Grok"]["workers"],
+                         ["Grok|grok-w1"])
+        self.assertEqual(rec["counts"]["desks"],
+                         len(statefold.HOUSE_DESKS) + 1)
+        self.assertEqual(rec["counts"]["workers"], 1)
+
+    def test_a_desk_whose_last_worker_finishes_stands(self):
+        rec = record([
+            ev("worker.started", NOW - 600, worker="w-cutter-1",
+               sub_contact="Cutter", refs={}),
+            ev("worker.finished", NOW - 300, worker="w-cutter-1",
+               sub_contact="Cutter", refs={}),
+        ])
+        self.assertIn("Cutter", rec["desks"])
+        self.assertEqual(rec["desks"]["Cutter"]["workers"],
+                         ["Cutter|w-cutter-1"])
+        self.assertFalse(rec["workers"]["Cutter|w-cutter-1"]["open"])
+        self.assertEqual(rec["counts"]["desks"],
+                         len(statefold.HOUSE_DESKS))
+        self.assertEqual(rec["counts"]["workers"], 0)
+
+    def test_the_series_reads_the_population_at_every_point(self):
+        rec = record([
+            ev("worker.started", NOW - 300, worker="w-gr-1",
+               sub_contact="GameRight", refs={}),
+        ])
+        for pt in rec["series"]["pts"]:
+            self.assertEqual(pt["desks"],
+                             len(statefold.HOUSE_DESKS))
+
+    def test_the_bounded_record_carries_the_population(self):
+        bounded = statefold.bounded_record(record([]))
+        self.assertEqual(set(bounded["desks"]),
+                         set(statefold.HOUSE_DESKS))
+
+
 class FacepalmFoldTests(unittest.TestCase):
-    """GR #1377: a facepalm event is the principal's act,
-    not movement of any item — the fold skips it whole, as
-    it skips a direction: it names no desk into standing,
-    holds no worker, and moves no desk's last movement."""
+    """GR #1377, retired by GR #1566: the facepalm kind is
+    gone from the chain — no deriver builds it, no reader
+    lands it, no page carries it — but the standing
+    journal's record carries its past events, and they
+    remain the principal's act, not movement of any item:
+    the fold skips them whole, as it skips a direction —
+    they name no desk into standing, hold no worker, and
+    move no desk's last movement. These specimens judge
+    the record's reading rule, the one facepalm form that
+    stands after the retirement."""
 
     FACEPALM = None  # built per test (the helper keys on fields)
 
@@ -446,11 +642,22 @@ class FacepalmFoldTests(unittest.TestCase):
 
     def test_a_facepalm_alone_stands_nowhere_in_the_record(self):
         rec = record([self._facepalm(NOW - 60)])
-        self.assertEqual(rec["desks"], {})
         self.assertEqual(rec["workers"], {})
         self.assertEqual(rec["items"], {})
+        # The record's desks are the declared population
+        # (GR #1436), standing by existence before any
+        # event: the facepalm names none into standing,
+        # holds no worker under any, and moves no desk's
+        # last movement — every desk stands empty and
+        # unmoved, and the counts' worker figures are 0.
+        self.assertEqual(set(rec["desks"]),
+                         set(statefold.HOUSE_DESKS))
+        for desk in rec["desks"].values():
+            self.assertEqual(desk["workers"], [])
+            self.assertIsNone(desk["last"])
         self.assertEqual(rec["counts"],
-                         {"desks": 0, "workers": 0, "jobHolders": 0,
+                         {"desks": len(statefold.HOUSE_DESKS),
+                          "workers": 0, "jobHolders": 0,
                           "workersStale": 0})
 
     def test_a_facepalm_moves_no_standing_desk(self):
@@ -712,6 +919,124 @@ class DeskNamingTests(unittest.TestCase):
             "WhatDwellsBelow")
         self.assertEqual(
             statefold.desk_style("GameRight")["label"], "GameRight")
+
+
+class ReconciliationFoldTests(unittest.TestCase):
+    """The chain-derivation census's cures in the fold
+    (GR #1539–#1542): the figures derive from their
+    primaries, not from event residue."""
+
+    def test_a_holder_falls_the_act_its_job_closes(self):
+        # GR #1540: the holder's standing reads the channel's
+        # jobs map — a job the queue's events hold finished
+        # confers no holder, however its item's latest reads.
+        refs = {"job_id": "job-1", "feeder_entry": "entry-1",
+                "job_title": "Job One"}
+        standing = record([
+            ev("gpu.job_queued", NOW - 600, worker="queue-actor",
+               sub_contact="DepthDriver", refs=dict(refs)),
+            ev("gpu.job_started", NOW - 500, worker="queue-actor",
+               sub_contact="DepthDriver", refs=dict(refs)),
+        ])
+        self.assertEqual(standing["counts"]["jobHolders"], 1)
+        closed = record([
+            ev("gpu.job_queued", NOW - 600, worker="queue-actor",
+               sub_contact="DepthDriver", refs=dict(refs)),
+            ev("gpu.job_started", NOW - 500, worker="queue-actor",
+               sub_contact="DepthDriver", refs=dict(refs)),
+            ev("gpu.job_finished", NOW - 400, worker="queue-actor",
+               sub_contact="DepthDriver", refs=dict(refs)),
+        ])
+        self.assertEqual(closed["counts"]["jobHolders"], 0)
+        holder = closed["workers"]["DepthDriver|queue-actor"]
+        self.assertFalse(holder["open"])
+        self.assertFalse(holder["jobHolder"])
+
+    def test_a_board_closed_item_confers_no_standing(self):
+        # GR #1539: a lifecycle standing on an item the board
+        # has closed is residue, not work in hand.
+        rec = record([
+            ev("worker.started", NOW - 600, worker="w1",
+               sub_contact="GameRight desk",
+               refs={"issue_ref": "GameRight#1539"}),
+            ev("issue.closed", NOW - 500,
+               repo="ViraXVespa/GameRight", refs={"issue": 1539}),
+        ])
+        worker = rec["workers"]["GameRight desk|w1"]
+        self.assertFalse(worker["open"])
+        self.assertEqual(rec["counts"]["workers"], 0)
+
+    def test_stale_follows_the_runtime_record(self):
+        # GR #1539: the stale figure derives from the
+        # runtime's standing — a seat the runtime still holds
+        # (its record seen, no death derived) does not age
+        # out on silence; a seat the runtime has pronounced
+        # dead ages at once.
+        def build(extra):
+            return record([
+                ev("worker.started", NOW - 10000, worker="w1",
+                   sub_contact="GameRight desk",
+                   refs={"issue_ref": "GameRight#1539"}),
+                *extra,
+                ev("worker.started", NOW - 10, worker="w2",
+                   sub_contact="GameRight desk",
+                   refs={"issue_ref": "GameRight#1540"}),
+            ])
+
+        seen = build([
+            ev("worker.activity", NOW - 9000, worker="w1",
+               sub_contact="GameRight desk", ingress="runtime"),
+        ])
+        w1 = seen["workers"]["GameRight desk|w1"]
+        self.assertTrue(w1["runtimeSeen"])
+        self.assertFalse(w1["stale"])
+        dead = build([
+            ev("worker.heartbeat_missed", NOW - 8900, worker="w1",
+               sub_contact="GameRight desk", ingress="runtime"),
+        ])
+        w1 = dead["workers"]["GameRight desk|w1"]
+        self.assertTrue(w1["runtimeDead"])
+        self.assertTrue(w1["stale"])
+        self.assertEqual(dead["counts"]["workersStale"], 1)
+
+    def test_the_tenant_reads_the_queue_reads_standing(self):
+        # GR #1541: a retracted job holds no tenancy, and
+        # while the latest queue read stands unreadable the
+        # channel's tenant is unknown — no tenant, no staged
+        # set, and neither rest nor held claimed.
+        refs = {"job_id": "job-1", "feeder_entry": "entry-1",
+                "job_title": "Job One"}
+        retracted = record([
+            ev("gpu.job_queued", NOW - 600, refs=dict(refs)),
+            ev("gpu.job_started", NOW - 500, refs=dict(refs)),
+            ev("gpu.job_retracted", NOW - 400, refs=dict(refs)),
+        ])
+        self.assertIsNone(retracted["gpu"]["tenant"])
+        self.assertEqual(
+            retracted["gpu"]["jobs"]["entry-1"]["status"], "retracted")
+        unreadable = record([
+            ev("gpu.job_queued", NOW - 600, refs=dict(refs)),
+            ev("gpu.job_started", NOW - 500, refs=dict(refs)),
+            ev("gpu.queue_unreadable", NOW - 400,
+               summary="GPU queue unreadable: ssh failed"),
+        ])
+        gpu = unreadable["gpu"]
+        self.assertIsNone(gpu["tenant"])
+        self.assertEqual(gpu["staged"], [])
+        self.assertFalse(gpu["rest"])
+        self.assertFalse(gpu["held"])
+        self.assertEqual(gpu["queueRead"]["state"], "unreadable")
+        recovered = record([
+            ev("gpu.job_queued", NOW - 600, refs=dict(refs)),
+            ev("gpu.job_started", NOW - 500, refs=dict(refs)),
+            ev("gpu.queue_unreadable", NOW - 400,
+               summary="GPU queue unreadable: ssh failed"),
+            ev("gpu.queue_readable", NOW - 300,
+               summary="GPU queue readable: the read recovered"),
+        ])
+        self.assertEqual(recovered["gpu"]["tenant"], "entry-1")
+        self.assertEqual(
+            recovered["gpu"]["queueRead"]["state"], "readable")
 
 
 if __name__ == "__main__":

@@ -344,11 +344,20 @@ CLASS: dict[str, Entry] = {
     "signal board-reconcile": _form(
         (("apply", False),), "the reconcile read, unapplied"
     ),
+    "signal figcheck": _form(
+        (("apply", False),), "the figure reconciliation read, unapplied"
+    ),
+    "signal merge-regen": _form(
+        (("apply", False),), "the merge regeneration read, unapplied"
+    ),
     "signal capture-review": _down(
         "The signal capture-review surface", "its capture-set writes"
     ),
     "signal emit": _down(
         "The signal emit surface", "its append to the emissions file"
+    ),
+    "signal privacy": _down(
+        "The signal privacy surface", "its marks-file write"
     ),
     "signal publish": _down(
         "The signal publish surface", "its append to the journal"

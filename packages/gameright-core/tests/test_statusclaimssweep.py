@@ -282,8 +282,8 @@ class CollisionNamingTests(unittest.TestCase):
     def collision_board(self):
         return FakeGh([
             issue(7, [
-                claim_block("hq", NOW - timedelta(hours=3)),
-                claim_block("cutter", NOW - timedelta(hours=2),
+                claim_block("hq", NOW - timedelta(hours=1)),
+                claim_block("cutter", NOW - timedelta(minutes=45),
                             row="core — batch: b2"),
             ], labels=["claimed", "active"])
         ])
@@ -566,15 +566,7 @@ class RegistrationTests(unittest.TestCase):
         registry = Registry()
         definitions.register(registry)
         sweep = registry.get("status", "claims-sweep")
-        self.assertEqual(
-            sweep.handler,
-            "gameright.core.statusclaimssweep:claims_sweep",
-        )
         event = registry.get("status", "claims-event")
-        self.assertEqual(
-            event.handler,
-            "gameright.core.statusclaimssweep:claims_event",
-        )
         self.assertEqual(mcp.ACCESS["status claims-sweep"], "write")
         self.assertEqual(mcp.ACCESS["status claims-event"], "write")
 

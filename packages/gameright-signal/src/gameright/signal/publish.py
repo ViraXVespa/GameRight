@@ -120,7 +120,39 @@ One small HTTP service, standard library only:
   answer's cost is bounded by construction, so it lands inside
   the consumers' probe deadlines at any journal size; the
   whole-journal walk remains ``verify``'s, one explicit call
-  away, never on this path.
+  away, never on this path. The answer also carries the
+  store's own standing (``store`` and ``store_detail``, GR
+  #1535): a store in connection recovery answers with that
+  state named — recovering, with its bound — rather than a
+  bare refusal, and a store whose connection is declared lost
+  raises here like any store that cannot answer, while the
+  serve itself ends on the same word (see ``serve``). Once an
+  evaluation stands recorded in the typed store, the answer
+  also carries the standing evaluations (``evaluations``), so
+  a dead or refused evaluation stands in the health answer,
+  not in a silence (GR #1565, carrying GR #1562's need).
+- ``GET /deliveries?desk=`` and ``POST /deliveries/ack`` —
+  **delivery as rows** (GR #1565): the read names a desk's
+  undelivered rows in the typed store's deliveries table,
+  addressed to the chat the desk registry carries; the ack
+  marks the named rows delivered. Both are token-authed like
+  the journal reads. A desk's wake hook is the generic script
+  that asks the read and posts the ack — the row is the
+  inbox of record, and its delivered mark is the
+  acknowledgement.
+
+Every read form above passes through the privacy censorship
+(GR #1471, privacy.py) before it is sent, when the deployment
+carries derived privacy marks: a repo GitHub reads as private
+stands present in the answers as a censored entry — its kinds,
+moments and counts stand, and none of its content strings
+(titles, bodies, comment text, branch names, its own name)
+leave this process, through the state, the feed, the tail or
+any derivation of them. The stored journal is untouched, so
+the censorship is a serve act alone: a repo made public serves
+whole again, and a repo made private is censored from the
+first serve after the marks refresh. A deployment with no
+marks file serves as it always has.
 
 The endpoint is transport-agnostic: the house deployment reaches it
 through a Tailscale Funnel (the route the plan names sufficient);
@@ -139,10 +171,11 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import statefold
+from . import privacy, statefold
+from . import workerset
 from .envelope import Event, make_event
 from .githubadapter import AdapterConfig
-from .github_webhook import events_from_webhook
+from .convert import convert, table_webhook_payload
 from .journal import open_journal
 from .tokens import TokenStore
 
@@ -250,6 +283,40 @@ def orphan_finish_event(finish: Event, *, form: str, finish_seq: int,
     )
 
 
+def alias_finish_event(*, desk: str, emitted: str, canonical: str,
+                       item_key: str, started_at: float,
+                       now: float) -> Event:
+    """One derived ``worker.finished`` closing a standing
+    lifecycle that an alias name opened (GR #1539): when an
+    ingest binds a desk-emitted name to its worker's runtime
+    id, the name's own standing starts under that name do not
+    dissolve on their own — this finish lands on each, in the
+    act, so the worker stands once."""
+    refs: dict = {"alias_of": canonical, "form": "alias-binding"}
+    if item_key.startswith("job:"):
+        refs["job_id"] = item_key[4:]
+    elif item_key:
+        refs["issue_ref"] = item_key
+    return make_event(
+        "worker.finished",
+        occurred_at=now,
+        observed_at=now,
+        provenance="derived",
+        source_key=(f"worker-alias-finish:{desk}:{emitted}:"
+                    f"{item_key}:{int(started_at or 0)}"),
+        source_record={"worker": emitted, "alias_of": canonical,
+                       "desk": desk, "issue_ref": item_key,
+                       "form": "alias-binding"},
+        ingress="endpoint",
+        sub_contact=desk,
+        worker=emitted,
+        refs=refs,
+        summary=(f"Worker {emitted}: a standing start under this "
+                 f"name closes in the act — the name is an alias "
+                 f"of {canonical} (GR #1539)."),
+    )
+
+
 def webhook_receipt(*, outcome: str, detail: str, summary: str,
                     source_key: str, repo: str = "",
                     now: float) -> Event:
@@ -310,7 +377,8 @@ class ViewerWindow:
 
 
 def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: AdapterConfig | None = None,
-                 view_scope: tuple[str, ...] | None = None, checks_reader=None, holder_reader=None):
+                 view_scope: tuple[str, ...] | None = None,
+                 privacy_marks=None, checks_reader=None, holder_reader=None, store=None):
     config = config or AdapterConfig()
     # The opt-in view scope (GR #1323): the desk names a
     # viewer may scope its view to, as the deployment
@@ -322,6 +390,22 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
     # itself is served whole, never filtered; scoping
     # hides, it never gates presence.
     view_scope = tuple(view_scope) if view_scope else None
+    # The privacy censorship (GR #1471): the deployment's
+    # derived marks — the repos GitHub reads as private —
+    # supplied as a callable returning the current marks
+    # (a MarksFile over the deployment's marks file, so a
+    # census refresh lands on the next serve). Every read
+    # form's answer passes through privacy.py's censorship
+    # before it is sent: a marked repo's content strings
+    # never leave this process, while its presence, kinds
+    # and counts stand. None (no marks file) censors
+    # nothing. Unlike the view scope above, this is not the
+    # viewer's to honor — it is the server's own act, and
+    # it gates exactly what the Author named: content.
+    def current_marks() -> privacy.PrivacyMarks:
+        if privacy_marks is None:
+            return privacy.EMPTY_MARKS
+        return privacy_marks()
     viewers = ViewerWindow()
     refusals = ReceiptLatch()
     quiets = ReceiptLatch()
@@ -392,6 +476,85 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             return None
 
     watch = _build_watch()
+
+    # The alias book (GR #1539): desk-emitted worker names
+    # bound to the runtime ids they name, learned from the
+    # journal's own stored bindings and kept current by this
+    # endpoint's appends. A worker is keyed by its runtime
+    # id; a name resolves to it at ingest, so one worker can
+    # never stand twice in the open set.
+    def _build_aliases() -> dict:
+        book: dict = {}
+        try:
+            seq = 1
+            while True:
+                page = journal.read(from_seq=seq, limit=4096)
+                if not page.events:
+                    break
+                for _s, ev in page.events:
+                    named = (ev.refs or {}).get("worker_named")
+                    if named and ev.worker:
+                        data0 = ev.to_dict()
+                        desk0 = statefold.desk_for(
+                            data0, statefold.item_ref(data0))
+                        if desk0:
+                            book[(desk0, str(named))] = ev.worker
+                seq = page.events[-1][0] + 1
+                if len(page.events) < 4096:
+                    break
+        except Exception:
+            return {}
+        return book
+
+    alias_book: dict = _build_aliases()
+
+    def _canonicalize_event(data: dict, agent: str) -> list:
+        """Bind a desk-emitted worker name to its runtime id
+        at ingest (GR #1539). Returns the correction specs —
+        (item key, started-at) for each standing lifecycle the
+        name itself holds open in the watch — or [] when the
+        event's worker already stands in id form, or no
+        binding can be proved from the record. The binding
+        rules, in order: a binding the journal already
+        carries; the same-item standing join — exactly one
+        runtime-id worker at this desk standing on this
+        event's item. A name never binds to another name, and
+        never on an ambiguous join."""
+        worker = data.get("worker")
+        if not worker or workerset.is_agent_id(str(worker)):
+            return []
+        if watch is None:
+            return []
+        desk = data.get("sub_contact") or agent
+        canonical = alias_book.get((desk, str(worker)))
+        ref = statefold.item_ref(data)
+        if canonical is None and ref:
+            candidates = []
+            with watch_lock:
+                books = list(watch.items())
+            for (d, w), book in books:
+                if d == desk and workerset.is_agent_id(str(w)) \
+                        and len(str(w)) > 8 \
+                        and ref["key"] in book.open_keys():
+                    candidates.append(w)
+            if len(candidates) == 1:
+                canonical = candidates[0]
+        if canonical is None or canonical == worker:
+            return []
+        specs = []
+        with watch_lock:
+            name_book = watch.get((desk, str(worker)))
+            if name_book is not None:
+                for key in name_book.open_keys():
+                    lc = name_book.lifecycles.get(key) or {}
+                    specs.append((key, lc.get("startedAt") or 0.0))
+        refs_in = data.get("refs")
+        refs = dict(refs_in) if isinstance(refs_in, dict) else {}
+        refs["worker_named"] = str(worker)
+        data["refs"] = refs
+        data["worker"] = canonical
+        alias_book[(desk, str(worker))] = canonical
+        return specs
 
     def _watch_note(event, result) -> None:
         """Keep the watch current with one appended event,
@@ -484,6 +647,30 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
         top = journal.tail(1)
         return top.events[0][0] if top.events else 0
 
+    def _count_at(seq: int) -> int | None:
+        """The journal's length as it stood at a sequence:
+        the count of its entries at or below it — the journal
+        figure's primary for a record standing at that head
+        (GR #1542). A read that fails names no count."""
+        try:
+            total = 0
+            from_seq = 1
+            while True:
+                page = journal.read(from_seq=from_seq, limit=4096)
+                if not page.events:
+                    break
+                for s, _ev in page.events:
+                    if s <= seq:
+                        total += 1
+                    else:
+                        return total
+                from_seq = page.events[-1][0] + 1
+                if len(page.events) < 4096:
+                    break
+            return total
+        except Exception:
+            return None
+
     def record_at(pairs: list, seq: int, served_at: float, *,
                   full: bool) -> dict:
         """The state record standing at a journal sequence:
@@ -493,7 +680,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
         below = [(s, ev) for s, ev in pairs if s <= seq]
         return statefold.build_record(
             below, now=served_at, samples=samples_snapshot(),
-            subjects_only=not full)
+            subjects_only=not full, journal_total=_count_at(seq))
 
     def head_record(pairs: list, head: int, served_at: float) -> dict:
         with state_lock:
@@ -626,6 +813,28 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             return self.rfile.read(length) if length else b""
 
         def do_POST(self) -> None:  # noqa: N802 - the server's own naming
+            if self.path == "/deliveries/ack":
+                # Delivery is a row (GR #1565): the wake's
+                # carrier acknowledges the rows it carried by
+                # marking them delivered in the store — the
+                # read-back is a select in the same store, and
+                # no file changes hands.
+                agent = self._agent()
+                if agent is None:
+                    self._send(401, {"error": "a valid per-agent publish token is required"})
+                    return
+                if store is None:
+                    self._send(404, {"error": "no typed store stands bound to this serve"})
+                    return
+                try:
+                    data = json.loads(self._body() or b"{}")
+                    ids = [int(x) for x in data.get("ids", [])]
+                except (ValueError, TypeError):
+                    self._send(400, {"error": "the body must be a JSON object with an ids list"})
+                    return
+                marked = store.mark_delivered(ids, time.time())
+                self._send(200, {"marked": marked})
+                return
             if self.path == "/events":
                 agent = self._agent()
                 if agent is None:
@@ -665,12 +874,23 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 # event carrying a desk keeps its own.
                 if data.get("worker") and not data.get("sub_contact"):
                     data["sub_contact"] = agent
+                alias_specs = _canonicalize_event(data, agent)
                 try:
                     event = Event.from_dict(data)
                 except Exception as exc:  # a malformed event is refused, never half-appended
                     self._send(400, {"error": f"the event body is not a valid envelope: {exc}"})
                     return
                 result = append_and_signal(event)
+                if result.inserted:
+                    named = (event.refs or {}).get("worker_named") or ""
+                    for item_key, started_at in alias_specs:
+                        correction = alias_finish_event(
+                            desk=event.sub_contact or agent,
+                            emitted=named, canonical=event.worker,
+                            item_key=item_key, started_at=started_at,
+                            now=time.time())
+                        corr_result = append_and_signal(correction)
+                        _watch_note(correction, corr_result)
                 _watch_note(event, result)
                 self._send(202, {"seq": result.seq, "inserted": result.inserted, "event_id": event.event_id})
                 return
@@ -734,8 +954,39 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     self._send(400, {"error": f"unparseable payload: {exc}"})
                     return
                 event_name = self.headers.get("X-GitHub-Event", "")
-                events = events_from_webhook(config, event_name, payload, observed_at=time.time(),
-                                             checks_reader=checks_reader, holder_reader=holder_reader)
+                # Conversion is the boundary registry's act
+                # (GR #1565): the serve invokes the one
+                # registered converter for the delivery kind,
+                # and the delivery's board facts stand tabled
+                # in the typed store in the same act — no
+                # derivation stage stands between the door and
+                # the journal. The settled-green wake's holder
+                # read (GR #1538) rides the same conversion
+                # through the same seam.
+                events = convert("github.webhook", config, event_name, payload,
+                                 observed_at=time.time(),
+                                 checks_reader=checks_reader,
+                                 holder_reader=holder_reader)
+                if store is not None:
+                    try:
+                        table_webhook_payload(store, event_name, payload)
+                    except Exception as exc:
+                        # Tabling is the store's currency, not
+                        # the delivery's acceptance: the events
+                        # stand appended below on their own
+                        # merits — and the failure is recorded
+                        # in the store's evaluation health
+                        # (component boundary-tabling), never
+                        # swallowed. If the store cannot take
+                        # even the record, the appends below
+                        # are the record of last resort.
+                        try:
+                            store.record_evaluation(
+                                "boundary-tabling", at=time.time(),
+                                outcome="failed",
+                                detail=f"{event_name}: {exc}")
+                        except Exception:
+                            pass
                 results = [append_and_signal(event) for event in events]
                 if not events:
                     # A verified delivery that carries no movement
@@ -1103,6 +1354,8 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 query = urllib.parse.parse_qs(
                     urllib.parse.urlparse(self.path).query)
                 payload = self._state(query, served_at)
+                payload = privacy.censor_state_payload(
+                    payload, current_marks())
                 payload["viewers"] = watching
                 payload["view_scope"] = (
                     list(view_scope) if view_scope else None)
@@ -1114,15 +1367,36 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 query = urllib.parse.parse_qs(
                     urllib.parse.urlparse(self.path).query)
                 pairs, latest = self._feed_events(query, served_at)
+                marks = current_marks()
                 pairs = sorted(pairs, key=lambda pair: pair[1].occurred_at)
                 self._send(200, {
                     "envelope": FEED_ENVELOPE,
                     "served_at": served_at,
                     "viewers": watching,
                     "latest": latest,
-                    "events": [_served_event(ev, seq)
+                    "journalTotal": journal.count(),
+                    "events": [privacy.censor_event(
+                                   _served_event(ev, seq), marks)
                                for seq, ev in pairs],
                 }, cors_origin=FEED_ORIGIN)
+                return
+            if self.path.startswith("/deliveries"):
+                # The deliveries read (GR #1565): the rows
+                # standing undelivered for one desk — the wake
+                # form's one question to the store, served.
+                # Token-gated like the tail; the desk is the
+                # query's own parameter, and a read names only
+                # the rows it returns.
+                if self._agent() is None:
+                    self._send(401, {"error": "a valid per-agent publish token is required"})
+                    return
+                if store is None:
+                    self._send(404, {"error": "no typed store stands bound to this serve"})
+                    return
+                query = urllib.parse.parse_qs(
+                    urllib.parse.urlparse(self.path).query)
+                desk = (query.get("desk") or [""])[0]
+                self._send(200, {"deliveries": store.undelivered(desk or None)})
                 return
             if self.path.startswith("/tail"):
                 if self._agent() is None:
@@ -1135,8 +1409,9 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     except ValueError:
                         pass
                 read = journal.read(from_seq=from_seq)
+                marks = current_marks()
                 self._send(200, {
-                    "events": [{"seq": seq, "event": _served_event(ev)} for seq, ev in read.events],
+                    "events": [{"seq": seq, "event": privacy.censor_event(_served_event(ev), marks)} for seq, ev in read.events],
                     "dead_letters": read.dead_letters,
                     "latest": journal.count(),
                 })
@@ -1154,13 +1429,33 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                         "chain_ok": False,
                     })
                     return
-                self._send(200, {
+                payload = {
                     "events": health.events,
                     "chain_ok": health.chain_ok,
                     "chain_verified_through": health.chain_verified_through,
                     "chain_verified_at": health.chain_verified_at,
                     "chain_first_bad_seq": health.chain_first_bad_seq,
-                })
+                    "store": health.store_state,
+                    "store_detail": health.store_detail,
+                }
+                if store is not None:
+                    # The evaluations' health (GR #1562's
+                    # carried need): the last evaluation of
+                    # each named component, from the store —
+                    # a dead or refused evaluation stands in
+                    # the health answer, not in a silence.
+                    # The key stands only once an evaluation
+                    # stands recorded, so the health form
+                    # GR #1346 pinned is unchanged until the
+                    # chain has an evaluation to report.
+                    evaluations = {}
+                    for component in ("staffing", "boundary-tabling"):
+                        last = store.last_evaluation(component)
+                        if last is not None:
+                            evaluations[component] = last
+                    if evaluations:
+                        payload["evaluations"] = evaluations
+                self._send(200, payload)
                 return
             self._send(404, {"error": "no such route"})
 
@@ -1207,14 +1502,49 @@ def _initial_pump(journal, stop: threading.Event) -> None:
         stop.wait(1.0)
 
 
+def _store_watch(journal, server: ThreadingHTTPServer, stop: threading.Event) -> None:
+    """The serve's own watch over its store's connection
+    (GR #1535): while the store's recovery stands inside its
+    bound the serve serves on; the moment the store declares
+    the connection lost for good, the watch stops the server,
+    and ``serve`` ends the process on the same word — so the
+    deployment's restart-on-failure supervision can do its
+    one job, instead of a live process serving nothing. No
+    second supervisor stands here: the watch is the serve
+    reading its own store's state, beside the pumps that
+    already read it."""
+    while not stop.wait(1.0):
+        if journal.connection_fatal():
+            server.shutdown()
+            return
+
+
 def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, port: int,
           config: AdapterConfig | None = None,
-          view_scope: tuple[str, ...] | None = None, checks_reader=None, holder_reader=None) -> None:
+          view_scope: tuple[str, ...] | None = None,
+          privacy_marks_path: str | None = None, checks_reader=None,
+          holder_reader=None, store=None) -> None:
     journal = open_journal(journal_path)
+    if store is None:
+        # The typed store stands in the journal's own
+        # database (GR #1565): the serve binds it by default,
+        # so the deliveries routes and the boundary's tabling
+        # stand wherever the re-derived serve runs.
+        from .typedstore import open_typed_store
+
+        store = open_typed_store(journal_path)
+        store.seed_components()
     tokens = TokenStore(tokens_path)
+    # The privacy marks (GR #1471): a MarksFile over the
+    # deployment's derived marks, re-read as the census
+    # refresh rewrites it. No path, no censorship.
+    marks = privacy.MarksFile(privacy_marks_path) \
+        if privacy_marks_path else None
     server = ThreadingHTTPServer(
         (host, port),
-        make_handler(journal, tokens, webhook_secret, config, view_scope, checks_reader, holder_reader))
+        make_handler(journal, tokens, webhook_secret, config, view_scope,
+                     privacy_marks=marks, checks_reader=checks_reader,
+                     holder_reader=holder_reader, store=store))
     stop = threading.Event()
     pump = threading.Thread(
         target=_verification_pump, args=(journal, stop),
@@ -1227,11 +1557,27 @@ def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, p
             daemon=True, name="signal-initial-refresh",
         )
         initial_pump.start()
+    if hasattr(journal, "connection_fatal"):
+        watch = threading.Thread(
+            target=_store_watch, args=(journal, server, stop),
+            daemon=True, name="signal-store-watch",
+        )
+        watch.start()
     try:
         server.serve_forever()
     finally:
         stop.set()
         journal.close()
+    if hasattr(journal, "connection_fatal") and journal.connection_fatal():
+        # The store's word is final (GR #1535): the serve ends,
+        # nonzero, so the supervision that already exists —
+        # the deployment's restart-on-failure — fires. A serve
+        # that stayed live on a lost journal is the hang this
+        # issue files.
+        raise SystemExit(
+            "the journal's connection could not be re-established "
+            "inside its bound; the serve ends so its supervision "
+            "restarts it (GR #1535)")
 
 
 def publish_event(base_url: str, token: str, event: dict) -> dict:

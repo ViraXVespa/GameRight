@@ -32,6 +32,10 @@ beside the script:
   jobs/<id>.json              one record per job (the
                               cross-seat truth)
   logs/<id>.log               the job's combined output
+  journal.jsonl               landings consumed and wait
+                              signals, one event a line
+  hands/<worker>.json         a worker's wait signals,
+                              while the seat still stands
   runner.pid                  the runner's pid + creation
                               stamp
   queue.lock                  the state lock
@@ -67,6 +71,31 @@ read, never a silent absence of the discipline. A settings
 file that exists but cannot be read, or carries insane
 values, reads UNKNOWN and refuses submits: an unreadable
 stated form is never silently replaced by the defaults.
+The wait bound stands in the same file
+(``wait_bound_seconds``). Absent, it is the seat's whole
+cycle as GR #1480 states it: 30 minutes. A present value
+that is not a positive integer is UNKNOWN, with the rest
+of the file.
+
+THE CANCELLATION TIE (issue #1508): every job names the
+worker it serves (``--worker``), and a suite submission
+names the need its result feeds (``--need``, the PR or
+the issue). The queue tracks its jobs by that worker id.
+``consume`` takes one landing journal event and acts on
+it — a ``pr.merged`` cancels the still-open jobs whose
+need is that PR; a ``worker.finished`` cancels the open
+jobs of that worker, the seat having dissolved. A job
+still waiting is cancelled and never starts. A job
+already running is stopped. The act reads the event it
+was handed. It does not poll for one.
+
+THE WAIT SIGNAL (issue #1508): a queued job whose wait
+crosses the stated bound is signaled once, while it is
+still waiting. The signal is appended to the queue
+home's journal and written into the worker's hands, and
+it names the worker and the desk (``--desk`` when the
+submission names one, otherwise the door). The seat can
+still ride the board, spill, or drop the local run.
 
 PLATFORM SEAMS, stated: a job's command is one string
 run under the platform's shell — POSIX `/bin/bash -c`;
@@ -83,19 +112,24 @@ detached process group on Windows.
 
 USAGE:
   heavy-queue.py [--home DIR] submit --by my-seat \
-      --door my-door --class suite --title "full suite" \
+      --worker WORKER --door my-door --class suite \
+      --need owner/repo#1234 --title "full suite" \
       -- python3 -m pytest
   heavy-queue.py [--home DIR] submit --by my-seat \
-      --door my-door --class media --title "render batch" \
-      --command "./render.sh" --wait
+      --worker WORKER --door my-door --class media \
+      --title "render batch" --command "./render.sh" --wait
+  heavy-queue.py [--home DIR] consume --event landing.json
+  heavy-queue.py [--home DIR] hands --worker WORKER
   heavy-queue.py [--home DIR] wait JOB_ID [--tail 60]
   heavy-queue.py [--home DIR] status [JOB_ID]
   heavy-queue.py [--home DIR] settings \
-      [--enforcement on|off] [--cap N]
+      [--enforcement on|off] [--cap N] [--wait-bound N]
 
 EXIT CODES: submit prints the job id. wait exits 0 if the
-job succeeded, the job's own exit code (or 1) if it failed,
-2 if the wait itself timed out or the job is unknown.
+job succeeded, the job's own exit code (or 1) if it failed
+or was cancelled, 2 if the wait itself timed out or the
+job is unknown. consume exits 2 when the event is not a
+landing it can read.
 """
 
 import argparse
@@ -119,23 +153,36 @@ else:
 ENV_HOME = "GAMERIGHT_HEAVY_QUEUE_HOME"
 
 CLASSES = ("suite", "release-check", "fingerprint-run", "media")
-DEFAULT_SETTINGS = {"enforcement": "on", "cap": 1}
+# The seat's whole cycle, as GR #1480's acceptance states
+# it: 30 minutes. A wait that crosses it has outlasted the
+# cycle the house stated, which is when the signal fires.
+CYCLE_BOUND_SECONDS = 1800
+DEFAULT_SETTINGS = {
+    "enforcement": "on",
+    "cap": 1,
+    "wait_bound_seconds": CYCLE_BOUND_SECONDS,
+}
 
 # The queue home and everything in it; set by configure_home
 # before any act. State never lives beside the script.
 HOME = None
 JOBS = None
 LOGS = None
+JOURNAL = None
+HANDS = None
 SETTINGS_FILE = None
 RUNNER_PID = None
 LOCK_FILE = None
 
 
 def configure_home(home):
-    global HOME, JOBS, LOGS, SETTINGS_FILE, RUNNER_PID, LOCK_FILE
+    global HOME, JOBS, LOGS, JOURNAL, HANDS
+    global SETTINGS_FILE, RUNNER_PID, LOCK_FILE
     HOME = Path(home)
     JOBS = HOME / "jobs"
     LOGS = HOME / "logs"
+    JOURNAL = HOME / "journal.jsonl"
+    HANDS = HOME / "hands"
     SETTINGS_FILE = HOME / "heavy-queue-settings.json"
     RUNNER_PID = HOME / "runner.pid"
     LOCK_FILE = HOME / "queue.lock"
@@ -272,7 +319,20 @@ def read_settings():
     cap = data.get("cap")
     if not isinstance(cap, int) or isinstance(cap, bool) or cap < 1:
         return None, f"settings cap is {cap!r} (accepted: a positive integer)"
-    return {"enforcement": enf, "cap": cap}, str(SETTINGS_FILE)
+    if "wait_bound_seconds" not in data:
+        bound = DEFAULT_SETTINGS["wait_bound_seconds"]
+    else:
+        bound = data.get("wait_bound_seconds")
+        if (not isinstance(bound, int) or isinstance(bound, bool)
+                or bound < 1):
+            return None, (
+                f"settings wait_bound_seconds is {bound!r} "
+                "(accepted: a positive integer)")
+    return {
+        "enforcement": enf,
+        "cap": cap,
+        "wait_bound_seconds": bound,
+    }, str(SETTINGS_FILE)
 
 
 def write_settings(settings):
@@ -443,9 +503,24 @@ def run_one(job_id):
             shell_argv(job["command"]),
             cwd=job.get("cwd") or str(HOME),
             stdout=log, stderr=subprocess.STDOUT)
+        with locked():
+            job = load_job(job_id)
+            # The landing won between the running stamp and the
+            # command: stop the command, and leave the cause.
+            if job is None or job.get("status") == "cancelled":
+                proc.kill()
+                proc.wait()
+                return 0
+            job["command_pid"] = proc.pid
+            save_job(job)
         code = proc.wait()
     with locked():
         job = load_job(job_id)
+        # A landing that landed while the command ran has
+        # already written the cancellation. The command's
+        # own exit does not overwrite that cause.
+        if job is None or job.get("status") == "cancelled":
+            return 0
         job["status"] = "done" if code == 0 else "failed"
         job["exit_code"] = code
         job["finished_at"] = now_iso()
@@ -466,6 +541,8 @@ def runner():
         while True:
             settings, _ = read_settings()
             cap = settings["cap"] if settings else DEFAULT_SETTINGS["cap"]
+            bound = (settings["wait_bound_seconds"] if settings
+                     else DEFAULT_SETTINGS["wait_bound_seconds"])
             with locked():
                 jobs = all_jobs()
                 running = [j for j in jobs if j.get("status") == "running"]
@@ -485,6 +562,12 @@ def runner():
                 waiting = [j for j in jobs if j.get("status") == "waiting"
                            and j.get("mode") == "queued"]
                 waiting.sort(key=lambda j: (j["created_at"], j["id"]))
+                # The wait is the queue's own clock. This is not
+                # a poll for landings; consume is the only act
+                # that reads one.
+                now = now_iso()
+                for j in waiting:
+                    signal_waiting(j, bound, now)
                 admitted = []
                 for j in waiting[: max(0, cap - len(live))]:
                     admitted.append(j["id"])
@@ -502,7 +585,211 @@ def runner():
 
 
 # ---------------------------------------------------------------------------
-# the acts: submit / wait / status / settings.
+# the tie and the signal — a landing is consumed, a long
+# wait is written once into the journal and the worker's
+# hands. Neither act reorders the queue or moves the cap.
+# ---------------------------------------------------------------------------
+
+
+def _hands_name(worker_id):
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", str(worker_id)).strip("._")
+    return cleaned or "worker"
+
+
+def append_journal(event):
+    ensure_state()
+    with open(JOURNAL, "a", newline="\n") as handle:
+        handle.write(json.dumps(event, sort_keys=True) + "\n")
+
+
+def write_hands(worker_id, signal):
+    HANDS.mkdir(parents=True, exist_ok=True)
+    path = HANDS / f"{_hands_name(worker_id)}.json"
+    current = {"worker_id": worker_id, "signals": []}
+    if path.exists():
+        try:
+            current = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            current = {"worker_id": worker_id, "signals": []}
+    signals = [row for row in current.get("signals") or []
+               if row.get("job_id") != signal["job_id"]]
+    signals.append(signal)
+    payload = {"worker_id": worker_id, "signals": signals}
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(payload, indent=2) + "\n", newline="\n")
+    os.replace(tmp, path)
+
+
+def job_desk(job):
+    return job.get("desk") or job.get("door") or ""
+
+
+def signal_waiting(job, bound, now):
+    """One signal when a still-waiting job crosses the bound.
+    Caller holds the state lock."""
+    if job.get("wait_signaled_at") or not job.get("worker_id"):
+        return
+    waited = age_seconds(job.get("created_at"), now)
+    if waited < bound:
+        return
+    signal = {
+        "type": "heavy-queue.wait",
+        "at": now,
+        "worker_id": job["worker_id"],
+        "desk": job_desk(job),
+        "door": job.get("door") or "",
+        "job_id": job["id"],
+        "need": job.get("need") or "",
+        "seat": job.get("submitted_by") or "",
+        "waited_seconds": waited,
+        "bound_seconds": bound,
+    }
+    job["wait_signaled_at"] = now
+    save_job(job)
+    append_journal(signal)
+    write_hands(job["worker_id"], signal)
+
+
+def stop_pid(pid, stamp=None):
+    """Stop a running job's process. A pid whose creation
+    stamp does not match is left alone — it is not the job."""
+    if not pid_alive(pid, stamp):
+        return False
+    if os.name == "nt":
+        subprocess.run(
+            ["taskkill", "/F", "/T", "/PID", str(pid)],
+            capture_output=True)
+        return True
+    import signal
+    try:
+        os.killpg(int(pid), signal.SIGTERM)
+    except OSError:
+        try:
+            os.kill(int(pid), signal.SIGTERM)
+        except OSError:
+            return False
+    return True
+
+
+def _event_worker(event):
+    for key in ("worker_id", "worker"):
+        if event.get(key):
+            return str(event[key])
+    refs = event.get("refs") or {}
+    if isinstance(refs, dict) and refs.get("landing_worker"):
+        return str(refs["landing_worker"])
+    return ""
+
+
+def _event_pr(event):
+    refs = event.get("refs") if isinstance(event.get("refs"), dict) else {}
+    pr = refs.get("pr")
+    repo = event.get("repo") or ""
+    if pr is None:
+        record = event.get("source_record") or {}
+        pull = record.get("pull_request") if isinstance(record, dict) else None
+        if isinstance(pull, dict) and pull.get("number") is not None:
+            pr = pull.get("number")
+    if pr is None:
+        return repo, None
+    return str(repo), pr
+
+
+def _need_matches(need, repo, pr):
+    if need is None or pr is None:
+        return False
+    text = str(need).strip()
+    pr_s = str(pr)
+    if repo and text == f"{repo}#{pr_s}":
+        return True
+    mark = f"#{pr_s}"
+    if text.endswith(mark):
+        named = text[: -len(mark)]
+        if not repo:
+            return named == ""
+        if named in (repo, repo.split("/")[-1]):
+            return True
+    return text in {pr_s, f"#{pr_s}", f"pr:{pr_s}", f"pr #{pr_s}"}
+
+
+def landing_selection(event):
+    """The jobs one landing closes, and the cause each record
+    will carry. None when the event is not a landing the tie
+    reads."""
+    if not isinstance(event, dict):
+        return None
+    etype = event.get("type") or ""
+    worker = _event_worker(event)
+    repo, pr = _event_pr(event)
+    open_jobs = [j for j in all_jobs()
+                 if j.get("status") in ("waiting", "running")]
+    chosen = []
+    if etype == "pr.merged":
+        if pr is None:
+            return None
+        named = f"{repo}#{pr}" if repo else f"#{pr}"
+        cause = f"need closed: {named} merged"
+        for job in open_jobs:
+            if not _need_matches(job.get("need"), repo, pr):
+                continue
+            if worker and job.get("worker_id") != worker:
+                continue
+            chosen.append((job["id"], cause))
+        return chosen
+    if etype == "worker.finished":
+        if not worker:
+            return None
+        for job in open_jobs:
+            if job.get("worker_id") != worker:
+                continue
+            cause = f"seat dissolved: worker {worker}"
+            if job.get("need"):
+                cause = f"{cause} (need {job['need']})"
+            chosen.append((job["id"], cause))
+        return chosen
+    return None
+
+
+def cancel_jobs(pairs):
+    """Cancel each (job id, cause). A waiting job never starts.
+    A running job is stopped after its record names the cause.
+    Caller must not already hold the lock."""
+    kills = []
+    cancelled = []
+    with locked():
+        for job_id, cause in pairs:
+            job = load_job(job_id)
+            if job is None or job.get("status") not in ("waiting", "running"):
+                continue
+            running = job.get("status") == "running"
+            stamp = now_iso()
+            job["status"] = "cancelled"
+            job["cancel_cause"] = cause
+            job["cancelled_at"] = stamp
+            job["finished_at"] = stamp
+            save_job(job)
+            append_journal({
+                "type": "heavy-queue.cancelled",
+                "at": stamp,
+                "job_id": job_id,
+                "worker_id": job.get("worker_id") or "",
+                "desk": job_desk(job),
+                "need": job.get("need") or "",
+                "cause": cause,
+                "started": bool(job.get("started_at")),
+            })
+            cancelled.append(job_id)
+            if running:
+                kills.append((job.get("runner_pid"), job.get("runner_stamp")))
+                if job.get("command_pid"):
+                    kills.append((job.get("command_pid"), None))
+    for pid, stamp in kills:
+        stop_pid(pid, stamp)
+    return cancelled
+
+
+# ---------------------------------------------------------------------------
+# the acts: submit / wait / status / settings / consume / hands.
 # ---------------------------------------------------------------------------
 
 
@@ -522,10 +809,19 @@ def submit(args):
     settings, source = read_settings()
     if settings is None:
         die(f"settings UNKNOWN ({source}); refusing to submit")
+    worker = (args.worker or "").strip()
+    if not worker:
+        die("the queue tracks its jobs by worker id: --worker names it")
+    need = (args.need or "").strip()
+    if args.job_class == "suite" and not need:
+        die("a suite submission names its need: --need is the PR "
+            "or issue the result feeds")
+    desk = (args.desk or "").strip()
     job = {
         "id": new_job_id(title),
         "title": title,
         "submitted_by": args.by,
+        "worker_id": worker,
         "door": args.door,
         "job_class": args.job_class,
         "command": command,
@@ -540,6 +836,10 @@ def submit(args):
         "settings_source": source,
         "mode": "queued" if settings["enforcement"] == "on" else "unqueued",
     }
+    if need:
+        job["need"] = need
+    if desk:
+        job["desk"] = desk
     with locked():
         save_job(job)
     print(job["id"])
@@ -562,6 +862,9 @@ def wait_for(job_id, timeout_s, tail):
         if job is None:
             print(f"job {job_id}: unknown", file=sys.stderr)
             return 2
+        if job["status"] == "cancelled":
+            print(f"job {job_id}: cancelled ({job.get('cancel_cause')})")
+            return 1
         if job["status"] in ("done", "failed"):
             print(f"job {job_id}: {job['status']} "
                   f"(exit code {job.get('exit_code')}, "
@@ -585,13 +888,23 @@ def wait_for(job_id, timeout_s, tail):
     return 2
 
 
-def age_text(iso_then, iso_now=None):
+def age_seconds(iso_then, iso_now=None):
     if not iso_then:
-        return "?"
+        return 0
     then = datetime.fromisoformat(iso_then)
     now = datetime.fromisoformat(iso_now) if iso_now \
         else datetime.now().astimezone()
-    secs = max(0, int((now - then).total_seconds()))
+    if then.tzinfo is None and now.tzinfo is not None:
+        then = then.replace(tzinfo=now.tzinfo)
+    if now.tzinfo is None and then.tzinfo is not None:
+        now = now.replace(tzinfo=then.tzinfo)
+    return max(0, int((now - then).total_seconds()))
+
+
+def age_text(iso_then, iso_now=None):
+    if not iso_then:
+        return "?"
+    secs = age_seconds(iso_then, iso_now)
     if secs < 60:
         return f"{secs}s"
     if secs < 3600:
@@ -612,9 +925,12 @@ def status(args):
         print(f"heavy queue: settings UNKNOWN ({source})")
     elif settings["enforcement"] == "off":
         print(f"heavy queue: enforcement OFF — heavy jobs run WITHOUT "
-              f"queuing (cap {settings['cap']} when on; settings: {source})")
+              f"queuing (cap {settings['cap']} when on; "
+              f"wait bound {settings['wait_bound_seconds']}s; "
+              f"settings: {source})")
     else:
-        print(f"heavy queue: enforcement ON, cap {settings['cap']} "
+        print(f"heavy queue: enforcement ON, cap {settings['cap']}, "
+              f"wait bound {settings['wait_bound_seconds']}s "
               f"(settings: {source})")
     jobs = all_jobs()
     running = [j for j in jobs if j.get("status") == "running"]
@@ -631,14 +947,22 @@ def status(args):
     waiting.sort(key=lambda j: (j["created_at"], j["id"]))
     print(f"waiting ({len(waiting)}):")
     for i, j in enumerate(waiting, 1):
+        waited = f"— waiting {age_text(j['created_at'])}"
+        if j.get("wait_signaled_at"):
+            waited += " — signaled"
         print(f"  {i}. {j['id']}  [{j['job_class']}]  {j['title']!r} "
-              f"(door {j.get('door')}, by {j.get('submitted_by')}) "
-              f"— waiting {age_text(j['created_at'])}")
-    done = [j for j in jobs if j.get("status") in ("done", "failed")]
+              f"(door {j.get('door')}, by {j.get('submitted_by')}, "
+              f"worker {j.get('worker_id') or 'unnamed'}) "
+              f"{waited}")
+    done = [j for j in jobs
+            if j.get("status") in ("done", "failed", "cancelled")]
     done.sort(key=lambda j: j.get("finished_at") or "", reverse=True)
     for j in done[:3]:
+        extra = ""
+        if j.get("status") == "cancelled" and j.get("cancel_cause"):
+            extra = f", {j['cancel_cause']}"
         print(f"recent: {j['id']}  [{j['job_class']}]  {j['title']!r} — "
-              f"{j['status']} (exit {j.get('exit_code')}, "
+              f"{j['status']} (exit {j.get('exit_code')}{extra}, "
               f"finished {j.get('finished_at')})")
     return 0
 
@@ -657,12 +981,55 @@ def settings_cmd(args):
             die(f"cap must be a positive integer, got {args.cap}")
         settings["cap"] = args.cap
         changed = True
+    if args.wait_bound is not None:
+        if args.wait_bound < 1:
+            die(f"wait bound must be a positive integer, "
+                f"got {args.wait_bound}")
+        settings["wait_bound_seconds"] = args.wait_bound
+        changed = True
     if changed:
         write_settings(settings)
         source = str(SETTINGS_FILE)
     print(f"enforcement: {settings['enforcement']}")
     print(f"cap: {settings['cap']}")
+    print(f"wait bound: {settings['wait_bound_seconds']}s")
     print(f"settings: {source}")
+    return 0
+
+
+def consume(args):
+    if args.event == "-":
+        raw = sys.stdin.read()
+    else:
+        try:
+            raw = Path(args.event).read_text(encoding="utf-8")
+        except OSError as exc:
+            die(f"landing event cannot be read: {exc}")
+    try:
+        event = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        die(f"landing event is not JSON: {exc}")
+    chosen = landing_selection(event)
+    if chosen is None:
+        die("landing event is not a pr.merged or a worker.finished "
+            "the tie can consume")
+    cancelled = cancel_jobs(chosen)
+    if cancelled:
+        print("cancelled: " + " ".join(cancelled))
+    else:
+        print("cancelled: none")
+    return 0
+
+
+def hands(args):
+    worker = (args.worker or "").strip()
+    if not worker:
+        die("hands names a worker: --worker is the tracking key")
+    path = HANDS / f"{_hands_name(worker)}.json"
+    if not path.exists():
+        print(f"worker {worker}: no signal")
+        return 0
+    print(path.read_text(encoding="utf-8"), end="")
     return 0
 
 
@@ -676,7 +1043,14 @@ def main():
 
     p = sub.add_parser("submit")
     p.add_argument("--by", required=True)
+    p.add_argument("--worker", default="",
+                   help="the worker id the queue tracks this job by")
     p.add_argument("--door", required=True)
+    p.add_argument("--desk", default="",
+                   help="the desk the wait signal names; the door, "
+                        "when a submission does not name one")
+    p.add_argument("--need", default="",
+                   help="the PR or issue a suite's result feeds")
     p.add_argument("--class", dest="job_class", required=True)
     p.add_argument("--title", required=True)
     p.add_argument("--command")
@@ -699,7 +1073,18 @@ def main():
     p = sub.add_parser("settings")
     p.add_argument("--enforcement", choices=("on", "off"))
     p.add_argument("--cap", type=int)
+    p.add_argument("--wait-bound", dest="wait_bound", type=int)
     p.set_defaults(fn=settings_cmd)
+
+    p = sub.add_parser("consume")
+    p.add_argument("--event", required=True,
+                   help="one landing journal event as JSON "
+                        "(a path, or - for stdin)")
+    p.set_defaults(fn=consume)
+
+    p = sub.add_parser("hands")
+    p.add_argument("--worker", required=True)
+    p.set_defaults(fn=hands)
 
     p = sub.add_parser("_runner")
     p.set_defaults(fn=lambda a: runner())

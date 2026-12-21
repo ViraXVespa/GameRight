@@ -137,6 +137,22 @@ class DispatchVerdict:
     kind: str = "duplicate"  # duplicate | gate — the refusal's catalogue family
 
 
+def route_query(store, repo: str, number: int) -> dict:
+    """Routing as a query (GR #1565): who holds this issue,
+    and does a claim stand on it — answered from the typed
+    store's claims table in one read. The board router's
+    matching was a process standing between the store and
+    delivery, re-deriving claim state from comment text as
+    it went; in the re-derived form the match is this join
+    over the claims table, and the router's own claim
+    movements write through to the same table in the act
+    (Router's store binding), so the query and the router
+    read one derivation — the store's."""
+    holders = store.holders(repo, number)
+    return {"repo": repo, "number": number,
+            "claimed": bool(holders), "holders": holders}
+
+
 class Router:
     def __init__(
         self,
@@ -150,9 +166,17 @@ class Router:
         staging_provider=None,
         flag_receiver: str = DEFAULT_FLAG_RECEIVER,
         principal_logins: tuple[str, ...] = (),
+        store=None,
     ):
         self.journal = journal
         self.github = github
+        # The typed store (GR #1565): where one stands bound,
+        # the router's claim movements write through to the
+        # claims table in the act, so the matching state the
+        # router keeps is the store's — and any reader's
+        # routing question is a query over that table
+        # (route_query below), not a second fold.
+        self.store = store
         self.queue = queue
         self.gates = gates
         self.repos = repos or []
@@ -259,6 +283,9 @@ class Router:
             "claimant": claim.claimant, "claimed_at": event.occurred_at,
             "deadline": deadline, "expected": claim.expected,
         }
+        if self.store is not None:
+            self.store.set_claim(repo, number, claim.claimant,
+                                 taken=True, at=event.occurred_at)
         self._emit("claim.taken", ORCHESTRATOR,
                    f"Claim taken on {repo}#{number} by {claim.claimant}: expected "
                    f"{claim.expected} by {claim.by_when} (armed {format_ts(now)})",
@@ -442,8 +469,18 @@ class Router:
 
     def _on_claim_released(self, event: Event, now: float) -> None:
         repo, number = event.repo, int(event.refs.get("issue", 0))
-        self._claims.pop((repo, number), None)
+        standing = self._claims.pop((repo, number), None)
         self._stall_stage.pop((repo, number), None)
+        if self.store is not None:
+            # The release ends the holder the record names;
+            # where this router never saw the take (a claim
+            # standing from before its watch), the store's
+            # standing holders for the issue are the record —
+            # release each, so the table and the board agree.
+            agents = [standing["claimant"]] if standing else self.store.holders(repo, number)
+            for agent in agents:
+                self.store.set_claim(repo, number, agent,
+                                     taken=False, at=event.occurred_at)
         self._emit("claim.taken", ORCHESTRATOR,
                    f"Claim on {repo}#{number} released — its stall timer is disarmed "
                    f"({format_ts(event.occurred_at)} via {event.ingress})",
