@@ -1145,7 +1145,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 89459,
+    "bytes": 89747,
     "raises": [
       {
         "from": null,
@@ -1500,6 +1500,12 @@
         "to": 89459,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
+      },
+      {
+        "from": 89459,
+        "to": 89747,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       }
     ]
   },
@@ -2147,7 +2153,7 @@
   },
  {
     "component": "guides",
-    "bytes": 848415,
+    "bytes": 848703,
     "raises": [
       {
         "from": null,
@@ -2964,6 +2970,12 @@
         "to": 848415,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
+      },
+      {
+        "from": 848415,
+        "to": 848703,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
       }
     ]
   },

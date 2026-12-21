@@ -5,20 +5,30 @@ paths see is one event to the router. The subscribed set
 includes ``issue_comment`` and pull-request review comments,
 not only state changes.
 
-A ``check_run`` delivery derives one event only (GR #1479):
-the settled red. One run's conclusion is not a settlement,
-so the delivery itself is judged against the head's whole
-check set, read live through the caller's ``checks_reader``
-— every suite for the head completed with its run count
-met, and the watcher's verdict core (``gameright.core.
-watchverdict``, the brain every trigger path shares, so a
-verdict cannot differ by door) settled on the runs. Settled
-red emits ``ci.red`` under the poll path's own source key,
-so the two paths' settled reds are one event to the router;
-red-so-far and settled green emit nothing. Without a reader
-the delivery derives nothing, exactly as before: a bare
-intake has no GitHub read configured, and no settlement is
-ever fabricated from the delivery alone.
+A ``check_run`` delivery derives the settlement's two
+events (GR #1479, GR #1538): the settled red, and the
+settled green's addressed wake. One run's conclusion is
+not a settlement, so the delivery itself is judged
+against the head's whole check set, read live through
+the caller's ``checks_reader`` — every suite for the
+head completed with its run count met, and the watcher's
+verdict core (``gameright.core.watchverdict``, the brain
+every trigger path shares, so a verdict cannot differ by
+door) settled on the runs. Settled red emits ``ci.red``
+under the poll path's own source key, so the two paths'
+settled reds are one event to the router; red-so-far
+emits nothing. A settled green emits ``ci.wake`` — once
+per PR standing on the head, addressed in its refs to
+the seat the claims record names as holding an issue
+the PR references, resolved live through the caller's
+``holder_reader``. The green's deliberation on #1479's
+face was about noise — a green *broadcast* is a firing
+nobody routes on — so the wake is holder-gated at the
+source: a settled green no seat holds emits nothing, and
+without a holder reader a check-run delivery derives no
+wake, exactly as a bare intake derives no settlement:
+no settlement is ever fabricated from the delivery
+alone, and no wake is ever addressed from a guess.
 
 Split from githubadapter.py at the file cap: webhook intake,
 poll differ, and live source are the module's three named
@@ -51,6 +61,16 @@ from .githubadapter import (
 #: live source's ``checks_for``); tests supply a stub.
 ChecksReader = Callable[[str, str], tuple[list[dict], list[dict]] | None]
 
+#: The claims record's read the settled-green wake
+#: addresses through (GR #1538): (repo, PR number) ->
+#: ``{"holder": agent, "issue": number}`` for the seat
+#: holding an issue the PR references, or None when no
+#: claim stands (or the read failed — the wake degrades
+#: to silence, never to a guessed address). Supplied by
+#: the deployment (the live source's ``holder_for``, its
+#: judgment in ``ciwake``); tests supply a stub.
+HolderReader = Callable[[str, int], dict | None]
+
 
 # ----------------------------------------------------------------
 
@@ -68,16 +88,24 @@ def _check_run_events(
     *,
     observed_at: float,
     checks_reader: ChecksReader | None,
+    holder_reader: HolderReader | None = None,
 ) -> list[Event]:
-    """The settled-red derivation (GR #1479): a completed
-    check run's delivery, judged against its head's whole
-    check set. The terminal rule is the verdict core's own:
-    every suite for the head completed with its run count
-    met, and every known run completed — a run carrying a
-    conclusion on an uncompleted status is the glitch shape
-    and holds the verdict, never fires it. Only a settled
-    red emits, once per PR standing on the head, under the
-    poll path's source key."""
+    """The settlement derivation (GR #1479, GR #1538): a
+    completed check run's delivery, judged against its
+    head's whole check set. The terminal rule is the
+    verdict core's own: every suite for the head completed
+    with its run count met, and every known run completed
+    — a run carrying a conclusion on an uncompleted status
+    is the glitch shape and holds the verdict, never fires
+    it. A settled red emits ``ci.red``, once per PR
+    standing on the head, under the poll path's source
+    key. A settled green emits ``ci.wake``, once per PR
+    standing on the head whose holding the claims record
+    names — the holder resolved live through
+    ``holder_reader`` in the settlement's own moment, so
+    a claim released before the settlement wakes no one;
+    an unheld settled green, and any settled green with
+    no holder reader wired, emits nothing."""
     if checks_reader is None or payload.get("action") != "completed":
         return []
     run = payload.get("check_run") or {}
@@ -106,8 +134,40 @@ def _check_run_events(
         if sum(1 for r in runs if r.get("suite") == suite.get("id")) < suite["expected"]:
             return []
     verdict = verdict_for_runs(runs)
-    if not verdict["settled"] or verdict["verdict"] != "red":
+    if not verdict["settled"]:
         return []
+    if verdict["verdict"] == "green":
+        if holder_reader is None:
+            return []
+        wakes: list[Event] = []
+        for number in candidates:
+            holding = holder_reader(repo, number)
+            if not holding or not holding.get("holder"):
+                continue
+            holder = str(holding["holder"])
+            issue = int(holding["issue"])
+            wakes.append(
+                make_event(
+                    "ci.wake",
+                    occurred_at=parse_ts(run.get("completed_at")),
+                    observed_at=observed_at,
+                    provenance="observed",
+                    source_key=f"github:{repo}:pr:{number}:ci.wake@{sha}",
+                    source_record={"check_run": run, "checks": {"runs": runs, "suites": suites}},
+                    ingress="github-webhook",
+                    repo=repo,
+                    refs={
+                        "pr": number,
+                        "url": f"https://github.com/{repo}/pull/{number}",
+                        "issue": issue,
+                        "holder": holder,
+                        "checks_state": "success",
+                        "head_sha": sha,
+                    },
+                    summary=f"{repo}#{number} CI settled green on {sha[:7]}: wake for {holder} (holding {repo}#{issue})",
+                )
+            )
+        return wakes
     failing = verdict["failing"]
     names = ", ".join(
         f"{fact['name']} ({fact['conclusion']})" for fact in failing
@@ -144,6 +204,7 @@ def events_from_webhook(
     *,
     observed_at: float,
     checks_reader: ChecksReader | None = None,
+    holder_reader: HolderReader | None = None,
 ) -> list[Event]:
     """Derive envelope events from one webhook delivery.
 
@@ -152,6 +213,9 @@ def events_from_webhook(
     nothing. ``checks_reader`` is the live check-set read the
     ``check_run`` derivation judges through (see the module
     docstring); without one, a check-run delivery derives nothing.
+    ``holder_reader`` is the claims record's read the settled
+    green's wake addresses through; without one, a settled green
+    derives no wake.
     """
     repo = (payload.get("repository") or {}).get("full_name", "")
     action = payload.get("action", "")
@@ -160,7 +224,8 @@ def events_from_webhook(
 
     if event_name == "check_run":
         events.extend(
-            _check_run_events(payload, observed_at=observed_at, checks_reader=checks_reader)
+            _check_run_events(payload, observed_at=observed_at, checks_reader=checks_reader,
+                              holder_reader=holder_reader)
         )
     elif event_name == "issues":
         issue = payload["issue"]
