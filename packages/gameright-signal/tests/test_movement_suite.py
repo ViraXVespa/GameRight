@@ -531,6 +531,8 @@ class MovementSuiteTests(unittest.TestCase):
         assert reds[0].refs == {"pr": 31, "repo": R}
         journal_types = [ev.type for _seq, ev in world.journal.read().events]
         assert journal_types.count("ci.red") == 1
+        # The settlement's record stands beside it (GR #1698).
+        assert journal_types.count("ci.settled") == 1
         world.close()
 
     def test_item9b_settled_green_wakes_the_holding_seat(self):
@@ -583,6 +585,9 @@ class MovementSuiteTests(unittest.TestCase):
         assert wakes[0].refs == {"pr": 31, "repo": R, "issue": 30}
         journal_types = [ev.type for _seq, ev in world.journal.read().events]
         assert journal_types.count("ci.wake") == 1
+        # The record stands once for the settlement, whichever
+        # of the two deliveries derived it first (GR #1698).
+        assert journal_types.count("ci.settled") == 1
         world.close()
 
     def test_item10_concurrent_ingress(self):

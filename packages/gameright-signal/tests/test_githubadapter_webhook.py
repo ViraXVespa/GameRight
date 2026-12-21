@@ -127,14 +127,16 @@ class WebhookPullRequestsTest(unittest.TestCase):
 
 
 class WebhookCheckRunSettlementTest(unittest.TestCase):
-    """The settlement derivation (GR #1479, GR #1538): a
+    """The settlement derivation (GR #1479, GR #1538,
+    GR #1698): a
     completed check run's delivery judged against the
-    head's whole check set, through the verdict core. A
+    head's whole check set, through the verdict core.
+    Every settlement emits its record (ci.settled),
+    holder-free, before any routing form. A
     settled red emits ci.red; a settled green emits the
     addressed wake (ci.wake) when a holder reader is
     wired and the claims record names a holder — red-
-    so-far, an unheld green, and a green with no holder
-    reader are silences, and a delivery alone never
+    so-far is a silence, and a delivery alone never
     fabricates a settlement."""
 
     RED_RUNS = [
@@ -158,8 +160,24 @@ class WebhookCheckRunSettlementTest(unittest.TestCase):
 
     def test_settled_red_fires_ci_red(self):
         events = self.derive(check_run_payload(), checks_facts(self.RED_RUNS, self.SUITES))
-        self.assertEqual(types(events), ["ci.red"])
-        event = events[0]
+        self.assertEqual(types(events), ["ci.settled", "ci.red"])
+        record = events[0]
+        # The settlement's record (GR #1698): the fact
+        # itself, carrying the whole run set the serve's
+        # composition judges from.
+        self.assertEqual(record.refs["pr"], 11)
+        self.assertEqual(record.refs["verdict"], "red")
+        self.assertEqual(record.refs["checks_state"], "failure")
+        self.assertEqual(record.refs["head_sha"], "abc1234def")
+        self.assertEqual(record.refs["failing"], ["tests"])
+        # The run set rides the refs — the journal persists
+        # the envelope, never the source record, so the refs
+        # are what the serve's composition re-judges.
+        self.assertEqual(record.refs["runs"], self.RED_RUNS)
+        self.assertEqual(
+            record.source_key,
+            f"github:{DD}:pr:11:ci.settled:red@abc1234def")
+        event = events[1]
         self.assertEqual(event.provenance, "observed")
         self.assertEqual(event.ingress, "github-webhook")
         self.assertEqual(event.repo, DD)
@@ -200,22 +218,25 @@ class WebhookCheckRunSettlementTest(unittest.TestCase):
         events = self.derive(check_run_payload(), checks_facts(runs, self.SUITES))
         self.assertEqual(events, [])
 
-    def test_settled_green_fires_nothing(self):
+    def test_settled_green_without_a_holder_reader_records_only(self):
         # No holder reader wired: the bare intake's green
-        # is silent, as it was before the wake stood.
+        # wakes no one — but its record stands (GR #1698):
+        # the holder gate governs addressing, never the fact.
         runs = [
             {"name": "tests", "status": "completed", "conclusion": "success", "suite": 55},
             {"name": "docs", "status": "completed", "conclusion": "skipped", "suite": 55},
         ]
         events = self.derive(check_run_payload(), checks_facts(runs, self.SUITES))
-        self.assertEqual(events, [])
+        self.assertEqual(types(events), ["ci.settled"])
+        self.assertEqual(events[0].refs["verdict"], "green")
+        self.assertEqual(events[0].refs["checks_state"], "success")
 
     def test_settled_green_wakes_the_holder(self):
         holder = lambda repo, pr: {"holder": "a seat", "issue": 30}
         events = self.derive_held(check_run_payload(),
                                   checks_facts(self.GREEN_RUNS, self.SUITES), holder)
-        self.assertEqual(types(events), ["ci.wake"])
-        event = events[0]
+        self.assertEqual(types(events), ["ci.settled", "ci.wake"])
+        event = events[1]
         self.assertEqual(event.provenance, "observed")
         self.assertEqual(event.ingress, "github-webhook")
         self.assertEqual(event.repo, DD)
@@ -227,13 +248,14 @@ class WebhookCheckRunSettlementTest(unittest.TestCase):
         self.assertIn("a seat", event.summary)
         self.assertEqual(event.source_key, f"github:{DD}:pr:11:ci.wake@abc1234def")
 
-    def test_settled_green_unheld_fires_nothing(self):
+    def test_settled_green_unheld_records_only(self):
         # The claims record names no holder: silence by
-        # addressing — the event is never journaled.
+        # addressing for the wake — the record stands
+        # regardless (GR #1698).
         events = self.derive_held(check_run_payload(),
                                   checks_facts(self.GREEN_RUNS, self.SUITES),
                                   lambda repo, pr: None)
-        self.assertEqual(events, [])
+        self.assertEqual(types(events), ["ci.settled"])
 
     def test_two_prs_only_the_held_one_wakes(self):
         def holder(repo, pr):
@@ -241,14 +263,14 @@ class WebhookCheckRunSettlementTest(unittest.TestCase):
 
         events = self.derive_held(check_run_payload(prs=(11, 12)),
                                   checks_facts(self.GREEN_RUNS, self.SUITES), holder)
-        self.assertEqual(types(events), ["ci.wake"])
-        self.assertEqual(events[0].refs["pr"], 11)
+        self.assertEqual(types(events), ["ci.settled", "ci.settled", "ci.wake"])
+        self.assertEqual(events[2].refs["pr"], 11)
 
-    def test_settled_red_with_a_holder_reader_still_fires_only_red(self):
+    def test_settled_red_with_a_holder_reader_fires_red_and_its_record(self):
         holder = lambda repo, pr: {"holder": "a seat", "issue": 30}
         events = self.derive_held(check_run_payload(),
                                   checks_facts(self.RED_RUNS, self.SUITES), holder)
-        self.assertEqual(types(events), ["ci.red"])
+        self.assertEqual(types(events), ["ci.settled", "ci.red"])
 
     def test_no_reader_derives_nothing(self):
         events = gw.events_from_webhook(CONFIG, "check_run", check_run_payload(),
@@ -278,8 +300,23 @@ class WebhookCheckRunSettlementTest(unittest.TestCase):
     def test_two_prs_on_one_head_each_fire(self):
         events = self.derive(check_run_payload(prs=(11, 12)),
                              checks_facts(self.RED_RUNS, self.SUITES))
-        self.assertEqual(types(events), ["ci.red", "ci.red"])
-        self.assertEqual([e.refs["pr"] for e in events], [11, 12])
+        self.assertEqual(
+            types(events),
+            ["ci.settled", "ci.settled", "ci.red", "ci.red"])
+        self.assertEqual(
+            [e.refs["pr"] for e in events if e.type == "ci.red"], [11, 12])
+
+    def test_a_settlement_flip_on_one_head_records_both(self):
+        # The verdict word rides the record's key, so a
+        # re-run flip on the same head lands as its own
+        # movement instead of colliding with the first
+        # settlement's dedupe key (GR #1698).
+        green = self.derive(check_run_payload(),
+                            checks_facts(self.GREEN_RUNS, self.SUITES))
+        red = self.derive(check_run_payload(),
+                          checks_facts(self.RED_RUNS, self.SUITES))
+        self.assertNotEqual(green[0].dedupe_key, red[0].dedupe_key)
+        self.assertEqual(green[0].refs["head_sha"], red[0].refs["head_sha"])
 
 
 # ----------------------------------------------------------------
@@ -351,7 +388,9 @@ class CrossPathDedupeTest(unittest.TestCase):
         board.set_pr(DD, 11, checks="failure")
         polled, _ = poll(board, state)
         self.assertEqual(types(polled), ["ci.red"])
-        self.assertEqual(webhook[0].dedupe_key, polled[0].dedupe_key)
+        reds = [e for e in webhook if e.type == "ci.red"]
+        self.assertEqual(len(reds), 1)
+        self.assertEqual(reds[0].dedupe_key, polled[0].dedupe_key)
 
 
 # ----------------------------------------------------------------
