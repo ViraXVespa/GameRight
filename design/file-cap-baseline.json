@@ -1851,7 +1851,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 80587,
+    "bytes": 82965,
     "raises": [
       {
         "from": 58431,
@@ -1912,6 +1912,12 @@
         "to": 80587,
         "reason": "GR #1690: the series leaves the state composition, its route tests repointed",
         "issue": "#1690"
+      },
+      {
+        "from": 80587,
+        "to": 82965,
+        "reason": "the signal manual's patch paragraph gains the standing path's other side: the bounded record the serve stands at the reader's cursor (GR #1696)",
+        "issue": "#1696"
       }
     ]
   },
@@ -2463,7 +2469,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_state_route.py",
-    "bytes": 14682,
+    "bytes": 26778,
     "raises": [
       {
         "from": 13987,
@@ -2482,6 +2488,12 @@
         "to": 14682,
         "reason": "GR #1690: the series leaves the state composition, its route tests repointed",
         "issue": "#1690"
+      },
+      {
+        "from": 14682,
+        "to": 26778,
+        "reason": "the signal manual's patch paragraph gains the standing path's other side: the bounded record the serve stands at the reader's cursor (GR #1696)",
+        "issue": "#1696"
       }
     ]
   },
@@ -2723,7 +2735,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1964764,
+    "bytes": 1979238,
     "raises": [
       {
         "from": 1430600,
@@ -2898,6 +2910,12 @@
         "to": 1964764,
         "reason": "GR #1690: the series leaves the state composition, its route tests repointed",
         "issue": "#1690"
+      },
+      {
+        "from": 1964764,
+        "to": 1979238,
+        "reason": "the signal manual's patch paragraph gains the standing path's other side: the bounded record the serve stands at the reader's cursor (GR #1696)",
+        "issue": "#1696"
       }
     ]
   }

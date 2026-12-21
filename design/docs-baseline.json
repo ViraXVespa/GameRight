@@ -1169,7 +1169,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 93713,
+    "bytes": 94154,
     "raises": [
       {
         "from": null,
@@ -1554,6 +1554,12 @@
         "to": 93713,
         "reason": "GR #1204's disposition record: the retired router timer's record grows docs/signal.md and the roadmap it renders",
         "issue": "#1204"
+      },
+      {
+        "from": 93713,
+        "to": 94154,
+        "reason": "the signal manual's patch paragraph gains the standing path's other side: the bounded record the serve stands at the reader's cursor (GR #1696)",
+        "issue": "#1696"
       }
     ]
   },
@@ -2219,7 +2225,7 @@
   },
  {
     "component": "guides",
-    "bytes": 881178,
+    "bytes": 881619,
     "raises": [
       {
         "from": null,
@@ -3102,6 +3108,12 @@
         "to": 881178,
         "reason": "GR #1204's disposition record: the retired router timer's record grows docs/signal.md and the roadmap it renders",
         "issue": "#1204"
+      },
+      {
+        "from": 881178,
+        "to": 881619,
+        "reason": "the signal manual's patch paragraph gains the standing path's other side: the bounded record the serve stands at the reader's cursor (GR #1696)",
+        "issue": "#1696"
       }
     ]
   },
