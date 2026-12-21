@@ -1,4 +1,4 @@
-"""affected — affected-test selection for adopter CI (issue #844).
+"""affected — affected-test selection for adopter CI.
 
 The coupled form of the placeholder every coupled tree
 carries as ``tools/affected_tests.py`` (DepthDriver's is its
@@ -72,7 +72,7 @@ from .affecteddoors import (
     path_addresses,
     suite_keying,
 )
-from .affectedmap import _import_graph, _match, _walk, module_name
+from .affectedmap import _import_graph, _match, _walk, module_name, test_module
 
 AFFECTED_FILE = "design/affected.yaml"
 

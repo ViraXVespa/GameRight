@@ -368,6 +368,18 @@ class DiffUmbrellaTests(DiffRepoTests):
         found = prove_diff(self.root, timeout=60)
         self.assertEqual(found.status, "PASS")
 
+    def test_block_allow_keeps_the_release_marker_and_stands_drift(self):
+        # Issue #1254: the marker stays on the line; the pair registers.
+        rules = (
+            "checks:\n  selftests:\n    enabled: false\n  diff-drift:\n    allow:\n"
+            '      - "user_mod.py|helper_token"  # release-check: allow (deliberate)\n'
+        )
+        self._drift_repo(rules)
+        raw = (self.root / "design/prove_rules.yaml").read_text(encoding="utf-8")
+        self.assertIn("release-check: allow", raw)
+        found = prove_diff(self.root, timeout=60)
+        self.assertEqual(found.status, "PASS", found.lines)
+
     def test_allow_on_a_check_without_one_refuses_the_ruleset(self):
         self._drift_repo(
             "checks:\n"

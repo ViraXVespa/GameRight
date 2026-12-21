@@ -137,7 +137,8 @@ set to a command name and that command's arguments beside it,
 plus the `gameright_server` root — its `orient` op serves the
 discovery map and any op's full input schema, composed from the
 live registry, and its `server_info` op names the server, its
-version and its surface shape. `tools/call` validates the
+version, its surface shape, and its distance from origin/main.
+`tools/call` validates the
 arguments against the resolved command's own generated schema,
 then dispatches into the same handlers the CLI dispatches to,
 through the CLI's own parser, returning the command's contract
@@ -247,6 +248,34 @@ server does not start or never answers, the tree's
 catalogue is missing or unparseable — refuses in plain
 words before any verdict: no verdict is ever fabricated
 over an unread surface.
+
+
+## `gameright doc mcp-fresh`: the version and its distance
+
+A surface that attaches the server reads, in one call, the
+version the serve carries and its distance from landed main.
+That call is `gameright_server` op `server_info`. The
+`freshness` object is the read: on a checkout, the served
+head against `origin/main`; where no checkout stands behind
+the running file, the installed build's provenance.
+
+```
+gameright doc mcp-fresh --form setup
+gameright doc mcp-fresh --form walk
+gameright doc mcp-fresh --form setup --refresh
+```
+
+A stale serve — the checkout is behind `origin/main` — is
+refused, or fast-forwarded when `--refresh` is set, and the
+line names which. A refresh does not change the process
+already attached; that process still carries the code it
+started with until it is started from the refreshed tree
+and read again. A version that was not read, or a distance
+that was not read, is a refusal. An install with no checkout
+behind it may proceed once its provenance has been read.
+`--server` names another build's server, as
+`gameright doc mcp-verify` does. The command launches its
+own serve.
 
 
 ## `gameright doc mcp-providers`: declared MCP providers
@@ -585,33 +614,44 @@ gameright setup verify             # the read, on this tree
 
 The pre-PR act (issue #1505): one call performs the pull
 and the remake as a single programmatic step in the seat's
-own tree, before the PR opens. The pull fetches and merges
-the remote's default branch into the current branch
-(fast-forwarding when the tree stands on the default branch
-itself); the remake then regenerates every surface the
-merge driver declares, through the same render dispatch
-the commit-time hook, the merge resolver and the verify
-read run — each surface twice, and it must settle — and
-what the renders changed is staged, in the commit-time
-hook's form, so the seat's next commit carries the composed
-surfaces. The roadmap's two passes stand on one board
-snapshot; the baselines render is the landing derivation
-naming the pulled ref, or HEAD when the branch already
-stood current, and growth beyond every recorded claim
-refuses the act in the derivation's own words.
+own tree, before the PR opens. The pull fetches the
+remote's default branch and judges the current branch's
+currency with it; a merge (or a fast-forward of the
+default branch itself) runs only when `--merge` asks for
+it — unasked, a branch standing behind refuses in plain
+words naming the merge it did not run, because a
+regeneration does not move a branch unasked in whatever
+tree it is invoked in (issue #1676: the default-on merge
+ran silently in two review trees standing on another
+author's branches, and each composition was cured by
+hand). Asked, the merge stands as the report's headline,
+its line first. The remake then regenerates every surface
+the merge driver declares, through the same render
+dispatch the commit-time hook, the merge resolver and
+the verify read run — each surface twice, and it must
+settle — and what the renders changed is staged, in the
+commit-time hook's form, so the seat's next commit
+carries the composed surfaces. The roadmap's two passes
+stand on one board snapshot; the baselines render is the
+landing derivation naming the pulled ref, or HEAD when
+the branch already stood current, and growth beyond
+every recorded claim refuses the act in the derivation's
+own words.
 
 The refusals are plain: a merge already in progress, a
-detached head, and a pull whose merge stops on conflicts —
-the generated ones name `setup merge-driver`, the rest are
-a person's, the merge stands exactly as it stopped, and
-nothing is rendered over a half-merged tree. The act never
-pushes and never opens the PR: it is the step the seat form
-runs immediately before, so a PR's first board round reads
-the work, not the drift. `--no-pull` runs the remake alone
-over the standing tree.
+detached head, a branch standing behind the default with
+no merge asked, and a pull whose merge stops on
+conflicts — the generated ones name `setup merge-driver`,
+the rest are a person's, the merge stands exactly as it
+stopped, and nothing is rendered over a half-merged
+tree. The act never pushes and never opens the PR: it is
+the step the seat form runs immediately before, so a PR's
+first board round reads the work, not the drift.
+`--no-pull` runs the remake alone over the standing tree.
 
 ```
-gameright setup generate             # pull, remake, stage — before the PR opens
+gameright setup generate             # fetch, judge, remake, stage — before the PR opens
+gameright setup generate --merge     # the pull merges first, announced as the headline
 gameright setup generate --no-pull   # the remake alone, over the standing tree
 ```
 

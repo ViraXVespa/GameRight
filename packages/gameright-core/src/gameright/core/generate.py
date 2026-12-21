@@ -302,7 +302,8 @@ def _server_tool() -> dict:
             "purpose and op count; with `root`, that root's ops with "
             "their full help; with `root` and `operation`, that op's "
             "full help and complete input schema.\n"
-            "- server_info — the server's name, version and surface shape."
+            "- server_info — the server's name, version, surface shape, "
+            "and its distance from origin/main."
         ),
         "inputSchema": {
             "type": "object",

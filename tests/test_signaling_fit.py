@@ -666,6 +666,25 @@ def lane_gap_feed() -> dict:
     return {"events": events, "served_at": now, "viewers": 1}
 
 
+def prefixing_feed() -> dict:
+    """The card's remainder specimen (#1271): one worker
+    whose label is the opening of its line, and one whose
+    label and line differ. The first card shows the opening
+    once and the remainder after it; the second shows both
+    whole."""
+    now = int(time.time())
+    prefix = _worker(
+        "GameRight", "w-prefix", "GameRight#1271", now - 600,
+        line="DD #2340 smoke corpus v2 BAR RUN: 15 specimens")
+    prefix["label"] = "DD #2340 smoke corpus v2 BAR RUN"
+    distinct = _worker(
+        "GameRight", "w-differ", "GameRight#1270", now - 500,
+        line="The line says something else")
+    distinct["label"] = "A different label"
+    return {"events": [prefix, distinct],
+            "served_at": now, "viewers": 1}
+
+
 def restating_feed() -> dict:
     """The card's one-saying specimen (#1242): one worker
     whose current activity restates its viewer line word
@@ -2132,6 +2151,50 @@ class SignalingFitTests(unittest.TestCase):
             self.assertNotIn("Now:", facts["echo"])
             self.assertIn("Now: Edited the cure in",
                           facts["distinct"])
+        finally:
+            page.close()
+
+    def test_the_card_shows_the_lines_remainder(self):
+        holder = {"feed": prefixing_feed()}
+        page = self._open(holder)
+        try:
+            facts = page.evaluate("""() => {
+              const panel = document.getElementById('nodepanel');
+              const tap = sel => {
+                const g = document.querySelector(sel);
+                g.dispatchEvent(new MouseEvent('click',
+                  {bubbles: true}));
+                const line = panel.querySelector('.vline');
+                return {
+                  text: panel.textContent,
+                  line: line ? line.textContent : ''
+                };
+              };
+              return {
+                prefix: tap('[data-node="worker:GameRight|w-prefix"]'),
+                differ: tap('[data-node="worker:GameRight|w-differ"]'),
+                empty: linePastLabel('Same words', 'Same words'),
+                rest: linePastLabel('Label', 'Label — the rest'),
+                whole: linePastLabel('Label', 'Other line')
+              };
+            }""")
+            # The opening stands once (#1271): the head
+            # carries the label, and the line under it is
+            # only the remainder. A card whose label and
+            # line differ keeps both whole.
+            self.assertEqual(
+                facts["prefix"]["text"].count(
+                    "DD #2340 smoke corpus v2 BAR RUN"), 1)
+            self.assertEqual(
+                facts["prefix"]["line"], "15 specimens")
+            self.assertIn("A different label",
+                          facts["differ"]["text"])
+            self.assertEqual(
+                facts["differ"]["line"],
+                "The line says something else")
+            self.assertEqual(facts["empty"], "")
+            self.assertEqual(facts["rest"], "the rest")
+            self.assertEqual(facts["whole"], "Other line")
         finally:
             page.close()
 
@@ -4283,8 +4346,8 @@ class SignalingFitTests(unittest.TestCase):
         # browser at the Author's target, every trigger's
         # point carries its routing in its own label beside
         # its state — delivered to a named consumer, acted
-        # on where it fires, journaled only, cannot fire, or
-        # being built — its panel card states the routing in
+        # on where it fires, journaled only, or cannot fire —
+        # its panel card states the routing in
         # plain words, and its flyout states the same line,
         # so a firing that reaches no consumer reads as one
         # at a glance on both surfaces. Batch B (#1270)
@@ -4327,17 +4390,17 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(len(arias), census,
                              "every census trigger stands as a "
                              "point in the graph")
-            self.assertIn("journal only",
+            self.assertIn("through the router",
                           arias["trigger:webhook:GameRight"]
                           ["aria"])
-            self.assertIn("acts where it fires",
+            self.assertIn("journal only",
                           arias["trigger:queue-poller"]["aria"])
             self.assertTrue(
                 arias["trigger:queue-poller"]["aria"]
                 .endswith("firing"))
-            self.assertIn("reaches the evaluator",
+            self.assertIn("journal only",
                           arias["trigger:runtime-poller"]["aria"])
-            self.assertIn("reaches the inbox only",
+            self.assertIn("reaches the evaluation",
                           arias["trigger:staffing-runner"]
                           ["aria"])
             self.assertIn("reaches the listener",
@@ -4349,15 +4412,15 @@ class SignalingFitTests(unittest.TestCase):
             # The routing stands on the graph itself
             # (#1270): each point's visible label carries
             # its route word, readable at scene scale.
-            self.assertIn("journal only",
+            self.assertIn("through the router",
                           arias["trigger:webhook:GameRight"]
                           ["texts"])
-            self.assertIn("acts where it fires",
+            self.assertIn("journal only",
                           arias["trigger:queue-poller"]["texts"])
-            self.assertIn("reaches the evaluator",
+            self.assertIn("journal only",
                           arias["trigger:runtime-poller"]
                           ["texts"])
-            self.assertIn("reaches the inbox only",
+            self.assertIn("reaches the evaluation",
                           arias["trigger:staffing-runner"]
                           ["texts"])
             self.assertIn("reaches the listener",
@@ -4376,9 +4439,10 @@ class SignalingFitTests(unittest.TestCase):
               return document.getElementById('nodepanel')
                 .textContent;
             }""")
-            self.assertIn("Acts where it fires; the GPU facts "
-                          "it reads reach HQ through the "
-                          "smoke-fallback hook.", text)
+            self.assertIn(
+                "Recorded in the journal; the GPU facts "
+                "it reads also reach DepthDriver through the "
+                "smoke-fallback hook.", text)
             page.evaluate("""() => {
               document.querySelector('.npanel-close')
                 .dispatchEvent(new MouseEvent('click',
@@ -4404,12 +4468,37 @@ class SignalingFitTests(unittest.TestCase):
                              "every census trigger stands as a row")
             self.assertEqual(
                 routes["GitHub webhook — GameRight"],
-                "Journal only — the router that would carry "
-                "it onward is being built (#1172).")
+                "Delivered to the seat holding the work "
+                "through the board-event router.")
             self.assertEqual(
                 routes["Staffing runner"],
-                "Delivered to the inbox of record; no "
-                "consumer carries it onward yet.")
+                "The staffing evaluation reads this cycle, "
+                "and a wake it raises is a delivery row.")
+            self.assertEqual(
+                routes["Runtime poller"],
+                "Recorded in the journal. It publishes the "
+                "worker lifecycle here; it does not deliver "
+                "to the evaluator.")
+            self.assertEqual(
+                routes["Script reader"],
+                "Recorded in the journal. Staffing is "
+                "computed from its events; the firing itself "
+                "lands here.")
+            self.assertEqual(
+                routes["Staffing listener"],
+                "Its wake is the act: the listener runs the "
+                "staffing cycle in-process, not as a second "
+                "component.")
+            self.assertEqual(
+                routes["Queue poller"],
+                "Recorded in the journal; the GPU facts it "
+                "reads also reach DepthDriver through the "
+                "smoke-fallback hook.")
+            self.assertEqual(
+                routes["Board reconciler"],
+                "Recorded in the journal: flags written into "
+                "the journal are not posted on the face; a "
+                "reconcile act still records on the board.")
             self.assertEqual(
                 routes["Router timers"],
                 "Cannot fire: the engine is built and no "
