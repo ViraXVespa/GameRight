@@ -116,6 +116,7 @@ from pathlib import Path
 from gameright.core.found import Found
 
 from .envelope import Event, make_event
+from .ghaccess import run_gh
 
 #: The outcome event types: one per fire, under the
 #: fire's key, so the journal itself is the idempotence
@@ -272,8 +273,11 @@ class PrFact:
 
 
 def _gh_runner(argv: list[str]) -> str:
-    return subprocess.run(argv, capture_output=True, text=True,
-                          check=True).stdout
+    # Through the one access boundary (ghaccess.run_gh,
+    # GR #1586): read_pr_fact catches broadly, so the
+    # refusal reads as the unreadable primary it already
+    # names at the fire — the form absorbs it unchanged.
+    return run_gh(argv)
 
 
 def read_pr_fact(repo: str, number: int, *,
