@@ -1851,7 +1851,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 80583,
+    "bytes": 80587,
     "raises": [
       {
         "from": 58431,
@@ -1906,6 +1906,12 @@
         "to": 80583,
         "reason": "GR #1682: the serve-open cure's growth composed with current main at the merge-up - PR #1670 (GR #1663) landed under the branch: each raise chains from current main's recorded size to the merged tree's standing size",
         "issue": "#1682"
+      },
+      {
+        "from": 80583,
+        "to": 80587,
+        "reason": "GR #1690: the series leaves the state composition, its route tests repointed",
+        "issue": "#1690"
       }
     ]
   },
@@ -2039,7 +2045,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/standing.py",
-    "bytes": 31631,
+    "bytes": 31916,
     "raises": [
       {
         "from": null,
@@ -2063,6 +2069,12 @@
         "from": 21313,
         "to": 31631,
         "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
+        "issue": "#1690"
+      },
+      {
+        "from": 31631,
+        "to": 31916,
+        "reason": "GR #1690: the series leaves the state composition, its route tests repointed",
         "issue": "#1690"
       }
     ]
@@ -2451,7 +2463,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_state_route.py",
-    "bytes": 14479,
+    "bytes": 14682,
     "raises": [
       {
         "from": 13987,
@@ -2464,6 +2476,12 @@
         "to": 14479,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 14479,
+        "to": 14682,
+        "reason": "GR #1690: the series leaves the state composition, its route tests repointed",
+        "issue": "#1690"
       }
     ]
   },
@@ -2705,7 +2723,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1964272,
+    "bytes": 1964764,
     "raises": [
       {
         "from": 1430600,
@@ -2873,6 +2891,12 @@
         "from": 1940421,
         "to": 1964272,
         "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
+        "issue": "#1690"
+      },
+      {
+        "from": 1964272,
+        "to": 1964764,
+        "reason": "GR #1690: the series leaves the state composition, its route tests repointed",
         "issue": "#1690"
       }
     ]
