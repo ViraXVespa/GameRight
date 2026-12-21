@@ -669,7 +669,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_found.py",
-    "bytes": 42230
+    "bytes": 43212,
+    "raises": [
+      {
+        "from": 42230,
+        "to": 43212,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_generate.py",
@@ -1169,7 +1177,15 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 37774
+    "bytes": 38725,
+    "raises": [
+      {
+        "from": 37774,
+        "to": 38725,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/tests/test_ship.py",
@@ -1401,7 +1417,15 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_diffsemantics.py",
-    "bytes": 12745
+    "bytes": 13369,
+    "raises": [
+      {
+        "from": 12745,
+        "to": 13369,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/tests/test_facadegraph.py",
@@ -2249,7 +2273,7 @@
   },
   {
     "component": "core",
-    "bytes": 5419016,
+    "bytes": 5419998,
     "raises": [
       {
         "from": 5250151,
@@ -2328,6 +2352,12 @@
         "to": 5419016,
         "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
         "issue": "#1200"
+      },
+      {
+        "from": 5419016,
+        "to": 5419998,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
       }
     ]
   },
@@ -2337,13 +2367,19 @@
   },
   {
     "component": "godot",
-    "bytes": 651532,
+    "bytes": 652483,
     "raises": [
       {
         "from": 636474,
         "to": 651532,
         "reason": "ship 4.8 version parse and declared-engine pin choice, split out of ship.py",
         "issue": "#1321"
+      },
+      {
+        "from": 651532,
+        "to": 652483,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
       }
     ]
   },
@@ -2365,13 +2401,19 @@
   },
   {
     "component": "prove",
-    "bytes": 1352639,
+    "bytes": 1353790,
     "raises": [
       {
         "from": 1319315,
         "to": 1352639,
         "reason": "prove",
         "issue": "#1563"
+      },
+      {
+        "from": 1352639,
+        "to": 1353790,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
       }
     ]
   },
