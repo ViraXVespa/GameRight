@@ -850,6 +850,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     "items": record.get("items") or {},
                     "workers": record.get("workers") or {},
                     "desks": record.get("desks") or {},
+                    "gpu": record.get("gpu") or {},
                     "triggers": record.get("triggers") or {},
                 },
                 "removals": {},

@@ -464,6 +464,145 @@ class LifecycleBook:
                 if lc["last"] == "worker started"]
 
 
+def note_gpu(jobs: dict, alias: dict, idle, read, e: dict):
+    """One event's GPU step, the fold's own.
+
+    ``jobs`` and ``alias`` are mutated. The returned idle
+    and queue read are what stand after the event. An event
+    that is not ``gpu.*`` leaves them unchanged.
+    """
+    raw_type = str(e.get("type") or "").replace("_", ".")
+    if not raw_type.startswith("gpu."):
+        return idle, read
+    gr = e.get("refs") or {}
+    gn = norm_type(e.get("type"))
+    if gn == "tenant idle":
+        idle = e
+    if gn in ("queue unreadable", "queue readable"):
+        nxt = {"state": "unreadable"
+               if gn == "queue unreadable" else "readable",
+               "at": e.get("occurred_at"),
+               "summary": e.get("summary") or ""}
+        if read is None or ts_ms(nxt["at"]) >= ts_ms(read.get("at")):
+            read = nxt
+    if gr.get("job_id"):
+        _apply_gpu_job(jobs, alias, e, gr)
+    return idle, read
+
+
+def _apply_gpu_job(jobs: dict, alias: dict, e: dict, gr: dict) -> None:
+    # One feeder entry is one work across the queue's
+    # surfaces (#1179): the entry id is the work's key
+    # wherever a movement carries it; an alias learned
+    # late moves a job first keyed by its job id onto
+    # its entry, field by field.
+    jkey = gr.get("feeder_entry") or \
+        alias.get(gr["job_id"]) or gr["job_id"]
+    if gr.get("feeder_entry"):
+        alias[gr["job_id"]] = gr["feeder_entry"]
+        if gr["job_id"] != jkey and gr["job_id"] in jobs:
+            first = jobs.pop(gr["job_id"])
+            if jkey not in jobs:
+                jobs[jkey] = first
+            else:
+                keep = jobs[jkey]
+                for k in ("queuedAt", "startedAt", "endedAt"):
+                    if keep[k] is None:
+                        keep[k] = first[k]
+                if first["status"] == "ended" or (
+                        first["status"] == "running" and
+                        keep["status"] == "queued"):
+                    keep["status"] = first["status"]
+    job = jobs.get(jkey)
+    if job is None:
+        job = {"id": jkey, "title": gr.get("job_title") or gr["job_id"],
+               "cls": gr.get("job_class") or "",
+               "issue": gr.get("issue") or "", "status": "queued",
+               "queuedAt": None, "startedAt": None, "endedAt": None,
+               "stagedNext": None,
+               "feederEntry": gr.get("feeder_entry") or None}
+        jobs[jkey] = job
+    gn = norm_type(e.get("type"))
+    if gr.get("job_title"):
+        job["title"] = gr["job_title"]
+    if gr.get("job_class"):
+        job["cls"] = gr["job_class"]
+    if gr.get("issue"):
+        job["issue"] = gr["issue"]
+    if gr.get("feeder_entry"):
+        job["feederEntry"] = gr["feeder_entry"]
+    if gr.get("staged_next"):
+        job["stagedNext"] = gr["staged_next"]
+    if gn == "job queued" and job["status"] == "queued":
+        if not job["queuedAt"]:
+            job["queuedAt"] = ts_ms(e.get("occurred_at"))
+        if gr.get("queue_surface") == "done":
+            job["status"] = "finished"
+    elif gn == "job started":
+        job["status"] = "running"
+        job["startedAt"] = ts_ms(e.get("occurred_at"))
+    elif gn in ("job finished", "job failed", "job retracted"):
+        job["status"] = ("finished" if gn == "job finished"
+                         else "failed" if gn == "job failed"
+                         else "retracted")
+        job["endedAt"] = ts_ms(e.get("occurred_at"))
+
+
+def gpu_channel(jobs: dict, read) -> tuple:
+    """finish()'s channel read over the jobs map.
+
+    The tenant is the running job whose start no finish has
+    matched, the latest start winning. Staged jobs are the
+    queued set plus the tenant's staged-next where it
+    resolves to a job the map carries. An unreadable queue
+    read clears the tenant and the staged set and claims
+    neither rest nor held.
+    """
+    tenant = None
+    for j in jobs.values():
+        if j["status"] == "running" and (
+                tenant is None or
+                (j["startedAt"] or 0) > (tenant["startedAt"] or 0)):
+            tenant = j
+    staged = [j for j in jobs.values() if j["status"] == "queued"]
+    if tenant is not None and tenant["stagedNext"]:
+        for j in jobs.values():
+            if (j["id"] == tenant["stagedNext"] or
+                    j["feederEntry"] == tenant["stagedNext"]) and \
+                    j["status"] != "running" and \
+                    all(j is not s for s in staged):
+                staged.append(j)
+    staged.sort(key=lambda j: j["queuedAt"] or 0)
+    if read is not None and read.get("state") == "unreadable":
+        return None, [], False, False
+    rest = tenant is None and not staged
+    held = tenant is None and bool(staged)
+    return tenant, staged, rest, held
+
+
+def gpu_section(jobs: dict, idle, read) -> dict:
+    """The page's gpu record from a stepped channel.
+
+    The tenant and the staged jobs are named by their map
+    key, not the job's own id field: an alias learned late
+    moves a job onto its feeder entry's key while the job's
+    id stands as it was first keyed (#1179).
+    """
+    tenant, staged, rest, held = gpu_channel(jobs, read)
+    key_of = {id(job): key for key, job in jobs.items()}
+    return {
+        "jobs": {key: dict(job) for key, job in jobs.items()},
+        "tenant": key_of[id(tenant)] if tenant else None,
+        "staged": [key_of[id(job)] for job in staged],
+        "idle": ({"occurred_at": idle.get("occurred_at"),
+                  "summary": idle.get("summary") or ""}
+                 if idle is not None else None),
+        "rest": rest,
+        "held": held,
+        "queueRead": read,
+    }
+
+
 class Fold:
     """The page's fold, run host-side over served events in
     the page's own order (occurred_at, then seq). ``add``
@@ -524,22 +663,9 @@ class Fold:
 
     # -- one event -------------------------------------------------
     def add(self, e: dict) -> None:
-        raw_type = str(e.get("type") or "").replace("_", ".")
-        if raw_type.startswith("gpu."):
-            gr = e.get("refs") or {}
-            gn = norm_type(e.get("type"))
-            if gn == "tenant idle":
-                self.gpu_idle = e
-            if gn in ("queue unreadable", "queue readable"):
-                read = {"state": "unreadable"
-                        if gn == "queue unreadable" else "readable",
-                        "at": e.get("occurred_at"),
-                        "summary": e.get("summary") or ""}
-                if self.gpu_read is None or ts_ms(read["at"]) >= \
-                        ts_ms(self.gpu_read.get("at")):
-                    self.gpu_read = read
-            if gr.get("job_id"):
-                self._add_gpu_job(e, gr)
+        self.gpu_idle, self.gpu_read = note_gpu(
+            self.gpu_jobs, self.gpu_alias,
+            self.gpu_idle, self.gpu_read, e)
         # The triggers' evidence rides the same pass.
         if norm_type(e.get("type")) == "trigger fired" and \
                 (e.get("refs") or {}).get("trigger"):
@@ -642,63 +768,6 @@ class Fold:
                 w["last"] = e.get("occurred_at")
             if n in ("worker started", "worker finished"):
                 self._lifecycle(w, ref, e, n)
-
-    def _add_gpu_job(self, e: dict, gr: dict) -> None:
-        # One feeder entry is one work across the queue's
-        # surfaces (#1179): the entry id is the work's key
-        # wherever a movement carries it; an alias learned
-        # late moves a job first keyed by its job id onto
-        # its entry, field by field.
-        jkey = gr.get("feeder_entry") or \
-            self.gpu_alias.get(gr["job_id"]) or gr["job_id"]
-        if gr.get("feeder_entry"):
-            self.gpu_alias[gr["job_id"]] = gr["feeder_entry"]
-            if gr["job_id"] != jkey and gr["job_id"] in self.gpu_jobs:
-                first = self.gpu_jobs.pop(gr["job_id"])
-                if jkey not in self.gpu_jobs:
-                    self.gpu_jobs[jkey] = first
-                else:
-                    keep = self.gpu_jobs[jkey]
-                    for k in ("queuedAt", "startedAt", "endedAt"):
-                        if keep[k] is None:
-                            keep[k] = first[k]
-                    if first["status"] == "ended" or (
-                            first["status"] == "running" and
-                            keep["status"] == "queued"):
-                        keep["status"] = first["status"]
-        job = self.gpu_jobs.get(jkey)
-        if job is None:
-            job = {"id": jkey, "title": gr.get("job_title") or gr["job_id"],
-                   "cls": gr.get("job_class") or "",
-                   "issue": gr.get("issue") or "", "status": "queued",
-                   "queuedAt": None, "startedAt": None, "endedAt": None,
-                   "stagedNext": None,
-                   "feederEntry": gr.get("feeder_entry") or None}
-            self.gpu_jobs[jkey] = job
-        gn = norm_type(e.get("type"))
-        if gr.get("job_title"):
-            job["title"] = gr["job_title"]
-        if gr.get("job_class"):
-            job["cls"] = gr["job_class"]
-        if gr.get("issue"):
-            job["issue"] = gr["issue"]
-        if gr.get("feeder_entry"):
-            job["feederEntry"] = gr["feeder_entry"]
-        if gr.get("staged_next"):
-            job["stagedNext"] = gr["staged_next"]
-        if gn == "job queued" and job["status"] == "queued":
-            if not job["queuedAt"]:
-                job["queuedAt"] = ts_ms(e.get("occurred_at"))
-            if gr.get("queue_surface") == "done":
-                job["status"] = "finished"
-        elif gn == "job started":
-            job["status"] = "running"
-            job["startedAt"] = ts_ms(e.get("occurred_at"))
-        elif gn in ("job finished", "job failed", "job retracted"):
-            job["status"] = ("finished" if gn == "job finished"
-                             else "failed" if gn == "job failed"
-                             else "retracted")
-            job["endedAt"] = ts_ms(e.get("occurred_at"))
 
     def _lifecycle(self, w: dict, ref: dict | None, e: dict, n: str) -> None:
         # The lifecycle matching (#1222), the worker's own, in
@@ -889,36 +958,10 @@ class Fold:
             for w in d["workers"]:
                 if w["last"] and (not d["last"] or w["last"] > d["last"]):
                     d["last"] = w["last"]
-        # The channel's standing read: the tenant is the job
-        # whose start no finish has matched; behind it stand
-        # the feeder's staged jobs.
-        tenant = None
-        for j in self.gpu_jobs.values():
-            if j["status"] == "running" and (
-                    tenant is None or
-                    (j["startedAt"] or 0) > (tenant["startedAt"] or 0)):
-                tenant = j
-        staged = [j for j in self.gpu_jobs.values()
-                  if j["status"] == "queued"]
-        if tenant is not None and tenant["stagedNext"]:
-            for j in self.gpu_jobs.values():
-                if (j["id"] == tenant["stagedNext"] or
-                        j["feederEntry"] == tenant["stagedNext"]) and \
-                        j["status"] != "running" and \
-                        all(j is not s for s in staged):
-                    staged.append(j)
-        staged.sort(key=lambda j: j["queuedAt"] or 0)
-        if self.gpu_read is not None and \
-                self.gpu_read.get("state") == "unreadable":
-            # The queue read failed: the channel's state is
-            # unknown, never a rest and never a held wait.
-            tenant = None
-            staged = []
-            rest = False
-            held = False
-        else:
-            rest = tenant is None and not staged
-            held = tenant is None and bool(staged)
+        # The channel's standing read is the same derivation
+        # the standing rows report (gpu_channel).
+        tenant, staged, rest, held = gpu_channel(
+            self.gpu_jobs, self.gpu_read)
         self.gpu = {"jobs": self.gpu_jobs, "tenant": tenant,
                     "staged": staged, "idle": self.gpu_idle,
                     "rest": rest, "held": held}
@@ -1114,24 +1157,7 @@ def _item_record(item: dict) -> dict:
 
 
 def _gpu_record(fold: Fold) -> dict:
-    gpu = fold.gpu
-    idle = gpu["idle"]
-    # The tenant and the staged jobs are named by their map
-    # key, not the job's own id field: an alias learned late
-    # moves a job onto its feeder entry's key while the job's
-    # id stands as it was first keyed (#1179) — the page
-    # resolves the tenant through the map, as the fold does.
-    key_of = {id(job): key for key, job in gpu["jobs"].items()}
-    return {
-        "jobs": {key: dict(job) for key, job in gpu["jobs"].items()},
-        "tenant": key_of[id(gpu["tenant"])] if gpu["tenant"] else None,
-        "staged": [key_of[id(job)] for job in gpu["staged"]],
-        "idle": ({"occurred_at": idle.get("occurred_at"),
-                  "summary": idle.get("summary") or ""}
-                 if idle is not None else None),
-        "rest": gpu["rest"], "held": gpu["held"],
-        "queueRead": fold.gpu_read,
-    }
+    return gpu_section(fold.gpu_jobs, fold.gpu_idle, fold.gpu_read)
 
 
 def serialize_subjects(fold: Fold) -> dict:
