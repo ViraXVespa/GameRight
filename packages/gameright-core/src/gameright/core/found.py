@@ -447,6 +447,36 @@ def _double_quoted_text(inner: str) -> str:
     return "".join(out)
 
 
+def _without_trailing_comment(text: str) -> str:
+    """Drop a trailing `` #`` comment outside quotes (issue #1254).
+
+    A ``#`` inside quotes stays, and so does a ``#`` with no space
+    before it. The release marker stays on the source line as well."""
+    quote = ""
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if quote == "'":
+            if ch == "'" and i + 1 < n and text[i + 1] == "'":
+                i += 2
+                continue
+            if ch == "'":
+                quote = ""
+        elif quote == '"':
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == '"':
+                quote = ""
+        elif ch in "\"'":
+            quote = ch
+        elif i and ch == "#" and text[i - 1] == " ":
+            return text[:i].rstrip()
+        i += 1
+    return text
+
+
 def _yaml_scalar(raw: str) -> str:
     raw = raw.strip()
     if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'":
@@ -477,6 +507,7 @@ def parse_routes(text: str) -> dict:
         if content is None:
             continue
         stripped, indent = content
+        stripped = _without_trailing_comment(stripped)
         if stripped == "-" or stripped.startswith("- "):
             item = _yaml_scalar(stripped[1:])
             for entry in reversed(stack):
@@ -519,28 +550,12 @@ def _subset_scan_problem(
 ) -> str:
     """The first line of subset text the parser cannot use, or ''.
 
-    The one scan behind every subset file's readability judgement —
-    routes.yaml (``_routes_problem``) and prove_rules.yaml (prove's
-    ``_prove_rules_problem``) share it, so the two files' readers can
-    never drift into dialects of what counts as readable. parse_routes
-    is deliberately forgiving — it skips lines it cannot use — which
-    makes a present-but-unreadable file (a YAML scalar, a truncated
-    flow list, junk that survived decoding) parse to an empty or
-    partial map and read downstream as "nothing declared". This scan
-    names what the parser would have skipped, so consumers can report
-    the file itself instead of a verdict over declarations that were
-    never read. Lines inside a ``|`` / ``>`` block scalar are literal
-    text, not entries, and are skipped the same way.
-
-    ``noun`` names the file's kind in the messages (``routes``,
-    ``prove-rules``); ``clip`` shortens a line for display. Each
-    reader keeps the noun and clipping its messages have always
-    used, so sharing the scan changes no file's wording. A reader
-    may also pass ``remedy``: the clause the no-'key:'-shape refusal
-    appends, naming what the writer does instead — a reader whose
-    commonest cause of that refusal is one known shape (landing's
-    wrapped value) names its remedy, and readers that pass none
-    keep the refusal exactly as it has always read."""
+    routes.yaml and prove_rules.yaml share this scan, so the two
+    readers cannot drift. parse_routes skips lines it cannot use;
+    this scan names that line. A ``|`` / ``>`` block's interior is
+    literal and is skipped. ``noun`` names the file's kind, ``clip``
+    shortens a line, and ``remedy`` appends to the no-'key:'-shape
+    refusal when a reader passes one."""
     content = 0
     keys = 0
     block_indent: int | None = None
@@ -552,8 +567,10 @@ def _subset_scan_problem(
             if indent > block_indent:
                 continue
             block_indent = None
+        stripped = _without_trailing_comment(raw.strip())
+        if not stripped or stripped.startswith("#"):
+            continue
         content += 1
-        stripped = raw.strip()
         if stripped == "-" or stripped.startswith("- "):
             continue
         keys += 1

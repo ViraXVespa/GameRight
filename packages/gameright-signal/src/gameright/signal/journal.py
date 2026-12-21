@@ -239,6 +239,9 @@ class SqliteJournal:
         self._db.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS events_dedupe ON events(dedupe_key)"
         )
+        from .standing import ensure as ensure_standing
+
+        ensure_standing(self._db, postgres=False)
         self._db.commit()
         row = self._db.execute("SELECT chain FROM events ORDER BY seq DESC LIMIT 1").fetchone()
         self._last_chain = row[0] if row else GENESIS
@@ -284,6 +287,11 @@ class SqliteJournal:
                         event.canonical(),
                         chain,
                     ),
+                )
+                from .standing import project as project_standing
+
+                project_standing(
+                    self._db, event, int(cur.lastrowid), postgres=False
                 )
                 self._db.commit()
             except Exception:
@@ -345,8 +353,29 @@ class SqliteJournal:
         return result
 
     def count(self) -> int:
+        """The census row. A request does not count the events log."""
+        from .standing import census_total
+
         with self._lock:
-            return int(self._db.execute("SELECT COUNT(*) FROM events").fetchone()[0])
+            return census_total(self._db, postgres=False)
+
+    def standing_record(self, now: float | None = None) -> tuple[int, dict]:
+        from .standing import read_record
+
+        with self._lock:
+            return read_record(self._db, postgres=False, now=now)
+
+    def standing_series(self) -> dict:
+        from .standing import series
+
+        with self._lock:
+            return series(self._db, postgres=False)
+
+    def standing_counts_at(self, at: float) -> dict:
+        from .standing import counts_at
+
+        with self._lock:
+            return counts_at(self._db, at, postgres=False)
 
     def verify(self) -> VerifyResult:
         with self._lock:
@@ -384,13 +413,10 @@ class SqliteJournal:
         return self._frontier.advance_rows(rows)
 
     def health(self) -> HealthResult:
-        """The health answer's facts (GR #1346): the count is
-        the bounded probe — a store that cannot answer it does
-        not answer health either, and the raise says so — and
-        the chain's standing is the frontier's, advanced by at
-        most HEALTH_ADVANCE_BUDGET rows on this call."""
+        """The health answer's facts. The event total is the
+        census row. Chain verification stays off this path:
+        the serve's pump and ``verify`` walk the chain."""
         events = self.count()
-        self.advance_verification(HEALTH_ADVANCE_BUDGET)
         return self._frontier.result(events)
 
     def close(self) -> None:

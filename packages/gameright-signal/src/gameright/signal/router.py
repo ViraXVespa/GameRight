@@ -284,6 +284,11 @@ class Router:
             "deadline": deadline, "expected": claim.expected,
         }
         if self.store is not None:
+            # The claim references the issue. The row has to
+            # stand first; the database rejects the reference
+            # otherwise (GR #1657).
+            if issue is not None:
+                self.store.table_issue_row(issue.record_dict())
             self.store.set_claim(repo, number, claim.claimant,
                                  taken=True, at=event.occurred_at)
         self._emit("claim.taken", ORCHESTRATOR,
