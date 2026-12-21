@@ -38,12 +38,32 @@ acts over it; a fossil clears only when the journal is
 silent inside the scan AND the board is silent inside
 the lapse window.
 
+**The scan's transfer unit, stated (GR #1680).** The
+scan walks its window in pages of :data:`PAGE` events
+through the tail surface's paged form — the serve caps
+a page at 1,000 — never as one request for the whole
+window. The form this replaces asked for the window
+entire: against the serve's unbounded answer the
+window at the standing journal measured ~29.5 MB in
+one response body, and the transfer truncated mid-read
+(IncompleteRead at 1.1 MB and at 17.0 MB), so a release
+could neither verify nor post; against the serve's
+paged form the same unpaged request was answered with
+only the first default page, a slice standing the
+window's depth behind the head, and the scan read
+silently short. A page that fails mid-scan refuses the
+read whole, naming the page and the span covered so
+far — a partial scan returned as the window would be
+worse than the refusal, and the ledger already judges
+an unread journal unverified rather than zero.
+
 MCP classification (see ``gameright.core.mcp.ACCESS``):
 the append rides ``status claim``, a **write**; the
 read rides the ledger's reads.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import urllib.error
@@ -58,6 +78,13 @@ TOKEN_ENV = "GAMERIGHT_CLAIMS_JOURNAL_TOKEN"
 #: traffic; the span is a stated bound, not a silent one
 #: — every read names the span it actually covered.
 SCAN = 50000
+
+#: The scan's page, in journal events: one tail request
+#: carries at most this many. The serve caps its page at
+#: 1,000 (the publish endpoint's limit bound), so the
+#: scan asks for exactly the cap — each response stays a
+#: transfer that can finish, at any journal size.
+PAGE = 1000
 
 CLAIM_KINDS = ("claim.taken", "claim.released")
 
@@ -117,7 +144,16 @@ class Journal:
                 request, timeout=timeout
             ) as response:
                 return json.loads(response.read().decode("utf-8"))
-        except (urllib.error.URLError, OSError, ValueError) as exc:
+        except (
+            urllib.error.URLError, OSError, ValueError,
+            http.client.HTTPException,
+        ) as exc:
+            # HTTPException carries the truncated read
+            # (IncompleteRead, GR #1680's specimen): a page
+            # whose body ends before its stated length is
+            # a journal problem in plain words at this
+            # seam, never a raw transport exception
+            # escaping it.
             raise JournalProblem(
                 f"the claims journal at {self.url} did not "
                 f"answer {method} {path}: {exc}"
@@ -182,12 +218,14 @@ class Journal:
         fields its refs carry, its kind and its instant.
         The span states what the scan covered: the seq
         floor, the journal's head, and how many events
-        were read."""
+        were read. The window is walked in pages (see
+        :meth:`_scan_window`), so the read completes at
+        any journal size; a page that fails refuses the
+        read whole."""
         health = self._request("GET", "/health")
         latest = int(health.get("events") or 0)
         floor = max(1, latest - scan + 1)
-        answer = self._request("GET", f"/tail?from={floor}")
-        served = answer.get("events") or []
+        served = self._scan_window(floor, latest)
         events: list[dict] = []
         for item in served:
             if not isinstance(item, dict):
@@ -226,6 +264,66 @@ class Journal:
             "claim_events": len(events),
         }
         return events, span
+
+    def _scan_window(self, floor: int, latest: int) -> list:
+        """The window's raw tail items, oldest first,
+        walked in pages of :data:`PAGE` from ``floor``
+        to the head ``latest`` as read at the scan's
+        start. Each page is one bounded transfer; the
+        walk stops at the head or at a short page (the
+        journal's end as the serve sees it). A page that
+        fails refuses the read whole, naming the page's
+        floor and the count covered so far — the scan
+        never returns a prefix as the window."""
+        served: list = []
+        from_seq = floor
+        while from_seq <= latest:
+            try:
+                answer = self._request(
+                    "GET",
+                    f"/tail?from={from_seq}&limit={PAGE}",
+                )
+            except JournalProblem as exc:
+                raise JournalProblem(
+                    f"the windowed scan of the claims "
+                    f"journal stopped at seq {from_seq} "
+                    f"after {len(served)} of the window's "
+                    f"events (seq {floor}–{latest}): {exc}"
+                ) from exc
+            page = answer.get("events") or []
+            seqs = [
+                int(item["seq"]) for item in page
+                if isinstance(item, dict)
+                and isinstance(item.get("seq"), int)
+            ]
+            if not seqs:
+                if page:
+                    raise JournalProblem(
+                        f"the claims journal's tail page "
+                        f"at seq {from_seq} carried no "
+                        f"sequences to advance from — the "
+                        f"scan cannot walk past it"
+                    )
+                break
+            if max(seqs) < from_seq:
+                raise JournalProblem(
+                    f"the claims journal's tail page at "
+                    f"seq {from_seq} answered with events "
+                    f"below the page's floor (newest "
+                    f"{max(seqs)}) — the serve is not "
+                    f"honoring the scan's walk"
+                )
+            for item in page:
+                if (
+                    isinstance(item, dict)
+                    and isinstance(item.get("seq"), int)
+                    and item["seq"] <= latest
+                ):
+                    served.append(item)
+            if max(seqs) >= latest or len(page) < PAGE:
+                break
+            from_seq = max(seqs) + 1
+        return served
 
 
 def open_journal(journal_cfg: dict | None) -> Journal | None:
