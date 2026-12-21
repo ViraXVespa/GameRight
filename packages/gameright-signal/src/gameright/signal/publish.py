@@ -175,6 +175,7 @@ from . import privacy, statefold
 from . import workerset
 from .envelope import Event, make_event
 from .githubadapter import AdapterConfig
+from .page import PAGE_HTML
 from .convert import convert, table_webhook_payload
 from .journal import open_journal
 from .tokens import TokenStore
@@ -781,6 +782,19 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             self.end_headers()
             self.wfile.write(body)
 
+        def _send_page(self) -> None:
+            # The deployment's own page (GR #1556, page.py):
+            # the one HTML answer the endpoint gives, the
+            # guided walk's last verification — the chain its
+            # operator stood up, rendered from this serve's
+            # own /state by the page itself.
+            body = PAGE_HTML.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
         def do_OPTIONS(self) -> None:  # noqa: N802 - the server's own naming
             self.send_response(204)
             self.send_header("Access-Control-Allow-Origin", "*")
@@ -1345,6 +1359,9 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             }
 
         def do_GET(self) -> None:  # noqa: N802
+            if self.path == "/" or self.path == "/page":
+                self._send_page()
+                return
             if self.path == "/state" or self.path.startswith("/state?"):
                 served_at = time.time()
                 watching = note_read(self._viewer_identity(), served_at)

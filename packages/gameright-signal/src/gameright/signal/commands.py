@@ -28,7 +28,7 @@ from .gpuaccount import compute_account, render_account
 from .metrics import compute_measures, render_measures
 from .privacy import MARKS_FILENAME, derive_marks, write_marks
 from .publish import publish_event, serve
-from .setup import SETUP_STEPS, load_deployment, run_setup
+from .setup import SETUP_STEPS, guided_root, load_deployment, run_setup
 from .sources import FileGates
 from .staffing import evaluate, parse_pools
 from .sources_live import GhBoardActs, GhGitHubSource
@@ -59,8 +59,14 @@ def _journal_for(ctx) -> tuple[object, dict]:
 
 def setup_cmd(ctx) -> tuple[str, dict]:
     root = getattr(ctx.args, "root", None)
-    if not root:
+    guided = bool(getattr(ctx.args, "guided", False))
+    if not root and not guided:
         return _emit(ctx, Found(lines=list(SETUP_STEPS), status="INFO", fields={"steps": len(SETUP_STEPS)}))
+    if not root:
+        # The guided form's stated default (GR #1556): the
+        # deployment directory the guide names, in the
+        # operator's own home.
+        root = str(guided_root())
     found = run_setup(
         root,
         _split(getattr(ctx.args, "repos", "")),
@@ -71,6 +77,7 @@ def setup_cmd(ctx) -> tuple[str, dict]:
         flag_receiver=getattr(ctx.args, "flag_receiver", None) or "flag-desk",
         journal_backend=getattr(ctx.args, "journal_backend", None) or "sqlite",
         journal_dsn=getattr(ctx.args, "journal_dsn", None) or "",
+        guided=guided,
     )
     return _emit(ctx, found)
 

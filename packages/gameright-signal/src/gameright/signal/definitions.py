@@ -24,10 +24,11 @@ def register(registry: Registry) -> None:
     register_about(registry, "signal")
     registry.register(_cmd(
         "setup",
-        "Stand up a signaling deployment from the package's own routes (with no --root: print the steps).",
+        "Stand up a signaling deployment from the package's own routes (with no --root and no --guided: print the steps).",
         "setup_cmd",
         args=(
             Arg("root", help="Deployment directory to lay down."),
+            Arg("guided", kind="flag", help="The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, each agent's token placed beside the deployment where its reader reads it, and the walk's next steps printed in order."),
             Arg("repos", help="Comma-separated repos to watch, e.g. owner/repo,owner/repo."),
             Arg("agents", help="Comma-separated agent names to issue the first publish tokens for (default: orchestrator)."),
             Arg("port", type="int", default=8790, help="Endpoint port (default 8790)."),
