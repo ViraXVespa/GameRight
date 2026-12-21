@@ -852,7 +852,6 @@ def read_record(db, *, postgres: bool, now: float | None = None) -> tuple[int, d
             "workerSilent": worker_silent,
         },
         "figures": _figures(c, moment),
-        "series": series(db, postgres=postgres),
     }
     return head, record
 
@@ -884,6 +883,12 @@ def _figures(c: _DB, now: float) -> dict:
 
 
 def series(db, *, postgres: bool) -> dict:
+    """The samples series in the page's shape. The series
+    is not part of the state composition (GR #1690, the
+    Author's ruling: a state read carries current state
+    only) — it answers behind its own route, and past
+    SERIES_MAX_POINTS the points stride, so that read
+    stays bounded however long the history stands."""
     rows = _DB(db, postgres).all(
         "SELECT at, desks, workers, users FROM standing_samples"
         " ORDER BY at, id"

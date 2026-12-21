@@ -77,9 +77,12 @@ class StateRouteTests(unittest.TestCase):
         self.assertEqual(worker["face"]["line"],
                          "Building the state feed")
         self.assertEqual(state["counts"]["workers"], 1)
-        pts = state["series"]["pts"]
-        self.assertGreaterEqual(len(pts), 1)
-        self.assertEqual(pts[-1]["workers"], state["counts"]["workers"])
+        # The series is not the state composition's to
+        # carry (GR #1690, the Author's ruling): it answers
+        # behind its own route, bounded — the long read
+        # below — and the state read carries current state
+        # only.
+        self.assertNotIn("series", state)
         self.assertNotIn("events", data)
 
     def test_a_patch_carries_only_what_moved(self):
@@ -183,6 +186,7 @@ class StateRouteTests(unittest.TestCase):
     def test_the_long_series_is_points_and_no_events(self):
         _, data = self.get("/state?series=long")
         self.assertGreaterEqual(len(data["series"]["pts"]), 1)
+        self.assertEqual(data["series"]["pts"][-1]["workers"], 1)
         self.assertNotIn("events", json.dumps(data))
 
     def test_the_point_read_folds_at_the_moment(self):

@@ -833,7 +833,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     "reset": True,
                     "from": from_seq,
                     "to": head,
-                    "state": record,
+                    "state": statefold.bounded_record(record),
                 }
             read = journal.read(from_seq=from_seq + 1, limit=200)
             transients = [
@@ -857,7 +857,6 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 "removals": {},
                 "figures": record.get("figures"),
                 "counts": record.get("counts"),
-                "series": record.get("series"),
                 "windowEvents": record.get("windowEvents"),
                 "journal": record.get("journal"),
                 "transients": transients,
@@ -866,7 +865,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             "envelope": statefold.STATE_ENVELOPE,
             "served_at": served_at,
             "latest": head,
-            "state": record,
+            "state": statefold.bounded_record(record),
         }
 
     class Handler(BaseHTTPRequestHandler):
