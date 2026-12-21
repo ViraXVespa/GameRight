@@ -1326,6 +1326,18 @@
   "bytes": 10270
  },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/captureshoot.py",
+    "bytes": 12930,
+    "raises": [
+      {
+        "from": null,
+        "to": 12930,
+        "reason": "The capture engine answers the page's staged feed forms from its captured feed (GR #1278); the page census tests stand against the component registry (GR #1560, GR #1561) \u2014 the signal component's growth is this change's own files",
+        "issue": "#1278"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
     "bytes": 46317,
     "raises": [
@@ -2163,7 +2175,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1803869,
+    "bytes": 1813758,
     "raises": [
       {
         "from": 1430600,
@@ -2254,6 +2266,12 @@
         "to": 1803869,
         "reason": "Merge-up union with PR #1651 (GR #1556) under the words rework: the combined tree's file-cap growth re-banked record by record under the current pair",
         "issue": "#1596"
+      },
+      {
+        "from": 1803869,
+        "to": 1813758,
+        "reason": "The capture engine answers the page's staged feed forms from its captured feed (GR #1278); the page census tests stand against the component registry (GR #1560, GR #1561) \u2014 the signal component's growth is this change's own files",
+        "issue": "#1278"
       }
     ]
   }
