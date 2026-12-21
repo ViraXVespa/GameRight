@@ -23,6 +23,19 @@ transport-agnostic; the house reaches it through a Tailscale
 Funnel, a hosted deployment fronts it its own way), or register the
 GitHub webhook (a step only the repo's owner can perform — the
 output names the exact URL, secret and event set to register).
+
+**The guided form (GR #1556).** ``--guided`` is the form the
+guide (``docs/signal-setup-guide.md``) walks a new operator
+through: a single-machine deployment whole, with the choices
+the guide states made by the act — the deployment directory
+(:func:`guided_root`) when none is named, the local surface
+enrolled under its standing name (:data:`GUIDED_LOCAL_AGENT`)
+when no agents are named, each agent's publish token placed
+beside the deployment in a file its reader reads (the hash
+store stays the verification record; the placed file is the
+agent's own copy, mode 0600), and the walk's next steps
+printed in order at the end of the output, so the command
+and the guide read as one walk.
 """
 
 from __future__ import annotations
@@ -45,6 +58,23 @@ from .tokens import TokenStore
 #: DSN through, so the value need not ride a command line
 #: (GR #1091). Setup reads it only when no --journal-dsn is given.
 DSN_ENV = "GAMERIGHT_JOURNAL_DSN"
+
+#: The guided form's standing defaults (GR #1556), stated in
+#: the guide the form is walked by: the directory a guided
+#: stand-up lays the deployment down in when the operator
+#: names none — a single-machine deployment in the operator's
+#: own home — and the name the local surface (the operator's
+#: own Muse, the deployment's first agent) is enrolled under
+#: when the operator names no agents. An operator's own
+#: --root / --agents always displace them; they are the
+#: guide's stated defaults, not hidden ones.
+GUIDED_ROOT_NAME = "signal-deployment"
+GUIDED_LOCAL_AGENT = "muse"
+
+
+def guided_root() -> Path:
+    """The guided form's default deployment directory."""
+    return Path.home() / GUIDED_ROOT_NAME
 
 
 _CONNINFO_PASSWORD = re.compile(r"(?i)(password\s*=\s*)('[^']*'|\"[^\"]*\"|\S+)")
@@ -86,7 +116,13 @@ SETUP_STEPS = [
     "   (the timezone signal times render in; UTC until declared) and flag_receiver\n"
     "   (the desk flag signals route to; the role name flag-desk until the\n"
     "   deployment names its holder — set either with --tz / --flag-receiver at\n"
-    "   setup, or by editing deployment.json).",
+    "   setup, or by editing deployment.json).\n"
+    "   New operators take the guided form instead: --guided makes the choices\n"
+    "   the guide (docs/signal-setup-guide.md) states — a single-machine\n"
+    "   deployment in ~/signal-deployment when --root names none, the local\n"
+    "   surface enrolled as 'muse' when --agents names none, each agent's\n"
+    "   token placed beside the deployment for its reader — and prints the\n"
+    "   walk's next steps in order at the end of the lay-down.",
     "2. Serve the endpoint (it runs in the foreground — background it with your\n"
     "   service manager or shell job control):\n"
     "     gameright signal serve --deployment <deployment-dir>\n"
@@ -176,6 +212,7 @@ def run_setup(
     flag_receiver: str = "flag-desk",
     journal_backend: str = "sqlite",
     journal_dsn: str = "",
+    guided: bool = False,
 ) -> Found:
     base = Path(root)
     base.mkdir(parents=True, exist_ok=True)
@@ -221,8 +258,26 @@ def run_setup(
 
     tokens = TokenStore(tokens_path)
     issued: dict[str, str] = {}
-    for agent in agents or ["orchestrator"]:
+    # The guided form enrolls the local surface when the
+    # operator names no agents (GR #1556): the deployment's
+    # first agent is the operator's own Muse, under its
+    # standing name. The standing form's default is unchanged.
+    for agent in agents or ([GUIDED_LOCAL_AGENT] if guided else ["orchestrator"]):
         issued[agent] = tokens.issue(agent)
+
+    # The guided form places each agent's token beside the
+    # deployment, in a file its reader reads (GR #1556): the
+    # hash store above stays the verification record, and the
+    # placed file is the agent's own copy — the shape the
+    # house's deployments already keep — so no operator
+    # transcribes a token out of this output by hand.
+    placed: dict[str, Path] = {}
+    if guided:
+        for agent, token in issued.items():
+            token_path = base / f"{agent}.token"
+            token_path.write_text(token + "\n", encoding="utf-8")
+            token_path.chmod(0o600)
+            placed[agent] = token_path
 
     webhook_secret = secrets.token_urlsafe(32)
     config = {
@@ -295,15 +350,42 @@ def run_setup(
     lines.append("Publish tokens — shown ONCE, now; store each where its agent reads it:")
     for agent, token in issued.items():
         lines.append(f"  {agent}: {token}")
+    for agent, path in placed.items():
+        lines.append(f"  {agent}'s token is placed at {path} (mode 0600), where its reader reads it.")
     lines.append(f"GitHub webhook secret (register it on each watched repo): {webhook_secret}")
     lines.append(f"Webhook events: issues, issue_comment, pull_request, pull_request_review_comment, check_run")
     lines.append(f"Self-test: deployment.started appended at seq {seq}, read back, chain verifies: {proven}")
-    lines.append("Next: gameright signal serve --deployment " + str(base))
+    if guided:
+        first = GUIDED_LOCAL_AGENT if GUIDED_LOCAL_AGENT in issued else sorted(issued)[0]
+        lines.append("")
+        lines.append("Guided stand-up — the walk's next steps, in order")
+        lines.append("(docs/signal-setup-guide.md walks each of these):")
+        lines.append(f"  1. Serve the deployment (foreground — background it with your shell")
+        lines.append("     or service manager):")
+        lines.append(f"       gameright signal serve --deployment {base}")
+        lines.append(f"     Check it answers:  GET http://{host}:{port}/health")
+        lines.append('       ->  {"events": N, "chain_ok": true}')
+        lines.append(f"  2. Enroll your Muse: '{first}' is this deployment's first agent, and")
+        lines.append(f"     its publish token stands in {placed[first]} — your Muse reads")
+        lines.append("     it there. Its first movement, published under its own name:")
+        lines.append(f"       gameright signal publish worker.started --summary \"Standing up the chain\"")
+        lines.append(f"         --line \"<its own line, at most 15 words>\" --desk {first}")
+        lines.append(f"         --worker {first}-setup --url http://{host}:{port} --token <{first}'s token>")
+        lines.append("     and its finish, when the work is done:")
+        lines.append(f"       gameright signal publish worker.finished --summary \"The chain stands\"")
+        lines.append(f"         --line \"<its own line>\" --desk {first} --worker {first}-setup")
+        lines.append(f"         --url http://{host}:{port} --token <{first}'s token>")
+        lines.append("  3. Read the movement back:")
+        lines.append(f"       gameright signal tail --deployment {base}")
+        lines.append(f"  4. See the chain on its page:  http://{host}:{port}/")
+        lines.append("Next: gameright signal serve --deployment " + str(base))
+    else:
+        lines.append("Next: gameright signal serve --deployment " + str(base))
     return Found(
         lines=lines,
         status="PASS" if proven else "FAIL",
         fields={"ok": proven, "seq": seq, "agents": sorted(issued), "root": str(base),
-                "journal_backend": backend},
+                "journal_backend": backend, "guided": guided},
     )
 
 

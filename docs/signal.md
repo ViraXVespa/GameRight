@@ -1579,7 +1579,15 @@ the journal, per-agent publish tokens (stored only as hashes;
 the authenticated agent becomes each event's ingress), the
 webhook secret, and the deployment's own declarations — the
 display timezone signal times render in, and the receiver flag
-signals route to. The printed steps also name the GitHub
+signals route to. A new operator's path in is the guided
+form and its walk: `gameright signal setup --guided` makes
+the choices the guide states (a single-machine deployment
+whole, the local surface enrolled, each token placed for
+its reader, the walk's next steps printed in order), and
+[signal-setup-guide.md](signal-setup-guide.md) walks the
+stand-up step by step to the deployment's own page — the
+endpoint serves a small viewer at `/` rendering the chain
+it serves, from its own state record. The printed steps also name the GitHub
 access token in its own step, standing apart from the
 lay-down: the deployment's credential component (GR #1586),
 not a line inside a general configuration passage. The printed steps also stand the

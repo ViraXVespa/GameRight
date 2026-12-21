@@ -209,6 +209,7 @@ doors:
       reconciler: docs/signal.md
       measures: docs/signal.md
       merge-regen: docs/signal.md
+      setup-guide: docs/signal-setup-guide.md
       gh-access: docs/signal.md
   slice:
     file: docs/slice.md
