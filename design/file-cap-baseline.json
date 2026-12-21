@@ -125,7 +125,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 44089,
+    "bytes": 44132,
     "raises": [
       {
         "from": 43606,
@@ -150,6 +150,12 @@
         "to": 44089,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
+      },
+      {
+        "from": 44089,
+        "to": 44132,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
       }
     ]
   },
@@ -1321,7 +1327,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 44508,
+    "bytes": 45717,
     "raises": [
       {
         "from": 28449,
@@ -1352,6 +1358,12 @@
         "to": 44508,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
+      },
+      {
+        "from": 44508,
+        "to": 45717,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
       }
     ]
   },
@@ -1361,7 +1373,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 19577,
+    "bytes": 20352,
     "raises": [
       {
         "from": 15116,
@@ -1386,6 +1398,12 @@
         "to": 19577,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
+      },
+      {
+        "from": 19577,
+        "to": 20352,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
       }
     ]
   },
@@ -1407,13 +1425,19 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/github_live.py",
-    "bytes": 11702,
+    "bytes": 11886,
     "raises": [
       {
         "from": 11483,
         "to": 11702,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
+      },
+      {
+        "from": 11702,
+        "to": 11886,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
       }
     ]
   },
@@ -1473,28 +1497,40 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/mergeregen.py",
-    "bytes": 30669,
+    "bytes": 30839,
     "raises": [
       {
         "from": null,
         "to": 30669,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
+      },
+      {
+        "from": 30669,
+        "to": 30839,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
       }
     ]
   },
  {
-  "path": "packages/gameright-signal/src/gameright/signal/privacy.py",
-  "bytes": 19980,
-  "raises": [
-   {
-    "from": null,
-    "to": 19980,
-    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
-    "issue": "#1471"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/src/gameright/signal/privacy.py",
+    "bytes": 20118,
+    "raises": [
+      {
+        "from": null,
+        "to": 19980,
+        "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
+        "issue": "#1471"
+      },
+      {
+        "from": 19980,
+        "to": 20118,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
     "bytes": 74902,
@@ -1571,13 +1607,19 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/setup.py",
-    "bytes": 15583,
+    "bytes": 16669,
     "raises": [
       {
         "from": 15354,
         "to": 15583,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
+      },
+      {
+        "from": 15583,
+        "to": 16669,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
       }
     ]
   },
@@ -1595,13 +1637,19 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/sources_live.py",
-    "bytes": 12916,
+    "bytes": 13074,
     "raises": [
       {
         "from": 12697,
         "to": 12916,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
+      },
+      {
+        "from": 12916,
+        "to": 13074,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
       }
     ]
   },
@@ -1673,13 +1721,19 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/typedstore.py",
-    "bytes": 23490,
+    "bytes": 23645,
     "raises": [
       {
         "from": null,
         "to": 23490,
         "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
+      },
+      {
+        "from": 23490,
+        "to": 23645,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
       }
     ]
   },
@@ -1929,7 +1983,7 @@
   },
  {
     "component": "core",
-    "bytes": 5362334,
+    "bytes": 5362377,
     "raises": [
       {
         "from": 5250151,
@@ -1972,6 +2026,12 @@
         "to": 5362334,
         "reason": "test_readonly.py grows by the merge-regen gate specimen \u2014 the governed command's stated writing and reading forms, the classification completeness pin's own requirement",
         "issue": "#1591"
+      },
+      {
+        "from": 5362334,
+        "to": 5362377,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
       }
     ]
   },
@@ -2013,7 +2073,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1742672,
+    "bytes": 1765339,
     "raises": [
       {
         "from": 1430600,
@@ -2086,6 +2146,12 @@
         "to": 1742672,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
+      },
+      {
+        "from": 1742672,
+        "to": 1765339,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
       }
     ]
   }

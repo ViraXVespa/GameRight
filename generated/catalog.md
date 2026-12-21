@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 208 commands · sha256: a030100e2f582773fe967014cd42a68557dc68437cc8f774006a392437807529
+Producer: gameright 0.3.9 · registry: 209 commands · sha256: 657c0efc69e4b82817f7d881f56b5c7b943b05578d53ce7ed3a95bf03a479ed5
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2310,6 +2310,15 @@ Arguments:
 - `--queue-dir` (option, str) — The queue directory on its host (default: the deployment's declared queue directory).
 - `--queue-ssh-config` (option, str) — The ssh client config for the live queue read.
 - `--apply` (flag) — Append the cycle's emission to the journal. Without it the run only reports.
+
+### `gameright signal gh-access`
+
+The GitHub access token's standing read (issue #1586): the token component's verification act — the host's access classified from gh auth status plus one bounded read per watched repo: standing (account named, watched repos read back), absent (no gh, or no authentication standing), rejected (GitHub refuses the read), or cannot-read naming the repo. Read-only; the token's value is never read — the account login is the most it names.
+
+Arguments:
+
+- `--repos` (option, str) — Comma-separated watched repos, e.g. owner/repo,owner/repo (without --deployment).
+- `--deployment` (option, str) — Deployment directory: the watched repos are its config's own.
 
 ### `gameright signal gpu-account`
 
