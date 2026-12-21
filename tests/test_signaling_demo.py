@@ -416,6 +416,34 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('normType(e.type) !== "trigger fired"',
                       evidence)
 
+    def test_the_orphan_finish_closes_what_it_names(self):
+        # GR #1697: the journal's orphan-finish flag (GR
+        # #1419) stands in the page's terminal vocabulary
+        # with its own state word — an item whose latest
+        # work event is the flag stands closed, never
+        # working — and the fold closes a worker's standing
+        # lifecycle on a finish that names another item
+        # (the mis-keyed finish: the standing projection
+        # closes the worker whole, its rows keyed by desk
+        # and name, never by item), the closed lifecycle
+        # naming its closing movement so the item the start
+        # opened states the finish. Before this, the flag
+        # classed as movement by default and its item stood
+        # open forever, and a mis-keyed finish left its
+        # worker standing in the count with no panel listing
+        # it — the WORK tile counting a ghost.
+        page = self._page()
+        terminal = page.split("const TERMINAL = new Set([", 1)[1]
+        terminal = terminal.split("]);", 1)[0]
+        self.assertIn('"worker orphan finish"', terminal)
+        self.assertIn(
+            '"worker orphan finish": "finished — no start stood"',
+            page)
+        self.assertIn("The mis-keyed finish (GR #1697)", page)
+        self.assertIn("closedBy: n === \"worker finished\" ? e : null",
+                      page)
+        self.assertIn("lc.closedBy", page)
+
 
     def test_an_item_with_no_number_is_labelled_by_its_title(self):
         # #1425's stated form: an item's label derives from
