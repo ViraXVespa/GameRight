@@ -148,13 +148,19 @@ def serve_cmd(ctx) -> tuple[str, dict]:
         # the live source. The bare serve below wires none —
         # no deployment stands behind it, so no GitHub read
         # is configured and its deliveries derive nothing.
+        # The settled-green wake's holder read (GR #1538)
+        # rides the same source through the same seam: the
+        # claims record's live answer to who holds a PR's
+        # work, without which a settled green derives no
+        # wake.
         from .github_live import GhCliSource
 
+        live = GhCliSource()
         serve(config["journal"], config["tokens"], config["webhook_secret"], config["host"],
               int(config["port"]), adapter_config,
               view_scope=tuple(config.get("view_scope") or ()) or None,
               privacy_marks_path=_privacy_marks_path(deployment, config),
-              checks_reader=GhCliSource().checks_for)
+              checks_reader=live.checks_for, holder_reader=live.holder_for)
     else:
         serve(
             getattr(ctx.args, "journal"),
