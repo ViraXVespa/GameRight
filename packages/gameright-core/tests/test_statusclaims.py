@@ -134,6 +134,80 @@ class GrammarTests(unittest.TestCase):
         self.assertEqual(parsed["door"], "docs")
         self.assertEqual(parsed["batch"], "")
 
+    def test_an_address_form_claim_parses(self):
+        parsed = parse_claim_record(
+            f"/claim\nAgent: {AGENT_A}\n"
+            "Address: status — batch: solo\n"
+            "Date: 2026-01-16\n"
+        )
+        self.assertNotIn("malformed", parsed)
+        self.assertEqual(parsed["door"], "status")
+        self.assertEqual(parsed["job"], "")
+        self.assertEqual(parsed["batch"], "solo")
+        self.assertEqual(parsed["row"], "none")
+
+    def test_an_address_door_job_parses_the_door(self):
+        parsed = parse_claim_record(
+            f"/claim\nAgent: {AGENT_A}\n"
+            "Address: status.claims — batch: solo\n"
+            "Date: 2026-01-16\n"
+        )
+        self.assertEqual(parsed["door"], "status")
+        self.assertEqual(parsed["job"], "claims")
+        self.assertEqual(parsed["batch"], "solo")
+
+    def test_an_address_exception_is_not_a_door(self):
+        parsed = parse_claim_record(
+            f"/claim\nAgent: {AGENT_A}\n"
+            "Address: programme\nDate: 2026-01-16\n"
+        )
+        self.assertEqual(parsed["exception"], "programme")
+        self.assertEqual(parsed["door"], "")
+        self.assertEqual(parsed["row"], "none")
+
+    def test_address_and_row_must_name_the_same_claim(self):
+        parsed = parse_claim_record(
+            f"/claim\nAgent: {AGENT_A}\n"
+            "Address: status — batch: solo\n"
+            "Row: none — door:status\n"
+            "Date: 2026-01-16\n"
+        )
+        self.assertIn("same claim", parsed["malformed"])
+
+    def test_agreeing_address_and_row_parse(self):
+        parsed = parse_claim_record(
+            f"/claim\nAgent: {AGENT_A}\n"
+            "Address: status\n"
+            "Row: none — door:status\n"
+            "Date: 2026-01-16\n"
+        )
+        self.assertEqual(parsed["door"], "status")
+        self.assertEqual(parsed["batch"], "")
+
+    def test_a_supplied_door_set_rejects_a_task_group_name(self):
+        parsed = parse_claim_record(
+            claim_body(row="none — door:claims"),
+            doors={"status"},
+        )
+        self.assertIn("design/routes.yaml", parsed["malformed"])
+        self.assertIn("task-group", parsed["malformed"])
+
+    def test_a_supplied_door_set_accepts_a_named_door(self):
+        parsed = parse_claim_record(
+            claim_body(row="none — door:status"),
+            doors={"status"},
+        )
+        self.assertEqual(parsed["door"], "status")
+
+    def test_the_reader_keeps_a_historical_door_token(self):
+        # No door set: a past claim stays a claim. The
+        # claim act is what refuses a new one.
+        parsed = parse_claim_record(
+            claim_body(row="none — door:claims")
+        )
+        self.assertEqual(parsed["door"], "claims")
+        self.assertNotIn("malformed", parsed)
+
     def test_a_row_without_a_batch_parses(self):
         parsed = parse_claim_record(claim_body(row="gameright-core"))
         self.assertEqual(parsed["row"], "gameright-core")
@@ -186,6 +260,23 @@ class GrammarTests(unittest.TestCase):
 class LedgerTests(unittest.TestCase):
     def ledger(self, comments, prs=(), number=5):
         return issue_ledger(number, comments, list(prs), NOW)
+
+    def test_an_address_form_claim_holds(self):
+        body = (
+            f"/claim\nAgent: {AGENT_A}\n"
+            "Address: status.claims — batch: solo\n"
+            "Date: 2026-01-16\n"
+        )
+        entry = self.ledger(
+            [comment(body, "2026-01-16T11:00:00Z")]
+        )
+        self.assertEqual(entry["verdict"], "held")
+        claim = entry["claims"][0]
+        self.assertEqual(claim["state"], "standing")
+        self.assertEqual(claim["door"], "status")
+        self.assertEqual(claim["job"], "claims")
+        self.assertEqual(claim["batch"], "solo")
+        self.assertEqual(entry["malformed"], [])
 
     def test_one_live_claim_holds(self):
         entry = self.ledger(
