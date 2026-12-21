@@ -49,6 +49,9 @@ class Pool(unittest.TestCase):
         issue = next(i for i in plan.issues
                      if i.number == expected["issue"])
         self.assertEqual(issue.action, expected["issue_action"])
+        remainder = expected.get("remainder") or ""
+        if remainder:
+            self.assertEqual(issue.remainder, remainder)
 
         scrap = entry["scrap"]
         disp = pickup_disposition(
@@ -66,15 +69,20 @@ class Pool(unittest.TestCase):
             receipt.startswith(expected["receipt_head"]),
             receipt[:120])
 
+        close = ("the issue stays open on the remainder"
+                 if remainder else "closed in the specimen's form")
         acts = Acts(pickup="swept in the specimen's form",
                     receipt="derived and appended",
-                    close="closed in the specimen's form")
+                    close=close,
+                    remainder=remainder or None)
         record = derive_record(
             repo, pr, entry["checks"], None,
             {expected["issue"]: {"state": "closed"}},
             ("deleted", "the clone it stood in"), acts)
         self.assertIn(marker(repo, int(pr["number"]),
                              pr["merge_commit_sha"]), record)
+        if remainder:
+            self.assertIn(f"- Remainder: {remainder}", record)
 
 
 if __name__ == "__main__":
