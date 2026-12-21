@@ -1757,7 +1757,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
-    "bytes": 19437,
+    "bytes": 20081,
     "raises": [
       {
         "from": 18245,
@@ -1770,12 +1770,18 @@
         "to": 19437,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 19437,
+        "to": 20081,
+        "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
+        "issue": "#1690"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
-    "bytes": 34096,
+    "bytes": 35910,
     "raises": [
       {
         "from": 18674,
@@ -1794,6 +1800,12 @@
         "to": 34096,
         "reason": "journal open lock cure: schema-form guard, bounded lock retry, read-transaction close, and the gated specimen tests",
         "issue": "#1685"
+      },
+      {
+        "from": 34096,
+        "to": 35910,
+        "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
+        "issue": "#1690"
       }
     ]
   },
@@ -2027,7 +2039,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/standing.py",
-    "bytes": 21313,
+    "bytes": 31631,
     "raises": [
       {
         "from": null,
@@ -2046,6 +2058,12 @@
         "to": 21313,
         "reason": "journal open lock cure: schema-form guard, bounded lock retry, read-transaction close, and the gated specimen tests",
         "issue": "#1685"
+      },
+      {
+        "from": 21313,
+        "to": 31631,
+        "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
+        "issue": "#1690"
       }
     ]
   },
@@ -2301,7 +2319,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_journal_postgres.py",
-    "bytes": 24770,
+    "bytes": 28026,
     "raises": [
       {
         "from": 11882,
@@ -2326,6 +2344,12 @@
         "to": 24770,
         "reason": "the Postgres journal test reset drops the census counter with the counted table, and its naming comment",
         "issue": "#1684"
+      },
+      {
+        "from": 24770,
+        "to": 28026,
+        "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
+        "issue": "#1690"
       }
     ]
   },
@@ -2410,6 +2434,18 @@
         "to": 18436,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_standing.py",
+    "bytes": 15997,
+    "raises": [
+      {
+        "from": null,
+        "to": 15997,
+        "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
+        "issue": "#1690"
       }
     ]
   },
@@ -2669,7 +2705,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1940421,
+    "bytes": 1964272,
     "raises": [
       {
         "from": 1430600,
@@ -2832,6 +2868,12 @@
         "to": 1940421,
         "reason": "the pidfd poll test hermeticity fix grows the signal component by its added lines",
         "issue": "#1609"
+      },
+      {
+        "from": 1940421,
+        "to": 1964272,
+        "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
+        "issue": "#1690"
       }
     ]
   }
