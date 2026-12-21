@@ -114,7 +114,15 @@ class JournalConnectionLost(RuntimeError):
 #: objects' standing from the catalogs and requests no lock
 #: on the events table past a reader's. Bump this when a
 #: migration's own form changes.
-SCHEMA_FORM = 1
+#:
+#: Form 2 (GR #1690) adds the occurred-at index the journal
+#: panel's hour counts off, and the standing prime: the
+#: migration derives the page's rows from the log once,
+#: where they were never derived — the form's standing
+#: check therefore also reads the prime's completion
+#: record, and an already-primed deployment's open stamps
+#: nothing and replays nothing.
+SCHEMA_FORM = 2
 
 #: The open's lock bound (GR #1685): every lock an open's
 #: schema section waits for is waited for at most this long
@@ -295,6 +303,8 @@ class PostgresJournal:
                     " ON events(dedupe_key)"
                 )
             from .standing import ensure as ensure_standing
+            from .standing import prime as prime_standing
+            from .standing import primed as standing_primed
 
             ensure_standing(db, postgres=True, migrate=migrate)
             # The state view's schema (GR #1260): versioned
@@ -304,6 +314,19 @@ class PostgresJournal:
             # build's form.
             for statement in stateview.SCHEMA_STATEMENTS:
                 db.execute(statement)
+            if migrate and not standing_primed(db, postgres=True):
+                # The prime (GR #1690): derive the page's
+                # rows from the log, once, inside the
+                # migration window — its chunk commits land
+                # as they go (the section's statements are
+                # idempotent, and a retry re-derives whole
+                # rather than trusting a prefix, the record
+                # being absent), and its locks are this
+                # session's bounded ones: a wedged reader
+                # refuses the window with the named error,
+                # never a hang, as the section's other
+                # statements do.
+                prime_standing(db, postgres=True)
             if migrate:
                 db.execute(
                     "INSERT INTO journal_schema_form (id, form)"
@@ -334,14 +357,29 @@ class PostgresJournal:
         ).fetchone()
         if row is None or int(row[0]) < SCHEMA_FORM:
             return False
-        for name in ("events_dedupe", "events_by_type", "events_by_repo"):
+        for name in (
+            "events_dedupe", "events_by_type", "events_by_repo",
+            "events_by_occurred",
+        ):
             if db.execute(
                 "SELECT 1 FROM pg_class WHERE relname = %s", (name,)
             ).fetchone() is None:
                 return False
-        return db.execute(
+        if db.execute(
             "SELECT 1 FROM pg_trigger"
             " WHERE tgname = 'events_census_ins' AND NOT tgisinternal"
+        ).fetchone() is None:
+            return False
+        # Form 2's prime record (GR #1690): the rows'
+        # derivation stands completed, or the form does
+        # not — the table is this build's ensure's, so its
+        # absence is itself a not-standing read.
+        prime_table = db.execute(
+            "SELECT to_regclass('standing_prime')").fetchone()
+        if prime_table is None or prime_table[0] is None:
+            return False
+        return db.execute(
+            "SELECT 1 FROM standing_prime WHERE id = 1"
         ).fetchone() is not None
 
     # -- the connection supervision (GR #1535) -------------

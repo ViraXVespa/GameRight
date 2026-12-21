@@ -8,8 +8,9 @@ The step runs in append order. The fold sorts by
 ``occurred_at`` and then seq before it steps. A corpus
 appended in that order agrees with the fold. The rows
 accumulate every projected event; they are not a fresh
-window fold, and a journal that already holds ``gpu.*``
-events is not replayed.
+window fold. A journal whose rows were never derived is
+replayed once by the prime (GR #1690, standing.prime),
+through this same step.
 """
 
 from __future__ import annotations

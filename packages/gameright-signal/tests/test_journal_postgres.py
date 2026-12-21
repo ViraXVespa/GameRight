@@ -338,6 +338,81 @@ class PostgresJournalTests(unittest.TestCase):
         assert journal.connection_state() == ("ok", None)
         assert journal.verify().ok
 
+    def test_standing_prime_restores_the_rows_at_open(self):
+        # GR #1690's specimen, reversed: a journal whose
+        # standing rows are wiped under it — the #1656
+        # switch's own state, rows never derived over a
+        # standing log — derives them at the next open,
+        # inside the migration window, and stamps form 2;
+        # the open after performs no replay.
+        import psycopg
+
+        def worker(i, kind, at):
+            return make_event(
+                kind, occurred_at=at, observed_at=at,
+                provenance="reported", source_key=f"prime:{i}",
+                source_record={}, ingress="test",
+                repo="ViraXVespa/GameRight", worker="w1",
+                sub_contact="GameRight desk", summary=kind,
+                line="Primed worker")
+
+        conn = psycopg.connect(self.dsn, autocommit=True)
+        for tbl in (
+            "events", "journal_census", "journal_schema_form",
+            "standing_prime", "standing_workers", "standing_items",
+            "standing_desks", "standing_triggers", "standing_kinds",
+            "standing_samples", "standing_figure_hits",
+            "standing_gpu",
+        ):
+            conn.execute(f"DROP TABLE IF EXISTS {tbl} CASCADE")
+        conn.close()
+        journal = PostgresJournal(self.dsn)
+        self._journals.append(journal)
+        journal.append(worker(1, "worker.started", 3000.0))
+        journal.append(worker(2, "worker.started", 3010.0))
+        _head, record = journal.standing_record(3020.0)
+        assert record["counts"]["workers"] == 1
+        journal.close()
+        conn = psycopg.connect(self.dsn, autocommit=True)
+        samples = conn.execute(
+            "SELECT COUNT(*) FROM standing_samples").fetchone()[0]
+        assert samples == 2
+        for tbl in (
+            "standing_workers", "standing_items", "standing_desks",
+            "standing_triggers", "standing_kinds",
+            "standing_samples", "standing_figure_hits",
+            "standing_gpu", "standing_prime",
+        ):
+            conn.execute(f"DELETE FROM {tbl}")
+        conn.execute("DELETE FROM journal_schema_form")
+        conn.close()
+        primed = PostgresJournal(self.dsn)
+        self._journals.append(primed)
+        _head, record = primed.standing_record(3020.0)
+        assert record["counts"]["workers"] == 1, record["counts"]
+        worker_row = record["workers"]["GameRight desk|w1"]
+        assert worker_row["open"]
+        assert worker_row["face"]["line"] == "Primed worker"
+        conn = psycopg.connect(self.dsn, autocommit=True)
+        assert conn.execute(
+            "SELECT COUNT(*) FROM standing_samples"
+        ).fetchone()[0] == samples
+        assert conn.execute(
+            "SELECT form FROM journal_schema_form WHERE id = 1"
+        ).fetchone()[0] == 2
+        assert conn.execute(
+            "SELECT primed_through FROM standing_prime WHERE id = 1"
+        ).fetchone()[0] == 2
+        conn.close()
+        primed.close()
+        again = PostgresJournal(self.dsn)
+        self._journals.append(again)
+        conn = psycopg.connect(self.dsn, autocommit=True)
+        assert conn.execute(
+            "SELECT COUNT(*) FROM standing_samples"
+        ).fetchone()[0] == samples
+        conn.close()
+
     def test_open_journal_dispatches_on_the_denomination(self):
         # self.dsn is a keyword conninfo (make_conninfo's form);
         # the maintenance DSN is the URI form. Both denominate

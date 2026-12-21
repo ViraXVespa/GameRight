@@ -240,9 +240,20 @@ class SqliteJournal:
             "CREATE UNIQUE INDEX IF NOT EXISTS events_dedupe ON events(dedupe_key)"
         )
         from .standing import ensure as ensure_standing
+        from .standing import prime as prime_standing
+        from .standing import primed as standing_primed
 
         ensure_standing(self._db, postgres=False)
         self._db.commit()
+        if not standing_primed(self._db, postgres=False):
+            # The prime (GR #1690): a journal whose standing
+            # rows were never derived from its log derives
+            # them at this open, once — the same rule the
+            # Postgres store's migration window carries, in
+            # this store's single-connection form. A journal
+            # born empty records the prime at zero and never
+            # replays; a primed journal's open is untouched.
+            prime_standing(self._db, postgres=False)
         row = self._db.execute("SELECT chain FROM events ORDER BY seq DESC LIMIT 1").fetchone()
         self._last_chain = row[0] if row else GENESIS
         self._frontier = ChainFrontier()
