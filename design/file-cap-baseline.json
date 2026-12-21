@@ -568,9 +568,17 @@
   "bytes": 17358
  },
  {
-  "path": "packages/gameright-core/tests/test_found.py",
-  "bytes": 42230
- },
+    "path": "packages/gameright-core/tests/test_found.py",
+    "bytes": 43212,
+    "raises": [
+      {
+        "from": 42230,
+        "to": 43212,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_generate.py",
   "bytes": 19890
@@ -1034,9 +1042,17 @@
   "bytes": 29032
  },
  {
-  "path": "packages/gameright-godot/tests/test_prove.py",
-  "bytes": 37774
- },
+    "path": "packages/gameright-godot/tests/test_prove.py",
+    "bytes": 38725,
+    "raises": [
+      {
+        "from": 37774,
+        "to": 38725,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-godot/tests/test_ship.py",
   "bytes": 46633
@@ -1266,9 +1282,17 @@
   "bytes": 24381
  },
  {
-  "path": "packages/gameright-prove/tests/test_diffsemantics.py",
-  "bytes": 12745
- },
+    "path": "packages/gameright-prove/tests/test_diffsemantics.py",
+    "bytes": 13369,
+    "raises": [
+      {
+        "from": 12745,
+        "to": 13369,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-prove/tests/test_facadegraph.py",
   "bytes": 11405
@@ -2085,7 +2109,7 @@
   },
  {
     "component": "core",
-    "bytes": 5362377,
+    "bytes": 5363359,
     "raises": [
       {
         "from": 5250151,
@@ -2134,6 +2158,12 @@
         "to": 8610766,
         "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
         "issue": "#1586"
+      },
+      {
+        "from": 5362377,
+        "to": 5363359,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
       }
     ]
   },
@@ -2142,9 +2172,17 @@
   "bytes": 874858
  },
  {
-  "component": "godot",
-  "bytes": 636474
- },
+    "component": "godot",
+    "bytes": 637425,
+    "raises": [
+      {
+        "from": 636474,
+        "to": 637425,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      }
+    ]
+  },
  {
   "component": "godot-shot",
   "bytes": 531633
@@ -2162,17 +2200,23 @@
   "bytes": 501914
  },
  {
-  "component": "prove",
-  "bytes": 1352639,
-  "raises": [
-   {
-    "from": 1319315,
-    "to": 1352639,
-    "reason": "prove",
-    "issue": "#1563"
-   }
-  ]
- },
+    "component": "prove",
+    "bytes": 1353790,
+    "raises": [
+      {
+        "from": 1319315,
+        "to": 1352639,
+        "reason": "prove",
+        "issue": "#1563"
+      },
+      {
+        "from": 1352639,
+        "to": 1353790,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      }
+    ]
+  },
  {
     "component": "signal",
     "bytes": 1813758,

@@ -109,6 +109,16 @@ class AffectedTests(unittest.TestCase):
             found.fields["selected"], ["tests.test_always", "tests.test_thing"]
         )
 
+    def test_module_form_always_run_selects_the_same_suite(self):
+        # Issue #1316: module form selects the same suite, no NameError.
+        text = DECLARATION.replace(
+            "always_run: [tests/test_always.py]", "always_run: [tests.test_always]")
+        write(self.root, "design/affected.yaml", text)
+        found = self.select(["other/thing.py"], pr=True)
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(
+            found.fields["selected"], ["tests.test_always", "tests.test_thing"])
+
     def test_all_selects_whole_suite(self):
         found = self.select(["docs/guide.md"], all_tests=True)
         self.assertEqual(len(found.fields["selected"]), 4)
