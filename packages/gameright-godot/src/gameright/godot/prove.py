@@ -97,8 +97,15 @@ def _emit(ctx, found: Found) -> tuple[str, dict]:
 
 
 def _gd_files(root: Path) -> list[Path]:
+    # .coupling/ is the transient partner checkout (issue #1289),
+    # not this tree. Its scripts stay out of cap, the dupe
+    # scan and the stray scan. stray_ok acquits the stray rule
+    # only, so it is not the exclusion.
     out = []
     for dirpath, filenames in _walk(root):
+        rel = _rel(root, dirpath)
+        if rel == ".coupling" or rel.startswith(".coupling/"):
+            continue
         for name in filenames:
             if name.endswith(".gd"):
                 out.append(dirpath / name)
@@ -173,18 +180,11 @@ def script_cap(
     conflict to resolve by hand.
 
     With `change_base` naming a git ref, the judgement is a
-    change judgement instead (issue #873), file-cap's form
-    carried to this check: the change is judged against the
-    baseline as it stands at that ref — the base's baselines
-    — with the working file read only as claims (an upward
-    claim applies where its raise records chain from the
-    base value to the claimed value). New and grown debt
-    against that anchor fails, as the change's own; stale is
-    reported and never taxed, because it banks at landing.
-    Strays are not baseline debt in any form and fail as
-    they always have. The change form joins no save, no
-    --baseline-base, no disabled baseline and no --limit
-    slice.
+    change judgement (issue #873): judged against the baseline
+    at that ref, the working file read only as claims. New and
+    grown debt fails; stale is reported and never taxed. Strays
+    fail as they always have. The change form joins no save,
+    no --baseline-base, no disabled baseline and no --limit.
     """
     if limit < 0:
         return Found(

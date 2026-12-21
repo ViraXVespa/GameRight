@@ -185,6 +185,21 @@ class ParseRoutesTests(unittest.TestCase):
         )
         self.assertEqual(data["doors"]["ui"]["jobs"], ["pause", "settings"])
 
+    def test_trailing_comment_outside_quotes_is_not_the_scalar(self):
+        # Issue #1254: a trailing ` #` outside quotes is not the scalar.
+        pair = "depthdriver/smoke/media.py|sound.wav"
+        bare = f'checks:\n  diff-drift:\n    allow:\n      - "{pair}"\n'
+        marked = bare[:-1] + "  # release-check: allow (deliberate)\n"
+        self.assertEqual(parse_routes(marked), parse_routes(bare))
+        self.assertEqual(parse_routes(marked)["checks"]["diff-drift"]["allow"], [pair])
+        scan = found_module._subset_scan_problem
+        self.assertEqual(scan(marked, "prove-rules", lambda s: s[:80]), "")
+        kept = parse_routes('title: "PR #1023"\nplain: foo#bar\n')
+        self.assertEqual((kept["title"], kept["plain"]), ("PR #1023", "foo#bar"))
+        flow = f'allow: ["{pair}"]  # release-check: allow (deliberate)\n'
+        self.assertEqual(parse_routes(flow)["allow"], [pair])
+        self.assertEqual(scan(flow, "prove-rules", lambda s: s[:80]), "")
+
     def test_empty_flow_list_is_an_empty_list(self):
         data = parse_routes("doors:\n  ui:\n    jobs: []\n")
         self.assertEqual(data["doors"]["ui"]["jobs"], [])
