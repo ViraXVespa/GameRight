@@ -20,8 +20,8 @@ from dataclasses import dataclass
 
 from gameright.core.statusprcompose import assemble
 
-from .landingclose import (
-    checks_summary, closing_refs, marker, prove_summary)
+from .landingclose import closing_refs, marker, prove_summary
+from .landingread import checks_account
 
 
 @dataclass
@@ -35,6 +35,7 @@ class Acts:
     receipt: str
     close: str
     successor: str | None = None
+    remainder: str | None = None
 
 
 def derive_record(repo: str, pr_payload: dict,
@@ -69,6 +70,8 @@ def derive_record(repo: str, pr_payload: dict,
     lines.append(f"- Receipt: {acts.receipt}")
     if acts.successor:
         lines.append(f"- Successor: {acts.successor}")
+    if acts.remainder:
+        lines.append(f"- Remainder: {acts.remainder}")
     lines.append(f"- Close: {acts.close}")
     lines.append("")
     lines.append(marker(repo, number,
@@ -96,5 +99,5 @@ def derive_receipt(repo: str, pr_payload: dict,
         flat = " ".join(summary.split())
         parts.append(flat)
     parts.append(f"Merged {pr_payload.get('merged_at')}; "
-                 f"{checks_summary(checks_payload)}.")
+                 f"{checks_account(checks_payload, pr_payload.get('merged_at'))}.")
     return " ".join(parts)
