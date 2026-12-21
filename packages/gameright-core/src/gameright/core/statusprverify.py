@@ -72,14 +72,9 @@ The derivation is the skill's fixed rules, unchanged:
   stated separately and the merge verdict is their
   conjunction — settled green AND mergeable, or not
   mergeable, with every reason named;
-- the PR read's own text is body-scanned for the
-  phrases GitHub's auto-close parser acts on (issue
-  #787, ``statusprscan``): a closing keyword beside
-  an issue reference — negated or not, the parser
-  reads the keyword — is flagged on the verdict as
-  a named section, before merge; the scan flags and
-  never blocks, and where the read carries no body
-  it states itself unrun;
+- the PR read's text is body-scanned (issue #787,
+  ``statusprscan``): a closing keyword beside an
+  issue reference is flagged and never blocks;
 - after the merge, the same command judges the
   landing from fresh reads: a PR read standing
   closed with a merge instant is the PR merged; an
@@ -112,7 +107,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .statusprjudge import judge
+from .statusprjudge import check_facts, judge, pr_facts
 
 # The standing text the refused-route guard judges:
 # this module's own docstring, which carries the
@@ -170,6 +165,26 @@ def _read_arg(ctx, name: str) -> tuple[object | None, str | None]:
     return load_read(Path(raw).expanduser())
 
 
+def _judged_table(checks_payload, pr_payload) -> list[str]:
+    """Kept runs, one row each: name, status, conclusion (issue #1236)."""
+    pr = None
+    if pr_payload is not None:
+        pr, problem = pr_facts(pr_payload)
+        if problem is not None:
+            return []
+    head = pr["head_sha"] if pr else None
+    kept, _contests, _losses, problem = check_facts(checks_payload, head)
+    if problem or not kept:
+        return []
+    rows = ["PR verify: judged checks: name, status, conclusion"]
+    for fact in kept:
+        conclusion = fact["conclusion"]
+        if conclusion is None:
+            conclusion = "none"
+        rows.append(f"{fact['name']}\t{fact['status']}\t{conclusion}")
+    return rows
+
+
 def pr_verify(ctx) -> tuple[str, dict]:
     """Handler for ``gameright status pr-verify``.
 
@@ -211,6 +226,8 @@ def pr_verify(ctx) -> tuple[str, dict]:
             "sweep that produces such a read stands down under this "
             "posture (issue #944)."
         )
+    for line in _judged_table(checks_payload, pr_payload):
+        ctx.out.line(line)
     for line in found.lines:
         ctx.out.line(line)
     return found.status, dict(found.fields)

@@ -2085,7 +2085,7 @@
   },
  {
     "component": "core",
-    "bytes": 5362377,
+    "bytes": 5374943,
     "raises": [
       {
         "from": 5250151,
@@ -2134,6 +2134,12 @@
         "to": 8610766,
         "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
         "issue": "#1586"
+      },
+      {
+        "from": 5362377,
+        "to": 5374943,
+        "reason": "the changelog check certifies a labelled slug rename and status pr-verify prints the judged per-check table, with their tests (issue #1294, issue #1236)",
+        "issue": "#1294"
       }
     ]
   },
