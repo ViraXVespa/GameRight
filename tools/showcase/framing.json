@@ -30,6 +30,11 @@
       "package": "gameright-core",
       "docs": "docs/core.md"
     },
+    "doc mcp-fresh": {
+      "produces": "The stale-serve read as a command: launches its own serve and reads, in one session, the version the serve carries and its distance from landed main — the served checkout's head against origin/main, or the installed build's provenance where no checkout stands behind it — then refuses or refreshes a stale serve for a setup or a walk, and says which; a serve that names a version and no distance has not reported its distance, and the form refuses.",
+      "package": "gameright-core",
+      "docs": "docs/core.md"
+    },
     "doc mcp-verify": {
       "produces": "The attach-and-verify check as a command: one session against a running MCP server, its served surface, identity and version read back and diffed against this tree's generated catalogue — roots and per-root op counts — with one read-class dispatch probe, the lag verdict printed in plain words and the lagging side named; an unreadable surface refuses plainly with no verdict.",
       "package": "gameright-core",
