@@ -1002,9 +1002,9 @@
   "bytes": 49759
  },
  {
-  "path": "packages/gameright-godot/src/gameright/godot/ship.py",
-  "bytes": 67626
- },
+    "path": "packages/gameright-godot/src/gameright/godot/ship.py",
+    "bytes": 66565
+  },
  {
   "path": "packages/gameright-godot/src/godot_qa/dupes.py",
   "bytes": 14748
@@ -2148,9 +2148,17 @@
   "bytes": 874858
  },
  {
-  "component": "godot",
-  "bytes": 636474
- },
+    "component": "godot",
+    "bytes": 651532,
+    "raises": [
+      {
+        "from": 636474,
+        "to": 651532,
+        "reason": "ship 4.8 version parse and declared-engine pin choice, split out of ship.py",
+        "issue": "#1321"
+      }
+    ]
+  },
  {
   "component": "godot-shot",
   "bytes": 531633
