@@ -233,7 +233,16 @@ def _run_claim(
             "accepts no free-typed Row. Record the row "
             "in the body first, then claim.",
         )
-    row_line, refusal = text.derive_row(derivation, batch)
+    doors = None
+    door_note = ""
+    if (
+        derivation.get("kind") == "none"
+        and str(derivation.get("reason") or "").startswith("door:")
+    ):
+        doors, door_note = text.declared_doors(repo)
+    row_line, refusal = text.derive_row(
+        derivation, batch, doors, door_note
+    )
     if refusal:
         return act.fail("no-row", refusal)
     if derivation["kind"] == "row":

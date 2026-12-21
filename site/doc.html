@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 209 commands · sha256: 78f4f7bae99edd54be824d740417f334caaf51a256d4eb859715855dc08c0180 -->
+<!-- producer: gameright 0.3.9 · registry: 210 commands · sha256: 543f72b9eff277d7b4453a3edfee0a9755cea5593b227880867847fef65e2c0a -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -76,6 +76,16 @@ RESULT INFO action=next base=0.1.6 base_from=changelog version=0.2.0 ships=yes</
 <p>Serve the command registry as an MCP server over stdio: every command as a tool, read-only unless --write.</p>
 <p class="label">What it produces</p>
 <p>Serves the registry as MCP tools over stdio — this catalog&#x27;s commands, as tools — read-only by default; write commands refuse plainly unless --write is passed.</p>
+<p class="label">Who it is for</p>
+<p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-core</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/core.md">the core docs</a> · <a href="https://pypi.org/project/gameright-core/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-doc-mcp-fresh" data-command="doc mcp-fresh">
+<h3><code>gameright doc mcp-fresh</code></h3>
+<p>Read the version an attached MCP serve carries and its distance from landed main — the served checkout&#x27;s head against origin/main, or the installed build&#x27;s provenance where no checkout stands behind the serve — then refuse or refresh a stale serve for a setup or a walk, and say which.</p>
+<p class="label">What it produces</p>
+<p>Read the version an attached MCP serve carries and its distance from landed main — the served checkout&#x27;s head against origin/main, or the installed build&#x27;s provenance where no checkout stands behind the serve — then refuse or refresh a stale serve for a setup or a walk, and say which.</p>
 <p class="label">Who it is for</p>
 <p class="who">For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog — the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)</p>
 <p class="label">Try it</p>

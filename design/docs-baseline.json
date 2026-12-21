@@ -205,7 +205,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 44964,
+    "bytes": 44928,
     "raises": [
       {
         "from": null,
@@ -403,7 +403,7 @@
  },
  {
     "path": "docs/core.md",
-    "bytes": 39878,
+    "bytes": 41028,
     "raises": [
       {
         "from": 15484,
@@ -572,6 +572,12 @@
         "to": 39878,
         "reason": "generic MCP and Grok pages re-derived over current main",
         "issue": "#1601"
+      },
+      {
+        "from": 39878,
+        "to": 41028,
+        "reason": "the MCP freshness read and the setup and walk forms (GR #1665)",
+        "issue": "#1665"
       }
     ]
   },
@@ -1763,7 +1769,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 148198,
+    "bytes": 149293,
     "raises": [
       {
         "from": 63392,
@@ -1974,6 +1980,12 @@
         "to": 148198,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
+      },
+      {
+        "from": 148198,
+        "to": 149293,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
@@ -2063,7 +2075,7 @@
  },
  {
     "component": "doors",
-    "bytes": 73598,
+    "bytes": 73562,
     "raises": [
       {
         "from": null,
@@ -2171,7 +2183,7 @@
   },
  {
     "component": "guides",
-    "bytes": 874658,
+    "bytes": 878983,
     "raises": [
       {
         "from": null,
@@ -3018,6 +3030,18 @@
         "to": 874658,
         "reason": "Grok Build shares the deployment publish token; the walk no longer mints a surface token",
         "issue": "#1318"
+      },
+      {
+        "from": 874658,
+        "to": 877888,
+        "reason": "the MCP freshness read and the setup and walk forms (GR #1665)",
+        "issue": "#1665"
+      },
+      {
+        "from": 877888,
+        "to": 878983,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },

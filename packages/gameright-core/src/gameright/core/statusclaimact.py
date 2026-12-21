@@ -56,9 +56,17 @@ def live_claims(entry: dict | None) -> list[dict]:
 
 
 def scope_words(claim: dict) -> str:
-    if claim["door"]:
-        return f"door {claim['door']} (no row)"
-    if claim["batch"]:
+    door = claim.get("door") or ""
+    job = claim.get("job") or ""
+    if door:
+        name = f"{door}.{job}" if job else door
+        if claim.get("batch"):
+            return f"door {name}, batch {claim['batch']}"
+        return f"door {name} (no row)"
+    exception = claim.get("exception") or ""
+    if exception:
+        return f"no door ({exception})"
+    if claim.get("batch"):
         return f"row {claim['row']}, batch {claim['batch']}"
     return f"row {claim['row']}"
 
@@ -172,12 +180,22 @@ class Act:
             record.get("body"),
             [c.get("body") for c in comments if isinstance(c, dict)],
         )
-        row_line, refusal = text.derive_row(derivation, batch)
+        doors = None
+        door_note = ""
+        if (
+            derivation is not None
+            and derivation.get("kind") == "none"
+            and str(derivation.get("reason") or "").startswith("door:")
+        ):
+            doors, door_note = text.declared_doors(repo)
+        row_line, refusal = text.derive_row(
+            derivation, batch, doors, door_note
+        )
         if refusal:
             return self.fail("no-row", refusal)
         date_text = self.moment.date().isoformat()
         body = text.claim_block(agent, row_line, date_text, note)
-        parsed = statusclaims.parse_claim_record(body)
+        parsed = statusclaims.parse_claim_record(body, doors)
         if parsed is None or "malformed" in parsed:
             # By construction this cannot happen; the
             # check stands so a composed block is never
