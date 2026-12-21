@@ -705,8 +705,10 @@ class SignalingPageTests(unittest.TestCase):
         self.assertNotIn("function workLineFor", page)
         self.assertIn("function workerPanelBody", page)
         self.assertIn("d.workers.filter(w => w.open)", page)
-        self.assertIn('if (face.line) box.appendChild('
-                      'el("span", "vline", face.line));', page)
+        self.assertIn('const past = linePastLabel(n.label, face.line);',
+                      page)
+        self.assertIn('if (past) box.appendChild('
+                      'el("span", "vline", past));', page)
         self.assertIn('"Phase: " + PHASE_WORDS[ph.phase]', page)
         self.assertIn('" — stated by the worker"', page)
         self.assertIn('"Door: " + door', page)
@@ -1083,6 +1085,23 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('e.provenance === "reported"', page)
         self.assertIn("function triggerFiring(", page)
         self.assertIn("function triggerSection(", page)
+        self.assertNotIn("still being built", page)
+        self.assertNotIn("is being built", page)
+        self.assertNotIn(
+            "no consumer carries it onward yet", page)
+        self.assertIn(
+            "Delivered to the seat holding the work through "
+            "the board-event router.", page)
+        self.assertIn("in the last hour", page)
+        self.assertIn("function linePastLabel(", page)
+        for key in (
+                "journal-store", "signal-serve",
+                "github-access-token", "github-webhook",
+                "emit-door", "publish-door",
+                "staffing-evaluation", "board-router",
+                "wiring-consumer", "deployment-updater",
+                "wake-delivery", "signal-page"):
+            self.assertIn(f'key: "{key}"', page)
 
     def test_the_triggers_view_states_are_three_visible_states(self):
         # A firing, a silence, and a failure are three
