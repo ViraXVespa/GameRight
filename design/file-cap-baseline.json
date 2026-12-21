@@ -1729,7 +1729,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 63059,
+    "bytes": 63234,
     "raises": [
       {
         "from": 57162,
@@ -1754,6 +1754,12 @@
         "to": 63059,
         "reason": "README.md",
         "issue": "#1436"
+      },
+      {
+        "from": 63059,
+        "to": 63234,
+        "reason": "the page fold closes a worker on worker.departed",
+        "issue": "#1609"
       }
     ]
   },
@@ -2163,7 +2169,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1823896,
+    "bytes": 1824987,
     "raises": [
       {
         "from": 1430600,
@@ -2259,6 +2265,12 @@
         "from": 1803869,
         "to": 1823896,
         "reason": "the departure supervisor and its journal-equality tests (GR #1609, GR #1584)",
+        "issue": "#1609"
+      },
+      {
+        "from": 1823896,
+        "to": 1824987,
+        "reason": "the page fold closes a worker on worker.departed",
         "issue": "#1609"
       }
     ]

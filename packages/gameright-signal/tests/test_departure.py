@@ -169,6 +169,29 @@ class DepartureTests(unittest.TestCase):
         self.assertIn("seat", open_members([start], pool))
         self.assertEqual(open_members([start, left], pool), {})
 
+    def test_the_page_fold_closes_the_worker_on_departure(self):
+        from gameright.signal.statefold import Fold, type_class
+
+        fold = Fold()
+        started = {
+            "type": "worker.started", "worker": "seat",
+            "sub_contact": "Build", "occurred_at": 1.0,
+            "provenance": "reported", "summary": "seat started",
+        }
+        left = {
+            "type": "worker.departed", "worker": "seat",
+            "sub_contact": "Build", "occurred_at": 2.0,
+            "provenance": "derived", "summary": "seat departed",
+        }
+        fold.add(started)
+        fold.finish()
+        open_workers = [w for w in fold.workers.values() if w["open"]]
+        self.assertEqual(len(open_workers), 1)
+        fold.add(left)
+        fold.finish()
+        self.assertFalse(any(w["open"] for w in fold.workers.values()))
+        self.assertEqual(type_class("worker.departed"), "terminal")
+
     def test_main_appends_one_and_prints_no_path(self):
         path = Path(self._tmpdir.name) / "cli.db"
         out, err = io.StringIO(), io.StringIO()
