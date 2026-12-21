@@ -68,17 +68,18 @@ class CliDispatchTests(unittest.TestCase):
         root = self.tmp_path / "deployment"
         code, out = _run(
             ["signal", "setup", "--root", str(root), "--repos", R,
-             "--agents", "orchestrator,demo"],
+             "--agents", "orchestrator"],
             logs,
         )
         assert code == 0 and "RESULT PASS" in out
         token = _token_from_output(out, "orchestrator")
 
         code, out = _run(["signal", "token", "list", "--deployment", str(root)], logs)
-        assert code == 0 and "orchestrator" in out and "demo" in out
+        assert code == 0 and "orchestrator" in out and "demo" not in out
         code, out = _run(
             ["signal", "token", "issue", "--deployment", str(root), "--agent", "page"], logs)
-        assert code == 0 and "shown once" in out
+        assert code != 0 and "one publish token per deployment" in out
+        assert "does not mint a token per surface" in out
 
         # Serve through the CLI in a thread (it is a server; the
         # thread is the test's, the port a free one it picked).
@@ -107,9 +108,14 @@ class CliDispatchTests(unittest.TestCase):
         # (GR #1535): ok here, named so a recovering store's
         # answer differs in kind, not in shape.
         verified_at = health.pop("chain_verified_at")
-        assert verified_at > 0
+        # Health names the census. The chain walk is the
+        # pump's, so the frontier may still stand at 0.
+        assert verified_at >= 0
+        through = health.pop("chain_verified_through")
+        assert through in (0, 1)
+        if through:
+            assert verified_at > 0
         assert health == {"events": 1, "chain_ok": True,
-                          "chain_verified_through": 1,
                           "chain_first_bad_seq": None,
                           "store": "ok", "store_detail": ""}
 
@@ -147,7 +153,7 @@ class CliDispatchTests(unittest.TestCase):
         assert code != 0 and "name the repos" in out
 
     def test_publish_with_a_leading_dash_token_via_cli(self):
-        # Issue #1110: token issue draws from the urlsafe alphabet,
+        # Issue #1110: TokenStore.issue draws from the urlsafe alphabet,
         # whose tokens open with "-" one draw in ~64; argparse read
         # such a token, passed in the documented space form, as an
         # option string and died with "expected one argument" — the

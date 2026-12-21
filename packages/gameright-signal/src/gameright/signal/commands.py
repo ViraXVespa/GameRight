@@ -28,7 +28,9 @@ from .gpuaccount import compute_account, render_account
 from .metrics import compute_measures, render_measures
 from .privacy import MARKS_FILENAME, derive_marks, write_marks
 from .publish import publish_event, serve
-from .setup import SETUP_STEPS, guided_root, load_deployment, run_setup
+from .setup import (
+    ONE_TOKEN_REASON, SETUP_STEPS, guided_root, load_deployment, run_setup,
+)
 from .sources import FileGates
 from .staffing import evaluate, parse_pools
 from .sources_live import GhBoardActs, GhGitHubSource
@@ -994,6 +996,16 @@ def wake_script_cmd(ctx) -> tuple[str, dict]:
 
 def token_cmd(ctx) -> tuple[str, dict]:
     action = str(getattr(ctx.args, "action", "") or "")
+    # The per-agent issue path is refused (GR #1659). Setup
+    # issued the deployment's one token. A later name is not
+    # a second bearer, and the running serve would not load
+    # it until it read the table again.
+    if action == "issue":
+        return _emit(ctx, Found(
+            lines=[ONE_TOKEN_REASON],
+            status="FAIL",
+            fields={"ok": False, "reason": "one publish token per deployment"},
+        ))
     tokens_path = getattr(ctx.args, "tokens", None)
     deployment = getattr(ctx.args, "deployment", None)
     if deployment and not tokens_path:
@@ -1003,12 +1015,6 @@ def token_cmd(ctx) -> tuple[str, dict]:
                                 status="FAIL", fields={"ok": False}))
     store = TokenStore(tokens_path)
     agent = getattr(ctx.args, "agent", "") or ""
-    if action == "issue":
-        token = store.issue(agent)
-        return _emit(ctx, Found(
-            lines=[f"token for {agent} — shown once: {token}"],
-            status="PASS", fields={"agent": agent, "token": token},
-        ))
     if action == "revoke":
         revoked = store.revoke(agent)
         return _emit(ctx, Found(lines=[f"revoked {agent}: {revoked}"],

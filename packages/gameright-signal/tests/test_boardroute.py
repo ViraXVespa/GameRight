@@ -63,6 +63,15 @@ class BoardRouteTests(unittest.TestCase):
     def rows(self, desk="GameRight"):
         return self.store.undelivered(desk)
 
+    def hold(self, number, agent, at=T0):
+        """An issue row, then the claim that references it."""
+        self.store.table_issue_row({
+            "repo": R, "number": number, "title": f"issue {number}",
+            "state": "open", "labels": [], "milestone": "",
+            "updated_at": at, "body": "",
+        })
+        self.store.set_claim(R, number, agent, taken=True, at=at)
+
     # -- the filing's specimens, in its own form ---------
 
     def test_an_author_comment_on_an_unheld_issue_reaches_the_owning_desk(self):
@@ -121,7 +130,7 @@ class BoardRouteTests(unittest.TestCase):
     # -- held routing, unchanged --------------------------
 
     def test_a_comment_on_held_work_names_its_holder_and_no_default(self):
-        self.store.set_claim(R, 1172, "seat-a", taken=True, at=T0)
+        self.hold(1172, "seat-a")
         event = ev("comment.created",
                    refs={"issue": 1172, "author": "ViraXVespa"},
                    source_key="github:comment:3")
@@ -135,7 +144,7 @@ class BoardRouteTests(unittest.TestCase):
         self.assertNotIn("routed", row["refs"])
 
     def test_a_released_claim_routes_by_the_default_again(self):
-        self.store.set_claim(R, 1172, "seat-a", taken=True, at=T0)
+        self.hold(1172, "seat-a")
         self.store.set_claim(R, 1172, "seat-a", taken=False, at=T0 + 1)
         event = ev("comment.created", refs={"issue": 1172},
                    source_key="github:comment:4")
@@ -144,7 +153,7 @@ class BoardRouteTests(unittest.TestCase):
         self.assertEqual(row["refs"]["join"], "no-holder-fallback")
 
     def test_a_prerequisite_landing_reaches_the_waiting_holder_and_the_default(self):
-        self.store.set_claim(R, 7, "seat-b", taken=True, at=T0)
+        self.hold(7, "seat-b")
         event = ev("issue.closed", refs={"issue": 42},
                    source_key="fixture:closed")
         written, disposition = route_board_event(
@@ -162,7 +171,7 @@ class BoardRouteTests(unittest.TestCase):
         self.assertEqual(defaulted["refs"]["prerequisite"], "GameRight#42")
 
     def test_a_merge_on_claimed_work_reaches_the_holder_and_the_orchestrator(self):
-        self.store.set_claim(R, 9, "seat-c", taken=True, at=T0)
+        self.hold(9, "seat-c")
         event = ev("pr.merged", refs={"pr": 55}, source_key="fixture:merged")
         written, disposition = route_board_event(
             self.store, event, desk_map=DESKS, at=T0,

@@ -234,9 +234,13 @@ class PullTests(unittest.TestCase):
             "alpha\nbeta\ngamma\ndelta\n", encoding="utf-8"
         )
         commit_all(self.remote.seat, "The seat's own work")
-        found = generate_all_run(self.remote.seat)
+        found = generate_all_run(self.remote.seat, merge=True)
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["pulled_ref"], "origin/main")
+        # The asked merge is the report's headline: its line
+        # stands first, before any render line.
+        self.assertIn("--merge was asked", found.lines[0])
+        self.assertIn("first act", found.lines[0])
         ancestor = git(
             self.remote.seat,
             "merge-base", "--is-ancestor", "origin/main", "HEAD",
@@ -245,6 +249,31 @@ class PullTests(unittest.TestCase):
         self.assertEqual(ancestor.returncode, 0)
         rendered = (self.remote.seat / "ROADMAP.md").read_text(encoding="utf-8")
         self.assertIn("Moved piece", rendered)
+
+    def test_pull_refuses_unasked_when_main_has_moved(self):
+        # Issue #1676: the default pull does not merge. A
+        # branch standing behind the default refuses, naming
+        # the unrun merge; HEAD does not move and nothing is
+        # rendered — the phantom-merge form, refused.
+        self.remote.advance_main(
+            "design/roadmap.yaml", roadmap_yaml("Moved piece")
+        )
+        (self.remote.seat / "notes.txt").write_text(
+            "alpha\nbeta\ngamma\ndelta\n", encoding="utf-8"
+        )
+        commit_all(self.remote.seat, "The seat's own work")
+        head_before = git(self.remote.seat, "rev-parse", "HEAD").stdout.strip()
+        found = generate_all_run(self.remote.seat)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "pull-not-asked")
+        self.assertTrue(
+            any("--merge" in line for line in found.lines),
+            found.lines,
+        )
+        head_after = git(self.remote.seat, "rev-parse", "HEAD").stdout.strip()
+        self.assertEqual(head_before, head_after)
+        rendered = (self.remote.seat / "ROADMAP.md").read_text(encoding="utf-8")
+        self.assertNotIn("Moved piece", rendered)
 
     def test_pull_already_current_remakes_over_the_standing_tree(self):
         found = generate_all_run(self.remote.seat)
@@ -261,7 +290,7 @@ class PullTests(unittest.TestCase):
             "# Our render\n", encoding="utf-8"
         )
         commit_all(self.remote.seat, "Our render, by hand for the specimen")
-        found = generate_all_run(self.remote.seat)
+        found = generate_all_run(self.remote.seat, merge=True)
         self.assertEqual(found.status, "FAIL", found.lines)
         self.assertEqual(found.fields["error"], "pull-stopped")
         self.assertIn("ROADMAP.md", found.fields["conflicted"])
@@ -281,7 +310,7 @@ class PullTests(unittest.TestCase):
             "alpha\nbeta\ngamma-prime\n", encoding="utf-8"
         )
         commit_all(self.remote.seat, "Our notes")
-        found = generate_all_run(self.remote.seat)
+        found = generate_all_run(self.remote.seat, merge=True)
         self.assertEqual(found.status, "FAIL", found.lines)
         self.assertEqual(found.fields["error"], "pull-stopped")
         self.assertIn("notes.txt", found.fields["conflicted"])

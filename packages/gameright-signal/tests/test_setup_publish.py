@@ -46,7 +46,7 @@ class SetupPublishTests(unittest.TestCase):
 
     def test_setup_stands_up_and_refuses_to_restamp(self):
         root = self.tmp_path / "deployment"
-        found = run_setup(str(root), [R], ["main", "hq"])
+        found = run_setup(str(root), [R], ["main"])
         assert found.status == "PASS" and found.fields["ok"]
         for name in ("journal.db", "tokens.json", "deployment.json"):
             assert (root / name).is_file()
@@ -59,6 +59,8 @@ class SetupPublishTests(unittest.TestCase):
         # Tokens are stored as hashes only, and they verify.
         store = TokenStore(root / "tokens.json")
         token = _token_from_output(found.lines, "main")
+        assert found.fields["agents"] == ["main"]
+        assert store.agents() == ["main"]
         assert store.verify(token) == "main"
         raw = (root / "tokens.json").read_text(encoding="utf-8")
         assert token not in raw
@@ -111,9 +113,14 @@ class SetupPublishTests(unittest.TestCase):
             # them (GR #1535): ok here, named so a recovering
             # store's answer differs in kind, not in shape.
             verified_at = health.pop("chain_verified_at")
-            assert verified_at > 0
+            # Health names the census. The chain walk is the
+            # pump's, so the frontier may still stand at 0.
+            assert verified_at >= 0
+            through = health.pop("chain_verified_through")
+            assert through in (0, 2)
+            if through:
+                assert verified_at > 0
             assert health == {"events": 2, "chain_ok": True,
-                              "chain_verified_through": 2,
                               "chain_first_bad_seq": None,
                               "store": "ok", "store_detail": ""}
             preflight = urllib.request.Request(base + "/tail", method="OPTIONS",

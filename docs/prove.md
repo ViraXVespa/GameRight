@@ -876,6 +876,32 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
   the board files them against the map, not against the
   change that landed — the loop that keeps the keying
   honest.
+- **Standing verdicts** (issue #1652): the tests context
+  consumes the selection as its verdict source, and a
+  verdict already standing is not re-earned. On a pull
+  request this repo's CI reads the composed head before
+  the install chain: a commit's verdict stands when a
+  settled green `tests` run names the commit itself, when
+  its tree is byte-identical to a commit whose verdict
+  stands (the byte-identical re-push runs nothing again),
+  or when it is a clean composition — a merge introducing
+  no content of its own, every path standing exactly as
+  one of its two parents held it — of two parents whose
+  verdicts stand, read to a bounded depth. A merge-up of
+  two settled-green parents is the standing specimen: the
+  head carries no content a parent's round did not judge,
+  so the context reports in the trivial form (issue
+  #1416), the standing sentence on its face, and no suite
+  re-runs. Any read that cannot settle the question — a
+  parent unjudged, a merge carrying content of its own
+  (a spliced resolution is new content, and a side taken
+  whole is a composition the parents' verdicts do not
+  document), a history past the bounded read — closes the
+  road and the selection runs exactly as before: the
+  failure mode is a duplicate run, never a missed
+  verdict. The full corpus on the default branch is
+  untouched — a landing's verdict is earned on main,
+  under the completion loop.
 - **The generated workflow carries its provenance:** every
   job it emits installs the latest published gameright at
   run time, names the build it resolved on its face, and
