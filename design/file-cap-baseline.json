@@ -53,7 +53,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 159200
+    "bytes": 157280
   },
  {
   "path": "packages/gameright-core/src/gameright/core/deps.py",
@@ -125,7 +125,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 44132,
+    "bytes": 44059,
     "raises": [
       {
         "from": 43606,
@@ -177,7 +177,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 22410,
+    "bytes": 22313,
     "raises": [
       {
         "from": 22093,
@@ -504,9 +504,17 @@
   "bytes": 10041
  },
  {
-  "path": "packages/gameright-core/tests/test_cli.py",
-  "bytes": 18965
- },
+    "path": "packages/gameright-core/tests/test_cli.py",
+    "bytes": 19036,
+    "raises": [
+      {
+        "from": 18965,
+        "to": 19036,
+        "reason": "test_cli.py comment chain records the warm-venv retirement; the count drops 88 to 87",
+        "issue": "#1480"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_commitrender.py",
   "bytes": 24689
@@ -516,9 +524,9 @@
   "bytes": 37277
  },
  {
-  "path": "packages/gameright-core/tests/test_federation.py",
-  "bytes": 10732
- },
+    "path": "packages/gameright-core/tests/test_federation.py",
+    "bytes": 10694
+  },
  {
     "path": "packages/gameright-core/tests/test_flowcheck.py",
     "bytes": 24746,
@@ -2085,7 +2093,7 @@
   },
  {
     "component": "core",
-    "bytes": 5374943,
+    "bytes": 5353672,
     "raises": [
       {
         "from": 5250151,
