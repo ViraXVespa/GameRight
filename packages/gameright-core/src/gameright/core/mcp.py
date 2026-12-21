@@ -473,7 +473,7 @@ ACCESS: dict[str, object] = {
     "sweep read-back": "read",
     "sweep stale": "read",
     # signal — the movement-signaling module: the reads (about,
-    # tail, census, metrics, handover) resolve live or read the
+    # tail, census, metrics, handover, gh-access) resolve live or read the
     # journal and write nothing; setup lays down a deployment,
     # publish appends to a journal (or posts to an endpoint),
     # emit appends one record to an emissions file,
@@ -492,6 +492,7 @@ ACCESS: dict[str, object] = {
     "signal capture-review": "write",
     "signal census": "read",
     "signal figcheck": lambda a: _flag(a, "apply"),
+    "signal gh-access": "read",
     "signal gpu-account": "read",
     "signal handover": "read",
     "signal merge-regen": lambda a: _flag(a, "apply"),

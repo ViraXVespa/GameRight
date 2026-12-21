@@ -50,7 +50,7 @@ assert ids == [
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "prove deps", "setup about", "setup ci", "setup generate", "setup hooks", "setup install-check", "setup merge-driver", "setup proof", "setup starter",
     "setup verify",  "setup warm-venv",
-    "signal about", "signal board-reconcile", "signal capture-review", "signal census", "signal emit", "signal figcheck", "signal gpu-account", "signal handover", "signal merge-regen", "signal metrics", "signal privacy", "signal publish",
+    "signal about", "signal board-reconcile", "signal capture-review", "signal census", "signal emit", "signal figcheck", "signal gh-access", "signal gpu-account", "signal handover", "signal merge-regen", "signal metrics", "signal privacy", "signal publish",
     "signal serve", "signal setup", "signal staffing", "signal tail", "signal token", "signal wake-script",
     "slice about", "slice adjust", "slice expand", "slice open", "slice plan", "slice start",
     "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",  "status closure-sweep",
