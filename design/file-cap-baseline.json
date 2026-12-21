@@ -2651,7 +2651,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1940245,
+    "bytes": 1940421,
     "raises": [
       {
         "from": 1430600,
@@ -2807,6 +2807,12 @@
         "from": 1936715,
         "to": 1940245,
         "reason": "the departure supervisor and its journal-equality tests, completed at the resumed landing: the cure commit growth the frozen merge-up had not yet banked",
+        "issue": "#1609"
+      },
+      {
+        "from": 1940245,
+        "to": 1940421,
+        "reason": "the pidfd poll test hermeticity fix grows the signal component by its added lines",
         "issue": "#1609"
       }
     ]
