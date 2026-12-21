@@ -147,6 +147,21 @@ SETUP_STEPS = [
     "   webhook_secret (printed at setup), content type application/json, events:\n"
     "   issues, issue_comment, pull_request, pull_request_review_comment, check_run.\n"
     "   A local publish/read proof needs no webhook.",
+    "7. Stand the GitHub access token up as its own component (GR #1586):\n"
+    "   the chain reads out to GitHub through one access — the deployment's\n"
+    "   GitHub token, held on the journal's host, never carried in a repo, a\n"
+    "   chat, or a seat's environment. This step is the webhook step's other\n"
+    "   direction: the webhook is GitHub calling in, authenticated by the\n"
+    "   webhook secret; the token is the chain reading out. Its scope is the\n"
+    "   watched repos; what reads through it is setup, catch-up after\n"
+    "   shutdowns, and the hooks' direct-through-host form. Provision it as\n"
+    "   the owner's act on the host (the login the host's gh stands under),\n"
+    "   then verify the standing:\n"
+    "     gameright signal gh-access --deployment <deployment-dir>\n"
+    "   Rotation and revocation are stated acts on the host; after either,\n"
+    "   re-run the standing read. An absent, expired, or over-scoped token\n"
+    "   is a named state in that read — never a silent degradation of the\n"
+    "   legs that route through it.",
 ]
 
 

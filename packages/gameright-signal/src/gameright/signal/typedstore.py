@@ -71,6 +71,7 @@ _AGENT_RE = re.compile(r"(?im)^Agent:\s*(.+?)\s*$")
 COMPONENT_SEED: tuple[tuple[str, str, str], ...] = (
     ("journal-store", "store", "the typed store and the movements record it stands beside"),
     ("signal-serve", "process", "the publish endpoint and webhook receiver"),
+    ("github-access-token", "credential", "the deployment's GitHub access, held on the journal's host — the chain's reads out to the board (GR #1586)"),
     ("github-webhook", "ingress", "GitHub deliveries — the gateway to GitHub, the board facts' store"),
     ("emit-door", "ingress", "POST /events — the reported-movement door"),
     ("publish-door", "ingress", "POST /events from outside the house (GR #1560 G7)"),

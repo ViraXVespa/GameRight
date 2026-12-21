@@ -507,6 +507,10 @@
       "produces": "The standing figure reconciliation pass's one run: each served figure of the signal record compared against its primary derivation — the worker set against the runtime's live seat record, the job holders and the GPU tenant against the queue's own snapshot, the journal figure against the journal's own count — reported, and under --apply landed in the journal: the queue figures' corrections in the queue adapter's own form, one reconcile.diverged per standing divergence naming the figure, the derived value, and the primary value, the queue read's own standing, and the pass's health receipt under the figure-reconciler trigger. A figure whose primary cannot be read stands named unreadable in the report, never improvised around.",
       "example": "gameright signal figcheck --deployment ./signaling --apply"
     },
+    "signal gh-access": {
+      "produces": "The GitHub access token's standing read (GR #1586): the host's access classified from gh auth status plus one bounded read per watched repo — standing (account named, watched repos read back), absent (no gh, or no authentication standing), rejected (GitHub refuses the read), or cannot-read naming the repo (absent there, or scoped under the watched set). The token component's verification act; the token's value is never read — the account login is the most it names.",
+      "example": "gameright signal gh-access --deployment ./signaling"
+    },
     "signal capture-review": {"produces": "The signaling page's review capture set, taken in one run at the Author's screen target: the scene at its three standing depths, a worker's flyout, the monitor panel standing and expanded, and every trigger card in census order — each capture stamped with the build it was taken from, in one folder under the set's name, with a manifest naming what the set holds."},
     "signal census": {
       "produces": "The lost-waits census over the named repos' live boards: every open item whose wait is declared somewhere but not carried on its face, counted and named — the reconciler's standing measurement, run on demand."
