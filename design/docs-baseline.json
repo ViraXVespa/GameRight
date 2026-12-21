@@ -1163,7 +1163,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 93648,
+    "bytes": 93713,
     "raises": [
       {
         "from": null,
@@ -1542,6 +1542,12 @@
         "to": 93648,
         "reason": "GR #1682: docs/signal.md's serving passage amended to the retired form - the window fold's functions and view retired, the standing reads named; the retirement's account is the growth",
         "issue": "#1682"
+      },
+      {
+        "from": 93648,
+        "to": 93713,
+        "reason": "GR #1204's disposition record: the retired router timer's record grows docs/signal.md and the roadmap it renders",
+        "issue": "#1204"
       }
     ]
   },
@@ -2201,7 +2207,7 @@
   },
  {
     "component": "guides",
-    "bytes": 881427,
+    "bytes": 881492,
     "raises": [
       {
         "from": null,
@@ -3078,6 +3084,12 @@
         "to": 881427,
         "reason": "GR #1682: docs/signal.md's serving passage amended to the retired form - the window fold's functions and view retired, the standing reads named; the retirement's account is the growth",
         "issue": "#1682"
+      },
+      {
+        "from": 881427,
+        "to": 881492,
+        "reason": "GR #1204's disposition record: the retired router timer's record grows docs/signal.md and the roadmap it renders",
+        "issue": "#1204"
       }
     ]
   },
