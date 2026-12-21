@@ -46,14 +46,13 @@ The feeds, as they stand:
   and the owning desk (`desk`). A board flag — an issue's
   triage decay — is not a staffing wake and plans none.
 
-The third feed is named, not built: **a finished worker wakes
-its desk carrying the declared successor** — the successor
-dispatch, wired. Its data is GR #1187's (the successor
-declarations and the standing-order record its shadow assigner
-already reads), and this feed stages behind #1187's landing,
-as the native blocked-by on #1309 states. When that data
-stands live, the feed joins this read as a third row; nothing
-here pre-builds against a form that has not landed.
+**A finished worker wakes its desk carrying the declared
+successor.** The declaration is GR #1187's, read by
+``successorwake.plan_successor_wake`` (``read_declaration``,
+and the standing order's head when the declaration names
+that record). This function joins that feed when the caller
+hands the face texts; with none handed, a finish plans no
+wake — the declaration is not invented.
 
 The fallback desk is main's chat under its standing name: the
 board router's named fallback, never a silent drop — an event
@@ -144,7 +143,8 @@ def _identity(event: dict) -> str:
             or f"{event.get('source_key')}|{event.get('occurred_at')}")
 
 
-def plan_wake(event: dict) -> Wake | None:
+def plan_wake(event: dict, *, face_texts=None,
+              standing_head=None) -> Wake | None:
     """The wake one journal event calls for, or None.
 
     `event` is the journal's serialized envelope (the shape the
@@ -154,6 +154,10 @@ def plan_wake(event: dict) -> Wake | None:
     reads the record from the wake without a second hunt.
     """
     etype = event.get("type") or ""
+    if etype == "worker.finished":
+        from .successorwake import plan_successor_wake
+        return plan_successor_wake(
+            event, face_texts=face_texts, standing_head=standing_head)
     refs_in = event.get("refs") or {}
     summary = (event.get("summary") or "").strip()
     base_refs = {
