@@ -15,7 +15,7 @@ without it simply has no `signal` group. A solo developer in a
 single session needs none of it and pays nothing for it.
 
 ```console
-$ gameright signal setup --root DEPLOY --repos OWNER/REPO --agents orchestrator,worker-a
+$ gameright signal setup --root DEPLOY --repos OWNER/REPO
 $ gameright signal serve --deployment DEPLOY
 $ gameright signal publish worker.started --summary "..." --url http://HOST:PORT --token TOKEN
 $ gameright signal emit started --worker ID --issue OWNER/REPO#NNN --line "..." --deployment DEPLOY
@@ -28,12 +28,12 @@ sit:
 
 - **`signal publish` is the outside form.** An agent on
   another machine reports through the endpoint
-  (`POST /events`, or the CLI with `--url` and its own
-  `--token`): the token authenticates the agent, and the
-  server stamps the event's ingress from it. If you do not
-  share a disk with the deployment, this is your door — it
-  is the only one that can reach the journal from your
-  machine.
+  (`POST /events`, or the CLI with `--url` and the
+  deployment's one publish token). Surfaces share that
+  bearer and name themselves with `--desk` and `--worker`;
+  the server stamps ingress from the token it accepted.
+  If you do not share a disk with the deployment, this is
+  your door — the only one that reaches the journal.
 - **`signal emit` is the deployment-local wrapper.** It
   appends one record to the deployment's emissions file,
   which the deployment's own adapter then carries into the
@@ -1575,15 +1575,15 @@ census a measurement instead of an opinion.
 
 A deployment stands up from the package's own routes alone
 (`gameright signal setup` with no arguments prints the steps):
-the journal, per-agent publish tokens (stored only as hashes;
-the authenticated agent becomes each event's ingress), the
-webhook secret, and the deployment's own declarations — the
-display timezone signal times render in, and the receiver flag
-signals route to. A new operator's path in is the guided
-form and its walk: `gameright signal setup --guided` makes
-the choices the guide states (a single-machine deployment
-whole, the local surface enrolled, each token placed for
-its reader, the walk's next steps printed in order), and
+the journal and one publish token (a hash at rest; the
+serve stamps ingress from the token it accepted). Surfaces
+share that bearer and name themselves with `--desk` and
+`--worker`. The serve loads its token table at start, so a name
+issued afterward is refused until the process loads the table again.
+Webhook secret and declarations (timezone, flag receiver)
+stand with them. `gameright signal setup --guided` makes
+the guide's choices — one machine, the local surface, that
+one token placed, the next steps in order — and
 [signal-setup-guide.md](signal-setup-guide.md) walks the
 stand-up step by step to the deployment's own page — the
 endpoint serves a small viewer at `/` rendering the chain

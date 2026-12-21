@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 210 commands · sha256: 543f72b9eff277d7b4453a3edfee0a9755cea5593b227880867847fef65e2c0a
+Producer: gameright 0.3.9 · registry: 210 commands · sha256: 7e116a7e3c184d7b6faceae7b6c6a89dfdcab6bf6f2a5bf9c859bc7fde04a71a
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2407,7 +2407,7 @@ Arguments:
 - `--source-key` (option, str) — The source record's identity (default: a CLI-stamped key).
 - `--ingress` (option, str) — Ingress name for a direct journal publish (default: cli).
 - `--url` (option, str) — Deployment endpoint base URL (with --token).
-- `--token` (option, str) — This agent's publish token (with --url).
+- `--token` (option, str) — The deployment's one publish token (with --url). Surfaces share it and name themselves with --desk and --worker.
 - `--deployment` (option, str) — Deployment directory (for a direct journal publish).
 - `--journal` (option, str) — Journal path (for a direct journal publish).
 
@@ -2431,9 +2431,9 @@ Stand up a signaling deployment from the package's own routes (with no --root an
 Arguments:
 
 - `--root` (option, str) — Deployment directory to lay down.
-- `--guided` (flag) — The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, each agent's token placed beside the deployment where its reader reads it, and the walk's next steps printed in order.
+- `--guided` (flag) — The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, the one publish token placed beside the deployment where its readers read it, and the walk's next steps printed in order.
 - `--repos` (option, str) — Comma-separated repos to watch, e.g. owner/repo,owner/repo.
-- `--agents` (option, str) — Comma-separated agent names to issue the first publish tokens for (default: orchestrator).
+- `--agents` (option, str) — The deployment's one publish-token name (default: orchestrator; guided, with none named: muse). More than one name is refused: one token per deployment, and a surface names itself with --desk and --worker.
 - `--port` (option, int, default 8790) — Endpoint port (default 8790).
 - `--host` (option, str) — Endpoint host (default 127.0.0.1).
 - `--tz` (option, str) — The deployment's display timezone, an IANA name (default: UTC; signal times render in it).
@@ -2467,7 +2467,7 @@ Arguments:
 
 ### `gameright signal token`
 
-Manage per-agent publish tokens: issue (shown once), revoke, list.
+List or revoke the deployment's one publish token. issue refuses: one token per deployment; surfaces share that bearer and name themselves with --desk and --worker.
 
 Arguments:
 
