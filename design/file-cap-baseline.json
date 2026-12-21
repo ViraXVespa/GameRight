@@ -53,7 +53,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 160884,
+    "bytes": 161712,
     "raises": [
       {
         "from": 159200,
@@ -66,6 +66,12 @@
         "to": 160884,
         "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
         "issue": "#1200"
+      },
+      {
+        "from": 160884,
+        "to": 161712,
+        "reason": "GR #1676's pull-form leg: the refuse-unless-asked pull (generateall.py, the generate command's --merge arg in definitions.py, its tests, and the docs/core.md account) \u2014 the phantom-merge cure weighed into GR #1676 beside the board-read cure",
+        "issue": "#1676"
       }
     ]
   },
@@ -145,7 +151,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/generateall.py",
-    "bytes": 23397
+    "bytes": 26903,
+    "raises": [
+      {
+        "from": 23397,
+        "to": 26903,
+        "reason": "GR #1676's pull-form leg: the refuse-unless-asked pull (generateall.py, the generate command's --merge arg in definitions.py, its tests, and the docs/core.md account) \u2014 the phantom-merge cure weighed into GR #1676 beside the board-read cure",
+        "issue": "#1676"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/judge.py",
@@ -677,7 +691,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_generateall.py",
-    "bytes": 12595
+    "bytes": 14075,
+    "raises": [
+      {
+        "from": 12595,
+        "to": 14075,
+        "reason": "GR #1676's pull-form leg: the refuse-unless-asked pull (generateall.py, the generate command's --merge arg in definitions.py, its tests, and the docs/core.md account) \u2014 the phantom-merge cure weighed into GR #1676 beside the board-read cure",
+        "issue": "#1676"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_humanoperator.py",
@@ -2265,7 +2287,7 @@
   },
   {
     "component": "core",
-    "bytes": 5419016,
+    "bytes": 5424830,
     "raises": [
       {
         "from": 5250151,
@@ -2344,6 +2366,12 @@
         "to": 5419016,
         "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
         "issue": "#1200"
+      },
+      {
+        "from": 5419016,
+        "to": 5424830,
+        "reason": "GR #1676's pull-form leg: the refuse-unless-asked pull (generateall.py, the generate command's --merge arg in definitions.py, its tests, and the docs/core.md account) \u2014 the phantom-merge cure weighed into GR #1676 beside the board-read cure",
+        "issue": "#1676"
       }
     ]
   },
