@@ -282,9 +282,14 @@ repo's owner:
   `gameright signal token issue --deployment
   ~/signal-deployment --agent <name>` mints a publish
   token for a new name; hand that agent its token and
-  step 5's form. An outside agent on its own machine
-  joins by the publish door alone — its walk is
+  step 5's form. An outside agent on its own machine,
+  with no session files the house can read, joins by
+  the publish door alone — its walk is
   [signal-grok-self-setup.md](signal-grok-self-setup.md).
+  A Grok Build desk, sessions on this machine under
+  `~/.grok/sessions`, follows
+  [signal-grok-build-setup.md](signal-grok-build-setup.md)
+  instead.
 - The reference for everything this walk stood up —
   the envelope, the event registry, the derivations,
   the runtime path a deployment grows next — is

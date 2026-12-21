@@ -103,6 +103,11 @@ Generic tooling (any project):
   an agent on its own machine (written for Grok Bot) — the
   reported-path-only declaration, the publish form, the
   cheap reads, and the stall timer's terms.
+- [signal-grok-build-setup.md](signal-grok-build-setup.md) —
+  Grok Build on the chain: a local desk with no
+  Orchestrator, sessions under `~/.grok/sessions`, and
+  the four placements (this PC or a remote server, your
+  host or someone else's).
 - [slice.md](slice.md) — the worker protocol in
   `gameright-core`: a slice's session-plan card seeded from
   the carried map, its tool-maintained context index, and
