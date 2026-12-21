@@ -582,7 +582,7 @@
       {
         "from": 41028,
         "to": 41618,
-        "reason": "GR #1676's own docs growth composed over current main: docs/core.md's generate account (+590 bytes in the guides component) banked on top of origin/main's standing chain, whose GR #1652 raise record stands untouched ahead of it",
+        "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
       }
     ]
@@ -3064,7 +3064,7 @@
       {
         "from": 880410,
         "to": 881000,
-        "reason": "GR #1676's own docs growth composed over current main: docs/core.md's generate account (+590 bytes in the guides component) banked on top of origin/main's standing chain, whose GR #1652 raise record stands untouched ahead of it",
+        "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
       }
     ]

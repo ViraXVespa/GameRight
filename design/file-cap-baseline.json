@@ -70,7 +70,7 @@
       {
         "from": 160884,
         "to": 161712,
-        "reason": "GR #1676's growth composed over current main, re-banked on the merge-up: the file-cap growth of both cure legs (the doc board-read files and the core pull-form files) banked as records appended to origin/main's standing chains, which stand untouched ahead of them",
+        "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
       }
     ]
@@ -156,7 +156,7 @@
       {
         "from": 23397,
         "to": 26903,
-        "reason": "GR #1676's growth composed over current main, re-banked on the merge-up: the file-cap growth of both cure legs (the doc board-read files and the core pull-form files) banked as records appended to origin/main's standing chains, which stand untouched ahead of them",
+        "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
       }
     ]
@@ -683,7 +683,7 @@
   },
   {
     "path": "packages/gameright-core/tests/test_found.py",
-    "bytes": 42230,
+    "bytes": 43212,
     "raises": [
       {
         "from": 42230,
@@ -704,7 +704,7 @@
       {
         "from": 12595,
         "to": 14075,
-        "reason": "GR #1676's growth composed over current main, re-banked on the merge-up: the file-cap growth of both cure legs (the doc board-read files and the core pull-form files) banked as records appended to origin/main's standing chains, which stand untouched ahead of them",
+        "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
       }
     ]
@@ -1032,7 +1032,7 @@
       {
         "from": 222656,
         "to": 231813,
-        "reason": "GR #1676's growth composed over current main, re-banked on the merge-up: the file-cap growth of both cure legs (the doc board-read files and the core pull-form files) banked as records appended to origin/main's standing chains, which stand untouched ahead of them",
+        "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
       }
     ]
@@ -1088,7 +1088,7 @@
       {
         "from": 135377,
         "to": 137135,
-        "reason": "GR #1676's growth composed over current main, re-banked on the merge-up: the file-cap growth of both cure legs (the doc board-read files and the core pull-form files) banked as records appended to origin/main's standing chains, which stand untouched ahead of them",
+        "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
       }
     ]
@@ -1215,7 +1215,7 @@
   },
   {
     "path": "packages/gameright-godot/tests/test_prove.py",
-    "bytes": 37774,
+    "bytes": 38725,
     "raises": [
       {
         "from": 37774,
@@ -1455,7 +1455,7 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_diffsemantics.py",
-    "bytes": 12745,
+    "bytes": 13369,
     "raises": [
       {
         "from": 12745,
@@ -2311,7 +2311,7 @@
   },
   {
     "component": "core",
-    "bytes": 5424830,
+    "bytes": 5425812,
     "raises": [
       {
         "from": 5250151,
@@ -2399,8 +2399,8 @@
       },
       {
         "from": 5419998,
-        "to": 5424830,
-        "reason": "GR #1676's growth composed over current main, re-banked on the merge-up: the file-cap growth of both cure legs (the doc board-read files and the core pull-form files) banked as records appended to origin/main's standing chains, which stand untouched ahead of them",
+        "to": 5425812,
+        "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
       }
     ]
@@ -2412,14 +2412,14 @@
       {
         "from": 874858,
         "to": 885773,
-        "reason": "GR #1676's growth composed over current main, re-banked on the merge-up: the file-cap growth of both cure legs (the doc board-read files and the core pull-form files) banked as records appended to origin/main's standing chains, which stand untouched ahead of them",
+        "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
       }
     ]
   },
   {
     "component": "godot",
-    "bytes": 651532,
+    "bytes": 652483,
     "raises": [
       {
         "from": 636474,
@@ -2453,7 +2453,7 @@
   },
   {
     "component": "prove",
-    "bytes": 1352639,
+    "bytes": 1353790,
     "raises": [
       {
         "from": 1319315,
