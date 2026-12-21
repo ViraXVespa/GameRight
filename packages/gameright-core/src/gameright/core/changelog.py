@@ -820,14 +820,9 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     entries is the pool-carried form of the same name and must agree
     with it. The pool's derivation is never consulted for a release:
     it stands as the ``next`` suggestion, advice beside the name
-    (issue #1192). In a sequential repo a
-    new entry must also carry the chain's next-step label (see
-    ``expected_label``); a pooled repo's names are labels only. In a
-    labelled repo a new entry's name is no claim at all — the working
-    name or a provisional label — so the check judges it by its
-    position-to-be, as it judges a sequential working entry, and
-    records that position on the verdict; the mode's labels are
-    judged on landed trees instead (see ``standing_label_problems``).
+    (issue #1192). A sequential entry carries the next-step
+    label; a labelled entry is judged by its position-to-be,
+    and standing labels are judged on landed trees.
     """
     problems = list(cs.problems)
     if cs.removed and cs.changelog_changed:
@@ -905,15 +900,22 @@ def check_changeset(cs: ChangeSet) -> Verdict:
             len(cs.migrated), tolerated,
             held=len(held_names), held_names=held_names,
         )
+    renames: dict[str, Entry] = {}
     if cs.removed:
         assignment = _pool_assignment_verdict(cs)
         if assignment is not None:
             return assignment
-        problems.append(
-            "entries were deleted but CHANGELOG.md did not change — "
-            "that is neither a change nor a release"
-        )
-        return Verdict(False, "invalid", problems)
+        from .changelogland import labelled_slug_renames
+
+        added = [e for e in cs.touched if e.name in cs.added_names]
+        found = labelled_slug_renames(cs.removed, added)
+        if found is None:
+            problems.append(
+                "entries were deleted but CHANGELOG.md did not change — "
+                "that is neither a change nor a release"
+            )
+            return Verdict(False, "invalid", problems)
+        renames = found
     mode = "entry"
     positions: dict[str, Version] = {}
     if cs.entries_required:
@@ -960,7 +962,7 @@ def check_changeset(cs: ChangeSet) -> Verdict:
                 )
         if cs.derivation == "sequential":
             for entry in cs.touched:
-                if entry.name not in cs.added_names:
+                if entry.name not in cs.added_names or entry.name in renames:
                     continue  # a correction keeps its standing chain step
                 expected = expected_label(cs.base, cs.base_pending, entry)
                 if entry.unlabelled:
@@ -1006,7 +1008,7 @@ def check_changeset(cs: ChangeSet) -> Verdict:
                     )
         if cs.derivation == "labelled":
             for entry in cs.touched:
-                if entry.name not in cs.added_names:
+                if entry.name not in cs.added_names or entry.name in renames:
                     continue  # a standing entry keeps its landed label
                 # A labelled repo's new entry claims no number, whatever
                 # name it carries — the versionless working name or a

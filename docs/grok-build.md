@@ -15,6 +15,11 @@ restate the queue.
 4. The tree's boot: [README.md](../README.md),
    [CONVENTIONS.md](../CONVENTIONS.md), and
    [docs/README.md](README.md).
+5. The serve's version and its distance from landed main,
+   before any work. `gameright doc mcp-fresh --form setup`
+   reads them in one call, refuses or refreshes a stale
+   serve, and says which. Do not proceed on a version that
+   read did not return.
 
 The generic registration is [mcp.md](mcp.md). The checkout
 install is [mcp-checkout.md](mcp-checkout.md). What the

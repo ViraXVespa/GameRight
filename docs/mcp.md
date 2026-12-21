@@ -87,6 +87,18 @@ command's own lines name a lag when it does not. A version
 number on its own does not say which install is running;
 the checkout page has that path check.
 
+## The distance from landed main
+
+Attaching does not say whether the serve is current. One
+call does: the `gameright_server` tool, op `server_info`,
+field `freshness`. A checkout is that tree's head against
+origin/main. Where no checkout stands behind the serve, the
+distance is the installed build's provenance.
+`gameright doc mcp-fresh --form setup` and
+`gameright doc mcp-fresh --form walk` refuse a stale serve,
+or refresh it with `--refresh`, and say which. Do not
+proceed on a version that read did not return.
+
 ## What is required
 
 Required: stdio, and a command that reaches `doc mcp` in the

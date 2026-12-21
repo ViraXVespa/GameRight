@@ -50,6 +50,15 @@ Verify: `gameright --version` answers, and
 steps — that printout is the reference form of everything
 this walk does the guided way.
 
+Before the next step, read the serve.
+`gameright doc mcp-fresh --form walk` names the version it
+carries and its distance from landed main: the checkout's
+head against origin/main, or the installed build's
+provenance where no checkout stands behind the serve. A
+stale serve is refused, or refreshed with `--refresh`, and
+the line names which. Do not continue on a version that
+read did not return.
+
 ## Step 2 — Lay down the deployment
 
 One command, and one fact only you can supply — your

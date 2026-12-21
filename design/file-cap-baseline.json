@@ -1002,9 +1002,9 @@
   "bytes": 49759
  },
  {
-  "path": "packages/gameright-godot/src/gameright/godot/ship.py",
-  "bytes": 67626
- },
+    "path": "packages/gameright-godot/src/gameright/godot/ship.py",
+    "bytes": 66565
+  },
  {
   "path": "packages/gameright-godot/src/godot_qa/dupes.py",
   "bytes": 14748
@@ -2115,7 +2115,7 @@
   },
  {
     "component": "core",
-    "bytes": 5362377,
+    "bytes": 5374943,
     "raises": [
       {
         "from": 5250151,
@@ -2164,6 +2164,12 @@
         "to": 8610766,
         "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
         "issue": "#1586"
+      },
+      {
+        "from": 5362377,
+        "to": 5374943,
+        "reason": "the changelog check certifies a labelled slug rename and status pr-verify prints the judged per-check table, with their tests (issue #1294, issue #1236)",
+        "issue": "#1294"
       }
     ]
   },
@@ -2172,9 +2178,17 @@
   "bytes": 874858
  },
  {
-  "component": "godot",
-  "bytes": 636474
- },
+    "component": "godot",
+    "bytes": 651532,
+    "raises": [
+      {
+        "from": 636474,
+        "to": 651532,
+        "reason": "ship 4.8 version parse and declared-engine pin choice, split out of ship.py",
+        "issue": "#1321"
+      }
+    ]
+  },
  {
   "component": "godot-shot",
   "bytes": 531633
