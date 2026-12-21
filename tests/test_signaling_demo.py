@@ -705,8 +705,10 @@ class SignalingPageTests(unittest.TestCase):
         self.assertNotIn("function workLineFor", page)
         self.assertIn("function workerPanelBody", page)
         self.assertIn("d.workers.filter(w => w.open)", page)
-        self.assertIn('if (face.line) box.appendChild('
-                      'el("span", "vline", face.line));', page)
+        self.assertIn('const past = linePastLabel(n.label, face.line);',
+                      page)
+        self.assertIn('if (past) box.appendChild('
+                      'el("span", "vline", past));', page)
         self.assertIn('"Phase: " + PHASE_WORDS[ph.phase]', page)
         self.assertIn('" — stated by the worker"', page)
         self.assertIn('"Door: " + door', page)
