@@ -51,6 +51,23 @@ class ScriptCapTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["checked"], 2)
 
+    def test_coupling_checkout_is_outside_the_judgement(self):
+        # Issue #1289: partner scripts under .coupling/ are not judged.
+        write(self.root, "scripts/a.gd", "extends Node\n")
+        write(self.root, "scripts/shot_driver.gd", "extends Node\n")
+        nest = ".coupling/GameRight/"
+        write(self.root, nest + "shot_driver.gd", "extends Node\n")
+        write(self.root, nest + "scripts/huge.gd", "#" * 20_000)
+        write(self.root, nest + "addons/plugin.gd", "extends Node\n")
+        found = script_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["checked"], 2)
+        self.assertFalse(any(".coupling" in line for line in found.lines))
+        from gameright.prove.baselinejudge import judge
+        judged = judge("script-cap", self.root)
+        self.assertEqual(judged.status, "PASS", judged.lines)
+        self.assertEqual(judged.fields["checked"], 2)
+
     def test_duplicate_basename_any_casing_fails(self):
         write(self.root, "scripts/x/foo.gd", "extends Node\n")
         write(self.root, "scripts/y/FOO.gd", "extends Node\n")

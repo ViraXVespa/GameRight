@@ -93,15 +93,29 @@ _SQLITE_DDL = (
         title TEXT NOT NULL DEFAULT '', state TEXT NOT NULL DEFAULT 'open',
         labels TEXT NOT NULL DEFAULT '[]', milestone TEXT NOT NULL DEFAULT '',
         updated_at REAL NOT NULL DEFAULT 0,
+        body TEXT NOT NULL DEFAULT '',
         PRIMARY KEY (repo, number)
     )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS typed_issue_labels (
+        repo TEXT NOT NULL, number INTEGER NOT NULL,
+        label TEXT NOT NULL,
+        PRIMARY KEY (repo, number, label),
+        FOREIGN KEY (repo, number) REFERENCES typed_issues(repo, number)
+    )
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS typed_issues_repo_number
+        ON typed_issues(repo, number)
     """,
     """
     CREATE TABLE IF NOT EXISTS typed_claims (
         repo TEXT NOT NULL, number INTEGER NOT NULL,
         agent TEXT NOT NULL DEFAULT '',
         taken_at REAL NOT NULL DEFAULT 0, released_at REAL,
-        PRIMARY KEY (repo, number, agent)
+        PRIMARY KEY (repo, number, agent),
+        FOREIGN KEY (repo, number) REFERENCES typed_issues(repo, number)
     )
     """,
     """
@@ -193,9 +207,11 @@ class TypedStore:
             self._db = sqlite3.connect(str(path), timeout=30.0, check_same_thread=False)
             self._db.execute("PRAGMA journal_mode=WAL")
             self._db.execute("PRAGMA busy_timeout=30000")
+            self._db.execute("PRAGMA foreign_keys=ON")
             ddl = _SQLITE_DDL
         for statement in ddl:
             self._db.execute(statement)
+        self._ensure_issue_body()
         self._db.commit()
 
     # -- plumbing ------------------------------------------
@@ -209,6 +225,25 @@ class TypedStore:
     def _commit(self) -> None:
         self._db.commit()
 
+    def _ensure_issue_body(self) -> None:
+        """A database created before the body column gains it.
+        The label rows and the claim reference are in the
+        CREATE for a new database. Rewriting a live journal
+        is a separate, named step and does not run here."""
+        if self._pg:
+            rows = self._exec(
+                "SELECT column_name FROM information_schema.columns"
+                " WHERE table_name = 'typed_issues'"
+            ).fetchall()
+            names = {str(row[0]) for row in rows}
+        else:
+            rows = self._exec("PRAGMA table_info(typed_issues)").fetchall()
+            names = {str(row[1]) for row in rows}
+        if names and "body" not in names:
+            self._exec(
+                "ALTER TABLE typed_issues ADD COLUMN body TEXT NOT NULL DEFAULT ''"
+            )
+
     def close(self) -> None:
         with self._lock:
             self._db.close()
@@ -220,22 +255,36 @@ class TypedStore:
         state for the issue, as the boundary read it. The
         record is a sources.py record_dict (or the same shape
         read from a webhook payload)."""
-        labels = record.get("labels") or []
+        labels = [str(x) for x in (record.get("labels") or [])]
+        repo = str(record.get("repo") or "")
+        number = int(record.get("number") or 0)
         with self._lock:
             self._exec(
                 "INSERT INTO typed_issues (repo, number, title, state, labels,"
-                " milestone, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+                " milestone, updated_at, body) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
                 " ON CONFLICT (repo, number) DO UPDATE SET title = excluded.title,"
                 " state = excluded.state, labels = excluded.labels,"
-                " milestone = excluded.milestone, updated_at = excluded.updated_at",
+                " milestone = excluded.milestone, updated_at = excluded.updated_at,"
+                " body = excluded.body",
                 (
-                    str(record.get("repo") or ""), int(record.get("number") or 0),
+                    repo, number,
                     str(record.get("title") or ""), str(record.get("state") or "open"),
-                    json.dumps([str(x) for x in labels]),
+                    json.dumps(labels),
                     str(record.get("milestone") or ""),
                     float(record.get("updated_at") or 0.0),
+                    str(record.get("body") or ""),
                 ),
             )
+            self._exec(
+                "DELETE FROM typed_issue_labels WHERE repo = ? AND number = ?",
+                (repo, number),
+            )
+            for label in labels:
+                self._exec(
+                    "INSERT INTO typed_issue_labels (repo, number, label)"
+                    " VALUES (?, ?, ?)",
+                    (repo, number, label),
+                )
             self._commit()
 
     def table_issue_claims(self, record: dict, *, claim_via: str = "comment") -> None:
@@ -302,18 +351,27 @@ class TypedStore:
         }
         with self._lock:
             rows = self._exec(
-                "SELECT repo, number, title, state, labels, milestone, updated_at"
+                "SELECT repo, number, title, state, milestone, updated_at, body"
                 " FROM typed_issues WHERE repo = ? ORDER BY number",
                 (repo,),
             ).fetchall()
+            label_rows = self._exec(
+                "SELECT number, label FROM typed_issue_labels"
+                " WHERE repo = ? ORDER BY label",
+                (repo,),
+            ).fetchall()
+        by_number: dict[int, list[str]] = {}
+        for number, label in label_rows:
+            by_number.setdefault(int(number), []).append(str(label))
         records = []
-        for r, n, title, state, labels_json, milestone, updated in rows:
-            labels = tuple(json.loads(labels_json or "[]"))
+        for r, n, title, state, milestone, updated, body in rows:
+            labels = tuple(by_number.get(int(n), ()))
             if (r, n) in claimed and _CLAIM_LABEL not in labels:
                 labels = labels + (_CLAIM_LABEL,)
             records.append(IssueRecord(
                 repo=r, number=int(n), title=title, state=state,
-                labels=labels, milestone=milestone, updated_at=float(updated or 0.0),
+                labels=labels, milestone=milestone,
+                updated_at=float(updated or 0.0), body=str(body or ""),
             ))
         return records
 

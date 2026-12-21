@@ -285,6 +285,7 @@ import json
 import math
 import re
 import textwrap
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field as dc_field
 from datetime import date
 from pathlib import Path
@@ -3854,6 +3855,32 @@ def _issues_info(lines: list[str], repo: str = "") -> Found:
     return _universe_info(lines, repo, drift=0)
 
 
+# The board read's concurrency (issue #1676): its per-group and
+# per-issue reads are independent round trips whose results are
+# consumed keyed by group or issue number, so they fetch
+# concurrently under a bounded pool. The serial form was the
+# measured defect: some 200 serial `gh` round trips per roadmap
+# render, twice per `setup generate` act — minutes of wall for
+# seconds of compute. Results come back in the caller's key
+# order; the read's content is the serial read's, only its span
+# changes. The width was measured on the census's own drill:
+# 12 workers priced the capture at 94.0s of wall, 24 at 54.7s
+# under heavier contention — and 24 stands well inside the
+# host's tolerance for concurrent reads.
+_BOARD_READ_WORKERS = 24
+
+
+def _read_concurrently(fn, keys):
+    """Map ``fn`` over ``keys`` under the board read's pool,
+    results in key order. One key or none runs inline — no pool
+    stands up for a single read."""
+    keys = list(keys)
+    if len(keys) <= 1:
+        return [fn(key) for key in keys]
+    with ThreadPoolExecutor(max_workers=_BOARD_READ_WORKERS) as pool:
+        return list(pool.map(fn, keys))
+
+
 def _read_universe(
     root: Path, rm: Roadmap, opts: dict, what: str, tail: str, info,
 ):
@@ -3895,15 +3922,22 @@ def _read_universe(
             f"The {what} was not run{tail}."
         ], repo)
     prefix = _group_label_prefix(rm)
-    # The labelled universe: one read per declared group.
-    known: dict[int, dict] = {}
-    for g in rm.groups():
-        raw = _gh_json(
+    # The labelled universe: one read per declared group,
+    # fetched concurrently (issue #1676) and consumed in the
+    # groups' declared order, so a failed read names its group
+    # exactly as the serial read did.
+    groups = rm.groups()
+
+    def _group_raw(g):
+        return _gh_json(
             "issue", "list", "--repo", repo, "--label",
             f"{prefix}{g.id}",
             "--state", "all", "--limit", "1000",
             "--json", "number,state,labels,title,milestone",
         )
+
+    known: dict[int, dict] = {}
+    for g, raw in zip(groups, _read_concurrently(_group_raw, groups)):
         if not isinstance(raw, list):
             return info([
                 f"could not read issues from {repo} through `gh` "
@@ -3919,16 +3953,33 @@ def _read_universe(
     # did not already surface. An item citing several issues —
     # through its `issue:` field or its "also cites" prose — needs
     # every one of them read; one failed view makes the item
-    # unreadable.
+    # unreadable. The views fetch concurrently, keyed by number;
+    # the assembly walks the items in their own order, as the
+    # serial read did.
+    needed: list[int] = []
+    for it in rm.items:
+        for num in it.cited_issues:
+            if num not in known and num not in needed:
+                needed.append(num)
+
+    def _view_raw(num):
+        return _gh_json(
+            "issue", "view", str(num), "--repo", repo,
+            "--json", "number,state,labels,title,milestone",
+        )
+
+    fetched = {
+        num: _issue_record(raw)
+        for num, raw in zip(
+            needed, _read_concurrently(_view_raw, needed)
+        )
+    }
     unreadable: list[Item] = []
     for it in rm.items:
         for num in it.cited_issues:
             if num in known:
                 continue
-            rec = _issue_record(_gh_json(
-                "issue", "view", str(num), "--repo", repo,
-                "--json", "number,state,labels,title,milestone",
-            ))
+            rec = fetched.get(num)
             if rec is None:
                 if it not in unreadable:
                     unreadable.append(it)
@@ -4011,42 +4062,105 @@ def _derived(it: Item, board: str) -> bool:
     return _STATUS_RANK[it.status] > _STATUS_RANK[board]
 
 
-def _board_snapshot_text(repo: str, records: dict[int, dict]) -> str:
+def _prediction_json(pred) -> dict | None:
+    """One recorded prediction as snapshot JSON — or None,
+    the prediction the issue does not carry, which the
+    snapshot records as faithfully as a carried one."""
+    if pred is None:
+        return None
+    return {
+        "kind": pred.kind,
+        "slug": pred.slug,
+        "satellites": list(pred.satellites),
+        "reason": pred.reason,
+        "source": pred.source,
+    }
+
+
+def _prediction_from_json(raw) -> "roadmap_rows.Prediction | None":
+    """A snapshot's prediction entry back into its record —
+    None for a recorded absence, and None for an entry in no
+    readable shape (which then reads as an absence, the same
+    degradation a view that cannot be read produces live)."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        return None
+    return roadmap_rows.Prediction(
+        kind=str(raw.get("kind") or ""),
+        slug=str(raw.get("slug") or ""),
+        satellites=tuple(
+            str(s) for s in raw.get("satellites") or []
+        ),
+        reason=str(raw.get("reason") or ""),
+        source=str(raw.get("source") or ""),
+    )
+
+
+def _board_snapshot_text(
+    repo: str,
+    records: dict[int, dict],
+    extras: dict | None = None,
+) -> str:
     """The board snapshot's JSON: one board read, held still —
-    the repo, and every read issue's record (state, labels,
-    title, milestone) under its number."""
-    return json.dumps(
-        {
-            "repo": repo,
-            "records": {
-                str(num): {
-                    "state": rec["state"],
-                    "labels": sorted(rec["labels"]),
-                    "title": rec["title"],
-                    "milestone": rec["milestone"],
-                }
-                for num, rec in sorted(records.items())
-            },
+    the repo, every read issue's record (state, labels, title,
+    milestone) under its number, and — since issue #1676 —
+    the read's other two legs under the same stillness: each
+    cited issue's recorded prediction (the row evidence's
+    body-and-comments read, distilled) and the closing-PR map
+    (or null, when that read did not run). A snapshot holding
+    only the records is a partial read to a derivation that
+    needs all three, and the reader names it so."""
+    data: dict = {
+        "repo": repo,
+        "records": {
+            str(num): {
+                "state": rec["state"],
+                "labels": sorted(rec["labels"]),
+                "title": rec["title"],
+                "milestone": rec["milestone"],
+            }
+            for num, rec in sorted(records.items())
         },
-        indent=1,
-        sort_keys=True,
-    ) + "\n"
+    }
+    if extras is not None:
+        data["evidence"] = {
+            str(num): _prediction_json(pred)
+            for num, pred in sorted(extras["predictions"].items())
+        }
+        prs = extras["closing_prs"]
+        data["closing_prs"] = (
+            None
+            if prs is None
+            else {
+                str(num): [pr_num, list(files)]
+                for num, (pr_num, files) in sorted(prs.items())
+            }
+        )
+    return json.dumps(data, indent=1, sort_keys=True) + "\n"
 
 
 def _read_board_snapshot(
     rm: Roadmap, path: str,
-) -> tuple[dict[int, dict] | None, str, str]:
-    """(records, repo, "") read from a board snapshot file
-    instead of the live board — or (None, "", reason) when the
-    snapshot cannot stand as a whole read. The snapshot is
-    one earlier live read, captured by `--board-records-out`;
-    standing on it is what lets a run's repeated derivations
-    (the auto-render's two passes) read the ONE board the run
-    started from, so a board that moves mid-run is the next
-    run's news rather than a render that cannot settle
-    (issue #1257). A cited issue the snapshot carries no
-    record for degrades the derivation exactly as a partial
-    live read does: a partial read is no read, named."""
+) -> tuple[dict[int, dict] | None, str, str, dict | None]:
+    """(records, repo, "", the evidence bundle) read from a
+    board snapshot file instead of the live board — or
+    (None, "", reason, None) when the snapshot cannot stand
+    as a whole read. The snapshot is one earlier live read,
+    captured by `--board-records-out`; standing on it is what
+    lets a run's repeated derivations (the auto-render's two
+    passes) read the ONE board the run started from, so a
+    board that moves mid-run is the next run's news rather
+    than a render that cannot settle (issue #1257). The
+    bundle is the read's other two legs — every cited
+    issue's recorded prediction and the closing-PR map —
+    held under the same stillness since issue #1676, when
+    the census found those legs re-read live on every pass
+    and costing nearly the whole board read a second time.
+    A cited issue the snapshot carries no record or no
+    evidence for degrades the derivation exactly as a
+    partial live read does: a partial read is no read,
+    named."""
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError):
@@ -4054,7 +4168,7 @@ def _read_board_snapshot(
             f"the board snapshot at {path} could not be read "
             "as JSON — it is not a snapshot `--board-records-out` "
             "wrote, or it is not there"
-        )
+        ), None
     if not isinstance(data, dict) or not isinstance(
         data.get("records"), dict
     ):
@@ -4062,7 +4176,7 @@ def _read_board_snapshot(
             f"the board snapshot at {path} carries no records "
             "object — it is not a snapshot `--board-records-out` "
             "wrote"
-        )
+        ), None
     repo = str(data.get("repo") or "")
     records: dict[int, dict] = {}
     for key, rec in data["records"].items():
@@ -4094,16 +4208,82 @@ def _read_board_snapshot(
             f"for the issue(s) cited by {names} — a snapshot "
             "stands for the board it read, and a citation "
             "outside it is a partial read"
+        ), None
+    if "evidence" not in data or "closing_prs" not in data:
+        return None, "", (
+            f"the board snapshot at {path} carries no row "
+            "evidence and no closing-PR read — it was captured "
+            "before those legs joined the one board read "
+            "(issue #1676), so it cannot stand for a whole "
+            "derivation. Capture it again with "
+            "`--board-records-out`."
+        ), None
+    evidence_raw = data["evidence"]
+    if not isinstance(evidence_raw, dict):
+        return None, "", (
+            f"the board snapshot at {path} carries its row "
+            "evidence in no readable shape — it is not a "
+            "snapshot `--board-records-out` wrote"
+        ), None
+    predictions: dict[int, roadmap_rows.Prediction | None] = {}
+    for key, raw in evidence_raw.items():
+        try:
+            num = int(key)
+        except (TypeError, ValueError):
+            continue
+        predictions[num] = _prediction_from_json(raw)
+    missing_evidence = [
+        it for it in rm.items
+        if any(num not in predictions for num in it.cited_issues)
+    ]
+    if missing_evidence:
+        names = ", ".join(
+            f"item {it.id} ({_cite_label(it)})"
+            for it in missing_evidence
         )
-    return records, repo, ""
+        return None, "", (
+            f"the board snapshot at {path} carries no row "
+            f"evidence for the issue(s) cited by {names} — a "
+            "snapshot stands for the board it read, and a "
+            "citation outside it is a partial read"
+        ), None
+    prs_raw = data["closing_prs"]
+    closing_prs: dict[int, tuple[int, list[str]]] | None = None
+    if isinstance(prs_raw, dict):
+        closing_prs = {}
+        for key, entry in prs_raw.items():
+            try:
+                num = int(key)
+            except (TypeError, ValueError):
+                continue
+            if (
+                isinstance(entry, list) and len(entry) == 2
+                and isinstance(entry[0], int)
+                and isinstance(entry[1], list)
+            ):
+                closing_prs[num] = (
+                    entry[0],
+                    [str(p) for p in entry[1]],
+                )
+    bundle = {"predictions": predictions, "closing_prs": closing_prs}
+    return records, repo, "", bundle
 
 
 def _read_board(
     root: Path, rm: Roadmap, opts: dict,
-) -> tuple[dict[int, dict] | None, str, str]:
-    """(records, repo, "") — the live record (state, labels,
-    title) of every issue the roadmap's items cite, and the
-    repo they were read from — or (None, "", reason) when the
+) -> tuple[dict[int, dict] | None, str, str, dict | None]:
+    """(records, repo, "", the evidence bundle) — the live
+    record (state, labels, title) of every issue the roadmap's
+    items cite, the repo they were read from, and — when the
+    read stood on a snapshot — the bundle the snapshot held
+    (each cited issue's recorded prediction and the
+    closing-PR map), for the derivation's area axes to stand
+    on without a second read. A live read's bundle is None:
+    its area axes make their own reads, and the caller
+    captures the whole — records and bundle together — into
+    the snapshot when `--board-records-out` names one (the
+    write stands in `_derive`, after the area axes have read,
+    since issue #1676). Or (None, "", reason, None) when the
     board cannot be read whole. The read is `_read_universe`
     itself (the drift read's universe: group labels plus the
     issues items name), so derivation stands on exactly the
@@ -4112,10 +4292,11 @@ def _read_board(
     whole derivation, with the reason named.
 
     Two opts pin the read to one board (issue #1257):
-    `--board-records <file>` reads the records from a snapshot
-    file instead of the live board, and `--board-records-out
-    <file>` writes the records a live read just took to a
-    snapshot file, for a later read to stand on."""
+    `--board-records <file>` reads the whole board — records,
+    evidence, closing PRs — from a snapshot file instead of
+    the live board, and `--board-records-out <file>` writes
+    the board a live derivation just read to a snapshot file,
+    for a later read to stand on."""
     snapshot = str(opts.get("board_records") or "")
     if snapshot:
         return _read_board_snapshot(rm, snapshot)
@@ -4129,7 +4310,7 @@ def _read_board(
     if isinstance(got, Found):
         line = captured[0] if captured else "the GitHub read did not run"
         reason = line.removesuffix(" The derivation was not run.")
-        return None, "", reason.rstrip()
+        return None, "", reason.rstrip(), None
     repo, known, unreadable = got
     if unreadable:
         names = ", ".join(
@@ -4138,21 +4319,8 @@ def _read_board(
         return None, "", (
             f"the issue(s) cited by {names} could not be read on "
             f"{repo} through `gh` — the issue(s) may not exist"
-        )
-    capture = str(opts.get("board_records_out") or "")
-    if capture:
-        try:
-            Path(capture).write_text(
-                _board_snapshot_text(repo, known), encoding="utf-8"
-            )
-        except OSError:
-            return None, "", (
-                f"the board snapshot could not be written to "
-                f"{capture} — a capture that fails leaves no "
-                "board for a later read to stand on, so the "
-                "derivation does not proceed on an unrecorded one"
-            )
-    return known, repo, ""
+        ), None
+    return known, repo, "", None
 
 
 def _read_issue_records(
@@ -4161,7 +4329,7 @@ def _read_issue_records(
     """(records, "") — `_read_board` without the repo: the
     live record of every issue the roadmap's items cite, or
     (None, reason) when the board cannot be read whole."""
-    records, _repo, reason = _read_board(root, rm, opts)
+    records, _repo, reason, _bundle = _read_board(root, rm, opts)
     return records, reason
 
 
@@ -4274,6 +4442,8 @@ def _row_evidence(
     records: dict[int, dict],
     map_rows: list[codemap.Row] | None,
     prs: dict[int, tuple[int, list[str]]] | None,
+    *,
+    predictions: dict[int, "roadmap_rows.Prediction | None"] | None = None,
 ) -> dict[int, roadmap_rows.IssueRow]:
     """Each cited issue's row evidence: its `row:` cache label
     (from the board record), its recorded prediction (one view
@@ -4282,26 +4452,44 @@ def _row_evidence(
     issue has one, and a code-map stands to measure against).
     A view that cannot be read leaves the prediction absent —
     the miss report never calls an unreadable record a
-    missing one."""
+    missing one.
+
+    The views fetch concurrently, keyed by number (issue
+    #1676). When `predictions` stands — the derivation is
+    standing on a board snapshot — the recorded predictions
+    come from the snapshot instead and no view is read at
+    all: the snapshot is the one board read, whole."""
+    views: dict[int, object] = {}
+    if predictions is None:
+        def _view(num):
+            return _gh_json(
+                "issue", "view", str(num), "--repo", repo,
+                "--json", "body,comments",
+            )
+
+        views = {
+            num: raw
+            for num, raw in zip(nums, _read_concurrently(_view, nums))
+        }
     out: dict[int, roadmap_rows.IssueRow] = {}
     for num in nums:
         ev = roadmap_rows.IssueRow(num=num)
         for name in records.get(num, {}).get("labels", set()):
             if name.startswith("row:") and len(name) > 4:
                 ev.label_slug = name[4:]
-        view = _gh_json(
-            "issue", "view", str(num), "--repo", repo,
-            "--json", "body,comments",
-        )
-        if isinstance(view, dict):
-            comments = [
-                c.get("body") or ""
-                for c in view.get("comments") or []
-                if isinstance(c, dict)
-            ]
-            ev.prediction = roadmap_rows.find_prediction(
-                view.get("body") or "", comments
-            )
+        if predictions is not None:
+            ev.prediction = predictions.get(num)
+        else:
+            view = views.get(num)
+            if isinstance(view, dict):
+                comments = [
+                    c.get("body") or ""
+                    for c in view.get("comments") or []
+                    if isinstance(c, dict)
+                ]
+                ev.prediction = roadmap_rows.find_prediction(
+                    view.get("body") or "", comments
+                )
         if prs is not None and num in prs and map_rows:
             pr_num, files = prs[num]
             ev.pr = pr_num
@@ -4407,24 +4595,32 @@ def _door_evidence(
 
 def _derive_area(
     root: Path, rm: Roadmap, repo: str, records: dict[int, dict],
+    replay: dict | None = None,
 ) -> tuple[
     dict[str, roadmap_rows.ItemRow], str,
     dict[str, roadmap_doors.ItemDoor], str,
     roadmap_doors.Join | None,
+    dict,
 ]:
     """The derived area axes for every cited item — rows and
     doors — plus each axis's degradation note ("" when the
-    axis ran whole) and the tree's declared row→door join.
-    The axes stand on the tree's code-map (rows) and routes
-    file (doors) and two shared reads — the merged-PR read
-    (measured rows and doors) and one view per cited issue
-    (recorded predictions). No code-map: the row axis is
-    UNMEASURED and says so, while doors still derive (their
-    record needs no map). No routes file: the door axis is
-    UNMEASURED and says so. A failed PR read: both axes
-    derive from predictions alone, and say so. No failure
-    touches the state derivation — each axis degrades by
-    naming itself, the way the board read does."""
+    axis ran whole), the tree's declared row→door join, and
+    the evidence bundle the axes read (every cited issue's
+    recorded prediction and the closing-PR map), which the
+    caller captures into a board snapshot when one is being
+    taken. The axes stand on the tree's code-map (rows) and
+    routes file (doors) and two shared reads — the merged-PR
+    read (measured rows and doors) and one view per cited
+    issue (recorded predictions). When `replay` stands — the
+    derivation is standing on a board snapshot — both reads
+    come from the snapshot's bundle and no `gh` call is made:
+    the snapshot is the one board read, whole (issue #1676).
+    No code-map: the row axis is UNMEASURED and says so, while
+    doors still derive (their record needs no map). No routes
+    file: the door axis is UNMEASURED and says so. A failed PR
+    read: both axes derive from predictions alone, and say
+    so. No failure touches the state derivation — each axis
+    degrades by naming itself, the way the board read does."""
     map_rows = _load_codemap(root)
     door_list, doorless, decl_problems, door_reason = _load_doors(root)
     join = None
@@ -4433,8 +4629,19 @@ def _derive_area(
             door_list, doorless, map_rows, decl_problems
         )
     cited = sorted({n for it in rm.items for n in it.cited_issues})
-    prs = _read_closing_prs(repo)
-    evidence = _row_evidence(repo, cited, records, map_rows, prs)
+    if replay is not None:
+        prs = replay["closing_prs"]
+        evidence = _row_evidence(
+            repo, cited, records, map_rows, prs,
+            predictions=replay["predictions"],
+        )
+    else:
+        prs = _read_closing_prs(repo)
+        evidence = _row_evidence(repo, cited, records, map_rows, prs)
+    extras = {
+        "predictions": {num: evidence[num].prediction for num in cited},
+        "closing_prs": prs,
+    }
     rows: dict[str, roadmap_rows.ItemRow] = {}
     row_note = ""
     if map_rows is None:
@@ -4480,7 +4687,7 @@ def _derive_area(
             "door measurement UNMEASURED: the merged-PR read "
             "did not run — doors are predicted-only"
         )
-    return rows, row_note, doors, door_note, join
+    return rows, row_note, doors, door_note, join, extras
 
 
 def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
@@ -4509,12 +4716,33 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
                 "from GitHub — the stored states stand"
             ),
         )
-    records, repo, reason = _read_board(root, rm, opts)
+    records, repo, reason, bundle = _read_board(root, rm, opts)
     if records is None:
         return Derivation(rm=rm, live=False, note=reason)
-    rows, row_note, doors, door_note, join = _derive_area(
-        root, rm, repo, records
+    rows, row_note, doors, door_note, join, extras = _derive_area(
+        root, rm, repo, records, replay=bundle
     )
+    capture = str(opts.get("board_records_out") or "")
+    if capture and bundle is None:
+        # The snapshot is written here, not in the board read:
+        # since issue #1676 it holds the whole board read —
+        # the records and the area axes' evidence together —
+        # and the evidence exists only once the axes have read.
+        try:
+            Path(capture).write_text(
+                _board_snapshot_text(repo, records, extras),
+                encoding="utf-8",
+            )
+        except OSError:
+            return Derivation(
+                rm=rm, live=False,
+                note=(
+                    f"the board snapshot could not be written to "
+                    f"{capture} — a capture that fails leaves no "
+                    "board for a later read to stand on, so the "
+                    "derivation does not proceed on an unrecorded one"
+                ),
+            )
     states = {num: rec["state"] for num, rec in records.items()}
     items: list[Item] = []
     changed: list[str] = []

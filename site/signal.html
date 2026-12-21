@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 209 commands · sha256: 78f4f7bae99edd54be824d740417f334caaf51a256d4eb859715855dc08c0180 -->
+<!-- producer: gameright 0.3.9 · registry: 209 commands · sha256: 5168205e11432b446296a16bd38f12da8398e53c027efbba490597ac3a832069 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -138,7 +138,7 @@
 <h3><code>gameright signal publish</code></h3>
 <p>Publish one movement event — to a deployment endpoint (--url + --token) or straight into a journal.</p>
 <p class="label">What it produces</p>
-<p>One movement event, published: to a deployment&#x27;s endpoint with the caller&#x27;s per-agent token (the server stamps the ingress from the token), or straight into a journal file.</p>
+<p>One movement event, published: to a deployment&#x27;s endpoint with the deployment&#x27;s one publish token (the server stamps the ingress from the token it accepted; the surface names itself with --desk and --worker), or straight into a journal file.</p>
 <p class="label">Who it is for</p>
 <p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
 <p class="label">Try it</p>
@@ -158,7 +158,7 @@
 <h3><code>gameright signal setup</code></h3>
 <p>Stand up a signaling deployment from the package&#x27;s own routes (with no --root and no --guided: print the steps).</p>
 <p class="label">What it produces</p>
-<p>A signaling deployment stood up from the package&#x27;s own routes: the journal, the token file (hashes only), the inbox and the deployment config, the first publish tokens shown once, and the stand-up proved against itself — or, with no directory named, the steps.</p>
+<p>A signaling deployment stood up from the package&#x27;s own routes: the journal, the token file (hashes only), the inbox and the deployment config, the one publish token shown once, and the stand-up proved against itself — or, with no directory named, the steps.</p>
 <p class="label">Who it is for</p>
 <p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
 <p class="label">Try it</p>
@@ -186,9 +186,9 @@
 </article>
 <article class="card" id="cmd-signal-token" data-command="signal token">
 <h3><code>gameright signal token</code></h3>
-<p>Manage per-agent publish tokens: issue (shown once), revoke, list.</p>
+<p>List or revoke the deployment&#x27;s one publish token. issue refuses: one token per deployment; surfaces share that bearer and name themselves with --desk and --worker.</p>
 <p class="label">What it produces</p>
-<p>The deployment&#x27;s per-agent publish tokens, managed: one issued (shown once, stored only as its hash), one revoked, or the agents on file listed.</p>
+<p>The deployment&#x27;s one publish token, managed: listed, or revoked. issue refuses: one token per deployment; surfaces share that bearer and name themselves with --desk and --worker.</p>
 <p class="label">Who it is for</p>
 <p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
 <p class="label">Try it</p>

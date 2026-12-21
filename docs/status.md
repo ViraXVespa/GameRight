@@ -770,13 +770,23 @@ repos into one record and gates it:
 The ledger is the **full-grammar** reader, where the
 cross-check reads loosely (a claim counts there on a valid
 date alone, because that check only asks whether a stream
-has live work). All three fields — `Agent:`, `Row:`,
-`Date:` — are required; the Row line's shape is parsed out
-(`<system> — batch: <name>`, or the door form
-`none — door:<door>`); and a comment that opens with
+has live work). `Agent:` and `Date:` are required, and the
+claim carries the ledger line that is actually in force.
+The claim act posts `Row:` (`<system> — batch: <name>`, or
+the door form `none — door:<door>`). An Address-form
+comment carries `Address:` instead: a door, a `door.job`
+address, or an exception word (`programme`, `none`,
+`underdetermined`), with the same `— batch:` separator when
+the address names a batch. A comment that carries both
+lines must name the same claim. A comment that opens with
 `/claim` but fails the grammar is a **malformed** record of
 its own class, named with its defect, never guessed into
-validity.
+validity. The door in either line is a name in
+`design/routes.yaml` — dispatch by door means a door that
+file names, and a `task:*` label is grouping, not a door.
+The check still reads a Row comment whose door token the
+map does not name, so a hold already on the board stays a
+hold; the claim act is what refuses to post a new one.
 
 **Liveness** is the cross-check's definition, extended by
 the half that check deferred to this one. A claim is live
@@ -955,16 +965,25 @@ issue as one atomic operation:
   exception) supplies the key. A record naming a row
   yields `<slug> — batch: <batch>` — `--batch` names
   the work, the one free-typed field, and is required
-  there; a door record yields `none — door:<door>`,
-  the door from the record, and refuses a batch. A
+  there; a door record yields `none — door:<door>` and
+  refuses a batch. The door is accepted only when
+  `design/routes.yaml` on the target repo names it.
+  That file is the single source of truth for doors;
+  the command reads it and keeps no second list. A
+  `task:*` label (page, supply, router, claims, and
+  the rest) is grouping, not a door. Dispatch by door
+  means a door named in `design/routes.yaml`. A name
+  the file does not declare, or a map that was not
+  read, refuses in plain words and posts nothing. A
   record declaring no row and no door, or no record at
-  all, refuses in plain words: the tool accepts no
+  all, refuses the same way: the tool accepts no
   free-typed Row, because a Row typed from memory is
-  the failure the command exists to retire. The board's
-  code-map vocabulary is not re-judged at claim time —
-  the record is the authority, and a wrong slug
+  the failure the command exists to retire. A row slug
+  is still the derivation record's; a wrong slug
   standing on a record is rows-check's named defect,
-  fixed on the record.
+  fixed on the record. The code-map's row vocabulary
+  is that check's. The door slot is this command's,
+  and it binds to the routes.
 
 The guards are the ledger's own read, taken before
 acting: another agent's live claim refuses in plain
