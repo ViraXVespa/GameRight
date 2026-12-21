@@ -1476,6 +1476,18 @@ def _state_answer(holder: dict, query: dict) -> dict:
                 "viewers": 1, "latest": head, "at": at, **counts}
     if "from_seq" in query:
         cursor = int(query["from_seq"][0])
+        if holder.get("force_reset"):
+            # One unusable patch (GR #1511): the cursor sits
+            # outside the retained window. The answer is a
+            # reset body, not a patch the page can apply.
+            holder["force_reset"] = False
+            record = statefold.build_record(
+                pairs, now=now, samples=samples)
+            return {"envelope": "signaling-state/1",
+                    "served_at": now, "viewers": 1,
+                    "latest": head, "reset": True,
+                    "from": cursor, "to": head,
+                    "state": record}
         new = statefold.build_record(pairs, now=now, samples=samples)
         old = statefold.build_record(
             [p for p in pairs if p[0] <= cursor],
@@ -3073,7 +3085,11 @@ class SignalingFitTests(unittest.TestCase):
         # from the switch's form (the key is inert, read by
         # nothing), fresh or recorded. Where the specimen
         # once judged a gate's discipline, it now judges
-        # the retirement's: there is nothing left to gate.
+        # the retirement's trigger: nothing on the board
+        # when the mode is off, and the inert routes
+        # (the query, the stored key) still enable
+        # nothing. The mode's own carriage is a later
+        # specimen.
         def facepalm_feed():
             feed = directed_feed()
             feed["events"] = [
@@ -3180,11 +3196,10 @@ class SignalingFitTests(unittest.TestCase):
         # event is not a movement in that traffic and never
         # competes with it for the last six — the Author's
         # word is not dropped by the crowd it arrived in.
-        # The specimen once judged both principal kinds
-        # out of one crowded gather; the facepalm kind is
-        # retired whole (GR #1566), and the direction —
-        # the surviving principal kind — carries the cap
-        # exemption alone.
+        # The specimen judges the direction. A facepalm
+        # rides the same cap exemption when livestream
+        # mode is on (GR #1488); that carriage is its
+        # own specimen.
         holder = {"feed": directed_feed()}
         page = self._open(holder, url="http://signaling.test/")
         try:
@@ -3838,7 +3853,8 @@ class SignalingFitTests(unittest.TestCase):
                            "served_at": int(time.time()),
                            "viewers": 0}}
         page = self._browser.new_page(
-            viewport={"width": 360, "height": 800})
+            viewport={"width": 360, "height": 800},
+            device_scale_factor=2)
         page.route("**/*", lambda r: r.abort())
 
         def feed_route(route):
@@ -3859,8 +3875,29 @@ class SignalingFitTests(unittest.TestCase):
               figCount: document.querySelectorAll(
                 '#figstrip .widget').length,
               emptyShown: !document.getElementById('empty').hidden,
+              emptyText: document.getElementById('empty')
+                .textContent,
               treeNodes: document.querySelectorAll(
                 '#tree [data-node]').length,
+              desks: [...document.querySelectorAll(
+                '#tree [data-node^="desk:"]')].map(n => ({
+                  id: n.getAttribute('data-node'),
+                  quiet: n.classList.contains('stale'),
+                  shape: n.querySelector('.shape')
+                    ? n.querySelector('.shape').tagName : ''
+                })),
+              workers: document.querySelectorAll(
+                '#tree [data-node^="worker:"]').length,
+              scene: getComputedStyle(
+                document.getElementById('tree')).backgroundColor,
+              widgetsIdle: [...document.querySelectorAll(
+                '#monitorwidgets .mwidget')].every(
+                  n => n.classList.contains('idle')),
+              statsIdle: [...document.querySelectorAll(
+                '#monitorsrow .mstat')].every(
+                  n => n.classList.contains('idle')),
+              house: HOUSE_DESKS.slice(),
+              stands: deskStands({ workers: [] }, []),
               panelCounts: [...document.querySelectorAll(
                 '#monitorsrow .mstat .mcount')].map(
                   b => b.textContent),
@@ -3873,26 +3910,184 @@ class SignalingFitTests(unittest.TestCase):
             # An empty journal states no figures: the rows
             # stand hidden rather than reading a stillness
             # into silence. The scene stands in its resting
-            # state (§6.1): no node is drawn — the boards
-            # stand down and no worker stands — and the
-            # empty text stands over it, the house reading
-            # empty on the work's absence, not the desks'
-            # (GR #1436: the population stands in the
-            # record regardless, and the Desks counter
-            # reads it); the monitor panel stands collapsed
-            # over it, as it stands on every load, and the
-            # bar carries its four widgets — the Agents
-            # widget's face the Desks monitor's, the others
-            # named for their panels (GR #1351).
+            # state (§6.1, GR #1335): mostly black, the
+            # house's desks drawn as inactive monitors —
+            # squares, quiet, not removed — and the empty
+            # sentence over them. No worker stands. The
+            # population stays in the record (GR #1436)
+            # and the Desks counter reads it. The dock's
+            # monitors are idle. The panel stands
+            # collapsed, as on every load, and the bar
+            # carries its four widgets (GR #1351).
             self.assertTrue(facts["panelHidden"])
             self.assertTrue(facts["figHidden"])
             self.assertEqual(facts["figCount"], 0)
             self.assertTrue(facts["emptyShown"])
-            self.assertEqual(facts["treeNodes"], 0)
+            self.assertEqual(
+                " ".join(facts["emptyText"].replace(
+                    "\u2019", "'").split()),
+                "No one's here! Connect your agent(s) "
+                "to begin!")
+            self.assertEqual(facts["scene"], "rgb(7, 8, 10)")
+            self.assertEqual(facts["workers"], 0)
+            self.assertEqual(
+                sorted(d["id"] for d in facts["desks"]),
+                sorted("desk:" + name for name in (
+                    "DepthDriver", "GameRight",
+                    "WhatDwellsBelow", "Marketing", "Cutter",
+                    "The Critic", "Man on the Street",
+                    "Isekai")))
+            self.assertTrue(all(
+                d["quiet"] and d["shape"] == "rect"
+                for d in facts["desks"]))
+            self.assertEqual(facts["treeNodes"],
+                             1 + len(facts["desks"]))
+            self.assertEqual(facts["house"], [
+                "Main Chat", "DepthDriver", "GameRight",
+                "WhatDwellsBelow", "Marketing", "Cutter",
+                "The Critic", "Man on the Street", "Isekai"])
+            self.assertTrue(facts["stands"])
+            self.assertTrue(facts["widgetsIdle"])
+            self.assertTrue(facts["statsIdle"])
             self.assertEqual(facts["panelCounts"], ["0", "9", "0"])
             self.assertEqual(facts["barNames"],
                              ["Desks", "Work", "Board", "Triggers"])
             self.assertEqual(facts["barCounters"], 4)
+        finally:
+            page.close()
+
+    def test_the_depth_levels_are_navigable_scenes(self):
+        # GR #1335 item 1, at 720x1600 device pixels. Main
+        # Chat, Main Chat plus desks, and Main Chat plus
+        # desks plus workers are three scenes. A depth
+        # change draws a different layer. It does not
+        # delete a desk: deskStands stays true, the house
+        # list stays seeded, and the Desks counter does
+        # not move. The fresh view's boards switch stays
+        # off (GR #1464), so the workers' depth draws
+        # workers without desk squares until boards are
+        # asked for. The desks' depth draws the squares
+        # anyway — that level is the desks.
+        page = self._open({"feed": live_shaped_feed()}, dsf=2)
+        try:
+            def scene():
+                return page.evaluate("""() => {
+                  const ids = [...document.querySelectorAll(
+                    '#tree [data-node]')]
+                    .map(g => g.getAttribute('data-node'));
+                  const on = document.querySelector(
+                    '.depthbar button.on');
+                  const mon = {};
+                  for (const s of document.querySelectorAll(
+                      '#monitorsrow .mstat')) {
+                    mon[s.querySelector('.mname').textContent] =
+                      s.querySelector('.mcount').textContent;
+                  }
+                  const shapeOf = prefix => {
+                    const g = document.querySelector(
+                      '#tree [data-node' +
+                      (prefix ? '^="' + prefix + '"' : '="root"')
+                      + '] .shape');
+                    return g ? g.tagName : '';
+                  };
+                  const worker = document.querySelector(
+                    '#tree [data-node^="worker:"] .shape');
+                  const pts = worker
+                    ? worker.getAttribute('points').trim()
+                      .split(/\\s+/).length : 0;
+                  return {
+                    desks: ids.filter(
+                      i => i.startsWith('desk:')).sort(),
+                    workers: ids.filter(
+                      i => i.startsWith('worker:')).length,
+                    triggers: ids.filter(
+                      i => i.startsWith('trigger:')).length,
+                    root: ids.includes('root'),
+                    head: document.querySelector(
+                      '#tree [data-node="root"]').textContent,
+                    label: on.getAttribute('aria-label'),
+                    level: on.dataset.depth,
+                    mon, stands: deskStands({}, []),
+                    house: HOUSE_DESKS.length,
+                    rootShape: shapeOf(''),
+                    deskShape: shapeOf('desk:'),
+                    workerPoints: pts
+                  };
+                }""")
+
+            def go(level):
+                page.click("#settingsbtn")
+                page.click(
+                    f'#settingspanel [data-depth="{level}"]')
+                page.wait_for_timeout(500)
+                page.click("#settingsbtn")
+
+            full = scene()
+            self.assertEqual(full["level"], "3")
+            self.assertEqual(full["label"],
+                             "Main Chat plus desks plus workers")
+            self.assertGreater(full["workers"], 0)
+            self.assertEqual(full["desks"], [])
+            self.assertEqual(full["triggers"], 0)
+            self.assertTrue(full["root"])
+            self.assertIn("Muse", full["head"])
+            self.assertEqual(full["rootShape"], "circle")
+            self.assertEqual(full["workerPoints"], 3)
+            self.assertTrue(full["stands"])
+            self.assertEqual(full["house"], 9)
+            monitors = full["mon"]
+            self.assertEqual(monitors["Desks"], "9")
+
+            go(1)
+            chat = scene()
+            self.assertEqual(chat["label"], "Main Chat")
+            self.assertEqual(chat["level"], "1")
+            self.assertTrue(chat["root"])
+            self.assertEqual(chat["desks"], [])
+            self.assertEqual(chat["workers"], 0)
+            self.assertEqual(chat["triggers"], 0)
+            self.assertEqual(chat["mon"], monitors)
+            self.assertTrue(chat["stands"])
+            self.assertEqual(chat["house"], 9)
+            self.assertIn("Muse", chat["head"])
+
+            go(2)
+            desks = scene()
+            self.assertEqual(desks["label"],
+                             "Main Chat plus desks")
+            self.assertEqual(desks["workers"], 0)
+            self.assertEqual(desks["triggers"], 0)
+            self.assertEqual(desks["desks"], sorted(
+                "desk:" + name for name in (
+                    "DepthDriver", "GameRight",
+                    "WhatDwellsBelow", "Marketing", "Cutter",
+                    "The Critic", "Man on the Street",
+                    "Isekai")))
+            self.assertEqual(desks["deskShape"], "rect")
+            self.assertEqual(desks["rootShape"], "circle")
+            self.assertEqual(desks["mon"], monitors)
+            self.assertTrue(desks["stands"])
+            self.assertEqual(desks["house"], 9)
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+            self.assertEqual(fit["outside"], 0)
+
+            go(3)
+            back = scene()
+            self.assertGreater(back["workers"], 0)
+            self.assertEqual(back["desks"], [])
+            self.assertEqual(back["workerPoints"], 3)
+            self.assertEqual(back["mon"], monitors)
+            page.click("#settingsbtn")
+            page.check("#boardswitch")
+            page.wait_for_timeout(500)
+            with_boards = scene()
+            self.assertGreater(with_boards["workers"], 0)
+            self.assertEqual(with_boards["desks"], desks["desks"])
+            self.assertEqual(with_boards["mon"], monitors)
+            self.assertEqual(with_boards["workerPoints"], 3)
+            self.assertEqual(with_boards["deskShape"], "rect")
         finally:
             page.close()
 
@@ -4226,8 +4421,12 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(activity["stroke"],
                              "rgb(224, 165, 46)")
             timers = points["trigger:router-timers"]
+            # A point with no firing is quiet (GR #1470): the
+            # accessible name carries the scene word and the
+            # quiet mark the node already draws.
             self.assertTrue(
-                timers["aria"].endswith("never fired"))
+                timers["aria"].endswith(
+                    "never fired \u2014 quiet"))
             self.assertEqual(timers["fill"], "none")
             self.assertEqual(timers["stroke"],
                              "rgb(122, 129, 145)")
@@ -4640,6 +4839,24 @@ class SignalingFitTests(unittest.TestCase):
                 if "wait" in q:
                     time.sleep(0.7)
                 n = int(q["from_seq"][0])
+                if holder.get("hole"):
+                    # The cursor has fallen out of the
+                    # window (GR #1511): the head moved and
+                    # this answer carries nothing the page
+                    # can apply. One hole, then the resync
+                    # reads the slice.
+                    holder["hole"] = False
+                    body = {
+                        "envelope": "signaling-journal/1",
+                        "served_at": holder["feed"]["served_at"],
+                        "viewers": 1,
+                        "latest": n + 40,
+                        "events": [],
+                    }
+                    route.fulfill(
+                        status=200, content_type="application/json",
+                        headers=CORS, body=json.dumps(body))
+                    return
                 serve([e for e in events if e["seq"] > n])
             elif "before_seq" in q:
                 time.sleep(0.8)
@@ -6102,6 +6319,409 @@ class SignalingFitTests(unittest.TestCase):
                 "'#tree [data-node=\"worker:GameRight|w-seat\"]')"
                 ".classList.contains('flowed-assignment')",
                 timeout=15000)
+        finally:
+            page.close()
+
+    def test_an_unusable_patch_resyncs_from_a_first_slice(self):
+        # GR #1511: a patch the cursor can no longer use
+        # is not applied. The page asks for a fresh first
+        # slice, and until that answer is current the face
+        # says reconnecting — never quiet, never live.
+        feed = parity_feed()
+        holder = {"events": feed["events"],
+                  "served_at": feed["served_at"]}
+        page = self._open_state(holder)
+        try:
+            self.assertEqual(holder["queries"][0], "initial=1")
+            holder["force_reset"] = True
+            page.wait_for_function(
+                """() => livenessLog.indexOf('Reconnecting') >= 0
+                   && document.getElementById('feedline')
+                        .textContent.indexOf('Quiet') === 0
+                   && document.getElementById('feedline')
+                        .textContent.indexOf('gap 0') >= 0""",
+                timeout=20000)
+            self.assertGreaterEqual(
+                holder["queries"].count("initial=1"), 2)
+            self.assertEqual(holder["feed_queries"], [])
+            text = page.evaluate(
+                "() => document.getElementById('feedline')"
+                ".textContent")
+            self.assertNotIn("Behind", text)
+            self.assertNotIn("live from the journal", text)
+            cls = page.evaluate(
+                "() => document.getElementById('statusdot')"
+                ".className")
+            self.assertIn("live", cls)
+            self.assertNotIn("stale", cls)
+        finally:
+            page.close()
+
+    def test_a_feed_hole_resyncs_from_a_first_slice(self):
+        # The feed life's hole (GR #1511): an empty delta
+        # past the cursor is not a cursor advance. The
+        # page takes a fresh first slice.
+        holder = {"feed": staged_feed(small=True), "hole": True}
+        page = self._open_staged(holder)
+        try:
+            page.wait_for_function(
+                """() => livenessLog.indexOf('Reconnecting') >= 0
+                   && document.getElementById('feedline')
+                        .textContent.indexOf('gap 0') >= 0""",
+                timeout=20000)
+            limits = [q for q in holder["queries"]
+                      if q.startswith("limit=")]
+            self.assertGreaterEqual(len(limits), 2)
+            text = page.evaluate(
+                "() => document.getElementById('feedline')"
+                ".textContent")
+            self.assertTrue(text.startswith("Quiet"), text)
+            self.assertNotIn("Behind", text)
+        finally:
+            page.close()
+
+    def test_a_background_tab_reestablishes_its_pull(self):
+        # Returning to the foreground (GR #1511) starts a
+        # pull again. No manual reload.
+        feed = parity_feed()
+        holder = {"events": feed["events"],
+                  "served_at": feed["served_at"]}
+        page = self._open_state(holder)
+        try:
+            before = len(holder["queries"])
+            page.evaluate("""() => {
+              Object.defineProperty(document, 'hidden', {
+                configurable: true,
+                get() { return window.__tabHidden === true; }
+              });
+              window.__tabHidden = true;
+              document.dispatchEvent(new Event('visibilitychange'));
+              window.__tabHidden = false;
+              document.dispatchEvent(new Event('visibilitychange'));
+            }""")
+            page.wait_for_function(
+                "() => livenessLog.indexOf('Reconnecting') >= 0",
+                timeout=15000)
+            self.assertGreater(len(holder["queries"]), before)
+            page.wait_for_function(
+                """() => document.getElementById('feedline')
+                     .textContent.indexOf('Quiet') === 0""",
+                timeout=15000)
+        finally:
+            page.close()
+
+    def test_the_face_names_the_quiet_and_the_gap(self):
+        # GR #1493: a consumed journal reads quiet with the
+        # last firing's time and a zero gap. A gap is a
+        # fault and never reads as quiet. The dot stays
+        # one circle; colour carries the state (GR #1513).
+        feed = parity_feed()
+        holder = {"events": feed["events"],
+                  "served_at": feed["served_at"]}
+        page = self._open_state(holder, )
+        try:
+            behind = page.evaluate("""() => {
+              journalMark = consumedSeq + 4;
+              render(lastFeed);
+              const dot = document.getElementById('statusdot');
+              return {
+                text: document.getElementById('feedline').textContent,
+                cls: dot.className
+              };
+            }""")
+            self.assertIn("Behind", behind["text"])
+            self.assertIn("gap 4", behind["text"])
+            self.assertIn("last firing", behind["text"])
+            self.assertNotIn("Quiet", behind["text"])
+            self.assertIn("behind", behind["cls"])
+            quiet = page.evaluate("""() => {
+              journalMark = consumedSeq;
+              render(lastFeed);
+              const dot = document.getElementById('statusdot');
+              const shapes = {};
+              for (const state of ['live', 'stale', 'down', 'behind']) {
+                dot.className = 'statusdot ' + state;
+                const s = getComputedStyle(dot);
+                shapes[state] = { w: s.width, h: s.height,
+                  r: s.borderRadius };
+              }
+              dot.className = 'statusdot live';
+              return {
+                text: document.getElementById('feedline').textContent,
+                shapes
+              };
+            }""")
+            self.assertTrue(quiet["text"].startswith("Quiet"),
+                            quiet["text"])
+            self.assertIn("gap 0", quiet["text"])
+            self.assertIn("last firing", quiet["text"])
+            self.assertNotIn("Behind", quiet["text"])
+            live = quiet["shapes"]["live"]
+            self.assertEqual(live["w"], live["h"])
+            for state, box in quiet["shapes"].items():
+                self.assertEqual(box["w"], live["w"], state)
+                self.assertEqual(box["h"], live["h"], state)
+                self.assertEqual(box["r"], live["r"], state)
+        finally:
+            page.close()
+
+    def test_the_status_dot_holds_one_shape(self):
+        # GR #1513 at the phone size (720x1600 device px):
+        # live, stale, down, and behind are one circle.
+        holder = {"feed": directed_feed()}
+        page = self._open(holder, width=360, height=800, dsf=2)
+        try:
+            shapes = page.evaluate("""() => {
+              const dot = document.getElementById('statusdot');
+              const out = {};
+              for (const state of ['', 'live', 'stale', 'down', 'behind']) {
+                dot.className = 'statusdot' + (state ? ' ' + state : '');
+                const s = getComputedStyle(dot);
+                out[state || 'empty'] = { w: s.width, h: s.height,
+                  r: s.borderRadius };
+              }
+              return out;
+            }""")
+            base = shapes["live"]
+            self.assertEqual(base["w"], base["h"])
+            for state, box in shapes.items():
+                self.assertEqual(box["w"], base["w"], state)
+                self.assertEqual(box["h"], base["h"], state)
+                self.assertEqual(box["r"], base["r"], state)
+        finally:
+            page.close()
+
+    def test_the_settings_glyph_is_a_gear(self):
+        # GR #1352 at 720x1600 device px: the control reads
+        # as settings — a gear, teeth and a ring — and
+        # still opens the settings surface.
+        holder = {"feed": directed_feed()}
+        page = self._open(holder, width=360, height=800, dsf=2)
+        try:
+            glyph = page.evaluate("""() => {
+              const b = document.getElementById('settingsbtn');
+              const path = b.querySelector('path');
+              return {
+                circles: b.querySelectorAll('circle').length,
+                rule: path.getAttribute('fill-rule'),
+                d: path.getAttribute('d'),
+                label: b.getAttribute('aria-label')
+              };
+            }""")
+            self.assertEqual(glyph["circles"], 0)
+            self.assertEqual(glyph["rule"], "evenodd")
+            self.assertNotIn("M12 3.2", glyph["d"])
+            self.assertEqual(glyph["label"], "Settings")
+            page.click("#settingsbtn")
+            self.assertFalse(page.evaluate(
+                "() => document.getElementById('settingspanel').hidden"))
+        finally:
+            page.close()
+
+    def test_settings_keep_the_authors_choice(self):
+        # GR #1495 at 720x1600 device px. A first view
+        # writes nothing and stands the shipped defaults.
+        # A later view stands the choices, and no control
+        # appears, disappears, or changes form.
+        holder = {"feed": directed_feed()}
+        page = self._open(holder, width=360, height=800, dsf=2,
+                          url="http://signaling.test/")
+        try:
+            def census():
+                return page.evaluate("""() => {
+                  const ids = ['animswitch', 'trigswitch',
+                    'laneswitch', 'boardswitch', 'gpuswitch',
+                    'holderswitch', 'resetview'];
+                  const depth = [...document.querySelectorAll(
+                    '.depthbar button')].filter(b =>
+                      b.classList.contains('on'))
+                      .map(b => b.dataset.depth);
+                  return {
+                    stored: localStorage.getItem(
+                      'signal-page-settings'),
+                    animChecked: document.getElementById(
+                      'animswitch').checked,
+                    animOn, flowOn,
+                    depth,
+                    triggers: document.getElementById(
+                      'trigswitch').checked,
+                    lanes: document.getElementById(
+                      'laneswitch').checked,
+                    boards: document.getElementById(
+                      'boardswitch').checked,
+                    gpu: document.getElementById(
+                      'gpuswitch').checked,
+                    holders: document.getElementById(
+                      'holderswitch').checked,
+                    ids: ids.map(id => !!document.getElementById(id)),
+                    rows: document.querySelectorAll(
+                      '#settingspanel .setrow').length
+                  };
+                }""")
+
+            first = census()
+            self.assertIsNone(first["stored"])
+            self.assertTrue(first["animChecked"])
+            self.assertTrue(first["flowOn"])
+            self.assertFalse(first["animOn"])
+            self.assertEqual(first["depth"], ["3"])
+            self.assertFalse(first["triggers"])
+            self.assertTrue(first["lanes"])
+            self.assertFalse(first["boards"])
+            self.assertFalse(first["gpu"])
+            self.assertFalse(first["holders"])
+            self.assertEqual(first["ids"], [True] * 7)
+            page.click("#settingsbtn")
+            page.uncheck("#animswitch")
+            page.uncheck("#laneswitch")
+            page.check("#boardswitch")
+            page.click('.depthbar button[data-depth="1"]')
+            page.reload()
+            page.wait_for_selector("#tree [data-node]", timeout=15000)
+            page.wait_for_timeout(700)
+            again = census()
+            self.assertIsNotNone(again["stored"])
+            stored = json.loads(again["stored"])
+            self.assertEqual(set(stored), {
+                "anim", "depth", "triggers", "lanes",
+                "boards", "gpu", "holders"})
+            self.assertFalse(again["animChecked"])
+            self.assertFalse(again["animOn"])
+            self.assertFalse(again["flowOn"])
+            self.assertEqual(again["depth"], ["1"])
+            self.assertFalse(again["lanes"])
+            self.assertTrue(again["boards"])
+            self.assertFalse(again["triggers"])
+            self.assertFalse(again["gpu"])
+            self.assertFalse(again["holders"])
+            self.assertEqual(again["ids"], first["ids"])
+            self.assertEqual(again["rows"], first["rows"])
+        finally:
+            page.close()
+
+    def test_quiet_boards_and_triggers_dim_and_return(self):
+        # GR #1470 at 720x1600 device px. An inactive board
+        # and a quiet trigger take the stale desk's dim
+        # form. A staged work item and a staged firing
+        # stand the node full and redraw its connection.
+        now = int(time.time())
+        holder = {"feed": {"events": [
+            _worker("GameRight", "w-busy", "GameRight#1470",
+                    now - 30),
+            {"type": "trigger.fired", "event_id": "warden-old",
+             "occurred_at": now - 8000, "ingress": "warden",
+             "refs": {"trigger": "warden", "outcome": "delivered"},
+             "summary": "warden fired"}],
+            "served_at": now, "viewers": 1}}
+        page = self._open(holder, width=360, height=800, dsf=2)
+        try:
+            self._stand_full_set(page)
+
+            def quiet_facts():
+                return page.evaluate("""() => {
+                  const read = id => {
+                    const g = document.querySelector(
+                      '[data-node="' + id + '"]');
+                    if (!g) return null;
+                    return { quiet: g.getAttribute('data-quiet'),
+                      stale: g.classList.contains('stale') };
+                  };
+                  const edge = id => {
+                    const e = document.getElementById(id);
+                    return e ? e.getAttribute('class') : null;
+                  };
+                  return {
+                    marketing: read('desk:Marketing'),
+                    game: read('desk:GameRight'),
+                    warden: read('trigger:warden'),
+                    marketingEdge: edge('edge-desk-Marketing'),
+                    wardenEdge: edge('edge-trigger-warden')
+                  };
+                }""")
+
+            before = quiet_facts()
+            self.assertEqual(before["marketing"]["quiet"], "1")
+            self.assertTrue(before["marketing"]["stale"])
+            self.assertIsNone(before["game"]["quiet"])
+            self.assertFalse(before["game"]["stale"])
+            self.assertEqual(before["warden"]["quiet"], "1")
+            self.assertIn("quiet", before["marketingEdge"])
+            self.assertIn("quiet", before["wardenEdge"])
+            holder["feed"] = {"events": [
+                _worker("GameRight", "w-busy", "GameRight#1470",
+                        now - 30),
+                _worker("Marketing", "w-back", "GameRight#1470",
+                        now),
+                {"type": "trigger.fired", "event_id": "warden-old",
+                 "occurred_at": now - 8000, "ingress": "warden",
+                 "refs": {"trigger": "warden",
+                          "outcome": "delivered"},
+                 "summary": "warden fired"},
+                {"type": "trigger.fired", "event_id": "warden-new",
+                 "occurred_at": now, "ingress": "warden",
+                 "refs": {"trigger": "warden",
+                          "outcome": "delivered"},
+                 "summary": "warden fired again"}],
+                "served_at": now, "viewers": 1}
+            page.evaluate("load()")
+            page.wait_for_function(
+                """() => {
+                  const g = document.querySelector(
+                    '[data-node="desk:Marketing"]');
+                  return g && !g.getAttribute('data-quiet');
+                }""",
+                timeout=15000)
+            after = quiet_facts()
+            self.assertIsNone(after["marketing"]["quiet"])
+            self.assertFalse(after["marketing"]["stale"])
+            self.assertIsNone(after["warden"]["quiet"])
+            self.assertNotIn("quiet", after["marketingEdge"])
+            self.assertNotIn("quiet", after["wardenEdge"])
+            self.assertIsNotNone(page.query_selector(
+                '#tree [data-node="desk:Marketing"]'))
+            self.assertIsNotNone(page.query_selector(
+                '#tree [data-node="trigger:warden"]'))
+        finally:
+            page.close()
+
+    def test_a_facepalm_renders_only_while_livestream_is_on(self):
+        # GR #1488: livestream mode carries the marker as
+        # part of that mode. No trigger node stands for it.
+        now = int(time.time())
+        feed = directed_feed()
+        feed["events"] = [
+            e for e in feed["events"]
+            if e["type"] != "principal.directed"]
+        feed["events"].append({
+            "type": "principal.facepalm", "event_id": "fp-old",
+            "occurred_at": now - 120, "sub_contact": "GameRight",
+            "refs": {"chat": "chat-gr", "message": "msg-old",
+                     "form": "reaction"},
+            "summary": "The Author facepalm in GameRight"})
+        holder = {"feed": feed}
+        page = self._open(holder, url="http://signaling.test/")
+        try:
+            page.evaluate("() => { liveOn = true; liveSince = 0; }")
+            fresh = {
+                "type": "principal.facepalm", "event_id": "fp-fresh",
+                "occurred_at": now, "sub_contact": "GameRight",
+                "refs": {"chat": "chat-gr", "message": "msg-fresh",
+                         "form": "reaction"},
+                "summary": "The Author facepalm in GameRight"}
+            feed["events"].append(fresh)
+            feed["served_at"] = now
+            holder["feed"] = feed
+            page.evaluate("load()")
+            page.wait_for_selector("#tree .traveler.facepalm",
+                                   timeout=15000)
+            facts = page.evaluate("""() => ({
+              facepalms: document.querySelectorAll(
+                '#tree .traveler.facepalm').length,
+              trigger: document.querySelector(
+                '[data-node="trigger:author-facepalm"]')
+            })""")
+            self.assertEqual(facts["facepalms"], 1)
+            self.assertIsNone(facts["trigger"])
         finally:
             page.close()
 

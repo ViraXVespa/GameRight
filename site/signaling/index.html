@@ -35,11 +35,15 @@ body {
   border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
 }
 .statusbtn.on { color: var(--ink); border-color: var(--ink); }
+/* One circle in every state (GR #1513). Colour alone
+   carries live, stale, down, and behind; the box does
+   not grow into a pill. */
 .statusdot { width: 11px; height: 11px; border-radius: 999px;
-  background: var(--idle); display: block; }
+  background: var(--idle); display: block; flex: 0 0 11px; }
 .statusdot.live { background: var(--move); }
 .statusdot.stale { background: var(--wait); }
 .statusdot.down { background: var(--blocked); }
+.statusdot.behind { background: var(--blocked); }
 .statuspop {
   position: fixed; top: 44px; right: 10px; z-index: 6;
   max-width: min(320px, calc(100vw - 20px));
@@ -48,7 +52,10 @@ body {
 }
 .statuspop[hidden] { display: none; }
 .feedline { font-size: 12px; color: var(--muted); margin: 0; }
-.stale {
+/* The banner, not the dot (GR #1513). A bare .stale
+   also matched the indicator and stretched it into a
+   pill; the card is this element alone. */
+#stale {
   margin: 8px 0 0; padding: 8px 10px;
   background: var(--blocked); color: #fff; font-weight: 600; border-radius: 6px;
   font-size: 12px;
@@ -82,6 +89,12 @@ body {
   animation: scenebreath 7s ease-in-out infinite;
 }
 @keyframes scenebreath { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+/* A journal with no signal yet (GR #1335): the scene is
+   mostly black, and the house's desks stand in it as
+   inactive monitors. The breath stays down so the dark
+   reads as empty, not as a living room. */
+.tree.empty-scene { background: #07080a; }
+.tree.empty-scene::before { animation: none; opacity: .12; }
 .treefit { position: absolute; left: 0; top: 0; transform-origin: 0 0;
   transition: transform .45s ease; will-change: transform; }
 .tree svg { display: block; }
@@ -490,6 +503,7 @@ button.widget { cursor: pointer; }
 .cimark .bangdot { fill: #fff; display: none; }
 .cimark.ci-red .bangdot { display: block; }
 .tedge { fill: none; stroke-width: 1.5; opacity: .65; }
+.tedge.quiet { opacity: .2; }
 .tnode { cursor: pointer; }
 .tnode:focus { outline: none; }
 .tnode:focus .halo, .tnode:hover .halo { opacity: .35; }
@@ -520,6 +534,7 @@ button.widget { cursor: pointer; }
 }
 .traveler .trav-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
 .traveler.direction { border-left-color: var(--live); }
+.traveler.facepalm { border-left-color: hsl(16, 80%, 55%); }
 .flow-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .flowpulse {
   position: absolute; left: 0; top: 0; width: 11px; height: 11px;
@@ -679,9 +694,12 @@ agent(s) to begin!</p>
 <input type="checkbox" id="animswitch" role="switch"></label>
 <div class="setrow depthset"><span>Depth</span>
 <div class="depthbar" role="group" aria-label="Depth">
-<button type="button" data-depth="1">Muse</button>
-<button type="button" data-depth="2">+ Desks</button>
-<button type="button" data-depth="3" class="on">+ Workers</button>
+<button type="button" data-depth="1"
+  aria-label="Main Chat">Main Chat</button>
+<button type="button" data-depth="2"
+  aria-label="Main Chat plus desks">+ desks</button>
+<button type="button" data-depth="3" class="on"
+  aria-label="Main Chat plus desks plus workers">+ workers</button>
 </div></div>
 <label class="setrow"><span>Triggers</span>
 <input type="checkbox" id="trigswitch" role="switch"></label>
@@ -701,11 +719,20 @@ agent(s) to begin!</p>
   aria-label="Monitors"></div>
 <button type="button" id="settingsbtn" class="setbtn"
   aria-label="Settings"><svg viewBox="0 0 24 24" width="20"
-  height="20" fill="none" stroke="currentColor" stroke-width="2.4"
-  stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12"
-  r="3.2"></circle><path d="M12 3.2v5.4M12 15.4v5.4M3.2 12h5.4M15.4
-  12h5.4M5.78 5.78l3.82 3.82M14.4 14.4l3.82 3.82M18.22 5.78l-3.82
-  3.82M9.6 14.4l-3.82 3.82"></path></svg></button>
+  height="20" aria-hidden="true"><path fill="currentColor"
+  fill-rule="evenodd" d="M19.14 12.94c.04-.31.06-.63.06-.94
+  0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92
+  -3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62
+  -.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17
+  -.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22
+  -.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03
+  1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49
+  0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38
+  1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0
+  .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39
+  .96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61
+  l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1
+  0 7.2z"></path></svg></button>
 </div>
 </div>
 <script>
@@ -774,6 +801,9 @@ const OWNER = "ViraXVespa";
 // back to a lagging feed.
 const JOURNAL_URL = "https://vincentv-laptop.tail34b98c.ts.net/feed";
 const STALE_MS = 60 * 1000;
+// The one quiet age (GR #1365's stale worker, GR #1470's
+// inactive board and quiet trigger): two hours, stated once.
+const QUIET_MS = 7200 * 1000;
 const FIG_HOUR_MS = 60 * 60 * 1000;
 const FIG_DAY_MS = 24 * FIG_HOUR_MS;
 const TZ = "America/Chicago";
@@ -1168,11 +1198,26 @@ let lastScrubEnd = 0;
 // serves. liveSince is the moment the mode last stood
 // on in a viewing, and the page carries direction
 // events live from that moment: direction recorded
-// before it is never retro-shown.
+// before it is never retro-shown. A facepalm (#1488)
+// rides the same gate on the same terms — livestream
+// rendering of the event, absent whole with the mode
+// off, and never a trigger, a control, or a stored key.
 // The mode is a viewing state, not a lock: it gates
 // this page's carrying, never the journal's record.
 let liveOn = false;
 let liveSince = 0;
+// The page's place against the journal (GR #1493, #1511).
+// journalMark is the head the server has named; consumedSeq
+// is the head this page has applied. A gap is a fault.
+// reconnecting stays up until a current answer is applied,
+// and the face says so — never live, never quiet.
+let journalMark = 0;
+let consumedSeq = 0;
+let reconnecting = false;
+let reconnectFlight = false;
+let reconnectForServed = null;
+let livenessLog = [];
+let renderNow = 0;
 let selectedId = null;
 let prevNodeIds = null;
 let prevOpenKeys = null;
@@ -1304,14 +1349,14 @@ function fold(events) {
     // under livestream mode, read from the events
     // themselves; the fold skips it whole.
     if (normType(e.type) === "principal directed") continue;
-    // A facepalm event (#1377, retired whole by #1566 —
-    // its kind, its reader, and its carriage on this page
-    // are gone) is named here still because the standing
-    // journal's record carries its past events, and they
-    // are the principal's act in the direction's sense:
-    // it folds into no item's state, no desk, and no
-    // worker. This skip is the record's reading rule, not
-    // a standing part of the chain.
+    // A facepalm event (#1377) is the principal's act in
+    // the direction's sense: it folds into no item's state, no
+    // desk, and no worker. The journal's past events stay
+    // in the record (#1566 left the kind there). The page
+    // carries the marker only as livestream rendering of
+    // the event itself (#1488), never as a trigger. This
+    // skip is the record's reading rule, not a standing
+    // part of the chain.
     if (normType(e.type) === "principal facepalm") continue;
     const ref = itemRef(e);
     const desk = deskFor(e, ref);
@@ -1558,7 +1603,7 @@ function fold(events) {
   }
   for (const w of workers.values()) {
     if (w.open && !w.jobHolder && w.last &&
-        headMs - tsMs(w.last) > 7200 * 1000) {
+        headMs - tsMs(w.last) > QUIET_MS) {
       w.stale = true;
       w.staleSince = w.last;
     }
@@ -3348,12 +3393,11 @@ function triggerSceneState(row, f, now) {
 //   — the staffing consumer, the inbox of record, the
 //   per-desk wake hooks — are not drawn; their
 //   successors in the registry are;
-// - the Author's 🤦 stands as the chain's own point
-//   alone: it is her own signal, landed from her
-//   place — where a firing travels is the flow
-//   layer's account (#1345); its standing home is no
-//   desk's and no surface's — it stands with the
-//   chain it reports into.
+// - the Author's facepalm is not a point (#1488, the
+//   census row and the root key retired with #1566):
+//   no trigger entry, no layer entry, no connection.
+//   Livestream mode renders the marker as part of
+//   that mode; with the mode off it stands nowhere.
 // - the journal stands as the chain's own point (GR
 //   #1515): it is the record every point's firing
 //   lands in — the chain's sink, presupposed by every
@@ -3789,41 +3833,97 @@ function renderTiles(now) {
 }
 
 
-function render(feed) {
-  lastFeed = feed;
-  const now = Date.now();
-  const events = (feed.events || []).slice();
+function firingClause() {
+  const fired = (currentEvidence && currentEvidence.fired) || [];
+  let best = 0;
+  for (const f of fired) {
+    const ms = tsMs(f.at);
+    if (ms > best) best = ms;
+  }
+  if (!best) return "no firing recorded";
+  return "last firing " + fmtDay.format(best);
+}
+function noteFace(text) {
   const feedline = document.getElementById("feedline");
+  feedline.textContent = text;
+  if (livenessLog[livenessLog.length - 1] !== text) livenessLog.push(text);
+}
+function showReconnecting() {
+  reconnecting = true;
+  noteFace("Reconnecting");
   const stale = document.getElementById("stale");
-  // In the state life (#1260) the feed object carries the
-  // host's state record and only the transient movements as
-  // its events: the journal stands behind the record, so
-  // the page's presence reads the record, not the list.
+  stale.hidden = false;
+  stale.textContent = "Reconnecting";
+  setStatusDot("stale");
+}
+function clearReconnecting() {
+  reconnecting = false;
+  reconnectFlight = false;
+}
+// Quiet, behind, or reconnecting (GR #1493). The numbers
+// are the ones the load already holds: the last firing
+// from the evidence, the gap between the journal's mark
+// and the seq this page has applied. A gap of zero with
+// a fresh serve reads quiet and names the last firing.
+// A gap reads as a fault and never as quiet. A stale
+// serve is the reconnect (#1511): the face says
+// reconnecting until a current answer is applied, and
+// the dot stays the one circle, yellow.
+function paintLiveness(feed, now) {
+  const stale = document.getElementById("stale");
+  const events = feed.events || [];
   const hasJournal = feed.state
     ? (feed.state.windowEvents || 0) > 0
     : events.length > 0;
   if (!hasJournal) {
-    feedline.textContent = "The journal is empty — no movements recorded yet.";
+    noteFace("The journal is empty — no movements recorded yet.");
     stale.hidden = true;
     setStatusDot("");
-  } else {
-    const newest = events[events.length - 1];
-    feedline.textContent = "live from the journal · served " +
-      fmtDay.format(tsMs(feed.served_at)) + " CST";
-    const age = now - tsMs(feed.served_at);
-    if (age > STALE_MS) {
-      stale.hidden = false;
-      stale.textContent = "This feed is stale — the journal served it " +
-        ago(feed.served_at, now) + " (" +
-        fmtDay.format(tsMs(feed.served_at)) +
-        "). The bar is seconds; every line below is history, " +
-        "not current state.";
-      setStatusDot("stale");
-    } else {
-      stale.hidden = true;
-      setStatusDot("live");
-    }
+    return;
   }
+  // The legacy life consumes the feed it was handed.
+  // The state life keeps the marks the answers set, so
+  // a specimen can move the mark and render again.
+  if (!feed.state) {
+    let mark = 0;
+    for (const e of events) {
+      if (typeof e.seq === "number" && e.seq > mark) mark = e.seq;
+    }
+    journalMark = mark;
+    consumedSeq = mark;
+  }
+  if (reconnecting) {
+    showReconnecting();
+    return;
+  }
+  const gap = Math.max(0, (journalMark || 0) - (consumedSeq || 0));
+  const clause = firingClause();
+  const age = feed.served_at ? now - tsMs(feed.served_at) : 0;
+  if (gap > 0) {
+    const fault = "Behind · gap " + gap + " · " + clause;
+    noteFace(fault);
+    stale.hidden = false;
+    stale.textContent = fault;
+    setStatusDot("behind");
+    return;
+  }
+  if (feed.served_at && age > STALE_MS) {
+    showReconnecting();
+    if (reconnectForServed !== String(feed.served_at)) {
+      reconnectForServed = String(feed.served_at);
+      beginReconnect();
+    }
+    return;
+  }
+  noteFace("Quiet · " + clause + " · gap 0");
+  stale.hidden = true;
+  setStatusDot("live");
+}
+function render(feed) {
+  lastFeed = feed;
+  const now = Date.now();
+  renderNow = now;
+  const events = (feed.events || []).slice();
   const folded = feed.state ? stateToFold(feed.state) : fold(events);
   // The view scope honored (GR #1323, by GR #1344): a
   // desk the scope does not name does not stand in this
@@ -3850,6 +3950,7 @@ function render(feed) {
   currentJournal = feed.state
     ? stateJournal(feed.state.journal, feed.state.windowEvents)
     : journalEvidence(events, feed.journalTotal);
+  paintLiveness(feed, now);
   // Desk-level in-hand work: items a desk owns that no worker
   // holds — a PR in review on the desk's repo, an issue its
   // movement opened. They stand in the desk's panel, so a desk
@@ -3923,9 +4024,19 @@ function render(feed) {
   // and the channel carries nothing — settled history alone
   // does not people the page.
   const gpu = folded.gpu;
-  document.getElementById("empty").hidden =
-    !(workDesks === 0 && !gpu.tenant &&
-      gpu.staged.length === 0);
+  const sceneEmpty = workDesks === 0 && !gpu.tenant &&
+    gpu.staged.length === 0;
+  document.getElementById("empty").hidden = !sceneEmpty;
+  // The dock's heart monitors go inactive with the empty
+  // picture (GR #1335): the counts stay — the population
+  // is still nine desks — and the widgets dim, as a
+  // monitor with no one to monitor.
+  if (document.getElementById("tree").classList
+      .contains("empty-scene")) {
+    document.querySelectorAll(
+      "#monitorwidgets .mwidget, #monitorsrow .mstat")
+      .forEach(n => n.classList.add("idle"));
+  }
 
 }
 
@@ -4000,9 +4111,12 @@ function svgEl(tag, attrs) {
 // and as the correct things for other agent surfaces").
 // The root point is this house's agent surface, and it
 // reads under the surface's own name — Muse — never
-// under the role title. The shell's own namings of the
-// head (the legend, the depth bar's first rung) carry
-// the same name in their literals. The desk seam is a
+// under the role title. The legend carries that name.
+// The depth bar names the writeup's three levels
+// (GR #1335): Main Chat, Main Chat plus desks, Main
+// Chat plus desks plus workers. Main Chat is this
+// house's root desk; the point itself still reads
+// Muse. The desk seam is a
 // different question and stands as GR #1367 left it:
 // the main desk's style row and the journal's retired
 // stamps key on the role name still, folding to Main
@@ -4100,6 +4214,29 @@ function deskStands(d, ownItems) {
 function deskHasWork(d, ownItems) {
   return (d.workers || []).some(w => w.open) ||
     (ownItems || []).some(itemOpen);
+}
+// Inactive boards and quiet triggers (GR #1470) take the
+// stale worker's form (GR #1365): dimmed, dashed, still
+// present. A desk with work in hand never dims (#1436).
+// A firing or a work item inside the quiet age stands
+// the node full on the next render, and the edge is
+// redrawn with it. Root, workers, and the GPU chain
+// keep their own forms.
+function nodeQuiet(n) {
+  if (!n) return false;
+  if (n.forceQuiet) return true;
+  if (n.kind === "desk") {
+    if (deskHasWork(n.desk, n.deskItems)) return false;
+    const last = n.desk && n.desk.last;
+    if (!last) return true;
+    return renderNow - tsMs(last) > QUIET_MS;
+  }
+  if (n.kind === "trigger") {
+    const f = n.trig && n.trig.f;
+    if (!f || !f.at) return true;
+    return renderNow - tsMs(f.at) > QUIET_MS;
+  }
+  return false;
 }
 // An item's short form for a desk's face: the number and the
 // short title — the repo rides the desk's colour, as with
@@ -4308,14 +4445,20 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       if (!deskStands(d, ownItems) && !vw.length) continue;
       // The boards layer (GR #1464): a board stands as
       // its desk, and the board's own switch governs
-      // that standing — off, no desk node stands, and
-      // the desk's workers stand at the root as the main
-      // desk's workers always have. The desk's homed
-      // trigger points stand in their home or not at
-      // all (the standing law at TRIG_CHAINS: a point
-      // homed in a desk stands when its desk stands),
-      // so they stand down with the board.
-      if (!layerOn.boards) {
+      // that standing — off, no desk node stands at the
+      // workers' depth, and the desk's workers stand at
+      // the root as the main desk's workers always have.
+      // The desks' depth is a different layer (GR #1335):
+      // Main Chat plus desks draws the population's
+      // squares whether or not the boards switch is on.
+      // The switch hides a drawing, it does not delete a
+      // desk — deskStands and HOUSE_DESKS are untouched.
+      // The desk's homed trigger points stand in their
+      // home or not at all (the standing law at
+      // TRIG_CHAINS: a point homed in a desk stands when
+      // its desk stands), so they stand down with the
+      // board.
+      if (!layerOn.boards && depthLevel >= 3) {
         for (const n of vw) root.children.push(n);
         continue;
       }
@@ -5512,6 +5655,7 @@ function nodeGroup(n) {
   // — the same facts its flyout names in plain words — and
   // its door likewise (#1162), where its desk stated one.
   const staleW = n.kind === "worker" && !!n.w.stale;
+  const quietN = nodeQuiet(n);
   const working = n.kind === "worker" && n.w.open && !staleW &&
     st.cls === "move";
   const phaseCls = working && n.phase && fitDetail.phaseMotion
@@ -5526,7 +5670,8 @@ function nodeGroup(n) {
     : n.label + " — " + st.word;
   const g = svgEl("g", {
     "class": "tnode" + (st.cls === "blocked" ? " blocked" : "") +
-      (working ? " working" : "") + (staleW ? " stale" : "") +
+      (working ? " working" : "") +
+      ((staleW || quietN) ? " stale" : "") +
       (n.kind === "worker" && n.w.readonly ? " readonly" : "") +
       phaseCls,
     "data-node": n.id, tabindex: "0", role: "button",
@@ -5557,6 +5702,10 @@ function nodeGroup(n) {
     // not running — and names its state to the reader.
     g.setAttribute("data-stale", "1");
     g.setAttribute("aria-label", aria + " — stale");
+  }
+  if (quietN) {
+    g.setAttribute("data-quiet", "1");
+    g.setAttribute("aria-label", aria + " — quiet");
   }
   const title = svgEl("title", {});
   title.textContent = n.kind === "trigger" ? aria : n.label;
@@ -5894,39 +6043,82 @@ function nodeGroup(n) {
   });
   return g;
 }
+// The empty picture (GR #1335): a journal with no signal
+// yet draws the house's desks as inactive monitors on a
+// mostly black scene. The desks are not removed — the
+// fold still seeded them, and this drawing reads the
+// same declaration (HOUSE_DESKS). Main Chat is the root.
+// A finished worker is not drawn; none is connected.
+function emptyMonitorTree() {
+  const root = { id: "root", kind: "root", label: SURFACE_NAME,
+    desk: null, deskItems: [], openItems: [], children: [],
+    forceQuiet: true };
+  const byId = new Map([[root.id, root]]);
+  const rows = [];
+  for (const name of HOUSE_DESKS) {
+    const style = deskStyle(name);
+    if (style.label === "Orchestrator") continue;
+    rows.push({ name, style });
+  }
+  rows.sort((a, b) => (a.style.ord - b.style.ord) ||
+    (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  for (const row of rows) {
+    const d = { name: row.name, style: row.style, workers: [],
+      last: null };
+    const n = { id: "desk:" + row.name, kind: "desk",
+      label: row.style.label, desk: d, deskItems: [],
+      openItems: [], children: [], forceQuiet: true };
+    byId.set(n.id, n);
+    root.children.push(n);
+  }
+  return { root, byId };
+}
 function renderTree(folded, deskItems, events, now) {
-  // The resting state (§6.1): before the deployment's first
-  // signal the scene stands empty — no root, no channel —
-  // and the empty text stands over it alone. Presence is
-  // earned by the first signal: the Orchestrator appears
-  // when it arrives, and the scene grows from there. In the
-  // state life the events list carries only a patch's
-  // transients, so presence reads the state record instead:
-  // the record's window count, not the transient list.
+  // The resting state (§6.1, GR #1335): before the
+  // deployment's first signal the scene is mostly black,
+  // the house's desks stand as inactive monitors, and
+  // the empty sentence stands over them. The desks are
+  // drawn, not deleted. Presence of workers, triggers,
+  // and the channel is earned by the first signal. In
+  // the state life the events list carries only a
+  // patch's transients, so presence reads the state
+  // record instead: the record's window count, not the
+  // transient list.
   const standing = stateLife
     ? !!(lastFeed && lastFeed.state &&
          (lastFeed.state.windowEvents || 0) > 0)
     : events.length > 0;
+  const treeEl = document.getElementById("tree");
+  let root, byId, openKeys, settlingKeys;
   if (!standing) {
-    document.getElementById("treefit").replaceChildren();
-    nodeById = new Map();
+    treeEl.classList.add("empty-scene");
+    const built = emptyMonitorTree();
+    root = built.root;
+    byId = built.byId;
+    openKeys = new Set();
+    settlingKeys = new Set();
     prevNodeIds = new Set();
     prevOpenKeys = new Set();
-    return;
-  }
-  const openKeys = new Set();
-  for (const d of folded.desks.values()) {
-    for (const w of d.workers) if (w.open) openKeys.add(w.key);
-  }
-  const settlingKeys = new Set();
-  if (prevOpenKeys) {
-    for (const k of prevOpenKeys) {
-      if (!openKeys.has(k) && !settleShown.has(k)) settlingKeys.add(k);
+    events = [];
+    folded = null;
+  } else {
+    treeEl.classList.remove("empty-scene");
+    openKeys = new Set();
+    for (const d of folded.desks.values()) {
+      for (const w of d.workers) if (w.open) openKeys.add(w.key);
     }
+    settlingKeys = new Set();
+    if (prevOpenKeys) {
+      for (const k of prevOpenKeys) {
+        if (!openKeys.has(k) && !settleShown.has(k)) settlingKeys.add(k);
+      }
+    }
+    for (const k of openKeys) settleShown.delete(k);
+    const built = buildTree(folded, deskItems, settlingKeys,
+      events, now);
+    root = built.root;
+    byId = built.byId;
   }
-  for (const k of openKeys) settleShown.delete(k);
-  const { root, byId } = buildTree(folded, deskItems, settlingKeys,
-    events, now);
   nodeById = byId;
   const laidOut = layoutTree(root);
   const edges = laidOut.edges;
@@ -5968,7 +6160,8 @@ function renderTree(folded, deskItems, events, now) {
   });
   for (const [p, c] of edges) {
     const drop = c.y - p.y;
-    svg.appendChild(svgEl("path", { "class": "tedge",
+    svg.appendChild(svgEl("path", {
+      "class": "tedge" + (nodeQuiet(c) ? " quiet" : ""),
       id: edgeId(c.id), stroke: edgeColour(c),
       d: "M " + p.x + " " + (p.y + 16) +
         " C " + p.x + " " + (p.y + drop * 0.45) +
@@ -6238,13 +6431,15 @@ function showTravelers(events, byId, folded) {
   // not a movement in that traffic and never competes
   // with it for the slice (#1401): in the state life a
   // patch batches everything the journal did while the
-  // patch was being computed, and a direction landing
-  // mid-batch fell off the slice unseen — the Author's
-  // word dropped by the crowd it arrived in. Every fresh
-  // principal event travels, under the mode gate below;
-  // the cap binds the ordinary movements alone.
+  // patch was being computed, and a direction or a
+  // facepalm landing mid-batch fell off the slice
+  // unseen — the Author's word dropped by the crowd it
+  // arrived in. Every fresh principal event travels,
+  // under the mode gate below; the cap binds the
+  // ordinary movements alone.
   const isPrincipal = e =>
-    normType(e.type) === "principal directed";
+    normType(e.type) === "principal directed" ||
+    normType(e.type) === "principal facepalm";
   const capped = new Set(
     fresh.filter(e => !isPrincipal(e)).slice(-6));
   const travelling = fresh.filter(
@@ -6255,9 +6450,12 @@ function showTravelers(events, byId, folded) {
     // carry it under. With the mode off, or for a moment
     // before the mode was set in this viewing, it does
     // not travel: off means absent, everywhere on the
-    // page.
+    // page. A facepalm (#1488) travels under the same
+    // gate, as part of the mode's rendering, and stands
+    // nowhere when the mode is off. It is not a trigger.
     const directed = normType(e.type) === "principal directed";
-    const principalLive = directed;
+    const facepalm = normType(e.type) === "principal facepalm";
+    const principalLive = directed || facepalm;
     if (principalLive && (!liveOn || tsMs(e.occurred_at) < liveSince)) {
       continue;
     }
@@ -6282,6 +6480,13 @@ function showTravelers(events, byId, folded) {
         !byId.get("worker:" + desk + "|" + (e.worker || ""))) {
       target = byId.get("desk:" + desk) || null;
     }
+    // A facepalm lands where she landed it. Where that
+    // desk does not stand in the tree, it stands at the
+    // root: a marker that arrived is shown to have
+    // arrived. No trigger node and no edge of its own.
+    if (!target && facepalm) {
+      target = byId.get("root") || null;
+    }
     if (!target) continue;
     // A direction travels from the root: the Author stands
     // above the desks, and her word arrives from there,
@@ -6297,6 +6502,7 @@ function showTravelers(events, byId, folded) {
     if (old) old.remove();
     const t = el("div", "traveler");
     if (directed) t.classList.add("direction");
+    if (facepalm) t.classList.add("facepalm");
     t.appendChild(document.createTextNode(text));
     const targetName = target.kind === "worker"
       ? workerFace(target.w).name : target.label;
@@ -7246,8 +7452,10 @@ function resolveLive(items, folded) {
 // control off the page whole — the surface carries
 // the animations switch and the depth buttons alone.
 document.querySelectorAll(".depthbar button").forEach(btn => {
-  btn.addEventListener("click", () =>
-    setDepth(parseInt(btn.dataset.depth, 10), false));
+  btn.addEventListener("click", () => {
+    setDepth(parseInt(btn.dataset.depth, 10), false);
+    storePageSettings();
+  });
 });
 
 // The layer switches (GR #1344) stand in the settings
@@ -7266,26 +7474,31 @@ document.querySelectorAll(".depthbar button").forEach(btn => {
 const trigSwitch = document.getElementById("trigswitch");
 trigSwitch.addEventListener("change", () => {
   layerOn.triggers = trigSwitch.checked;
+  storePageSettings();
   if (lastFeed) render(lastFeed);
 });
 const laneSwitch = document.getElementById("laneswitch");
 laneSwitch.addEventListener("change", () => {
   layerOn.lanes = laneSwitch.checked;
+  storePageSettings();
   if (lastFeed) render(lastFeed);
 });
 const boardSwitch = document.getElementById("boardswitch");
 boardSwitch.addEventListener("change", () => {
   layerOn.boards = boardSwitch.checked;
+  storePageSettings();
   if (lastFeed) render(lastFeed);
 });
 const gpuSwitch = document.getElementById("gpuswitch");
 gpuSwitch.addEventListener("change", () => {
   layerOn.gpu = gpuSwitch.checked;
+  storePageSettings();
   if (lastFeed) render(lastFeed);
 });
 const holderSwitch = document.getElementById("holderswitch");
 holderSwitch.addEventListener("change", () => {
   layerOn.holders = holderSwitch.checked;
+  storePageSettings();
   if (lastFeed) render(lastFeed);
 });
 
@@ -7354,7 +7567,58 @@ animSwitch.addEventListener("change", () => {
   flowOn = animSwitch.checked;
   document.body.classList.toggle("noanim", !animOn);
   document.body.classList.toggle("noflow", !flowOn);
+  storePageSettings();
 });
+// The settings that keep the Author's choice (GR #1495).
+// The census is the controls standing on the surface:
+// the animations switch, the depth, and the five layer
+// switches. Reset view is an act, not a choice. The
+// first view, with nothing stored, leaves the shipped
+// defaults standing and writes nothing. Livestream mode
+// is not a control and is not stored.
+const PAGE_SETTINGS_KEY = "signal-page-settings";
+function storePageSettings() {
+  try {
+    localStorage.setItem(PAGE_SETTINGS_KEY, JSON.stringify({
+      anim: animSwitch.checked,
+      depth: depthLevel,
+      triggers: !!layerOn.triggers,
+      lanes: !!layerOn.lanes,
+      boards: !!layerOn.boards,
+      gpu: !!layerOn.gpu,
+      holders: !!layerOn.holders
+    }));
+  } catch (err) { /* a private window keeps the session */ }
+}
+function applyPageSettings() {
+  let data = null;
+  try {
+    const raw = localStorage.getItem(PAGE_SETTINGS_KEY);
+    if (!raw) return;
+    data = JSON.parse(raw);
+  } catch (err) { return; }
+  if (!data || typeof data !== "object") return;
+  if (typeof data.anim === "boolean") {
+    animSwitch.checked = data.anim;
+    animOn = data.anim;
+    flowOn = data.anim;
+    document.body.classList.toggle("noanim", !animOn);
+    document.body.classList.toggle("noflow", !flowOn);
+  }
+  if (data.depth === 1 || data.depth === 2 || data.depth === 3) {
+    setDepth(data.depth, false);
+  }
+  const pairs = [
+    ["triggers", trigSwitch], ["lanes", laneSwitch],
+    ["boards", boardSwitch], ["gpu", gpuSwitch],
+    ["holders", holderSwitch]];
+  for (const [key, input] of pairs) {
+    if (typeof data[key] !== "boolean") continue;
+    layerOn[key] = data[key];
+    input.checked = data[key];
+  }
+}
+applyPageSettings();
 // The graph view's reset (#1239): the settings surface
 // houses it with the other view settings — the button
 // names its act, and the camera returns to the settled
@@ -7527,6 +7791,11 @@ function stateFeedObject(transients) {
     served_at: feedServedAt, viewers: feedViewers,
     events: transients || [], state: stateRecord };
 }
+function noteJournal(data, consumed) {
+  if (typeof data.latest === "number") journalMark = data.latest;
+  else if (typeof data.to === "number") journalMark = data.to;
+  if (typeof consumed === "number") consumedSeq = consumed;
+}
 function applyStateAnswer(data) {
   feedServedAt = data.served_at;
   if (typeof data.viewers === "number") feedViewers = data.viewers;
@@ -7538,16 +7807,21 @@ function applyStateAnswer(data) {
   if ("view_scope" in data) viewScope = data.view_scope || null;
   stateRecord = data.state;
   stateCursor = data.latest;
+  noteJournal(data, data.latest);
+  clearReconnecting();
   render(stateFeedObject([]));
 }
+function patchUnusable(data) {
+  return !data || data.reset || data.gap || !data.patch;
+}
 function applyPatchAnswer(data) {
+  if (patchUnusable(data) || !stateRecord) {
+    reloadState();
+    return;
+  }
   feedServedAt = data.served_at;
   if (typeof data.viewers === "number") feedViewers = data.viewers;
   if ("view_scope" in data) viewScope = data.view_scope || null;
-  if (data.reset || !stateRecord) {
-    applyStateAnswer(data);
-    return;
-  }
   const subjects = data.subjects || {};
   const removals = data.removals || {};
   for (const section of ["items", "workers", "desks"]) {
@@ -7567,7 +7841,47 @@ function applyPatchAnswer(data) {
   stateRecord.windowEvents = data.windowEvents;
   if (data.journal) stateRecord.journal = data.journal;
   stateCursor = data.to;
+  noteJournal(data, data.to);
+  clearReconnecting();
   render(stateFeedObject(data.transients || []));
+}
+// A cursor the retained window can no longer answer
+// (GR #1511): do not apply that body and do not advance
+// the cursor. Ask for a fresh first slice, then the
+// whole record, and only then resume patches.
+function reloadState() {
+  const id = ++stateLoopId;
+  showReconnecting();
+  reconnectFlight = true;
+  feedMode = "state";
+  fetchState("?initial=1")
+    .then(data => {
+      if (id !== stateLoopId) return null;
+      if (!stateShapeOk(data)) {
+        throw new Error("the endpoint does not serve the state form");
+      }
+      stateLife = true;
+      if (!data.initial) {
+        clearReconnecting();
+        applyStateAnswer(data);
+        startStateLoop();
+        return null;
+      }
+      return fetchState("");
+    })
+    .then(full => {
+      if (full == null || id !== stateLoopId) return;
+      if (stateShapeOk(full)) {
+        clearReconnecting();
+        applyStateAnswer(full);
+      }
+      startStateLoop();
+    })
+    .catch(() => {
+      if (id !== stateLoopId) return;
+      reconnectFlight = false;
+      showReconnecting();
+    });
 }
 function startStateLoop() {
   const id = ++stateLoopId;
@@ -7577,12 +7891,17 @@ function startStateLoop() {
       try {
         const data = await fetchState("?from_seq=" + stateCursor +
           "&wait=" + DELTA_WAIT);
-        if (!data || data.envelope !== "signaling-state/1" ||
-            !(data.patch || data.reset)) {
+        if (id !== stateLoopId || feedMode !== "state") return;
+        if (!data || data.envelope !== "signaling-state/1") {
           throw new Error("the state answer is not in the shape the contract states");
+        }
+        if (patchUnusable(data)) {
+          reloadState();
+          return;
         }
         applyPatchAnswer(data);
       } catch (err) {
+        if (id !== stateLoopId) return;
         await new Promise(r => setTimeout(r, 5000));
       }
     }
@@ -7592,10 +7911,13 @@ function gatherStateNow() {
   if (feedMode !== "state") return;
   fetchState("?from_seq=" + stateCursor)
     .then(data => {
-      if (data && (data.patch || data.reset)) {
+      if (feedMode !== "state") return;
+      if (data && !patchUnusable(data)) {
         applyPatchAnswer(data);
+        startStateLoop();
+        return;
       }
-      startStateLoop();
+      reloadState();
     })
     .catch(() => startStateLoop());
 }
@@ -7678,6 +8000,7 @@ async function backfill() {
     noteServed(data);
     const held = feedEvents.length;
     mergeEvents(data.events);
+    clearReconnecting();
     render(accumulatedFeed());
     if (data.events.length < BACKFILL_STAGE ||
         feedEvents.length === held) {
@@ -7696,6 +8019,66 @@ async function backfill() {
     startDeltaLoop();
   }
 }
+// A delta that does not cover the cursor (GR #1511): the
+// head moved and the events do not start at the next seq,
+// or the answer is empty past the cursor. That body is
+// not applied and the cursor is not advanced. The page
+// takes a fresh first slice instead of skipping the hole.
+function feedHasHole(data, cursor) {
+  if (!data || typeof data.latest !== "number") return false;
+  if (data.latest <= cursor) return false;
+  const ev = data.events || [];
+  if (!ev.length) return true;
+  let oldest = Infinity;
+  for (const e of ev) {
+    if (typeof e.seq === "number" && e.seq < oldest) oldest = e.seq;
+  }
+  return oldest > cursor + 1;
+}
+function resyncFeed() {
+  deltaLoopId++;
+  showReconnecting();
+  reconnectFlight = true;
+  feedMode = "start";
+  feedEvents = [];
+  feedEventIds = new Set();
+  feedCursor = 0;
+  feedEarliest = 0;
+  stateLife = false;
+  load();
+}
+function beginReconnect() {
+  if (reconnectFlight) return;
+  if (feedMode === "state") {
+    reloadState();
+    return;
+  }
+  if (feedMode === "delta" || feedMode === "staged" ||
+      feedMode === "legacy") {
+    resyncFeed();
+    return;
+  }
+  if (feedMode === "state-try") feedMode = "start";
+  showReconnecting();
+  reconnectFlight = true;
+  load();
+}
+function applyDelta(data) {
+  if (feedHasHole(data, feedCursor)) {
+    resyncFeed();
+    return false;
+  }
+  noteServed(data);
+  const drew = mergeEvents(data.events);
+  if (typeof data.latest === "number") {
+    feedCursor = Math.max(feedCursor, data.latest);
+  }
+  if (drew || reconnecting) {
+    clearReconnecting();
+    render(accumulatedFeed());
+  }
+  return true;
+}
 function startDeltaLoop() {
   const id = ++deltaLoopId;
   (async () => {
@@ -7704,27 +8087,10 @@ function startDeltaLoop() {
       try {
         const data = await fetchFeed("?from_seq=" + feedCursor +
           "&wait=" + DELTA_WAIT);
-        noteServed(data);
-        if (typeof data.latest === "number" &&
-            data.latest > feedCursor && !data.events.length) {
-          // Movement this endpoint did not journal itself
-          // (another process appended): the cursor advances
-          // on the head's word and the next gather reads
-          // what stands between — nothing is skipped, the
-          // delta is re-read from the old cursor first.
-          const fresh = await fetchFeed("?from_seq=" + feedCursor);
-          noteServed(fresh);
-          if (mergeEvents(fresh.events)) render(accumulatedFeed());
-          if (typeof fresh.latest === "number") {
-            feedCursor = Math.max(feedCursor, fresh.latest);
-          }
-        } else {
-          if (mergeEvents(data.events)) render(accumulatedFeed());
-          if (typeof data.latest === "number") {
-            feedCursor = Math.max(feedCursor, data.latest);
-          }
-        }
+        if (id !== deltaLoopId || feedMode !== "delta") return;
+        if (!applyDelta(data)) return;
       } catch (err) {
+        if (id !== deltaLoopId) return;
         await new Promise(r => setTimeout(r, 5000));
       }
     }
@@ -7734,11 +8100,8 @@ function gatherDeltaNow() {
   if (feedMode !== "delta") return;
   fetchFeed("?from_seq=" + feedCursor)
     .then(data => {
-      noteServed(data);
-      if (mergeEvents(data.events)) render(accumulatedFeed());
-      if (typeof data.latest === "number") {
-        feedCursor = Math.max(feedCursor, data.latest);
-      }
+      if (feedMode !== "delta") return;
+      if (!applyDelta(data)) return;
       startDeltaLoop();
     })
     .catch(() => startDeltaLoop());
@@ -7764,8 +8127,19 @@ function load() {
   if (feedMode === "staged") return;
   if (feedMode === "legacy") {
     fetchFeed("")
-      .then(data => { noteServed(data); render(data); })
-      .catch(feedDown);
+      .then(data => {
+        noteServed(data);
+        clearReconnecting();
+        render(data);
+      })
+      .catch(() => {
+        if (reconnecting || reconnectFlight) {
+          reconnectFlight = false;
+          showReconnecting();
+          return;
+        }
+        feedDown();
+      });
     return;
   }
   if (feedMode === "state-try") return;
@@ -7820,6 +8194,7 @@ function loadStaged() {
         // (the old route ignores the query), and the page
         // lives the whole-feed life against it.
         feedMode = "legacy";
+        clearReconnecting();
         render(data);
         return;
       }
@@ -7829,10 +8204,19 @@ function loadStaged() {
       feedEarliest = 0;
       mergeEvents(data.events);
       feedCursor = Math.max(feedCursor, data.latest);
+      clearReconnecting();
       render(accumulatedFeed());
       backfill();
     })
-    .catch(() => { feedMode = "start"; feedDown(); });
+    .catch(() => {
+      feedMode = "start";
+      if (reconnecting || reconnectFlight) {
+        reconnectFlight = false;
+        showReconnecting();
+        return;
+      }
+      feedDown();
+    });
 }
 // The flyout's dismissals (#951): a page scroll closes it —
 // it is anchored at the tap, and a scrolled page would leave
@@ -7859,7 +8243,30 @@ setInterval(() => {
   else if (lastFeed) render(lastFeed);
 }, 10000);
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) load();
+  if (document.hidden) return;
+  // A background tab's return (GR #1511) re-establishes
+  // the pull on its own. A hung first ask or a hung
+  // backfill resumes. A cursor the window can no longer
+  // answer resyncs from a first slice. Until that answer
+  // is applied the face says reconnecting.
+  showReconnecting();
+  reconnectFlight = false;
+  if (feedMode === "state") {
+    stateLoopId++;
+    gatherStateNow();
+    return;
+  }
+  if (feedMode === "delta") {
+    deltaLoopId++;
+    gatherDeltaNow();
+    return;
+  }
+  if (feedMode === "staged") {
+    backfill();
+    return;
+  }
+  if (feedMode === "state-try") feedMode = "start";
+  load();
 });
 // A change of viewport (a turned phone) re-fits the tree:
 // the places stand exactly as the layout dealt them — the
