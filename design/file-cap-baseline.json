@@ -2259,7 +2259,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_journal_postgres.py",
-    "bytes": 24225,
+    "bytes": 24770,
     "raises": [
       {
         "from": 11882,
@@ -2278,6 +2278,12 @@
         "to": 24225,
         "reason": "journal open lock cure: schema-form guard, bounded lock retry, read-transaction close, and the gated specimen tests",
         "issue": "#1685"
+      },
+      {
+        "from": 24225,
+        "to": 24770,
+        "reason": "the Postgres journal test reset drops the census counter with the counted table, and its naming comment",
+        "issue": "#1684"
       }
     ]
   },
@@ -2615,7 +2621,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1915052,
+    "bytes": 1915597,
     "raises": [
       {
         "from": 1430600,
@@ -2748,6 +2754,12 @@
         "to": 1915052,
         "reason": "journal open lock cure: schema-form guard, bounded lock retry, read-transaction close, and the gated specimen tests",
         "issue": "#1685"
+      },
+      {
+        "from": 1915052,
+        "to": 1915597,
+        "reason": "the Postgres journal test reset drops the census counter with the counted table, and its naming comment",
+        "issue": "#1684"
       }
     ]
   }

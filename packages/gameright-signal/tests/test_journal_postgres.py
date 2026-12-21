@@ -102,6 +102,15 @@ class PostgresJournalTests(unittest.TestCase):
         # below re-states the schema whole, view included —
         # the reset symmetric with the setup (GR #1304).
         conn.execute("DROP TABLE IF EXISTS events CASCADE")
+        # The census counter drops with the table it counts
+        # (GR #1684): journal_census is its own table, seeded
+        # only when its row is absent, so a reset that left it
+        # standing left every later test in this class counting
+        # its predecessors' events through count() — the
+        # no-event-lost specimen read red on journals that had
+        # lost nothing. The open below re-creates the table
+        # and reseeds it from the fresh events table.
+        conn.execute("DROP TABLE IF EXISTS journal_census")
         conn.close()
         journal = PostgresJournal(self.dsn)
         self._journals.append(journal)
