@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``doc mcp-providers``, ``setup ci``, ``setup merge-driver``, ``setup generate``, ``setup starter``, ``setup warm-venv``, ``status packet``, ``status report``, ``status populate``, ``status generate``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status gate-check``, ``status figures-check``, ``status source-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status landing-receipt``, ``status record-append``, ``status seat-span``, ``status seat-table``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``, ``sweep retire-verify``, ``sweep retire-act``, ``sweep retire-restore``, ``sweep read-back``, ``sweep stale``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-verify``, ``doc mcp-providers``, ``setup ci``, ``setup merge-driver``, ``setup generate``, ``setup starter``, ``status packet``, ``status report``, ``status populate``, ``status generate``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status gate-check``, ``status figures-check``, ``status source-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status landing-receipt``, ``status record-append``, ``status seat-span``, ``status seat-table``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``, ``sweep retire-verify``, ``sweep retire-act``, ``sweep retire-restore``, ``sweep read-back``, ``sweep stale``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -333,35 +333,6 @@ def register(registry: Registry) -> None:
                 Arg(
                     "expect",
                     help="The version the route states as expected; wins over the checkout's version and the published line.",
-                ),
-            ),
-        )
-    )
-    registry.register(
-        Command(
-            name="warm-venv",
-            group="setup",
-            help="Materialize a seat's tree venv from the shared warm template (issue #1480): the template — one venv per (repo, interpreter, extras) fingerprint under ~/.venvs/.warm/, holding the interpreter and the extras payload (Pillow by default) — is built once and reused by every seat whose fingerprint matches; the seat's own venv at --out is a copy of it with the template's path rewritten to its own, then only the seat-specific step runs, the tree's packages editable-installed against --root's tree, and an import proof. The run reports its own spans (template, copy, editable, proof, total). An --out that already stands refuses: a seat's environment is never overwritten.",
-            handler="gameright.core.setupwarm:warm_venv",
-            args=(
-                Arg(
-                    "root",
-                    help="The seat's tree: the repo the venv serves and the tree its editable installs point at (default: the project tree the working directory is in).",
-                ),
-                Arg(
-                    "out",
-                    required=True,
-                    help="The seat venv to materialize; it must not stand yet.",
-                ),
-                Arg(
-                    "extra",
-                    many=True,
-                    help="A third-party payload distribution the template carries (repeatable; default: Pillow, the GameRight seat form's payload). The tree's own packages are never extras — they are the editable loop.",
-                ),
-                Arg(
-                    "rebuild",
-                    kind="flag",
-                    help="Rebuild the template even when its fingerprint stands, and retire the repo's superseded templates after the new one proves.",
                 ),
             ),
         )

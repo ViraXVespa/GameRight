@@ -280,7 +280,6 @@ ACCESS: dict[str, object] = {
     # a --check run, which only reads the hook back.
     "setup hooks": lambda a: not _flag(a, "check"),
     "setup install-check": "read",  # reads the install back; writes nothing
-    "setup warm-venv": "write",  # builds and materializes venvs on disk
     # `merge-driver` resolves and installs — both write — except
     # a --list run, which only prints the declarations.
     "setup merge-driver": lambda a: not _flag(a, "list"),

@@ -391,11 +391,6 @@
     "setup generate": {
       "produces": "The pull and the remake of the generated files as one programmatic step before a pull request opens (issue #1505): the remote's default branch is fetched and merged into the current branch, then every declared generated surface is regenerated over the pulled tree through the standing render dispatch — each surface twice, and it must settle, the baselines as the landing derivation naming the pulled ref — and what the renders changed is staged, so the PR opens composed and its first board round reads the work, not the drift. A stopped merge, a detached head, a failed or unsettled render each refuse in plain words; the act never pushes and never opens the PR."
     },
-    "setup warm-venv": {
-      "produces": "A seat's tree venv materialized from the shared warm template (issue #1480): one template venv per (repo, interpreter, extras) fingerprint under ~/.venvs/.warm/, built once and copied per seat with the template's path rewritten in the copy's scripts and pyvenv.cfg, then only the seat-specific step — the tree's own packages editable-installed against the seat's tree — and an import proof. A moved fingerprint builds a new template beside the old and retires the old only after the new one proves; a standing --out is refused, never overwritten. The command reports its own spans — template, copy, editable, proof, total — on its face, so the leg the filing named pure repetition stands measured against the from-scratch figure.",
-      "package": "gameright-core",
-      "docs": "docs/setup.md"
-    },
     "setup hooks": {
       "produces": "Installs this clone's pre-commit hook (a generated shim naming the installing interpreter): a commit touching a generated surface's inputs regenerates the surface through the standing render dispatch and stages what changes into the same commit, so no bot authors generated files after the fact; --check reads the installed hook's drift and --uninstall removes only the hook this tool wrote — a hook it did not write is refused, never overwritten."
     },
