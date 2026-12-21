@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 209 commands · sha256: 78f4f7bae99edd54be824d740417f334caaf51a256d4eb859715855dc08c0180
+Producer: gameright 0.3.9 · registry: 210 commands · sha256: 7e116a7e3c184d7b6faceae7b6c6a89dfdcab6bf6f2a5bf9c859bc7fde04a71a
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1203,6 +1203,17 @@ Arguments:
 
 - `--write` (flag) — Allow write commands; without it the server is read-only and write commands refuse plainly.
 
+### `gameright doc mcp-fresh`
+
+Read the version an attached MCP serve carries and its distance from landed main — the served checkout's head against origin/main, or the installed build's provenance where no checkout stands behind the serve — then refuse or refresh a stale serve for a setup or a walk, and say which.
+
+Arguments:
+
+- `--form` (option, str, required) — Which form is reading: setup or walk. A stale serve is refused, or fast-forwarded when --refresh is set, and the line names which. The surface does not proceed on a version this read did not return.
+- `--refresh` (flag) — Fast-forward the served checkout to origin/main when the serve is behind. The process already attached still carries the code it started with until it is started again and read again.
+- `--server` (option, str) — The server command line to launch and read (default: this install's own `gameright doc mcp`). Name another build's server here, as `gameright doc mcp-verify` does.
+- `--root` (option, str) — Working directory for the launched server (default: the project tree the working directory is in).
+
 ### `gameright doc mcp-providers`
 
 Declared MCP providers (issue #998): the MCP servers toolsets declare as command providers in their bundled data/mcp-providers.toml. list (the default) prints every declaration with its stated tools and recorded refusals; enumerate speaks the MCP handshake to each declared server and writes what it declares into the declaration file's machine-kept tail — the re-declaration act; check re-reads each server's live tool list against the record and names every difference (drift, an unreachable provider, a provider never enumerated). A server no toolset declares is refused by name on every act: undeclared servers are not enumerated, checked, or served.
@@ -2396,7 +2407,7 @@ Arguments:
 - `--source-key` (option, str) — The source record's identity (default: a CLI-stamped key).
 - `--ingress` (option, str) — Ingress name for a direct journal publish (default: cli).
 - `--url` (option, str) — Deployment endpoint base URL (with --token).
-- `--token` (option, str) — This agent's publish token (with --url).
+- `--token` (option, str) — The deployment's one publish token (with --url). Surfaces share it and name themselves with --desk and --worker.
 - `--deployment` (option, str) — Deployment directory (for a direct journal publish).
 - `--journal` (option, str) — Journal path (for a direct journal publish).
 
@@ -2420,9 +2431,9 @@ Stand up a signaling deployment from the package's own routes (with no --root an
 Arguments:
 
 - `--root` (option, str) — Deployment directory to lay down.
-- `--guided` (flag) — The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, each agent's token placed beside the deployment where its reader reads it, and the walk's next steps printed in order.
+- `--guided` (flag) — The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, the one publish token placed beside the deployment where its readers read it, and the walk's next steps printed in order.
 - `--repos` (option, str) — Comma-separated repos to watch, e.g. owner/repo,owner/repo.
-- `--agents` (option, str) — Comma-separated agent names to issue the first publish tokens for (default: orchestrator).
+- `--agents` (option, str) — The deployment's one publish-token name (default: orchestrator; guided, with none named: muse). More than one name is refused: one token per deployment, and a surface names itself with --desk and --worker.
 - `--port` (option, int, default 8790) — Endpoint port (default 8790).
 - `--host` (option, str) — Endpoint host (default 127.0.0.1).
 - `--tz` (option, str) — The deployment's display timezone, an IANA name (default: UTC; signal times render in it).
@@ -2456,7 +2467,7 @@ Arguments:
 
 ### `gameright signal token`
 
-Manage per-agent publish tokens: issue (shown once), revoke, list.
+List or revoke the deployment's one publish token. issue refuses: one token per deployment; surfaces share that bearer and name themselves with --desk and --worker.
 
 Arguments:
 

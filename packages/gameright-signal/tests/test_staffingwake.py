@@ -119,6 +119,53 @@ class DivergenceFeed(unittest.TestCase):
         self.assertFalse(wake.attributed)
 
 
+class SuccessorFeed(unittest.TestCase):
+    def test_a_finish_without_a_declaration_plans_none(self):
+        self.assertIsNone(plan_wake(
+            {"type": "worker.finished", "event_id": "ev-fin",
+             "refs": {}}))
+
+    def test_a_declared_successor_wakes_the_desk(self):
+        event = {
+            "type": "worker.finished",
+            "event_id": "ev-fin-2",
+            "source_key": "runtime:w-1:finished:10",
+            "sub_contact": "GameRight",
+            "summary": "Worker w-1 finished GameRight#1309",
+            "refs": {},
+        }
+        face = ["Successor declaration (§4.2): GR #1400 "
+                "(owner: GameRight), on-finish"]
+        wake = plan_wake(event, face_texts=face)
+        self.assertIsNotNone(wake)
+        self.assertEqual(wake.feed, "successor")
+        self.assertEqual(wake.desk, "GameRight")
+        self.assertIn("GR #1400", wake.refs["successor"])
+        self.assertEqual(wake.refs["successor_owner"], "GameRight")
+        self.assertTrue(wake.attributed)
+
+    def test_a_standing_order_declaration_carries_the_head(self):
+        event = {
+            "type": "worker.finished",
+            "event_id": "ev-fin-3",
+            "sub_contact": "GameRight",
+            "summary": "Worker finished",
+            "refs": {},
+        }
+        face = ["Successor declaration (§4.2): the pool's "
+                "standing order record (owner: GameRight), on-finish"]
+        wake = plan_wake(event, face_texts=face, standing_head=1326)
+        self.assertIn("#1326", wake.refs["successor"])
+        self.assertIsNone(plan_wake(event, face_texts=face))
+
+    def test_an_on_merge_declaration_is_not_this_feed(self):
+        event = {"type": "worker.finished", "event_id": "ev-fin-4",
+                 "sub_contact": "GameRight", "refs": {}}
+        face = ["Successor declaration (§4.2): the release act "
+                "(owner: main), on-merge"]
+        self.assertIsNone(plan_wake(event, face_texts=face))
+
+
 class NoWake(unittest.TestCase):
     def test_unrelated_events_plan_none(self):
         for etype in ("worker.finished", "worker.started",
