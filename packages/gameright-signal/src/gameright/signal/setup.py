@@ -11,8 +11,8 @@ the whole stand-up:
    the signal inbox, and a `deployment.json` carrying the
    deployment's own configuration (repos watched, endpoint
    host/port, the webhook secret, the journal's denomination);
-2. issues the first per-agent publish tokens — shown once, in this
-   command's output, and stored only as hashes;
+2. issues the deployment's one publish token — shown once, in this
+   command's output, and stored only as a hash;
 3. generates the deployment's webhook secret;
 4. proves the stand-up against itself: appends a
    `deployment.started` event, reads it back, and verifies the
@@ -30,10 +30,10 @@ through: a single-machine deployment whole, with the choices
 the guide states made by the act — the deployment directory
 (:func:`guided_root`) when none is named, the local surface
 enrolled under its standing name (:data:`GUIDED_LOCAL_AGENT`)
-when no agents are named, each agent's publish token placed
-beside the deployment in a file its reader reads (the hash
+when no agents are named, the one publish token placed
+beside the deployment in a file its readers read (the hash
 store stays the verification record; the placed file is the
-agent's own copy, mode 0600), and the walk's next steps
+deployment's copy, mode 0600), and the walk's next steps
 printed in order at the end of the output, so the command
 and the guide read as one walk.
 """
@@ -71,6 +71,17 @@ DSN_ENV = "GAMERIGHT_JOURNAL_DSN"
 GUIDED_ROOT_NAME = "signal-deployment"
 GUIDED_LOCAL_AGENT = "muse"
 
+#: One publish token per deployment (GR #1659). Surfaces share
+#: that bearer and name themselves with --desk and --worker.
+#: The server stamps ingress from the bearer. Setup issues the
+#: one token; the token command's issue path refuses with this
+#: reason, and names it in the answer.
+ONE_TOKEN_REASON = (
+    "one publish token per deployment: surfaces share that bearer "
+    "and name themselves with --desk and --worker; the server stamps "
+    "ingress from the bearer. This command does not mint a token per surface."
+)
+
 
 def guided_root() -> Path:
     """The guided form's default deployment directory."""
@@ -102,10 +113,10 @@ def mask_dsn(dsn: str) -> str:
 SETUP_STEPS = [
     "1. Lay down a deployment:\n"
     "     gameright signal setup --root <deployment-dir> --repos owner/repo[,owner/repo...]\n"
-    "       [--agents orchestrator,worker-a] [--port 8790] [--tz America/Chicago]\n"
+    "       [--agents NAME] [--port 8790] [--tz America/Chicago]\n"
     "       [--journal-backend postgres --journal-dsn postgres://...]\n"
     "   Writes the journal, the token file (hashes only), the command inbox and\n"
-    "   deployment.json; prints each agent's publish token ONCE; and verifies the\n"
+    "   deployment.json; prints the one publish token ONCE; and verifies the\n"
     "   journal against itself (a deployment.started event, read back, chain checked).\n"
     "   The journal store is SQLite unless the deployment declares Postgres\n"
     "   (--journal-backend postgres, the optional server backend of issue #1091;\n"
@@ -120,20 +131,20 @@ SETUP_STEPS = [
     "   New operators take the guided form instead: --guided makes the choices\n"
     "   the guide (docs/signal-setup-guide.md) states — a single-machine\n"
     "   deployment in ~/signal-deployment when --root names none, the local\n"
-    "   surface enrolled as 'muse' when --agents names none, each agent's\n"
-    "   token placed beside the deployment for its reader — and prints the\n"
+    "   surface enrolled as 'muse' when --agents names none, the one publish\n"
+    "   token placed beside the deployment for its readers — and prints the\n"
     "   walk's next steps in order at the end of the lay-down.",
     "2. Serve the endpoint (it runs in the foreground — background it with your\n"
     "   service manager or shell job control):\n"
     "     gameright signal serve --deployment <deployment-dir>\n"
     "   Host and port come from deployment.json. Check it is up:\n"
     "     GET /health  ->  {\"events\": N, \"chain_ok\": true}   (no token needed)",
-    "3. Publish movement with a token — the outside form: an agent on\n"
-    "   another machine reports through the endpoint with its own token,\n"
-    "   and the server stamps the event's ingress from that token:\n"
+    "3. Publish movement with the deployment's one token — the outside form.\n"
+    "   Surfaces share that bearer and name themselves with --desk and --worker.\n"
+    "   The server stamps the event's ingress from the token it accepted:\n"
     "   - CLI (builds the full envelope for you):\n"
     "       gameright signal publish <type> --summary \"...\" --url http://<host>:<port>\n"
-    "         --token <this agent's token> [--repo owner/repo] [--refs k=v ...]\n"
+    "         --desk <desk> --worker <id> --token <the deployment's publish token>\n"
     "   - Raw HTTP: POST /events with 'Authorization: Bearer <token>' and a JSON\n"
     "     body carrying at least {\"type\": ..., \"source_key\": ...}. source_key is\n"
     "     the event's dedupe identity (the dedupe key is type|source_key) — one\n"
@@ -174,10 +185,11 @@ SETUP_STEPS = [
     "       adapter.poll(now)  # on the deployment's cadence\n"
     "5. Read the journal back:\n"
     "   - CLI: gameright signal tail --deployment <deployment-dir>\n"
-    "   - HTTP (what live pages fetch): GET /tail?from=<seq> with any valid token;\n"
-    "     the reply carries the events plus the journal's latest seq, so a reader\n"
-    "     polls incrementally. Issue a read-only page its own token:\n"
-    "       gameright signal token issue --deployment <deployment-dir> --agent <name>",
+    "   - HTTP (what live pages fetch): GET /tail?from=<seq> with the deployment's\n"
+    "     one publish token. The reply carries the events plus the latest seq, so\n"
+    "     a reader polls incrementally. The serve loaded its token table at start:\n"
+    "     a name issued after that start is refused until the process loads the\n"
+    "     table again. signal token issue refuses — one token per deployment.",
     "6. For live GitHub intake only, register a webhook on each watched repo:\n"
     "   payload URL = your endpoint's /webhooks/github, secret = the deployment's\n"
     "   webhook_secret (printed at setup), content type application/json, events:\n"
@@ -214,6 +226,18 @@ def run_setup(
     journal_dsn: str = "",
     guided: bool = False,
 ) -> Found:
+    # One publish token per deployment (GR #1659). Naming more
+    # than one agent is the per-surface issue path: refuse it
+    # before anything is laid down, and name the reason.
+    if len(agents) > 1:
+        return Found(
+            lines=[ONE_TOKEN_REASON],
+            status="FAIL",
+            fields={"ok": False, "reason": "one publish token per deployment"},
+        )
+    bearer = agents[0] if agents else (
+        GUIDED_LOCAL_AGENT if guided else "orchestrator"
+    )
     base = Path(root)
     base.mkdir(parents=True, exist_ok=True)
     journal_path = base / "journal.db"
@@ -257,18 +281,16 @@ def run_setup(
             return Found(lines=lines, status="FAIL", fields={"ok": False, "reason": "postgres journal did not open"})
 
     tokens = TokenStore(tokens_path)
-    issued: dict[str, str] = {}
-    # The guided form enrolls the local surface when the
-    # operator names no agents (GR #1556): the deployment's
-    # first agent is the operator's own Muse, under its
-    # standing name. The standing form's default is unchanged.
-    for agent in agents or ([GUIDED_LOCAL_AGENT] if guided else ["orchestrator"]):
-        issued[agent] = tokens.issue(agent)
+    # The one bearer (GR #1659). Unnamed, the standing form
+    # uses orchestrator and the guided form uses muse — the
+    # name the serve stamps as ingress, not a surface. A
+    # surface names itself with --desk and --worker.
+    issued = {bearer: tokens.issue(bearer)}
 
-    # The guided form places each agent's token beside the
-    # deployment, in a file its reader reads (GR #1556): the
+    # The guided form places that one token beside the
+    # deployment, in a file its readers read (GR #1556): the
     # hash store above stays the verification record, and the
-    # placed file is the agent's own copy — the shape the
+    # placed file is the deployment's copy — the shape the
     # house's deployments already keep — so no operator
     # transcribes a token out of this output by hand.
     placed: dict[str, Path] = {}
@@ -347,7 +369,7 @@ def run_setup(
     lines.append(f"  endpoint: http://{host}:{port} — serve reads host/port from deployment.json")
     lines.append(f"  repos watched: {', '.join(repos) if repos else '(none declared)'}")
     lines.append("")
-    lines.append("Publish tokens — shown ONCE, now; store each where its agent reads it:")
+    lines.append("Publish token — shown ONCE, now; store it where its readers read it:")
     for agent, token in issued.items():
         lines.append(f"  {agent}: {token}")
     for agent, path in placed.items():

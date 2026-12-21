@@ -30,6 +30,11 @@
       "package": "gameright-core",
       "docs": "docs/core.md"
     },
+    "doc mcp-fresh": {
+      "produces": "The stale-serve read as a command: launches its own serve and reads, in one session, the version the serve carries and its distance from landed main — the served checkout's head against origin/main, or the installed build's provenance where no checkout stands behind it — then refuses or refreshes a stale serve for a setup or a walk, and says which; a serve that names a version and no distance has not reported its distance, and the form refuses.",
+      "package": "gameright-core",
+      "docs": "docs/core.md"
+    },
     "doc mcp-verify": {
       "produces": "The attach-and-verify check as a command: one session against a running MCP server, its served surface, identity and version read back and diffed against this tree's generated catalogue — roots and per-root op counts — with one read-class dispatch probe, the lag verdict printed in plain words and the lagging side named; an unreadable surface refuses plainly with no verdict.",
       "package": "gameright-core",
@@ -37,11 +42,6 @@
     },
     "doc mcp-providers": {
       "produces": "The declared-MCP surface: the MCP servers toolsets declare as command providers in their bundled data/mcp-providers.toml — list prints every declaration with its stated tools and recorded refusals, enumerate speaks the handshake to each declared server and writes what it declares into the declaration's machine-kept tail, and check re-reads each server's live tool list against the record and names every difference. Calls to a stated tool route to its declared server under the output contract; an undeclared server is refused by name on every act.",
-      "package": "gameright-core",
-      "docs": "docs/core.md"
-    },
-    "doc mcp-fresh": {
-      "produces": "Read the version an attached MCP serve carries and its distance from landed main — the served checkout's head against origin/main, or the installed build's provenance where no checkout stands behind the serve — then refuse or refresh a stale serve for a setup or a walk, and say which.",
       "package": "gameright-core",
       "docs": "docs/core.md"
     },
@@ -540,13 +540,13 @@
       "produces": "The deployment's privacy marks, derived: each repo's own GitHub visibility read through the gh CLI and the marks file written beside the deployment — the serve layer's censorship set (issue #1471), refreshed on the census rhythm and never hand-kept; a marked repo's content strings never leave the server."
     },
     "signal publish": {
-      "produces": "One movement event, published: to a deployment's endpoint with the caller's per-agent token (the server stamps the ingress from the token), or straight into a journal file."
+      "produces": "One movement event, published: to a deployment's endpoint with the deployment's one publish token (the server stamps the ingress from the token it accepted; the surface names itself with --desk and --worker), or straight into a journal file."
     },
     "signal serve": {
       "produces": "The deployment's publish endpoint, running: token-authenticated event intake, the GitHub webhook receiver, the journal's live tail read, and the health route."
     },
     "signal setup": {
-      "produces": "A signaling deployment stood up from the package's own routes: the journal, the token file (hashes only), the inbox and the deployment config, the first publish tokens shown once, and the stand-up proved against itself — or, with no directory named, the steps."
+      "produces": "A signaling deployment stood up from the package's own routes: the journal, the token file (hashes only), the inbox and the deployment config, the one publish token shown once, and the stand-up proved against itself — or, with no directory named, the steps."
     },
     "signal staffing": {
       "produces": "The pool-staffing signal's one evaluation: each declared pool's open worker set folded from the journal against its standing order and its boards' buildable heads \u2014 firing once per episode, to the owning desk and the orchestrator, naming the heads standing unstaffed."
@@ -555,7 +555,7 @@
       "produces": "The journal read in order: each event's type, summary, provenance and ingress, dead letters named, and the hash chain's verdict over the whole journal."
     },
     "signal token": {
-      "produces": "The deployment's per-agent publish tokens, managed: one issued (shown once, stored only as its hash), one revoked, or the agents on file listed."
+      "produces": "The deployment's one publish token, managed: listed, or revoked. issue refuses: one token per deployment; surfaces share that bearer and name themselves with --desk and --worker."
     },
     "signal wake-script": {
       "produces": "One desk's generic wake hook, generated from the desk's registry entry: a script that asks the store for the desk's undelivered delivery rows and acknowledges them — no cursor, no event-stream tail; the platform's hook delivery is the wake's carrier. An unaddressed desk is refused in plain words."
