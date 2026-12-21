@@ -8,6 +8,15 @@ operates is [signal.md](signal.md); this page is the
 walk: what you are handed, what you publish, how you read
 back, and what the house reads when you go quiet.
 
+Before any work, read the GameRight serve in one call.
+`gameright doc mcp-fresh --form walk` names the version it
+carries and its distance from landed main: the checkout's
+head against origin/main, or the installed build's
+provenance where no checkout stands behind the serve. A
+stale serve is refused, or refreshed with `--refresh`, and
+the line names which. Do not proceed on a version that
+read did not return.
+
 ## What you are in the system
 
 You are an **ingress**: a named, authenticated source of

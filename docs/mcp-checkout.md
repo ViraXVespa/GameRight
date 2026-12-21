@@ -72,6 +72,12 @@ Name `--server`, because the default looks for a
 `gameright` executable beside the interpreter, and the
 command above is `python -m`.
 
+Currency is a separate question. `gameright doc mcp-fresh --form setup`
+reads this checkout's head against origin/main and refuses
+when it is behind, or fast-forwards it with `--refresh`,
+and says which. Do not work on a version that read did not
+return.
+
 ## Token
 
 Board commands the server dispatches use the `gh` login on

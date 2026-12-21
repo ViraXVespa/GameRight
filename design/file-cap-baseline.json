@@ -53,7 +53,15 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 159200
+    "bytes": 160884,
+    "raises": [
+      {
+        "from": 159200,
+        "to": 160884,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      }
+    ]
   },
  {
   "path": "packages/gameright-core/src/gameright/core/deps.py",
@@ -112,9 +120,17 @@
   "bytes": 71536
  },
  {
-  "path": "packages/gameright-core/src/gameright/core/generate.py",
-  "bytes": 25793
- },
+    "path": "packages/gameright-core/src/gameright/core/generate.py",
+    "bytes": 25840,
+    "raises": [
+      {
+        "from": 25793,
+        "to": 25840,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/src/gameright/core/generateall.py",
   "bytes": 23397
@@ -125,7 +141,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 44132,
+    "bytes": 44695,
     "raises": [
       {
         "from": 43606,
@@ -156,6 +172,12 @@
         "to": 44132,
         "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
         "issue": "#1586"
+      },
+      {
+        "from": 44132,
+        "to": 44695,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
@@ -177,7 +199,7 @@
  },
  {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 22410,
+    "bytes": 22619,
     "raises": [
       {
         "from": 22093,
@@ -196,6 +218,12 @@
         "to": 22410,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
+      },
+      {
+        "from": 22410,
+        "to": 22619,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
@@ -524,9 +552,17 @@
   "bytes": 10041
  },
  {
-  "path": "packages/gameright-core/tests/test_cli.py",
-  "bytes": 18965
- },
+    "path": "packages/gameright-core/tests/test_cli.py",
+    "bytes": 19003,
+    "raises": [
+      {
+        "from": 18965,
+        "to": 19003,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      }
+    ]
+  },
  {
   "path": "packages/gameright-core/tests/test_commitrender.py",
   "bytes": 24689
@@ -536,9 +572,17 @@
   "bytes": 37277
  },
  {
-  "path": "packages/gameright-core/tests/test_federation.py",
-  "bytes": 10732
- },
+    "path": "packages/gameright-core/tests/test_federation.py",
+    "bytes": 10766,
+    "raises": [
+      {
+        "from": 10732,
+        "to": 10766,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-core/tests/test_flowcheck.py",
     "bytes": 24746,
@@ -633,7 +677,7 @@
  },
  {
     "path": "packages/gameright-core/tests/test_readonly.py",
-    "bytes": 19281,
+    "bytes": 19327,
     "raises": [
       {
         "from": 19186,
@@ -646,6 +690,12 @@
         "to": 19281,
         "reason": "test_readonly.py grows by the merge-regen gate specimen \u2014 the governed command's stated writing and reading forms, the classification completeness pin's own requirement",
         "issue": "#1591"
+      },
+      {
+        "from": 19281,
+        "to": 19327,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
@@ -1044,9 +1094,9 @@
   "bytes": 49759
  },
  {
-  "path": "packages/gameright-godot/src/gameright/godot/ship.py",
-  "bytes": 67626
- },
+    "path": "packages/gameright-godot/src/gameright/godot/ship.py",
+    "bytes": 66565
+  },
  {
   "path": "packages/gameright-godot/src/godot_qa/dupes.py",
   "bytes": 14748
@@ -2127,7 +2177,7 @@
   },
  {
     "component": "core",
-    "bytes": 5389254,
+    "bytes": 5419016,
     "raises": [
       {
         "from": 5250151,
@@ -2179,19 +2229,25 @@
       },
       {
         "from": 5362377,
-        "to": 5376688,
-        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
-        "issue": "#1200"
-      },
-      {
-        "from": 5362377,
         "to": 5374943,
         "reason": "the changelog check certifies a labelled slug rename and status pr-verify prints the judged per-check table, with their tests (issue #1294, issue #1236)",
         "issue": "#1294"
       },
       {
+        "from": 5362377,
+        "to": 5376688,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      },
+      {
         "from": 5376688,
         "to": 5389254,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      },
+      {
+        "from": 5389254,
+        "to": 5419016,
         "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
         "issue": "#1200"
       }
@@ -2202,9 +2258,17 @@
   "bytes": 874858
  },
  {
-  "component": "godot",
-  "bytes": 636474
- },
+    "component": "godot",
+    "bytes": 651532,
+    "raises": [
+      {
+        "from": 636474,
+        "to": 651532,
+        "reason": "ship 4.8 version parse and declared-engine pin choice, split out of ship.py",
+        "issue": "#1321"
+      }
+    ]
+  },
  {
   "component": "godot-shot",
   "bytes": 531633
