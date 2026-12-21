@@ -2015,7 +2015,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 90335,
+    "bytes": 88428,
     "raises": [
       {
         "from": 89646,
@@ -2549,7 +2549,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1889854,
+    "bytes": 1887947,
     "raises": [
       {
         "from": 1430600,
