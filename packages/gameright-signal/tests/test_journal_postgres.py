@@ -374,7 +374,9 @@ class FakeConnection:
         if self.closed or not self._server.up:
             raise FakeOperationalError("the connection is closed")
         server = self._server
-        if "COUNT(*)" in sql:
+        if "COUNT(*)" in sql or "events_total" in sql:
+            return FakeCursor([(server.rows,)])
+        if "COALESCE(MAX(seq)" in sql:
             return FakeCursor([(server.rows,)])
         if "WHERE dedupe_key" in sql:
             seq = server.dedupe.get(params[0])
