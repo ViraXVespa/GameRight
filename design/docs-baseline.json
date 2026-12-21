@@ -205,7 +205,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 44937,
+    "bytes": 45096,
     "raises": [
       {
         "from": null,
@@ -368,6 +368,12 @@
         "to": 45130,
         "reason": "The merge-up roadmap remake over the current main renders the branch's sizes; banked under this issue's raise, the ROADMAP shrink on main banked with it.",
         "issue": "#1571"
+      },
+      {
+        "from": 44937,
+        "to": 45096,
+        "reason": "PR #1661 records GR #1204's not-planned disposition over current main: the rendered roadmap grows with the completed entry (doors), and the review's census-text cure grows docs/signal.md (guides)",
+        "issue": "#1204"
       }
     ]
   },
@@ -1151,7 +1157,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 93221,
+    "bytes": 93286,
     "raises": [
       {
         "from": null,
@@ -1524,6 +1530,12 @@
         "to": 93221,
         "reason": "the guided setup's growth (GR #1556) composed with current main at the merge-up \u2014 GR #1586's token component landed under the guide: each raise chains from current main's recorded size to the merged tree's standing size",
         "issue": "#1556"
+      },
+      {
+        "from": 93221,
+        "to": 93286,
+        "reason": "PR #1661 records GR #1204's not-planned disposition over current main: the rendered roadmap grows with the completed entry (doors), and the review's census-text cure grows docs/signal.md (guides)",
+        "issue": "#1204"
       }
     ]
   },
@@ -2075,7 +2087,7 @@
  },
  {
     "component": "doors",
-    "bytes": 73571,
+    "bytes": 73730,
     "raises": [
       {
         "from": null,
@@ -2178,12 +2190,18 @@
         "to": 73598,
         "reason": "Grok Build signal walk (GR #1318): the new guide under the guide tier and the signal door's new job, re-banked over current main at the PR #1654 review merge-up",
         "issue": "#1318"
+      },
+      {
+        "from": 73571,
+        "to": 73730,
+        "reason": "PR #1661 records GR #1204's not-planned disposition over current main: the rendered roadmap grows with the completed entry (doors), and the review's census-text cure grows docs/signal.md (guides)",
+        "issue": "#1204"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 878983,
+    "bytes": 879048,
     "raises": [
       {
         "from": null,
@@ -3042,6 +3060,12 @@
         "to": 878983,
         "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
         "issue": "#1200"
+      },
+      {
+        "from": 878983,
+        "to": 879048,
+        "reason": "PR #1661 records GR #1204's not-planned disposition over current main: the rendered roadmap grows with the completed entry (doors), and the review's census-text cure grows docs/signal.md (guides)",
+        "issue": "#1204"
       }
     ]
   },
