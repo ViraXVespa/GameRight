@@ -1326,6 +1326,18 @@
   "bytes": 10270
  },
  {
+    "path": "packages/gameright-signal/src/gameright/signal/captureshoot.py",
+    "bytes": 12930,
+    "raises": [
+      {
+        "from": null,
+        "to": 12930,
+        "reason": "The capture engine answers the page's staged feed forms from its captured feed (GR #1278); the page census tests stand against the component registry (GR #1560, GR #1561) \u2014 the signal component's growth is this change's own files",
+        "issue": "#1278"
+      }
+    ]
+  },
+ {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
     "bytes": 46317,
     "raises": [
@@ -1506,35 +1518,29 @@
   "bytes": 22466
  },
  {
-    "path": "packages/gameright-signal/src/gameright/signal/journal.py",
-    "bytes": 19437,
-    "raises": [
-      {
-        "from": 18245,
-        "to": 18694,
-        "reason": "docs/signal.md",
-        "issue": "#1535"
-      },
-      {
-        "from": 18694,
-        "to": 19437,
-        "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
-        "issue": "#1656"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/src/gameright/signal/journal.py",
+  "bytes": 18694,
+  "raises": [
+   {
+    "from": 18245,
+    "to": 18694,
+    "reason": "docs/signal.md",
+    "issue": "#1535"
+   }
+  ]
+ },
  {
-    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
-    "bytes": 25761,
-    "raises": [
-      {
-        "from": 18674,
-        "to": 27294,
-        "reason": "docs/signal.md",
-        "issue": "#1535"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
+  "bytes": 27294,
+  "raises": [
+   {
+    "from": 18674,
+    "to": 27294,
+    "reason": "docs/signal.md",
+    "issue": "#1535"
+   }
+  ]
+ },
  {
   "path": "packages/gameright-signal/src/gameright/signal/landingcheck.py",
   "bytes": 13474
@@ -1577,7 +1583,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 80436,
+    "bytes": 75918,
     "raises": [
       {
         "from": 58431,
@@ -1614,12 +1620,6 @@
         "to": 75918,
         "reason": "Merge-up union with PR #1651 (GR #1556) under the words rework: the combined tree's file-cap growth re-banked record by record under the current pair",
         "issue": "#1596"
-      },
-      {
-        "from": 75918,
-        "to": 80436,
-        "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
-        "issue": "#1656"
       }
     ]
   },
@@ -1641,7 +1641,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/router.py",
-    "bytes": 44275,
+    "bytes": 44018,
     "raises": [
       {
         "from": 41004,
@@ -1654,12 +1654,6 @@
         "to": 44018,
         "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
         "issue": "#1538"
-      },
-      {
-        "from": 44018,
-        "to": 44275,
-        "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
-        "issue": "#1656"
       }
     ]
   },
@@ -1746,18 +1740,6 @@
     ]
   },
  {
-    "path": "packages/gameright-signal/src/gameright/signal/standing.py",
-    "bytes": 20133,
-    "raises": [
-      {
-        "from": null,
-        "to": 20133,
-        "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
-        "issue": "#1656"
-      }
-    ]
-  },
- {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
     "bytes": 63059,
     "raises": [
@@ -1789,7 +1771,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 90335,
+    "bytes": 98917,
     "raises": [
       {
         "from": 89646,
@@ -1813,7 +1795,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/typedstore.py",
-    "bytes": 25981,
+    "bytes": 23645,
     "raises": [
       {
         "from": null,
@@ -1826,12 +1808,6 @@
         "to": 23645,
         "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
         "issue": "#1586"
-      },
-      {
-        "from": 23645,
-        "to": 25981,
-        "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
-        "issue": "#1656"
       }
     ]
   },
@@ -1861,19 +1837,13 @@
  },
  {
     "path": "packages/gameright-signal/tests/test_boardroute.py",
-    "bytes": 12167,
+    "bytes": 11908,
     "raises": [
       {
         "from": null,
         "to": 11908,
         "reason": "GR #1598's build, composed on the merged tree: the signal component gains boardroute.py and its specimen suite (file-cap), and docs/signal.md gains the derivation's standing statement (docs-size)",
         "issue": "#1598"
-      },
-      {
-        "from": 11908,
-        "to": 12167,
-        "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
-        "issue": "#1656"
       }
     ]
   },
@@ -1883,7 +1853,7 @@
  },
  {
     "path": "packages/gameright-signal/tests/test_cli_dispatch.py",
-    "bytes": 11317,
+    "bytes": 11115,
     "raises": [
       {
         "from": null,
@@ -1896,12 +1866,6 @@
         "to": 11115,
         "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
-      },
-      {
-        "from": 11115,
-        "to": 11317,
-        "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
-        "issue": "#1656"
       }
     ]
   },
@@ -1954,41 +1918,29 @@
   "bytes": 14685
  },
  {
-    "path": "packages/gameright-signal/tests/test_health.py",
-    "bytes": 17759,
-    "raises": [
-      {
-        "from": 14519,
-        "to": 16094,
-        "reason": "docs/signal.md",
-        "issue": "#1535"
-      },
-      {
-        "from": 16094,
-        "to": 17759,
-        "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
-        "issue": "#1656"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/tests/test_health.py",
+  "bytes": 16094,
+  "raises": [
+   {
+    "from": 14519,
+    "to": 16094,
+    "reason": "docs/signal.md",
+    "issue": "#1535"
+   }
+  ]
+ },
  {
-    "path": "packages/gameright-signal/tests/test_journal_postgres.py",
-    "bytes": 20117,
-    "raises": [
-      {
-        "from": 11882,
-        "to": 20005,
-        "reason": "docs/signal.md",
-        "issue": "#1535"
-      },
-      {
-        "from": 20005,
-        "to": 20117,
-        "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
-        "issue": "#1656"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/tests/test_journal_postgres.py",
+  "bytes": 20005,
+  "raises": [
+   {
+    "from": 11882,
+    "to": 20005,
+    "reason": "docs/signal.md",
+    "issue": "#1535"
+   }
+  ]
+ },
  {
   "path": "packages/gameright-signal/tests/test_lines.py",
   "bytes": 10569
@@ -2038,23 +1990,17 @@
   "bytes": 12806
  },
  {
-    "path": "packages/gameright-signal/tests/test_setup_publish.py",
-    "bytes": 12377,
-    "raises": [
-      {
-        "from": 11929,
-        "to": 12155,
-        "reason": "docs/signal.md",
-        "issue": "#1535"
-      },
-      {
-        "from": 12155,
-        "to": 12377,
-        "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
-        "issue": "#1656"
-      }
-    ]
-  },
+  "path": "packages/gameright-signal/tests/test_setup_publish.py",
+  "bytes": 12155,
+  "raises": [
+   {
+    "from": 11929,
+    "to": 12155,
+    "reason": "docs/signal.md",
+    "issue": "#1535"
+   }
+  ]
+ },
  {
     "path": "packages/gameright-signal/tests/test_staffing.py",
     "bytes": 18436,
@@ -2069,19 +2015,13 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_state_route.py",
-    "bytes": 14479,
+    "bytes": 14319,
     "raises": [
       {
         "from": 13987,
         "to": 14319,
         "reason": "README.md",
         "issue": "#1436"
-      },
-      {
-        "from": 14319,
-        "to": 14479,
-        "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
-        "issue": "#1656"
       }
     ]
   },
@@ -2117,19 +2057,13 @@
   },
  {
     "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 34319,
+    "bytes": 32010,
     "raises": [
       {
         "from": 30147,
         "to": 32010,
         "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
         "issue": "#1455"
-      },
-      {
-        "from": 32010,
-        "to": 34319,
-        "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
-        "issue": "#1656"
       }
     ]
   },
@@ -2151,7 +2085,7 @@
   },
  {
     "component": "core",
-    "bytes": 5362377,
+    "bytes": 5374943,
     "raises": [
       {
         "from": 5250151,
@@ -2200,6 +2134,12 @@
         "to": 8610766,
         "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
         "issue": "#1586"
+      },
+      {
+        "from": 5362377,
+        "to": 5374943,
+        "reason": "the changelog check certifies a labelled slug rename and status pr-verify prints the judged per-check table, with their tests (issue #1294, issue #1236)",
+        "issue": "#1294"
       }
     ]
   },
@@ -2241,7 +2181,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1834794,
+    "bytes": 1813758,
     "raises": [
       {
         "from": 1430600,
@@ -2335,9 +2275,9 @@
       },
       {
         "from": 1803869,
-        "to": 1834794,
-        "reason": "GR #1656: the standing-rows change's own growth - the new standing projection module, the state read path's growth, and its tests",
-        "issue": "#1656"
+        "to": 1813758,
+        "reason": "The capture engine answers the page's staged feed forms from its captured feed (GR #1278); the page census tests stand against the component registry (GR #1560, GR #1561) \u2014 the signal component's growth is this change's own files",
+        "issue": "#1278"
       }
     ]
   }

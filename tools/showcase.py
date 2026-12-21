@@ -2809,6 +2809,21 @@ function restatesLine(a, b) {
   return !!x && !!y && (x === y || x.includes(y) || y.includes(x));
 }
 
+// Where the line opens with the label the card already
+// shows, the card shows the label and only the remainder
+// (GR #1271). The record's words stay whole; only the
+// joint display drops the overlap. An empty remainder
+// means the line said nothing further, so the caller
+// omits it and the label stands once. A line that does
+// not open with the label is returned unchanged.
+function linePastLabel(label, line) {
+  const shown = String(label || "").trim();
+  const raw = String(line || "");
+  const full = raw.trim();
+  if (!shown || !full.startsWith(shown)) return raw;
+  return full.slice(shown.length).replace(/^[\\s:—–-]+/, "");
+}
+
 // A worker's face, stated in human terms (#951): the
 // desk, the work label, the viewer line, and the current
 // activity. The name is the worker's own label where its
@@ -3738,8 +3753,9 @@ window.addEventListener("popstate", () => {
 // stands on its census row beside its cadence (GR #1246;
 // the routing census on #1233's face, read from the
 // system's live consumers): delivered to a named consumer,
-// acted on where it fires, journaled only, cannot fire, or
-// — the board-event router's row — still being built. The
+// acted on where it fires, journaled only, or cannot fire.
+// The board-event router has landed (GR #1172): a webhook
+// is delivered to the seat holding the work through it. The
 // row's `route` is the scene's short word for the fact,
 // carried in the point's own label beside its state; the
 // row's `routing` is the plain line the panel's card and
@@ -3750,12 +3766,13 @@ window.addEventListener("popstate", () => {
 // form (GR #1345, the flow layer): the point a firing
 // travels to — another trigger's key where the routing
 // names that consumer (the notices reach the listener,
-// the listener wakes the runner, the readers reach the
-// evaluator, the warden relaunches the reader), "root"
+// the listener's wake is its own act, the readers and
+// the queue land in the journal, a staffing cycle
+// reaches the evaluation, the warden relaunches the
+// reader), "root"
 // where the firing lands on the head's place — the
-// surface's own (the runner's delivery to the inbox of
-// record; an interaction drawn by the flow layer, not
-// a standing parentage, GR #1461), "journal"
+// surface's own (an interaction drawn by the flow layer,
+// not a standing parentage, GR #1461), "journal"
 // where the firing lands in the journal and nowhere else
 // (GR #1515: the journal stands drawn as the chain's own
 // point, so the route the census names has its terminus
@@ -3769,40 +3786,40 @@ window.addEventListener("popstate", () => {
 // they did before the layer.
 const TRIGGERS = [
   { key: "webhook", repo: "GameRight", kind: "event",
-    flow: "journal",
+    flow: "router-listen",
     name: "GitHub webhook — GameRight",
     cadence: "fires on each delivery",
-    route: "journal only",
-    routing: "Journal only — the router that would carry it onward is being built (#1172)." },
+    route: "through the router",
+    routing: "Delivered to the seat holding the work through the board-event router." },
   { key: "webhook", repo: "DepthDriver", kind: "event",
-    flow: "journal",
+    flow: "router-listen",
     name: "GitHub webhook — DepthDriver",
     cadence: "fires on each delivery",
-    route: "journal only",
-    routing: "Journal only — the router that would carry it onward is being built (#1172)." },
+    route: "through the router",
+    routing: "Delivered to the seat holding the work through the board-event router." },
   { key: "webhook", repo: "WhatDwellsBelow", kind: "event",
-    flow: "journal",
+    flow: "router-listen",
     name: "GitHub webhook — WhatDwellsBelow",
     cadence: "fires on each delivery",
-    route: "journal only",
-    routing: "Journal only — the router that would carry it onward is being built (#1172)." },
-  { key: "queue-poller", kind: "cycle", staleAfter: 900, flow: "self",
+    route: "through the router",
+    routing: "Delivered to the seat holding the work through the board-event router." },
+  { key: "queue-poller", kind: "cycle", staleAfter: 900, flow: "journal",
     name: "Queue poller",
     cadence: "checks every 20 seconds; traces every 5 minutes",
-    route: "acts where it fires",
-    routing: "Acts where it fires; the GPU facts it reads reach HQ through the smoke-fallback hook." },
+    route: "journal only",
+    routing: "Recorded in the journal; the GPU facts it reads also reach DepthDriver through the smoke-fallback hook." },
   { key: "runtime-poller", kind: "cycle", staleAfter: 900,
-    flow: "staffing-runner",
+    flow: "journal",
     name: "Runtime poller",
     cadence: "checks every 5 seconds; traces every 5 minutes",
-    route: "reaches the evaluator",
-    routing: "Delivered to the staffing evaluator, whose mirror reads the lifecycle it lands." },
+    route: "journal only",
+    routing: "Recorded in the journal. It publishes the worker lifecycle here; it does not deliver to the evaluator." },
   { key: "script-reader", kind: "cycle", staleAfter: 900,
-    flow: "staffing-runner",
+    flow: "journal",
     name: "Script reader",
     cadence: "reads every 3 seconds; traces every 5 minutes",
-    route: "reaches the evaluator",
-    routing: "Delivered to the staffing evaluator; staffing is computed from its events." },
+    route: "journal only",
+    routing: "Recorded in the journal. Staffing is computed from its events; the firing itself lands here." },
   { key: "safety-pass", kind: "event", flow: "self",
     name: "Safety pass",
     cadence: "fires when a cycle holds a line back",
@@ -3815,17 +3832,17 @@ const TRIGGERS = [
     route: "journal only",
     routing: "Recorded in the journal and shown here; nothing carries it onward." },
   { key: "staffing-runner", kind: "cycle", staleAfter: 900,
-    flow: "root",
+    flow: "staffing-evaluation",
     name: "Staffing runner",
     cadence: "checks every 5 minutes",
-    route: "reaches the inbox only",
-    routing: "Delivered to the inbox of record; no consumer carries it onward yet." },
+    route: "reaches the evaluation",
+    routing: "The staffing evaluation reads this cycle, and a wake it raises is a delivery row." },
   { key: "staffing-listener", kind: "event",
-    flow: "staffing-runner",
+    flow: "self",
     name: "Staffing listener",
     cadence: "wakes on each journal notice",
     route: "acts where it fires",
-    routing: "Its wake is the act: each notice starts the staffing runner's cycle.",
+    routing: "Its wake is the act: the listener runs the staffing cycle in-process, not as a second component.",
     note: "stands with the Postgres switch (#1180): each " +
       "notice wakes the staffing cycle, which fires under " +
       "this key" },
@@ -3835,11 +3852,11 @@ const TRIGGERS = [
     route: "journal only",
     routing: "A refusal is recorded in the journal; this page is its only reader." },
   { key: "board-reconciler", kind: "cycle", staleAfter: 3900,
-    flow: "self",
+    flow: "journal",
     name: "Board reconciler",
     cadence: "checks every 30 minutes",
-    route: "acts where it fires",
-    routing: "Acts where it fires: its flags are posted to the boards themselves." },
+    route: "journal only",
+    routing: "Recorded in the journal: flags written into the journal are not posted on the face; a reconcile act still records on the board." },
   { key: "figure-reconciler", kind: "cycle", staleAfter: 3900,
     flow: "self",
     name: "Figure reconciler",
@@ -3883,7 +3900,73 @@ const TRIGGERS = [
     cadence: "fires on each landing in the GameRight pool",
     route: "journal only",
     routing: "Journal only — the shadow's record: it computes the freed seat's next assignment from the board's declarations and standing order and dispatches nothing. The live flip is the Author's, on the record (#1187).",
-    note: "stands with the shadow assigner (#1187): its computations and comparisons stand in the journal as assignment.shadow events" }
+    note: "stands with the shadow assigner (#1187): its computations and comparisons stand in the journal as assignment.shadow events" },
+  // The chain's standing components (GR #1560), drawn from
+  // the registry's seed under their own names. The triggers
+  // above already draw queue-poller, runtime-poller, and
+  // board-reconciler; these rows are the rest of that seed.
+  // A name here is the firing's label, so a firing of the
+  // key reads as the component, not as the raw key.
+  { key: "journal-store", kind: "event", flow: "self",
+    name: "Journal store",
+    cadence: "stands with the record",
+    route: "the record itself",
+    routing: "The typed store the chain reads. It stands as the record, not as a firing that travels." },
+  { key: "signal-serve", kind: "event", flow: "journal",
+    name: "Signal serve",
+    cadence: "on each delivery it derives",
+    route: "journal only",
+    routing: "The publish server derives a delivery's movement, then records it in the journal." },
+  { key: "github-access-token", kind: "event", flow: "self",
+    name: "GitHub access",
+    cadence: "stands with the serve",
+    route: "stands with the serve",
+    routing: "The deployment's GitHub access, held on the journal's host. It stands with the serve; it does not fire." },
+  { key: "github-webhook", kind: "event", flow: "journal",
+    name: "GitHub webhook ingress",
+    cadence: "fires on each delivery",
+    route: "journal only",
+    routing: "GitHub deliveries enter here. The server derives the movement, and the record lands in the journal." },
+  { key: "emit-door", kind: "event", flow: "journal",
+    name: "Emit door",
+    cadence: "fires on each reported movement",
+    route: "journal only",
+    routing: "Reported movements enter through POST /events and land in the journal." },
+  { key: "publish-door", kind: "event", flow: "journal",
+    name: "Outside publish door",
+    cadence: "fires on each outside delivery",
+    route: "journal only",
+    routing: "Outside the house, POST /events lands here under a minted per-actor token, and the record lands in the journal." },
+  { key: "staffing-evaluation", kind: "event", flow: "wake-delivery",
+    name: "Staffing evaluation",
+    cadence: "fires when the comparison raises a wake",
+    route: "reaches the delivery",
+    routing: "The pool-staffing comparison. A wake it raises is a delivery row the wake delivery carries to a desk." },
+  { key: "board-router", kind: "event",
+    name: "Board router",
+    cadence: "fires when it matches a board event",
+    route: "delivered to the holder",
+    routing: "Board events matched to desks and holders, as a query over the claims table. A delivery reaches the seat holding the work." },
+  { key: "wiring-consumer", kind: "event", flow: "journal",
+    name: "Wiring consumer",
+    cadence: "fires when a wiring condition stands",
+    route: "journal only",
+    routing: "The wiring spec's conditions, read over the journal and recorded there." },
+  { key: "deployment-updater", kind: "event", flow: "self",
+    name: "Deployment updater",
+    cadence: "fires when it carries landed main",
+    route: "acts where it fires",
+    routing: "Acts where it fires: landed main is carried to the deployment." },
+  { key: "wake-delivery", kind: "event",
+    name: "Wake delivery",
+    cadence: "fires when a delivery row is carried",
+    route: "reaches the desk",
+    routing: "Delivery rows carried to desks' chats. The row names the desk; no one desk is this point's standing target." },
+  { key: "signal-page", kind: "event", flow: "self",
+    name: "Signal page",
+    cadence: "stands while the page is open",
+    route: "reads the journal",
+    routing: "The diagnostic page. It reads the journal and draws this scene; it does not fire into the chain." }
 ];
 // The triggers' evidence, in the shape triggerFiring
 // reads: the firing events, the latest webhook delivery per
@@ -4159,7 +4242,8 @@ function triggerSceneState(row, f, now) {
 //   the work), the router timers (the router family's
 //   own engine, standing with its family because
 //   nothing runs it anywhere else), and the board
-//   reconciler (posting its flags back to the boards).
+//   reconciler (its flags land in the journal; a reconcile
+//   act still records on the board).
 //   The three serve every board and every desk alike,
 //   so their place is the chain itself, beside the
 //   journal every board's events land in — the
@@ -4171,17 +4255,29 @@ function triggerSceneState(row, f, now) {
 //   own: the emit route (the lifecycle enters the
 //   journal by it), the Postgres notices each entry
 //   raises, the staffing listener each notice wakes,
-//   and the staffing runner the listener wakes — the
-//   chain in the order the wake itself travels;
+//   and the staffing runner. The listener runs the
+//   cycle in-process; the runner stays in this chain
+//   as the cycle's standing place, and the evaluation
+//   that reads it stands in the component chain;
 // - the runtime's readers stand as a chain of the
 //   chain's own: the runtime poller and the script
-//   reader (the two standing readers of the workers'
-//   runtime, each delivered to the staffing
-//   evaluator), the safety pass that rides the
+//   reader (both publish into the journal), the safety
+//   pass that rides the
 //   reader's cycle, the activity poller reading the
 //   same runtime, and the chain's keepers — the warden
 //   that relaunches the reader, the boot recovery
 //   that restores the units the chain runs as;
+// - the standing components the triggers above do not
+//   already name (GR #1560) stand as two chains of the
+//   chain's own, split so neither runs taller than the
+//   runtime's chain: the store, the serve, the webhook
+//   ingress, the two doors, and the GitHub access; then
+//   the staffing evaluation, the board router, the
+//   wiring consumer, the deployment updater, the wake
+//   delivery, and the signal page. The abolished names
+//   — the staffing consumer, the inbox of record, the
+//   per-desk wake hooks — are not drawn; their
+//   successors in the registry are;
 // - the Author's 🤦 stands as the chain's own point
 //   alone: it is her own signal, landed from her
 //   place — where a firing travels is the flow
@@ -4213,7 +4309,11 @@ const TRIG_CHAINS = [
   ["emit-route", "postgres-notify", "staffing-listener",
     "staffing-runner"],
   ["runtime-poller", "script-reader", "safety-pass",
-    "activity-poller", "warden", "boot-recovery"]
+    "activity-poller", "warden", "boot-recovery"],
+  ["journal-store", "signal-serve", "github-webhook",
+    "emit-door", "publish-door", "github-access-token"],
+  ["staffing-evaluation", "board-router", "wiring-consumer",
+    "deployment-updater", "wake-delivery", "signal-page"]
 ];
 // The points homed in a desk beyond its repo's webhook,
 // keyed by the desk's repo (REPO_DESKS names the desk
@@ -6633,8 +6733,8 @@ function nodeGroup(n) {
       const j = n.journal;
       const lines = j && j.total
         ? [j.total + " entries",
-           (j.window != null ? j.window : j.total) +
-             " in the last 24 hours"]
+           (j.lastHour != null ? j.lastHour : 0) +
+             " in the last hour"]
         : ["no entries yet"];
       lines.forEach((ln, i) => {
         const rt = svgEl("text", { "class": "tlabel route",
@@ -7658,7 +7758,8 @@ function deskPanelBody(n, now) {
     } else {
       li.appendChild(document.createTextNode("nothing in hand"));
     }
-    if (face.line) li.appendChild(el("span", "vline", face.line));
+    const past = linePastLabel(face.name, face.line);
+    if (past) li.appendChild(el("span", "vline", past));
     list.appendChild(li);
   }
   for (const i of n.deskItems || []) {
@@ -7714,7 +7815,8 @@ function formationPanelBody(n, now) {
     } else {
       li.appendChild(document.createTextNode("nothing in hand"));
     }
-    if (face.line) li.appendChild(el("span", "vline", face.line));
+    const past = linePastLabel(face.name, face.line);
+    if (past) li.appendChild(el("span", "vline", past));
     list.appendChild(li);
   }
   box.appendChild(list);
@@ -7800,7 +7902,8 @@ function workerPanelBody(n, now) {
     box.appendChild(el("p", "counts",
       "Door: " + door + " — stated by the dispatching desk"));
   }
-  if (face.line) box.appendChild(el("span", "vline", face.line));
+  const past = linePastLabel(n.label, face.line);
+  if (past) box.appendChild(el("span", "vline", past));
   // One saying of the same text (#1242): where the current
   // activity restates the worker's line — the same text, or
   // one standing inside the other — the card shows it once,
