@@ -217,12 +217,14 @@ journal seen whole:
 $ curl "http://127.0.0.1:8790/state?initial=1"
 ```
 
-Verify: the tail shows the pair, and the state answer's
-counts name one desk — yours — with its worker's movement
-standing in it. If a publish is not in the journal, stop
-here: a chain you cannot read back is not stood up, and
-the reference's read forms (signal.md) are where its
-absence is diagnosed.
+Verify: the tail shows the pair, and the state answer —
+its record stands under the answer's `state` key — counts
+all three events in its journal total and carries your
+desk, `muse`, with your worker standing in it. If a
+publish is not in the journal, stop here: a chain you
+cannot read back is not stood up, and the reference's
+read forms (signal.md) are where its absence is
+diagnosed.
 
 ## Step 7 — See it on the page
 
@@ -240,8 +242,9 @@ pair you just published, on the page, in your Muse's own
 words. It refreshes itself from the journal as movement
 lands.
 
-Verify: the page names your desk and shows the two
-movements from step 5. The chain is up, and it is yours.
+Verify: the page names your desk and your worker, and
+shows the worker's latest line from step 5 in its own
+words. The chain is up, and it is yours.
 
 ## Optional — the webhook, for live GitHub intake
 

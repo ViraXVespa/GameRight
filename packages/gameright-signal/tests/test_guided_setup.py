@@ -125,7 +125,7 @@ class GuidedSetupTests(unittest.TestCase):
                     assert "text/html" in resp.headers["Content-Type"]
                     body = resp.read().decode("utf-8")
                 assert "this deployment's chain" in body
-                assert "/state?initial=1" in body
+                assert 'fetch("/state"' in body
             with urllib.request.urlopen(base + "/health", timeout=5) as resp:
                 health = json.loads(resp.read().decode("utf-8"))
             assert health["chain_ok"] and health["events"] == 1

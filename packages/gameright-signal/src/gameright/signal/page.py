@@ -65,70 +65,58 @@ function when(ts) {
   return new Date(ms).toLocaleTimeString([], {hour: "2-digit",
                                               minute: "2-digit"});
 }
-function workerLine(rec, w) {
-  if (w.openItem && rec.items && rec.items[w.openItem]) {
-    var item = rec.items[w.openItem];
-    if (item.line) return item.line;
-  }
-  var cycles = w.lifecycles || {};
-  var best = null;
-  Object.keys(cycles).forEach(function (k) {
-    var lc = cycles[k];
-    if (lc && lc.line && (!best || (lc.at || 0) > (best.at || 0))) best = lc;
-  });
-  return best ? best.line : "";
+function workerLine(w) {
+  if (w.face && w.face.line) return w.face.line;
+  if (w.openItem) return "";
+  return "";
 }
-function render(rec) {
+function render(envelope) {
+  var rec = envelope.state || {};
   var journal = rec.journal || {};
   var counts = rec.counts || {};
   var total = journal.total != null ? journal.total
               : (rec.windowEvents || 0);
   document.getElementById("health").textContent =
     total + " events in the journal · " +
-    (counts.workers || 0) + " worker(s) standing · " +
-    (counts.desks || 0) + " desk(s)";
-  var desksEl = document.getElementById("desks");
+    (counts.workers || 0) + " worker(s) at work";
   var workers = rec.workers || {};
   var desks = rec.desks || {};
   var html = "";
   Object.keys(desks).sort().forEach(function (name) {
     var keys = desks[name].workers || [];
-    var standing = keys.map(function (k) { return workers[k]; })
-                       .filter(function (w) { return w && w.open; });
-    if (!standing.length) return;
+    var mine = keys.map(function (k) { return workers[k]; })
+                   .filter(function (w) { return !!w; });
+    if (!mine.length) return;
     html += '<div class="desk"><h3>' + esc(name) + "</h3>";
-    standing.forEach(function (w) {
-      var line = workerLine(rec, w);
+    mine.forEach(function (w) {
+      var line = workerLine(w);
       html += '<p class="worker">' + esc(w.name) +
-        (line ? ' — <span class="line">' + esc(line) + "</span>" : "") +
+        (w.open ? " — at work" : " — finished") +
+        (line ? ': <span class="line">' + esc(line) + "</span>" : "") +
         "</p>";
     });
     html += "</div>";
   });
-  desksEl.innerHTML = html ||
-    '<p class="quiet">no worker stands open right now</p>';
-  var items = Object.keys(rec.items || {}).map(function (k) {
-    return rec.items[k];
-  }).filter(function (it) { return it && it.latest; });
-  items.sort(function (a, b) {
-    return (b.latest.occurred_at || 0) - (a.latest.occurred_at || 0);
-  });
+  document.getElementById("desks").innerHTML = html ||
+    '<p class="quiet">no worker stands in the record yet</p>';
+  var movers = Object.keys(workers).map(function (k) {
+    return workers[k];
+  }).filter(function (w) { return w && w.last; });
+  movers.sort(function (a, b) { return (b.last || 0) - (a.last || 0); });
   var moveEl = document.getElementById("movement");
-  if (!items.length) {
+  if (!movers.length) {
     moveEl.innerHTML = '<li class="quiet">no movement recorded yet</li>';
     return;
   }
-  moveEl.innerHTML = items.slice(0, 12).map(function (it) {
-    var head = (it.repo ? it.repo.split("/").pop() : "") +
-      (it.number ? "#" + it.number : "");
-    var text = it.line || it.title || it.latest.type || "";
-    return "<li>" + esc(head) + " — " + esc(text) +
-      ' <span class="when">' + esc(when(it.latest.occurred_at)) +
-      "</span></li>";
+  moveEl.innerHTML = movers.slice(0, 12).map(function (w) {
+    var line = workerLine(w);
+    return "<li>" + esc(w.desk) + " / " + esc(w.name) +
+      (line ? " — " + esc(line) : "") +
+      ' <span class="when">' + esc(when(w.last)) + "</span></li>";
   }).join("");
 }
 function read() {
-  fetch("/state?initial=1", {cache: "no-store"})
+  fetch("/state", {cache: "no-store"})
     .then(function (r) { return r.json(); })
     .then(render)
     .catch(function () {
