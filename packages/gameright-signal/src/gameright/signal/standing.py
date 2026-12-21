@@ -55,8 +55,18 @@ def _as_dict(event) -> dict:
     return event.to_dict()
 
 
-def ensure(db, *, postgres: bool) -> None:
-    """Stand the census, the page's rows, and the event indexes."""
+def ensure(db, *, postgres: bool, migrate: bool = True) -> None:
+    """Stand the census, the page's rows, and the event indexes.
+
+    ``migrate`` carries the Postgres open's word on whether
+    its one-time migrations may run (GR #1685): the events
+    indexes and the census trigger's re-statement take locks
+    on the events table an open reader blocks, so a standing
+    deployment's ordinary open runs with ``migrate`` false
+    and skips them — the caller's schema-form check has
+    already read them standing. The SQLite store's open
+    passes the default: its lock world carries no such wait,
+    and its trigger branch never drops."""
     c = _DB(db, postgres)
     c.exec(
         """
@@ -173,12 +183,13 @@ def ensure(db, *, postgres: bool) -> None:
         )
         """
     )
-    c.exec(
-        "CREATE INDEX IF NOT EXISTS events_by_type ON events(type)"
-    )
-    c.exec(
-        "CREATE INDEX IF NOT EXISTS events_by_repo ON events(repo)"
-    )
+    if not postgres or migrate:
+        c.exec(
+            "CREATE INDEX IF NOT EXISTS events_by_type ON events(type)"
+        )
+        c.exec(
+            "CREATE INDEX IF NOT EXISTS events_by_repo ON events(repo)"
+        )
     c.exec(
         "CREATE INDEX IF NOT EXISTS standing_figure_hits_at "
         "ON standing_figure_hits(at)"
@@ -194,12 +205,12 @@ def ensure(db, *, postgres: bool) -> None:
             (name,),
         )
     ensure_gpu(c)
-    _ensure_census_trigger(c)
+    _ensure_census_trigger(c, migrate)
     _seed_census(c)
     db.commit()
 
 
-def _ensure_census_trigger(c: _DB) -> None:
+def _ensure_census_trigger(c: _DB, migrate: bool = True) -> None:
     if c.pg:
         c.exec(
             """
@@ -216,14 +227,22 @@ def _ensure_census_trigger(c: _DB) -> None:
             END $$
             """
         )
-        c.exec("DROP TRIGGER IF EXISTS events_census_ins ON events")
-        c.exec(
-            """
-            CREATE TRIGGER events_census_ins
-            AFTER INSERT ON events
-            FOR EACH ROW EXECUTE FUNCTION journal_census_bump()
-            """
-        )
+        # The trigger's re-statement is a migration, not an
+        # ensure (GR #1685): the DROP takes the events
+        # table's exclusive lock, which any open reader
+        # transaction blocks without bound, so it runs only
+        # on the open's migration window. The function above
+        # is replaced at every ensure — the trigger calls it
+        # by name, and replacing it takes no lock on events.
+        if migrate:
+            c.exec("DROP TRIGGER IF EXISTS events_census_ins ON events")
+            c.exec(
+                """
+                CREATE TRIGGER events_census_ins
+                AFTER INSERT ON events
+                FOR EACH ROW EXECUTE FUNCTION journal_census_bump()
+                """
+            )
         return
     c.exec(
         """
