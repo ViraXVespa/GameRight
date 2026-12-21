@@ -388,6 +388,18 @@
     ]
   },
   {
+    "path": "packages/gameright-core/src/gameright/core/statusclaimjournal.py",
+    "bytes": 13192,
+    "raises": [
+      {
+        "from": null,
+        "to": 13192,
+        "reason": "the claims journal read paged: the windowed scan's walk, its named mid-scan refusal, and its sole-proof suite (GR #1680)",
+        "issue": "#1680"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
     "bytes": 67434,
     "raises": [
@@ -2461,7 +2473,7 @@
   },
   {
     "component": "core",
-    "bytes": 5404541,
+    "bytes": 5415737,
     "raises": [
       {
         "from": 5250151,
@@ -2552,6 +2564,12 @@
         "to": 5425812,
         "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
+      },
+      {
+        "from": 5404541,
+        "to": 5415737,
+        "reason": "the claims journal read paged: the windowed scan's walk, its named mid-scan refusal, and its sole-proof suite (GR #1680)",
+        "issue": "#1680"
       }
     ]
   },
