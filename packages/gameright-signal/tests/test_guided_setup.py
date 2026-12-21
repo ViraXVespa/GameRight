@@ -1,7 +1,7 @@
 """The guided setup form (GR #1556): the defaults the guide
 states, made by the act — the local surface enrolled when no
-agents are named, each agent's token placed beside the
-deployment for its reader, the walk's next steps printed in
+agents are named, the one publish token placed beside the
+deployment for its readers, the walk's next steps printed in
 order — and the deployment's own page, the walk's last
 verification, served by the endpoint itself.
 """
@@ -69,16 +69,27 @@ class GuidedSetupTests(unittest.TestCase):
         assert serve_at < enroll_at < tail_at < page_at
         assert "http://127.0.0.1:8790/" in text[page_at:]
 
-    def test_guided_honours_named_agents(self):
+    def test_guided_honours_one_named_bearer(self):
+        root = self.tmp_path / "deployment"
+        found = run_setup(str(root), [R], ["ada"], guided=True)
+        assert found.status == "PASS"
+        assert found.fields["agents"] == ["ada"]
+        placed = root / "ada.token"
+        assert placed.is_file()
+        assert placed.read_text(encoding="utf-8").strip() == \
+            _token_from_output(found.lines, "ada")
+        assert not (root / "muse.token").exists()
+
+    def test_setup_refuses_a_token_per_surface(self):
         root = self.tmp_path / "deployment"
         found = run_setup(str(root), [R], ["ada", "grace"], guided=True)
-        assert found.status == "PASS"
-        assert found.fields["agents"] == ["ada", "grace"]
-        for agent in ("ada", "grace"):
-            placed = root / f"{agent}.token"
-            assert placed.is_file()
-            assert placed.read_text(encoding="utf-8").strip() == \
-                _token_from_output(found.lines, agent)
+        assert found.status == "FAIL"
+        assert found.fields["reason"] == "one publish token per deployment"
+        text = "\n".join(found.lines)
+        assert "one publish token per deployment" in text
+        assert "--desk" in text and "--worker" in text
+        assert "does not mint a token per surface" in text
+        assert not root.exists()
 
     def test_standing_form_is_unchanged(self):
         root = self.tmp_path / "deployment"

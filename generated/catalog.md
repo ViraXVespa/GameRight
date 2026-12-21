@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 209 commands · sha256: 543d7a5cb89dd724b846b750baf6a39c8ad900e12ddfd45dd485751d71064379
+Producer: gameright 0.3.9 · registry: 210 commands · sha256: d218ba43e9868443fe7616b9decab1aa08c1e564a560a265cd66f31bd54f5dc7
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1393,12 +1393,13 @@ Arguments:
 
 ### `gameright setup generate`
 
-Generated files, pulled and remade before a pull request opens (issue #1505): the one call that performs the pull and the remake as a single programmatic step in the seat's own tree. The pull fetches and merges the remote's default branch into the current branch (fast-forwarding when the tree stands on the default branch itself); the remake then regenerates every surface the merge driver declares (the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site; the benchmark summaries stand outside the set, under their own retirement grade) through the same render dispatch the commit-time hook, the merge resolver and the verify read run — each surface twice, and it must settle, the double-render idempotence law — and what the renders changed is staged, in the commit-time hook's form, so the seat's next commit carries the composed surfaces and the PR opens composed. The roadmap's two passes stand on one board snapshot (the one-board discipline); the baselines render is the landing derivation naming the pulled ref — the commit MERGE_HEAD named during the pull's merge — or HEAD when the branch already stood current, and growth beyond every recorded claim refuses the act in the derivation's own words: a raise still takes its recorded, deliberate act, never a silent banking. The refusals are plain: a merge already in progress (that state belongs to the commit and the resolver), a detached head (the pull merges into a branch), and a pull whose merge stops on conflicts — the generated ones name `setup merge-driver`, the rest are a person's, the merge stands exactly as it stopped, and nothing is rendered over a half-merged tree. A render that fails or does not settle refuses likewise and names its surface; the surfaces already remade stand remade and the act is re-runnable — over a composed tree it renders everything and changes nothing. The act never pushes and never opens the PR: it is the step the seat form runs immediately before, so a PR's first board round reads the work, not the drift. --no-pull runs the remake alone over the standing tree, the form a caller that has just pulled by hand or has no remote to pull receives; a tree whose remote names no default branch pulls nothing and says so in the report while the remake proceeds.
+Generated files, pulled and remade before a pull request opens (issue #1505): the one call that performs the pull and the remake as a single programmatic step in the seat's own tree. The pull fetches the remote's default branch and judges the current branch's currency with it; a merge (or a fast-forward of the default branch itself) is performed only when --merge asks for it — unasked, a branch standing behind refuses in plain words naming the merge it did not run, because a regeneration does not move a branch unasked in whatever tree it is invoked in (issue #1676) — and asked, the merge stands as the report's headline, its line first; the remake then regenerates every surface the merge driver declares (the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site; the benchmark summaries stand outside the set, under their own retirement grade) through the same render dispatch the commit-time hook, the merge resolver and the verify read run — each surface twice, and it must settle, the double-render idempotence law — and what the renders changed is staged, in the commit-time hook's form, so the seat's next commit carries the composed surfaces and the PR opens composed. The roadmap's two passes stand on one board snapshot (the one-board discipline); the baselines render is the landing derivation naming the pulled ref — the commit MERGE_HEAD named during the pull's merge — or HEAD when the branch already stood current, and growth beyond every recorded claim refuses the act in the derivation's own words: a raise still takes its recorded, deliberate act, never a silent banking. The refusals are plain: a merge already in progress (that state belongs to the commit and the resolver), a detached head (the pull merges into a branch), and a pull whose merge stops on conflicts — the generated ones name `setup merge-driver`, the rest are a person's, the merge stands exactly as it stopped, and nothing is rendered over a half-merged tree. A render that fails or does not settle refuses likewise and names its surface; the surfaces already remade stand remade and the act is re-runnable — over a composed tree it renders everything and changes nothing. The act never pushes and never opens the PR: it is the step the seat form runs immediately before, so a PR's first board round reads the work, not the drift. --no-pull runs the remake alone over the standing tree, the form a caller that has just pulled by hand or has no remote to pull receives; a tree whose remote names no default branch pulls nothing and says so in the report while the remake proceeds.
 
 Arguments:
 
 - `--root` (option, str) — Repo tree to pull and remake (default: the project tree the working directory is in).
 - `--no-pull` (flag) — Skip the pull: remake every declared surface over the standing tree and stage what changes. The form a caller that has just pulled by hand, or a tree with no remote to pull, receives; a merge standing in progress still refuses the act, as it does with the pull.
+- `--merge` (flag) — Ask the pull to perform the merge it judges necessary: merge the remote's default branch into the current branch (fast-forwarding when the tree stands on the default branch itself) before the remake, announced as the report's headline. Without it, a branch standing behind the default branch refuses, naming the unrun merge — the act does not move a branch unasked (issue #1676).
 
 ### `gameright setup hooks`
 
@@ -1478,6 +1479,17 @@ Arguments:
 
 - `--root` (option, str) — Repo tree to verify (default: the project tree the working directory is in).
 - `--diff` (option, str) — Scope the read to a change set (issue #1399): a file holding `git diff --name-status` output — the dialect the changelog check consumes. Only the surfaces the change triggers are rendered, by the commit-time hook's own triggering discipline over the same declarations (a surface stands triggered when a changed path stands in its declared inputs or outputs; the baselines surface by its own rule); every surface not rendered is named not triggered, with the rule stated, so a scoped pass never reads as a full one. A diff file that cannot be read, or one naming no changed path, refuses the read in plain words rather than verifying nothing and passing. Without --diff the read stands over every declared surface, as it always has — the form a push, a manual run, and any caller without a diff receives.
+
+### `gameright setup warm-venv`
+
+Materialize a seat's tree venv from the shared warm template (issue #1480): the template — one venv per (repo, interpreter, extras) fingerprint under ~/.venvs/.warm/, holding the interpreter and the extras payload (Pillow by default) — is built once and reused by every seat whose fingerprint matches; the seat's own venv at --out is a copy of it with the template's path rewritten to its own, then only the seat-specific step runs, the tree's packages editable-installed against --root's tree, and an import proof. The run reports its own spans (template, copy, editable, proof, total). An --out that already stands refuses: a seat's environment is never overwritten.
+
+Arguments:
+
+- `--root` (option, str) — The seat's tree: the repo the venv serves and the tree its editable installs point at (default: the project tree the working directory is in).
+- `--out` (option, str, required) — The seat venv to materialize; it must not stand yet.
+- `--extra` (option, str, repeatable) — A third-party payload distribution the template carries (repeatable; default: Pillow, the GameRight seat form's payload). The tree's own packages are never extras — they are the editable loop.
+- `--rebuild` (flag) — Rebuild the template even when its fingerprint stands, and retire the repo's superseded templates after the new one proves.
 
 ## status — Report progress from watched-repo packets, and the Refactorer's worklist.
 
@@ -2396,7 +2408,7 @@ Arguments:
 - `--source-key` (option, str) — The source record's identity (default: a CLI-stamped key).
 - `--ingress` (option, str) — Ingress name for a direct journal publish (default: cli).
 - `--url` (option, str) — Deployment endpoint base URL (with --token).
-- `--token` (option, str) — This agent's publish token (with --url).
+- `--token` (option, str) — The deployment's one publish token (with --url). Surfaces share it and name themselves with --desk and --worker.
 - `--deployment` (option, str) — Deployment directory (for a direct journal publish).
 - `--journal` (option, str) — Journal path (for a direct journal publish).
 
@@ -2420,9 +2432,9 @@ Stand up a signaling deployment from the package's own routes (with no --root an
 Arguments:
 
 - `--root` (option, str) — Deployment directory to lay down.
-- `--guided` (flag) — The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, each agent's token placed beside the deployment where its reader reads it, and the walk's next steps printed in order.
+- `--guided` (flag) — The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, the one publish token placed beside the deployment where its readers read it, and the walk's next steps printed in order.
 - `--repos` (option, str) — Comma-separated repos to watch, e.g. owner/repo,owner/repo.
-- `--agents` (option, str) — Comma-separated agent names to issue the first publish tokens for (default: orchestrator).
+- `--agents` (option, str) — The deployment's one publish-token name (default: orchestrator; guided, with none named: muse). More than one name is refused: one token per deployment, and a surface names itself with --desk and --worker.
 - `--port` (option, int, default 8790) — Endpoint port (default 8790).
 - `--host` (option, str) — Endpoint host (default 127.0.0.1).
 - `--tz` (option, str) — The deployment's display timezone, an IANA name (default: UTC; signal times render in it).
@@ -2456,7 +2468,7 @@ Arguments:
 
 ### `gameright signal token`
 
-Manage per-agent publish tokens: issue (shown once), revoke, list.
+List or revoke the deployment's one publish token. issue refuses: one token per deployment; surfaces share that bearer and name themselves with --desk and --worker.
 
 Arguments:
 

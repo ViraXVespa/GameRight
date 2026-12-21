@@ -177,6 +177,9 @@ class PostgresJournal:
         self._db.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS events_dedupe ON events(dedupe_key)"
         )
+        from .standing import ensure as ensure_standing
+
+        ensure_standing(self._db, postgres=True)
         # The state view's schema (GR #1260): versioned with
         # the package, applied at open — every statement is
         # idempotent, so an open against a standing deployment
@@ -322,6 +325,9 @@ class PostgresJournal:
                 sort_keys=True, separators=(",", ":"),
             )
             db.execute("SELECT pg_notify(%s, %s)", (NOTIFY_CHANNEL, payload))
+            from .standing import project as project_standing
+
+            project_standing(db, event, int(seq), postgres=True)
             db.commit()
         except self._unique_violation:
             # A writer outside the advisory discipline won the
@@ -381,10 +387,29 @@ class PostgresJournal:
         return result
 
     def count(self) -> int:
-        n = self._run(lambda db: int(
-            db.execute("SELECT COUNT(*) FROM events").fetchone()[0]))
+        """The census row. A request does not count the events log."""
+        from .standing import census_total
+
+        n = self._run(lambda db: census_total(db, postgres=True))
         self._last_count = n
         return n
+
+    def standing_record(self, now: float | None = None) -> tuple[int, dict]:
+        from .standing import read_record
+
+        return self._run(
+            lambda db: read_record(db, postgres=True, now=now)
+        )
+
+    def standing_series(self) -> dict:
+        from .standing import series
+
+        return self._run(lambda db: series(db, postgres=True))
+
+    def standing_counts_at(self, at: float) -> dict:
+        from .standing import counts_at
+
+        return self._run(lambda db: counts_at(db, at, postgres=True))
 
     def verify(self) -> VerifyResult:
         rows = self._run(lambda db: db.execute(
@@ -422,11 +447,11 @@ class PostgresJournal:
         return self._frontier.advance_rows(rows)
 
     def health(self) -> HealthResult:
-        """The health answer's facts (GR #1346): the count is
-        the bounded probe — a store that cannot answer it does
-        not answer health either, and the raise says so — and
-        the chain's standing is the frontier's, advanced by at
-        most HEALTH_ADVANCE_BUDGET rows on this call.
+        """The health answer's facts. The event total is the
+        census row (GR #1658). A store that cannot answer the
+        census does not answer health either. Chain
+        verification stays off this path: the serve's pump
+        and ``verify`` walk the chain.
 
         Under the connection supervision (GR #1535) the answer
         also states the connection's standing. A recovery in
@@ -453,16 +478,18 @@ class PostgresJournal:
                 "the count is the last the store answered")
             return result
         events = self.count()
-        self.advance_verification(HEALTH_ADVANCE_BUDGET)
         return self._frontier.result(events)
 
-    # -- the state view (GR #1260, the SQL-view form) --------
-    # The standing state the page consumes is computed at the
-    # journal, as the signal_state view (stateview.py): one
-    # query returning the state whole at the journal's head,
-    # so the endpoint's first call stands the page complete.
-    # The schema is versioned with the package and applied at
-    # open (apply_state_schema, called from __init__).
+    # -- the state reads (GR #1260's door, GR #1656's form) --
+    # The standing state the page consumes is composed at the
+    # journal from the standing rows, by the reads below: the
+    # record whole at the journal's head, so the endpoint's
+    # first call stands the page complete. The SQL-view form
+    # this door first carried — the signal_state view
+    # (stateview.py) returning the state in one query —
+    # stands retired (GR #1656, completed by GR #1682). The
+    # schema is versioned with the package and applied whole
+    # at every open.
     #
     # The state reads run on their own connections, never
     # the journal's (GR #1300): a state computation at the
@@ -483,97 +510,51 @@ class PostgresJournal:
         return psycopg.connect(self._dsn, autocommit=True)
 
     def state_record(self, now: float) -> tuple[int, dict]:
-        """The standing state at the journal's head, computed
-        by the view's own function in one statement — the head
-        and the record it stands at, one snapshot — read to
-        the serve's moment (``now``, the publisher's clock,
-        the same clock the fold reads to). The signal_state
-        view states the same record at the database's own
-        moment for a direct reader."""
-        with self._state_connection() as db:
-            row = db.execute(
-                "SELECT h.latest, signal_record(h.latest, %s, %s, "
-                + _SAMPLES_JSON_SQL + ") "
-                "FROM (SELECT max(seq) AS latest FROM events) h",
-                (now - 86400.0, now, now - 86400.0 - 3600.0),
-            ).fetchone()
-        if row is None or row[0] is None:
-            return 0, {}
-        return int(row[0]), row[1] or {}
+        """The standing rows at the journal's head (GR #1656).
+
+        The read does not call ``signal_record``,
+        ``signal_series_json``, or ``signal_facts``.
+        """
+        return self.standing_record(now)
 
     def state_initial(self) -> tuple[int, dict, float]:
-        """The bounded initial record as last refreshed
-        (GR #1354): the cache row alone — one indexed read,
-        sized by the present, never by the journal. An
-        unrefreshed cache reads as no record; the caller
-        refreshes once and reads again."""
-        with self._state_connection() as db:
-            row = db.execute(
-                "SELECT seq, record, computed_at "
-                "FROM signal_initial_cache WHERE id = 1"
-            ).fetchone()
-        if row is None:
-            return 0, {}, 0.0
-        return int(row[0]), row[1] or {}, float(row[2])
+        """The present, bounded to the open set. The rows
+        are already the present; nothing recomputes them
+        from the log."""
+        from .statefold import bounded_record
+
+        head, record = self.standing_record(time.time())
+        return head, bounded_record(record), time.time()
 
     def refresh_initial(self, now: float) -> int:
-        """Recompute the bounded initial record at the
-        journal's head and store it (GR #1354): the whole
-        record's one computation, bounded by the view's own
-        derivation in the same statement — the pump's act,
-        on the append cadence, never a reader's."""
-        with self._state_connection() as db:
-            row = db.execute(
-                "SELECT signal_refresh_initial(h.latest, %s, %s, "
-                + _SAMPLES_JSON_SQL + ") "
-                "FROM (SELECT max(seq) AS latest FROM events) h",
-                (now - 86400.0, now, now - 86400.0 - 3600.0),
-            ).fetchone()
-        return int(row[0]) if row and row[0] is not None else 0
+        """The standing head. Kept so the serve's pump has
+        a method to call; it does not fold the log."""
+        head, _record = self.standing_record(now)
+        return head
 
     def state_subjects(self, max_seq: int, since: float) -> dict:
-        """The subjects standing at a cursor sequence over
-        the window from ``since`` — the patch's other side."""
-        with self._state_connection() as db:
-            row = db.execute(
-                "SELECT signal_subjects(%s, %s)", (max_seq, since)
-            ).fetchone()
-        return row[0] or {}
+        """The standing subjects. A cursor does not replay
+        the log; the rows are the present."""
+        _head, record = self.standing_record()
+        return {
+            key: record.get(key) or {}
+            for key in ("items", "workers", "desks", "gpu", "triggers")
+        }
 
     def state_window_first_seq(self, since: float) -> int | None:
-        """The oldest sequence inside the window from
-        ``since`` — the patch's reset test reads it."""
-        with self._state_connection() as db:
-            row = db.execute(
-                "SELECT min(seq) FROM events WHERE occurred_at >= %s",
-                (since,),
-            ).fetchone()
-        return int(row[0]) if row and row[0] is not None else None
+        """No window scan. Callers treat a missing first
+        sequence as 'the cursor is still inside the present'."""
+        return None
 
     def state_long_series(self, max_seq: int, since: float,
                           now: float, floor: float) -> dict:
-        """The expansion's series: the standing window as
-        computed points, the viewer samples read from the
-        journal's own table."""
-        with self._state_connection() as db:
-            row = db.execute(
-                "SELECT signal_long_series(%s, %s, %s, "
-                + _SAMPLES_JSON_SQL + ")",
-                (max_seq, since, now, floor),
-            ).fetchone()
-        return row[0] or {}
+        """The samples written as events landed."""
+        return self.standing_series()
 
     def state_counts_at(self, max_seq: int, since: float, at: float,
                         floor: float) -> dict:
-        """The scrub's exact read: the counts as they stood
-        at one moment."""
-        with self._state_connection() as db:
-            row = db.execute(
-                "SELECT signal_counts_at(%s, %s, %s, "
-                + _SAMPLES_JSON_SQL + ")",
-                (max_seq, since, at, floor),
-            ).fetchone()
-        return row[0] or {}
+        """The latest standing sample at or before ``at``."""
+        return self.standing_counts_at(at)
 
     def note_viewer_sample(self, at: float, viewers: int,
                            floor: float) -> None:

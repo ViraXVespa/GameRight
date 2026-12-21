@@ -707,16 +707,17 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 cursor_cache.pop(next(iter(cursor_cache)))
         return record
 
-    # The SQL-view path (GR #1260, the re-form): on the
-    # Postgres backend the journal itself computes the
-    # standing state — the signal_state view (stateview.py)
-    # returns it whole in one statement, the record and the
-    # head it stands at together — and the endpoint serves
-    # the view's rows, so the page stands complete from its
-    # first call. The fold above remains the serving path on
-    # the local backends (SQLite / JSONL, where no SQL view
-    # stands) and the parity fixture's judge on every
-    # backend.
+    # The journal-composed path (GR #1260's door, GR #1656's
+    # form): on the Postgres backend the journal itself
+    # composes the standing state from its standing rows —
+    # state_record returns it whole, the record and the head
+    # it stands at together — and the endpoint serves that
+    # record, so the page stands complete from its first
+    # call. (The path's first form served the signal_state
+    # view's rows; the view stands retired, GR #1656
+    # completed by GR #1682.) The fold above remains the
+    # serving path on the local backends (SQLite / JSONL)
+    # and the parity fixture's judge on every backend.
     view_backed = hasattr(journal, "state_record")
 
     def view_head_record(served_at: float):
@@ -763,6 +764,111 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 now, watching,
                 now - FEED_WINDOW_SECONDS - 3600.0)
         return watching
+
+    def standing_answer(query: dict, served_at: float) -> dict:
+        """``/state`` from the standing rows (GR #1656).
+
+        Neither route calls ``signal_record``,
+        ``signal_series_json``, ``signal_facts``, or the
+        host-side window fold.
+        """
+        def param(name):
+            values = query.get(name)
+            if not values:
+                return None
+            try:
+                return int(values[0])
+            except ValueError:
+                return None
+
+        head, record = journal.standing_record(served_at)
+        if query.get("initial", [None])[0] is not None:
+            return {
+                "envelope": statefold.STATE_ENVELOPE,
+                "served_at": served_at,
+                "latest": head,
+                "initial": True,
+                "initial_age": 0,
+                "state": statefold.bounded_record(record),
+            }
+        if query.get("series", [None])[0] == "long":
+            return {
+                "envelope": statefold.STATE_ENVELOPE,
+                "served_at": served_at,
+                "latest": head,
+                "series": journal.standing_series(),
+            }
+        at_raw = query.get("at", [None])[0]
+        if at_raw is not None:
+            try:
+                at = float(at_raw)
+            except ValueError:
+                at = None
+            if at is not None:
+                counts = journal.standing_counts_at(at)
+                return {
+                    "envelope": statefold.STATE_ENVELOPE,
+                    "served_at": served_at,
+                    "latest": head,
+                    "at": at,
+                    "desks": counts["desks"],
+                    "workers": counts["workers"],
+                }
+        from_seq = param("from_seq")
+        if from_seq is not None:
+            wait = param("wait") or 0
+            wait = max(0, min(wait, 30))
+            if wait and head <= from_seq:
+                snapshot = append_count[0]
+                with append_cond:
+                    append_cond.wait_for(
+                        lambda: append_count[0] != snapshot,
+                        timeout=wait)
+                head, record = journal.standing_record(served_at)
+            if from_seq > head:
+                return {
+                    "envelope": statefold.STATE_ENVELOPE,
+                    "served_at": served_at,
+                    "latest": head,
+                    "reset": True,
+                    "from": from_seq,
+                    "to": head,
+                    "state": record,
+                }
+            read = journal.read(from_seq=from_seq + 1, limit=200)
+            transients = [
+                statefold.served_event(ev, seq)
+                for seq, ev in read.events
+            ]
+            return {
+                "envelope": statefold.STATE_ENVELOPE,
+                "served_at": served_at,
+                "latest": head,
+                "patch": True,
+                "from": from_seq,
+                "to": head,
+                "subjects": {
+                    "items": record.get("items") or {},
+                    "workers": record.get("workers") or {},
+                    "desks": record.get("desks") or {},
+                    "gpu": record.get("gpu") or {},
+                    "triggers": record.get("triggers") or {},
+                },
+                "removals": {},
+                "figures": record.get("figures"),
+                "counts": record.get("counts"),
+                "series": record.get("series"),
+                "windowEvents": record.get("windowEvents"),
+                "journal": record.get("journal"),
+                "transients": transients,
+            }
+        return {
+            "envelope": statefold.STATE_ENVELOPE,
+            "served_at": served_at,
+            "latest": head,
+            "state": record,
+        }
+
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -1131,6 +1237,9 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             backends the same forms are computed from the
             window read the feed serves, folded by statefold
             — the page's own fold, host-side."""
+            if hasattr(journal, "standing_record"):
+                return standing_answer(query, served_at)
+
             def param(name):
                 values = query.get(name)
                 if not values:
@@ -1419,13 +1528,26 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 if self._agent() is None:
                     self._send(401, {"error": "a valid per-agent publish token is required"})
                     return
-                from_seq = 1
-                if "from=" in self.path:
+                # A lower seq and a limit. The SQL stops at the
+                # limit. The default call is the head's page,
+                # not a read from seq 1 through the head.
+                query = urllib.parse.parse_qs(
+                    urllib.parse.urlparse(self.path).query)
+                limit = 50
+                if query.get("limit"):
                     try:
-                        from_seq = int(self.path.split("from=", 1)[1].split("&")[0])
+                        limit = int(query["limit"][0])
                     except ValueError:
-                        pass
-                read = journal.read(from_seq=from_seq)
+                        limit = 50
+                limit = max(1, min(limit, 1000))
+                if query.get("from"):
+                    try:
+                        from_seq = int(query["from"][0])
+                    except ValueError:
+                        from_seq = 1
+                    read = journal.read(from_seq=from_seq, limit=limit)
+                else:
+                    read = journal.tail(limit)
                 marks = current_marks()
                 self._send(200, {
                     "events": [{"seq": seq, "event": privacy.censor_event(_served_event(ev), marks)} for seq, ev in read.events],

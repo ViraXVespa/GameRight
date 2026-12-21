@@ -28,9 +28,9 @@ def register(registry: Registry) -> None:
         "setup_cmd",
         args=(
             Arg("root", help="Deployment directory to lay down."),
-            Arg("guided", kind="flag", help="The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, each agent's token placed beside the deployment where its reader reads it, and the walk's next steps printed in order."),
+            Arg("guided", kind="flag", help="The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, the one publish token placed beside the deployment where its readers read it, and the walk's next steps printed in order."),
             Arg("repos", help="Comma-separated repos to watch, e.g. owner/repo,owner/repo."),
-            Arg("agents", help="Comma-separated agent names to issue the first publish tokens for (default: orchestrator)."),
+            Arg("agents", help="The deployment's one publish-token name (default: orchestrator; guided, with none named: muse). More than one name is refused: one token per deployment, and a surface names itself with --desk and --worker."),
             Arg("port", type="int", default=8790, help="Endpoint port (default 8790)."),
             Arg("host", help="Endpoint host (default 127.0.0.1)."),
             Arg("tz", help="The deployment's display timezone, an IANA name (default: UTC; signal times render in it)."),
@@ -69,7 +69,7 @@ def register(registry: Registry) -> None:
             Arg("source-key", help="The source record's identity (default: a CLI-stamped key)."),
             Arg("ingress", help="Ingress name for a direct journal publish (default: cli)."),
             Arg("url", help="Deployment endpoint base URL (with --token)."),
-            Arg("token", help="This agent's publish token (with --url)."),
+            Arg("token", help="The deployment's one publish token (with --url). Surfaces share it and name themselves with --desk and --worker."),
             Arg("deployment", help="Deployment directory (for a direct journal publish)."),
             Arg("journal", help="Journal path (for a direct journal publish)."),
         ),
@@ -254,7 +254,7 @@ def register(registry: Registry) -> None:
     ))
     registry.register(_cmd(
         "token",
-        "Manage per-agent publish tokens: issue (shown once), revoke, list.",
+        "List or revoke the deployment's one publish token. issue refuses: one token per deployment; surfaces share that bearer and name themselves with --desk and --worker.",
         "token_cmd",
         args=(
             Arg("action", kind="positional", help="issue | revoke | list."),

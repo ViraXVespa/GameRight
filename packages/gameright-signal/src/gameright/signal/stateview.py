@@ -18,19 +18,22 @@ for schema: CREATE ... IF NOT EXISTS / CREATE OR REPLACE,
 idempotent at open, versioned with the package):
 
 - ``signal_state`` — the view: one row, the standing state
-  record at the journal's head (desks, the open set of
-  workers with their standing records, the standing items,
-  the GPU channel, the triggers' latest records, the
-  journal's own intake (GR #1515), the movement figures,
-  the monitors' default series), computed
-  by ``signal_record`` in the same statement, so the record
-  and the head it stands at are one snapshot.
+  record at the journal's head, computed by
+  ``signal_record`` in the same statement, so the record
+  and the head it stands at are one snapshot. **Retired**
+  (GR #1656, completed by GR #1682): the page reads
+  standing rows, and the view, ``signal_record``, and its
+  sibling readers stand removed from the schema — the
+  DROPs at SERIES_AND_VIEW below are what a Postgres
+  open now applies for them.
 - ``signal_subjects(seq, since)`` — the same subjects as they
   stood at a journal sequence: the delta gather's cursor
   read, one query per cursor.
 - ``signal_long_series`` / ``signal_counts_at`` — the
-  monitors' expansion and the scrub's exact read, as
-  computed points and counts, never events.
+  monitors' expansion and the scrub's exact read.
+  **Retired** with the view above: their reads are
+  ``standing_series`` / ``standing_counts_at`` over the
+  ``standing_samples`` table.
 
 The derivations are statefold's, ported derivation by
 derivation: the per-event facts (the item reference, the
@@ -44,8 +47,9 @@ view's record and statefold's record to the same output on
 the same corpus, view by view: statefold remains the
 fixture's judge and the serving form for the journal's
 local backends (SQLite / JSONL); on the Postgres backend —
-the deployment's — the view is the serving path, and the
-publisher asks the journal for the record instead of folding.
+the deployment's — the view was the serving path until
+GR #1656, when the publisher began asking the journal
+for the standing record on every backend, as it now does.
 
 The viewer samples the Users series reads stand in the
 journal too (``viewer_samples``): the endpoint notes its
@@ -56,10 +60,12 @@ The bounded initial record (GR #1354) stands here too:
 ``signal_bounded`` derives the first paint's slice from
 the whole record (statefold.bounded_record's SQL form),
 and ``signal_initial_cache`` holds it as a maintained
-row — refreshed by the publisher's pump on the append
-cadence through ``signal_refresh_initial`` — so the
-initial read is that row alone, inside the Author's
-half-second at any journal scale. The counts the record
+row. Its refresh (``signal_refresh_initial``, the
+publisher's pump on the append cadence) is retired
+with the view's composition (GR #1682); the live
+initial read is statefold.bounded_record over the
+standing record, inside the Author's half-second at
+any journal scale, and the cache row stands unread. The counts the record
 carries keep the desk workers and the job holders as
 distinct sets (GR #1365): a standing that comes only
 from queue jobs is a job holder's, and the header's
@@ -91,7 +97,8 @@ from __future__ import annotations
 
 #: The schema, as statements applied in order when a
 #: Postgres journal opens. Every statement is idempotent
-#: (IF NOT EXISTS / CREATE OR REPLACE), so an open against a
+#: (IF NOT EXISTS / CREATE OR REPLACE; the retired
+#: forms carry DROP ... IF EXISTS), so an open against a
 #: standing deployment re-states the current build's form.
 TABLES_AND_HELPERS: tuple[str, ...] = (
     # ------------------------------------------------------
@@ -1791,289 +1798,55 @@ SUBJECTS: tuple[str, ...] = (
     """,
 )
 
-#: The series machinery, the record, and the view.
-#: Appended to the schema in order.
+#: The window fold's SQL composition, retired (GR #1656,
+#: completed by GR #1682). Appended to the schema in order.
 SERIES_AND_VIEW: tuple[str, ...] = (
     # ------------------------------------------------------
-    # The monitors' series over given moments: the two
-    # walks' steps are materialized once, the standing
-    # state is built at the first moment, and the steps
-    # inside the span apply one by one — the fold's own
-    # incremental pass (finish-and-count at each sample),
-    # so the chart and the scene cannot disagree.
+    # The view, the record function, and its sibling
+    # readers, retired whole. The page reads standing
+    # rows: the publisher's standing answer composes from
+    # standing.py's rows and the standing_samples table,
+    # and no standing code calls signal_state,
+    # signal_record, signal_long_series, or
+    # signal_counts_at. Their CREATEs stand removed;
+    # these DROPs, in dependency order (the view before
+    # the function it reads; the series reader before the
+    # function it called), remove what earlier opens
+    # created on a standing deployment. GR #1656's first
+    # form dropped signal_series_json while the other
+    # three still called it, and a Postgres open died
+    # inside this set (GR #1682); the retirement
+    # completes here, all four at once.
     # ------------------------------------------------------
     """
-    CREATE OR REPLACE FUNCTION signal_series_json(
-        p_max_seq bigint, p_since double precision,
-        p_moments double precision[], p_samples jsonb)
-    RETURNS jsonb LANGUAGE plpgsql AS $$
-    DECLARE
-        max_moment double precision;
-        pts jsonb := '[]'::jsonb;
-        mi int; moment double precision;
-        s record; smp jsonb;
-        users_val int; dcount int; wcount int;
-        -- The house's desks (GR #1436): the declared
-        -- population, statefold.HOUSE_DESKS in SQL form.
-        house_desks text[] := ARRAY[
-            'Main Chat', 'DepthDriver', 'GameRight',
-            'WhatDwellsBelow', 'Marketing', 'Cutter',
-            'The Critic', 'Man on the Street', 'Isekai'];
-    BEGIN
-        PERFORM signal_stage(p_max_seq, p_since);
-        SELECT max(x) INTO max_moment FROM unnest(p_moments) AS x;
-        DROP TABLE IF EXISTS sv_steps;
-        DROP TABLE IF EXISTS sv_lc;
-        DROP TABLE IF EXISTS sv_items;
-        CREATE TEMP TABLE sv_steps (
-            at double precision, seq bigint, kind text,
-            wkey text, wdesk text, wkeys jsonb,
-            ikey text, ikind text, iworker text, idesk text,
-            ilatest_class text, iwork_class text
-        ) ON COMMIT DROP;
-        CREATE TEMP TABLE sv_lc (
-            wkey text PRIMARY KEY, desk text, keys jsonb
-        ) ON COMMIT DROP;
-        CREATE TEMP TABLE sv_items (
-            ikey text PRIMARY KEY, kind text, worker text,
-            desk text, latest_class text, work_class text
-        ) ON COMMIT DROP;
-        DROP TABLE IF EXISTS sv_item_kind;
-        CREATE TEMP TABLE sv_item_kind (
-            ikey text PRIMARY KEY, kind text
-        ) ON COMMIT DROP;
-        INSERT INTO sv_item_kind
-            SELECT DISTINCT ON (item_key) item_key,
-                   state->>'kind'
-            FROM signal_item_steps(p_max_seq, p_since)
-            ORDER BY item_key, seq;
-        -- The items' board closure by moment (GR #1539):
-        -- a lifecycle standing on an item the board has
-        -- closed confers no standing, in the series as in
-        -- the subjects — the item steps' own states, judged
-        -- at the counted moment, as the fold's prefix fold
-        -- judges them.
-        DROP TABLE IF EXISTS sv_item_closed;
-        CREATE TEMP TABLE sv_item_closed (
-            ikey text, at double precision, seq bigint,
-            closed boolean
-        ) ON COMMIT DROP;
-        INSERT INTO sv_item_closed
-            SELECT item_key, occurred_at, seq,
-                   coalesce(state->>'prState', '')
-                       IN ('merged', 'closed')
-                   OR signal_norm_type(
-                          coalesce(state->>'workType', ''))
-                      = 'issue closed'
-            FROM signal_item_steps(p_max_seq, p_since)
-            WHERE occurred_at <= max_moment;
-        CREATE INDEX sv_item_closed_key
-            ON sv_item_closed (ikey, at, seq);
-        INSERT INTO sv_steps (at, seq, kind, wkey, wdesk, wkeys)
-            SELECT occurred_at, seq, 'lc', worker_key, desk,
-                   (SELECT coalesce(jsonb_agg(m.key), '[]'::jsonb)
-                    FROM jsonb_each(
-                             coalesce(
-                                 state->worker_key->'map',
-                                 '{}'::jsonb)) m
-                    WHERE m.value->>'last' = 'worker started')
-            FROM signal_lifecycle_steps(p_max_seq, p_since)
-            WHERE occurred_at <= max_moment;
-        INSERT INTO sv_steps (at, seq, kind, ikey, ikind,
-                              iworker, idesk, ilatest_class,
-                              iwork_class)
-            SELECT occurred_at, seq, 'item', item_key,
-                   state->>'kind', state->>'worker', state->>'desk',
-                   signal_type_class(state->>'latestType'),
-                   CASE WHEN state->'workType' IS NULL
-                             OR state->'workType' = 'null'::jsonb
-                        THEN NULL
-                        ELSE signal_type_class(state->>'workType') END
-            FROM signal_item_steps(p_max_seq, p_since)
-            WHERE occurred_at <= max_moment;
-        FOR mi IN 1 .. array_length(p_moments, 1) LOOP
-            moment := p_moments[mi];
-            FOR s IN SELECT * FROM sv_steps
-                     WHERE at <= moment ORDER BY at, seq LOOP
-                IF s.kind = 'lc' THEN
-                    INSERT INTO sv_lc VALUES (
-                        s.wkey, s.wdesk, s.wkeys)
-                    ON CONFLICT (wkey)
-                    DO UPDATE SET keys = EXCLUDED.keys;
-                ELSE
-                    INSERT INTO sv_items VALUES (
-                        s.ikey, s.ikind, s.iworker, s.idesk,
-                        s.ilatest_class, s.iwork_class)
-                    ON CONFLICT (ikey)
-                    DO UPDATE SET kind = EXCLUDED.kind,
-                        worker = EXCLUDED.worker,
-                        desk = EXCLUDED.desk,
-                        latest_class = EXCLUDED.latest_class,
-                        work_class = EXCLUDED.work_class;
-                END IF;
-            END LOOP;
-            DELETE FROM sv_steps WHERE at <= moment;
-            -- The workers figure is the desk workers alone
-            -- (GR #1365): a standing that comes only from
-            -- queue jobs is a job holder's, counted in the
-            -- record's counts, not in the series' workers.
-            -- A standing on an item the board has closed by
-            -- this moment confers nothing (GR #1539), as
-            -- the fold's prefix fold judges it.
-            SELECT count(*) INTO wcount
-FROM sv_lc w
-            WHERE EXISTS (
-                SELECT 1
-                FROM jsonb_array_elements_text(w.keys) k
-                WHERE (k = '' OR coalesce(
-                           (SELECT kind FROM sv_item_kind
-                            WHERE ikey = k), '') <> 'job')
-                  AND NOT coalesce((
-                          SELECT c.closed FROM sv_item_closed c
-                          WHERE c.ikey = k AND c.at <= moment
-                          ORDER BY c.at DESC, c.seq DESC
-                          LIMIT 1), false));
-            -- The desks figure at a moment (GR #1436):
-            -- the declared population, standing at every
-            -- moment by existing, plus any foreign desk
-            -- whose lifecycle standing has begun by the
-            -- moment (GR #1323) — the lifecycle steps
-            -- applied so far name them, as the fold's
-            -- finish reads its own desks. A foreign
-            -- desk's standing on items the board has
-            -- closed by the moment confers nothing
-            -- (GR #1539), as the workers figure above
-            -- judges it; the declared population stands
-            -- regardless — desks never dissolve.
-            SELECT count(*) INTO dcount FROM (
-                SELECT unnest(house_desks) AS desk
-                UNION
-                SELECT wdesk FROM sv_lc w
-                WHERE wdesk IS NOT NULL
-                  AND EXISTS (
-                      SELECT 1
-                      FROM jsonb_array_elements_text(w.keys) k
-                      WHERE NOT coalesce((
-                              SELECT c.closed FROM sv_item_closed c
-                              WHERE c.ikey = k AND c.at <= moment
-                              ORDER BY c.at DESC, c.seq DESC
-                              LIMIT 1), false))
-            ) u;
-            users_val := 0;
-            IF p_samples IS NOT NULL
-               AND jsonb_array_length(p_samples) > 0 THEN
-                users_val := (p_samples->0->>'viewers')::int;
-                FOR smp IN SELECT value
-                           FROM jsonb_array_elements(p_samples) LOOP
-                    IF (smp->>'at')::double precision <= moment THEN
-                        users_val := (smp->>'viewers')::int;
-                    END IF;
-                END LOOP;
-            END IF;
-            pts := pts || jsonb_build_object(
-                't', moment * 1000.0, 'desks', dcount,
-                'workers', wcount, 'users', users_val);
-        END LOOP;
-        DROP TABLE IF EXISTS sv_steps;
-        DROP TABLE IF EXISTS sv_lc;
-        DROP TABLE IF EXISTS sv_items;
-        DROP TABLE IF EXISTS sv_item_kind;
-        DROP TABLE IF EXISTS sv_item_closed;
-        RETURN jsonb_build_object(
-            't0', p_moments[1] * 1000.0,
-            't1', p_moments[array_length(p_moments, 1)] * 1000.0,
-            'pts', pts);
-    END $$
-    """,
-    # ------------------------------------------------------
-    # The record: the subjects, the figures, and the
-    # default series (the last 10 minutes, 41 points at
-    # 15-second spacing), assembled at one head.
-    # ------------------------------------------------------
-    """
-    CREATE OR REPLACE FUNCTION signal_record(
-        p_max_seq bigint, p_since double precision,
-        p_now double precision, p_samples jsonb)
-    RETURNS jsonb LANGUAGE plpgsql AS $$
-    DECLARE
-        result jsonb;
-    BEGIN
-        -- The stage stands as this function's own first
-        -- statement: the assembly's reads below, and the
-        -- consumers', read the staged rows a statement
-        -- later — never inside the statement whose calls
-        -- staged them, where rows written mid-statement
-        -- are invisible to that statement's other reads
-        -- (GR #1300).
-        PERFORM signal_stage(p_max_seq, p_since);
-        SELECT signal_subjects(p_max_seq, p_since)
-               || jsonb_build_object(
-                   'figures', signal_figures(
-                       p_max_seq, p_since, p_now),
-                   'series', signal_series_json(
-                       p_max_seq, p_since,
-                       ARRAY(SELECT p_now - 600.0 + i * 15.0
-                             FROM generate_series(0, 40) AS i),
-                       p_samples))
-            INTO result;
-        RETURN result;
-    END $$
+    DROP VIEW IF EXISTS signal_state;
     """,
     """
-    CREATE OR REPLACE FUNCTION signal_long_series(
-        p_max_seq bigint, p_since double precision,
-        p_now double precision, p_samples jsonb)
-    RETURNS jsonb LANGUAGE sql AS $$
-        SELECT signal_series_json(
-            p_max_seq, p_since,
-            ARRAY(SELECT p_now - 86400.0 + i * 900.0
-                  FROM generate_series(0, 96) AS i),
-            p_samples)
-    $$
+    DROP FUNCTION IF EXISTS signal_long_series(
+        bigint, double precision, double precision, jsonb);
     """,
     """
-    CREATE OR REPLACE FUNCTION signal_counts_at(
-        p_max_seq bigint, p_since double precision,
-        p_at double precision, p_samples jsonb)
-    RETURNS jsonb LANGUAGE plpgsql AS $$
-    DECLARE
-        series jsonb := signal_series_json(
-            p_max_seq, p_since, ARRAY[p_at], p_samples);
-    BEGIN
-        RETURN jsonb_build_object(
-            'desks', (series->'pts'->0->>'desks')::int,
-            'workers', (series->'pts'->0->>'workers')::int);
-    END $$
+    DROP FUNCTION IF EXISTS signal_counts_at(
+        bigint, double precision, double precision, jsonb);
     """,
-    # ------------------------------------------------------
-    # The view itself: one row, the record at the
-    # journal's head over the standing 24-hour window —
-    # the record and the head it stands at are one
-    # snapshot of one statement.
-    # ------------------------------------------------------
     """
-    CREATE OR REPLACE VIEW signal_state AS
-    SELECT
-        (SELECT max(seq) FROM events) AS latest,
-        signal_record(
-            (SELECT max(seq) FROM events),
-            extract(epoch FROM now()) - 86400.0,
-            extract(epoch FROM now()),
-            (SELECT coalesce(jsonb_agg(
-                        jsonb_build_object(
-                            'at', at, 'viewers', viewers)
-                        ORDER BY id), '[]'::jsonb)
-             FROM viewer_samples
-             WHERE at >= extract(epoch FROM now())
-                         - 86400.0 - 3600.0)) AS record
+    DROP FUNCTION IF EXISTS signal_record(
+        bigint, double precision, double precision, jsonb);
+    """,
+    """
+    DROP FUNCTION IF EXISTS signal_series_json(
+        bigint, double precision, double precision[], jsonb);
+    -- Retired with the window fold (GR #1656). The page
+    -- reads standing_samples.
     """,
 )
 
 
 #: The bounded initial record and its maintained cache
-#: (GR #1354). Appended last: the derivation reads the
-#: helpers and the record function the earlier families
-#: define.
+#: (GR #1354). Appended last. Its refresh function is
+#: retired with the window fold's composition (GR #1656,
+#: completed by GR #1682); signal_bounded and the cache
+#: stand, unread by any standing code.
 INITIAL_VIEW: tuple[str, ...] = (
     # ------------------------------------------------------
     # The cache: one row, the bounded record as last
@@ -2174,31 +1947,21 @@ INITIAL_VIEW: tuple[str, ...] = (
     END $$
     """,
     # ------------------------------------------------------
-    # The refresh: the whole record at the head, bounded,
-    # stored. One statement's snapshot throughout — the
-    # stage stands as the first act, per the staged
-    # family's discipline (GR #1300).
+    # The refresh function, retired (GR #1656, completed
+    # by GR #1682): its only path to a record was
+    # signal_record, retired in SERIES_AND_VIEW above,
+    # and no standing code calls it — the serve's initial
+    # read is statefold.bounded_record over the standing
+    # record. The DROP removes what earlier opens created
+    # on a standing deployment. signal_bounded and the
+    # cache table stand: self-contained, consistent, and
+    # unread; their removal is the fold/view layer's
+    # general retirement (GR #1634), not this
+    # completion's.
     # ------------------------------------------------------
     """
-    CREATE OR REPLACE FUNCTION signal_refresh_initial(
-        p_max_seq bigint, p_since double precision,
-        p_now double precision, p_samples jsonb)
-    RETURNS bigint LANGUAGE plpgsql AS $$
-    DECLARE
-        rec jsonb;
-    BEGIN
-        PERFORM signal_stage(p_max_seq, p_since);
-        rec := signal_bounded(signal_record(
-            p_max_seq, p_since, p_now, p_samples));
-        INSERT INTO signal_initial_cache
-            (id, seq, record, computed_at)
-        VALUES (1, p_max_seq, rec, p_now)
-        ON CONFLICT (id) DO UPDATE
-            SET seq = EXCLUDED.seq,
-                record = EXCLUDED.record,
-                computed_at = EXCLUDED.computed_at;
-        RETURN p_max_seq;
-    END $$
+    DROP FUNCTION IF EXISTS signal_refresh_initial(
+        bigint, double precision, double precision, jsonb);
     """,
 )
 

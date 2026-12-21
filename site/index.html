@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 209 commands · sha256: 543d7a5cb89dd724b846b750baf6a39c8ad900e12ddfd45dd485751d71064379 -->
+<!-- producer: gameright 0.3.9 · registry: 210 commands · sha256: d218ba43e9868443fe7616b9decab1aa08c1e564a560a265cd66f31bd54f5dc7 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -12,7 +12,7 @@
 <div class="wrap">
 <h1>GameRight</h1>
 <p class="tagline">The design-doc system, with a harness around it</p>
-<p class="meta">Version 0.3.9 · 209 commands in 15 departments · every card on this floor is generated from the command registry's own catalog, so nothing here can promise a command the tool does not have.</p>
+<p class="meta">Version 0.3.9 · 210 commands in 15 departments · every card on this floor is generated from the command registry's own catalog, so nothing here can promise a command the tool does not have.</p>
 </div>
 </header>
 <main>
@@ -49,7 +49,7 @@
 <p class="visitor">Every new agent project starts by reinventing the scaffolding.</p>
 <p>One harness, installed once and reused: a modular CLI whose parser, MCP tool list and catalog are generated from a single definition per command, toolsets that plug into a federated registry through entry points, CI wiring that is generated for the tree&#x27;s actual surfaces, and a ship group that takes a tree&#x27;s declared release target instead of a hand-rolled release script.</p>
 <p class="proof"><strong>Proof status</strong> — Portable by structure (see the portability note below); the generated-surfaces discipline is proved in this repo, where a stale generated file fails CI.</p>
-<div class="depts"><a href="setup.html">setup — 9 commands</a>
+<div class="depts"><a href="setup.html">setup — 10 commands</a>
 <a href="ship.html">ship — 6 commands</a>
 <a href="lint.html">lint — 5 commands</a></div>
 </section>
@@ -63,7 +63,7 @@
 <div class="dept"><h3><a href="img.html">gameright img</a></h3><p>Image operations on the imglib package: chroma keying, matte checks, image diffs.</p><p>6 commands · answers situation 2 · <code>pip install gameright-img</code></p></div>
 <div class="dept"><h3><a href="ship.html">gameright ship</a></h3><p>Release: exports and publishing.</p><p>6 commands · answers situation 4 · <code>pip install gameright-godot</code></p></div>
 <div class="dept"><h3><a href="doc.html">gameright doc</a></h3><p>Docs and numbers: documentation, tunables, catalogs.</p><p>16 commands · answers situation 3 · <code>pip install gameright-doc</code> · <code>pip install gameright-core</code></p></div>
-<div class="dept"><h3><a href="setup.html">gameright setup</a></h3><p>Set up a tree: generated wiring that puts the tools&#x27; checks to work.</p><p>9 commands · answers situation 4 · <code>pip install gameright-core</code></p></div>
+<div class="dept"><h3><a href="setup.html">gameright setup</a></h3><p>Set up a tree: generated wiring that puts the tools&#x27; checks to work.</p><p>10 commands · answers situation 4 · <code>pip install gameright-core</code></p></div>
 <div class="dept"><h3><a href="status.html">gameright status</a></h3><p>Report progress from watched-repo packets, and the Refactorer&#x27;s worklist.</p><p>42 commands · answers situation 2 · <code>pip install gameright-core</code> · <code>pip install gameright-prove</code></p></div>
 <div class="dept"><h3><a href="flow.html">gameright flow</a></h3><p>The declared job cycle: GUIP steps as data — declare, toggle, and check the pipeline before it runs.</p><p>8 commands · answers situation 1 · <code>pip install gameright-core</code></p></div>
 <div class="dept"><h3><a href="watch.html">gameright watch</a></h3><p>The PR watcher: register a PR and receive one event when its CI settles green or red, instead of polling.</p><p>10 commands · answers situation 2 · <code>pip install gameright-core</code></p></div>
