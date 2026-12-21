@@ -1797,7 +1797,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 80436,
+    "bytes": 80488,
     "raises": [
       {
         "from": 58431,
@@ -1840,6 +1840,12 @@
         "to": 80436,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 80436,
+        "to": 80488,
+        "reason": "the standing rows carry the GPU section (GR #1663): the gpustanding projection and its corpus tests, the statefold derivation extraction, the publish seq patch, and standing.read_record carrying the derived section \u2014 composed at landing over PR #1660's merge (main ca570325), with GR #1609's departure-close rider growth in standing.py and test_standing banked in the same act, record by record under the current pair",
+        "issue": "#1663"
       }
     ]
   },
@@ -1973,19 +1979,25 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/standing.py",
-    "bytes": 20133,
+    "bytes": 20220,
     "raises": [
       {
         "from": null,
         "to": 20133,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 20133,
+        "to": 20220,
+        "reason": "the standing rows carry the GPU section (GR #1663): the gpustanding projection and its corpus tests, the statefold derivation extraction, the publish seq patch, and standing.read_record carrying the derived section \u2014 composed at landing over PR #1660's merge (main ca570325), with GR #1609's departure-close rider growth in standing.py and test_standing banked in the same act, record by record under the current pair",
+        "issue": "#1663"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 63059,
+    "bytes": 63291,
     "raises": [
       {
         "from": 57162,
@@ -2010,6 +2022,12 @@
         "to": 63059,
         "reason": "README.md",
         "issue": "#1436"
+      },
+      {
+        "from": 63059,
+        "to": 63291,
+        "reason": "the standing rows carry the GPU section (GR #1663): the gpustanding projection and its corpus tests, the statefold derivation extraction, the publish seq patch, and standing.read_record carrying the derived section \u2014 composed at landing over PR #1660's merge (main ca570325), with GR #1609's departure-close rider growth in standing.py and test_standing banked in the same act, record by record under the current pair",
+        "issue": "#1663"
       }
     ]
   },
@@ -2549,7 +2567,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1889854,
+    "bytes": 1902832,
     "raises": [
       {
         "from": 1430600,
@@ -2664,6 +2682,12 @@
         "to": 1889854,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 1889854,
+        "to": 1902832,
+        "reason": "the standing rows carry the GPU section (GR #1663): the gpustanding projection and its corpus tests, the statefold derivation extraction, the publish seq patch, and standing.read_record carrying the derived section \u2014 composed at landing over PR #1660's merge (main ca570325), with GR #1609's departure-close rider growth in standing.py and test_standing banked in the same act, record by record under the current pair",
+        "issue": "#1663"
       }
     ]
   }
