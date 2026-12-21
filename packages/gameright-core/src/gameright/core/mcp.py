@@ -19,7 +19,8 @@ group, called with ``op`` naming the command and the command's own
 arguments beside it, validated against the command's own generated
 schema before dispatch — plus the ``gameright_server`` root, whose
 ``orient`` op serves the per-op schemas on demand and whose
-``server_info`` op names the server and its surface shape. Dispatch
+``server_info`` op names the server, its surface shape, and the
+version's distance from origin/main. Dispatch
 enters the same handlers the CLI dispatches to, through the CLI's
 own parser, so defaults, choices and coercion are the parser's, not
 a second implementation, and through the CLI's own handler-invocation
@@ -79,7 +80,10 @@ INSTRUCTIONS = (
     "This server serves root tools, one per GameRight phase group: "
     "call a root with `op` set to a command name and that command's "
     "arguments beside it. `gameright_server` op `orient` maps the "
-    "surface — every root, its ops, and any op's full input schema."
+    "surface — every root, its ops, and any op's full input schema. "
+    "Before any work, call `gameright_server` op `server_info` once "
+    "and read freshness: the version and its distance from "
+    "origin/main. Do not proceed on a version that read did not return."
 )
 
 READ_ONLY_MESSAGE = (
@@ -247,6 +251,9 @@ ACCESS: dict[str, object] = {
     "doc drift": "read",
     "doc mcp": "write",  # the server itself; dispatch refuses it outright
     "doc mcp-verify": "write",  # launches a server and probes it; its own probe is read-class
+    # mcp-fresh reads the serve. --refresh fast-forwards the checkout
+    # the serve named; without that flag the call only reads.
+    "doc mcp-fresh": lambda a: _flag(a, "refresh"),
     # mcp-providers: list and check only read (the declarations, the
     # live lists); enumerate writes the record into the declaration
     # file, so it classifies by its action.
@@ -841,12 +848,15 @@ class Server:
         if op == "server_info":
             if rest:
                 raise _ParamsError("server_info takes no arguments beside op")
+            from . import mcpfresh
+
             text = json.dumps(
                 {
                     "name": "gameright",
                     "version": __version__,
                     "surface": SURFACE,
                     "roots": self._root_names(),
+                    "freshness": mcpfresh.read_serve(),
                 },
                 indent=2,
             )
@@ -882,7 +892,7 @@ class Server:
                 if name == generate.SERVER_ROOT:
                     lines.append(
                         f"{name} — the server itself: orient (this map) "
-                        f"and server_info."
+                        f"and server_info (version and distance from origin/main)."
                     )
                     continue
                 group = self._roots[name]
