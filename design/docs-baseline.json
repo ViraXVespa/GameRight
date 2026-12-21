@@ -91,7 +91,7 @@
  },
  {
     "path": "README.md",
-    "bytes": 16916,
+    "bytes": 16998,
     "raises": [
       {
         "from": 13434,
@@ -200,6 +200,12 @@
         "to": 16916,
         "reason": "docs/flow.md",
         "issue": "#1442"
+      },
+      {
+        "from": 16916,
+        "to": 16998,
+        "reason": "Concept docs land (GR #1709): the what-is page, the how-it-works series, the docs-index entries, and the README pointer inside its standing boot budget add measured docs surface.",
+        "issue": "#1709"
       }
     ]
   },
@@ -2123,7 +2129,7 @@
  },
  {
     "component": "doors",
-    "bytes": 73721,
+    "bytes": 74053,
     "raises": [
       {
         "from": null,
@@ -2232,12 +2238,18 @@
         "to": 73721,
         "reason": "GR #1204's disposition record: the retired router timer's record grows docs/signal.md and the roadmap it renders",
         "issue": "#1204"
+      },
+      {
+        "from": 73721,
+        "to": 74053,
+        "reason": "Concept docs land (GR #1709): the what-is page, the how-it-works series, the docs-index entries, and the README pointer inside its standing boot budget add measured docs surface.",
+        "issue": "#1709"
       }
     ]
   },
  {
     "component": "guides",
-    "bytes": 886022,
+    "bytes": 909143,
     "raises": [
       {
         "from": null,
@@ -3132,6 +3144,12 @@
         "to": 886022,
         "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
         "issue": "#1698"
+      },
+      {
+        "from": 886022,
+        "to": 909143,
+        "reason": "Concept docs land (GR #1709): the what-is page, the how-it-works series, the docs-index entries, and the README pointer inside its standing boot budget add measured docs surface.",
+        "issue": "#1709"
       }
     ]
   },
