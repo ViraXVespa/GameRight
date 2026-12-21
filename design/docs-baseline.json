@@ -2153,7 +2153,7 @@
   },
  {
     "component": "guides",
-    "bytes": 859860,
+    "bytes": 859987,
     "raises": [
       {
         "from": null,
@@ -2975,6 +2975,12 @@
         "from": 848415,
         "to": 859860,
         "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py",
+        "issue": "#1556"
+      },
+      {
+        "from": 859860,
+        "to": 859987,
+        "reason": "GR #1556's walk cures: the guide's read-back and page verifications restated to what the machinery shows",
         "issue": "#1556"
       }
     ]
