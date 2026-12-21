@@ -205,7 +205,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 44964,
+    "bytes": 44946,
     "raises": [
       {
         "from": null,
@@ -403,7 +403,7 @@
  },
  {
     "path": "docs/core.md",
-    "bytes": 39878,
+    "bytes": 41028,
     "raises": [
       {
         "from": 15484,
@@ -572,6 +572,12 @@
         "to": 39878,
         "reason": "generic MCP and Grok pages re-derived over current main",
         "issue": "#1601"
+      },
+      {
+        "from": 39878,
+        "to": 41028,
+        "reason": "the MCP freshness read and the setup and walk forms (GR #1665)",
+        "issue": "#1665"
       }
     ]
   },
@@ -922,7 +928,7 @@
       {
         "from": 71212,
         "to": 72639,
-        "reason": "The run-plan account in docs/prove.md grows by the standing-verdicts rule's own statement (issue #1652): the design record moves with the change it documents.",
+        "reason": "The run-plan account in docs/prove.md grows by the standing-verdicts rule's own statement (issue #1652): the design record moves with the change it documents; re-banked under the current pair on the merge-up.",
         "issue": "#1652"
       }
     ]
@@ -2069,7 +2075,7 @@
  },
  {
     "component": "doors",
-    "bytes": 73598,
+    "bytes": 73580,
     "raises": [
       {
         "from": null,
@@ -2177,7 +2183,7 @@
   },
  {
     "component": "guides",
-    "bytes": 876085,
+    "bytes": 879315,
     "raises": [
       {
         "from": null,
@@ -3027,8 +3033,14 @@
       },
       {
         "from": 874658,
-        "to": 876085,
-        "reason": "The run-plan account in docs/prove.md grows by the standing-verdicts rule's own statement (issue #1652): the design record moves with the change it documents.",
+        "to": 877888,
+        "reason": "the MCP freshness read and the setup and walk forms (GR #1665)",
+        "issue": "#1665"
+      },
+      {
+        "from": 877888,
+        "to": 879315,
+        "reason": "The run-plan account in docs/prove.md grows by the standing-verdicts rule's own statement (issue #1652): the design record moves with the change it documents; re-banked under the current pair on the merge-up.",
         "issue": "#1652"
       }
     ]

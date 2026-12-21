@@ -217,6 +217,11 @@ CLASS: dict[str, Entry] = {
     "doc changelog": _form(_DRY, _ACTION_DRY_FORM),
     "doc code-map": _form(_DRY, _ACTION_DRY_FORM),
     "doc mcp": Entry(READ_FORM, DEFERRED),
+    # A refresh fast-forwards the checkout the serve named. The
+    # read form clears that flag and only reads.
+    "doc mcp-fresh": _form(
+        (("refresh", False),), "the read, without a refresh"
+    ),
     "doc mcp-providers": _down(
         "The mcp-providers surface",
         "the enumeration's write into the declaration file",
