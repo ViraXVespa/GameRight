@@ -1002,9 +1002,9 @@
   "bytes": 49759
  },
  {
-  "path": "packages/gameright-godot/src/gameright/godot/ship.py",
-  "bytes": 67626
- },
+    "path": "packages/gameright-godot/src/gameright/godot/ship.py",
+    "bytes": 66565
+  },
  {
   "path": "packages/gameright-godot/src/godot_qa/dupes.py",
   "bytes": 14748
@@ -1325,6 +1325,18 @@
   "path": "packages/gameright-signal/src/gameright/signal/capturereview.py",
   "bytes": 10270
  },
+ {
+    "path": "packages/gameright-signal/src/gameright/signal/captureshoot.py",
+    "bytes": 12930,
+    "raises": [
+      {
+        "from": null,
+        "to": 12930,
+        "reason": "The capture engine answers the page's staged feed forms from its captured feed (GR #1278); the page census tests stand against the component registry (GR #1560, GR #1561) \u2014 the signal component's growth is this change's own files",
+        "issue": "#1278"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
     "bytes": 46317,
@@ -2079,7 +2091,7 @@
   },
  {
     "component": "core",
-    "bytes": 5362377,
+    "bytes": 5374943,
     "raises": [
       {
         "from": 5250151,
@@ -2128,6 +2140,12 @@
         "to": 8610766,
         "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
         "issue": "#1586"
+      },
+      {
+        "from": 5362377,
+        "to": 5374943,
+        "reason": "the changelog check certifies a labelled slug rename and status pr-verify prints the judged per-check table, with their tests (issue #1294, issue #1236)",
+        "issue": "#1294"
       }
     ]
   },
@@ -2136,9 +2154,17 @@
   "bytes": 874858
  },
  {
-  "component": "godot",
-  "bytes": 636474
- },
+    "component": "godot",
+    "bytes": 651532,
+    "raises": [
+      {
+        "from": 636474,
+        "to": 651532,
+        "reason": "ship 4.8 version parse and declared-engine pin choice, split out of ship.py",
+        "issue": "#1321"
+      }
+    ]
+  },
  {
   "component": "godot-shot",
   "bytes": 531633
@@ -2169,7 +2195,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1824987,
+    "bytes": 1834876,
     "raises": [
       {
         "from": 1430600,
@@ -2263,13 +2289,19 @@
       },
       {
         "from": 1803869,
-        "to": 1823896,
+        "to": 1813758,
+        "reason": "The capture engine answers the page's staged feed forms from its captured feed (GR #1278); the page census tests stand against the component registry (GR #1560, GR #1561) \u2014 the signal component's growth is this change's own files",
+        "issue": "#1278"
+      },
+      {
+        "from": 1813758,
+        "to": 1833785,
         "reason": "the departure supervisor and its journal-equality tests (GR #1609, GR #1584)",
         "issue": "#1609"
       },
       {
-        "from": 1823896,
-        "to": 1824987,
+        "from": 1833785,
+        "to": 1834876,
         "reason": "the page fold closes a worker on worker.departed",
         "issue": "#1609"
       }

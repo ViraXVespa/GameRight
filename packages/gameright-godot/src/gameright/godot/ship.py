@@ -56,7 +56,8 @@ The batch, mirroring the demo's Pages pipeline (pages.yml):
                 never patched.
     check       prove the tree's declared target is ready to
                 export: config, preset, Godot binary, export
-                templates for its version, version source — or,
+                templates for its version, that version against
+                the engine project.godot names, version source — or,
                 for a declared content site, the declaration
                 itself: the source folder, its files, its index
                 page
@@ -84,7 +85,6 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 import zipfile
 from pathlib import Path
@@ -97,7 +97,6 @@ from gameright.core.changelog import (
     load_entries,
     read_mode,
 )
-from gameright.core.deps import find_program
 from gameright.core.found import (
     Found,
     _clip,
@@ -105,6 +104,12 @@ from gameright.core.found import (
     _rel,
     _root,
     ship_config,
+)
+from gameright.godot.shipengine import (
+    engine_face,
+    find_ship_godot,
+    templates_problem as _templates_problem,
+    templates_version,
 )
 
 # ---------------------------------------------------------------------------
@@ -725,18 +730,14 @@ def parse_presets(text: str) -> list[str]:
     return [preset["name"] for preset in parse_preset_details(text)]
 
 
-def _find_godot(explicit: str | None) -> Path | None:
-    """Resolve the Godot binary through gameright-core's one finder.
+def _find_godot(explicit: str | None, root: Path | None = None) -> Path | None:
+    """Resolve the Godot binary through the shared finder.
 
-    This module's own copy (explicit -> $GODOT_BIN -> PATH, with no
-    pinned-install fallback — so `ship export` found no Godot on a
-    machine where Godot lives only as the pinned home install) was
-    retired in the step-5 consolidation: the resolution is
-    ``gameright.core.deps.find_program`` over deps.toml's [godot]
-    entry, the same one the gates and shot's capture use. The name
-    stays as this module's seam over it.
+    Explicit, ``$GODOT_BIN``, PATH, then the pinned install. The pin
+    step is ordered by the tree's declared engine, not by lexical
+    sort — see ``find_ship_godot``.
     """
-    return find_program("godot", explicit)
+    return find_ship_godot(explicit, root)
 
 
 def _run_step(argv: list[str], timeout: int) -> tuple[int, str]:
@@ -850,9 +851,16 @@ def run_export(
             ],
             fields={"found": 0, "preset": wanted},
         )
-    exe = _find_godot(godot)
+    exe = _find_godot(godot, root)
     if exe is None:
         return _no_godot(wanted)
+    mismatch, _engine_note, _face = engine_face(root, exe, None)
+    if mismatch:
+        return Found(
+            lines=[mismatch, "Nothing was exported."],
+            status="FAIL",
+            fields={"found": 1, "preset": wanted, "failed_step": "engine"},
+        )
 
     lines: list[str] = [f"export {wanted!r} from {root} using {exe}"]
     failed_step = ""
@@ -1300,54 +1308,10 @@ def _project_name(root: Path) -> str:
 def _godot_templates_version(exe: Path) -> tuple[str, str]:
     """(templates folder version, problem) for a Godot binary.
 
-    The binary's --version prints e.g. "4.7.2.stable.official.<hash>";
-    the export templates live in a folder named by its first four
-    fields ("4.7.2.stable") — the game pipeline's rule.
+    4.7.2 stays ``4.7.2.stable``; 4.8's two-part string
+    (``4.8.stable.official.<hash>``) is ``4.8.stable``.
     """
-    code, tail = _run_step([str(exe), "--version"], 60)
-    if code != 0:
-        return "", f"the Godot binary at {exe} did not answer --version"
-    fields = tail.strip().split(".")
-    if len(fields) < 4 or not all(part.isdigit() for part in fields[:3]):
-        return "", f"unreadable Godot version string: {tail.strip()!r}"
-    return ".".join(fields[:4]), ""
-
-
-def _export_templates_dir(version: str) -> Path:
-    """Where the editor reads export templates for a version, per OS."""
-    if sys.platform == "darwin":
-        return (
-            Path.home()
-            / "Library"
-            / "Application Support"
-            / "Godot"
-            / "export_templates"
-            / version
-        )
-    if sys.platform == "win32":
-        base = Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming")
-        return base / "Godot" / "export_templates" / version
-    data_home = Path(
-        os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share"
-    )
-    return data_home / "godot" / "export_templates" / version
-
-
-def _templates_problem(exe: Path) -> tuple[str, str]:
-    """(version, problem): problem is "" when the export templates
-    for the binary's version are installed."""
-    version, problem = _godot_templates_version(exe)
-    if problem:
-        return "", problem
-    folder = _export_templates_dir(version)
-    if not (folder / "version.txt").is_file():
-        return version, (
-            f"export templates for Godot {version} are not installed "
-            f"(looked in {folder}): they are a separate download from "
-            "the editor, the same release as the binary — install "
-            "them before exporting"
-        )
-    return version, ""
+    return templates_version(exe)
 
 
 def _ship_version(root: Path) -> tuple[str, str, str]:
@@ -1489,7 +1453,7 @@ def run_export_itch(
             status="FAIL",
             fields={"found": 1, "preset": preset, "failed_step": "preset-export-path"},
         )
-    exe = _find_godot(godot)
+    exe = _find_godot(godot, root)
     if exe is None:
         return _no_godot(preset)
     _version, templates_problem = _templates_problem(exe)
@@ -1498,6 +1462,13 @@ def run_export_itch(
             lines=[templates_problem, "Nothing was exported."],
             status="FAIL",
             fields={"found": 1, "preset": preset, "failed_step": "export-templates"},
+        )
+    mismatch, _engine_note, _face = engine_face(root, exe, _version)
+    if mismatch:
+        return Found(
+            lines=[mismatch, "Nothing was exported."],
+            status="FAIL",
+            fields={"found": 1, "preset": preset, "failed_step": "engine"},
         )
     label, version_source, version_problem = _ship_version(root)
     if version_problem:
@@ -1735,7 +1706,8 @@ def build_ship_check(root: Path, godot: str | None = None) -> Found:
             f"preset {preset!r} declares no export_path — the itch "
             "target exports where the preset promises to write"
         )
-    exe = _find_godot(godot)
+    exe = _find_godot(godot, root)
+    face: dict = {}
     if exe is None:
         problems.append(
             "no Godot executable found (looked at --godot, $GODOT_BIN, "
@@ -1747,6 +1719,11 @@ def build_ship_check(root: Path, godot: str | None = None) -> Found:
             problems.append(templates_problem)
         else:
             notes.append(f"godot: {exe} (export templates for {version} installed)")
+        mismatch, engine_note, face = engine_face(root, exe, version)
+        if mismatch:
+            problems.append(mismatch)
+        elif engine_note:
+            notes.append(engine_note)
     label, version_source, version_problem = _ship_version(root)
     if version_problem:
         if target == "pages" and _version_label(root) != "dev":
@@ -1780,6 +1757,7 @@ def build_ship_check(root: Path, godot: str | None = None) -> Found:
         "target": target,
         "preset": preset,
         "channel": config["channel"],
+        **face,
     }
     if problems:
         return _not_ready(header, problems, notes, fields)
