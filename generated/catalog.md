@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 208 commands · sha256: 0d9c83da8d3c99834a86d9f06a26c2a56b79738d21ae82a2f69985590d497b6d
+Producer: gameright 0.3.9 · registry: 209 commands · sha256: 543d7a5cb89dd724b846b750baf6a39c8ad900e12ddfd45dd485751d71064379
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1202,6 +1202,17 @@ Serve the command registry as an MCP server over stdio: every command as a tool,
 Arguments:
 
 - `--write` (flag) — Allow write commands; without it the server is read-only and write commands refuse plainly.
+
+### `gameright doc mcp-fresh`
+
+Read the version an attached MCP serve carries and its distance from landed main — the served checkout's head against origin/main, or the installed build's provenance where no checkout stands behind the serve — then refuse or refresh a stale serve for a setup or a walk, and say which.
+
+Arguments:
+
+- `--form` (option, str, required) — Which form is reading: setup or walk. A stale serve is refused, or fast-forwarded when --refresh is set, and the line names which. The surface does not proceed on a version this read did not return.
+- `--refresh` (flag) — Fast-forward the served checkout to origin/main when the serve is behind. The process already attached still carries the code it started with until it is started again and read again.
+- `--server` (option, str) — The server command line to launch and read (default: this install's own `gameright doc mcp`). Name another build's server here, as `gameright doc mcp-verify` does.
+- `--root` (option, str) — Working directory for the launched server (default: the project tree the working directory is in).
 
 ### `gameright doc mcp-providers`
 

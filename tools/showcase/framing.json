@@ -30,6 +30,11 @@
       "package": "gameright-core",
       "docs": "docs/core.md"
     },
+    "doc mcp-fresh": {
+      "produces": "The freshness read over an attached MCP serve (issue #1665): the version the serve carries and its distance from landed main — the served checkout's head against origin/main, or the installed build's provenance where no checkout stands behind the serve — then, for a setup or a walk, a stale serve refused, or fast-forwarded when --refresh is set, and the line names which; the surface does not proceed on a version the read did not return.",
+      "package": "gameright-core",
+      "docs": "docs/core.md"
+    },
     "doc mcp-verify": {
       "produces": "The attach-and-verify check as a command: one session against a running MCP server, its served surface, identity and version read back and diffed against this tree's generated catalogue — roots and per-root op counts — with one read-class dispatch probe, the lag verdict printed in plain words and the lagging side named; an unreadable surface refuses plainly with no verdict.",
       "package": "gameright-core",
