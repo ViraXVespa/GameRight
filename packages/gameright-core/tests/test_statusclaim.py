@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
-from gameright.core import found, statusclaim, statusclaimboard
+from gameright.core import found, statusclaim, statusclaimboard, statusclaimtext
 from gameright.core.statusclaim import run_claim
 from gameright.core.statusclaims import parse_claim_record
 
@@ -108,6 +108,10 @@ class ClaimCase(unittest.TestCase):
             mock.patch.object(found, "_gh", self.board),
             mock.patch.object(statusclaim, "_gh_on_path",
                               lambda: True),
+            mock.patch.object(
+                statusclaimtext, "declared_doors",
+                return_value=({"docs", "status"}, ""),
+            ),
         ):
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -157,6 +161,34 @@ class ClaimAct(ClaimCase):
         run = self.act(8, batch="nope")
         self.assertEqual(run.fields["error"], "no-row")
         self.assertEqual(len(self.comments(8)), 1)
+
+    def test_a_task_group_name_is_not_a_door(self):
+        self.board.add_issue(
+            13, body="Work.\n\nRow: none — door:claims\n")
+        with mock.patch.object(
+            statusclaimtext, "declared_doors",
+            return_value=({"status"}, ""),
+        ):
+            run = self.act(13)
+        self.assertEqual(run.fields["error"], "no-row")
+        self.assertTrue(any(
+            "design/routes.yaml" in line for line in run.lines))
+        self.assertTrue(any("task:*" in line for line in run.lines))
+        self.assertEqual(self.comments(13), [])
+
+    def test_an_unread_routes_file_refuses_a_door(self):
+        self.board.add_issue(
+            14, body="Work.\n\nRow: none — door:status\n")
+        with mock.patch.object(
+            statusclaimtext, "declared_doors",
+            return_value=(
+                None, "the GitHub read of design/routes.yaml failed",
+            ),
+        ):
+            run = self.act(14)
+        self.assertEqual(run.fields["error"], "no-row")
+        self.assertTrue(any("not read" in line for line in run.lines))
+        self.assertEqual(self.comments(14), [])
 
     def test_no_record_refuses_and_posts_nothing(self):
         self.board.add_issue(9, body="Undifferentiated work.")

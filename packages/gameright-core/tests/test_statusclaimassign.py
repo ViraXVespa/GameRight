@@ -26,6 +26,7 @@ from gameright.core import (
     statusclaimjournal,
     statusclaims,
     statusclaimssweep,
+    statusclaimtext,
 )
 from gameright.core.statusclaim import run_claim
 
@@ -156,6 +157,10 @@ class AssignmentActCase(unittest.TestCase):
                 statusclaimjournal, "open_journal",
                 lambda cfg: self.journal,
             ),
+            mock.patch.object(
+                statusclaimtext, "declared_doors",
+                return_value=({"docs", "status"}, ""),
+            ),
         ):
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -190,6 +195,19 @@ class ClaimActTests(AssignmentActCase):
         self.assertEqual(run.status, "PASS", run.lines)
         self.assertEqual(self.journal.events[0]["door"], "docs")
         self.assertEqual(self.journal.events[0]["row"], "")
+
+    def test_a_task_group_door_journals_nothing(self):
+        self.board.add_issue(
+            8, body="Triage.\n\nRow: none — door:claims\n")
+        with mock.patch.object(
+            statusclaimtext, "declared_doors",
+            return_value=({"status"}, ""),
+        ):
+            run = self.act(8)
+        self.assertEqual(run.fields["error"], "no-row")
+        self.assertEqual(self.journal.events, [])
+        self.assertEqual(self.assignees(8), [])
+        self.assertEqual(self.board.posted, [])
 
     def test_a_claim_over_another_live_hold_refuses(self):
         self.board.add_issue(7, body=ROW_BODY, assignees=["acme"])

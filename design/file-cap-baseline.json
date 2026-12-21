@@ -60,6 +60,12 @@
         "to": 160884,
         "reason": "GR #1665's build (commit 9c1f2406, landed by direct push) grew the core component by 29,762 bytes \u2014 mcpfresh.py, mcpfreshcmd.py, the mcp.py and readonly.py changes and their tests \u2014 with no banking act of its own; banked here at PR #1674's landing under the desk's banking direction",
         "issue": "#1665"
+      },
+      {
+        "from": 159200,
+        "to": 160884,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
@@ -128,6 +134,12 @@
         "to": 25840,
         "reason": "GR #1665's build (commit 9c1f2406, landed by direct push) grew the core component by 29,762 bytes \u2014 mcpfresh.py, mcpfreshcmd.py, the mcp.py and readonly.py changes and their tests \u2014 with no banking act of its own; banked here at PR #1674's landing under the desk's banking direction",
         "issue": "#1665"
+      },
+      {
+        "from": 25793,
+        "to": 25840,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
@@ -178,6 +190,12 @@
         "to": 44695,
         "reason": "GR #1665's build (commit 9c1f2406, landed by direct push) grew the core component by 29,762 bytes \u2014 mcpfresh.py, mcpfreshcmd.py, the mcp.py and readonly.py changes and their tests \u2014 with no banking act of its own; banked here at PR #1674's landing under the desk's banking direction",
         "issue": "#1665"
+      },
+      {
+        "from": 44132,
+        "to": 44695,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
@@ -224,6 +242,12 @@
         "to": 22619,
         "reason": "GR #1665's build (commit 9c1f2406, landed by direct push) grew the core component by 29,762 bytes \u2014 mcpfresh.py, mcpfreshcmd.py, the mcp.py and readonly.py changes and their tests \u2014 with no banking act of its own; banked here at PR #1674's landing under the desk's banking direction",
         "issue": "#1665"
+      },
+      {
+        "from": 22410,
+        "to": 22619,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
@@ -321,29 +345,49 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusclaimact.py",
-    "bytes": 10287
+    "bytes": 10909,
+    "raises": [
+      {
+        "from": 10287,
+        "to": 10909,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusclaimassign.py",
-    "bytes": 20050,
+    "bytes": 20296,
     "raises": [
       {
         "from": null,
         "to": 20050,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
+      },
+      {
+        "from": 20050,
+        "to": 20296,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
-    "bytes": 61623,
+    "bytes": 67434,
     "raises": [
       {
         "from": 44233,
         "to": 61623,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
+      },
+      {
+        "from": 61623,
+        "to": 67434,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
@@ -540,6 +584,12 @@
         "to": 19003,
         "reason": "GR #1665's build (commit 9c1f2406, landed by direct push) grew the core component by 29,762 bytes \u2014 mcpfresh.py, mcpfreshcmd.py, the mcp.py and readonly.py changes and their tests \u2014 with no banking act of its own; banked here at PR #1674's landing under the desk's banking direction",
         "issue": "#1665"
+      },
+      {
+        "from": 18965,
+        "to": 19003,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
@@ -560,6 +610,12 @@
         "to": 10766,
         "reason": "GR #1665's build (commit 9c1f2406, landed by direct push) grew the core component by 29,762 bytes \u2014 mcpfresh.py, mcpfreshcmd.py, the mcp.py and readonly.py changes and their tests \u2014 with no banking act of its own; banked here at PR #1674's landing under the desk's banking direction",
         "issue": "#1665"
+      },
+      {
+        "from": 10732,
+        "to": 10766,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
@@ -676,6 +732,12 @@
         "to": 19327,
         "reason": "GR #1665's build (commit 9c1f2406, landed by direct push) grew the core component by 29,762 bytes \u2014 mcpfresh.py, mcpfreshcmd.py, the mcp.py and readonly.py changes and their tests \u2014 with no banking act of its own; banked here at PR #1674's landing under the desk's banking direction",
         "issue": "#1665"
+      },
+      {
+        "from": 19281,
+        "to": 19327,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
@@ -741,23 +803,45 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusclaim.py",
-    "bytes": 10175
+    "bytes": 11476,
+    "raises": [
+      {
+        "from": 10175,
+        "to": 11476,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statusclaimassign.py",
-    "bytes": 15883,
+    "bytes": 16569,
     "raises": [
       {
         "from": null,
         "to": 15883,
         "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
         "issue": "#1460"
+      },
+      {
+        "from": 15883,
+        "to": 16569,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
   {
     "path": "packages/gameright-core/tests/test_statusclaims.py",
-    "bytes": 33419
+    "bytes": 36841,
+    "raises": [
+      {
+        "from": 33419,
+        "to": 36841,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statusclaimssweep.py",
@@ -2165,7 +2249,7 @@
   },
   {
     "component": "core",
-    "bytes": 5404705,
+    "bytes": 5419016,
     "raises": [
       {
         "from": 5250151,
@@ -2226,6 +2310,24 @@
         "to": 5404705,
         "reason": "GR #1665's build (commit 9c1f2406, landed by direct push) grew the core component by 29,762 bytes \u2014 mcpfresh.py, mcpfreshcmd.py, the mcp.py and readonly.py changes and their tests \u2014 with no banking act of its own; banked here at PR #1674's landing under the desk's banking direction",
         "issue": "#1665"
+      },
+      {
+        "from": 5362377,
+        "to": 5376688,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      },
+      {
+        "from": 5376688,
+        "to": 5389254,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      },
+      {
+        "from": 5389254,
+        "to": 5419016,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
       }
     ]
   },
