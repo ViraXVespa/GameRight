@@ -765,12 +765,55 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 now - FEED_WINDOW_SECONDS - 3600.0)
         return watching
 
+    # The bounded records the standing answers stand on
+    # (GR #1696): a patch is the diff of two bounded
+    # records — the reader's cursor's and the head's — so
+    # each served head's bounded record is kept beside
+    # the answers that serve it, in the cursor cache's
+    # own small discipline. A cursor whose bounded record
+    # the serve no longer keeps is answered under reset,
+    # never a wrong patch: the standing rows hold no past
+    # to re-derive it from, and re-folding the log to
+    # rebuild it is the form GR #1656 retired.
+    bounded_cache: dict = {}
+
+    def bounded_at(head: int, record: dict) -> dict:
+        """The bounded record standing at a head, derived
+        once from the head's record and kept for the
+        patches that stand on it."""
+        with state_lock:
+            bounded = bounded_cache.get(head)
+        if bounded is not None:
+            return bounded
+        bounded = statefold.bounded_record(record)
+        with state_lock:
+            bounded_cache[head] = bounded
+            while len(bounded_cache) > 8:
+                bounded_cache.pop(next(iter(bounded_cache)))
+        return bounded
+
+    def bounded_cursor(seq: int) -> dict | None:
+        """The bounded record a reader's cursor stands
+        on: the kept record for a served head; the empty
+        record for the journal's foot (a cursor of zero
+        holds nothing, and its patch is the present set
+        whole, carried as subjects); or None where the
+        serve no longer keeps the cursor's record."""
+        if seq == 0:
+            return {}
+        with state_lock:
+            return bounded_cache.get(seq)
+
     def standing_answer(query: dict, served_at: float) -> dict:
         """``/state`` from the standing rows (GR #1656).
 
         Neither route calls ``signal_record``,
         ``signal_series_json``, ``signal_facts``, or the
-        host-side window fold.
+        host-side window fold. The patch form (GR #1696)
+        is the diff of the bounded records its two ends
+        stand on — the subjects the window changed, the
+        removals for the rows it closed — never the head
+        record's whole held set under a patch label.
         """
         def param(name):
             values = query.get(name)
@@ -789,7 +832,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 "latest": head,
                 "initial": True,
                 "initial_age": 0,
-                "state": statefold.bounded_record(record),
+                "state": bounded_at(head, record),
             }
         if query.get("series", [None])[0] == "long":
             return {
@@ -833,8 +876,26 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     "reset": True,
                     "from": from_seq,
                     "to": head,
-                    "state": statefold.bounded_record(record),
+                    "state": bounded_at(head, record),
                 }
+            bounded = bounded_at(head, record)
+            old = bounded_cursor(from_seq)
+            if old is None:
+                # A cursor whose bounded record the serve
+                # no longer keeps (GR #1696): the answer
+                # is a fresh bounded record under reset,
+                # never a patch computed against a record
+                # the reader never stood on.
+                return {
+                    "envelope": statefold.STATE_ENVELOPE,
+                    "served_at": served_at,
+                    "latest": head,
+                    "reset": True,
+                    "from": from_seq,
+                    "to": head,
+                    "state": bounded,
+                }
+            subjects, removals = statefold.diff_records(old, bounded)
             read = journal.read(from_seq=from_seq + 1, limit=200)
             transients = [
                 statefold.served_event(ev, seq)
@@ -847,14 +908,8 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 "patch": True,
                 "from": from_seq,
                 "to": head,
-                "subjects": {
-                    "items": record.get("items") or {},
-                    "workers": record.get("workers") or {},
-                    "desks": record.get("desks") or {},
-                    "gpu": record.get("gpu") or {},
-                    "triggers": record.get("triggers") or {},
-                },
-                "removals": {},
+                "subjects": subjects,
+                "removals": removals,
                 "figures": record.get("figures"),
                 "counts": record.get("counts"),
                 "windowEvents": record.get("windowEvents"),
@@ -865,7 +920,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             "envelope": statefold.STATE_ENVELOPE,
             "served_at": served_at,
             "latest": head,
-            "state": statefold.bounded_record(record),
+            "state": bounded_at(head, record),
         }
 
     class Handler(BaseHTTPRequestHandler):

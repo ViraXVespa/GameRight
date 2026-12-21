@@ -1053,7 +1053,15 @@ the history on every firing shipped the fold, not the
 delta, whatever its label said. A cursor the host cannot honor —
 ahead of the head, or older than the window's first
 standing sequence — is answered with a fresh full record
-under `reset`, never a wrong patch. The monitors'
+under `reset`, never a wrong patch. On the standing
+path the patch's other side is the bounded record the
+serve itself stood at the reader's cursor, kept beside
+the answers it serves (GR #1696): the diff of the two
+bounded records is the patch — the subjects the window
+changed, the removals for the rows it closed — and a
+cursor whose bounded record the serve no longer keeps
+is answered under `reset` the same way, the standing
+rows holding no past to re-derive it from. The monitors'
 headline figures are the record's own counts (GR #1478):
 the fold's desks and workers figures ride every answer
 whole — the first, the full record behind the paint,
