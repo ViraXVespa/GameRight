@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 208 commands · sha256: a030100e2f582773fe967014cd42a68557dc68437cc8f774006a392437807529
+Producer: gameright 0.3.9 · registry: 208 commands · sha256: 09abbb9f73ef36e4c5213bbc4a2543d66ec3fb3447c7cc764ddf4cc6cc4ba066
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2406,11 +2406,12 @@ Arguments:
 
 ### `gameright signal setup`
 
-Stand up a signaling deployment from the package's own routes (with no --root: print the steps).
+Stand up a signaling deployment from the package's own routes (with no --root and no --guided: print the steps).
 
 Arguments:
 
 - `--root` (option, str) — Deployment directory to lay down.
+- `--guided` (flag) — The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, each agent's token placed beside the deployment where its reader reads it, and the walk's next steps printed in order.
 - `--repos` (option, str) — Comma-separated repos to watch, e.g. owner/repo,owner/repo.
 - `--agents` (option, str) — Comma-separated agent names to issue the first publish tokens for (default: orchestrator).
 - `--port` (option, int, default 8790) — Endpoint port (default 8790).

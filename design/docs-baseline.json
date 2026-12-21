@@ -1145,7 +1145,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 89459,
+    "bytes": 89941,
     "raises": [
       {
         "from": null,
@@ -1500,6 +1500,12 @@
         "to": 89459,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
+      },
+      {
+        "from": 89459,
+        "to": 89941,
+        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py",
+        "issue": "#1556"
       }
     ]
   },
@@ -2147,7 +2153,7 @@
   },
  {
     "component": "guides",
-    "bytes": 848415,
+    "bytes": 859860,
     "raises": [
       {
         "from": null,
@@ -2964,6 +2970,12 @@
         "to": 848415,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
+      },
+      {
+        "from": 848415,
+        "to": 859860,
+        "reason": "GR #1556's guided setup: the guide doc, the --guided form in setup.py, the page route in publish.py and the new page.py",
+        "issue": "#1556"
       }
     ]
   },
