@@ -1145,7 +1145,7 @@
  },
  {
     "path": "docs/signal.md",
-    "bytes": 92451,
+    "bytes": 92739,
     "raises": [
       {
         "from": null,
@@ -1504,6 +1504,12 @@
       {
         "from": 89459,
         "to": 92451,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
+      },
+      {
+        "from": 92451,
+        "to": 92739,
         "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
         "issue": "#1586"
       }
@@ -2153,7 +2159,7 @@
   },
  {
     "component": "guides",
-    "bytes": 851407,
+    "bytes": 851695,
     "raises": [
       {
         "from": null,
@@ -2974,6 +2980,12 @@
       {
         "from": 848415,
         "to": 851407,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
+      },
+      {
+        "from": 851407,
+        "to": 851695,
         "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
         "issue": "#1586"
       }
