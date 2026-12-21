@@ -535,13 +535,13 @@
       "produces": "The deployment's privacy marks, derived: each repo's own GitHub visibility read through the gh CLI and the marks file written beside the deployment — the serve layer's censorship set (issue #1471), refreshed on the census rhythm and never hand-kept; a marked repo's content strings never leave the server."
     },
     "signal publish": {
-      "produces": "One movement event, published: to a deployment's endpoint with the caller's per-agent token (the server stamps the ingress from the token), or straight into a journal file."
+      "produces": "One movement event, published: to a deployment's endpoint with the deployment's one publish token (the server stamps the ingress from the token it accepted; the surface names itself with --desk and --worker), or straight into a journal file."
     },
     "signal serve": {
       "produces": "The deployment's publish endpoint, running: token-authenticated event intake, the GitHub webhook receiver, the journal's live tail read, and the health route."
     },
     "signal setup": {
-      "produces": "A signaling deployment stood up from the package's own routes: the journal, the token file (hashes only), the inbox and the deployment config, the first publish tokens shown once, and the stand-up proved against itself — or, with no directory named, the steps."
+      "produces": "A signaling deployment stood up from the package's own routes: the journal, the token file (hashes only), the inbox and the deployment config, the one publish token shown once, and the stand-up proved against itself — or, with no directory named, the steps."
     },
     "signal staffing": {
       "produces": "The pool-staffing signal's one evaluation: each declared pool's open worker set folded from the journal against its standing order and its boards' buildable heads \u2014 firing once per episode, to the owning desk and the orchestrator, naming the heads standing unstaffed."
@@ -550,7 +550,7 @@
       "produces": "The journal read in order: each event's type, summary, provenance and ingress, dead letters named, and the hash chain's verdict over the whole journal."
     },
     "signal token": {
-      "produces": "The deployment's per-agent publish tokens, managed: one issued (shown once, stored only as its hash), one revoked, or the agents on file listed."
+      "produces": "The deployment's one publish token, managed: listed, or revoked. issue refuses: one token per deployment; surfaces share that bearer and name themselves with --desk and --worker."
     },
     "signal wake-script": {
       "produces": "One desk's generic wake hook, generated from the desk's registry entry: a script that asks the store for the desk's undelivered delivery rows and acknowledges them — no cursor, no event-stream tail; the platform's hook delivery is the wake's carrier. An unaddressed desk is refused in plain words."

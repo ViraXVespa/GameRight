@@ -161,17 +161,20 @@ faster. JSONL remains the journal's export and interchange form
 ships for deployments that want a text file and accept its append
 curve).
 
-**Publish-endpoint authentication: one bearer token per agent.**
-Tokens are issued per ingress (`gameright signal setup` issues the
-deployment's first ones), stored only as SHA-256 hashes in a
-deployment-private file (mode 0600), and verified in constant time
-— measured 1.2 µs per verification, noise against any network hop.
-The authenticated agent becomes the event's `ingress`; a publisher
-cannot claim another agent's name. The scheme is transport-
-agnostic by design: the house deployment reaches the endpoint
-through a Tailscale Funnel (the route the plan names sufficient);
-a hosted deployment fronts the same endpoint its own way. Tokens
-are revocable per agent without disturbing any other ingress.
+**Publish-endpoint authentication: one bearer token per
+deployment.** `gameright signal setup` issues the deployment's
+one publish token, stored only as a SHA-256 hash in a
+deployment-private file (mode 0600), and verified in constant
+time — measured 1.2 µs per verification, noise against any
+network hop. The serve stamps the event's `ingress` from the
+token it accepted; surfaces share that bearer and name
+themselves with `--desk` and `--worker`. The scheme is
+transport-agnostic by design: the house deployment reaches
+the endpoint through a Tailscale Funnel (the route the plan
+names sufficient); a hosted deployment fronts the same
+endpoint its own way. The token command's issue path refuses
+— one token per deployment — and `list` / `revoke` stand
+against the table.
 
 **Confirming measurement (GR #969, Tranche 3)** — the settlement
 re-measured with the adapters' real event shapes (envelopes of
