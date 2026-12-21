@@ -1,9 +1,11 @@
-"""Standing rows for the page (GR #1656, #1658).
+"""Standing rows for the page (GR #1656, #1658, #1663).
 
 The events table stays the movements log. The page does not
 fold that log on a read. An append projects the rows the
 page paints — the worker, the desk, the item, the latest
-firing, the census — and ``/state`` reads those rows.
+firing, the census, the GPU channel — and ``/state`` reads
+those rows. The GPU channel's rows live in ``gpustanding``
+and call the fold's derivation.
 
 The census is a single row, bumped by a trigger on insert,
 so ``/health`` and ``/feed`` report the event total without
@@ -16,6 +18,7 @@ from __future__ import annotations
 import json
 import time
 
+from .gpustanding import ensure_gpu, project_gpu, read_gpu
 from .statefold import (
     FIG_KIND_TYPES,
     HOUSE_DESKS,
@@ -26,16 +29,6 @@ from .statefold import (
     item_title,
     norm_type,
 )
-
-_EMPTY_GPU = {
-    "jobs": {},
-    "tenant": None,
-    "staged": [],
-    "idle": None,
-    "rest": True,
-    "held": False,
-    "queueRead": None,
-}
 
 
 class _DB:
@@ -200,6 +193,7 @@ def ensure(db, *, postgres: bool) -> None:
             " ON CONFLICT (name) DO NOTHING",
             (name,),
         )
+    ensure_gpu(c)
     _ensure_census_trigger(c)
     _seed_census(c)
     db.commit()
@@ -302,7 +296,7 @@ def project(db, event, seq: int, *, postgres: bool) -> None:
     _project_item(c, e, ref, desk)
     if e.get("worker") and desk:
         _project_worker(c, e, n, desk, ref)
-        if n in ("worker started", "worker finished"):
+        if n in ("worker started", "worker finished", "worker departed"):
             c.exec(
                 "INSERT INTO standing_desks (name, last_at) VALUES (?, ?)"
                 " ON CONFLICT (name) DO UPDATE SET"
@@ -343,6 +337,7 @@ def project(db, event, seq: int, *, postgres: bool) -> None:
             " VALUES (?, ?, ?, 0)",
             (float(at), desks, workers),
         )
+    project_gpu(c, e)
 
 
 def _project_item(c: _DB, e: dict, ref: dict | None, desk: str | None) -> None:
@@ -421,7 +416,7 @@ def _project_worker(c: _DB, e: dict, n: str, desk: str, ref: dict | None) -> Non
         open_flag = 1
         open_item = item_key or open_item
         readonly = 1 if (e.get("refs") or {}).get("readonly") else 0
-    elif n == "worker finished":
+    elif n in ("worker finished", "worker departed"):
         open_flag = 0
         open_item = None
     if n == "worker activity":
@@ -570,7 +565,7 @@ def read_record(db, *, postgres: bool, now: float | None = None) -> tuple[int, d
         "items": items,
         "workers": workers,
         "desks": desks,
-        "gpu": dict(_EMPTY_GPU),
+        "gpu": read_gpu(c),
         "triggers": {"fired": fired, "webhooks": {}, "reported": None},
         "counts": {
             "desks": len(desks),
