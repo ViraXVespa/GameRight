@@ -2171,7 +2171,7 @@
   },
  {
     "component": "guides",
-    "bytes": 874421,
+    "bytes": 874658,
     "raises": [
       {
         "from": null,
@@ -3011,6 +3011,12 @@
         "from": 863267,
         "to": 874421,
         "reason": "Grok Build signal walk (GR #1318): the new guide under the guide tier and the signal door's new job, re-banked over current main at the PR #1654 review merge-up",
+        "issue": "#1318"
+      },
+      {
+        "from": 874421,
+        "to": 874658,
+        "reason": "Grok Build shares the deployment publish token; the walk no longer mints a surface token",
         "issue": "#1318"
       }
     ]
