@@ -71,7 +71,7 @@ pip install ./packages/gameright-core ./packages/gameright-signal
 
 ```
 gameright signal setup --root <deployment-dir> \
-    --repos owner/repo[,owner/repo...] [--agents orchestrator,worker-a] [--port 8790] \
+    --repos owner/repo[,owner/repo...] [--agents NAME] [--port 8790] \
     [--tz America/Chicago] [--flag-receiver <desk>]
 ```
 
@@ -80,8 +80,8 @@ where `--journal-backend postgres` declares it; see the Postgres
 backend section below), the token file
 (`tokens.json`, hashes only, mode 0600), the command inbox and
 `deployment.json` (repos watched, endpoint host/port, webhook
-secret); prints each agent's publish token **once** — store each
-where its agent reads it — and proves the stand-up against itself:
+secret); prints the one publish token **once** — store it where
+its readers read it — and proves the stand-up against itself:
 a `deployment.started` event appended, read back, chain verified.
 `deployment.json` also carries the deployment's own declarations:
 `display_tz` (the timezone signal times render in — UTC until a
@@ -110,7 +110,7 @@ envelope for you:
 
 ```
 gameright signal publish <type> --summary "..." \
-    --url http://<host>:<port> --token <this agent's token> \
+    --url http://<host>:<port> --token <the deployment's publish token> \
     [--repo owner/repo] [--refs k=v ...]
 ```
 
@@ -121,15 +121,14 @@ key is `type|source_key`) — one stable key per source record.
 Optional fields: `occurred_at` (epoch seconds; default: server
 time), `provenance` (default: `reported`), `summary`, `repo`,
 `refs`, `source_hash`. The server stamps `ingress` from the
-token; a publisher cannot claim another agent's name.
+token. Surfaces share it and name themselves with `--desk` and `--worker`.
 
 **4. Read the journal back.** CLI: `gameright signal tail
 --deployment <deployment-dir>`. HTTP (what live pages fetch):
-`GET /tail?from=<seq>` with any valid token; the reply carries
-the events plus the journal's latest seq, so a reader polls
-incrementally. Issue a read-only page its own token:
-`gameright signal token issue --deployment <deployment-dir>
---agent <name>` (also `list` / `revoke`).
+`GET /tail?from=<seq>` with the deployment's one publish token;
+the reply carries the events plus the journal's latest seq, so
+a reader polls incrementally. `gameright signal token issue`
+refuses: one token per deployment (`list` / `revoke` remain).
 
 **5. Webhooks — only for live GitHub intake.** Register a webhook
 on each watched repo: payload URL = your endpoint's

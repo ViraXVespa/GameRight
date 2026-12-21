@@ -76,16 +76,17 @@ The choices the guided form makes for you, stated:
   is a transport choice you make later, on purpose; the
   reference (signal.md, "Setup is a shipped surface")
   names the shape.
-- **Your Muse is enrolled** as the deployment's first
-  agent, under the name `muse`. (`--agents` names your
-  own instead; use one name and use it consistently.)
-- **Tokens are minted and placed by the act.** Each
-  agent's publish token is printed once in the output,
-  stored in the deployment as a hash, and — the guided
-  form's part — placed in a file beside the deployment
-  where its reader reads it: yours stands at
+- **Your Muse is enrolled** as the deployment's bearer
+  name, `muse`. (`--agents` names one bearer instead.
+  More than one name is refused.) Surfaces on this
+  deployment share that one publish token and name
+  themselves with `--desk` and `--worker`.
+- **One token is minted and placed by the act.** The
+  deployment's publish token is printed once, stored as
+  a hash, and — the guided form's part — placed beside
+  the deployment where its readers read it:
   `~/signal-deployment/muse.token`. Treat that file as a
-  secret: it is your Muse's credential to publish.
+  secret. It is the deployment's credential to publish.
 
 The command proves the stand-up against itself before it
 returns: it appends a first event (`deployment.started`),
@@ -192,8 +193,8 @@ words** — over the limit the publish is refused, never
 trimmed, so shorten it and send again. One worker id
 (`muse-setup` here) names one piece of work across its
 started and its finished. The server stamps the event's
-ingress from the token: a publisher is who its token says
-it is, and cannot publish under another agent's name.
+ingress from the token it accepted. The surface names
+itself with `--desk` and `--worker`, not a second token.
 
 Have your Muse publish the pair now, for the work of
 standing the chain up — that pair is the enrollment proof
@@ -278,11 +279,10 @@ repo's owner:
   one; restore it as one; a second `gameright signal
   setup` over it refuses rather than layering over a
   standing chain.
-- More agents enrol the same way your Muse did:
-  `gameright signal token issue --deployment
-  ~/signal-deployment --agent <name>` mints a publish
-  token for a new name; hand that agent its token and
-  step 5's form. An outside agent on its own machine,
+- Another surface does not get its own token.
+  `gameright signal token issue` refuses: the one publish
+  token per deployment. Name the surface with `--desk`
+  and `--worker`. An outside agent on its own machine,
   with no session files the house can read, joins by
   the publish door alone — its walk is
   [signal-grok-self-setup.md](signal-grok-self-setup.md).

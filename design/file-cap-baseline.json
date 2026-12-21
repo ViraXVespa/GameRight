@@ -1339,7 +1339,7 @@
   },
  {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 46317,
+    "bytes": 46541,
     "raises": [
       {
         "from": 28449,
@@ -1388,6 +1388,12 @@
         "to": 46317,
         "reason": "Merge-up union with PR #1651 (GR #1556) under the words rework: the combined tree's file-cap growth re-banked record by record under the current pair",
         "issue": "#1596"
+      },
+      {
+        "from": 46317,
+        "to": 46541,
+        "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table",
+        "issue": "#1659"
       }
     ]
   },
@@ -1397,7 +1403,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 20798,
+    "bytes": 21086,
     "raises": [
       {
         "from": 15116,
@@ -1434,6 +1440,12 @@
         "to": 20798,
         "reason": "Merge-up union with PR #1651 (GR #1556) under the words rework: the combined tree's file-cap growth re-banked record by record under the current pair",
         "issue": "#1596"
+      },
+      {
+        "from": 20798,
+        "to": 21086,
+        "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table",
+        "issue": "#1659"
       }
     ]
   },
@@ -1675,7 +1687,7 @@
  },
  {
     "path": "packages/gameright-signal/src/gameright/signal/setup.py",
-    "bytes": 21537,
+    "bytes": 22524,
     "raises": [
       {
         "from": 15354,
@@ -1694,6 +1706,12 @@
         "to": 21537,
         "reason": "Merge-up union with PR #1651 (GR #1556) under the words rework: the combined tree's file-cap growth re-banked record by record under the current pair",
         "issue": "#1596"
+      },
+      {
+        "from": 21537,
+        "to": 22524,
+        "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table",
+        "issue": "#1659"
       }
     ]
   },
@@ -1853,7 +1871,7 @@
  },
  {
     "path": "packages/gameright-signal/tests/test_cli_dispatch.py",
-    "bytes": 11115,
+    "bytes": 11199,
     "raises": [
       {
         "from": null,
@@ -1866,6 +1884,12 @@
         "to": 11115,
         "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
         "issue": "#1565"
+      },
+      {
+        "from": 11115,
+        "to": 11199,
+        "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table",
+        "issue": "#1659"
       }
     ]
   },
@@ -1990,17 +2014,23 @@
   "bytes": 12806
  },
  {
-  "path": "packages/gameright-signal/tests/test_setup_publish.py",
-  "bytes": 12155,
-  "raises": [
-   {
-    "from": 11929,
-    "to": 12155,
-    "reason": "docs/signal.md",
-    "issue": "#1535"
-   }
-  ]
- },
+    "path": "packages/gameright-signal/tests/test_setup_publish.py",
+    "bytes": 12241,
+    "raises": [
+      {
+        "from": 11929,
+        "to": 12155,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 12155,
+        "to": 12241,
+        "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table",
+        "issue": "#1659"
+      }
+    ]
+  },
  {
     "path": "packages/gameright-signal/tests/test_staffing.py",
     "bytes": 18436,
@@ -2175,7 +2205,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1813758,
+    "bytes": 1821059,
     "raises": [
       {
         "from": 1430600,
@@ -2272,6 +2302,12 @@
         "to": 1813758,
         "reason": "The capture engine answers the page's staged feed forms from its captured feed (GR #1278); the page census tests stand against the component registry (GR #1560, GR #1561) \u2014 the signal component's growth is this change's own files",
         "issue": "#1278"
+      },
+      {
+        "from": 1813758,
+        "to": 1821059,
+        "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table",
+        "issue": "#1659"
       }
     ]
   }
