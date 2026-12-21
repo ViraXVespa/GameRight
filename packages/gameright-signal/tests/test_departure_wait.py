@@ -64,8 +64,13 @@ class LinuxWaitTests(unittest.TestCase):
                 seen["timeout"] = timeout
                 return [(42, departure._POLLIN)]
 
-        with _LinuxWait(pidfd_open, lambda: Poller()):
-            outcome, ident = departure._wait_linux(1234)
+        original = departure._linux_start
+        departure._linux_start = lambda pid: None
+        try:
+            with _LinuxWait(pidfd_open, lambda: Poller()):
+                outcome, ident = departure._wait_linux(1234)
+        finally:
+            departure._linux_start = original
         self.assertEqual(outcome, "exited")
         self.assertEqual(ident, "1234")
         self.assertEqual(seen["pid"], 1234)
