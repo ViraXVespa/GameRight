@@ -17,9 +17,22 @@ Three acts, one call, in the seat's own tree before the PR
 opens:
 
 - **The pull** — the remote's default branch is fetched and
-  merged into the current branch (fast-forwarded when the
-  tree stands on the default branch itself), so the remake
-  judges the tree the PR will actually be read against.
+  the branch's currency judged, so the remake judges the
+  tree the PR will actually be read against. The fetch
+  moves no branch; a merge (or a fast-forward of the
+  default branch itself) is a branch-moving act, and the
+  act performs one only when it is asked, by ``--merge``:
+  unasked, a branch that stands behind the default refuses
+  in plain words, naming the merge it did not run and the
+  two ways forward. The refusal's ground is GR #1676's
+  phantom-merge audit: the default-on merge ran silently
+  in whatever tree the command was invoked in — two review
+  trees standing on another author's branches were merged
+  under their seats, each composition cured by hand — and
+  a regeneration command's first act being an unasked
+  merge is the defect, whatever its cost. Asked, the merge
+  is the report's headline: its line stands first, before
+  any render line, naming itself the act's first act.
 - **The remake** — every generated surface the merge driver
   declares (the same declarations, from
   :func:`mergeregen.surface_generated`: the registry
@@ -211,7 +224,52 @@ def _pull_refusal(root: Path, ref: str, err: str) -> Found:
     )
 
 
-def _pull(root: Path) -> tuple[list[str], str, Found | None]:
+def _pull_not_asked(
+    root: Path, ref: str, branch: str, *, fast_forward: bool
+) -> Found:
+    """The refusal for a pull that would move the branch
+    when no merge was asked (issue #1676): the act fetched
+    and judged, and stops there — a regeneration command
+    does not merge into a branch unasked, in whatever tree
+    it was invoked in. The refusal names the move it did
+    not make and both ways forward: the merge by hand, or
+    the act asked to perform it with `--merge`, where it
+    stands as the report's headline."""
+    move = (
+        f"fast-forward {branch} to {ref}"
+        if fast_forward
+        else f"merge {ref} into {branch}"
+    )
+    return Found(
+        lines=[
+            f"The pull fetched {ref}, and {branch} does not "
+            f"stand current with it: composing this tree "
+            f"would {move}. The act did not — a regeneration "
+            "does not move a branch unasked, in whatever "
+            "tree it is invoked in (issue #1676: two review "
+            "trees standing on another author's branches "
+            "were merged under their seats by this leg's "
+            "default, and each composition was cured by "
+            "hand). Nothing was rendered.",
+            "The ways forward: make the merge yourself "
+            f"(`git merge --no-edit {ref}`) and run the act "
+            "again — over a current branch it proceeds — or "
+            "run the act with --merge, and the act performs "
+            "the merge as its headline act, announced first, "
+            "before any rendering.",
+        ],
+        status="FAIL",
+        fields={
+            "error": "pull-not-asked",
+            "pull_ref": ref,
+            "branch": branch,
+        },
+    )
+
+
+def _pull(
+    root: Path, *, merge: bool = False
+) -> tuple[list[str], str, Found | None]:
     """The pull leg: (report lines, the baselines derivation's
     claims ref, a refusal or None).
 
@@ -222,7 +280,11 @@ def _pull(root: Path) -> tuple[list[str], str, Found | None]:
     already stood current (the baselines render's standing
     form). A tree whose remote names no default branch pulls
     nothing: the leg stands down by name in the report and
-    the remake proceeds over the standing tree."""
+    the remake proceeds over the standing tree. A pull that
+    would move the branch — a merge into a seat branch, a
+    fast-forward of the default branch itself — runs only
+    when `merge` asks for it (issue #1676); unasked, the leg
+    refuses with `_pull_not_asked` after the fetch."""
     if _merge_in_progress(root):
         return [], "", Found(
             lines=[
@@ -273,13 +335,20 @@ def _pull(root: Path) -> tuple[list[str], str, Found | None]:
                 "the remake judges the standing tree."
             ], "HEAD", None
         if _is_ancestor(root, "HEAD", ref):
+            if not merge:
+                return [], "", _pull_not_asked(
+                    root, ref, branch, fast_forward=True
+                )
             code, _out, err = _git(
                 root, "merge", "--ff-only", ref, timeout=300
             )
             if code != 0:
                 return [], "", _pull_refusal(root, ref, err)
             return [
-                f"Pull: {default_branch} fast-forwarded to {ref}."
+                f"Pull: --merge was asked, and the merge is "
+                f"the act's first act — {default_branch} "
+                f"fast-forwarded to {ref} before anything "
+                "was rendered."
             ], "HEAD", None
         return [], "", Found(
             lines=[
@@ -299,11 +368,17 @@ def _pull(root: Path) -> tuple[list[str], str, Found | None]:
             f"Pull: {ref} already stands in {branch}; the "
             "branch is current with the default branch."
         ], "HEAD", None
+    if not merge:
+        return [], "", _pull_not_asked(
+            root, ref, branch, fast_forward=False
+        )
     code, _out, err = _git(root, "merge", "--no-edit", ref, timeout=300)
     if code != 0:
         return [], "", _pull_refusal(root, ref, err)
     return [
-        f"Pull: {ref} merged into {branch}."
+        f"Pull: --merge was asked, and the merge is the "
+        f"act's first act — {ref} merged into {branch} "
+        "before anything was rendered."
     ], ref, None
 
 
@@ -317,7 +392,9 @@ def _tracked_paths(root: Path) -> set[str]:
     return {token for token in out.split("\0") if token}
 
 
-def generate_all_run(root: Path, *, pull: bool = True) -> Found:
+def generate_all_run(
+    root: Path, *, pull: bool = True, merge: bool = False
+) -> Found:
     """The pre-PR act: pull the default branch in, remake
     every generated surface over the pulled tree, and stage
     what the renders changed.
@@ -325,7 +402,9 @@ def generate_all_run(root: Path, *, pull: bool = True) -> Found:
     Refuses — in plain words, rendering nothing — when the
     tree is not a git tree, when its surfaces cannot be
     read, and on the pull's own refusals (a merge in
-    progress, a detached head, a merge the pull stopped).
+    progress, a detached head, a merge the pull stopped,
+    and — since issue #1676 — a pull that would move the
+    branch when no merge was asked: `merge` is the ask).
     A render that fails or does not settle refuses after
     its surface, naming it; the surfaces already remade
     stand remade in the working tree, unstaged, and the
@@ -349,7 +428,7 @@ def generate_all_run(root: Path, *, pull: bool = True) -> Found:
     claims_ref = "HEAD"
     pulled_ref = ""
     if pull:
-        pull_lines, claims_ref, refusal = _pull(top)
+        pull_lines, claims_ref, refusal = _pull(top, merge=merge)
         if refusal is not None:
             return refusal
         lines += pull_lines
@@ -580,7 +659,9 @@ def generate(ctx) -> tuple[str, dict]:
         ctx.out.extend(down.lines)
         return down.status, dict(down.fields)
     found = generate_all_run(
-        root, pull=not bool(getattr(ctx.args, "no_pull", False))
+        root,
+        pull=not bool(getattr(ctx.args, "no_pull", False)),
+        merge=bool(getattr(ctx.args, "merge", False)),
     )
     ctx.out.extend(found.lines)
     return found.status, dict(found.fields)
