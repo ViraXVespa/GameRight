@@ -2245,7 +2245,7 @@
  },
  {
     "component": "signal",
-    "bytes": 1813758,
+    "bytes": 1851628,
     "raises": [
       {
         "from": 1430600,
@@ -2342,6 +2342,12 @@
         "to": 1813758,
         "reason": "The capture engine answers the page's staged feed forms from its captured feed (GR #1278); the page census tests stand against the component registry (GR #1560, GR #1561) \u2014 the signal component's growth is this change's own files",
         "issue": "#1278"
+      },
+      {
+        "from": 1813758,
+        "to": 1851628,
+        "reason": "the signal package gains the router defect cures: a scoped dependents read, the successor wake, a delivery read-back retry, claim release on landing, a partial-landing declaration, and act-successor delivery — composed over PR #1662's landing (main bf933ed2) by merge-up re-bank, record by record under the current pair",
+        "issue": "#1259"
       }
     ]
   }
