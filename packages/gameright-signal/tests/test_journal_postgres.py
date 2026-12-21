@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gameright.signal import journal_postgres  # noqa: E402
 from gameright.signal.envelope import make_event  # noqa: E402
 from gameright.signal.journal import SqliteJournal, journal_backend_for, open_journal  # noqa: E402
-from gameright.signal.journal_postgres import JournalConnectionLost, PostgresJournal  # noqa: E402
+from gameright.signal.journal_postgres import JournalConnectionLost, JournalOpenLockTimeout, PostgresJournal  # noqa: E402
 from gameright.signal.setup import mask_dsn, run_setup  # noqa: E402
 
 DSN_ENV = "GAMERIGHT_TEST_POSTGRES_DSN"
@@ -139,6 +139,105 @@ class PostgresJournalTests(unittest.TestCase):
         journal = self._fresh()
         for name in ("update", "delete", "remove", "edit", "truncate"):
             assert not hasattr(journal, name), f"journal grew a {name} method"
+
+    def _wedged_reader(self):
+        """A reader transaction standing open on the events
+        table (GR #1685's specimen): a connection that read
+        the log and never closed its transaction."""
+        import psycopg
+
+        conn = psycopg.connect(self.dsn)
+        conn.execute(
+            "SELECT seq, envelope FROM events WHERE seq >= 1 ORDER BY seq"
+        ).fetchall()
+        return conn
+
+    def _idle_in_transaction(self) -> int:
+        import psycopg
+
+        maint = psycopg.connect(self.dsn, autocommit=True)
+        row = maint.execute(
+            "SELECT count(*) FROM pg_stat_activity"
+            " WHERE datname = current_database()"
+            " AND state = 'idle in transaction'"
+        ).fetchone()
+        maint.close()
+        return int(row[0])
+
+    def test_open_completes_while_a_reader_stands_wedged(self):
+        """The specimen reversed (GR #1685): with a reader
+        transaction standing open on events, a fresh open on
+        a standing deployment requests no lock the reader
+        blocks — it completes inside the stated bound,
+        answers, and appends continue through it."""
+        journal = self._fresh()
+        for i in range(3):
+            journal.append(event(i, ingress="wedge-open"))
+        before = journal.count()
+        wedge = self._wedged_reader()
+        try:
+            assert self._idle_in_transaction() >= 1
+            started = time.monotonic()
+            second = PostgresJournal(self.dsn)
+            self._journals.append(second)
+            elapsed = time.monotonic() - started
+            assert elapsed < 20.0, f"open took {elapsed:.1f}s behind a wedged reader"
+            assert second.count() == before
+            landed = second.append(event(7, ingress="wedge-open"))
+            assert landed.inserted
+            assert second.count() == before + 1
+            assert journal.read(from_seq=landed.seq).events
+        finally:
+            wedge.close()
+
+    def test_reads_leave_no_open_transaction(self):
+        """The reader half (GR #1685): the main connection's
+        reads close their transactions, so a journal that has
+        only read stands idle holding nothing — no backend of
+        this database rests idle in transaction."""
+        journal = self._fresh()
+        for i in range(3):
+            journal.append(event(i, ingress="read-rest"))
+        journal.read()
+        journal.tail(2)
+        journal.count()
+        journal.standing_record()
+        assert self._idle_in_transaction() == 0
+
+    def test_migration_window_refuses_named_inside_its_bound(self):
+        """The migration window against the wedge (GR #1685):
+        with the schema form reset — a pre-cure database's
+        standing — an open whose trigger migration meets the
+        wedged reader refuses with JournalOpenLockTimeout
+        inside its stated bound, never a hang; and once the
+        wedge closes, the retried open stands the form."""
+        journal = self._fresh()
+        for i in range(2):
+            journal.append(event(i, ingress="migration-bound"))
+        import psycopg
+
+        maint = psycopg.connect(self.dsn, autocommit=True)
+        maint.execute("UPDATE journal_schema_form SET form = 0 WHERE id = 1")
+        maint.close()
+        wedge = self._wedged_reader()
+        try:
+            started = time.monotonic()
+            with self.assertRaises(JournalOpenLockTimeout):
+                PostgresJournal(self.dsn)
+            elapsed = time.monotonic() - started
+            assert elapsed >= 25.0, f"refusal came at {elapsed:.1f}s — not the bounded waits"
+            assert elapsed < 150.0, f"refusal took {elapsed:.1f}s — past the stated bound"
+        finally:
+            wedge.close()
+        retried = PostgresJournal(self.dsn)
+        self._journals.append(retried)
+        assert retried.count() == journal.count()
+        maint = psycopg.connect(self.dsn, autocommit=True)
+        row = maint.execute(
+            "SELECT form FROM journal_schema_form WHERE id = 1"
+        ).fetchone()
+        maint.close()
+        assert int(row[0]) >= 1
 
     def test_chain_matches_sqlite_over_the_same_history(self):
         journal = self._fresh()
