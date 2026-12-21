@@ -53,7 +53,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 159792,
+    "bytes": 160670,
     "raises": [
       {
         "from": 159200,
@@ -72,6 +72,12 @@
         "to": 161712,
         "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
+      },
+      {
+        "from": 159792,
+        "to": 160670,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
       }
     ]
   },
@@ -500,6 +506,18 @@
   {
     "path": "packages/gameright-core/src/gameright/core/statusprverdict.py",
     "bytes": 16518
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/statusprverify.py",
+    "bytes": 13954,
+    "raises": [
+      {
+        "from": null,
+        "to": 13954,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusreceipts.py",
@@ -969,7 +987,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_statusprverify.py",
-    "bytes": 21120
+    "bytes": 24652,
+    "raises": [
+      {
+        "from": 21120,
+        "to": 24652,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_statusreceipts.py",
@@ -1717,19 +1743,25 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/github_webhook.py",
-    "bytes": 16918,
+    "bytes": 21085,
     "raises": [
       {
         "from": 13887,
         "to": 16918,
         "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
         "issue": "#1538"
+      },
+      {
+        "from": 16918,
+        "to": 21085,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
-    "bytes": 29688,
+    "bytes": 30419,
     "raises": [
       {
         "from": 27697,
@@ -1748,6 +1780,12 @@
         "to": 29688,
         "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
         "issue": "#1538"
+      },
+      {
+        "from": 29688,
+        "to": 30419,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
       }
     ]
   },
@@ -1850,8 +1888,20 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/prverdict.py",
+    "bytes": 21705,
+    "raises": [
+      {
+        "from": null,
+        "to": 21705,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 82965,
+    "bytes": 85941,
     "raises": [
       {
         "from": 58431,
@@ -1918,6 +1968,12 @@
         "to": 82965,
         "reason": "the signal manual's patch paragraph gains the standing path's other side: the bounded record the serve stands at the reader's cursor (GR #1696)",
         "issue": "#1696"
+      },
+      {
+        "from": 82965,
+        "to": 85941,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
       }
     ]
   },
@@ -2303,13 +2359,19 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_githubadapter_webhook.py",
-    "bytes": 17416,
+    "bytes": 19496,
     "raises": [
       {
         "from": 14615,
         "to": 17416,
         "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
         "issue": "#1538"
+      },
+      {
+        "from": 17416,
+        "to": 19496,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
       }
     ]
   },
@@ -2389,13 +2451,19 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_movement_suite.py",
-    "bytes": 29842,
+    "bytes": 30137,
     "raises": [
       {
         "from": 27370,
         "to": 29842,
         "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
         "issue": "#1538"
+      },
+      {
+        "from": 29842,
+        "to": 30137,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
       }
     ]
   },
@@ -2408,6 +2476,18 @@
         "to": 13970,
         "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
         "issue": "#1471"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/tests/test_prverdict.py",
+    "bytes": 16699,
+    "raises": [
+      {
+        "from": null,
+        "to": 16699,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
       }
     ]
   },
@@ -2553,7 +2633,15 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_trigger_receipts.py",
-    "bytes": 13800
+    "bytes": 13891,
+    "raises": [
+      {
+        "from": 13800,
+        "to": 13891,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/tests/test_workerset.py",
@@ -2569,7 +2657,7 @@
   },
   {
     "component": "core",
-    "bytes": 5415737,
+    "bytes": 5424112,
     "raises": [
       {
         "from": 5250151,
@@ -2666,6 +2754,12 @@
         "to": 5415737,
         "reason": "the claims journal read paged: the windowed scan's walk, its named mid-scan refusal, and its sole-proof suite (GR #1680)",
         "issue": "#1680"
+      },
+      {
+        "from": 5415737,
+        "to": 5424112,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
       }
     ]
   },
@@ -2735,7 +2829,7 @@
   },
   {
     "component": "signal",
-    "bytes": 1979238,
+    "bytes": 2028014,
     "raises": [
       {
         "from": 1430600,
@@ -2916,6 +3010,12 @@
         "to": 1979238,
         "reason": "the signal manual's patch paragraph gains the standing path's other side: the bounded record the serve stands at the reader's cursor (GR #1696)",
         "issue": "#1696"
+      },
+      {
+        "from": 1979238,
+        "to": 2028014,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
       }
     ]
   }
