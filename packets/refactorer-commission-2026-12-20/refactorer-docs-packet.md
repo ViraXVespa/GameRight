@@ -144,9 +144,11 @@ Inventory first (this packet), worklist shown before edits (the recipe's step 1 
 - The design record moves with the change: routes entries, the docs index, and any "read the whole of X" wording are corrected inside the same PR that makes them stale.
 - Splits are verified by read-back: after a split lands, the door's Job table covers every former top-level section cluster of the original file (the recipe's facade checklist), and no sibling exceeds the sibling cap.
 
-## Proposed filings (drafted in full — main files these in the delivery act)
+## Filings (filed in the delivery act, 2026-12-20 evening CST)
 
-### Filing 1 — the commission
+Filing 1 stands as **GR #1646** (priority:high) and Filing 2 as **GR #1647** (priority:medium), filed as drafted below. The drafts are kept in the packet so the commission and its carriers read as one document.
+
+### Filing 1 — the commission (GR #1646)
 
 **Title:** The manuals take the demo's split form: a door and its siblings, so the file a job names is the section for that job
 
@@ -171,7 +173,7 @@ The demo's, adopted: WhatDwellsBelow-demo's `design/doc-refactor.md` (the recipe
 - The size-tier baselines for every touched file stand at the split sizes; no baseline for a file a job reads stands raised above that file's post-split size as the split's outcome.
 - No split changes meaning: each landing PR's diff moves prose and fixes links, index rows, and routes entries only, and names its files' before/after sizes; the facade-checklist read-back (every former section cluster covered by the Job table) stands recorded on the PR.
 
-### Filing 2 — the form item
+### Filing 2 — the form item (GR #1647)
 
 **Title:** adding-a-command is a procedure, not a door: it lives as a section of the owning tool's manual
 
