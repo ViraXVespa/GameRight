@@ -63,7 +63,7 @@ class CliDispatchTests(unittest.TestCase):
         assert code == 0 and "signal" in out
 
         code, out = _run(["signal", "setup"], logs)
-        assert code == 0 and "RESULT INFO" in out and "steps=5" in out
+        assert code == 0 and "RESULT INFO" in out and "steps=6" in out
 
         root = self.tmp_path / "deployment"
         code, out = _run(
