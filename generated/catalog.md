@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 209 commands · sha256: c12a26a3ee3ee4e3b5ac31a3aa120b820f9af46af43877e7fcbab00543ebbcc5
+Producer: gameright 0.3.9 · registry: 210 commands · sha256: 0ab4837de5cb6b1a84f14a7fac79547680a1381dd79dee3c2624f86a59fe66a0
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2239,6 +2239,17 @@ Arguments:
 Describe the signal phase group and list its commands.
 
 Arguments: none.
+
+### `gameright signal adapter`
+
+One cycle of a surface's Surface Adapter process (issue #1723): poll the surface's input into the journal through its drivers, and print the notices its realization derives from the cycle's own events.
+
+Arguments:
+
+- `--surface` (option, str, default muse) — The surface whose Adapter runs (default muse). A surface is added by registering its drivers, never by forking the app.
+- `--root` (option, str) — The surface's input root (the driver's default if unnamed; for Muse, the agents root).
+- `--journal` (option, str) — Journal path to append the cycle's events to (without one, events are derived, not appended).
+- `--state` (option, str) — Cursor state file, kept across cycles and restarts.
 
 ### `gameright signal board-reconcile`
 
