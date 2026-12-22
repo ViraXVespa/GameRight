@@ -1721,7 +1721,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 47853,
+    "bytes": 53391,
     "raises": [
       {
         "from": 28449,
@@ -1788,6 +1788,12 @@
         "to": 47853,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
+      },
+      {
+        "from": 47853,
+        "to": 53391,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, and the manual's section",
+        "issue": "#1731"
       }
     ]
   },
@@ -1797,7 +1803,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 22526,
+    "bytes": 24681,
     "raises": [
       {
         "from": 15116,
@@ -1858,6 +1864,12 @@
         "to": 22526,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
+      },
+      {
+        "from": 22526,
+        "to": 24681,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, and the manual's section",
+        "issue": "#1731"
       }
     ]
   },
@@ -1999,7 +2011,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
-    "bytes": 21760,
+    "bytes": 22219,
     "raises": [
       {
         "from": 18245,
@@ -2024,12 +2036,18 @@
         "to": 21760,
         "reason": "GR #1729: claiming at the trigger \u2014 the new claiming derivation module in the signal package, and the signal component growth it and its suite carry; the core component shrinks by the retired claim gate and journal append leg",
         "issue": "#1729"
+      },
+      {
+        "from": 21760,
+        "to": 22219,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, and the manual's section",
+        "issue": "#1731"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
-    "bytes": 38692,
+    "bytes": 39164,
     "raises": [
       {
         "from": 18674,
@@ -2060,6 +2078,12 @@
         "to": 38692,
         "reason": "GR #1729: claiming at the trigger \u2014 the new claiming derivation module in the signal package, and the signal component growth it and its suite carry; the core component shrinks by the retired claim gate and journal append leg",
         "issue": "#1729"
+      },
+      {
+        "from": 38692,
+        "to": 39164,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, and the manual's section",
+        "issue": "#1731"
       }
     ]
   },
@@ -2343,7 +2367,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/standing.py",
-    "bytes": 37800,
+    "bytes": 39295,
     "raises": [
       {
         "from": null,
@@ -2398,6 +2422,12 @@
         "to": 37800,
         "reason": "GR #1729 third merge-up: the claiming build composed over current main (GR #1728 landed since the last merge-up); the union of both sides raise records carried whole and the composed growth recorded under this pair",
         "issue": "#1729"
+      },
+      {
+        "from": 37800,
+        "to": 39295,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, and the manual's section",
+        "issue": "#1731"
       }
     ]
   },
@@ -2558,6 +2588,18 @@
         "to": 34051,
         "reason": "README.md",
         "issue": "#1436"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/worktreepool.py",
+    "bytes": 30738,
+    "raises": [
+      {
+        "from": null,
+        "to": 30738,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, and the manual's section",
+        "issue": "#1731"
       }
     ]
   },
@@ -3088,6 +3130,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_worktreepool.py",
+    "bytes": 12306,
+    "raises": [
+      {
+        "from": null,
+        "to": 12306,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, and the manual's section",
+        "issue": "#1731"
+      }
+    ]
+  },
+  {
     "component": "core",
     "bytes": 5462361,
     "raises": [
@@ -3303,7 +3357,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2247639,
+    "bytes": 2301321,
     "raises": [
       {
         "from": 1430600,
@@ -3574,6 +3628,12 @@
         "to": 2247639,
         "reason": "GR #1725 merge-up: the Surface Realizer build composed over current main (GR #1687 landed since the branch point); the union of both sides' raise records carried whole and the composed growth recorded under this pair \u2014 surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
         "issue": "#1725"
+      },
+      {
+        "from": 2247639,
+        "to": 2301321,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, and the manual's section",
+        "issue": "#1731"
       }
     ]
   }

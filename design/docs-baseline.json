@@ -1181,7 +1181,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 113030,
+    "bytes": 115570,
     "raises": [
       {
         "from": null,
@@ -1638,6 +1638,12 @@
         "to": 113030,
         "reason": "the Surface Realizer build (GR #1725): surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
         "issue": "#1725"
+      },
+      {
+        "from": 113030,
+        "to": 115570,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, and the manual's section",
+        "issue": "#1731"
       }
     ]
   },
@@ -2321,7 +2327,7 @@
   },
   {
     "component": "guides",
-    "bytes": 927875,
+    "bytes": 930415,
     "raises": [
       {
         "from": null,
@@ -3294,6 +3300,12 @@
         "to": 927875,
         "reason": "the Surface Realizer build (GR #1725): surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
         "issue": "#1725"
+      },
+      {
+        "from": 927875,
+        "to": 930415,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, and the manual's section",
+        "issue": "#1731"
       }
     ]
   },
