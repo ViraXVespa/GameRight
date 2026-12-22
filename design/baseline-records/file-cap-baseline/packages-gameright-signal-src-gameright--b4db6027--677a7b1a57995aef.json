@@ -1,0 +1,41 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainschema.py"
+  },
+  "after": [
+    "c04bfab5bd7e79b985de855caee8e0d814777acf427344b3f948d1f6087c7f7e",
+    "c6c52524d1cf920f59e3b1f046ac95b626eece78e2a9cb636a631aaaaddea5b8"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainschema.py",
+    "bytes": 31342,
+    "raises": [
+      {
+        "from": null,
+        "to": 23412,
+        "reason": "the domain schema build's two new files stand at their built size",
+        "issue": "#1764"
+      },
+      {
+        "from": 23412,
+        "to": 25149,
+        "reason": "GR #1765: the write side of the settled SQL design \u2014 domainwrite.py new, the domainschema parentage completion, its tests, and the signal manual's write-side section; the feature's own substance, no slack to cut",
+        "issue": "#1765"
+      },
+      {
+        "from": 25149,
+        "to": 29764,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      },
+      {
+        "from": 29764,
+        "to": 31342,
+        "reason": "GR #1802 merge-up resolve, the second pair: the merged domainschema.py carries both columns' standing-table forms \u2014 the corpus rows' updated_at (GR #1802) and the relay flag's direction_relay_id (GR #1821) \u2014 composed in the schema's statement order; the union's size is the merged file's own",
+        "issue": "#1802"
+      }
+    ]
+  }
+}
