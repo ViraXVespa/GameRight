@@ -50,7 +50,7 @@
       {
         "from": 56047,
         "to": 56099,
-        "reason": "file-cap",
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
       }
     ]
@@ -90,7 +90,7 @@
       {
         "from": 160670,
         "to": 161348,
-        "reason": "file-cap",
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
       }
     ]
@@ -182,7 +182,7 @@
       {
         "from": 26903,
         "to": 31985,
-        "reason": "file-cap",
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
       }
     ]
@@ -193,14 +193,8 @@
     "raises": [
       {
         "from": null,
-        "to": 10066,
-        "reason": "file-cap",
-        "issue": "#1717"
-      },
-      {
-        "from": 10066,
         "to": 11322,
-        "reason": "file-cap",
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
       }
     ]
@@ -790,7 +784,7 @@
       {
         "from": 14075,
         "to": 16967,
-        "reason": "file-cap",
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
       }
     ]
@@ -1110,7 +1104,7 @@
       {
         "from": 18987,
         "to": 19412,
-        "reason": "file-cap",
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
       }
     ]
@@ -1140,7 +1134,7 @@
       {
         "from": 231813,
         "to": 249452,
-        "reason": "file-cap",
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
       }
     ]
@@ -1202,7 +1196,7 @@
       {
         "from": 137135,
         "to": 142830,
-        "reason": "file-cap",
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
       }
     ]
@@ -1214,7 +1208,7 @@
       {
         "from": 15876,
         "to": 16152,
-        "reason": "file-cap",
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
       }
     ]
@@ -1238,7 +1232,7 @@
       {
         "from": 14145,
         "to": 14421,
-        "reason": "file-cap",
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
       }
     ]
@@ -2953,20 +2947,8 @@
       },
       {
         "from": 5424500,
-        "to": 5443270,
-        "reason": "file-cap",
-        "issue": "#1717"
-      },
-      {
-        "from": 5443270,
         "to": 5444526,
-        "reason": "file-cap",
-        "issue": "#1717"
-      },
-      {
-        "from": 5444526,
-        "to": 8733750,
-        "reason": "file-cap",
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
       }
     ]
@@ -2983,14 +2965,8 @@
       },
       {
         "from": 885773,
-        "to": 909532,
-        "reason": "file-cap",
-        "issue": "#1717"
-      },
-      {
-        "from": 909532,
-        "to": 1428423,
-        "reason": "file-cap",
+        "to": 910084,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
       }
     ]
