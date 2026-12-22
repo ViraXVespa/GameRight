@@ -607,14 +607,14 @@ def render_site(
 # over the window every figure's label names.
 #
 # The door/job groupings (#1162, the step #1080's landing
-# record denominated and the supply #1157 stood up) draw
+# record named and the supply #1157 stood up) draw
 # on that form: a desk's workers stand banded by their
 # standing door — the dispatch batch its desk stated on
 # its lifecycle emissions (the envelope's `door` field) —
 # a labelled sub-band per door in the desk's own column,
 # its workers under their line, the door's name in plain
 # words as the dispatching desk stated it. The composition
-# is denominated in docs/signal.md: door first (a door's
+# is stated in docs/signal.md: door first (a door's
 # place derives from its earliest standing worker's
 # standing order, its name breaking a tie), phase distance
 # within the door's band, the slots ordering within a
@@ -662,9 +662,9 @@ def render_site(
 # the mode stands off in every viewing this page
 # serves, and the moment the mode was set in a viewing
 # stands as the mode's moment in it. The mode is
-# denominated as exactly what it is, a viewing state
+# named as exactly what it is, a viewing state
 # and no kind of access control (docs/signal.md states
-# the mode's whole denomination). The journal's
+# the mode's whole naming). The journal's
 # direction events
 # (principal.directed: who she directed, at what, and the
 # receiving desk's authored summary as the line) are not
@@ -817,7 +817,7 @@ def render_site(
 # switch and stand by default wherever worker forms
 # stand (GR #1464), in GR #1455's distinct form when
 # that build lands. The Orchestrator takes the circle its own
-# table has always denominated, so root, convening, and
+# table has always named, so root, convening, and
 # desk stand as three forms. And the state answers'
 # view_scope (GR #1323) is honored in the drawing: a
 # desk the scope does not name does not stand — in the
@@ -3058,9 +3058,9 @@ function linePastLabel(label, line) {
 // its thread's status title — the runtime's generated
 // presentation of the work, not the worker's authored line
 // and not the journal's own activity. It ages out
-// denominatedly: it stands while its event is within
+// as stated: it stands while its event is within
 // SCREEN_FRESH_MS of the page's render clock — three poll
-// cycles at the poller's denominated five-minute cadence —
+// cycles at the poller's stated five-minute cadence —
 // and past that it no longer stands as current; the face
 // falls back to the supplies above.
 const SCREEN_FRESH_MS = 15 * 60 * 1000;
@@ -3943,7 +3943,7 @@ window.addEventListener("popstate", () => {
 // state, in plain words, so the Author can see every signal
 // as it happens and diagnose from the page. The census —
 // each trigger's identity, its journal presence, and its
-// gap — stands denominated in docs/signal.md and on #1173's
+// gap — stands recorded in docs/signal.md and on #1173's
 // face; this table is its page form, in census order.
 //
 // A trigger's firing is a `trigger.fired` event in the
@@ -3962,7 +3962,7 @@ window.addEventListener("popstate", () => {
 // served, and a trigger with no firing in the feed's window
 // reads as never fired, not as absent. A cyclic trigger
 // traces at a coarser cadence than its cycle (the census's
-// denomination, so the journal carries traces, not floods);
+// stated scale, so the journal carries traces, not floods);
 // its row reads stale when its last firing stands older
 // than its stated trace span, and a refused or failed
 // outcome stands as the row's state until a later firing
@@ -6846,7 +6846,7 @@ function nodeGroup(n) {
   let shape;
   if (n.kind === "root") {
     // The Orchestrator's own form (GR #1344): the circle
-    // its table has always denominated — dark with its
+    // its table has always named — dark with its
     // light edge, at the root's standing size — so the
     // root, a convening (the dark square), and a desk
     // (its colour's square) stand as three forms,
@@ -7483,7 +7483,7 @@ function zoomViewAt(mx, my, f) {
 // its associated PR named where the journal ties one to it.
 // The screen text joins at exactly this function (#1169):
 // the activity poller — an agent-mediated poll of the
-// runtime's activity records, on a denominated five-minute
+// runtime's activity records, on a stated five-minute
 // cadence — carries per-agent title and status keyed by
 // agent id into the journal as worker screen events, and
 // where one names a worker, its title takes the place of
