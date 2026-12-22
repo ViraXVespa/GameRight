@@ -135,7 +135,7 @@ from .cisetup import (
     render_toolset,
 )
 from .changelog import parse_diff
-from .found import Found, _git, _missing_root, _root, git_stand_down
+from .found import Found, _git, _ignored_paths, _missing_root, _root, git_stand_down
 from .mergeregen import GeneratedSurface, _pattern_matches, surface_generated
 
 __all__ = [
@@ -889,10 +889,19 @@ def commit_render_run(root: Path) -> Found:
             candidates.append(README_REL)
     candidates = sorted(set(candidates))
     index_paths = set(staged)
+    # The staging set is the surfaces this act owns, never
+    # the tree's ignored derived outputs (issue #1800): a
+    # derived output standing unversioned under issue
+    # #1747's settled form is not named into the add,
+    # because git refuses an add that names an ignored
+    # path, and the refusal would fail a commit whose
+    # regeneration stands.
+    ignored = _ignored_paths(top, candidates)
     addable = [
         rel
         for rel in candidates
-        if (top / rel).is_file() or rel in index_paths
+        if rel not in ignored
+        and ((top / rel).is_file() or rel in index_paths)
     ]
     if addable:
         code, _out, err = _git(top, "add", "--", *addable)
