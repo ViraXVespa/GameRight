@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainschema.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainschema.py",
+    "bytes": 23412,
+    "raises": [
+      {
+        "from": null,
+        "to": 23412,
+        "reason": "the domain schema build's two new files stand at their built size",
+        "issue": "#1764"
+      }
+    ]
+  }
+}
