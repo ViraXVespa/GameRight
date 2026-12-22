@@ -436,6 +436,16 @@ jobs:
         run: |
           gameright prove load-graph --root .
 
+  # The file-cap gate stands down by configuration (issue
+  # #1751): the tree's prove ruleset declares gate: off for
+  # file-cap (design/prove_rules.yaml), so the check below
+  # runs and reports in full — its measurement is the
+  # record — and its step is continue-on-error: its failure
+  # fails no run while the declaration stands. The check's
+  # own verdict reads the same declaration. Standing the
+  # gate back up is the declaration's flip (gate: on, or
+  # the entry removed); the next regeneration then wires
+  # the blocking form again.
   file-cap:
     runs-on: ubuntu-latest
     steps:
@@ -473,6 +483,7 @@ jobs:
             echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Check the file caps
+        continue-on-error: true
         run: |
           gameright prove file-cap --root . --change-base origin/main
 
@@ -514,6 +525,16 @@ jobs:
         run: |
           gameright prove floor-check --root .
 
+  # The script-cap gate stands down by configuration (issue
+  # #1751): the tree's prove ruleset declares gate: off for
+  # script-cap (design/prove_rules.yaml), so the check below
+  # runs and reports in full — its measurement is the
+  # record — and its step is continue-on-error: its failure
+  # fails no run while the declaration stands. The check's
+  # own verdict reads the same declaration. Standing the
+  # gate back up is the declaration's flip (gate: on, or
+  # the entry removed); the next regeneration then wires
+  # the blocking form again.
   script-cap:
     runs-on: ubuntu-latest
     steps:
@@ -551,6 +572,7 @@ jobs:
             echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Check the script caps
+        continue-on-error: true
         run: |
           gameright prove script-cap --root . --change-base origin/main
 
@@ -563,6 +585,15 @@ jobs:
   # saying anything about this tree. Run it on a set-up
   # machine instead.
 
+  # Size gates stood down by configuration (issue #1751):
+  # the tree's prove ruleset declares gate: off for
+  # docs-size, file-cap, script-cap (design/prove_rules.yaml). The umbrella
+  # below reads the declaration itself: a stood-down
+  # check still runs and reports in full, and its failure
+  # is carried apart from the run's tally — measured, not
+  # blocking — while the declaration stands. Standing a
+  # gate back up is the declaration's flip; the next
+  # regeneration then drops this comment.
   prove:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

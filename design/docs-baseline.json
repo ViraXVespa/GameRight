@@ -749,7 +749,7 @@
   },
   {
     "path": "docs/prove.md",
-    "bytes": 72639,
+    "bytes": 73743,
     "raises": [
       {
         "from": 22672,
@@ -954,6 +954,12 @@
         "to": 72639,
         "reason": "The run-plan account in docs/prove.md grows by the standing-verdicts rule's own statement (issue #1652): the design record moves with the change it documents; re-banked under the current pair on the second merge-up.",
         "issue": "#1652"
+      },
+      {
+        "from": 72639,
+        "to": 73743,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
       }
     ]
   },
@@ -2315,7 +2321,7 @@
   },
   {
     "component": "guides",
-    "bytes": 924740,
+    "bytes": 925844,
     "raises": [
       {
         "from": null,
@@ -3282,6 +3288,12 @@
         "to": 924740,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
+      },
+      {
+        "from": 924740,
+        "to": 925844,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
       }
     ]
   },
