@@ -2399,3 +2399,68 @@ widening that delivers the relation events (GR #1769 —
 the shipped handler is this build's), and raw intake:
 no writer stores a signal's raw payload, the draft's
 first open question standing open.
+
+## Corpus population at initialization (GR #1772)
+
+The domain tables stand populated at a signal server's
+initialization by the one act the GitHub boundary law
+reserves for bulk questions: the corpus pull
+(`domaininit.py`). One pass over two paginated
+endpoints — the repository's issues in all states, pull
+requests among them, and its issue comments whole — and
+nothing else: no per-question queries stand anywhere on
+the path, and no schedule repeats the pull. After
+initialization, currency is the signals' alone.
+
+The landing is the write side's own forms, not a path
+of the pull's: each corpus record lands as the delivery
+the ingress would have received for it, judged by
+`domainwrite`'s writer — a plain issue as an `issues`
+delivery, a pull request as a `pull_request` delivery,
+every comment in the order it was made as an
+`issue_comment` delivery against its issue's corpus
+record. The population therefore stands exactly as the
+signals would have stood it, and the relations the
+payloads carry — the claim movements the comments
+carry — land under the one derivation that judges both
+layers, in their own order. A comment whose issue
+stands outside the pulled corpus lands nothing and is
+counted, never guessed at.
+
+The manifest states the measured cost. The specimen
+pull the house ran by hand recorded a rate-counter
+delta of ~10 calls against ~53 pages fetched, and that
+figure stood unverified: a shared pool's counter moves
+for every consumer drawing on it, and its delta is not
+any one pull's cost. The shipped manifest counts what
+the pull itself does — every request issued, by
+endpoint and page, recorded as it is made — and states
+that count as the cost; the counter's before-and-after
+readings (two measurement calls, named as the
+measurement's own) stand beside it as the observation
+they are, and the specimen's figure is named in the
+manifest as superseded by the measurement. One change
+from the specimen makes the count possible: the
+specimen pulled with `gh api --paginate`, whose output
+merges the pages into a single array per endpoint, so
+no page count stands in its own output (its ~53 pages
+were arithmetic from the totals); the shipped fetcher
+requests each page explicitly, so every request is a
+counted fact of the act itself.
+
+Initialization is the server's first act in two forms.
+`signal populate` is the operator's: it initializes the
+named repos where they stand unpopulated, and under
+`--catch-up` pulls a standing repo whole — the outage
+case, the operator's explicit act, safe because the
+pull is idempotent on the write side's natural keys. A
+deployment declaring `domain_init` in its
+deployment.json has its serve run the same act at
+startup — the schema stood, each watched repo populated
+where it stands unpopulated — before the endpoint
+serves, on the deployment's Postgres database, the
+domain layer's home; a start never re-pulls a standing
+server, and a declaration on a non-Postgres journal is
+refused in plain words rather than honoured in part.
+Standing the capability up on the live deployment is
+the cutover's act (GR #1769), not this build's.
