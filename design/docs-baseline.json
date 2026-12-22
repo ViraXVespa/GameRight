@@ -1181,7 +1181,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 103336,
+    "bytes": 104503,
     "raises": [
       {
         "from": null,
@@ -1593,7 +1593,13 @@
       },
       {
         "from": 101482,
-        "to": 103336,
+        "to": 102649,
+        "reason": "docs-size",
+        "issue": "#1742"
+      },
+      {
+        "from": 102649,
+        "to": 104503,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
       }
@@ -2279,7 +2285,7 @@
   },
   {
     "component": "guides",
-    "bytes": 918271,
+    "bytes": 919438,
     "raises": [
       {
         "from": null,
@@ -3213,7 +3219,13 @@
       },
       {
         "from": 916417,
-        "to": 918271,
+        "to": 917584,
+        "reason": "docs-size",
+        "issue": "#1742"
+      },
+      {
+        "from": 917584,
+        "to": 919438,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
       }

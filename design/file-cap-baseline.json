@@ -1980,6 +1980,18 @@
     "bytes": 22466
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py",
+    "bytes": 14554,
+    "raises": [
+      {
+        "from": null,
+        "to": 14554,
+        "reason": "docs-size",
+        "issue": "#1742"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
     "bytes": 20081,
     "raises": [
@@ -2636,6 +2648,18 @@
     "bytes": 14685
   },
   {
+    "path": "packages/gameright-signal/tests/test_grokdriver.py",
+    "bytes": 11629,
+    "raises": [
+      {
+        "from": null,
+        "to": 11629,
+        "reason": "docs-size",
+        "issue": "#1742"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_health.py",
     "bytes": 17759,
     "raises": [
@@ -3159,7 +3183,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2156951,
+    "bytes": 2183134,
     "raises": [
       {
         "from": 1430600,
@@ -3385,7 +3409,13 @@
       },
       {
         "from": 2130987,
-        "to": 2156951,
+        "to": 2157170,
+        "reason": "docs-size",
+        "issue": "#1742"
+      },
+      {
+        "from": 2157170,
+        "to": 2183134,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
       }
