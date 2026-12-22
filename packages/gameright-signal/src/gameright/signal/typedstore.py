@@ -61,6 +61,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
+import time
 from pathlib import Path
 
 from .journal import journal_backend_for
@@ -151,6 +152,32 @@ _POSTGRES_DDL = tuple(
 )
 
 
+#: The typed open's lock bound (GR #1687, in GR #1685's
+#: proven form on the journal side): every lock the open's
+#: schema window waits for is waited for at most this long
+#: per statement. A window that meets a wedged reader — a
+#: transaction left standing open on a typed table — fails
+#: its statement inside the bound instead of hanging, and
+#: the open retries its window whole up to the attempts
+#: below before refusing with
+#: :class:`TypedStoreOpenLockTimeout`. The bound is the
+#: open's session only; it is lifted before the window
+#: commits, so the serving connection carries none of it.
+OPEN_LOCK_TIMEOUT_SECONDS = 10.0
+OPEN_ATTEMPTS = 3
+OPEN_RETRY_PAUSE_SECONDS = 2.0
+
+
+class TypedStoreOpenLockTimeout(RuntimeError):
+    """The typed store's schema could not be stood inside
+    the open's stated lock bound (GR #1687): a lock the
+    open's window needs stayed held through every bounded
+    attempt — the wedged-reader state, named instead of
+    waited out. Raised by the open; the caller's supervision
+    retries the open whole, and a later open succeeds once
+    the holding transaction closes or is cleared."""
+
+
 class TypedStore:
     """The typed tables over one database: the journal's own,
     by the journal reference that names it."""
@@ -168,8 +195,13 @@ class TypedStore:
                     "pip install 'gameright-signal[postgres]'"
                 ) from exc
             self._pg = True
+            self._lock_not_available = psycopg.errors.LockNotAvailable
             self._db = psycopg.connect(str(ref))
-            ddl = _POSTGRES_DDL
+            try:
+                self._open_schema(_POSTGRES_DDL)
+            except Exception:
+                self._db.close()
+                raise
         else:
             self._pg = False
             path = Path(str(ref))
@@ -180,11 +212,54 @@ class TypedStore:
             self._db.execute("PRAGMA journal_mode=WAL")
             self._db.execute("PRAGMA busy_timeout=30000")
             self._db.execute("PRAGMA foreign_keys=ON")
-            ddl = _SQLITE_DDL
-        for statement in ddl:
-            self._db.execute(statement)
-        self._ensure_issue_body()
-        self._db.commit()
+            for statement in _SQLITE_DDL:
+                self._db.execute(statement)
+            self._ensure_issue_body()
+            self._db.commit()
+
+    # -- the open's schema window (GR #1687) ---------------
+    # The open stands its schema inside a stated lock
+    # bound, in GR #1685's proven form: the window whole is
+    # retried on a lock timeout — its statements are
+    # idempotent, so a retry re-states nothing that landed —
+    # and exhaustion of the attempts is the named refusal.
+    # The window's one lock a standing reader blocks is the
+    # body column's ALTER (AccessExclusive on typed_issues);
+    # before this bound an open that owed it queued behind
+    # any reader resting idle in transaction on the typed
+    # tables, without limit.
+
+    def _open_schema(self, ddl) -> None:
+        """Stand the schema, inside the open's stated lock
+        bound: the window whole is retried on a lock timeout,
+        and exhaustion of the attempts is the named
+        refusal."""
+        for attempt in range(OPEN_ATTEMPTS):
+            try:
+                self._db.execute(
+                    f"SET lock_timeout = '{OPEN_LOCK_TIMEOUT_SECONDS:.0f}s'")
+                for statement in ddl:
+                    self._db.execute(statement)
+                self._ensure_issue_body()
+                # The bound was the open's; the serving
+                # connection carries none of it.
+                self._db.execute("SET lock_timeout = '0'")
+                self._db.commit()
+                return
+            except self._lock_not_available:
+                try:
+                    self._db.rollback()
+                except Exception:
+                    pass  # the refusal below names the state
+                if attempt + 1 < OPEN_ATTEMPTS:
+                    time.sleep(OPEN_RETRY_PAUSE_SECONDS)
+        raise TypedStoreOpenLockTimeout(
+            "the typed store's schema could not be stood inside "
+            f"{OPEN_ATTEMPTS} bounded attempts "
+            f"({OPEN_LOCK_TIMEOUT_SECONDS:.0f}s per lock wait): "
+            "a lock the open's window needs stayed held — a "
+            "reader transaction stands open on the typed "
+            "tables (GR #1687)")
 
     # -- plumbing ------------------------------------------
 
@@ -196,6 +271,20 @@ class TypedStore:
 
     def _commit(self) -> None:
         self._db.commit()
+
+    def _close_read(self) -> None:
+        """End a read's transaction (GR #1687, in GR #1685's
+        proven form): the driver leaves a read's transaction
+        open until a commit or rollback, and an open
+        transaction holds the locks its reads took — the
+        store's own readers rested in that state between
+        operations, and an open-time ALTER needing a typed
+        table's exclusive lock queued behind them without
+        bound. A read has nothing to keep, so it rolls back:
+        the connection returns to idle holding nothing. On
+        the SQLite branch no transaction stands open after a
+        read, and the rollback is the no-op it is there."""
+        self._db.rollback()
 
     def _ensure_issue_body(self) -> None:
         """A database created before the body column gains it.
@@ -280,6 +369,7 @@ class TypedStore:
                 " WHERE repo = ? ORDER BY label",
                 (repo,),
             ).fetchall()
+            self._close_read()
         by_number: dict[int, list[str]] = {}
         for number, label in label_rows:
             by_number.setdefault(int(number), []).append(str(label))
@@ -306,6 +396,7 @@ class TypedStore:
             row = self._exec(
                 "SELECT COUNT(*) FROM typed_issues WHERE repo = ?", (repo,)
             ).fetchone()
+            self._close_read()
         return int(row[0]) == 0
 
     # -- claims ----------------------------------------------
@@ -347,6 +438,7 @@ class TypedStore:
                     "SELECT DISTINCT repo FROM typed_issues"
                 ).fetchall()
             }
+            self._close_read()
         by_tail: dict[str, str] = {}
         for full in known:
             by_tail.setdefault(full.rsplit("/", 1)[-1], full)
@@ -395,11 +487,13 @@ class TypedStore:
             row = self._exec(
                 "SELECT chat_id FROM typed_desks WHERE desk = ?", (desk,)
             ).fetchone()
+            self._close_read()
         return str(row[0]) if row and row[0] else None
 
     def desks(self) -> list[dict]:
         with self._lock:
             rows = self._exec("SELECT desk, chat_id FROM typed_desks ORDER BY desk").fetchall()
+            self._close_read()
         return [{"desk": str(d), "chat_id": str(c)} for d, c in rows]
 
     def add_delivery(self, *, desk: str, kind: str, summary: str,
@@ -435,6 +529,7 @@ class TypedStore:
         sql += " ORDER BY id"
         with self._lock:
             rows = self._exec(sql, params).fetchall()
+            self._close_read()
         return [
             {"id": int(i), "desk": d, "chat_id": c, "kind": k, "summary": s,
              "refs": json.loads(r or "{}"), "created_at": float(at or 0.0)}
@@ -479,6 +574,7 @@ class TypedStore:
                 " WHERE component = ? ORDER BY id DESC LIMIT 1",
                 (component,),
             ).fetchone()
+            self._close_read()
         if row is None:
             return None
         return {"at": float(row[0]), "outcome": str(row[1]),
@@ -494,6 +590,7 @@ class TypedStore:
                 " WHERE component = ?",
                 (component,),
             ).fetchone()
+            self._close_read()
         return int(row[0] or 0)
 
     # -- the component registry (GR #1560's carried mechanism) --
@@ -527,6 +624,7 @@ class TypedStore:
             rows = self._exec(
                 "SELECT name, kind, detail FROM typed_components ORDER BY name"
             ).fetchall()
+            self._close_read()
         return [{"name": str(n), "kind": str(k), "detail": str(d)} for n, k, d in rows]
 
     def drawn_set(self) -> dict:

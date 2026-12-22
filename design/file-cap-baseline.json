@@ -2505,7 +2505,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/typedstore.py",
-    "bytes": 23920,
+    "bytes": 28315,
     "raises": [
       {
         "from": null,
@@ -2524,6 +2524,12 @@
         "to": 25981,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 23920,
+        "to": 28315,
+        "reason": "GR #1687: the typed store's transaction cure in GR #1685's proven form and its DSN-gated proof tests \u2014 the module's growth banked with its tests",
+        "issue": "#1687"
       }
     ]
   },
@@ -3046,6 +3052,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_typedstore.py",
+    "bytes": 14874,
+    "raises": [
+      {
+        "from": null,
+        "to": 14874,
+        "reason": "GR #1687: the typed store's transaction cure in GR #1685's proven form and its DSN-gated proof tests \u2014 the module's growth banked with its tests",
+        "issue": "#1687"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_workerset.py",
     "bytes": 20983,
     "raises": [
@@ -3273,7 +3291,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2213951,
+    "bytes": 2225666,
     "raises": [
       {
         "from": 1430600,
@@ -3532,6 +3550,12 @@
         "to": 2213951,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
+      },
+      {
+        "from": 2213951,
+        "to": 2225666,
+        "reason": "GR #1687: the typed store's transaction cure in GR #1685's proven form and its DSN-gated proof tests \u2014 the module's growth banked with its tests",
+        "issue": "#1687"
       }
     ]
   }
