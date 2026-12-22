@@ -156,6 +156,33 @@ in :mod:`gameright.core.cideviations`; generation still
 renders the undeviated pair, and the write paths here
 are unchanged.
 
+The same register carries the tree's remainder records
+(issue #1734): ``[[remainder]]`` entries naming the
+hand-owned workflows that stand outside the generated
+set and interact with it — their file, their class in
+the tree's own words, and their reason. The drift read
+judges them beside the deviations: each named file must
+stand in the tree, the records in effect are named on a
+passing read, and a record whose file has gone is a
+named stale finding, so the register and the tree's
+workflow files agree or the read says where they do
+not. Remainders never enter the render — they are the
+register's account of the hand-owned remainder, not an
+instruction to generation.
+
+The checks workflow the generator emits carries the
+classify form (issue #1734, its rendering in
+:mod:`gameright.core.ciworkflow`): where the tree's
+affected-tests surface earns its job, a ``changes`` job
+stands ahead of the jobs, classifying each pull request's
+changed paths, and the suite-running job's steps stand
+down inside it when the change stands entirely in the
+no-tests class — the classify job of the harness's own
+hand-written ci.yml (issue #1399) adopted into the
+generator, fail-safe and inside the run, so the form a
+regeneration propagates is the form the harness's own
+repo proved by hand.
+
 The auto-render's authoring role stands retired (issues
 #1307, #1308): the workflow that re-rendered the tree's
 generated surfaces on every push to the default branch
@@ -260,8 +287,10 @@ from . import __version__, contract
 from .cideviations import (
     DECLARATIONS_REL,
     deviated_render,
+    judge_remainders,
     judge_workflow,
     read_deviations,
+    read_remainders,
     unchecked_deviations,
 )
 from .ciform import CiForm, CoupledForm, HomeForm, detect_ci_form
@@ -1861,13 +1890,19 @@ def _check_ci(
         checks.append((AUTORENDER_WORKFLOW_REL, "", existing))
 
     deviations, deviation_problems = read_deviations(root)
-    if deviation_problems:
+    remainders, remainder_problems = read_remainders(root)
+    declaration_problems = deviation_problems + [
+        problem
+        for problem in remainder_problems
+        if problem not in deviation_problems
+    ]
+    if declaration_problems:
         lines = [
             f"The tree's declared CI deviations "
             f"({DECLARATIONS_REL}) could not be read, so the "
             "drift read cannot judge against them:"
         ]
-        lines += [f"  problem: {problem}" for problem in deviation_problems]
+        lines += [f"  problem: {problem}" for problem in declaration_problems]
         lines.append(
             "Fix the declaration named above, then run the "
             "check again. Nothing was written."
@@ -1957,6 +1992,23 @@ def _check_ci(
     if unchecked:
         lines += unchecked
         error = error or "deviation-stale"
+    # The remainder records (issue #1734): the register's
+    # account of the hand-owned workflows standing outside
+    # the generated set — each named file must stand in
+    # the tree, and the records in effect are named here.
+    remainder_lines, remainders_in_effect, remainder_error = (
+        judge_remainders(root, remainders)
+    )
+    lines += remainder_lines
+    if remainder_error:
+        error = error or remainder_error
+    if remainders_in_effect:
+        fields = {
+            **fields,
+            "remainders": ",".join(
+                f"{r.file}:{r.kind}" for r in remainders_in_effect
+            ),
+        }
     if "deps" in fields["surfaces"].split(","):
         lines.append(DEPS_NOTE)
     if "showcase" in fields["surfaces"].split(","):

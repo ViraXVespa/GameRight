@@ -149,21 +149,22 @@ class StateRouteTests(unittest.TestCase):
                 repo="ViraXVespa/GameRight",
                 refs={"trigger": ["wiring-consumer", "router-listen",
                                   "staffing"][i % 3],
-                      "outcome": "delivered", "detail": ""},
+                      "outcome": "failed", "detail": ""},
                 summary="trigger fired"))
         with urllib.request.urlopen(
                 f"http://127.0.0.1:{self.port}/state", timeout=60) as r:
             full_body = r.read()
         full = json.loads(full_body)
         # Three triggers, each fired many times: the standing
-        # row is the latest firing per trigger and repo.
+        # row is the latest tracked firing per trigger and
+        # repo (the failed firings, GR #1728).
         self.assertEqual(len(full["state"]["triggers"]["fired"]), 3)
         cursor = full["latest"]
         self.journal.append(event(
             "tf-new", "trigger.fired", time.time(),
             repo="ViraXVespa/GameRight",
             refs={"trigger": "wiring-consumer",
-                  "outcome": "delivered", "detail": ""},
+                  "outcome": "failed", "detail": ""},
             summary="trigger fired"))
         with urllib.request.urlopen(
                 f"http://127.0.0.1:{self.port}/state?from_seq={cursor}",
