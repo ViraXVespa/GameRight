@@ -1,95 +1,95 @@
 [
-  {
-    "path": "CHANGELOG.md",
-    "bytes": 915854,
-    "raises": [
-      {
-        "from": 454098,
-        "to": 462760,
-        "reason": "CHANGELOG.md growth is the assembled 0.3.1 release section itself (7 entries, PR #542) \u2014 the standing release-completion banking, as at 0.3.0 (PR #529) and 0.2.5 (PR #490)",
-        "issue": "#542"
-      },
-      {
-        "from": 462760,
-        "to": 480469,
-        "reason": "CHANGELOG.md growth is the assembled 0.3.2 release section itself (12 entries, PR #576) \u2014 the standing release-completion banking, as at 0.3.1 (PR #542), 0.3.0 (PR #529) and 0.2.5 (PR #490)",
-        "issue": "#576"
-      },
-      {
-        "from": 480285,
-        "to": 481869,
-        "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
-        "issue": "#850"
-      },
-      {
-        "from": 481869,
-        "to": 716879,
-        "reason": "The 0.3.3 release section assembled into CHANGELOG.md: 186 entries under the new heading \u2014 the release's own growth, declared in the release change",
-        "issue": "#887"
-      },
-      {
-        "from": 716879,
-        "to": 722547,
-        "reason": "The 0.3.4 release section assembled into CHANGELOG.md: 8 entries under the new heading \u2014 the release's own growth, declared in the release change",
-        "issue": "#910"
-      },
-      {
-        "from": 722251,
-        "to": 845537,
-        "reason": "The 0.3.5 release assembles 132 changelog entries into CHANGELOG.md (issue #1139); the growth is the release's own record.",
-        "issue": "#1139"
-      },
-      {
-        "from": 845537,
-        "to": 846406,
-        "reason": "The 0.3.5 release section grows by the dock-width specimen entry consumed from PR #1202 (issue #1139); the growth is the release's own record.",
-        "issue": "#1139"
-      },
-      {
-        "from": 846406,
-        "to": 867906,
-        "reason": "the 0.3.6 release assembles its section into CHANGELOG.md \u2014 the changelog grows by its own releases, and this cut's 21 entries are that growth",
-        "issue": "#1255"
-      },
-      {
-        "from": 867906,
-        "to": 868778,
-        "reason": "the 0.3.6 section takes up the trigger-routing entry (issue #1246) that landed on main after the assembly \u2014 the release leaves no entries pending, so its text joins the section and the changelog grows by it",
-        "issue": "#1255"
-      },
-      {
-        "from": 868778,
-        "to": 870822,
-        "reason": "the 0.3.6 section takes up two more entries that landed on main after the assembly (Batch C's lane labels and light cards, the auto-render's one-board passes) \u2014 the release leaves no entries pending, so their text joins the section and the changelog grows by it",
-        "issue": "#1255"
-      },
-      {
-        "from": 870822,
-        "to": 881889,
-        "reason": "Release 0.3.7 (issue #1291): the assembled 0.3.7 section grows CHANGELOG.md and the version stamp grows README.md; the growth is the release's own, declared in the release's act",
-        "issue": "#1291"
-      },
-      {
-        "from": 881889,
-        "to": 887226,
-        "reason": "Release 0.3.8 (GR #1305): the assembled 0.3.8 section grows CHANGELOG.md; the roadmap render's re-derivation re-measures the docs surface.",
-        "issue": "#1305"
-      },
-      {
-        "from": 887226,
-        "to": 906275,
-        "reason": "docs-size",
-        "issue": "#1359"
-      },
-      {
-        "from": 906275,
-        "to": 915854,
-        "reason": "0.3.9 release assembly: the CHANGELOG section grows by the six entries the gate gained \u2014 20 entries assembled on the merge-up",
-        "issue": "#1359"
-      }
-    ]
-  },
-  {
+ {
+  "path": "CHANGELOG.md",
+  "bytes": 915854,
+  "raises": [
+   {
+    "from": 454098,
+    "to": 462760,
+    "reason": "CHANGELOG.md growth is the assembled 0.3.1 release section itself (7 entries, PR #542) \u2014 the standing release-completion banking, as at 0.3.0 (PR #529) and 0.2.5 (PR #490)",
+    "issue": "#542"
+   },
+   {
+    "from": 462760,
+    "to": 480469,
+    "reason": "CHANGELOG.md growth is the assembled 0.3.2 release section itself (12 entries, PR #576) \u2014 the standing release-completion banking, as at 0.3.1 (PR #542), 0.3.0 (PR #529) and 0.2.5 (PR #490)",
+    "issue": "#576"
+   },
+   {
+    "from": 480285,
+    "to": 481869,
+    "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
+    "issue": "#850"
+   },
+   {
+    "from": 481869,
+    "to": 716879,
+    "reason": "The 0.3.3 release section assembled into CHANGELOG.md: 186 entries under the new heading \u2014 the release's own growth, declared in the release change",
+    "issue": "#887"
+   },
+   {
+    "from": 716879,
+    "to": 722547,
+    "reason": "The 0.3.4 release section assembled into CHANGELOG.md: 8 entries under the new heading \u2014 the release's own growth, declared in the release change",
+    "issue": "#910"
+   },
+   {
+    "from": 722251,
+    "to": 845537,
+    "reason": "The 0.3.5 release assembles 132 changelog entries into CHANGELOG.md (issue #1139); the growth is the release's own record.",
+    "issue": "#1139"
+   },
+   {
+    "from": 845537,
+    "to": 846406,
+    "reason": "The 0.3.5 release section grows by the dock-width specimen entry consumed from PR #1202 (issue #1139); the growth is the release's own record.",
+    "issue": "#1139"
+   },
+   {
+    "from": 846406,
+    "to": 867906,
+    "reason": "the 0.3.6 release assembles its section into CHANGELOG.md \u2014 the changelog grows by its own releases, and this cut's 21 entries are that growth",
+    "issue": "#1255"
+   },
+   {
+    "from": 867906,
+    "to": 868778,
+    "reason": "the 0.3.6 section takes up the trigger-routing entry (issue #1246) that landed on main after the assembly \u2014 the release leaves no entries pending, so its text joins the section and the changelog grows by it",
+    "issue": "#1255"
+   },
+   {
+    "from": 868778,
+    "to": 870822,
+    "reason": "the 0.3.6 section takes up two more entries that landed on main after the assembly (Batch C's lane labels and light cards, the auto-render's one-board passes) \u2014 the release leaves no entries pending, so their text joins the section and the changelog grows by it",
+    "issue": "#1255"
+   },
+   {
+    "from": 870822,
+    "to": 881889,
+    "reason": "Release 0.3.7 (issue #1291): the assembled 0.3.7 section grows CHANGELOG.md and the version stamp grows README.md; the growth is the release's own, declared in the release's act",
+    "issue": "#1291"
+   },
+   {
+    "from": 881889,
+    "to": 887226,
+    "reason": "Release 0.3.8 (GR #1305): the assembled 0.3.8 section grows CHANGELOG.md; the roadmap render's re-derivation re-measures the docs surface.",
+    "issue": "#1305"
+   },
+   {
+    "from": 887226,
+    "to": 906275,
+    "reason": "docs-size",
+    "issue": "#1359"
+   },
+   {
+    "from": 906275,
+    "to": 915854,
+    "reason": "0.3.9 release assembly: the CHANGELOG section grows by the six entries the gate gained \u2014 20 entries assembled on the merge-up",
+    "issue": "#1359"
+   }
+  ]
+ },
+ {
     "path": "README.md",
     "bytes": 16998,
     "raises": [
@@ -209,7 +209,7 @@
       }
     ]
   },
-  {
+ {
     "path": "ROADMAP.md",
     "bytes": 44933,
     "raises": [
@@ -383,37 +383,37 @@
       }
     ]
   },
-  {
-    "path": "design/course-correction-working-list.md",
-    "bytes": 10275,
-    "raises": [
-      {
-        "from": null,
-        "to": 8478,
-        "reason": "design/course-correction-working-list.md enters the measured set at 8478 bytes carrying the plan steps 80/81 completion record (PR #1431) \u2014 the working list is the plan's living record and its growth is the record's own; first entry banked deliberately, future growth raises on the same terms",
-        "issue": "#1413"
-      },
-      {
-        "from": 8478,
-        "to": 8860,
-        "reason": "design/course-correction-working-list.md grows to record the handoff form's settlement on the Author's word (2026-12-19), closing this list's own open item; the working list is the plan's living record and its growth is the record's own",
-        "issue": "#1431"
-      },
-      {
-        "from": 8860,
-        "to": 9070,
-        "reason": "design/course-correction-working-list.md grows: its step-85 entry takes the step's cured text from the multi-house re-audit (the playing as sessions under this house's carried form, not a stand-in for a Build or Bot session)",
-        "issue": "#1431"
-      },
-      {
-        "from": 9070,
-        "to": 10275,
-        "reason": "design/course-correction-working-list.md grows to carry the 2026-12-19 evening refresh: its state sections re-derived from the boards (steps 48, 50, 51, 52 landed on their DepthDriver records; steps 30\u201334 landed and step 35 decided in the house's surfaces; steps 19\u201320 at their deployed form; steps 22 and 24 as their producing acts) \u2014 the working list is the plan's living record and its growth is the record's own (PR #1468)",
-        "issue": "#1468"
-      }
-    ]
-  },
-  {
+ {
+  "path": "design/course-correction-working-list.md",
+  "bytes": 10275,
+  "raises": [
+   {
+    "from": null,
+    "to": 8478,
+    "reason": "design/course-correction-working-list.md enters the measured set at 8478 bytes carrying the plan steps 80/81 completion record (PR #1431) \u2014 the working list is the plan's living record and its growth is the record's own; first entry banked deliberately, future growth raises on the same terms",
+    "issue": "#1413"
+   },
+   {
+    "from": 8478,
+    "to": 8860,
+    "reason": "design/course-correction-working-list.md grows to record the handoff form's settlement on the Author's word (2026-12-19), closing this list's own open item; the working list is the plan's living record and its growth is the record's own",
+    "issue": "#1431"
+   },
+   {
+    "from": 8860,
+    "to": 9070,
+    "reason": "design/course-correction-working-list.md grows: its step-85 entry takes the step's cured text from the multi-house re-audit (the playing as sessions under this house's carried form, not a stand-in for a Build or Bot session)",
+    "issue": "#1431"
+   },
+   {
+    "from": 9070,
+    "to": 10275,
+    "reason": "design/course-correction-working-list.md grows to carry the 2026-12-19 evening refresh: its state sections re-derived from the boards (steps 48, 50, 51, 52 landed on their DepthDriver records; steps 30\u201334 landed and step 35 decided in the house's surfaces; steps 19\u201320 at their deployed form; steps 22 and 24 as their producing acts) \u2014 the working list is the plan's living record and its growth is the record's own (PR #1468)",
+    "issue": "#1468"
+   }
+  ]
+ },
+ {
     "path": "docs/core.md",
     "bytes": 44076,
     "raises": [
@@ -605,19 +605,19 @@
       }
     ]
   },
-  {
-    "path": "docs/credits.md",
-    "bytes": 14960,
-    "raises": [
-      {
-        "from": null,
-        "to": 14961,
-        "reason": "docs/credits.md grows by the 2026-12-17 novelty audits' prior-art credits, consolidated into the one credits surface on the Author's single-source-of-truth ruling",
-        "issue": "#1006"
-      }
-    ]
-  },
-  {
+ {
+  "path": "docs/credits.md",
+  "bytes": 14960,
+  "raises": [
+   {
+    "from": null,
+    "to": 14961,
+    "reason": "docs/credits.md grows by the 2026-12-17 novelty audits' prior-art credits, consolidated into the one credits surface on the Author's single-source-of-truth ruling",
+    "issue": "#1006"
+   }
+  ]
+ },
+ {
     "path": "docs/flow.md",
     "bytes": 22197,
     "raises": [
@@ -659,95 +659,95 @@
       }
     ]
   },
-  {
-    "path": "docs/game-setup.md",
-    "bytes": 15446,
-    "raises": [
-      {
-        "from": null,
-        "to": 13703,
-        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
-        "issue": "#543"
-      },
-      {
-        "from": 13703,
-        "to": 14030,
-        "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
-        "issue": "#539"
-      },
-      {
-        "from": 14030,
-        "to": 14230,
-        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
-        "issue": "#569"
-      },
-      {
-        "from": 14230,
-        "to": 14311,
-        "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
-        "issue": "#579"
-      },
-      {
-        "from": 14304,
-        "to": 14370,
-        "reason": "Issue #579: the second fresh walk's hunt fixes \u2014 game-setup.md's step 6 splits the lookup expectations (xref no-hits vs context packet) instead of lumping them; the growth is the fix's own words",
-        "issue": "#579"
-      },
-      {
-        "from": 14370,
-        "to": 14433,
-        "reason": "Issue #579: the third fresh walk's hunt fixes \u2014 game-setup.md's step 6 names the proof record's scope (the recorded steps, and the three that stand outside it); the growth is the fix's own words",
-        "issue": "#579"
-      },
-      {
-        "from": 14433,
-        "to": 15446,
-        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
-        "issue": "#586"
-      }
-    ]
-  },
-  {
-    "path": "docs/godot-ship.md",
-    "bytes": 13323
-  },
-  {
-    "path": "docs/godot-shot.md",
-    "bytes": 14514,
-    "raises": [
-      {
-        "from": 14504,
-        "to": 14514,
-        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
-        "issue": "#782"
-      }
-    ]
-  },
-  {
-    "path": "docs/godot.md",
-    "bytes": 12655,
-    "raises": [
-      {
-        "from": null,
-        "to": 12660,
-        "reason": "Issue #1005: the gdtoolkit pair's naming paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
-        "issue": "#1005"
-      }
-    ]
-  },
-  {
-    "path": "docs/media.md",
-    "bytes": 25448,
-    "raises": [
-      {
-        "from": 24048,
-        "to": 25448,
-        "reason": "docs/media.md documents the new media capture-review-media command",
-        "issue": "#641"
-      }
-    ]
-  },
-  {
+ {
+  "path": "docs/game-setup.md",
+  "bytes": 15446,
+  "raises": [
+   {
+    "from": null,
+    "to": 13703,
+    "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+    "issue": "#543"
+   },
+   {
+    "from": 13703,
+    "to": 14030,
+    "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
+    "issue": "#539"
+   },
+   {
+    "from": 14030,
+    "to": 14230,
+    "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+    "issue": "#569"
+   },
+   {
+    "from": 14230,
+    "to": 14311,
+    "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
+    "issue": "#579"
+   },
+   {
+    "from": 14304,
+    "to": 14370,
+    "reason": "Issue #579: the second fresh walk's hunt fixes \u2014 game-setup.md's step 6 splits the lookup expectations (xref no-hits vs context packet) instead of lumping them; the growth is the fix's own words",
+    "issue": "#579"
+   },
+   {
+    "from": 14370,
+    "to": 14433,
+    "reason": "Issue #579: the third fresh walk's hunt fixes \u2014 game-setup.md's step 6 names the proof record's scope (the recorded steps, and the three that stand outside it); the growth is the fix's own words",
+    "issue": "#579"
+   },
+   {
+    "from": 14433,
+    "to": 15446,
+    "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+    "issue": "#586"
+   }
+  ]
+ },
+ {
+  "path": "docs/godot-ship.md",
+  "bytes": 13323
+ },
+ {
+  "path": "docs/godot-shot.md",
+  "bytes": 14514,
+  "raises": [
+   {
+    "from": 14504,
+    "to": 14514,
+    "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+    "issue": "#782"
+   }
+  ]
+ },
+ {
+  "path": "docs/godot.md",
+  "bytes": 12655,
+  "raises": [
+   {
+    "from": null,
+    "to": 12660,
+    "reason": "Issue #1005: the gdtoolkit pair's naming paragraph in docs/godot.md (the godot-qa kit section), re-banked on the tree merged with current main",
+    "issue": "#1005"
+   }
+  ]
+ },
+ {
+  "path": "docs/media.md",
+  "bytes": 25448,
+  "raises": [
+   {
+    "from": 24048,
+    "to": 25448,
+    "reason": "docs/media.md documents the new media capture-review-media command",
+    "issue": "#641"
+   }
+  ]
+ },
+ {
     "path": "docs/prove.md",
     "bytes": 73743,
     "raises": [
@@ -963,61 +963,61 @@
       }
     ]
   },
-  {
-    "path": "docs/roadmaps.md",
-    "bytes": 29009,
-    "raises": [
-      {
-        "from": 23840,
-        "to": 24420,
-        "reason": "issue #613: the worker guide's CI stored-status note for the render change",
-        "issue": "#613"
-      },
-      {
-        "from": 24420,
-        "to": 25463,
-        "reason": "issue #726: docs/roadmaps.md gains the roadmap diagnose command's documentation",
-        "issue": "#726"
-      },
-      {
-        "from": 25463,
-        "to": 26195,
-        "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
-        "issue": "#733"
-      },
-      {
-        "from": 26195,
-        "to": 26895,
-        "reason": "roadmap gains the ahead: statement field and its derivation, check, render, and diagnose handling (#757)",
-        "issue": "#757"
-      },
-      {
-        "from": 26895,
-        "to": 29026,
-        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
-        "issue": "#836"
-      }
-    ]
-  },
-  {
-    "path": "docs/routes.md",
-    "bytes": 13104,
-    "raises": [
-      {
-        "from": null,
-        "to": 12994,
-        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/routes.md crosses the guide tier on the merged tree: the skills fact, the placed-skills generation bullet, and the drift read's placement paragraph join the human-operator section the same programme landed",
-        "issue": "#947"
-      },
-      {
-        "from": 12994,
-        "to": 13104,
-        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
-        "issue": "#1232"
-      }
-    ]
-  },
-  {
+ {
+  "path": "docs/roadmaps.md",
+  "bytes": 29009,
+  "raises": [
+   {
+    "from": 23840,
+    "to": 24420,
+    "reason": "issue #613: the worker guide's CI stored-status note for the render change",
+    "issue": "#613"
+   },
+   {
+    "from": 24420,
+    "to": 25463,
+    "reason": "issue #726: docs/roadmaps.md gains the roadmap diagnose command's documentation",
+    "issue": "#726"
+   },
+   {
+    "from": 25463,
+    "to": 26195,
+    "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
+    "issue": "#733"
+   },
+   {
+    "from": 26195,
+    "to": 26895,
+    "reason": "roadmap gains the ahead: statement field and its derivation, check, render, and diagnose handling (#757)",
+    "issue": "#757"
+   },
+   {
+    "from": 26895,
+    "to": 29026,
+    "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+    "issue": "#836"
+   }
+  ]
+ },
+ {
+  "path": "docs/routes.md",
+  "bytes": 13104,
+  "raises": [
+   {
+    "from": null,
+    "to": 12994,
+    "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/routes.md crosses the guide tier on the merged tree: the skills fact, the placed-skills generation bullet, and the drift read's placement paragraph join the human-operator section the same programme landed",
+    "issue": "#947"
+   },
+   {
+    "from": 12994,
+    "to": 13104,
+    "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
+    "issue": "#1232"
+   }
+  ]
+ },
+ {
     "path": "docs/setup.md",
     "bytes": 38501,
     "raises": [
@@ -1185,9 +1185,9 @@
       }
     ]
   },
-  {
+ {
     "path": "docs/signal.md",
-    "bytes": 113391,
+    "bytes": 117557,
     "raises": [
       {
         "from": null,
@@ -1650,10 +1650,28 @@
         "to": 113391,
         "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
         "issue": "#1749"
+      },
+      {
+        "from": 109895,
+        "to": 114061,
+        "reason": "GR #1726: the Resource Monitor section in the signal manual \u2014 one resource queue system, the two config entries, the monitor carriage; re-anchored on the composed chain over current main",
+        "issue": "#1726"
+      },
+      {
+        "from": 114061,
+        "to": 117196,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 117196,
+        "to": 117557,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
       }
     ]
   },
-  {
+ {
     "path": "docs/skills.md",
     "bytes": 50694,
     "raises": [
@@ -1893,7 +1911,7 @@
       }
     ]
   },
-  {
+ {
     "path": "docs/status.md",
     "bytes": 150603,
     "raises": [
@@ -2127,91 +2145,91 @@
       }
     ]
   },
-  {
-    "path": "docs/sweep.md",
-    "bytes": 13421,
-    "raises": [
-      {
-        "from": null,
-        "to": 13429,
-        "reason": "issue #1044: docs/sweep.md's expectation-checks section and the docs component total, recomposed on the tree merged with current main (the #1045 landing composed in); main's raise chains preserved",
-        "issue": "#1044"
-      }
-    ]
-  },
-  {
-    "path": "docs/watch.md",
-    "bytes": 22065,
-    "raises": [
-      {
-        "from": null,
-        "to": 14160,
-        "reason": "docs/watch.md grows with the label-stale condition's section",
-        "issue": "#669"
-      },
-      {
-        "from": 14160,
-        "to": 14529,
-        "reason": "docs/watch.md grows with the reconcile section's Actions-form note",
-        "issue": "#689"
-      },
-      {
-        "from": 14160,
-        "to": 16256,
-        "reason": "docs/watch.md grows with the Actions form's section",
-        "issue": "#689"
-      },
-      {
-        "from": 16196,
-        "to": 16720,
-        "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
-        "issue": "#734"
-      },
-      {
-        "from": 16720,
-        "to": 17279,
-        "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
-        "issue": "#737"
-      },
-      {
-        "from": 16196,
-        "to": 17212,
-        "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
-        "issue": "#732"
-      },
-      {
-        "from": 17212,
-        "to": 17750,
-        "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
-        "issue": "#732"
-      },
-      {
-        "from": 17750,
-        "to": 18321,
-        "reason": "merge-in union growth joined at landing",
-        "issue": "#732"
-      },
-      {
-        "from": 18321,
-        "to": 19060,
-        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
-        "issue": "#760"
-      },
-      {
-        "from": 19060,
-        "to": 21997,
-        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
-        "issue": "#745"
-      },
-      {
-        "from": 21987,
-        "to": 22065,
-        "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
-        "issue": "#1194"
-      }
-    ]
-  },
-  {
+ {
+  "path": "docs/sweep.md",
+  "bytes": 13421,
+  "raises": [
+   {
+    "from": null,
+    "to": 13429,
+    "reason": "issue #1044: docs/sweep.md's expectation-checks section and the docs component total, recomposed on the tree merged with current main (the #1045 landing composed in); main's raise chains preserved",
+    "issue": "#1044"
+   }
+  ]
+ },
+ {
+  "path": "docs/watch.md",
+  "bytes": 22065,
+  "raises": [
+   {
+    "from": null,
+    "to": 14160,
+    "reason": "docs/watch.md grows with the label-stale condition's section",
+    "issue": "#669"
+   },
+   {
+    "from": 14160,
+    "to": 14529,
+    "reason": "docs/watch.md grows with the reconcile section's Actions-form note",
+    "issue": "#689"
+   },
+   {
+    "from": 14160,
+    "to": 16256,
+    "reason": "docs/watch.md grows with the Actions form's section",
+    "issue": "#689"
+   },
+   {
+    "from": 16196,
+    "to": 16720,
+    "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
+    "issue": "#734"
+   },
+   {
+    "from": 16720,
+    "to": 17279,
+    "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+    "issue": "#737"
+   },
+   {
+    "from": 16196,
+    "to": 17212,
+    "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
+    "issue": "#732"
+   },
+   {
+    "from": 17212,
+    "to": 17750,
+    "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
+    "issue": "#732"
+   },
+   {
+    "from": 17750,
+    "to": 18321,
+    "reason": "merge-in union growth joined at landing",
+    "issue": "#732"
+   },
+   {
+    "from": 18321,
+    "to": 19060,
+    "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+    "issue": "#760"
+   },
+   {
+    "from": 19060,
+    "to": 21997,
+    "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+    "issue": "#745"
+   },
+   {
+    "from": 21987,
+    "to": 22065,
+    "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
+    "issue": "#1194"
+   }
+  ]
+ },
+ {
     "component": "doors",
     "bytes": 73899,
     "raises": [
@@ -2331,9 +2349,9 @@
       }
     ]
   },
-  {
+ {
     "component": "guides",
-    "bytes": 929340,
+    "bytes": 933506,
     "raises": [
       {
         "from": null,
@@ -3314,47 +3332,65 @@
         "issue": "#1749"
       },
       {
-        "from": 928236,
-        "to": 929340,
-        "reason": "second merge-up composition (issue #1751 over the landed #1749): both sides' raise records carried whole and the composed guides growth recorded under this pair",
+        "from": 924740,
+        "to": 928906,
+        "reason": "GR #1726: the signal manual's Resource Monitor section grows the guides total; re-anchored on the composed chain over current main",
+        "issue": "#1726"
+      },
+      {
+        "from": 928906,
+        "to": 932041,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 932041,
+        "to": 932402,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 932402,
+        "to": 933506,
+        "reason": "third merge-up composition (issue #1751 over the landed #1726): both sides' raise records carried whole in the resolved chains and every entry the merged tree measures above them re-banked record by record under this pair",
         "issue": "#1751"
       }
     ]
   },
-  {
-    "component": "manuals",
-    "bytes": 110339,
-    "raises": [
-      {
-        "from": null,
-        "to": 108656,
-        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
-        "issue": "#887"
-      },
-      {
-        "from": 108656,
-        "to": 108873,
-        "reason": "Issue #1007: docs/doc.md conformed to the code-map check's unplaceable class (the manual's enumeration of what the check fails); re-banked on the merged tree after the landing merge took main's docs-baseline in the conflict",
-        "issue": "#1007"
-      },
-      {
-        "from": 108872,
-        "to": 109002,
-        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
-        "issue": "#1192"
-      },
-      {
-        "from": 109002,
-        "to": 110293,
-        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
-        "issue": "#1232"
-      },
-      {
-        "from": 110293,
-        "to": 110339,
-        "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
-        "issue": "#1307"
-      }
-    ]
-  }
+ {
+  "component": "manuals",
+  "bytes": 110339,
+  "raises": [
+   {
+    "from": null,
+    "to": 108656,
+    "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
+    "issue": "#887"
+   },
+   {
+    "from": 108656,
+    "to": 108873,
+    "reason": "Issue #1007: docs/doc.md conformed to the code-map check's unplaceable class (the manual's enumeration of what the check fails); re-banked on the merged tree after the landing merge took main's docs-baseline in the conflict",
+    "issue": "#1007"
+   },
+   {
+    "from": 108872,
+    "to": 109002,
+    "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
+    "issue": "#1192"
+   },
+   {
+    "from": 109002,
+    "to": 110293,
+    "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
+    "issue": "#1232"
+   },
+   {
+    "from": 110293,
+    "to": 110339,
+    "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
+    "issue": "#1307"
+   }
+  ]
+ }
 ]

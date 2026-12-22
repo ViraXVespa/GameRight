@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 210 commands · sha256: beaa0df0e86564f6c77a1a71b4e88db0d038c2a85942632636222e086f170f1a
+Producer: gameright 0.3.9 · registry: 216 commands · sha256: af225107d842ae5fd74cc6f043e9073d7fae3b26aa712ab418ac1d504c21cd84
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2420,6 +2420,76 @@ Arguments:
 - `--token` (option, str) — The deployment's one publish token (with --url). Surfaces share it and name themselves with --desk and --worker.
 - `--deployment` (option, str) — Deployment directory (for a direct journal publish).
 - `--journal` (option, str) — Journal path (for a direct journal publish).
+
+### `gameright signal queue-monitor`
+
+The Resource Monitor's read (issue #1726): the fold over the journal's resource.* events — each resource's tenant, waiting, and last outcome, as a prepared view.
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory (for the journal).
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--resource` (option, str) — One resource to read (default: every resource the fold holds).
+
+### `gameright signal queue-resources`
+
+List the resource queue system's config entries (issue #1726): each resource, its cap, its setting, and the classes it accepts.
+
+Arguments:
+
+- `--config` (option, str) — Queue config JSON (default: the packaged entries — the GPU and heavy-CPU resources).
+
+### `gameright signal queue-run`
+
+One runner pass over a resource's queue (issue #1726): admit queued jobs while the entry's cap leaves room. --serve keeps the runner standing, passing on its interval.
+
+Arguments:
+
+- `--config` (option, str) — Queue config JSON (default: the packaged entries).
+- `--resource` (option, str, required) — The resource entry's name.
+- `--serve` (flag) — Keep passing until interrupted.
+- `--interval` (option, float, default 2.0) — Seconds between passes under --serve (default 2).
+
+### `gameright signal queue-status`
+
+A resource queue's face (issue #1726): its setting stated, its tenant and waiting named — or, with --job, one job's record.
+
+Arguments:
+
+- `--config` (option, str) — Queue config JSON (default: the packaged entries).
+- `--resource` (option, str, required) — The resource entry's name.
+- `--job` (option, str) — One job id: read its record instead of the queue's face.
+
+### `gameright signal queue-submit`
+
+Submit one job to a resource's queue (issue #1726). The payload stands complete at entry or the submit refuses, naming the bad value; --wait waits on the job and reports its outcome.
+
+Arguments:
+
+- `--config` (option, str) — Queue config JSON (default: the packaged entries).
+- `--resource` (option, str, required) — The resource entry's name, e.g. gpu or heavy-cpu.
+- `--title` (option, str, required) — The job's title — the work the queue is holding.
+- `--by` (option, str, required) — The submitter the record names.
+- `--job-class` (option, str, required) — The job's declared class; the entry's config names the classes it accepts.
+- `--job-command` (option, str) — The job's command, run through the platform shell. (Named job-command: the CLI's own grammar holds the bare word.)
+- `--cwd` (option, str) — The job's working directory; it must stand at submit.
+- `--issue` (option, str) — The issue the job serves, e.g. DepthDriver#2340.
+- `--door` (option, str) — The door the job serves — the job's address is its door.job.
+- `--priority` (option, int, default 0) — A higher number admits ahead of lower ones (default 0: strict submission order).
+- `--wait` (flag) — Admit and wait on the job, reporting its outcome and exit code.
+- `--timeout` (option, float) — The wait's bound in seconds (default: no bound).
+
+### `gameright signal queue-wait`
+
+Wait on one job in a resource's queue (issue #1726) and report its outcome; the fields carry the wait's exit code in the laptop queue's discipline (0 succeeded, the job's own code on failure, 3 refused, 2 timeout or unknown).
+
+Arguments:
+
+- `--config` (option, str) — Queue config JSON (default: the packaged entries).
+- `--resource` (option, str, required) — The resource entry's name.
+- `--job` (option, str, required) — The job id to wait on.
+- `--timeout` (option, float) — The wait's bound in seconds (default: no bound).
+- `--tail` (option, int, default 0) — Lines of the job's log to print at the end (default 0).
 
 ### `gameright signal serve`
 
