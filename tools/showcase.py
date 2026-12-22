@@ -9770,9 +9770,18 @@ def _words_story_page(stamp: dict | None) -> str:
 # joke verbatim and the count the GameRight desk read out of
 # the journal on 2026-12-21: 11 principal.facepalm events, 284
 # journal events naming the facepalm in their envelope, on a
-# journal of 449,913 events. Its edit-notes binding stands
-# empty at first landing — the page has no edits to mark yet.
-FACEPALM_NOTES_JS = "{}"
+# journal of 449,913 events. Its edit-notes binding stood
+# empty at first landing; its first note lands with the
+# follow-on (GR #1735): the typed line, added when the
+# typed-messages count resolved — the eleven split by form,
+# 8 reaction-form and 3 message-form.
+FACEPALM_NOTES_JS = """\
+{
+    "1": { kicker: "Edit note 1 \\u00b7 the typed line, added",
+      text: "Added after the page first stood, when the typed-messages count resolved: the watcher\\u2019s eleven split by form \\u2014 eight reactions, three typed messages. The typed line stands here in its own class beside the reactions\\u2019 twelve, and the eleven stand split by form in the count below. The historical typed total stands uncounted, for the reason the flyout gives. Added 2026-12-21." },
+    "2": { kicker: "Edit note 2 \\u00b7 the typed total, counted",
+      text: "Added 2026-12-21, when the backward reader census the Author commissioned returned: the historical typed total that stood uncounted in this flyout is 56, counted from the fourteen chats\\u2019 own session transcripts after the store\\u2019s read views timed out on every scan. The count includes its own commission \\u2014 the last two of the 56 are the question that reopened the class and the commission itself." }
+  }"""
 
 FACEPALM_STORY_JS = _SIGNALING_STORY_JS_TEMPLATE.replace(
     "/*__NOTES__*/", FACEPALM_NOTES_JS)
