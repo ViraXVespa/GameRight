@@ -9105,14 +9105,18 @@ function domainToRecord(state, data) {
   // A claim is the item's standing tie to its holder: the
   // item stands with the holder's name and desk whether or
   // not the holder still stands — desk-level work in hand,
-  // in the fold's own terms.
+  // in the fold's own terms. A finished holder stands
+  // outside the current set the document carries (GR
+  // #1843), so its desk rides the issue row itself, stated
+  // there beside its name.
   for (const i of state.issues || []) {
     if (!i.is_claimed || i.claimed_by == null) continue;
     const it = addItem(i, "issue");
     const holder = byId.get(i.claimed_by);
     it.worker = holder ? holder.name
       : (i.claimed_by_name || null);
-    it.desk = holder ? holder.desk_name : null;
+    it.desk = holder ? holder.desk_name
+      : (i.claimed_by_desk_name || null);
   }
   const stops = new Map();
   for (const f of state.flag_stops || []) {
