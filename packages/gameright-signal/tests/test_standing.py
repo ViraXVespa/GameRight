@@ -175,10 +175,12 @@ class TypedReferenceTests(unittest.TestCase):
         self.store.close()
         self._tmpdir.cleanup()
 
-    def test_a_label_or_claim_without_an_issue_is_rejected(self):
-        with self.assertRaises(sqlite3.IntegrityError):
-            self.store.set_claim(R, 404, "nobody", taken=True, at=NOW)
-        self.store._db.rollback()
+    def test_a_label_without_an_issue_is_rejected(self):
+        # The claim half of this specimen stood on the typed
+        # claims table's own foreign key (GR #1657); the
+        # table retired with GR #1729 — claim standing is
+        # the journal's derivation and references no typed
+        # row. The label half stands as it stood.
         with self.assertRaises(sqlite3.IntegrityError):
             self.store._db.execute(
                 "INSERT INTO typed_issue_labels (repo, number, label)"

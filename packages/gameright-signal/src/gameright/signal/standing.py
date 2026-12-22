@@ -26,13 +26,21 @@ primed journal performs no replay. The prime is the one
 derivation's own past tense: the journal is the only
 source, and the rows are its projection, at append or at
 prime, never a second fold's.
+
+The claim rows stand among them (GR #1729, claiming.py):
+a worker's start on an issue effects its claim in the
+append's transaction, and its closing movements release
+it — claiming as a derivation of the journal, where the
+typed claims ledger used to stand beside it.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import time
 
+from . import claiming
 from .envelope import Event, UnknownSchema
 from .gpustanding import ensure_gpu, project_gpu, read_gpu
 from .statefold import (
@@ -145,6 +153,20 @@ def ensure(db, *, postgres: bool, migrate: bool = True) -> None:
             act TEXT NOT NULL DEFAULT '',
             tree TEXT NOT NULL DEFAULT '',
             at REAL
+        )
+        """
+    )
+    c.exec(
+        """
+        CREATE TABLE IF NOT EXISTS standing_claims (
+            repo TEXT NOT NULL,
+            number INTEGER NOT NULL,
+            worker TEXT NOT NULL,
+            desk TEXT NOT NULL DEFAULT '',
+            door TEXT NOT NULL DEFAULT '',
+            taken_at REAL,
+            taken_seq INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (repo, number)
         )
         """
     )
@@ -409,7 +431,7 @@ def prime(db, *, postgres: bool) -> dict:
         "standing_workers", "standing_items", "standing_triggers",
         "standing_kinds", "standing_samples",
         "standing_figure_hits", "standing_gpu",
-        "standing_flag_stops",
+        "standing_flag_stops", "standing_claims",
     ):
         c.exec(f"DELETE FROM {tbl}")
     c.exec("UPDATE standing_desks SET last_at = NULL")
@@ -451,15 +473,27 @@ def prime(db, *, postgres: bool) -> dict:
     return {"events": done, "dead": dead, "primed_through": last}
 
 
-def project(db, event, seq: int, *, postgres: bool) -> None:
+def project(db, event, seq: int, *, postgres: bool) -> list:
     """Project one appended event onto the standing rows.
 
     The caller is inside the append's transaction. This does
     not commit and does not read the events log.
+
+    Returns the claim changes the event effected (GR #1729,
+    claiming.py): the append's caller owes each change its
+    SQL notification — pg_notify on a Postgres journal,
+    the in-process listeners on a SQLite one — once the
+    transaction commits. Every other projection is silent
+    in this respect; the list is empty for an event that
+    moved no claim.
     """
     c = _DB(db, postgres)
     e = _as_dict(event)
     n = norm_type(e.get("type"))
+    claim_changes: list = []
+    change = claiming.claim_change(e)
+    if change is not None and claiming.apply_change(c, change, seq):
+        claim_changes.append(dataclasses.replace(change, seq=int(seq)))
     at = e.get("occurred_at")
     c.exec(
         "UPDATE journal_census SET last_type = ?, last_at = ? WHERE id = 1",
@@ -521,6 +555,7 @@ def project(db, event, seq: int, *, postgres: bool) -> None:
             (float(at), desks, workers),
         )
     project_gpu(c, e)
+    return claim_changes
 
 
 def _project_item(c: _DB, e: dict, ref: dict | None, desk: str | None) -> None:
@@ -658,6 +693,16 @@ def _project_worker(c: _DB, e: dict, n: str, desk: str, ref: dict | None) -> Non
         " open_item = ?, items = ?, readonly = ? WHERE wkey = ?",
         payload[1:] + (key,),
     )
+
+
+def read_claims(db, *, postgres: bool) -> list[dict]:
+    """Every standing claim the derivation holds (GR #1729):
+    one dict per held issue — repo, number, worker, desk,
+    door, taken_at, taken_seq — read off the projection's
+    rows, never a fold of the log. The serve's composed
+    claims read and the journals' own standing_claims
+    stand on this."""
+    return claiming.read_claims(_DB(db, postgres))
 
 
 def _population(c: _DB) -> tuple[int, int]:
