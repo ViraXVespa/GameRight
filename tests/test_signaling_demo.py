@@ -1237,6 +1237,74 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('id="triggerslot"', page)
         self.assertIn("function renderTriggers(", page)
 
+    def test_the_prepared_life_binds_the_read_layer(self):
+        # GR #1732: the Work panel and the Board bind the
+        # read layer's prepared presentation state — the
+        # page reads the prepared document by its shape,
+        # holds it whole, and renders the two panels from
+        # its rows with no fold of the page's between the
+        # record and those panels. The delegation stands in
+        # the two renders the panels already live in, the
+        # widgets' counts bind the prepared extents, and
+        # the Board stands in the Author's GR #1733 form:
+        # tabs for open issues and recently completed work,
+        # filtering by repo and milestone, sortable column
+        # headers — the completed tab reading the layer's
+        # work_records member, and stating its absence in
+        # plain words until GR #1786 lands that panel.
+        page = self._page()
+        self.assertIn("function preparedShapeOk(", page)
+        self.assertIn("function gatherPrepared(", page)
+        self.assertIn("function preparedCounts(", page)
+        self.assertIn("function renderWorkPrepared(", page)
+        self.assertIn("function renderBoardPrepared(", page)
+        self.assertIn(
+            "if (preparedRecord) { renderWorkPrepared(now); return; }",
+            page)
+        self.assertIn(
+            "if (preparedRecord) { renderBoardPrepared(now); return; }",
+            page)
+        self.assertIn("count = prep ? prep.workers : values.workers;",
+                      page)
+        self.assertIn("count = prep ? prep.open : views.open.length;",
+                      page)
+        self.assertIn('"Open issues"', page)
+        self.assertIn('"Recently completed"', page)
+        self.assertIn("GR #1786", page)
+        self.assertIn("s.work_records", page)
+        # The prepared poll stands on its own cadence and
+        # feeds no other part of the page.
+        self.assertIn("gatherPrepared();", page)
+        self.assertIn("setInterval(gatherPrepared, 15000);", page)
+
+    def test_the_prepared_members_stand_in_the_read_layer(self):
+        # The contract the prepared life binds, read off
+        # the layer itself: every member the page's
+        # prepared code reads stands among the composed
+        # state's panels as domainread states them — the
+        # one exception named, the work_records member the
+        # completed tab binds, which GR #1786 carries.
+        import sys
+        src = ROOT / "packages" / "gameright-signal" / "src"
+        if str(src) not in sys.path:
+            sys.path.insert(0, str(src))
+        from gameright.signal import domainread
+        panels = set(domainread.PANEL_NAMES)
+        for member in ("workers", "issues", "pull_requests",
+                       "triggers", "flag_stops", "figures",
+                       "relations"):
+            self.assertIn(member, panels)
+        # The resources member is composed from its two
+        # entry panels.
+        self.assertIn("resource_entries", panels)
+        self.assertIn("worktree_entries", panels)
+        page = self._page()
+        section = page[page.index("let preparedRecord"):
+                       page.index("// The flyout's dismissals")]
+        for member in ("workers", "issues", "pull_requests",
+                       "flag_stops", "resources", "work_records"):
+            self.assertIn("." + member, section)
+
 
 if __name__ == "__main__":
     unittest.main()
