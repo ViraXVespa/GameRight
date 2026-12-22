@@ -1659,7 +1659,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 46541,
+    "bytes": 53063,
     "raises": [
       {
         "from": 28449,
@@ -1714,6 +1714,12 @@
         "to": 46541,
         "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table",
         "issue": "#1659"
+      },
+      {
+        "from": 46541,
+        "to": 53063,
+        "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
       }
     ]
   },
@@ -1723,7 +1729,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 21683,
+    "bytes": 26116,
     "raises": [
       {
         "from": 15116,
@@ -1772,6 +1778,12 @@
         "to": 21683,
         "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
         "issue": "#1693"
+      },
+      {
+        "from": 21683,
+        "to": 26116,
+        "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
       }
     ]
   },
@@ -2106,6 +2118,18 @@
         "to": 16647,
         "reason": "GR #1706: the queue read's wire-encoding cure \u2014 the encoding form and decode ladder in queue_source.py, and the WireEncoding specimen tests carrying the defect's real byte values in test_queue_adapter.py",
         "issue": "#1706"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/resourcequeue.py",
+    "bytes": 25462,
+    "raises": [
+      {
+        "from": null,
+        "to": 25462,
+        "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
       }
     ]
   },
@@ -3025,7 +3049,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2096103,
+    "bytes": 2149348,
     "raises": [
       {
         "from": 1430600,
@@ -3242,6 +3266,12 @@
         "to": 2096103,
         "reason": "Merge-up of PR #1713 with main at 3ad2f39b: the combined claim carries the union of GR #1693's recorded raise and the landed growth of GR #1691 (PR #1714) and GR #1709 (PR #1711); no growth beyond the two sides' recorded claims.",
         "issue": "#1693"
+      },
+      {
+        "from": 2096103,
+        "to": 2149348,
+        "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
       }
     ]
   }
