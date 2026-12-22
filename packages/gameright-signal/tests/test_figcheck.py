@@ -74,10 +74,11 @@ class FigcheckTests(unittest.TestCase):
         self.assertEqual(evaluation.divergences, [])
         self.assertEqual(evaluation.corrections, [])
         self.assertEqual(evaluation.outcome, "quiet")
+        # GR #1728, the receipts rule: the pass writes no
+        # receipt for its own cycle — a quiet cycle emits
+        # nothing at all.
         events = figcheck.figcheck_events(evaluation, now=NOW)
-        self.assertEqual([e.type for e in events], ["trigger.fired"])
-        self.assertEqual(events[0].refs["outcome"], "quiet")
-        self.assertEqual(events[0].refs["trigger"], "figure-reconciler")
+        self.assertEqual(events, [])
 
     def test_a_closed_job_diverges_and_earns_its_terminal(self):
         # GR #1540/#1541: the record holds the job running;
@@ -142,7 +143,9 @@ class FigcheckTests(unittest.TestCase):
         events = figcheck.figcheck_events(evaluation, now=NOW)
         types = [e.type for e in events]
         self.assertIn("gpu.queue_unreadable", types)
-        self.assertIn("trigger.fired", types)
+        # GR #1728: the failed read stands in its own event;
+        # no cycle receipt rides beside it.
+        self.assertNotIn("trigger.fired", types)
 
     def test_the_journal_figure_reads_the_journals_count(self):
         # GR #1542: a served total that is not the journal's

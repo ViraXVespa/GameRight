@@ -15,13 +15,17 @@ One small HTTP service, standard library only:
   Authenticated by the delivery's HMAC-SHA256 signature against the
   deployment's webhook secret; the payload maps through the GitHub
   adapter's webhook mapping and every derived event is appended.
-  The intake also journals its own firings (GR #1173, the triggers
-  census): a delivery the intake refuses — a signature that does
-  not verify, a payload that does not parse — and a delivery that
-  maps to no event leave a ``trigger.fired`` receipt in the
-  journal, so a refusal is a visible state on the board and not a
-  silence. A delivered delivery's payload events are its firing's
-  evidence and earn no receipt. Refused receipts latch per reason
+  The intake also journals its own failed firings (GR #1173, the
+  triggers census; GR #1728, the receipts rule): a delivery the
+  intake refuses — a signature that does not verify, a payload
+  that does not parse — leaves a ``trigger.fired`` receipt in
+  the journal, so a refusal is a visible state on the board and
+  not a silence. A successful firing earns no receipt: a
+  delivered delivery's payload events are its firing's evidence,
+  and a delivery that maps to no event has completed its action
+  all the same — under the receipts rule the journal tracks the
+  failed firings, and the successful ones stand in db history,
+  not in standing receipts. Refused receipts latch per reason
   for an hour (the journal's own dedupe enforces the same latch
   across restarts, through the receipt's hour-bucketed source
   key): an unverified caller can flood the endpoint, but it
@@ -242,21 +246,30 @@ FEED_ORIGIN = "https://viraxvespa.github.io"
 VIEWER_WINDOW_SECONDS = 60.0
 
 #: The trigger-firing event type (GR #1173): a trigger in the
-#: signaling chain reports its own firing under this type — its
-#: identity in ``refs["trigger"]``, its outcome in
-#: ``refs["outcome"]`` (delivered | quiet | latched | refused |
-#: failed), a short plain statement in ``refs["detail"]`` where
-#: one adds anything, and a plain-language summary naming the
-#: act. The census of triggers and this form stand in
-#: docs/signal.md; the board's triggers view folds these events
-#: beside each trigger's payload events.
+#: signaling chain reports its own failed firing under this
+#: type — its identity in ``refs["trigger"]``, its outcome in
+#: ``refs["outcome"]`` (refused | failed, the tracked
+#: population under the receipts rule, GR #1728: a successful
+#: firing — delivered, quiet, latched — writes no receipt; its
+#: trace is db history), a short plain statement in
+#: ``refs["detail"]`` where one adds anything, and a
+#: plain-language summary naming the act. The census of
+#: triggers and this form stand in docs/signal.md; the board's
+#: triggers view folds these events beside each trigger's
+#: payload events.
 TRIGGER_FIRED = "trigger.fired"
+
+#: The firing outcomes the journal tracks (GR #1728): the
+#: failed ones. A firing that ran and errored (failed) or
+#: could not run / was refused (refused) is actionable, and
+#: its record stands; a firing that completed its action
+#: (delivered, quiet, latched) stands untracked.
+TRACKED_FIRING_OUTCOMES = ("refused", "failed")
 
 #: How long a webhook receipt latches per key (GR #1173):
 #: inside the hour, further receipts under the same key are
 #: counted, not journaled; the count rides the next receipt's
-#: detail. Refusals latch per reason; quiet receipts latch
-#: per repo and delivery class (GR #1514).
+#: detail. Refusals latch per reason.
 WEBHOOK_RECEIPT_LATCH_SECONDS = 3600.0
 
 
@@ -372,8 +385,10 @@ def webhook_receipt(*, outcome: str, detail: str, summary: str,
                     source_key: str, repo: str = "",
                     now: float) -> Event:
     """One ``trigger.fired`` receipt for the webhook intake
-    (GR #1173): the intake reporting its own firing, in the
-    census's denominated form."""
+    (GR #1173): the intake reporting its own failed firing, in
+    the census's denominated form — the receipts rule's tracked
+    population (GR #1728). The intake's callers pass only the
+    failure outcomes; a successful firing earns no receipt."""
     return make_event(
         TRIGGER_FIRED,
         occurred_at=now,
@@ -459,7 +474,6 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
         return privacy_marks()
     viewers = ViewerWindow()
     refusals = ReceiptLatch()
-    quiets = ReceiptLatch()
     # The append signal (GR #1223): every append this endpoint
     # makes wakes the delta gather's waiters. The counter is
     # the signal's whole state — a waiter snapshots it, and a
@@ -1212,54 +1226,18 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                         except Exception:
                             pass
                 results = [append_and_signal(event) for event in events]
-                if not events:
-                    # A verified delivery that carries no movement
-                    # the journal records still leaves its trace
-                    # (GR #1173): the delivery fired, and the
-                    # board reads the firing, not a silence. The
-                    # trace stands at latch cadence, not per
-                    # delivery (GR #1514): unlatched, the receipt
-                    # was the intake recording every evaluation
-                    # that matched nothing — 24,556 quiet receipts
-                    # in the 2026-12-20 window count, 92.8% of
-                    # them check_run residue — the construction
-                    # GR #1498 retired for the chain's other
-                    # triggers. The receipt latches per repo and
-                    # delivery class for the latch's hour, on the
-                    # refusals' own form: one standing receipt
-                    # per class, the suppressed count riding the
-                    # next earned receipt's detail, so the volume
-                    # is stated by the trace itself, never hidden
-                    # and never flooded.
-                    now = time.time()
-                    repo = (payload.get("repository") or {}).get(
-                        "full_name", "")
-                    label = event_name or "unnamed"
-                    suppressed = quiets.earn(f"{repo}:{label}", now)
-                    if suppressed is not None:
-                        detail = (f"a {label} delivery carried no "
-                                  "movement the journal records")
-                        if suppressed:
-                            detail += (f"; {suppressed} more "
-                                       f"{label} deliveries carried "
-                                       "no movement inside the "
-                                       "latch's hour")
-                        try:
-                            append_and_signal(webhook_receipt(
-                                outcome="quiet",
-                                detail=detail,
-                                summary=(f"GitHub webhook: a "
-                                         f"{label} delivery from "
-                                         f"{repo or 'an unnamed repo'} "
-                                         "carried no movement the "
-                                         "journal records."),
-                                source_key=(
-                                    "trigger:webhook:quiet:"
-                                    f"{repo}:{label}:"
-                                    f"{int(now // 3600)}"),
-                                repo=repo, now=now))
-                        except Exception:
-                            pass
+                # A verified delivery that carries no movement
+                # the journal records leaves no receipt (GR
+                # #1728, the receipts rule): the delivery fired
+                # and completed its action — there was nothing
+                # to record — and a successful firing is not
+                # tracked. GR #1173's quiet receipt, and GR
+                # #1514's latch that bounded it (24,556 quiet
+                # receipts in the 2026-12-20 window count, 92.8%
+                # of them check_run residue), retire with the
+                # rule: the intake journals its failures — the
+                # refusals above — and its successes stand in
+                # db history, not in standing receipts.
                 self._send(200, {"appended": sum(1 for r in results if r.inserted),
                                   "duplicates": sum(1 for r in results if not r.inserted),
                                   "seqs": [r.seq for r in results]})

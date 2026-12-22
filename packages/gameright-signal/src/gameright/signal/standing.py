@@ -5,7 +5,10 @@ fold that log on a read. An append projects the rows the
 page paints — the worker, the desk, the item, the latest
 firing, the census, the GPU channel — and ``/state`` reads
 those rows. The GPU channel's rows live in ``gpustanding``
-and call the fold's derivation.
+and call the fold's derivation. A trigger's row is its
+latest *failed* firing (GR #1728, the receipts rule): a
+successful firing's receipt projects no row and stands in
+the log as history.
 
 The census is a single row, bumped by a trigger on insert,
 so ``/health`` and ``/feed`` report the event total without
@@ -47,6 +50,7 @@ from .statefold import (
     FIG_KIND_TYPES,
     HOUSE_DESKS,
     STALE_AGE_SECONDS,
+    TRACKED_FIRING_OUTCOMES,
     desk_for,
     desk_name,
     desk_style,
@@ -295,6 +299,19 @@ def ensure(db, *, postgres: bool, migrate: bool = True) -> None:
             " ON CONFLICT (name) DO NOTHING",
             (name,),
         )
+    # The receipts rule's relic clear (GR #1728): rows the
+    # old writing projected for successful firings stand
+    # under no rule now — the projection writes failures
+    # only, and a success row would otherwise stand until
+    # its trigger's next failure superseded it. The rows
+    # are derived state, not history: the journal's events
+    # stand untouched, and an open under the rule clears
+    # the relics it finds. Idempotent — under the rule the
+    # sweep finds nothing.
+    c.exec(
+        "DELETE FROM standing_triggers"
+        " WHERE outcome NOT IN ('refused', 'failed')"
+    )
     ensure_gpu(c)
     _ensure_census_trigger(c, migrate)
     _seed_census(c)
@@ -524,7 +541,15 @@ def project(db, event, seq: int, *, postgres: bool) -> list:
             )
     if n == "trigger fired":
         trig = (e.get("refs") or {}).get("trigger")
-        if trig:
+        outcome = str((e.get("refs") or {}).get("outcome")
+                      or "delivered")
+        # The receipts rule (GR #1728): the standing row is
+        # the tracked population — the failed firings. A
+        # successful firing's receipt (delivered, quiet,
+        # latched, or one naming no outcome) projects no
+        # row: it stands in the log as history, and the
+        # trigger's standing row keeps its last failure.
+        if trig and outcome in TRACKED_FIRING_OUTCOMES:
             c.exec(
                 "INSERT INTO standing_triggers"
                 " (tkey, repo, at, outcome, detail)"
@@ -536,7 +561,7 @@ def project(db, event, seq: int, *, postgres: bool) -> list:
                     str(trig),
                     str(e.get("repo") or ""),
                     float(at or 0.0),
-                    str((e.get("refs") or {}).get("outcome") or "delivered"),
+                    outcome,
                     str((e.get("refs") or {}).get("detail") or ""),
                 ),
             )

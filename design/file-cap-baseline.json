@@ -1709,7 +1709,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 46541,
+    "bytes": 46571,
     "raises": [
       {
         "from": 28449,
@@ -1764,6 +1764,12 @@
         "to": 46541,
         "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table",
         "issue": "#1659"
+      },
+      {
+        "from": 46541,
+        "to": 46571,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
@@ -1773,7 +1779,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 21683,
+    "bytes": 21702,
     "raises": [
       {
         "from": 15116,
@@ -1822,6 +1828,12 @@
         "to": 21683,
         "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
         "issue": "#1693"
+      },
+      {
+        "from": 21683,
+        "to": 21702,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
@@ -1863,7 +1875,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/figcheck.py",
-    "bytes": 19577,
+    "bytes": 18516,
     "raises": [
       {
         "from": null,
@@ -2033,7 +2045,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/mergeregen.py",
-    "bytes": 30839,
+    "bytes": 29706,
     "raises": [
       {
         "from": null,
@@ -2081,7 +2093,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 89500,
+    "bytes": 88248,
     "raises": [
       {
         "from": 58431,
@@ -2307,7 +2319,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/standing.py",
-    "bytes": 36575,
+    "bytes": 37800,
     "raises": [
       {
         "from": null,
@@ -2350,12 +2362,24 @@
         "to": 36575,
         "reason": "GR #1729: claiming at the trigger \u2014 the new claiming derivation module in the signal package, and the signal component growth it and its suite carry; the core component shrinks by the retired claim gate and journal append leg",
         "issue": "#1729"
+      },
+      {
+        "from": 34809,
+        "to": 36034,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
+      },
+      {
+        "from": 36575,
+        "to": 37800,
+        "reason": "GR #1729 third merge-up: the claiming build composed over current main (GR #1728 landed since the last merge-up); the union of both sides raise records carried whole and the composed growth recorded under this pair",
+        "issue": "#1729"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 68455,
+    "bytes": 69481,
     "raises": [
       {
         "from": 57162,
@@ -2404,12 +2428,18 @@
         "to": 68455,
         "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
         "issue": "#1693"
+      },
+      {
+        "from": 68455,
+        "to": 69481,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 88428,
+    "bytes": 88986,
     "raises": [
       {
         "from": 89646,
@@ -2428,6 +2458,12 @@
         "to": 98917,
         "reason": "README.md",
         "issue": "#1436"
+      },
+      {
+        "from": 88428,
+        "to": 88986,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
@@ -2707,13 +2743,19 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_mergeregen.py",
-    "bytes": 19763,
+    "bytes": 19925,
     "raises": [
       {
         "from": null,
         "to": 19763,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
+      },
+      {
+        "from": 19763,
+        "to": 19925,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
@@ -2813,7 +2855,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_standing.py",
-    "bytes": 22023,
+    "bytes": 24230,
     "raises": [
       {
         "from": null,
@@ -2829,15 +2871,21 @@
       },
       {
         "from": 21906,
-        "to": 22023,
-        "reason": "GR #1729: claiming at the trigger \u2014 the new claiming derivation module in the signal package, and the signal component growth it and its suite carry; the core component shrinks by the retired claim gate and journal append leg",
+        "to": 24113,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
+      },
+      {
+        "from": 24113,
+        "to": 24230,
+        "reason": "GR #1729 third merge-up: the claiming build composed over current main (GR #1728 landed since the last merge-up); the union of both sides raise records carried whole and the composed growth recorded under this pair",
         "issue": "#1729"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/tests/test_state_route.py",
-    "bytes": 26778,
+    "bytes": 26821,
     "raises": [
       {
         "from": 13987,
@@ -2862,12 +2910,18 @@
         "to": 26778,
         "reason": "the signal manual's patch paragraph gains the standing path's other side: the bounded record the serve stands at the reader's cursor (GR #1696)",
         "issue": "#1696"
+      },
+      {
+        "from": 26778,
+        "to": 26821,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 53791,
+    "bytes": 54968,
     "raises": [
       {
         "from": 31596,
@@ -2898,12 +2952,18 @@
         "to": 53791,
         "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
         "issue": "#1693"
+      },
+      {
+        "from": 53791,
+        "to": 54968,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 34753,
+    "bytes": 35063,
     "raises": [
       {
         "from": 30147,
@@ -2922,6 +2982,12 @@
         "to": 34753,
         "reason": "GR #1682: test_stateview.py's docstring brought to the retired form its gate now proves - the growth is the retirement's account in the suite's own head",
         "issue": "#1682"
+      },
+      {
+        "from": 34753,
+        "to": 35063,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
@@ -2939,7 +3005,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_trigger_receipts.py",
-    "bytes": 13891,
+    "bytes": 12208,
     "raises": [
       {
         "from": 13800,
@@ -3171,7 +3237,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2186274,
+    "bytes": 2187987,
     "raises": [
       {
         "from": 1430600,
@@ -3397,20 +3463,32 @@
       },
       {
         "from": 2130987,
-        "to": 2160091,
-        "reason": "GR #1729 merge-up: the claiming build composed over current main (GR #1734 and GR #1724 landed since the branch base); the union of both sides raise records carried whole and the composed growth recorded under this pair",
-        "issue": "#1729"
-      },
-      {
-        "from": 2130987,
         "to": 2157170,
         "reason": "docs-size",
         "issue": "#1742"
       },
       {
+        "from": 2130987,
+        "to": 2160091,
+        "reason": "GR #1729 merge-up: the claiming build composed over current main (GR #1734 and GR #1724 landed since the branch base); the union of both sides raise records carried whole and the composed growth recorded under this pair",
+        "issue": "#1729"
+      },
+      {
         "from": 2160091,
         "to": 2186274,
         "reason": "GR #1729 second merge-up: the claiming build composed over current main (GR #1742 landed since the last merge-up); the union of both sides raise records carried whole and the composed growth recorded under this pair",
+        "issue": "#1729"
+      },
+      {
+        "from": 2157170,
+        "to": 2158883,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
+      },
+      {
+        "from": 2186274,
+        "to": 2187987,
+        "reason": "GR #1729 third merge-up: the claiming build composed over current main (GR #1728 landed since the last merge-up); the union of both sides raise records carried whole and the composed growth recorded under this pair",
         "issue": "#1729"
       }
     ]

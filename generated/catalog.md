@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 209 commands · sha256: c12a26a3ee3ee4e3b5ac31a3aa120b820f9af46af43877e7fcbab00543ebbcc5
+Producer: gameright 0.3.9 · registry: 209 commands · sha256: e3cf58fa88b9a2330d4d3df9e2870ea9559b50538e05367c1bbabcb7cec9fd5c
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2308,7 +2308,7 @@ Arguments:
 
 ### `gameright signal figcheck`
 
-The standing figure reconciliation pass (issues #1539-#1542): one run comparing the served record's figures against their primaries — the runtime's live seats, the queue's own snapshot, the journal's own count — reported; under --apply, the cycle's emission lands in the journal (the queue figures' corrections, one reconcile.diverged per standing divergence, the queue read's standing, and the pass's health receipt).
+The standing figure reconciliation pass (issues #1539-#1542): one run comparing the served record's figures against their primaries — the runtime's live seats, the queue's own snapshot, the journal's own count — reported; under --apply, the cycle's emission lands in the journal (the queue figures' corrections, one reconcile.diverged per standing divergence, and the queue read's standing; the pass writes no receipt for its own cycle).
 
 Arguments:
 

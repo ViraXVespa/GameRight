@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 209 commands · sha256: c12a26a3ee3ee4e3b5ac31a3aa120b820f9af46af43877e7fcbab00543ebbcc5 -->
+<!-- producer: gameright 0.3.9 · registry: 209 commands · sha256: e3cf58fa88b9a2330d4d3df9e2870ea9559b50538e05367c1bbabcb7cec9fd5c -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -66,7 +66,7 @@
 </article>
 <article class="card" id="cmd-signal-figcheck" data-command="signal figcheck">
 <h3><code>gameright signal figcheck</code></h3>
-<p>The standing figure reconciliation pass (issues #1539-#1542): one run comparing the served record&#x27;s figures against their primaries — the runtime&#x27;s live seats, the queue&#x27;s own snapshot, the journal&#x27;s own count — reported; under --apply, the cycle&#x27;s emission lands in the journal (the queue figures&#x27; corrections, one reconcile.diverged per standing divergence, the queue read&#x27;s standing, and the pass&#x27;s health receipt).</p>
+<p>The standing figure reconciliation pass (issues #1539-#1542): one run comparing the served record&#x27;s figures against their primaries — the runtime&#x27;s live seats, the queue&#x27;s own snapshot, the journal&#x27;s own count — reported; under --apply, the cycle&#x27;s emission lands in the journal (the queue figures&#x27; corrections, one reconcile.diverged per standing divergence, and the queue read&#x27;s standing; the pass writes no receipt for its own cycle).</p>
 <p class="label">What it produces</p>
 <p>The standing figure reconciliation pass&#x27;s one run: each served figure of the signal record compared against its primary derivation — the worker set against the runtime&#x27;s live seat record, the job holders and the GPU tenant against the queue&#x27;s own snapshot, the journal figure against the journal&#x27;s own count — reported, and under --apply landed in the journal: the queue figures&#x27; corrections in the queue adapter&#x27;s own form, one reconcile.diverged per standing divergence naming the figure, the derived value, and the primary value, the queue read&#x27;s own standing, and the pass&#x27;s health receipt under the figure-reconciler trigger. A figure whose primary cannot be read stands named unreadable in the report, never improvised around.</p>
 <p class="label">Who it is for</p>
