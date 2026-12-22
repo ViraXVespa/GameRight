@@ -7245,6 +7245,20 @@ function emptyMonitorTree() {
   }
   return { root, byId };
 }
+// The domain life's presence (GR #1818 QA): the folded
+// record carries standing work — a worker standing open
+// under a desk, an item standing, or the channel
+// carrying a tenant or staged work. An empty record
+// reads at rest, and the scene takes its resting form.
+function domainStanding(folded) {
+  if (!folded) return false;
+  for (const d of folded.desks.values()) {
+    for (const w of d.workers) if (w.open) return true;
+  }
+  if (folded.items && folded.items.size) return true;
+  const g = folded.gpu;
+  return !!(g && (g.tenant || (g.staged && g.staged.length)));
+}
 function renderTree(folded, deskItems, events, now) {
   // The resting state (§6.1, GR #1335): before the
   // deployment's first signal the scene is mostly black,
@@ -7255,8 +7269,17 @@ function renderTree(folded, deskItems, events, now) {
   // the state life the events list carries only a
   // patch's transients, so presence reads the state
   // record instead: the record's window count, not the
-  // transient list.
-  const standing = stateLife
+  // transient list. The domain life carries neither an
+  // events list nor a window count — its feed object
+  // holds events empty by construction — so presence
+  // reads the folded record itself (domainStanding):
+  // the journal lives' tests read this life as no
+  // signal yet on every render, and the scene stood
+  // in its empty form over a full record, its workers
+  // nowhere, for the whole of the QA watch (GR #1818).
+  const standing = (lastFeed && lastFeed.domain)
+    ? domainStanding(folded)
+    : stateLife
     ? !!(lastFeed && lastFeed.state &&
          (lastFeed.state.windowEvents || 0) > 0)
     : events.length > 0;
@@ -9183,9 +9206,15 @@ function domainToRecord(state, data) {
       startedAt: q.started_at ? tsMs(q.started_at) : null,
       issue: q.issue_number != null
         ? "#" + q.issue_number : null };
-    jobs["q" + q.id] = job;
-    if (q.state === "started") tenant = job;
-    else if (q.state === "queued") staged.push(job);
+    // The tenant and the staged stand by their keys, as
+    // the record states them: the fold resolves both from
+    // the jobs map by key, and an object standing where a
+    // key stands resolves to nothing — the channel read
+    // at rest under a standing tenant (GR #1818 QA).
+    const key = "q" + q.id;
+    jobs[key] = job;
+    if (q.state === "started") tenant = key;
+    else if (q.state === "queued") staged.push(key);
   }
   const gpu = { jobs, tenant, staged, idle: null,
     rest: !tenant, held: false };
@@ -10076,11 +10105,27 @@ setInterval(gatherPrepared, 15000);
 // itself, as it was; in the staged life it retries a
 // backfill the network interrupted and keeps the timers
 // honest in quiet periods by re-rendering what stands —
-// it never fetches the window. A tab's return gathers the
+// it never fetches the window. In the domain life it
+// paints the face alone, never the scene (GR #1818 QA).
+// A tab's return gathers the
 // delta (load's delta path), not the world.
 setInterval(() => {
   if (feedMode === "legacy" || feedMode === "start") load();
   else if (feedMode === "staged") backfill();
+  else if (feedMode === "domain") {
+    // The domain life's heartbeat paints the face alone
+    // (GR #1818 QA): the scene is the record's picture
+    // and changes when the record changes — the
+    // prepared poll applies every moved generation — so
+    // a standing record is not repainted on this tick;
+    // the whole scene rebuilt every ten seconds over an
+    // unchanged record was the blink. What the tick
+    // keeps honest in this life is liveness: the face
+    // reads the newest answer's age, and an aged-out
+    // serve turns the face to reconnecting until the
+    // poll's next answer clears it.
+    if (lastFeed) paintLiveness(lastFeed, Date.now());
+  }
   else if (lastFeed) render(lastFeed);
 }, 10000);
 document.addEventListener("visibilitychange", () => {
