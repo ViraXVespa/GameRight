@@ -11,6 +11,17 @@
 # freshness is not the gate — the landing auto-render keeps it
 # fresh, and what is deployed here is always a fresh generation
 # of the landed tree, proved clean and settled before upload.
+#
+# The deploy step lists this run's artifacts once, and that list
+# can miss a github-pages artifact this job just uploaded
+# (actions/deploy-pages#451, GR #1847). deploy-pages v5.0.1 is
+# the latest release and still lists once; its lookup retry
+# (actions/deploy-pages#455) is not released, so the versions
+# stay at upload v3 and deploy v4. The job uploads once. When
+# the deploy fails it retries that step alone, after 5s, then
+# 20s, then 60s. A second upload makes the lookup fail on two
+# artifacts, so a re-run of this job is not the cure: if the
+# ladder fails, dispatch a fresh run.
 name: Pages (showcase)
 
 on:
@@ -32,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry_3.outputs.page_url || steps.deployment_retry_2.outputs.page_url || steps.deployment_retry_1.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,4 +58,25 @@ jobs:
         with:
           path: site
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before the first deploy retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 5
+      - id: deployment_retry_1
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before the second deploy retry
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry_1.outcome == 'failure'
+        run: sleep 20
+      - id: deployment_retry_2
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry_1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before the last deploy retry
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry_1.outcome == 'failure' && steps.deployment_retry_2.outcome == 'failure'
+        run: sleep 60
+      - id: deployment_retry_3
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry_1.outcome == 'failure' && steps.deployment_retry_2.outcome == 'failure'
         uses: actions/deploy-pages@v4
