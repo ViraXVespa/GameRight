@@ -1181,7 +1181,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 107530,
+    "bytes": 112207,
     "raises": [
       {
         "from": null,
@@ -1598,10 +1598,34 @@
         "issue": "#1742"
       },
       {
+        "from": 99776,
+        "to": 104498,
+        "reason": "GR #1729: claiming at the trigger \u2014 the signal manual gains the claiming design section and the typed-store and routing passages are re-homed on the derivation; the status manual states the derived form",
+        "issue": "#1729"
+      },
+      {
+        "from": 104498,
+        "to": 106204,
+        "reason": "GR #1729 merge-up: the claiming manuals composed over current main; the union of both sides raise records carried whole and the composed growth recorded under this pair",
+        "issue": "#1729"
+      },
+      {
+        "from": 106204,
+        "to": 107326,
+        "reason": "GR #1729 second merge-up: the claiming manuals composed over current main; the union of both sides raise records carried whole and the composed growth recorded under this pair",
+        "issue": "#1729"
+      },
+      {
         "from": 102649,
         "to": 103364,
         "reason": "GR #1728 receipts rule: docs/signal.md states the rule, retires the quiet-receipt passages, and renames the standing firing evidence in the census and state passages",
         "issue": "#1728"
+      },
+      {
+        "from": 107326,
+        "to": 108041,
+        "reason": "GR #1729 third merge-up: the claiming manuals composed over current main; the union of both sides raise records carried whole and the composed growth recorded under this pair",
+        "issue": "#1729"
       },
       {
         "from": 99776,
@@ -1618,6 +1642,12 @@
       {
         "from": 105648,
         "to": 107530,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 108041,
+        "to": 112207,
         "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
@@ -1865,7 +1895,7 @@
   },
  {
     "path": "docs/status.md",
-    "bytes": 150693,
+    "bytes": 150603,
     "raises": [
       {
         "from": 63392,
@@ -2303,7 +2333,7 @@
   },
  {
     "component": "guides",
-    "bytes": 922465,
+    "bytes": 927052,
     "raises": [
       {
         "from": null,
@@ -3242,10 +3272,28 @@
         "issue": "#1742"
       },
       {
+        "from": 916417,
+        "to": 921049,
+        "reason": "GR #1729 merge-up: the claiming manuals composed over current main; the union of both sides raise records carried whole and the composed growth recorded under this pair",
+        "issue": "#1729"
+      },
+      {
+        "from": 921049,
+        "to": 922171,
+        "reason": "GR #1729 second merge-up: the claiming manuals composed over current main; the union of both sides raise records carried whole and the composed growth recorded under this pair",
+        "issue": "#1729"
+      },
+      {
         "from": 917584,
         "to": 918299,
         "reason": "GR #1728 receipts rule: docs/signal.md states the rule, retires the quiet-receipt passages, and renames the standing firing evidence in the census and state passages",
         "issue": "#1728"
+      },
+      {
+        "from": 922171,
+        "to": 922886,
+        "reason": "GR #1729 third merge-up: the claiming manuals composed over current main; the union of both sides raise records carried whole and the composed growth recorded under this pair",
+        "issue": "#1729"
       },
       {
         "from": 911762,
@@ -3262,6 +3310,12 @@
       {
         "from": 918299,
         "to": 922465,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 922886,
+        "to": 927052,
         "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
