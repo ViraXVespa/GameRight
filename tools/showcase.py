@@ -9188,6 +9188,23 @@ function domainToRecord(state, data) {
     const it = items[key];
     if (it.desk && !desks[it.desk]) deskOf(it.desk);
   }
+  // The shades, dealt as the fold deals them (the
+  // journal fold's closing act, per desk in the
+  // workers' standing order): the record this adapter
+  // states is the only one the domain life's drawing
+  // reads, and a worker whose shade stands unstated
+  // paints in no colour at all — its triangle takes the
+  // drawing's default black, and its edge and its
+  // working halo read the same shade through the same
+  // helper, so the one unstated field stood the scene
+  // with black, unconnected, unbreathing workers over
+  // a full record (GR #1818 visual QA).
+  for (const d of Object.values(desks)) {
+    d.workers.forEach((key, i) => {
+      const w = workers[key];
+      if (w) w.shade = SHADE_STEPS[i % SHADE_STEPS.length];
+    });
+  }
   // The channel: the resource queue's gpu entries, in the
   // lane's own shape — a started entry is the tenant, the
   // queued stand staged, each a job in the lane's terms
@@ -9243,10 +9260,44 @@ function domainToRecord(state, data) {
       t1: data.served_at * 1000, pts: [] },
     journal: null, windowEvents: 0 };
 }
+// The domain life's trace points: the page's own watch
+// of the record, accumulated in domainFeedObject below.
+let domainTrace = [];
 function domainFeedObject(data) {
+  const record = domainToRecord(data.state, data);
+  // The monitors' trace (GR #1818 visual QA): the layer
+  // carries no window series — its document is a
+  // standing document — so the trace the heart monitors
+  // draw in this life is the page's own watch of the
+  // record: every applied answer adds the point its own
+  // counts state (the workers, the desks, the viewers
+  // the answer itself carries), at its own served
+  // moment, inside the standing ten-minute window the
+  // state life's series names. Every point is a figure
+  // the record itself stated; the page invents none,
+  // and the trace covers the watch, not the serve's
+  // history — it moves when the record's counts move,
+  // and stops when the answers stop. Until two answers
+  // stand applied, the record's empty series stands as
+  // it stood: a trace is not built from one point.
+  const t = data.served_at * 1000;
+  const pt = { t, desks: record.counts.desks,
+    workers: record.counts.workers,
+    users: typeof data.viewers === "number" ? data.viewers : 0 };
+  const lastPt = domainTrace[domainTrace.length - 1];
+  if (lastPt && lastPt.t === t) {
+    domainTrace[domainTrace.length - 1] = pt;
+  } else {
+    domainTrace.push(pt);
+  }
+  const t0 = (data.served_at - 600) * 1000;
+  domainTrace = domainTrace.filter(p => p.t >= t0);
+  if (domainTrace.length >= 2) {
+    record.series = { t0, t1: t, pts: domainTrace.slice() };
+  }
   return { envelope: "signaling-state/1",
     served_at: data.served_at, viewers: data.viewers,
-    events: [], state: domainToRecord(data.state, data),
+    events: [], state: record,
     domain: true };
 }
 function applyDomainAnswer(data) {
