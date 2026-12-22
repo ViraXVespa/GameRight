@@ -2435,7 +2435,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_cli_dispatch.py",
-    "bytes": 11401,
+    "bytes": 12953,
     "raises": [
       {
         "from": null,
@@ -2460,6 +2460,12 @@
         "to": 11401,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 11401,
+        "to": 12953,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, and docs/signal.md gains the Adapter section",
+        "issue": "#1723"
       }
     ]
   },
@@ -3037,7 +3043,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2120593,
+    "bytes": 2122145,
     "raises": [
       {
         "from": 1430600,
@@ -3259,6 +3265,12 @@
         "from": 2096103,
         "to": 2120593,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
+        "issue": "#1723"
+      },
+      {
+        "from": 2120593,
+        "to": 2122145,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, and docs/signal.md gains the Adapter section",
         "issue": "#1723"
       }
     ]
