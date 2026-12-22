@@ -1187,7 +1187,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 113030,
+    "bytes": 113391,
     "raises": [
       {
         "from": null,
@@ -1644,6 +1644,12 @@
         "to": 113030,
         "reason": "the Surface Realizer build (GR #1725): surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
         "issue": "#1725"
+      },
+      {
+        "from": 113030,
+        "to": 113391,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
       }
     ]
   },
@@ -2327,7 +2333,7 @@
   },
   {
     "component": "guides",
-    "bytes": 928979,
+    "bytes": 929340,
     "raises": [
       {
         "from": null,
@@ -3303,8 +3309,14 @@
       },
       {
         "from": 927875,
-        "to": 928979,
-        "reason": "merge-up composition (issue #1751 over the landed #1725): the union of both sides' raise records carried whole and the composed guides growth \u2014 this build's docs/prove.md growth over the Realizer's docs/signal.md growth \u2014 recorded under this pair",
+        "to": 928236,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
+      },
+      {
+        "from": 928236,
+        "to": 929340,
+        "reason": "second merge-up composition (issue #1751 over the landed #1749): both sides' raise records carried whole and the composed guides growth recorded under this pair",
         "issue": "#1751"
       }
     ]
