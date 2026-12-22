@@ -52,6 +52,7 @@ assert ids == [
     "setup verify",
     "signal about", "signal adapter", "signal board-reconcile", "signal capture-review", "signal census", "signal emit", "signal figcheck", "signal gh-access", "signal gpu-account", "signal handover", "signal merge-regen", "signal metrics", "signal populate", "signal privacy", "signal publish",
     "signal queue-monitor", "signal queue-resources", "signal queue-run", "signal queue-status", "signal queue-submit", "signal queue-wait",
+    "signal relay-answer", "signal relay-ask",
     "signal serve", "signal setup", "signal staffing", "signal tail", "signal token", "signal wake-script", "signal worktrees",
     "slice about", "slice adjust", "slice expand", "slice open", "slice plan", "slice start",
     "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",  "status closure-sweep",

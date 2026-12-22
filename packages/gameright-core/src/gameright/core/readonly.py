@@ -377,6 +377,13 @@ CLASS: dict[str, Entry] = {
     "signal queue-submit": _down(
         "The signal queue-submit surface", "its job-record and journal writes"
     ),
+    "signal relay-answer": _down(
+        "The signal relay-answer surface", "its answer write to the entry's row"
+    ),
+    "signal relay-ask": _down(
+        "The signal relay-ask surface",
+        "its entry write and its flag writes on the asker's row",
+    ),
     "signal serve": _down(
         "The signal serve surface", "its server and journal writes"
     ),
