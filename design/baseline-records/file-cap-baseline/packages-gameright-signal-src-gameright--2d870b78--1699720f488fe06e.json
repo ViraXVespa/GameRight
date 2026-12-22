@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainconsume.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainconsume.py",
+    "bytes": 34312,
+    "raises": [
+      {
+        "from": null,
+        "to": 34312,
+        "reason": "the consumption build: the domainconsume module and its tests, and the signal manual's consumption section (GR #1768)",
+        "issue": "#1768"
+      }
+    ]
+  }
+}
