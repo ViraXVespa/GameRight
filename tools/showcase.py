@@ -9063,8 +9063,8 @@ function applyStateAnswer(data) {
 // read from the layer's samples table (GR #1818, the
 // truth pass). A worker's aged standing is consumed from
 // the row as the layer states it (GR #1822's condition,
-// when its build states it) and derived by the page
-// never — each absence is the layer's own statement,
+// which its build states on the row) and derived by the
+// page never — each absence is the layer's own statement,
 // read as it stands.
 function domainShapeOk(data) {
   return preparedShapeOk(data);
@@ -9187,9 +9187,10 @@ function domainToRecord(state, data) {
       // its own: the condition itself — a worker row
       // standing open with no sign of life, and the
       // launcher's death write — is GR #1822's build,
-      // whose prepared views will state it on the row;
-      // until the layer states it, the row carries no
-      // such field and the worker reads unaged, which
+      // whose prepared views state it on the row (the
+      // stale flag and its moment, the died standing
+      // with its exit state). A document from a layer
+      // not yet carrying the fields reads unaged, which
       // is the boundary stated on #1818's face: the
       // page says a worker is unaccounted the moment
       // the layer states it, and not before.
@@ -9957,6 +9958,55 @@ function renderWorkPrepared(now) {
       list.appendChild(li);
     }
     children.push(list);
+  }
+  // The noticing (GR #1822): the reconciler's conditions
+  // as standing state, in the same grammar as the work
+  // above — each standing instance named with its
+  // ground, and the reconciler's corrections beside
+  // them as counts by class with their recent grounds.
+  // The section binds the prepared document's members
+  // and derives nothing of its own; a document without
+  // the members states the case in plain words.
+  children.push(el("div", "tileshead", "The noticing"));
+  if (Array.isArray(s.conditions) && Array.isArray(s.corrections)) {
+    if (!s.conditions.length) {
+      children.push(el("div", "tilesempty",
+        "No condition stands — nothing the reconciler " +
+        "watches for is standing."));
+    } else {
+      const list = el("ul", "pwork");
+      for (const c of s.conditions) {
+        const li = el("li", null);
+        li.appendChild(el("span", "pwname", c.condition));
+        li.appendChild(document.createTextNode(" · "));
+        li.appendChild(el("span", "pwitem",
+          c.key + " — " + c.ground));
+        list.appendChild(li);
+      }
+      children.push(list);
+    }
+    if (s.corrections.length) {
+      const counts = new Map();
+      for (const c of s.corrections) {
+        counts.set(c.kind, (counts.get(c.kind) || 0) + 1);
+      }
+      const line = [...counts.entries()]
+        .map(([k, n]) => n + " " + k).join(" · ");
+      children.push(el("div", "pdesk",
+        "Corrections standing in the record — " + line));
+      const list = el("ul", "pwork");
+      for (const c of s.corrections.slice(0, 5)) {
+        const li = el("li", null);
+        li.appendChild(el("span", "pwname", c.kind));
+        li.appendChild(document.createTextNode(" · "));
+        li.appendChild(el("span", "pwitem", c.ground));
+        list.appendChild(li);
+      }
+      children.push(list);
+    }
+  } else {
+    children.push(el("div", "tilesempty",
+      "The read layer does not carry the noticing yet."));
   }
   slot.replaceChildren(...children);
 }
