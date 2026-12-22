@@ -31,9 +31,9 @@ wakes with the record in hand and its own judgment intact.
 The feeds, as they stand:
 
 - **A queue job finished failed** (`gpu.job_failed`) wakes the
-  desk the queue poller denominated on the event (its
+  desk the queue poller named on the event (its
   `sub_contact`, from the deployment's desk map). A job nothing
-  denominates stays unattributed — honest, never guessed — and
+  names stays unattributed — honest, never guessed — and
   its wake routes to the fallback desk, named unattributed in
   its refs and its summary.
 - **A worker-set divergence flag** wakes its desk. The kind
@@ -106,7 +106,7 @@ FALLBACK_DESK = "Main Chat"
 @dataclass
 class Wake:
     """One wake to one desk: the feed that raised it, the desk
-    it routes to, whether that desk was denominated on the
+    it routes to, whether that desk was named on the
     source event or the fallback took it, the plain summary the
     desk reads, and the refs the wake's journal event and inbox
     signal both carry. `source_key` is the wake's identity —

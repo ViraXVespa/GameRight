@@ -411,7 +411,7 @@ def webhook_receipt(*, outcome: str, detail: str, summary: str,
                     now: float) -> Event:
     """One ``trigger.fired`` receipt for the webhook intake
     (GR #1173): the intake reporting its own failed firing, in
-    the census's denominated form — the receipts rule's tracked
+    the census's stated form — the receipts rule's tracked
     population (GR #1728). The intake's callers pass only the
     failure outcomes; a successful firing earns no receipt."""
     return make_event(
@@ -607,6 +607,25 @@ class DomainServe:
         finally:
             db.close()
 
+    def read_series(self, now: float) -> dict:
+        """The samples series for one state answer, from
+        the read layer alone (domainread.read_series) —
+        the sibling read that rides the answer beside
+        the composed document, never inside it. A failed
+        series read never fails the state read: the
+        answer carries the window's empty frame, and the
+        surface reads the absence as it stands."""
+        from . import domainread
+
+        db = self._connect()
+        try:
+            return domainread.read_series(db, now)
+        except Exception:
+            return {"t0": (now - 600.0) * 1000.0,
+                    "t1": now * 1000.0, "pts": []}
+        finally:
+            db.close()
+
     def pr_verdict(self, owner: str, name: str, number: int) -> dict:
         from . import domainread
 
@@ -687,10 +706,22 @@ class DomainServe:
         """One state read's sample row, in the domain
         samples table's form (the view's series restarts
         at the cut; the old series stands in the archived
-        store). A failed sample never fails the read."""
+        store). A failed sample never fails the read.
+
+        The figures are the standing figures the
+        monitors state (GR #1818, the truth pass): the
+        workers standing open under a parent, and the
+        desks they stand under — the same set the page's
+        own counts bind — not the document's whole-table
+        extents. (Rows written before that cure carry
+        the extents they were written with; the series
+        shows the correction as the step it was.)"""
         state = document.get("state") or {}
         workers = state.get("workers") or []
-        desks = {row.get("desk_name") for row in workers
+        placed = [row for row in workers
+                  if row.get("standing") == "open"
+                  and row.get("parent_id") is not None]
+        desks = {row.get("desk_name") for row in placed
                  if row.get("desk_name")}
         try:
             db = self._connect()
@@ -698,7 +729,7 @@ class DomainServe:
                 db.execute(
                     "INSERT INTO samples (at, viewers, desks, workers,"
                     " users) VALUES (to_timestamp(%s), %s, %s, %s, %s)",
-                    (at, viewers, len(desks), len(workers), viewers))
+                    (at, viewers, len(desks), len(placed), viewers))
                 db.commit()
             finally:
                 db.close()
@@ -2474,6 +2505,13 @@ def make_domain_handler(domain: DomainServe, tokens: TokenStore, webhook_secret:
                     "viewers": watching,
                     "view_scope": (
                         list(view_scope) if view_scope else None),
+                    # The sibling series read (GR #1818,
+                    # the truth pass): the samples series
+                    # beside the composed document, never
+                    # inside it — the monitors' serving
+                    # reads the layer's derived table, not
+                    # a page-side accumulation.
+                    "series": domain.read_series(served_at),
                 }
                 domain.note_sample(served_at, watching, document)
                 self._send(200, payload, cors_origin=FEED_ORIGIN)

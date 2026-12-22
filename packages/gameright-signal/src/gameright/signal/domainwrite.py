@@ -206,7 +206,7 @@ RESOURCE_QUEUES = ("gpu", "heavy-cpu")
 
 
 def domain_payload(table: str, row_id: int, key: str) -> str:
-    """The denominated NOTIFY payload for one state
+    """The stated NOTIFY payload for one state
     change: a compact JSON object naming the table, the
     row's id, and the row's natural name — a key, never
     the record, in the journal channel's own form."""
@@ -218,7 +218,7 @@ def domain_payload(table: str, row_id: int, key: str) -> str:
 
 def claim_payload(repo: str, number: int, worker: str,
                   action: str, at: float) -> str:
-    """The denominated NOTIFY payload for one claim
+    """The stated NOTIFY payload for one claim
     movement on the domain layer: the issue, the worker,
     the action, and the movement's moment — the claims
     channel's own form (``claiming.notice_payload``),

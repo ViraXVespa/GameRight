@@ -50,7 +50,7 @@ machinery:
   ``pg_notify`` on this module's channel
   (:data:`CLAIMS_CHANNEL`) in the append transaction,
   beside the journal channel's own notify, with the
-  denominated payload :func:`notice_payload` states; a
+  payload in the form :func:`notice_payload` states; a
   consumer LISTENs through
   ``PostgresJournal.subscribe_claims`` and reads the
   derived rows the notice names. On a SQLite journal —
@@ -92,7 +92,7 @@ from .statefold import item_ref, norm_type
 #: channel per journal, beside the journal's own
 #: (``journal_postgres.NOTIFY_CHANNEL``). A payload on
 #: this channel is one claim change, in
-#: :func:`notice_payload`'s denominated form.
+#: :func:`notice_payload`'s stated form.
 CLAIMS_CHANNEL = "gameright_claims"
 
 #: The normalized kinds that take a claim: the design's
@@ -231,7 +231,7 @@ def apply_change(c, change: ClaimChange, seq: int) -> bool:
 
 
 def notice_payload(change: ClaimChange) -> str:
-    """The denominated NOTIFY payload for one claim
+    """The stated NOTIFY payload for one claim
     change: a compact JSON object naming the movement —
     the issue, the worker, the action, and the seq of
     the event that effected it — so a woken consumer
