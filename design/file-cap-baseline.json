@@ -2492,6 +2492,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/surfaceadapter.py",
+    "bytes": 12041,
+    "raises": [
+      {
+        "from": null,
+        "to": 12041,
+        "reason": "the Surface Realizer build (GR #1725): surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
+        "issue": "#1725"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/surfacemonitor.py",
     "bytes": 22533,
     "raises": [
@@ -3291,7 +3303,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2225666,
+    "bytes": 2247639,
     "raises": [
       {
         "from": 1430600,
@@ -3556,6 +3568,12 @@
         "to": 2225666,
         "reason": "GR #1687: the typed store's transaction cure in GR #1685's proven form and its DSN-gated proof tests \u2014 the module's growth banked with its tests",
         "issue": "#1687"
+      },
+      {
+        "from": 2225666,
+        "to": 2247639,
+        "reason": "GR #1725 merge-up: the Surface Realizer build composed over current main (GR #1687 landed since the branch point); the union of both sides' raise records carried whole and the composed growth recorded under this pair \u2014 surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
+        "issue": "#1725"
       }
     ]
   }
