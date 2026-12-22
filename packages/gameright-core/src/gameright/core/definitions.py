@@ -791,7 +791,7 @@ def register(registry: Registry) -> None:
         Command(
             name="pr-verify",
             group="status",
-            help="A PR's merge verdict from the connector's canonical reads: the check-runs read (--check-runs) judged — newest cluster per name per suite, failures dominating, settled runs only, an empty read is no state — and the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL the verdict is the signal serve's composition from the journal instead (--repo OWNER/REPO --pr N [--issue M]): the seat asks the serve and spends no GitHub API (issue #1698). Reads only.",
+            help="A PR's merge verdict: the connector's canonical check-runs read (--check-runs) judged by the fixed rules — settled runs only, failures dominating, an empty read is no state — with the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL, the signal serve's composition instead (--repo OWNER/REPO --pr N [--issue M]; no GitHub API spent, issue #1698). With no door named, the door is derived from the surface's enrollment in the chain (issue #1812): the chain's composition where its standing deployment's serve answers ($GAMERIGHT_SIGNAL_DEPLOYMENT, else ~/signal-deployment), the file form's over the handed reads where none stands — derived fresh at every read, the outcome in the fields as enrollment. Reads only.",
             handler="gameright.core.statusprverify:pr_verify",
             args=(
                 Arg(
@@ -808,7 +808,7 @@ def register(registry: Registry) -> None:
                 ),
                 Arg(
                     "serve",
-                    help="The signal serve's URL: ask it for the verdict composed from the journal (issue #1698), instead of handing reads. Names its PR with --repo and --pr.",
+                    help="The signal serve's URL: ask it for the verdict composed from the journal (issue #1698), instead of handing reads. Names its PR with --repo and --pr. Omit it and the door is derived from the surface's enrollment in the chain (issue #1812) whenever the ask names --repo/--pr or names nothing.",
                 ),
                 Arg(
                     "repo",
