@@ -1,0 +1,130 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/commands.py"
+  },
+  "after": [
+    "1683b1d7499acf57fa48988ac859a49d7dc65de03a8add04a7190e95cb986773"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/commands.py",
+    "bytes": 65952,
+    "raises": [
+      {
+        "from": 28449,
+        "to": 31132,
+        "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
+        "issue": "#1471"
+      },
+      {
+        "from": 29236,
+        "to": 34244,
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
+        "issue": "#1539"
+      },
+      {
+        "from": 34244,
+        "to": 41468,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
+      },
+      {
+        "from": 41468,
+        "to": 41554,
+        "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
+        "issue": "#1460"
+      },
+      {
+        "from": 41554,
+        "to": 44508,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
+      },
+      {
+        "from": 44508,
+        "to": 44807,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
+      },
+      {
+        "from": 44807,
+        "to": 46016,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
+      },
+      {
+        "from": 46016,
+        "to": 46317,
+        "reason": "Merge-up union with PR #1651 (GR #1556) under the words rework: the combined tree's file-cap growth re-banked record by record under the current pair",
+        "issue": "#1596"
+      },
+      {
+        "from": 46317,
+        "to": 46541,
+        "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table",
+        "issue": "#1659"
+      },
+      {
+        "from": 46541,
+        "to": 46571,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
+      },
+      {
+        "from": 46571,
+        "to": 47853,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
+      },
+      {
+        "from": 46541,
+        "to": 53063,
+        "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
+      },
+      {
+        "from": 53063,
+        "to": 53093,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 53093,
+        "to": 54375,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 54375,
+        "to": 59913,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, the core classifications, and the manual's section",
+        "issue": "#1731"
+      },
+      {
+        "from": 59913,
+        "to": 64534,
+        "reason": "GR #1772: the corpus-population build \u2014 domaininit.py and its suite are the build's new substance, and the signal component's forked heads (GR #1765's and GR #1766's concurrent raises) stand resolved in this act",
+        "issue": "#1772"
+      },
+      {
+        "from": 64534,
+        "to": 64911,
+        "reason": "The GR #1769 cutover batch: the serve's domain mode grows the signal package (publish, domainwrite, domaininit, commands, the new domainserve suite; the signal component total follows), and GR #1758's denomination cure, carried in the same batch, lengthens docs/signal.md and the stated surfaces it touches (journal, journal_postgres, setup, definitions; the guides total follows the doc)",
+        "issue": "#1769"
+      },
+      {
+        "from": 64911,
+        "to": 65413,
+        "reason": "GR #1813: the domain serve stands as its own composition in publish.py (serve_domain and its handler beside the journal serve's), its composed specimens stand in test_domainserve.py, and commands.py dispatches on the declaration",
+        "issue": "#1813"
+      },
+      {
+        "from": 65413,
+        "to": 65952,
+        "reason": "The watermark catch-up's documentation grows docs/signal.md: the form's statement, its bound and its residue belong in the signal doc, and the guides total rises with it. Deliberate growth for GR #1802's landed form, recorded as the baselines law requires.",
+        "issue": "#1802"
+      }
+    ]
+  }
+}
