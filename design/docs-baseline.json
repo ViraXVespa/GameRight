@@ -1175,7 +1175,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 103942,
+    "bytes": 105648,
     "raises": [
       {
         "from": null,
@@ -1581,8 +1581,20 @@
       },
       {
         "from": 99776,
+        "to": 101482,
+        "reason": "The Surface Monitor's denomination added to docs/signal.md (GR #1724)",
+        "issue": "#1724"
+      },
+      {
+        "from": 99776,
         "to": 103942,
         "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
+      },
+      {
+        "from": 103942,
+        "to": 105648,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
     ]
@@ -2267,7 +2279,7 @@
   },
  {
     "component": "guides",
-    "bytes": 915928,
+    "bytes": 917634,
     "raises": [
       {
         "from": null,
@@ -3183,8 +3195,20 @@
       },
       {
         "from": 911762,
+        "to": 913468,
+        "reason": "The Surface Monitor's denomination added to docs/signal.md (GR #1724)",
+        "issue": "#1724"
+      },
+      {
+        "from": 911762,
         "to": 915928,
         "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
+      },
+      {
+        "from": 915928,
+        "to": 917634,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
     ]

@@ -2388,6 +2388,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/surfacemonitor.py",
+    "bytes": 22533,
+    "raises": [
+      {
+        "from": null,
+        "to": 22533,
+        "reason": "New files over the cap: the Surface Monitor module and its test suite, landed as one build",
+        "issue": "#1724"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/typedstore.py",
     "bytes": 25981,
     "raises": [
@@ -2852,6 +2864,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_surfacemonitor.py",
+    "bytes": 12351,
+    "raises": [
+      {
+        "from": null,
+        "to": 12351,
+        "reason": "New files over the cap: the Surface Monitor module and its test suite, landed as one build",
+        "issue": "#1724"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_trigger_receipts.py",
     "bytes": 13891,
     "raises": [
@@ -3073,7 +3097,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2151649,
+    "bytes": 2186533,
     "raises": [
       {
         "from": 1430600,
@@ -3293,6 +3317,12 @@
       },
       {
         "from": 2096103,
+        "to": 2130987,
+        "reason": "New files over the cap: the Surface Monitor module and its test suite, landed as one build",
+        "issue": "#1724"
+      },
+      {
+        "from": 2096103,
         "to": 2149348,
         "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
         "issue": "#1726"
@@ -3301,6 +3331,12 @@
         "from": 2149348,
         "to": 2151649,
         "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
+        "issue": "#1726"
+      },
+      {
+        "from": 2151649,
+        "to": 2186533,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
     ]
