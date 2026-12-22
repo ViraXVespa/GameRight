@@ -278,6 +278,228 @@ class DispatchGateTests(unittest.TestCase):
         self.assertEqual(lines[-1], "RESULT INFO group=prove")
 
 
+class SourceRootUrlTests(unittest.TestCase):
+    """The source root is the direct_url's dir whether or not
+    the install is editable (issue #1761): a land-and-review
+    install is built from a checkout without being editable,
+    and its provenance is that checkout all the same. The
+    editable root keeps its narrower meaning — only an
+    editable install's dir can claim a module by location."""
+
+    def _roots(self, payload):
+        import json as _json
+
+        dist = _StubDist(_json.dumps(payload))
+        return judge._editable_root(dist), judge._direct_url_root(dist)
+
+    def test_non_editable_file_url_names_a_source_but_no_editable_root(self):
+        editable, source = self._roots({"url": "file:///home/someone/tree"})
+        self.assertIsNone(editable)
+        self.assertIsNotNone(source)
+        self.assertEqual(
+            [p for p in source.parts if p not in ("/", "\\")][-3:],
+            ["home", "someone", "tree"],
+        )
+
+    def test_editable_file_url_names_both_roots(self):
+        editable, source = self._roots(
+            {"url": "file:///home/someone/tree", "dir_info": {"editable": True}}
+        )
+        self.assertEqual(editable, source)
+
+    def test_non_file_url_names_no_root(self):
+        editable, source = self._roots({"url": "https://example.invalid/tree"})
+        self.assertIsNone(editable)
+        self.assertIsNone(source)
+
+
+def _record_with_source(name, source_root, files=(), editable_root=None):
+    return judge.DistRecord(
+        name=name,
+        version="1.2.3",
+        files=frozenset(files),
+        editable_root=editable_root,
+        source_root=source_root,
+    )
+
+
+class JudgeSourceTests(unittest.TestCase):
+    """judge_for carries the claiming distribution's recorded
+    source onto the Judge (issue #1761)."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        pkg = self.root / "fakepkg"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("", encoding="utf-8")
+        (pkg / "checks.py").write_text("VALUE = 1\n", encoding="utf-8")
+        sys.path.insert(0, str(self.root))
+        self.addCleanup(lambda: sys.path.remove(str(self.root)))
+        self.addCleanup(lambda: sys.modules.pop("fakepkg.checks", None))
+        self.addCleanup(lambda: sys.modules.pop("fakepkg", None))
+
+    def test_installed_judge_carries_its_recorded_source(self):
+        records = [
+            _record_with_source(
+                "gameright-fake", self.root, files={"fakepkg/checks.py"}
+            )
+        ]
+        found = judge.judge_for("fakepkg.checks", records=records)
+        self.assertIsNotNone(found)
+        self.assertEqual(found.source, self.root)
+
+    def test_judge_without_a_recorded_source_carries_none(self):
+        records = [_record("gameright-fake", files={"fakepkg/checks.py"})]
+        found = judge.judge_for("fakepkg.checks", records=records)
+        self.assertIsNotNone(found)
+        self.assertIsNone(found.source)
+
+
+def _git(path, *args):
+    import subprocess
+
+    return subprocess.run(
+        ["git", "-C", str(path), *args],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+
+
+def _repo(path, commits):
+    """A git repo at path standing at the last of `commits`
+    (one empty commit per message); returns the head shas."""
+    import subprocess
+
+    path.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(path)], check=True)
+    _git(path, "config", "user.email", "judge-tests@example.invalid")
+    _git(path, "config", "user.name", "Judge Tests")
+    heads = []
+    for message in commits:
+        _git(path, "commit", "-q", "--allow-empty", "-m", message)
+        heads.append(_git(path, "rev-parse", "HEAD"))
+    return heads
+
+
+class JudgeCurrencyTests(unittest.TestCase):
+    """judge_currency over real git repos (issue #1761): the
+    source head weighed against the tree's head in the tree's
+    own history."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def _judge(self, source):
+        return judge.Judge(
+            dist="gameright-fake",
+            version="1.2.3",
+            via="installed",
+            where=source / "module.py",
+            source=source,
+        )
+
+    def test_same_head_is_current(self):
+        repo = self.root / "repo"
+        (head,) = _repo(repo, ["one"])
+        currency, source_head, tree_head = judge.judge_currency(
+            self._judge(repo), repo
+        )
+        self.assertEqual(currency, "current")
+        self.assertEqual(source_head, head)
+        self.assertEqual(tree_head, head)
+
+    def test_source_behind_the_tree_is_stale(self):
+        import subprocess
+
+        origin = self.root / "origin"
+        first, _second = _repo(origin, ["one", "two"])
+        tree = self.root / "tree"
+        subprocess.run(
+            ["git", "clone", "-q", str(origin), str(tree)], check=True
+        )
+        source = self.root / "source"
+        subprocess.run(
+            ["git", "clone", "-q", str(origin), str(source)], check=True
+        )
+        _git(source, "checkout", "-q", first)
+        currency, source_head, tree_head = judge.judge_currency(
+            self._judge(source), tree
+        )
+        self.assertEqual(currency, "stale")
+        self.assertEqual(source_head, first)
+        self.assertEqual(tree_head, _git(tree, "rev-parse", "HEAD"))
+
+    def test_source_ahead_of_the_tree_is_current(self):
+        import subprocess
+
+        origin = self.root / "origin"
+        first, _second = _repo(origin, ["one", "two"])
+        tree = self.root / "tree"
+        subprocess.run(
+            ["git", "clone", "-q", str(origin), str(tree)], check=True
+        )
+        _git(tree, "checkout", "-q", first)
+        currency, source_head, _ = judge.judge_currency(
+            self._judge(origin), tree
+        )
+        self.assertEqual(currency, "current")
+        self.assertEqual(source_head, _git(origin, "rev-parse", "HEAD"))
+
+    def test_unrelated_histories_are_unknown(self):
+        source = self.root / "source"
+        _repo(source, ["source-one"])
+        tree = self.root / "tree"
+        _repo(tree, ["tree-one"])
+        currency, source_head, tree_head = judge.judge_currency(
+            self._judge(source), tree
+        )
+        self.assertEqual(currency, "unknown")
+        self.assertIsNotNone(source_head)
+        self.assertIsNotNone(tree_head)
+
+    def test_no_recorded_source_is_unknown(self):
+        tree = self.root / "tree"
+        (head,) = _repo(tree, ["one"])
+        bare = judge.Judge(
+            dist="gameright-fake",
+            version="1.2.3",
+            via="installed",
+            where=tree / "module.py",
+        )
+        currency, source_head, tree_head = judge.judge_currency(bare, tree)
+        self.assertEqual(currency, "unknown")
+        self.assertIsNone(source_head)
+        self.assertEqual(tree_head, head)
+
+    def test_source_that_is_no_git_tree_is_unknown(self):
+        plain = self.root / "plain"
+        plain.mkdir()
+        tree = self.root / "tree"
+        _repo(tree, ["one"])
+        currency, source_head, _ = judge.judge_currency(
+            self._judge(plain), tree
+        )
+        self.assertEqual(currency, "unknown")
+        self.assertIsNone(source_head)
+
+    def test_tree_that_is_no_git_tree_is_unknown(self):
+        source = self.root / "source"
+        (head,) = _repo(source, ["one"])
+        plain = self.root / "plain"
+        plain.mkdir()
+        currency, source_head, tree_head = judge.judge_currency(
+            self._judge(source), plain
+        )
+        self.assertEqual(currency, "unknown")
+        self.assertEqual(source_head, head)
+        self.assertIsNone(tree_head)
+
+
 class RealInstallTests(unittest.TestCase):
     """The CI-shaped run: this suite executes inside an install of
     the tree's packages, so the real metadata names gameright-core
