@@ -2962,12 +2962,6 @@
         "to": 5444526,
         "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
-      },
-      {
-        "from": 5444526,
-        "to": 8733750,
-        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
-        "issue": "#1723"
       }
     ]
   },
@@ -2986,12 +2980,6 @@
         "to": 910084,
         "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
-      },
-      {
-        "from": 910084,
-        "to": 1428423,
-        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
-        "issue": "#1723"
       }
     ]
   },
@@ -3010,62 +2998,24 @@
         "to": 652483,
         "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
         "issue": "#1254"
-      },
-      {
-        "from": 652483,
-        "to": 1095967,
-        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
-        "issue": "#1723"
       }
     ]
   },
   {
     "component": "godot-shot",
-    "bytes": 531633,
-    "raises": [
-      {
-        "from": 531633,
-        "to": 822116,
-        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
-        "issue": "#1723"
-      }
-    ]
+    "bytes": 531633
   },
   {
     "component": "img",
-    "bytes": 166306,
-    "raises": [
-      {
-        "from": 166306,
-        "to": 284020,
-        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
-        "issue": "#1723"
-      }
-    ]
+    "bytes": 166306
   },
   {
     "component": "look",
-    "bytes": 93866,
-    "raises": [
-      {
-        "from": 93866,
-        "to": 147891,
-        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
-        "issue": "#1723"
-      }
-    ]
+    "bytes": 93866
   },
   {
     "component": "media",
-    "bytes": 501914,
-    "raises": [
-      {
-        "from": 501914,
-        "to": 835291,
-        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
-        "issue": "#1723"
-      }
-    ]
+    "bytes": 501914
   },
   {
     "component": "prove",
@@ -3082,12 +3032,6 @@
         "to": 1353790,
         "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
         "issue": "#1254"
-      },
-      {
-        "from": 1353790,
-        "to": 2146743,
-        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
-        "issue": "#1723"
       }
     ]
   },
@@ -3313,7 +3257,7 @@
       },
       {
         "from": 2096103,
-        "to": 3370907,
+        "to": 2120593,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
         "issue": "#1723"
       }
