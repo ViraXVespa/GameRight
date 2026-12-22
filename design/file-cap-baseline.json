@@ -237,7 +237,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 44756,
+    "bytes": 45078,
     "raises": [
       {
         "from": 43606,
@@ -286,6 +286,18 @@
         "to": 44756,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
+      },
+      {
+        "from": 44622,
+        "to": 44944,
+        "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
+        "issue": "#1726"
+      },
+      {
+        "from": 44944,
+        "to": 45078,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
       }
     ]
   },
@@ -307,7 +319,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 22641,
+    "bytes": 22880,
     "raises": [
       {
         "from": 22093,
@@ -344,6 +356,18 @@
         "to": 22641,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
+      },
+      {
+        "from": 22522,
+        "to": 22761,
+        "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
+        "issue": "#1726"
+      },
+      {
+        "from": 22761,
+        "to": 22880,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
       }
     ]
   },
@@ -1721,7 +1745,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 47853,
+    "bytes": 54375,
     "raises": [
       {
         "from": 28449,
@@ -1788,6 +1812,24 @@
         "to": 47853,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
+      },
+      {
+        "from": 46541,
+        "to": 53063,
+        "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
+      },
+      {
+        "from": 53063,
+        "to": 53093,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 53093,
+        "to": 54375,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
       }
     ]
   },
@@ -1797,7 +1839,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 22526,
+    "bytes": 26959,
     "raises": [
       {
         "from": 15116,
@@ -1858,6 +1900,24 @@
         "to": 22526,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
+      },
+      {
+        "from": 21683,
+        "to": 26116,
+        "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
+      },
+      {
+        "from": 26116,
+        "to": 26135,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 26135,
+        "to": 26959,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
       }
     ]
   },
@@ -2222,6 +2282,18 @@
         "to": 16647,
         "reason": "GR #1706: the queue read's wire-encoding cure \u2014 the encoding form and decode ladder in queue_source.py, and the WireEncoding specimen tests carrying the defect's real byte values in test_queue_adapter.py",
         "issue": "#1706"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-signal/src/gameright/signal/resourcequeue.py",
+    "bytes": 25462,
+    "raises": [
+      {
+        "from": null,
+        "to": 25462,
+        "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
       }
     ]
   },
@@ -2611,7 +2683,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_cli_dispatch.py",
-    "bytes": 12953,
+    "bytes": 15254,
     "raises": [
       {
         "from": null,
@@ -2642,6 +2714,18 @@
         "to": 12953,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
+      },
+      {
+        "from": 11401,
+        "to": 13702,
+        "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
+        "issue": "#1726"
+      },
+      {
+        "from": 13702,
+        "to": 15254,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
       }
     ]
   },
@@ -3107,7 +3191,7 @@
   },
   {
     "component": "core",
-    "bytes": 5462361,
+    "bytes": 5462922,
     "raises": [
       {
         "from": 5250151,
@@ -3246,6 +3330,18 @@
         "to": 5462361,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
+      },
+      {
+        "from": 5462108,
+        "to": 5462669,
+        "reason": "GR #1726 landing derivation, re-anchored on the composed chain: the queue commands' classification entries in core's MCP access and readonly tables grow the component by 561 bytes over current main",
+        "issue": "#1726"
+      },
+      {
+        "from": 5462669,
+        "to": 5462922,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
       }
     ]
   },
@@ -3321,7 +3417,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2256461,
+    "bytes": 2312007,
     "raises": [
       {
         "from": 1430600,
@@ -3598,6 +3694,60 @@
         "to": 2256461,
         "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
         "issue": "#1749"
+      },
+      {
+        "from": 2096103,
+        "to": 2149348,
+        "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
+      },
+      {
+        "from": 2149348,
+        "to": 2151649,
+        "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
+        "issue": "#1726"
+      },
+      {
+        "from": 2151649,
+        "to": 2186533,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 2186533,
+        "to": 2214429,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 2214429,
+        "to": 2243533,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 2243533,
+        "to": 2269497,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 2269497,
+        "to": 2281212,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 2281212,
+        "to": 2303185,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 2303185,
+        "to": 2312007,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
       }
     ]
   }

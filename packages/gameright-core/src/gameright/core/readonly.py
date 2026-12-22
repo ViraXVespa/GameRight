@@ -367,6 +367,12 @@ CLASS: dict[str, Entry] = {
     "signal publish": _down(
         "The signal publish surface", "its append to the journal"
     ),
+    "signal queue-run": _down(
+        "The signal queue-run surface", "its runner's admissions and job starts"
+    ),
+    "signal queue-submit": _down(
+        "The signal queue-submit surface", "its job-record and journal writes"
+    ),
     "signal serve": _down(
         "The signal serve surface", "its server and journal writes"
     ),
