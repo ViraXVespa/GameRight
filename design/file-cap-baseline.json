@@ -2564,6 +2564,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/surfaceadapter.py",
+    "bytes": 12041,
+    "raises": [
+      {
+        "from": null,
+        "to": 12041,
+        "reason": "the Surface Realizer build (GR #1725): surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
+        "issue": "#1725"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/surfacemonitor.py",
     "bytes": 22533,
     "raises": [
@@ -3387,7 +3399,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2281212,
+    "bytes": 2303185,
     "raises": [
       {
         "from": 1430600,
@@ -3654,6 +3666,12 @@
         "issue": "#1687"
       },
       {
+        "from": 2225666,
+        "to": 2247639,
+        "reason": "GR #1725 merge-up: the Surface Realizer build composed over current main (GR #1687 landed since the branch point); the union of both sides' raise records carried whole and the composed growth recorded under this pair \u2014 surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
+        "issue": "#1725"
+      },
+      {
         "from": 2096103,
         "to": 2149348,
         "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
@@ -3692,6 +3710,12 @@
       {
         "from": 2269497,
         "to": 2281212,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 2281212,
+        "to": 2303185,
         "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
