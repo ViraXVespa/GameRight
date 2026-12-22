@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainschema.py"
+  },
+  "after": [
+    "a7848e2f09af74f9ca0c6d5edd8ec872a862807c49c7a469bc1b71a5be3fbd35"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainschema.py",
+    "bytes": 25149,
+    "raises": [
+      {
+        "from": null,
+        "to": 23412,
+        "reason": "the domain schema build's two new files stand at their built size",
+        "issue": "#1764"
+      },
+      {
+        "from": 23412,
+        "to": 25149,
+        "reason": "GR #1765: the write side of the settled SQL design \u2014 domainwrite.py new, the domainschema parentage completion, its tests, and the signal manual's write-side section; the feature's own substance, no slack to cut",
+        "issue": "#1765"
+      }
+    ]
+  }
+}
