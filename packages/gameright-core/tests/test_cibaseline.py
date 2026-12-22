@@ -20,6 +20,7 @@ from gameright.core.cisetup import (
     detect_surfaces,
     read_baseline_bases,
     read_change_bases,
+    read_gate_offs,
     renderable_surfaces,
 )
 from gameright.core.ciworkflow import render_workflow
@@ -204,6 +205,100 @@ class ChangeBaseReadTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertIn("gameright prove file-cap --root . --change-base origin/main", workflow)
         self.assertIn("change_bases", found.fields)
+
+
+class GateOffRenderTests(unittest.TestCase):
+    """Issue #1751: the gate declaration reaches the
+    generated workflow — a stood-down check's plain job
+    carries its step as continue-on-error under a comment
+    naming the declaration, the prove job carries the
+    naming comment, and no wiring stands where no
+    declaration stands."""
+
+    OFFS = frozenset({"file-cap", "script-cap", "docs-size"})
+
+    def test_plain_jobs_carry_continue_on_error_under_the_comment(self):
+        text = render_workflow(
+            ["file-cap", "script-cap", "prove"], "9.9.9", gate_offs=self.OFFS
+        )
+        for job, check in (("file-cap", "file-cap"), ("script-cap", "script-cap")):
+            block = job_block(text, job)
+            self.assertIn("continue-on-error: true", block)
+            self.assertIn(f"gameright prove {check} --root .", block)
+        self.assertIn("The file-cap gate stands down by configuration", text)
+        self.assertIn("The script-cap gate stands down by configuration", text)
+
+    def test_prove_job_carries_the_naming_comment(self):
+        text = render_workflow(["prove"], "9.9.9", gate_offs=self.OFFS)
+        self.assertIn("Size gates stood down by configuration (issue #1751)", text)
+        self.assertIn("# docs-size, file-cap, script-cap (design/prove_rules.yaml)", text)
+        # The umbrella reads the declaration itself: no
+        # flag rides its command.
+        self.assertIn(
+            'gameright prove prove --root . --range "$BASE_REF...HEAD"',
+            job_block(text, "prove"),
+        )
+        self.assertNotIn("--gate", text)
+
+    def test_no_declaration_no_wiring(self):
+        text = render_workflow(["file-cap", "script-cap", "prove"], "9.9.9")
+        for job in ("file-cap", "script-cap"):
+            self.assertNotIn("continue-on-error", job_block(text, job))
+        self.assertNotIn("gate stands down", text)
+        self.assertNotIn("Size gates stood down", text)
+
+    def test_only_the_declared_check_is_wired(self):
+        text = render_workflow(
+            ["file-cap", "script-cap"], "9.9.9", gate_offs=frozenset({"file-cap"})
+        )
+        self.assertIn("continue-on-error: true", job_block(text, "file-cap"))
+        self.assertNotIn("continue-on-error", job_block(text, "script-cap"))
+
+
+class GateOffReadTests(unittest.TestCase):
+    RULES = (
+        "checks:\n"
+        "  file-cap:\n"
+        "    gate: off\n"
+        "  docs-size:\n"
+        "    gate: off\n"
+        "  script-cap:\n"
+        "    gate: on\n"
+    )
+
+    def test_reads_declared_offs(self):
+        files = {**FULL_TREE_FILES, "design/prove_rules.yaml": self.RULES}
+        with make_tree(files) as root:
+            offs, problems = read_gate_offs(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(offs, frozenset({"file-cap", "docs-size"}))
+
+    def test_misplaced_declaration_is_a_problem(self):
+        rules = "checks:\n  contracts:\n    gate: off\n"
+        files = {**FULL_TREE_FILES, "design/prove_rules.yaml": rules}
+        with make_tree(files) as root:
+            offs, problems = read_gate_offs(Path(root))
+            found = build_ci(Path(root))
+        self.assertEqual(offs, frozenset())
+        self.assertTrue(problems)
+        self.assertEqual(found.status, "FAIL")
+
+    def test_bad_value_is_a_problem(self):
+        rules = "checks:\n  file-cap:\n    gate: maybe\n"
+        files = {**FULL_TREE_FILES, "design/prove_rules.yaml": rules}
+        with make_tree(files) as root:
+            offs, problems = read_gate_offs(Path(root))
+        self.assertEqual(offs, frozenset())
+        self.assertTrue(problems)
+
+    def test_setup_ci_wires_the_declaration_end_to_end(self):
+        files = {**FULL_TREE_FILES, "design/prove_rules.yaml": self.RULES}
+        with make_tree(files) as root:
+            found = build_ci(Path(root))
+            workflow = (Path(root) / ".github/workflows/gameright.yml").read_text()
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn("continue-on-error: true", workflow)
+        self.assertEqual(found.fields["gate_off"], "docs-size,file-cap")
 
 
 class BaselinesSurfaceTests(unittest.TestCase):
