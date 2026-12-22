@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 209 commands · sha256: 3f1636227af05d67aa17d2520ea360b0b495a1198c941f41a2c2e42173b3cf69
+Producer: gameright 0.3.9 · registry: 209 commands · sha256: c12a26a3ee3ee4e3b5ac31a3aa120b820f9af46af43877e7fcbab00543ebbcc5
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2285,7 +2285,7 @@ The dispatch/finish wrapper: append one worker emission record to a deployment's
 
 Arguments:
 
-- `kind` (positional, str) — started | finished — the wrapper act being reported.
+- `kind` (positional, str) — started | finished | flag-stopped | flag-cleared — the wrapper act being reported.
 - `--worker` (option, str) — The worker's id.
 - `--issue` (option, str) — The work's anchor, e.g. GameRight#951 (carried as the record's issue_ref).
 - `--desk` (option, str) — The emitting desk's board name (the envelope's sub_contact).
@@ -2296,6 +2296,10 @@ Arguments:
 - `--parent` (option, str) — The worker that spawned this one, where the record knows it.
 - `--readonly` (flag) — The worker's read-only standing (started only): a read/measure/report-only worker, excluded from the pool-staffing comparison's counted set (issue #1453).
 - `--proof` (option, str) — The finish's proof reference (finished only).
+- `--species` (option, str) — The flag's species (flag-stopped only, issue #1693): review-checkpoint | approval — the kind of stop the flag made, never the notice's text or the flagged content.
+- `--act-blocked` (option, str) — The act the flag blocked, in plain words (flag-stopped only): the read, the push, the install it stopped.
+- `--tree` (option, str) — The tree the stopped seat stood in (flag-stopped only).
+- `--clearance` (option, str) — The clearance's form (flag-cleared only, issue #1693): author-word | re-seat | review-pass.
 - `--started-at` (option, float) — The start's epoch moment (finished: the start it closes; default: now).
 - `--finished-at` (option, float) — The finish's epoch moment (finished only; default: now).
 - `--file` (option, str) — The emissions file to append to.

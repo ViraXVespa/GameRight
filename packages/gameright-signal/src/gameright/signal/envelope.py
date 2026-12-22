@@ -218,6 +218,91 @@ def direction_refusal(*, sub_contact: str, worker: str, refs: dict,
     return ""
 
 
+#: The flag-stop event's types (issue #1693): a worker stopped
+#: in its act by an execution-risk flag, and the clearance that
+#: closes the stop. A flag-stop used to be a silence — the seat
+#: stood frozen, no surface named it, and the schedule around
+#: it died unrecorded (the census on #1693's face: five
+#: specimens in a day, each found by a human asking). These
+#: types make the stop a state: the stop event names the seat
+#: (``worker``), the tree and the act blocked and the flag's
+#: species (in ``refs``) — the notice's existence and species,
+#: never its text or the flagged content, which no field of
+#: the form can carry. The clearance is the stop's own closing
+#: event in the same vocabulary: the Author's word, a
+#: re-seating, or the review's pass.
+FLAG_STOPPED_TYPE = "worker.flag_stopped"
+FLAG_CLEARED_TYPE = "worker.flag_cleared"
+
+#: A flag's species (issue #1693): the two kinds of stop the
+#: house's flags make — a review checkpoint, clearable on the
+#: standing review, and an approval stop, whose terms demand
+#: the Author's word. The species is the whole of what the
+#: record states about the flag; why it fired is the notice's
+#: own text, and the notice's text is never carried.
+FLAG_SPECIES = ("review-checkpoint", "approval")
+
+#: A clearance's form (issue #1693): the three ways a stop
+#: closes by word — the Author's word, a re-seating of the
+#: stopped seat, or the review's pass on the flagged act.
+FLAG_CLEARANCES = ("author-word", "re-seat", "review-pass")
+
+
+def flag_refusal(*, event_type: str, worker: str, refs: dict) -> str:
+    """Why this flag event stands outside the form, in plain
+    words, or "" where it stands inside it (issue #1693): a
+    flag-stopped event names the seat stopped (``worker``),
+    and in ``refs`` the tree it stood in, the act the flag
+    blocked, and the flag's species, one of FLAG_SPECIES; a
+    flag-cleared event names the seat and the clearance's
+    form, one of FLAG_CLEARANCES. No field of either form
+    carries the notice's text or the flagged content — the
+    record states that a flag stood and what kind it was,
+    and nothing the flag was about. The envelope raises this
+    refusal and the emit doors name it, so the form stands
+    in one place."""
+    if not worker:
+        return (
+            "a flag event names the seat it stands over — the "
+            "worker stopped, or the worker cleared; this one "
+            "names none, and a stop over no seat is not a state"
+        )
+    if event_type == FLAG_STOPPED_TYPE:
+        species = refs.get("species")
+        if species not in FLAG_SPECIES:
+            return (
+                "a flag-stopped event states the flag's species — "
+                "one of " + ", ".join(FLAG_SPECIES) + "; this one "
+                f"states {species!r}, and a stop whose kind the "
+                "record does not hold is refused rather than "
+                "carried under a name of its own"
+            )
+        if not str(refs.get("act_blocked") or "").strip():
+            return (
+                "a flag-stopped event names the act the flag "
+                "blocked, in plain words (the read, the push, "
+                "the install); this one names none, and a stop "
+                "that does not say what it stopped is a silence "
+                "of the kind this record exists to end"
+            )
+        if not str(refs.get("tree") or "").strip():
+            return (
+                "a flag-stopped event names the tree the seat "
+                "stood in; this one names none, and a stop with "
+                "no tree cannot be found again to be cleared"
+            )
+    elif event_type == FLAG_CLEARED_TYPE:
+        clearance = refs.get("clearance")
+        if clearance not in FLAG_CLEARANCES:
+            return (
+                "a flag-cleared event states the clearance's "
+                "form — one of " + ", ".join(FLAG_CLEARANCES) +
+                f"; this one states {clearance!r}, and a stop "
+                "closes only on a clearance the record holds"
+            )
+    return ""
+
+
 #: The deployment's display timezone: signals render their times
 #: in it, always with the zone named (§4.5 provenance). A
 #: deployment declares its zone in its configuration
@@ -314,6 +399,12 @@ class Event:
             refusal = direction_refusal(
                 sub_contact=self.sub_contact, worker=self.worker,
                 refs=self.refs, line=self.line)
+            if refusal:
+                raise ValueError(refusal)
+        if self.type in (FLAG_STOPPED_TYPE, FLAG_CLEARED_TYPE):
+            refusal = flag_refusal(
+                event_type=self.type, worker=self.worker,
+                refs=self.refs)
             if refusal:
                 raise ValueError(refusal)
         if self.line.strip() and line_word_count(self.line) > LINE_WORD_LIMIT:

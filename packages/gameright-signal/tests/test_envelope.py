@@ -181,3 +181,71 @@ class EnvelopeTests(unittest.TestCase):
 
         keys = set(_json.loads(sample(door="the rename chain").canonical()))
         assert "door" in keys
+
+
+class FlagFormTests(unittest.TestCase):
+    """The flag events' form (issue #1693): the stop names
+    the seat, the tree, the act blocked and the species —
+    the notice's existence and species, never its text —
+    and the clearance names the seat and its form. An
+    event outside the form is refused in plain words."""
+
+    def stop(self, **overrides):
+        fields = dict(
+            type="worker.flag_stopped",
+            worker="seat-1",
+            refs={"issue_ref": "GameRight#1693",
+                  "species": "review-checkpoint",
+                  "act_blocked": "the opening reads",
+                  "tree": "seat-1693-flag-signal"},
+        )
+        fields.update(overrides)
+        return sample(**fields)
+
+    def test_a_well_formed_stop_stands(self):
+        event = self.stop()
+        assert event.type == "worker.flag_stopped"
+        assert event.refs["species"] == "review-checkpoint"
+        assert Event.from_dict(event.to_dict()) == event
+
+    def test_each_species_stands(self):
+        for species in ("review-checkpoint", "approval"):
+            refs = {"issue_ref": "GameRight#1693", "species": species,
+                    "act_blocked": "the push", "tree": "tree-1"}
+            assert self.stop(refs=refs).refs["species"] == species
+
+    def test_a_species_outside_the_pair_is_refused(self):
+        refs = {"issue_ref": "GameRight#1693", "species": "mystery",
+                "act_blocked": "the push", "tree": "tree-1"}
+        with self.assertRaisesRegex(ValueError, "species"):
+            self.stop(refs=refs)
+
+    def test_a_stop_naming_no_act_is_refused(self):
+        refs = {"issue_ref": "GameRight#1693",
+                "species": "approval", "tree": "tree-1"}
+        with self.assertRaisesRegex(ValueError, "act"):
+            self.stop(refs=refs)
+
+    def test_a_stop_naming_no_tree_is_refused(self):
+        refs = {"issue_ref": "GameRight#1693", "species": "approval",
+                "act_blocked": "the push"}
+        with self.assertRaisesRegex(ValueError, "tree"):
+            self.stop(refs=refs)
+
+    def test_a_stop_over_no_seat_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "seat"):
+            self.stop(worker="")
+
+    def test_each_clearance_form_stands(self):
+        for clearance in ("author-word", "re-seat", "review-pass"):
+            event = sample(
+                type="worker.flag_cleared", worker="seat-1",
+                refs={"issue_ref": "GameRight#1693",
+                      "clearance": clearance})
+            assert event.refs["clearance"] == clearance
+
+    def test_a_clearance_outside_the_forms_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "clearance"):
+            sample(type="worker.flag_cleared", worker="seat-1",
+                   refs={"issue_ref": "GameRight#1693",
+                         "clearance": "because"})
