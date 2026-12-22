@@ -22,12 +22,23 @@ legitimately), but nameability plus coverage:
   ``judged_by``, ``judge_version``, ``judge_via``. (The doc roadmap
   handler gates its own ``check`` in-handler; the dispatch gate
   binds only the prove group, so no verdict is stamped twice.)
+- A judge also carries its provenance: the source an install
+  records for itself (its ``direct_url`` — the checkout a
+  land-and-review install was built from, editable or not).
+  ``judge_currency`` weighs that source's head against the tree
+  under judgment: a judge standing behind the tree it judges
+  reads the tree's declarations with yesterday's readers, and
+  its verdicts are the instrument's findings, not the tree's
+  (issue #1761). A consumer that weighs a verdict reads the
+  currency with it; a judge that cannot establish its
+  provenance stands ``unknown``, never silently current.
 """
 from __future__ import annotations
 
 import importlib
 import json
 import re
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlparse
@@ -64,6 +75,7 @@ class Judge:
     version: str
     via: str  # "installed" | "editable"
     where: Path  # the file the handler module was imported from
+    source: Path | None = None  # the source dir the install records, if any
 
 
 @dataclass(frozen=True)
@@ -74,6 +86,34 @@ class DistRecord:
     version: str
     files: frozenset[str]  # the distribution's recorded file paths
     editable_root: Path | None  # direct_url's source dir, when editable
+    source_root: Path | None = None  # direct_url's source dir, editable or not
+
+
+def _direct_url_root(dist) -> Path | None:
+    """The source dir a distribution's direct_url names, or None:
+    the dir a direct install was built from, whether or not the
+    install is editable. An install from an index records no
+    direct_url at all, and a non-file URL names no local dir."""
+    try:
+        raw = dist.read_text("direct_url.json")
+    except (OSError, UnicodeDecodeError):
+        return None
+    if not raw:
+        return None
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return None
+    url = str(data.get("url") or "")
+    parsed = urlparse(url)
+    if parsed.scheme != "file":
+        return None
+    # The platform's own URL-to-path conversion: a Windows file URL's
+    # path is /C:/... — the drive's path only once the conversion
+    # strips the leading slash and spells the separators — while the
+    # bare parsed path never equals the checkout it names, so no
+    # editable claim could match on Windows (issue #946's W1 witness).
+    return Path(url2pathname(parsed.path))
 
 
 def _editable_root(dist) -> Path | None:
@@ -90,16 +130,7 @@ def _editable_root(dist) -> Path | None:
         return None
     if not (data.get("dir_info") or {}).get("editable"):
         return None
-    url = str(data.get("url") or "")
-    parsed = urlparse(url)
-    if parsed.scheme != "file":
-        return None
-    # The platform's own URL-to-path conversion: a Windows file URL's
-    # path is /C:/... — the drive's path only once the conversion
-    # strips the leading slash and spells the separators — while the
-    # bare parsed path never equals the checkout it names, so no
-    # editable claim could match on Windows (issue #946's W1 witness).
-    return Path(url2pathname(parsed.path))
+    return _direct_url_root(dist)
 
 
 def dist_records() -> list[DistRecord]:
@@ -125,6 +156,7 @@ def dist_records() -> list[DistRecord]:
             continue
         files = frozenset(str(entry) for entry in (dist.files or ()))
         root = _editable_root(dist)
+        source = _direct_url_root(dist)
         if name in merged:
             prior = merged[name]
             merged[name] = DistRecord(
@@ -132,6 +164,7 @@ def dist_records() -> list[DistRecord]:
                 version=prior.version,
                 files=prior.files | files,
                 editable_root=prior.editable_root or root,
+                source_root=prior.source_root or source,
             )
         else:
             merged[name] = DistRecord(
@@ -139,6 +172,7 @@ def dist_records() -> list[DistRecord]:
                 version=str(dist.version or ""),
                 files=files,
                 editable_root=root,
+                source_root=source,
             )
     return [merged[name] for name in sorted(merged)]
 
@@ -200,11 +234,87 @@ def judge_for(
             )
         )
         record = claims[0]
-        return Judge(record.name, record.version, "editable", where)
+        return Judge(
+            record.name,
+            record.version,
+            "editable",
+            where,
+            source=record.source_root or record.editable_root,
+        )
     for record in recs:
         if relpath in record.files:
-            return Judge(record.name, record.version, "installed", where)
+            return Judge(
+                record.name,
+                record.version,
+                "installed",
+                where,
+                source=record.source_root or record.editable_root,
+            )
     return None
+
+
+def _git(path: Path, *args: str) -> tuple[int, str]:
+    """(returncode, stdout) for one git read at path; (-1, "")
+    when git itself cannot be run."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(path), *args],
+            capture_output=True,
+            text=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return -1, ""
+    return result.returncode, result.stdout
+
+
+def source_head(judge: Judge) -> str | None:
+    """The head commit of the checkout the judge's install
+    records as its source, or None when the install records
+    no source or the source's head cannot be read (no git
+    tree stands there, or git cannot run)."""
+    if judge.source is None:
+        return None
+    code, out = _git(judge.source, "rev-parse", "--verify", "--quiet", "HEAD")
+    if code != 0:
+        return None
+    return out.strip() or None
+
+
+def judge_currency(
+    judge: Judge, root: Path
+) -> tuple[str, str | None, str | None]:
+    """(currency, source_head, tree_head) — the judging
+    install's standing against the tree under judgment at
+    root, weighed in the tree's own history:
+
+    - ``current`` — the source head is the tree's head, or
+      stands ahead of it (the judge's readers are the newer
+      form; the readers read older declarations by design,
+      so an ahead judge judges an older tree soundly);
+    - ``stale`` — the source head stands behind the tree's
+      head on the tree's own line: landings the tree carries
+      changed — or may have changed — the readers this judge
+      reads the tree's declarations with, so its verdicts are
+      the instrument's findings, not the tree's;
+    - ``unknown`` — either head cannot be read, or the two
+      stand on lines neither contains (a diverged checkout,
+      another repo's tree): provenance the read cannot
+      establish is named, never silently weighed as current.
+    """
+    code, out = _git(root, "rev-parse", "--verify", "--quiet", "HEAD")
+    tree_head = out.strip() if code == 0 and out.strip() else None
+    head = source_head(judge)
+    if head is None or tree_head is None:
+        return "unknown", head, tree_head
+    if head == tree_head:
+        return "current", head, tree_head
+    behind, _ = _git(root, "merge-base", "--is-ancestor", head, tree_head)
+    if behind == 0:
+        return "stale", head, tree_head
+    ahead, _ = _git(root, "merge-base", "--is-ancestor", tree_head, head)
+    if ahead == 0:
+        return "current", head, tree_head
+    return "unknown", head, tree_head
 
 
 def is_verdict_command(command) -> bool:

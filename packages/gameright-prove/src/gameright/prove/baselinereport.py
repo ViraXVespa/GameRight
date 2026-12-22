@@ -44,6 +44,20 @@ fails the read under a stood-down gate: those are the
 instrument failing to measure, not a size verdict, and
 measurement is what stays on. The save forms are acts,
 not gates, and stand exactly as they stood.
+
+The read also carries its judging install's currency
+(issue #1761): the fields `judge_currency` (current /
+stale / unknown), and `judge_source_head` / `tree_head`
+where the heads can be read — the standing provenance
+weighed by `gameright.core.judge.judge_currency`. A
+stale judge's member verdicts stand as measured (the
+measurement is untouched), and the line after them names
+the finding the instrument's, not the tree's: a consumer
+weighing this read — the size-sweep trigger is the
+standing one — treats a stale verdict as an instrument
+finding and never as a baseline defect against the tree.
+A judge whose provenance cannot be established stands
+`unknown` in the field, never silently current.
 """
 from __future__ import annotations
 
@@ -102,6 +116,41 @@ def _member_lines(check: str, rel: str, found: Found, verdict: str, counts) -> l
             )
         ]
     return lines
+
+
+def _judge_currency(root: Path) -> tuple[dict, str | None]:
+    """(fields, line) — the judging install's currency
+    against the tree at root, for the read's RESULT: the
+    currency fields every baselines read carries, and —
+    when the judge stands behind the tree — the line that
+    names the verdicts above it the instrument's findings,
+    not the tree's (issue #1761). The judge is this
+    command's own, derived the way the dispatch gate
+    derives it; a judge that cannot be named, or whose
+    provenance cannot be established, stands `unknown` in
+    the field rather than silent."""
+    from gameright.core import judge as _judge_mod
+
+    identity = _judge_mod.judge_for("gameright.prove.baselinecmd")
+    if identity is None:
+        return {"judge_currency": "unknown"}, None
+    currency, source_head, tree_head = _judge_mod.judge_currency(identity, root)
+    fields: dict = {"judge_currency": currency}
+    if source_head:
+        fields["judge_source_head"] = source_head
+    if tree_head:
+        fields["tree_head"] = tree_head
+    line = None
+    if currency == "stale":
+        line = (
+            f"judge currency: STALE — the judging install's "
+            f"source stands at {source_head[:8]}, behind this "
+            f"tree's head {tree_head[:8]}; the verdicts above "
+            "are the instrument's findings, not the tree's — "
+            "refresh the install from its source checkout "
+            "before weighing them (issue #1761)."
+        )
+    return fields, line
 
 
 def _recorded_count(root: Path, rel: str) -> int | None:
@@ -218,15 +267,19 @@ def baselines_report(
         )
     standing = _judge_mod.standing_members(root)
     if not standing:
+        currency_fields, currency_line = _judge_currency(root)
+        lines = [
+            "No prove size baselines stand in this tree "
+            f"({FILE_CAP_BASELINE}, {DOCS_BASELINE}, "
+            f"{SCRIPT_CAP_BASELINE}): there is no recorded "
+            "debt for the re-save discipline to judge, so "
+            "nothing was examined and this is not a PASS."
+        ]
+        if currency_line is not None:
+            lines.append(currency_line)
         return Found(
-            lines=[
-                "No prove size baselines stand in this tree "
-                f"({FILE_CAP_BASELINE}, {DOCS_BASELINE}, "
-                f"{SCRIPT_CAP_BASELINE}): there is no recorded "
-                "debt for the re-save discipline to judge, so "
-                "nothing was examined and this is not a PASS."
-            ],
-            fields={"baselines": 0},
+            lines=lines,
+            fields={"baselines": 0, **currency_fields},
         )
     lines: list[str] = []
     fields: dict = {"baselines": len(standing)}
@@ -348,4 +401,8 @@ def baselines_report(
         fields["gate_off"] = ",".join(gate_off_members)
     if save:
         fields.update({"saved": saved, "refused": refused})
+    currency_fields, currency_line = _judge_currency(root)
+    fields.update(currency_fields)
+    if currency_line is not None:
+        lines.append(currency_line)
     return Found(lines=lines, status="PASS" if clean else "FAIL", fields=fields)

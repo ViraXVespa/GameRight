@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-prove/tests/test_baselinereport.py"
+  },
+  "after": [
+    "45713dcd868eaa5397a9ad8d93343438eeb36e8cf626b9981df2eae8d4053ef0"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/tests/test_baselinereport.py",
+    "bytes": 19098,
+    "raises": [
+      {
+        "from": 11513,
+        "to": 13712,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
+      },
+      {
+        "from": 13712,
+        "to": 19098,
+        "reason": "the judge-currency build's own growth: the provenance derivation and its currency weighing in judge.py, the baselines read's currency fields, their tests, and the prove manual's judging-install account",
+        "issue": "#1761"
+      }
+    ]
+  }
+}
