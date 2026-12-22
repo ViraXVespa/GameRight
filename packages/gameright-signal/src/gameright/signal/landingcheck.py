@@ -70,7 +70,7 @@ from .sustained import Condition, Sample, observe
 KIND = "triage.flagged"
 
 #: The emission's ingress on the envelope: the reconciler is
-#: the act that raises the flag (flagemit's denomination).
+#: the act that raises the flag (flagemit's naming).
 INGRESS = "reconciler"
 
 FORM_MERGED_STANDING = "landing-merged-standing"
@@ -319,7 +319,7 @@ def emit_landing_flags(
     check's own latch record (the deployment runner persists
     it beside its runner, apart from the board-state latch —
     the records' keys share no namespace); ``desks``
-    denominates each board's owning desk (a board absent from
+    names each board's owning desk (a board absent from
     it routes to the orchestrator alone)."""
     emission = LandingEmission()
     next_state: dict = {}
