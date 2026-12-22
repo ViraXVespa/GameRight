@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainrelay.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainrelay.py",
+    "bytes": 24303,
+    "raises": [
+      {
+        "from": null,
+        "to": 24303,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      }
+    ]
+  }
+}

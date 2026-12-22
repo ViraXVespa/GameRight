@@ -1,0 +1,14 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/landingcheck.py"
+  },
+  "after": [
+    "13b2cc3e578c422df14f81f70a0d77509dd357d490cd5a4ba4c9bd6e5e66be95"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/landingcheck.py",
+    "bytes": 13462
+  }
+}

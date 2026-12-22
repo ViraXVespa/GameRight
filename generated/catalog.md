@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 218 commands · sha256: 3551bd7e2e3133779c41dc8e84e8faf86bff890b391017c9110f15a341edea51
+Producer: gameright 0.3.9 · registry: 220 commands · sha256: a29759f847caf38afc94018d557cf48101b5631cdbc76f1e0381a3a917e7bcae
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2502,6 +2502,34 @@ Arguments:
 - `--job` (option, str, required) — The job id to wait on.
 - `--timeout` (option, float) — The wait's bound in seconds (default: no bound).
 - `--tail` (option, int, default 0) — Lines of the job's log to print at the end (default 0).
+
+### `gameright signal relay-answer`
+
+The relay's desk side (issue #1821): write the answer to a standing entry's own row — the answer, the answerer, and the moment in one act, its notice the write the waiter hangs on. The authority is enforced by the answering worker's row: the entry's target, its target's desk root, and main; anyone else's answer is refused in plain words. --close is the desk closing an entry by hand: the same write, the closing words standing as the answer the waiter reads.
+
+Arguments:
+
+- `--worker` (option, str, required) — The answering worker's name — the row the authority reads.
+- `--entry` (option, int, required) — The relay entry's id.
+- `--answer` (option, str) — The answer, stated (with --close: the closing words the waiter reads as its answer).
+- `--close` (flag) — Close the entry by hand instead of answering it: an answer-shaped write, never a silent end.
+- `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed.
+- `--deployment` (option, str) — Deployment directory: the domain home is its journal's Postgres database.
+
+### `gameright signal relay-ask`
+
+The relay (issue #1821): a worker that hits something it cannot understand to continue asks instead of despawning. One call, one transaction — the entry written to the relay table, the worker's own row flagged with the entry's id (direction_requested in the read layer), the notice fired at commit — and then the call's second half: it LISTENs and hangs until the answer's write wakes it, prints the answer as its own return, and clears its flag in the act of resuming. No polling stands in the path. The wait is re-enterable: the state lives in the row, not the call — a cut call re-fires the ask against the same entry (--relay-id, or the standing flag itself), and an answer that landed meanwhile returns immediately. --no-wait writes the ask and returns with the entry standing; --timeout bounds the wait at the caller's bound, the platform's, never the machinery's.
+
+Arguments:
+
+- `--worker` (option, str, required) — The asking worker's name — the row the flag stands on.
+- `--target` (option, str, required) — The worker the entry targets: a desk root, or the worker the question is for.
+- `--message` (option, str) — The question, stated (a fresh ask refuses without one; a re-attach reads the standing entry's).
+- `--relay-id` (option, int) — Re-attach to a standing entry by its id: the entry returns as it stands, answered or waiting.
+- `--no-wait` (flag) — Write the ask and return with the entry standing — the wait re-enters by re-firing the ask.
+- `--timeout` (option, float) — The wait's bound in seconds (default: no bound). Reaching it cuts the call, never the wait: the entry and the flag stand.
+- `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed.
+- `--deployment` (option, str) — Deployment directory: the domain home is its journal's Postgres database.
 
 ### `gameright signal serve`
 
