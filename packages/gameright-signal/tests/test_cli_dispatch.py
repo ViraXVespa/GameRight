@@ -240,6 +240,35 @@ class CliDispatchTests(unittest.TestCase):
         assert code == 0 and "RESULT PASS" in out
         assert "appended" in out and "event(s) to the journal" in out
 
+    def test_adapter_cycle_via_cli(self):
+        # The Surface Adapter's process form (issue #1723), one
+        # cycle at a time: a specimen Muse root — one agent
+        # folder, one session transcript — polls into a journal
+        # through the Muse drivers, and the kept cursor makes
+        # the second cycle a no-op over the same ground.
+        logs = self.tmp_path / "_logs"
+        agents = self.tmp_path / "agents"
+        sessions = agents / "agent-a-1" / "sessions"
+        sessions.mkdir(parents=True)
+        lines = [
+            {"type": "session_header", "version": 1, "session_id": "s-1",
+             "agent_id": "a-1", "created_at": "2026-12-21T00:00:00+00:00"},
+            {"type": "item", "seq": 0, "source": "runtime",
+             "created_at": "2026-12-21T00:00:01+00:00",
+             "item": {"type": "message", "role": "user"}},
+        ]
+        (sessions / "s-1.jsonl").write_text(
+            "".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
+        journal = self.tmp_path / "journal.jsonl"
+        state = self.tmp_path / "adapter-state.json"
+        argv = ["signal", "adapter", "--surface", "muse", "--root", str(agents),
+                "--journal", str(journal), "--state", str(state)]
+        code, out = _run(argv, logs)
+        assert code == 0 and "RESULT PASS" in out and "ingested=2" in out
+        assert "surface.record" in out  # the cycle's notices print
+        code, out = _run(argv, logs)
+        assert code == 0 and "ingested=0" in out  # the cursor kept the frontier
+
     def test_staffing_refusals_via_cli(self):
         # The staffing signal's offline-provable surface (its live
         # comparison is the module suite's ground): with no pools

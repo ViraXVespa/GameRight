@@ -352,6 +352,9 @@ CLASS: dict[str, Entry] = {
     "signal merge-regen": _form(
         (("apply", False),), "the merge regeneration read, unapplied"
     ),
+    "signal adapter": _down(
+        "The signal adapter surface", "its journal append and cursor-state writes"
+    ),
     "signal capture-review": _down(
         "The signal capture-review surface", "its capture-set writes"
     ),

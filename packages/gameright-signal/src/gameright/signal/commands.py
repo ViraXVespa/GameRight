@@ -290,6 +290,35 @@ def tail_cmd(ctx) -> tuple[str, dict]:
                             fields={"events": len(read.events), "chain_ok": verdict.ok}))
 
 
+def adapter_cmd(ctx) -> tuple[str, dict]:
+    """One cycle of a surface's Surface Adapter (issue #1723):
+    the app's process form, run once — poll the surface into
+    the journal through its registered drivers, and print the
+    notices its realization derives from the cycle's events.
+    The cursor state file is the process's kept frontier."""
+    from .surfaceadapter import _load_cursor, _save_cursor, adapter_for
+
+    args = ctx.args
+    journal = open_journal(args.journal) if getattr(args, "journal", None) else None
+    notices: list = []
+    try:
+        adapter = adapter_for(
+            getattr(args, "surface", None) or "muse",
+            root=getattr(args, "root", None), journal=journal,
+            deliver=notices.append,
+            cursor=_load_cursor(getattr(args, "state", None)))
+        events, _ = adapter.cycle(time.time())
+        _save_cursor(getattr(args, "state", None), adapter.cursor)
+    finally:
+        if journal is not None:
+            journal.close()
+    lines = [json.dumps(notice.to_dict(), sort_keys=True) for notice in notices]
+    return _emit(ctx, Found(
+        lines=lines, status="PASS",
+        fields={"surface": getattr(args, "surface", None) or "muse",
+                "ingested": len(events), "notified": len(notices)}))
+
+
 def census_cmd(ctx) -> tuple[str, dict]:
     repos = _split(getattr(ctx.args, "repos", ""))
     if not repos:
