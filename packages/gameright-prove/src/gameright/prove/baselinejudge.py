@@ -44,6 +44,7 @@ from pathlib import Path
 
 from gameright.core.found import Found
 
+from . import baselinerecords
 from .baselines import DOCS_BASELINE, FILE_CAP_BASELINE, SCRIPT_CAP_BASELINE
 from .docssize import docs_size
 from .filecap import file_cap
@@ -202,4 +203,8 @@ def classify(found: Found) -> tuple[str, dict]:
 
 def standing_members(root: Path) -> list[tuple[str, str]]:
     """The (check, baseline) pairs whose baseline file stands."""
-    return [(check, rel) for check, rel in MEMBERS if (root / rel).is_file()]
+    return [
+        (check, rel)
+        for check, rel in MEMBERS
+        if (root / rel).is_file() or baselinerecords.records_stand(root, rel)
+    ]
