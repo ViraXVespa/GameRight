@@ -2492,6 +2492,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/surfaceadapter.py",
+    "bytes": 12041,
+    "raises": [
+      {
+        "from": null,
+        "to": 12041,
+        "reason": "the Surface Realizer build (GR #1725): surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
+        "issue": "#1725"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/surfacemonitor.py",
     "bytes": 22533,
     "raises": [
@@ -3273,7 +3285,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2213951,
+    "bytes": 2235924,
     "raises": [
       {
         "from": 1430600,
@@ -3532,6 +3544,12 @@
         "to": 2213951,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
+      },
+      {
+        "from": 2213951,
+        "to": 2235924,
+        "reason": "the Surface Realizer build (GR #1725): surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
+        "issue": "#1725"
       }
     ]
   }

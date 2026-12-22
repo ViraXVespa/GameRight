@@ -1181,7 +1181,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 109895,
+    "bytes": 113030,
     "raises": [
       {
         "from": null,
@@ -1632,6 +1632,12 @@
         "to": 109895,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
+      },
+      {
+        "from": 109895,
+        "to": 113030,
+        "reason": "the Surface Realizer build (GR #1725): surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
+        "issue": "#1725"
       }
     ]
   },
@@ -2315,7 +2321,7 @@
   },
   {
     "component": "guides",
-    "bytes": 924740,
+    "bytes": 927875,
     "raises": [
       {
         "from": null,
@@ -3282,6 +3288,12 @@
         "to": 924740,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
+      },
+      {
+        "from": 924740,
+        "to": 927875,
+        "reason": "the Surface Realizer build (GR #1725): surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
+        "issue": "#1725"
       }
     ]
   },
