@@ -428,8 +428,8 @@ def figcheck_cmd(ctx) -> tuple[str, dict]:
     A report run appends nothing; under --apply the cycle's
     emission lands in the journal: the queue figures'
     corrections, one reconcile.diverged per standing
-    divergence, the queue read's own standing, and the pass's
-    health receipt."""
+    divergence, and the queue read's own standing. The pass
+    writes no receipt for its own cycle (GR #1728)."""
     from . import statefold
     from .figcheck import evaluate_figcheck, figcheck_events
     from .queue_model import QueueConfig

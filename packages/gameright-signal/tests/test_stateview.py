@@ -232,15 +232,21 @@ def _scale_feed(total: int = 63000) -> tuple[list, float]:
     structured.sort(key=lambda row: row[0])
     merged = list(structured)
     fill = total - len(merged)
-    trig = sorted((at(), triggers[j % len(triggers)])
+    trig = sorted((at(), triggers[j % len(triggers)], j)
                   for j in range(max(0, fill)))
+    # The firings alternate by construction: the even ones
+    # failed (the tracked population, GR #1728 — the fired
+    # leg carries them on both derivations), the odd ones
+    # quiet (successful firings standing as history, folded
+    # by neither).
     merged.extend(
         (when, "trigger.fired",
          {"provenance": "reported", "ingress": "orchestrator",
-          "refs": {"trigger": name, "outcome": "quiet",
+          "refs": {"trigger": name,
+                   "outcome": "failed" if j % 2 == 0 else "quiet",
                    "detail": "nothing to report"},
           "summary": f"{name}: fired and found nothing to do"})
-        for when, name in trig)
+        for when, name, j in trig)
     merged.sort(key=lambda row: row[0])
     events = []
     for i, (when, type_, kw) in enumerate(merged, 1):

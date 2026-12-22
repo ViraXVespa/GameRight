@@ -51,6 +51,17 @@ from .lines import served_fields
 
 STATE_ENVELOPE = "signaling-state/1"
 
+#: The firing outcomes the standing triggers evidence tracks
+#: (GR #1728, the receipts rule): the failed ones — refused
+#: (the firing could not run or was refused) and failed (the
+#: firing ran and errored). A successful firing's receipt
+#: (delivered, quiet, latched — and a receipt naming no
+#: outcome, which reads as delivered) stands in the journal
+#: as history and folds into no standing evidence: the
+#: tracked population is the actionable one. The state
+#: view's fired leg carries the same pair in its own form.
+TRACKED_FIRING_OUTCOMES = frozenset({"refused", "failed"})
+
 # The monitors' derived windows (the derivation on #1260's
 # face): the default series reads the last 10 minutes — 41
 # points at 15-second spacing, the span the page's own code
@@ -635,8 +646,9 @@ class Fold:
                           "staged": [], "idle": None,
                           "rest": True, "held": False}
         # The triggers' evidence (#1173/#1246), accumulated in
-        # the fold's own pass: the firing events, the latest
-        # webhook delivery per repo, the latest reported event
+        # the fold's own pass: the failed firing events (the
+        # tracked population, GR #1728), the latest webhook
+        # delivery per repo, the latest reported event
         # (the emit route's payload evidence).
         self.fired: list[dict] = []
         self.webhooks: dict[str, object] = {}
@@ -672,22 +684,28 @@ class Fold:
         self.gpu_idle, self.gpu_read = note_gpu(
             self.gpu_jobs, self.gpu_alias,
             self.gpu_idle, self.gpu_read, e)
-        # The triggers' evidence rides the same pass.
+        # The triggers' evidence rides the same pass — the
+        # failure population only (GR #1728): a successful
+        # firing's receipt stands in the journal as history
+        # and is not folded; the tracked evidence is the
+        # failed firings, the actionable ones.
         if norm_type(e.get("type")) == "trigger fired" and \
                 (e.get("refs") or {}).get("trigger"):
             refs = e["refs"]
-            self.fired.append({
-                "key": refs["trigger"], "repo": e.get("repo") or "",
-                "at": e.get("occurred_at"),
-                "outcome": refs.get("outcome") or "delivered",
-                "detail": refs.get("detail") or ""})
+            outcome = refs.get("outcome") or "delivered"
+            if outcome in TRACKED_FIRING_OUTCOMES:
+                self.fired.append({
+                    "key": refs["trigger"], "repo": e.get("repo") or "",
+                    "at": e.get("occurred_at"),
+                    "outcome": outcome,
+                    "detail": refs.get("detail") or ""})
         # A repo's latest-delivery evidence counts only events
         # a delivery derived (GR #1514): the intake's own
-        # receipts carry the webhook ingress too, and a quiet
-        # receipt read as a delivery makes a no-movement
-        # delivery stand in the fold as a movement — the
-        # receipt stands in the fired evidence above as what
-        # it is, and never here.
+        # receipts carry the webhook ingress too, and a refusal
+        # receipt read as a delivery makes a refused delivery
+        # stand in the fold as a movement — the receipt stands
+        # in the fired evidence above as what it is, and never
+        # here.
         if e.get("ingress") == "github-webhook" and \
                 norm_type(e.get("type")) != "trigger fired":
             short = _short_repo(e.get("repo") or "")
@@ -1074,9 +1092,10 @@ class Fold:
 
     def trigger_evidence(self) -> dict:
         """The triggers' latest records in the page's own
-        evidence shape: the firing events, the latest webhook
-        delivery per short repo, the latest reported event —
-        the three payload evidences triggerFiring reads."""
+        evidence shape: the failed firings (the tracked
+        population, GR #1728), the latest webhook delivery per
+        short repo, the latest reported event — the three
+        payload evidences triggerFiring reads."""
         return {"fired": list(self.fired),
                 "webhooks": dict(self.webhooks),
                 "reported": self.reported}
@@ -1491,12 +1510,13 @@ def build_record(pairs: list, *, now: float, samples: list,
 
 def bounded_triggers(triggers: dict) -> dict:
     """The triggers' evidence bounded to what any reader
-    reads: the latest firing per trigger and repo (the only
-    firing the page's fold ever reads — triggerFiring takes
-    the latest of a row's firings and nothing else), with
-    the webhook and reported reads carried whole, as the
-    small scalars they are. The input is not mutated; the
-    carried firings are the record's own objects."""
+    reads: the latest tracked firing per trigger and repo
+    (the only firing the page's fold ever reads —
+    triggerFiring takes the latest of a row's firings and
+    nothing else), with the webhook and reported reads
+    carried whole, as the small scalars they are. The input
+    is not mutated; the carried firings are the record's own
+    objects."""
     triggers = dict(triggers or {})
     latest: dict = {}
     for f in triggers.get("fired") or []:
