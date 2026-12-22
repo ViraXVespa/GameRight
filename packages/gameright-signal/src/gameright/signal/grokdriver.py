@@ -74,6 +74,20 @@ into build: written from the surface's own specimens
 (the extracted session trees she sent), and confirmed
 against the live store on the GPU host, with the
 confirmation's outcome on GR #1742's face.
+
+The driver also stands as the Surface Adapter app's
+grok-build ingestion driver (GR #1749): it subclasses
+the landed ``IngestionDriver`` and carries both halves —
+the read above, and ``make_ingestible`` turning one raw
+record into a ``surface.record`` envelope event in the
+Muse driver's form, keyed on the record's own identity —
+and its factory stands registered, so ``adapter_for``
+builds the surface's Adapter from the same app as every
+surface. The app's half consumes the driver's own raw
+records; it introduces no second read of the store, and
+the Monitor's observation over the read half stands
+unchanged. The surface carries the ingestion half only:
+no realization driver stands for it yet.
 """
 
 from __future__ import annotations
@@ -82,6 +96,13 @@ import datetime
 import json
 import re
 from pathlib import Path
+
+from .envelope import make_event
+from .surfaceadapter import (
+    IngestionDriver, SurfaceAdapter, register_driver,
+)
+
+SURFACE = "grok-build"
 
 #: Grok's ISO stamps carry nanosecond fractions; the
 #: parse normalizes the fraction to microseconds.
@@ -110,7 +131,7 @@ def _load_json(path: Path):
         return None
 
 
-class GrokBuildDriver:
+class GrokBuildDriver(IngestionDriver):
     """An ingestion driver over a Grok Build session
     store: ``root`` is the sessions folder (one working-
     directory folder per directory the surface worked in,
@@ -118,7 +139,7 @@ class GrokBuildDriver:
     configuration, as the session-file source's root is —
     this module hard-codes no host path."""
 
-    surface = "grok-build"
+    surface = SURFACE
 
     def __init__(self, root):
         self.root = Path(root)
@@ -341,5 +362,59 @@ class GrokBuildDriver:
         state["headers"] = sorted(headers_done)
         return headers + joins + handoffs + activity, state
 
+    def make_ingestible(self, raw, now: float):
+        """One raw record made ingestible for the Adapter
+        app: a ``surface.record`` envelope event in the
+        Muse driver's form. The record's own identity —
+        session, and the record's seq where it carries one
+        (its stream position where it does not) — keys the
+        event, so the same record read twice keys
+        identically and the journal takes it once. Only
+        the identity rides the event: an item's body — a
+        completion handoff's text among it — is never read
+        into the record the event carries, here as
+        everywhere in this system. What a record *means*
+        is the Monitor's derivation over the read half,
+        not this half's."""
+        record = raw["record"]
+        item = record.get("item")
+        item_type = item.get("type", "") if isinstance(item, dict) else ""
+        record_type = str(record.get("type", ""))
+        seq = record.get("seq")
+        seq_key = str(seq) if seq is not None else f"@{raw['at']}"
+        identity = {
+            "agent": raw["agent"], "session": raw["session"],
+            "seq": seq_key, "type": record_type, "item_type": item_type,
+            "created_at": record.get("created_at", ""),
+        }
+        occurred = _epoch_of(record.get("created_at"))
+        return make_event(
+            "surface.record",
+            occurred_at=occurred if occurred is not None else now,
+            observed_at=now, provenance="observed",
+            source_key=f"{SURFACE}:{raw['agent']}:{raw['session']}:{seq_key}",
+            source_record=identity, ingress=SURFACE,
+            refs={"surface": SURFACE, "agent": raw["agent"],
+                  "session": raw["session"], "record_type": record_type,
+                  "item_type": item_type},
+            summary=f"Grok Build session {raw['session'][:8]} record "
+                    f"{record_type}"
+                    + (f" ({item_type})" if item_type else ""),
+        )
 
-__all__ = ["GrokBuildDriver"]
+
+def factory(root=None, journal=None, deliver=None, cursor=None) -> SurfaceAdapter:
+    """The Grok Build surface's Adapter: this driver under
+    the one app — the registration ``adapter_for`` builds
+    from. Without a named root the store is the surface's
+    own on its machine, ``~/.grok/sessions``."""
+    return SurfaceAdapter(
+        SURFACE, ingestion=GrokBuildDriver(
+            root if root else Path.home() / ".grok" / "sessions"),
+        journal=journal, deliver=deliver, cursor=cursor)
+
+
+register_driver(SURFACE, factory)
+
+
+__all__ = ["GrokBuildDriver", "SURFACE", "factory"]
