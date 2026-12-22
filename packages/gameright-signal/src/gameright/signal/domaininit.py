@@ -42,8 +42,21 @@ the pull's cost in requests — is unobservable in its
 own output (the specimen's ~53 pages were arithmetic
 from the totals, and its ~10-call counter delta was
 never checked against them). The shipped fetcher
-requests each page explicitly, so every request it
-issues is a counted fact of the act itself.
+requests each page itself, so every request it issues
+is a counted fact of the act itself — and the pages are
+walked by the answers' Link headers, not by page
+numbers the fetcher constructs: the page-parameter
+form this build first shipped (GR #1772) is refused by
+GitHub once a dataset passes its threshold (HTTP 422 at
+GameRight's eleventh issues page, the refusal naming
+cursor-based pagination as the form; GR #1801), so the
+walk follows each answer's Link header — the server's
+own statement of where the next page stands — and
+issues that request explicitly, counted like every
+other. The header's stated form differs by endpoint
+(the issues endpoint names an ``after`` cursor; the
+comments endpoint names the next page's URL whole),
+and the walk takes each as stated.
 
 **The landing is the write side's own forms.** Nothing
 here writes a domain row by a path of its own: each
@@ -117,6 +130,7 @@ three is touched.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import time
 from datetime import datetime, timezone
@@ -166,44 +180,106 @@ class CorpusFetcher(Protocol):
         ...
 
 
+#: The next page's place in an answer's Link header:
+#: the header names each relation's URL in angle
+#: brackets, and the walk reads the ``next`` relation's
+#: URL out of it — the server's own statement of where
+#: the next page stands, followed as stated, never
+#: constructed here.
+_NEXT_LINK = re.compile(r'<([^>]+)>\s*;\s*rel="next"')
+_AFTER_CURSOR = re.compile(r"[?&]after=([^&]+)")
+
+
+def _split_response(stdout: str) -> tuple[str, str]:
+    """An ``--include`` answer in its two parts: the
+    response's headers and its body, divided where the
+    header block ends. The status line and headers end
+    with carriage returns the body does not carry raw,
+    so the first blank line of either spelling is the
+    boundary; an answer with no boundary stands as all
+    body, which the caller's read judges."""
+    crlf = stdout.find("\r\n\r\n")
+    lf = stdout.find("\n\n")
+    if crlf != -1 and (lf == -1 or crlf < lf):
+        return stdout[:crlf], stdout[crlf + 4:]
+    if lf != -1:
+        return stdout[:lf], stdout[lf + 2:]
+    return "", stdout
+
+
+def _next_url(headers: str, endpoint: str) -> str | None:
+    """The next page's request, read from the answer's
+    Link header — or None where the header names no
+    next page, which is the walk's end: the server's
+    own statement that the dataset stands whole in the
+    pages already read. The header's stated form
+    differs by endpoint, and the walk takes each as
+    stated: the issues endpoint's next URL carries its
+    ``after`` cursor — the cursor is the server's own
+    opaque value, carried back exactly as stated on the
+    endpoint the pull named — while the comments
+    endpoint's next URL carries no cursor, and stands
+    as the request whole, the form the specimen's
+    ``--paginate`` pull followed to the corpus's end."""
+    for line in headers.splitlines():
+        if not line.lower().startswith("link:"):
+            continue
+        match = _NEXT_LINK.search(line)
+        if not match:
+            continue
+        stated = match.group(1)
+        after = _AFTER_CURSOR.search(stated)
+        if after:
+            return f"{endpoint}&after={after.group(1)}"
+        return stated
+    return None
+
+
 class GhCorpusFetcher:
     """The shipped fetcher: the specimen's own route —
     ``gh api`` over the house's standing access — with
-    each page requested explicitly (``&page=N``), so a
+    each page requested by the fetcher itself, so a
     page is one request and the count is the act's own
     record, not a counter's inference or arithmetic from
     the totals. (The specimen's ``--paginate`` merges
     the pages into one array per endpoint; nothing in
     its output states how many requests it made, which
-    is how its cost figure stood unverified.) A page
-    short of the endpoint's ``per_page`` ends the walk;
-    a total standing exactly on a page boundary costs
-    one further, empty page — a real request, counted
-    like the rest. A refused or failed read raises
-    :class:`DomainInitError` naming the endpoint; the
-    pull does not work around a refusal."""
+    is how its cost figure stood unverified.) The walk
+    follows the answers' Link headers (GR #1801): the
+    first request is the endpoint as stated, and each
+    answer names the next page's request, which the
+    fetcher issues itself — on the issues endpoint that
+    name is the page's ``after`` cursor, the form the
+    platform's refusal names, so no request the fetcher
+    constructs carries a page number (the page-parameter
+    form is refused by GitHub past a dataset threshold,
+    HTTP 422); on the comments endpoint the header
+    states the next page's URL whole, and the fetcher
+    requests it as stated. The walk ends where the
+    server stops naming a next page. A server naming a
+    page the walk already read is refused in plain words
+    rather than walked in a circle. A refused or failed
+    read raises :class:`DomainInitError` naming the
+    endpoint and the page; the pull does not work
+    around a refusal."""
 
     def fetch_pages(self, endpoint: str) -> list[list[dict]]:
-        per_page = 100
-        for part in endpoint.partition("?")[2].split("&"):
-            if part.startswith("per_page="):
-                try:
-                    per_page = int(part.partition("=")[2])
-                except ValueError:
-                    per_page = 100
         pages: list[list[dict]] = []
+        url = endpoint
+        seen = {url}
         number = 1
         while True:
             result = subprocess.run(
-                ["gh", "api", f"{endpoint}&page={number}"],
+                ["gh", "api", "--include", url],
                 capture_output=True, text=True)
             if result.returncode != 0:
                 raise DomainInitError(
                     f"the pull's read of {endpoint} page {number} "
                     f"was refused or failed: "
                     f"{result.stderr.strip()[:300]}")
+            headers, body = _split_response(result.stdout)
             try:
-                page = json.loads(result.stdout)
+                page = json.loads(body)
             except ValueError:
                 raise DomainInitError(
                     f"the pull's read of {endpoint} page {number} "
@@ -211,8 +287,17 @@ class GhCorpusFetcher:
             if not isinstance(page, list):
                 page = [page]
             pages.append(page)
-            if len(page) < per_page:
+            following = _next_url(headers, endpoint)
+            if following is None:
                 return pages
+            if following in seen:
+                raise DomainInitError(
+                    f"the pull's read of {endpoint} page {number} "
+                    "named a next page the walk has already "
+                    "read — the walk would circle, so it stops "
+                    "here rather than re-reading pages")
+            seen.add(following)
+            url = following
             number += 1
 
     def rate_remaining(self) -> int | None:
