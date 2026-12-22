@@ -113,6 +113,17 @@ def register(registry: Registry) -> None:
         ),
     ))
     registry.register(_cmd(
+        "adapter",
+        "One cycle of a surface's Surface Adapter process (issue #1723): poll the surface's input into the journal through its drivers, and print the notices its realization derives from the cycle's own events.",
+        "adapter_cmd",
+        args=(
+            Arg("surface", default="muse", help="The surface whose Adapter runs (default muse). A surface is added by registering its drivers, never by forking the app."),
+            Arg("root", help="The surface's input root (the driver's default if unnamed; for Muse, the agents root)."),
+            Arg("journal", help="Journal path to append the cycle's events to (without one, events are derived, not appended)."),
+            Arg("state", help="Cursor state file, kept across cycles and restarts."),
+        ),
+    ))
+    registry.register(_cmd(
         "census",
         "The lost-waits census over the named repos' live boards.",
         "census_cmd",
