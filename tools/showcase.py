@@ -10301,9 +10301,17 @@ function renderBoardPrepared(now) {
   const children = [tabs, filters];
   const rows = boardRowsPrepared();
   if (rows === null) {
+    // The state this page was served carries no
+    // completed-work member (GR #1827): the empty line
+    // states that state's shape — the member the tab
+    // reads (GR #1786's work_records) stands landed,
+    // and a state without it is an older or partial
+    // serving, stated as such rather than as a panel
+    // still to land.
     children.push(el("div", "bempty",
-      "The read layer carries no completed-work panel yet — " +
-      "the tab reads it when it lands (GR #1786)."));
+      "This state carries no completed-work member — " +
+      "the tab reads the completed work from the state " +
+      "where it stands."));
     slot.replaceChildren(...children);
     return;
   }
