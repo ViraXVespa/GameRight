@@ -171,7 +171,8 @@ _WAITING = {"job queued", "pr green", "gate changed",
             "question deadline", "stall"}
 _BLOCKED = {"ci red", "pr ci red", "pr conflicted",
             "worker died", "flag raised", "duplicate detected",
-            "proofless closure", "system unhealthy"}
+            "proofless closure", "system unhealthy",
+            "worker flag stopped"}
 _TERMINAL = {"pr merged", "pr closed", "worker finished",
              "worker departed",
              "job finished", "job failed", "job retracted",
@@ -660,7 +661,8 @@ class Fold:
                       "open": False, "open_item": None,
                       "stated_phase": "", "stated_door": "",
                       "readonly": False,
-                      "runtime_dead": False, "runtime_seen": False}
+                      "runtime_dead": False, "runtime_seen": False,
+                      "flag_loose": None, "flag_stop": None}
             self.workers[key] = worker
             self._desk_of(desk_name)["workers"].append(worker)
         return worker
@@ -772,6 +774,8 @@ class Fold:
                 w["last"] = e.get("occurred_at")
             if n == "worker started" or n in _WORKER_CLOSE:
                 self._lifecycle(w, ref, e, n)
+            if n in ("worker flag stopped", "worker flag cleared"):
+                self._flag(w, ref, e, n)
 
     def _lifecycle(self, w: dict, ref: dict | None, e: dict, n: str) -> None:
         # The lifecycle matching (#1222), the worker's own, in
@@ -780,6 +784,15 @@ class Fold:
         # item closes the worker's standing lifecycle; a
         # finished whose item stands closed while a ref-less
         # lifecycle stands open closes that one.
+        # A flag stop standing loose (GR #1693 — a stop whose
+        # seat's start never landed) ends with the seat's next
+        # lifecycle movement: a start is the resumption it
+        # proves, a close the end it closes. A stop carried on
+        # a lifecycle itself ends the same way — the rebuild
+        # below carries no flag forward, so a started or a
+        # close on a stopped lifecycle leaves the stop behind
+        # as the history it is.
+        w["flag_loose"] = None
         lifecycles = w["lifecycles"]
         lk = ref["key"] if ref else ""
         at = ts_ms(e.get("occurred_at"))
@@ -840,6 +853,49 @@ class Fold:
                 "readonly": readonly,
             }
 
+    def _flag(self, w: dict, ref: dict | None, e: dict, n: str) -> None:
+        # The flag stop (GR #1693): a stop lands on the
+        # lifecycle it interrupted — the one its item keys,
+        # with the lifecycle matching's own adoption of a
+        # standing ref-less lifecycle, or, carrying no item,
+        # the standing lifecycle with the latest movement.
+        # A stop whose seat carries no standing lifecycle at
+        # all stands loose on the worker: the start never
+        # landed, which is the silence this state exists to
+        # name, not a reason to drop the stop. A second stop
+        # over a standing one replaces it — the record names
+        # the stop the seat stands under now. A clearance
+        # closes the worker's stop whole, on whichever
+        # lifecycle carries it.
+        lifecycles = w["lifecycles"]
+        lk = ref["key"] if ref else ""
+        if lk and "" in lifecycles:
+            loose = lifecycles[""]
+            if loose["last"] == "worker started" and lk not in lifecycles:
+                lifecycles[lk] = loose
+                del lifecycles[""]
+        if n == "worker flag cleared":
+            for lc in lifecycles.values():
+                lc.pop("flag", None)
+            w["flag_loose"] = None
+            return
+        refs = e.get("refs") or {}
+        flag = {"species": str(refs.get("species") or ""),
+                "act": str(refs.get("act_blocked") or ""),
+                "tree": str(refs.get("tree") or ""),
+                "at": e.get("occurred_at")}
+        target = lifecycles.get(lk) if lk else None
+        if target is None or target["last"] != "worker started":
+            target = None
+            target_at = -1.0
+            for lc in lifecycles.values():
+                if lc["last"] == "worker started" and lc["at"] >= target_at:
+                    target, target_at = lc, lc["at"]
+        if target is not None:
+            target["flag"] = flag
+        else:
+            w["flag_loose"] = flag
+
     # -- the standing-state post-pass ------------------------------
     @staticmethod
     def _item_board_closed(item: dict | None) -> bool:
@@ -889,6 +945,7 @@ class Fold:
             w["stated_phase"] = ""
             w["stated_door"] = ""
             w["readonly"] = False
+            w["flag_stop"] = None
             open_item = None
             open_at = -1.0
             phase_at = -1.0
@@ -929,6 +986,21 @@ class Fold:
                     open_item = it
                 elif open_item is None:
                     open_item = it
+                # The flag stop (GR #1693): the newest stop
+                # standing on an open lifecycle is the
+                # worker's standing stop. A stop on a closed
+                # lifecycle is history, as a phase there is.
+                flag = lc.get("flag")
+                if flag is not None and (
+                        w["flag_stop"] is None
+                        or (flag.get("at") or 0)
+                        >= (w["flag_stop"].get("at") or 0)):
+                    w["flag_stop"] = flag
+            if w["flag_stop"] is None:
+                # The loose stop: a stop whose seat's start
+                # never landed stands on the worker itself,
+                # open or not — not working, not vanished.
+                w["flag_stop"] = w.get("flag_loose")
             for item in w["items"]:
                 if item["kind"] == "job" and self._job_item_stands(item):
                     w["open"] = True
@@ -988,10 +1060,11 @@ class Fold:
         counts as it stands, it simply stands in no desk.
         These are the structural counts; the standing
         record's stale aging (the workers a silence has
-        aged out of the running figure, GR #1365) is
-        applied over them at build_record, the record's
-        own tense — the series and the point read keep
-        this form."""
+        aged out of the running figure, GR #1365) and its
+        flag-stop figure (the workers a flag has stopped
+        out of the running figure, GR #1693) are applied
+        over them at build_record, the record's own tense
+        — the series and the point read keep this form."""
         workers = sum(1 for w in self.workers.values()
                       if w["open"] and not w["job_holder"])
         holders = sum(1 for w in self.workers.values()
@@ -1131,6 +1204,7 @@ def _worker_record(w: dict) -> dict:
         "shade": w["shade"], "open": w["open"],
         "jobHolder": w["job_holder"],
         "readonly": w["readonly"],
+        "flagStop": w.get("flag_stop"),
         "runtimeDead": bool(w.get("runtime_dead")),
         "runtimeSeen": bool(w.get("runtime_seen")),
         "stale": False, "staleSince": None,
@@ -1315,6 +1389,12 @@ def _apply_stale(record: dict, ordered: list[dict]) -> None:
     for w in record["workers"].values():
         if not w.get("open") or w.get("jobHolder"):
             continue
+        if w.get("flagStop"):
+            # A stopped worker never ages stale (GR #1693):
+            # its silence is the named state on its record,
+            # not an absence — the stop explains it, and the
+            # stale figure counts only the unexplained.
+            continue
         if w.get("last") is None:
             continue
         silent = head - ts_ms(w["last"]) / 1000.0 > STALE_AGE_SECONDS
@@ -1325,6 +1405,27 @@ def _apply_stale(record: dict, ordered: list[dict]) -> None:
             stale += 1
     record["counts"]["workers"] -= stale
     record["counts"]["workersStale"] = stale
+
+
+def _apply_flag_stops(record: dict) -> None:
+    """The flag-stop figure (GR #1693), applied to a built
+    record beside the stale aging: an open desk worker
+    standing stopped on a flag is not working — its stop is
+    a named state on its record — and it is not vanished
+    either, so it leaves the counts' worker figure for the
+    ``workersFlagStopped`` figure beside it, the way a stale
+    worker leaves for ``workersStale``. Like the aging, this
+    is the standing record's tense: the series and the point
+    read keep the structural counts. A stopped worker never
+    also counts as stale (the aging above skips it): one
+    worker, one explanation."""
+    stopped = 0
+    for w in record["workers"].values():
+        if w.get("open") and not w.get("jobHolder") \
+                and w.get("flagStop"):
+            stopped += 1
+    record["counts"]["workers"] -= stopped
+    record["counts"]["workersFlagStopped"] = stopped
 
 
 def journal_evidence(ordered: list[dict], total: int | None = None) -> dict:
@@ -1377,6 +1478,7 @@ def build_record(pairs: list, *, now: float, samples: list,
     record = serialize_subjects(fold)
     record["triggers"] = fold.trigger_evidence()
     record["counts"] = fold.counts()
+    _apply_flag_stops(record)
     _apply_stale(record, ordered)
     record["windowEvents"] = len(ordered)
     record["journal"] = journal_evidence(ordered, journal_total)

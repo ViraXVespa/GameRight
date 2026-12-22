@@ -445,6 +445,30 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn("lc.closedBy", page)
 
 
+    def test_the_flag_stop_stands_on_the_page_as_a_state(self):
+        # GR #1693: the flag stop stands in the page's own
+        # vocabulary as a named state — the stop classes its
+        # item blocked with its own state word, the fold
+        # carries the stop on the lifecycle it interrupted
+        # (or loose on the worker, where no start landed),
+        # the worker's card names the stop in words, and the
+        # scene node stands dimmed under its own mark,
+        # never breathing as working. Before this, a stopped
+        # seat stood on the page as working until its silence
+        # aged it stale — the stop itself was nowhere.
+        page = self._page()
+        blocked = page.split("const BLOCKED = new Set([", 1)[1]
+        blocked = blocked.split("]);", 1)[0]
+        self.assertIn('"worker flag stopped"', blocked)
+        self.assertIn(
+            '"worker flag stopped": "stopped on a flag"', page)
+        self.assertIn("The flag stop (GR #1693, the host fold's own)",
+                      page)
+        self.assertIn("w.flagLoose = flag", page)
+        self.assertIn("Stopped on a flag — ", page)
+        self.assertIn('g.setAttribute("data-flag-stop"', page)
+        self.assertIn("!w.flagStop", page)
+
     def test_an_item_with_no_number_is_labelled_by_its_title(self):
         # #1425's stated form: an item's label derives from
         # its number where the record carries one, and from

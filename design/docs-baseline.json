@@ -1175,7 +1175,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 97238,
+    "bytes": 99776,
     "raises": [
       {
         "from": null,
@@ -1572,6 +1572,12 @@
         "to": 97238,
         "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
         "issue": "#1698"
+      },
+      {
+        "from": 97238,
+        "to": 99776,
+        "reason": "Merge-up re-bank under the current pair (PR #1713): GR #1693's docs growth \u2014 docs/signal.md's flag-signal section \u2014 recorded from current main's standing totals; the branch's component record stood on its own lineage's total and forked the merged chain, so the same growth is carried here in one re-based record.",
+        "issue": "#1693"
       }
     ]
   },
@@ -2255,7 +2261,7 @@
   },
  {
     "component": "guides",
-    "bytes": 909224,
+    "bytes": 911762,
     "raises": [
       {
         "from": null,
@@ -3162,6 +3168,12 @@
         "to": 909224,
         "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
         "issue": "#1691"
+      },
+      {
+        "from": 909224,
+        "to": 911762,
+        "reason": "Merge-up re-bank under the current pair (PR #1713): GR #1693's docs growth \u2014 docs/signal.md's flag-signal section \u2014 recorded from current main's standing totals; the branch's component record stood on its own lineage's total and forked the merged chain, so the same growth is carried here in one re-based record.",
+        "issue": "#1693"
       }
     ]
   },

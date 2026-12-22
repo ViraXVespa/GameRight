@@ -139,6 +139,17 @@ def ensure(db, *, postgres: bool, migrate: bool = True) -> None:
     )
     c.exec(
         """
+        CREATE TABLE IF NOT EXISTS standing_flag_stops (
+            wkey TEXT PRIMARY KEY,
+            species TEXT NOT NULL DEFAULT '',
+            act TEXT NOT NULL DEFAULT '',
+            tree TEXT NOT NULL DEFAULT '',
+            at REAL
+        )
+        """
+    )
+    c.exec(
+        """
         CREATE TABLE IF NOT EXISTS standing_items (
             ikey TEXT PRIMARY KEY,
             repo TEXT NOT NULL DEFAULT '',
@@ -398,6 +409,7 @@ def prime(db, *, postgres: bool) -> dict:
         "standing_workers", "standing_items", "standing_triggers",
         "standing_kinds", "standing_samples",
         "standing_figure_hits", "standing_gpu",
+        "standing_flag_stops",
     ):
         c.exec(f"DELETE FROM {tbl}")
     c.exec("UPDATE standing_desks SET last_at = NULL")
@@ -594,6 +606,38 @@ def _project_worker(c: _DB, e: dict, n: str, desk: str, ref: dict | None) -> Non
         summary = str(e.get("summary") or "").strip()
         if summary:
             activity = summary
+    # The flag stop (GR #1693): the stop stands as its own
+    # row beside the worker's — the species, the act blocked,
+    # the tree, the moment — and stands until the state's own
+    # closing movements: the clearance event, the worker's
+    # finish or departure, or a fresh start (the resumption a
+    # re-seating's start itself proves). A second stop over a
+    # standing one replaces it: the row names the stop the
+    # seat stands under now.
+    if n == "worker flag stopped":
+        refs = e.get("refs") or {}
+        c.exec(
+            "INSERT INTO standing_flag_stops"
+            " (wkey, species, act, tree, at) VALUES (?, ?, ?, ?, ?)"
+            " ON CONFLICT (wkey) DO UPDATE SET"
+            " species = excluded.species, act = excluded.act,"
+            " tree = excluded.tree, at = excluded.at",
+            (
+                key,
+                str(refs.get("species") or ""),
+                str(refs.get("act_blocked") or ""),
+                str(refs.get("tree") or ""),
+                e.get("occurred_at"),
+            ),
+        )
+    elif n in (
+        "worker flag cleared", "worker finished",
+        "worker departed", "worker started",
+    ):
+        c.exec(
+            "DELETE FROM standing_flag_stops WHERE wkey = ?",
+            (key,),
+        )
     at = e.get("occurred_at")
     payload = (
         key, desk, name, open_flag, at, line, activity, label,
@@ -636,6 +680,18 @@ def read_record(db, *, postgres: bool, now: float | None = None) -> tuple[int, d
     head = int(census[1]) if census else 0
     last_type = str(census[2] or "") if census else ""
     last_at = census[3] if census else None
+    # The flag stops (GR #1693), read off their own rows:
+    # a stopped seat's record carries its stop — the species,
+    # the act blocked, the tree, the moment — in the fold's
+    # own shape, so the two derivations of the one record
+    # state the stop identically.
+    flag_stops = {
+        r[0]: {"species": r[1], "act": r[2], "tree": r[3], "at": r[4]}
+        for r in c.all(
+            "SELECT wkey, species, act, tree, at"
+            " FROM standing_flag_stops"
+        )
+    }
     workers = {}
     by_desk: dict[str, list[str]] = {}
     for row in c.all(
@@ -654,6 +710,7 @@ def read_record(db, *, postgres: bool, now: float | None = None) -> tuple[int, d
             "open": bool(row[3]),
             "jobHolder": False,
             "readonly": bool(row[10]),
+            "flagStop": flag_stops.get(row[0]),
             "runtimeDead": False,
             "runtimeSeen": False,
             "stale": False,
@@ -785,6 +842,12 @@ def read_record(db, *, postgres: bool, now: float | None = None) -> tuple[int, d
     for w in workers.values():
         if not w["open"] or w["jobHolder"] or w["last"] is None:
             continue
+        if w["flagStop"]:
+            # A stopped worker never ages stale (GR #1693):
+            # its silence is the named state on its record,
+            # not an absence — the stop explains it, and the
+            # stale figure counts only the unexplained.
+            continue
         # The fold's stale aging, the silent clause: the
         # standing record carries no runtime sighting, so
         # an open worker whose last movement stands more
@@ -831,12 +894,21 @@ def read_record(db, *, postgres: bool, now: float | None = None) -> tuple[int, d
             "workers": sum(
                 1 for w in workers.values()
                 if w["open"] and not w["jobHolder"] and not w["stale"]
+                and not w["flagStop"]
             ),
             "jobHolders": sum(
                 1 for w in workers.values()
                 if w["open"] and w["jobHolder"]
             ),
             "workersStale": stale_count,
+            # The flag-stop figure (GR #1693): the stopped
+            # stand counted as what they are — not working,
+            # not vanished — beside the running figure, in
+            # the fold's own form (_apply_flag_stops).
+            "workersFlagStopped": sum(
+                1 for w in workers.values()
+                if w["open"] and not w["jobHolder"] and w["flagStop"]
+            ),
         },
         "windowEvents": total,
         "journal": {

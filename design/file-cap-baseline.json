@@ -1649,7 +1649,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 21086,
+    "bytes": 21683,
     "raises": [
       {
         "from": 15116,
@@ -1692,6 +1692,12 @@
         "to": 21086,
         "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table",
         "issue": "#1659"
+      },
+      {
+        "from": 21086,
+        "to": 21683,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
       }
     ]
   },
@@ -1708,8 +1714,28 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/emit.py",
+    "bytes": 10720,
+    "raises": [
+      {
+        "from": null,
+        "to": 10720,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/envelope.py",
-    "bytes": 16869
+    "bytes": 21211,
+    "raises": [
+      {
+        "from": 16869,
+        "to": 21211,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/figcheck.py",
@@ -2043,13 +2069,19 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
-    "bytes": 24047,
+    "bytes": 31629,
     "raises": [
       {
         "from": 17586,
         "to": 24047,
         "reason": "docs/signal.md",
         "issue": "#1577"
+      },
+      {
+        "from": 24047,
+        "to": 31629,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
       }
     ]
   },
@@ -2127,7 +2159,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/standing.py",
-    "bytes": 31916,
+    "bytes": 34809,
     "raises": [
       {
         "from": null,
@@ -2158,12 +2190,18 @@
         "to": 31916,
         "reason": "GR #1690: the series leaves the state composition, its route tests repointed",
         "issue": "#1690"
+      },
+      {
+        "from": 31916,
+        "to": 34809,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 63528,
+    "bytes": 68455,
     "raises": [
       {
         "from": 57162,
@@ -2206,6 +2244,12 @@
         "to": 63528,
         "reason": "the page fold closes a worker on worker.departed",
         "issue": "#1609"
+      },
+      {
+        "from": 63528,
+        "to": 68455,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
       }
     ]
   },
@@ -2346,8 +2390,28 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_emission_derive.py",
+    "bytes": 13108,
+    "raises": [
+      {
+        "from": null,
+        "to": 13108,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_emit_command.py",
-    "bytes": 14541
+    "bytes": 19602,
+    "raises": [
+      {
+        "from": 14541,
+        "to": 19602,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
+      }
+    ]
   },
   {
     "path": "packages/gameright-signal/tests/test_feed_route.py",
@@ -2565,13 +2629,19 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_standing.py",
-    "bytes": 15997,
+    "bytes": 21906,
     "raises": [
       {
         "from": null,
         "to": 15997,
         "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
         "issue": "#1690"
+      },
+      {
+        "from": 15997,
+        "to": 21906,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
       }
     ]
   },
@@ -2607,7 +2677,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 46563,
+    "bytes": 53791,
     "raises": [
       {
         "from": 31596,
@@ -2632,6 +2702,12 @@
         "to": 46563,
         "reason": "README.md",
         "issue": "#1436"
+      },
+      {
+        "from": 46563,
+        "to": 53791,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
       }
     ]
   },
@@ -2863,7 +2939,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2046819,
+    "bytes": 2096103,
     "raises": [
       {
         "from": 1430600,
@@ -3065,9 +3141,21 @@
       },
       {
         "from": 2037796,
+        "to": 2087080,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
+      },
+      {
+        "from": 2037796,
         "to": 2046819,
         "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
         "issue": "#1691"
+      },
+      {
+        "from": 2087080,
+        "to": 2096103,
+        "reason": "Merge-up of PR #1713 with main at 3ad2f39b: the combined claim carries the union of GR #1693's recorded raise and the landed growth of GR #1691 (PR #1714) and GR #1709 (PR #1711); no growth beyond the two sides' recorded claims.",
+        "issue": "#1693"
       }
     ]
   }
