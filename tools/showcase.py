@@ -9800,7 +9800,7 @@ def _facepalm_story_page(stamp: dict | None) -> str:
     body = (fragment.rstrip() + "\n" + FACEPALM_STORY_JS +
             "\n" + _footer(version))
     return _page(
-        "GameRight — signaling: The ultimate facepalm",
+        "GameRight — Signaling: The ultimate facepalm",
         body,
         stamp,
         stylesheet="../style.css",
