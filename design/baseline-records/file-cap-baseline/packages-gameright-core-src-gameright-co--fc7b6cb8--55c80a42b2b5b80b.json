@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/judge.py"
+  },
+  "after": [
+    "9094ed406686c15c049dcd128a6c24923e17b8a05c18ce6ce2ed9486418fd56c"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/judge.py",
+    "bytes": 15248,
+    "raises": [
+      {
+        "from": 10947,
+        "to": 15248,
+        "reason": "the judge-currency build's own growth: the provenance derivation and its currency weighing in judge.py, the baselines read's currency fields, their tests, and the prove manual's judging-install account",
+        "issue": "#1761"
+      }
+    ]
+  }
+}
