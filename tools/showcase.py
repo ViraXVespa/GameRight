@@ -494,6 +494,7 @@ def render_site(
     files["signaling/index.html"] = _signaling_page(stamp)
     files["signaling/story.html"] = _signaling_story_page(stamp)
     files["signaling/words.html"] = _words_story_page(stamp)
+    files["signaling/facepalm.html"] = _facepalm_story_page(stamp)
     return files
 
 
@@ -1580,6 +1581,8 @@ SIGNALING_BODY = """\
 <span><span class="sw jrnl"></span>Journal</span>
 <p class="legendstory"><a href="story.html">How this page got its
 shape — the signal chain&rsquo;s story</a></p>
+<p class="legendstory"><a href="facepalm.html">The ultimate
+facepalm — the joke that got counted</a></p>
 </div>
 </div>
 <button type="button" id="statusbtn" class="statusbtn"
@@ -9753,6 +9756,40 @@ def _words_story_page(stamp: dict | None) -> str:
         stamp,
         stylesheet="../style.css",
         head_extra=f"<style>\n{SIGNALING_STORY_CSS}\n{WORDS_VOICE_CSS}</style>\n",
+    )
+
+
+# The ultimate facepalm (GR #1719): the third Marketing page, a
+# sibling to the two stories above. Its fragment stands in
+# tools/showcase/facepalm-story.html under the same generation
+# discipline, and it shares the story pages' design system
+# (SIGNALING_STORY_CSS, the GR #1571 design pass) whole — the
+# shared system's --va already stands at the Author's magenta,
+# #FF00FF exactly, so this page needs no override of its own.
+# The page carries the Author's own telling of the facepalm
+# joke verbatim and the count the GameRight desk read out of
+# the journal on 2026-12-21: 11 principal.facepalm events, 284
+# journal events naming the facepalm in their envelope, on a
+# journal of 449,913 events. Its edit-notes binding stands
+# empty at first landing — the page has no edits to mark yet.
+FACEPALM_NOTES_JS = "{}"
+
+FACEPALM_STORY_JS = _SIGNALING_STORY_JS_TEMPLATE.replace(
+    "/*__NOTES__*/", FACEPALM_NOTES_JS)
+
+
+def _facepalm_story_page(stamp: dict | None) -> str:
+    fragment = (Path(__file__).resolve().parent / "showcase" /
+                "facepalm-story.html").read_text(encoding="utf-8")
+    version = stamp["gameright"] if stamp else "unknown"
+    body = (fragment.rstrip() + "\n" + FACEPALM_STORY_JS +
+            "\n" + _footer(version))
+    return _page(
+        "GameRight — signaling: the ultimate facepalm",
+        body,
+        stamp,
+        stylesheet="../style.css",
+        head_extra=f"<style>\n{SIGNALING_STORY_CSS}</style>\n",
     )
 
 # --------------------------------------------------------------------------
