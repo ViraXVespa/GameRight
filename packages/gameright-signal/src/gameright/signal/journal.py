@@ -489,7 +489,7 @@ class SqliteJournal:
 
 
 #: The leading keywords of a psycopg keyword conninfo — the DSN's
-#: second denominated form (``host=… dbname=…``), the form
+#: second stated form (``host=… dbname=…``), the form
 #: ``conninfo.make_conninfo`` itself produces. A journal reference
 #: opening with one of these assignments names the Postgres store
 #: as surely as a ``postgres://`` URI does; before the cure the
@@ -508,7 +508,7 @@ _CONNINFO_HEAD = re.compile(
 
 
 def journal_backend_for(target: str | Path) -> str:
-    """The store a journal reference denominates — ``"postgres"``,
+    """The store a journal reference names — ``"postgres"``,
     ``"sqlite"`` or ``"jsonl"`` — read from the reference alone,
     no store opened. A Postgres DSN in either of psycopg's forms
     (a ``postgres://``/``postgresql://`` URI, or a keyword conninfo
@@ -527,7 +527,7 @@ def journal_backend_for(target: str | Path) -> str:
 
 def open_journal(path: str | Path):
     """Open the journal the deployment declares, as
-    ``journal_backend_for`` denominates it: the Postgres backend
+    ``journal_backend_for`` names it: the Postgres backend
     (GR #1091) for a DSN in either form, the settled SQLite store
     for a ``.db``/``.sqlite`` path, the JSONL store otherwise.
     The interface is identical either way."""

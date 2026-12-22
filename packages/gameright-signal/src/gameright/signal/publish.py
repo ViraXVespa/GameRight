@@ -411,7 +411,7 @@ def webhook_receipt(*, outcome: str, detail: str, summary: str,
                     now: float) -> Event:
     """One ``trigger.fired`` receipt for the webhook intake
     (GR #1173): the intake reporting its own failed firing, in
-    the census's denominated form — the receipts rule's tracked
+    the census's stated form — the receipts rule's tracked
     population (GR #1728). The intake's callers pass only the
     failure outcomes; a successful firing earns no receipt."""
     return make_event(

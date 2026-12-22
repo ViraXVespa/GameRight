@@ -534,7 +534,7 @@ def _grouping_flag(issue: BoardIssue, form: str, detail: str) -> Flag:
 def _grouping_pass(issues: list[BoardIssue], plan: BoardPlan, now: float,
                    grace_seconds: float) -> None:
     """The grouping axis (issue #1181, narrowed by #1230;
-    this module's docstring states the denomination whole).
+    this module's docstring states the naming whole).
     Judges every open issue the reconcile set does not act
     on this run, on the family facts and the door facts the
     one read carries; a flagged issue leaves the standing
