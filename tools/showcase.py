@@ -1581,6 +1581,8 @@ SIGNALING_BODY = """\
 <span><span class="sw jrnl"></span>Journal</span>
 <p class="legendstory"><a href="story.html">How this page got its
 shape — the signal chain&rsquo;s story</a></p>
+<p class="legendstory"><a href="facepalm.html">The ultimate
+facepalm — the joke that got counted</a></p>
 </div>
 </div>
 <button type="button" id="statusbtn" class="statusbtn"
