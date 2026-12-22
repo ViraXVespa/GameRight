@@ -261,7 +261,20 @@ class GhCorpusFetcher:
     rather than walked in a circle. A refused or failed
     read raises :class:`DomainInitError` naming the
     endpoint and the page; the pull does not work
-    around a refusal."""
+    around a refusal.
+
+    The read's decoding is the corpus's own — UTF-8,
+    named at the call, never the host's: a text-mode
+    read left unnamed decodes by the host's default
+    code page, and on the Windows deployment host that
+    page is cp1252, which cannot decode bytes the
+    corpus's UTF-8 carries (0x90 and its kin stand
+    undefined in it) — the read dies mid-page there,
+    which is the wall GR #1769's gate run met from the
+    laptop (GR #1805). The pin follows the repo's
+    standing form for host-independent text: the
+    encoding stated explicitly at the read, as the
+    core's file reads state theirs."""
 
     def fetch_pages(self, endpoint: str) -> list[list[dict]]:
         pages: list[list[dict]] = []
@@ -271,7 +284,8 @@ class GhCorpusFetcher:
         while True:
             result = subprocess.run(
                 ["gh", "api", "--include", url],
-                capture_output=True, text=True)
+                capture_output=True, text=True,
+                encoding="utf-8")
             if result.returncode != 0:
                 raise DomainInitError(
                     f"the pull's read of {endpoint} page {number} "
@@ -304,7 +318,8 @@ class GhCorpusFetcher:
         result = subprocess.run(
             ["gh", "api", "rate_limit", "--jq",
              ".resources.core.remaining"],
-            capture_output=True, text=True)
+            capture_output=True, text=True,
+            encoding="utf-8")
         if result.returncode != 0:
             return None
         try:

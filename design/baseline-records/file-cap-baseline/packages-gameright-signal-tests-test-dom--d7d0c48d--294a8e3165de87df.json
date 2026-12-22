@@ -1,0 +1,40 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domaininit.py"
+  },
+  "after": [
+    "11498070c19b2a6c9c431fe8889b35f6a076adb727c20137f03bfa2816eea64e"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domaininit.py",
+    "bytes": 21770,
+    "raises": [
+      {
+        "from": null,
+        "to": 13183,
+        "reason": "GR #1772: the corpus-population build \u2014 domaininit.py and its suite are the build's new substance, and the signal component's forked heads (GR #1765's and GR #1766's concurrent raises) stand resolved in this act",
+        "issue": "#1772"
+      },
+      {
+        "from": 13183,
+        "to": 13908,
+        "reason": "GR #1772: the coverage cure \u2014 test_domaininit.py gains the CLI dispatch test the command-coverage map requires",
+        "issue": "#1772"
+      },
+      {
+        "from": 13908,
+        "to": 19052,
+        "reason": "GR #1801: the corpus fetcher's cursor walk \u2014 the Link-header following, its plain-words refusals, and the boundary specimen's statement in domaininit.py and its suite",
+        "issue": "#1801"
+      },
+      {
+        "from": 19052,
+        "to": 21770,
+        "reason": "file-cap",
+        "issue": "#1805"
+      }
+    ]
+  }
+}
