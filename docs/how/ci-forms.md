@@ -8,6 +8,8 @@ The CI forms system treats a project's CI workflow the way the rest of GameRight
 - **The workflow as a form** — CI is generated from the form, so what runs is what the form says.
 - **Steps and provisions** — the workflow's steps and what it provisions are stated parts of the form.
 - **Deviations, named** — where a project's CI departs from the standard form, the departure is recorded as a deviation, not smuggled in as an edit nobody declared.
+- **The classify form** — a generated `changes` job classifies each pull request's changed paths, and the suite-running job's steps stand down inside it when a change is words alone; the classification fails safe to the full run, and no trigger path filter ever starves a required check.
+- **Remainders, named** — the hand-owned workflows standing outside the generated set are recorded in the same register, each with its class and reason, so the register and the workflow files agree.
 
 ## How it interacts with the other systems
 
