@@ -3218,9 +3218,9 @@
         "issue": "#1734"
       },
       {
-        "from": 5488348,
-        "to": 5488909,
-        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "from": 5462108,
+        "to": 5462669,
+        "reason": "GR #1726 landing derivation, re-anchored on the composed chain: the queue commands' classification entries in core's MCP access and readonly tables grow the component by 561 bytes over current main",
         "issue": "#1726"
       }
     ]
