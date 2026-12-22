@@ -2,12 +2,15 @@
 
 The usage documentation for [GameRight](../README.md), one
 page per toolset. The README is the front door; these pages
-are the rooms. For the exhaustive, flag-by-flag reference, use
-the generated [command catalog](../generated/catalog.md) — it
-is generated from the same command definitions as the CLI and
-the MCP tool list, so it is never out of date by hand. These
-pages carry the curated prose the catalog doesn't: when and
-why, and worked examples.
+are the rooms. For which command does a job, start at the
+generated [job index](../generated/jobs.md) — one row per
+command. For the exhaustive, flag-by-flag reference once the
+command is known, use the generated
+[command catalog](../generated/catalog.md) — it is generated
+from the same command definitions as the CLI and the MCP tool
+list, so it is never out of date by hand. These pages carry
+the curated prose the catalog doesn't: when and why, and
+worked examples.
 
 ## Start here
 

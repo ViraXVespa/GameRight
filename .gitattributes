@@ -9,6 +9,7 @@ design/docs-baseline.json merge=gameright-regen
 design/script-cap-baseline.json merge=gameright-regen
 design/code-map.md merge=gameright-regen
 generated/catalog.md merge=gameright-regen
+generated/jobs.md merge=gameright-regen
 generated/mcp_tools.json merge=gameright-regen
 ROADMAP.md merge=gameright-regen
 roadmap-badge.json merge=gameright-regen

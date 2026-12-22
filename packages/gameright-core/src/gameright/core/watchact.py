@@ -15,7 +15,8 @@ system to reconcile the PR itself:
   recomputation is judged against the union of the two
   landings' recorded claims;
 - resolve a conflict on the registry surfaces
-  (``generated/catalog.md``, ``generated/mcp_tools.json``)
+  (``generated/catalog.md``, ``generated/jobs.md``,
+  ``generated/mcp_tools.json``)
   by regenerating them from the merged tree's own code,
   through the same tree-code regeneration the auto-render
   runs on the landed tree (issue #732): a derived conflict
@@ -152,8 +153,7 @@ BASELINE_CHECKS = {
 # tree, never adjudicated and never flagged — derived
 # content carries no decisions (issue #731).
 REGISTRY_SURFACES = {
-    "generated/" + generate.MCP_FILE,
-    "generated/" + generate.CATALOG_FILE,
+    "generated/" + name for name in generate.REGISTRY_FILES
 }
 ENTRY_PREFIX = changelog.UNRELEASED_REL + "/"
 CODE_MAP_REL = "design/code-map.md"

@@ -10,8 +10,9 @@ What core carries:
 
 - The **define-once, federated registry**: every command is
   defined exactly once, and the CLI parser, the MCP tool list,
-  and the [catalog](../generated/catalog.md) are all generated
-  from those definitions. Core discovers its command providers
+  the [catalog](../generated/catalog.md), and the
+  [job index](../generated/jobs.md) are all generated from
+  those definitions. Core discovers its command providers
   through the `gameright.commands` entry-point group — each
   installed toolset registers itself the same way a third-party
   toolset would, and core never imports a toolset. The surface
@@ -881,5 +882,7 @@ gameright status packet --dry-run              # build and summarise; write noth
 
 Every group carries a per-group `about` command
 (`gameright look about`, `gameright prove about`, …), which describes
-its group and lists the group's commands from the registry. The full,
-generated list lives in the [catalog](../generated/catalog.md).
+its group and lists the group's commands from the registry. The
+job-first index — one row per command, the first sentence of its
+help — is [generated/jobs.md](../generated/jobs.md). The full,
+flag-by-flag list lives in the [catalog](../generated/catalog.md).

@@ -1,15 +1,23 @@
-"""Generate the MCP tool list and the catalog from the command registry.
+"""Generate the MCP tool list, the catalog, and the job index.
 
 Redesign 2 from the tools audit — *one surface, generated twice*: commands
-are defined once in ``registry.py``; this module renders the two derived
+are defined once in ``registry.py``; this module renders the derived
 surfaces into ``generated/``:
 
 - ``mcp_tools.json`` — the MCP ``tools/list`` entries: one root per
   phase group plus the server root (the roots×actions projection).
+  An unversioned instance (issue #1747): generated, not committed.
 - ``catalog.md`` — the human/agent-readable command catalog.
+  Committed.
+- ``jobs.md`` — the job-first index: one row per command (the
+  command, the first sentence of its help, its group), grouped
+  by group. Committed beside the catalog. ``prove catalogs``
+  fails when a command has no row or a row names no command
+  (issue #1811). Byte-staleness stays a regeneration note
+  (issue #732).
 
-Both are committed. ``python -m gameright.core.generate`` rewrites them;
-``python -m gameright.core.generate --check`` exits 1 (RESULT FAIL) if either is
+``python -m gameright.core.generate`` rewrites them;
+``python -m gameright.core.generate --check`` exits 1 (RESULT FAIL) if one is
 stale. Since issue #732 the surfaces are regenerated at landing: a
 definition change lands on its own, and the landing machinery (the
 auto-render on the default branch, the watcher's reconcile act)
@@ -51,6 +59,10 @@ from .registry import Arg, Command, Registry, load_registry
 
 MCP_FILE = "mcp_tools.json"
 CATALOG_FILE = "catalog.md"
+JOBS_FILE = "jobs.md"
+# Order is the registry surface's path order (catalog, job index,
+# then the unversioned MCP list).
+REGISTRY_FILES = (CATALOG_FILE, JOBS_FILE, MCP_FILE)
 
 
 # ---------------------------------------------------------------------------
@@ -113,7 +125,8 @@ def file_stamp(name: str, text: str) -> dict | None:
     """The producer stamp embedded in a generated file, or None.
 
     ``mcp_tools.json`` carries the stamp as the ``producer`` object
-    of its JSON document; ``catalog.md`` carries it as a text line.
+    of its JSON document; ``catalog.md`` and ``jobs.md`` carry it
+    as a text line.
     A pre-stamp ``mcp_tools.json`` (a bare tools array) has no stamp.
     """
     if name == MCP_FILE:
@@ -404,6 +417,342 @@ def catalog_md(registry: Registry) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+# A period ends a sentence only when it is followed by whitespace or
+# the end of the text. These tokens are not sentence ends.
+_JOB_ABBREVIATIONS = frozenset({"e.g.", "i.e.", "vs.", "etc."})
+_COMMAND_CELL = re.compile(
+    r"^`gameright ([a-z0-9-]+) ([a-z][a-z0-9-]*)`$"
+)
+_GROUP_HEADING = re.compile(r"^## ([a-z0-9-]+) — ")
+_CATALOG_COMMAND = re.compile(
+    r"^### `gameright ([a-z0-9-]+) ([a-z][a-z0-9-]*)`$"
+)
+
+
+def job_line(help_text: str) -> str:
+    """The one-line job: the first sentence of a command's help.
+
+    Whitespace collapses. A ``|`` becomes ``/`` so the cell cannot
+    split the table. The command's name is not added here — the
+    row's command cell carries it, which is what a grep for the
+    command word hits when the first sentence does not say it
+    (``signal populate``'s first sentence says "population").
+    """
+    text = " ".join(help_text.split())
+    end = len(text)
+    for index, char in enumerate(text):
+        if char != ".":
+            continue
+        if index + 1 < len(text) and not text[index + 1].isspace():
+            continue
+        token = text[: index + 1].split()[-1]
+        if token.casefold() in _JOB_ABBREVIATIONS:
+            continue
+        end = index + 1
+        break
+    return text[:end].strip().replace("|", "/")
+
+
+def jobs_md(registry: Registry) -> str:
+    """The job index as markdown: one row per command, grouped."""
+    lines = [
+        "# Job index",
+        "",
+        "Generated from the command registry by "
+        "`python -m gameright.core.generate`.",
+        "Do not edit by hand; change the definition and regenerate.",
+        "",
+        "One row per command: the command, the first sentence of its "
+        "help, and its group.",
+        "",
+        f"Producer: {stamp_text(producer_stamp(registry))}",
+        "",
+    ]
+    for group, purpose in registry.groups():
+        commands = registry.commands(group)
+        if not commands:
+            continue
+        lines.append(f"## {group} — {purpose}")
+        lines.append("")
+        lines.append("| Command | Job | Group |")
+        lines.append("| --- | --- | --- |")
+        for command in commands:
+            lines.append(
+                f"| `gameright {command.id}` | {job_line(command.help)} "
+                f"| {command.group} |"
+            )
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def parse_job_rows(text: str) -> tuple[list[tuple[str, str]], list[str]]:
+    """Data rows of a job index: ``(group, name)`` and parse problems.
+
+    A row is a line whose command cell is ``gameright <group> <name>``.
+    Header and rule lines are not rows. A row that does not parse, a
+    repeated command, and a group cell that disagrees with the command
+    cell are problems. A group mismatch still counts the command, so
+    the caller does not also report it missing.
+    """
+    rows: list[tuple[str, str]] = []
+    problems: list[str] = []
+    seen: set[tuple[str, str]] = set()
+    for lineno, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line.startswith("| `gameright "):
+            continue
+        parts = [part.strip() for part in line.strip("|").split("|")]
+        if len(parts) != 3:
+            problems.append(
+                f"jobs index row {lineno} does not parse as "
+                "command, job, group"
+            )
+            continue
+        command, _job, group = parts
+        match = _COMMAND_CELL.fullmatch(command)
+        if match is None:
+            problems.append(
+                f"jobs index row {lineno} names no command: {command}"
+            )
+            continue
+        cmd_group, name = match.group(1), match.group(2)
+        if group != cmd_group:
+            problems.append(
+                f"jobs index row {lineno} names group {group} for "
+                f"gameright {cmd_group} {name}"
+            )
+        key = (cmd_group, name)
+        if key in seen:
+            problems.append(
+                f"jobs index repeats gameright {cmd_group} {name}"
+            )
+            continue
+        seen.add(key)
+        rows.append(key)
+    return rows, problems
+
+
+def jobs_disagreements(text: str, registry: Registry) -> list[str]:
+    """Structural disagreement between a job index and a registry.
+
+    A row that names no registered command, and a registered command
+    with no row, are the failures. Byte-staleness of a file that still
+    names every command is not a disagreement — that stays the
+    regeneration note (issue #732).
+    """
+    rows, problems = parse_job_rows(text)
+    present = set(rows)
+    known = {(command.group, command.name) for command in registry.commands()}
+    for group, name in sorted(present - known):
+        problems.append(
+            f"jobs index row names no command: gameright {group} {name}"
+        )
+    for command in registry.commands():
+        if (command.group, command.name) not in present:
+            problems.append(
+                f"jobs index carries no row for gameright {command.id}"
+            )
+    return problems
+
+
+def _unique_text(chunks: list[str]) -> str:
+    """Lines of the chunks, in order, each distinct line once."""
+    seen: set[str] = set()
+    kept: list[str] = []
+    for chunk in chunks:
+        for line in chunk.splitlines():
+            if line in seen:
+                continue
+            seen.add(line)
+            kept.append(line)
+    return "\n".join(kept)
+
+
+def _about_text(registry: Registry, group: str) -> str:
+    """The text ``gameright <group> about`` prints for this registry.
+
+    The line shape is the handler's (``definitions.about``). The
+    status group's worked example is included, because that about
+    prints it.
+    """
+    purpose = dict(registry.groups())[group]
+    lines = [f"{group} — {purpose}"]
+    for command in registry.commands(group):
+        lines.append(f"  gameright {command.id:<18} {command.help}")
+    if group == "status":
+        from .statuspacket import about_lines
+
+        lines.extend(about_lines())
+    return "\n".join(lines)
+
+
+def index_reading(jobs: str, query: str, owner: str) -> tuple[str, bool]:
+    """What a seat reads to grep the job index for ``query``.
+
+    Hit rows are the reading. The owner is found when one of them
+    contains ``owner``. When none does, and a group heading contains
+    the query, the seat reads that group's rows — the group's menu,
+    the index's counterpart of ``gameright <group> about``.
+    """
+    query_cf = query.casefold()
+    groups: list[tuple[str, list[str]]] = []
+    heading: str | None = None
+    rows: list[str] = []
+    for line in jobs.splitlines():
+        if _GROUP_HEADING.match(line):
+            if heading is not None:
+                groups.append((heading, rows))
+            heading = line
+            rows = []
+            continue
+        if heading is not None and line.startswith("| `gameright "):
+            rows.append(line)
+    if heading is not None:
+        groups.append((heading, rows))
+    read: list[str] = []
+    heading_hits: list[tuple[str, list[str]]] = []
+    for group_heading, group_rows in groups:
+        if query_cf in group_heading.casefold():
+            heading_hits.append((group_heading, group_rows))
+        for row in group_rows:
+            if query_cf in row.casefold():
+                read.append(row)
+    if not any(owner in line for line in read):
+        for group_heading, group_rows in heading_hits:
+            read.append(group_heading)
+            read.extend(group_rows)
+    text = _unique_text(read)
+    return text, owner in text
+
+
+def catalog_reading(
+    catalog: str, registry: Registry, query: str, owner: str
+) -> tuple[str, bool]:
+    """What a seat reads to grep the catalog, then group about.
+
+    Hit lines are the reading. A hit in a command's body also reads
+    that command's heading, which is how the seat learns the command
+    the paragraph belongs to. The owner is found when the text read
+    contains ``owner``. When it does not, and a group heading contains
+    the query, the seat reads ``gameright <group> about`` for each
+    such group.
+    """
+    query_cf = query.casefold()
+    lines = catalog.splitlines()
+    heading_of: list[str | None] = [None] * len(lines)
+    group_of: list[str | None] = [None] * len(lines)
+    group: str | None = None
+    heading: str | None = None
+    for index, line in enumerate(lines):
+        group_match = _GROUP_HEADING.match(line)
+        if group_match:
+            group = group_match.group(1)
+            heading = None
+            group_of[index] = group
+            continue
+        if _CATALOG_COMMAND.match(line):
+            heading = line
+            group_of[index] = group
+            heading_of[index] = heading
+            continue
+        group_of[index] = group
+        heading_of[index] = heading
+    read: list[str] = []
+    groups_hit: list[str] = []
+    for index, line in enumerate(lines):
+        if query_cf not in line.casefold():
+            continue
+        if _GROUP_HEADING.match(line):
+            if group_of[index] is not None:
+                groups_hit.append(group_of[index])
+            read.append(line)
+            continue
+        read.append(line)
+        owner_heading = heading_of[index]
+        if owner_heading is not None and owner_heading != line:
+            read.append(owner_heading)
+    if not any(owner in line for line in read):
+        seen: set[str] = set()
+        for group_name in groups_hit:
+            if group_name in seen:
+                continue
+            seen.add(group_name)
+            read.append(_about_text(registry, group_name))
+    text = _unique_text(read)
+    return text, owner in text
+
+
+# The fixed set the #1811 comparison measures. Each query is the
+# substring a seat greps; the owner is the command that job belongs
+# to. "check whether this PR is green" owns ``watch register``: the
+# watch group's charter is the settled green-or-red event, and
+# register is the command that starts that watch.
+RETRIEVAL_JOBS: tuple[tuple[str, str, str, str], ...] = (
+    ("populate the corpus", "populate", "signal", "populate"),
+    ("check whether this PR is green", "green", "watch", "register"),
+    ("what changed", "changed", "look", "changed"),
+    ("print a route card", "routes.yaml", "look", "route"),
+    ("capture a postcard", "postcard", "shot", "capture"),
+    ("claim an issue", "claim", "status", "claim"),
+)
+
+
+def retrieval_verdict(rows: list[dict]) -> str:
+    """``index`` when the index is strictly better, else ``grep``.
+
+    Better means: it finds every owner the catalog method finds, and
+    it either finds more or reads strictly fewer bytes. Otherwise
+    grep performs as well, and routing stays.
+    """
+    index_found = sum(1 for row in rows if row["index_found"])
+    catalog_found = sum(1 for row in rows if row["catalog_found"])
+    if index_found < catalog_found:
+        return "grep"
+    index_bytes = sum(row["index_bytes"] for row in rows)
+    catalog_bytes = sum(row["catalog_bytes"] for row in rows)
+    if index_found > catalog_found or index_bytes < catalog_bytes:
+        return "index"
+    return "grep"
+
+
+def compare_retrieval(
+    catalog: str,
+    jobs: str,
+    registry: Registry,
+    jobs_spec: tuple[tuple[str, str, str, str], ...] | None = None,
+) -> dict:
+    """Measure the two retrieval methods over a fixed job set.
+
+    Method (a) is :func:`catalog_reading` (grep of the catalog, plus
+    group about when the grep has not named the owner). Method (b) is
+    :func:`index_reading`. Cost is the UTF-8 size of the lines read.
+    ``index_bytes`` and ``index_lines`` describe the index file itself.
+    """
+    spec = RETRIEVAL_JOBS if jobs_spec is None else jobs_spec
+    measured = []
+    for label, query, group, name in spec:
+        owner = f"gameright {group} {name}"
+        index_text, index_found = index_reading(jobs, query, owner)
+        catalog_text, catalog_found = catalog_reading(
+            catalog, registry, query, owner
+        )
+        measured.append({
+            "label": label,
+            "query": query,
+            "owner": owner,
+            "index_found": index_found,
+            "index_bytes": len(index_text.encode("utf-8")),
+            "catalog_found": catalog_found,
+            "catalog_bytes": len(catalog_text.encode("utf-8")),
+        })
+    return {
+        "jobs": measured,
+        "index_bytes": len(jobs.encode("utf-8")),
+        "index_lines": len(jobs.splitlines()) if jobs else 0,
+        "verdict": retrieval_verdict(measured),
+    }
+
+
 def mcp_document(registry: Registry) -> dict:
     """The ``mcp_tools.json`` document: the producer stamp, then the tools.
 
@@ -423,6 +772,7 @@ def render_all(registry: Registry) -> dict[str, str]:
     return {
         MCP_FILE: json.dumps(mcp_document(registry), indent=2) + "\n",
         CATALOG_FILE: catalog_md(registry),
+        JOBS_FILE: jobs_md(registry),
     }
 
 
@@ -624,7 +974,10 @@ def repo_root() -> Path | None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="gameright-generate",
-        description="Regenerate the MCP tool list and catalog from the registry.",
+        description=(
+            "Regenerate the MCP tool list, the catalog, and the job "
+            "index from the registry."
+        ),
     )
     parser.add_argument(
         "--check",

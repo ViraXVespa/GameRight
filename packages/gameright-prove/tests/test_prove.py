@@ -2311,6 +2311,60 @@ class CatalogsTests(unittest.TestCase):
     def test_missing_root_degrades_to_info(self):
         self.assertEqual(catalogs_check(self.root / "gone", self.registry).status, "INFO")
 
+    def test_absent_jobs_index_fails_once(self):
+        (self.root / "generated" / generate.JOBS_FILE).unlink()
+        found = catalogs_check(self.root, self.registry)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        absent = [
+            line for line in found.lines if "jobs index is absent" in line
+        ]
+        self.assertEqual(len(absent), 1, found.lines)
+        self.assertFalse(
+            any("carries no row" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_row_naming_no_command_fails(self):
+        path = self.root / "generated" / generate.JOBS_FILE
+        path.write_text(
+            path.read_text(encoding="utf-8")
+            + "| `gameright look nosuch` | Nothing. | look |\n",
+            encoding="utf-8",
+        )
+        found = catalogs_check(self.root, self.registry)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("names no command: gameright look nosuch" in line
+                for line in found.lines),
+            found.lines,
+        )
+
+    def test_command_with_no_index_row_fails(self):
+        path = self.root / "generated" / generate.JOBS_FILE
+        kept = "\n".join(
+            line for line in path.read_text(encoding="utf-8").splitlines()
+            if "gameright setup about" not in line
+        ) + "\n"
+        path.write_text(kept, encoding="utf-8")
+        found = catalogs_check(self.root, self.registry)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("no row for gameright setup about" in line
+                for line in found.lines),
+            found.lines,
+        )
+
+    def test_stale_job_prose_stays_a_note(self):
+        path = self.root / "generated" / generate.JOBS_FILE
+        path.write_text(
+            path.read_text(encoding="utf-8") + "\n<!-- edited -->\n",
+            encoding="utf-8",
+        )
+        found = catalogs_check(self.root, self.registry)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertGreaterEqual(found.fields["stale"], 1)
+        self.assertEqual(found.fields["problems"], 0)
+
     @requires_full_surface
     def test_gameright_own_tree_passes_catalogs(self):
         # Round-13 audit F2's acceptance shape: the check run on

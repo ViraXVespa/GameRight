@@ -1,4 +1,4 @@
-"""Generation tests: both derived surfaces match the registry, always."""
+"""Generation tests: the derived surfaces match the registry, always."""
 import io
 import json
 import shutil
@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core import __version__, generate
-from gameright.core.registry import GROUP_NAMES, Registry, load_registry
+from gameright.core.registry import GROUP_NAMES, Command, Registry, load_registry
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -161,7 +161,7 @@ class CurrencyTests(unittest.TestCase):
             root = Path(tmp)
             self.assertEqual(
                 sorted(generate.stale_files(root, load_registry())),
-                [generate.CATALOG_FILE, generate.MCP_FILE],
+                sorted(generate.REGISTRY_FILES),
             )
             generate.write_all(root, load_registry())
             self.assertEqual(generate.stale_files(root, load_registry()), [])
@@ -237,15 +237,16 @@ class TreeGenerateTests(unittest.TestCase):
             root = self._source_tree(Path(tmp))
             ok, lines = generate.run_tree_generate(root)
             self.assertTrue(ok, lines)
+            names = generate.render_all(load_registry())
             before = {
                 name: (root / "generated" / name).read_bytes()
-                for name in (generate.CATALOG_FILE, generate.MCP_FILE)
+                for name in names
             }
             ok, lines = generate.run_tree_generate(root)
             self.assertTrue(ok, lines)
             after = {
                 name: (root / "generated" / name).read_bytes()
-                for name in (generate.CATALOG_FILE, generate.MCP_FILE)
+                for name in names
             }
             self.assertEqual(before, after)
 
@@ -348,11 +349,17 @@ class ProducerStampTests(unittest.TestCase):
             generate.render_all(self.registry),
         )
 
-    def test_both_surfaces_carry_the_stamp(self):
+    def test_every_surface_carries_the_stamp(self):
         rendered = generate.render_all(self.registry)
         self.assertEqual(
             generate.file_stamp(
                 generate.CATALOG_FILE, rendered[generate.CATALOG_FILE]
+            ),
+            self.stamp,
+        )
+        self.assertEqual(
+            generate.file_stamp(
+                generate.JOBS_FILE, rendered[generate.JOBS_FILE]
             ),
             self.stamp,
         )
@@ -378,7 +385,7 @@ class ProducerStampTests(unittest.TestCase):
             # Surfaces written by the partial install, checked by the full one.
             generate.write_all(root, truncated)
             report = generate._stamp_report(root, self.registry)
-            self.assertEqual(len(report), 2)
+            self.assertEqual(len(report), len(generate.REGISTRY_FILES))
             for _name, line in report:
                 self.assertIn("different registry", line)
                 self.assertIn(truncated_stamp["registry_sha256"], line)
@@ -386,7 +393,7 @@ class ProducerStampTests(unittest.TestCase):
             # And the other way: full surfaces, partial checker.
             generate.write_all(root, self.registry)
             report = generate._stamp_report(root, truncated)
-            self.assertEqual(len(report), 2)
+            self.assertEqual(len(report), len(generate.REGISTRY_FILES))
             for _name, line in report:
                 self.assertIn("different registry", line)
                 self.assertIn(self.stamp["registry_sha256"], line)
@@ -458,6 +465,192 @@ class ProducerStampTests(unittest.TestCase):
                 code = generate.main(["--check", "--root", str(root)])
             self.assertEqual(code, 0)
             self.assertIn("generated surfaces are current", stream.getvalue())
+
+
+class JobIndexTests(unittest.TestCase):
+    def test_job_line_is_the_first_sentence(self):
+        self.assertEqual(
+            generate.job_line("One sentence. Two sentence."),
+            "One sentence.",
+        )
+        self.assertEqual(
+            generate.job_line("No period here"),
+            "No period here",
+        )
+        self.assertEqual(
+            generate.job_line("Pipes | break | tables."),
+            "Pipes / break / tables.",
+        )
+        self.assertEqual(
+            generate.job_line("  spaced\nwords. Next."),
+            "spaced words.",
+        )
+        self.assertEqual(
+            generate.job_line("See e.g. the manifest. Next."),
+            "See e.g. the manifest.",
+        )
+
+    def _tiny(self) -> Registry:
+        registry = Registry()
+        registry.register(Command(
+            "populate", "signal",
+            "Corpus population at initialization, with a manifest "
+            "stating the measured cost. Later, populate a new server.",
+            "gameright.core.definitions:about",
+        ))
+        registry.register(Command(
+            "register", "watch",
+            "Register a PR with the watcher. The settled event is "
+            "green or red.",
+            "gameright.core.definitions:about",
+        ))
+        registry.register(Command(
+            "changed", "look",
+            "Git-changed paths with sizes.",
+            "gameright.core.definitions:about",
+        ))
+        return registry
+
+    def test_a_fresh_index_agrees_with_its_registry(self):
+        registry = self._tiny()
+        text = generate.jobs_md(registry)
+        self.assertEqual(generate.jobs_disagreements(text, registry), [])
+        self.assertEqual(
+            generate.file_stamp(generate.JOBS_FILE, text),
+            generate.producer_stamp(registry),
+        )
+        # The specimen: the first sentence does not contain the
+        # command word; the command cell does.
+        populate = next(
+            command for command in registry.commands("signal")
+            if command.name == "populate"
+        )
+        self.assertNotIn("populate", generate.job_line(populate.help))
+        self.assertIn("`gameright signal populate`", text)
+
+    def test_a_row_naming_no_command_and_a_missing_row_disagree(self):
+        registry = self._tiny()
+        text = generate.jobs_md(registry)
+        extra = text + "| `gameright look nosuch` | Nothing. | look |\n"
+        problems = generate.jobs_disagreements(extra, registry)
+        self.assertTrue(
+            any("names no command: gameright look nosuch" in line
+                for line in problems),
+            problems,
+        )
+        kept = "\n".join(
+            line for line in text.splitlines()
+            if "gameright signal populate" not in line
+        ) + "\n"
+        problems = generate.jobs_disagreements(kept, registry)
+        self.assertTrue(
+            any("no row for gameright signal populate" in line
+                for line in problems),
+            problems,
+        )
+
+    def test_retrieval_reads_the_command_cell_and_the_group_menu(self):
+        registry = self._tiny()
+        catalog = generate.catalog_md(registry)
+        jobs = generate.jobs_md(registry)
+        # The command word is on the index row even though the first
+        # sentence says "population", not "populate".
+        report = generate.compare_retrieval(
+            catalog, jobs, registry,
+            jobs_spec=(
+                ("populate the corpus", "populate", "signal", "populate"),
+            ),
+        )
+        self.assertTrue(report["jobs"][0]["index_found"])
+        self.assertTrue(report["jobs"][0]["catalog_found"])
+        # A word that lives only past the first sentence: the catalog
+        # body names the command, the index row does not, and the
+        # group heading does not either.
+        report = generate.compare_retrieval(
+            catalog, jobs, registry,
+            jobs_spec=(
+                ("the later sentence", "Later", "signal", "populate"),
+            ),
+        )
+        self.assertFalse(report["jobs"][0]["index_found"])
+        self.assertTrue(report["jobs"][0]["catalog_found"])
+        # A word that lives only on the group heading: both methods
+        # fall through to that group's menu and find the command.
+        report = generate.compare_retrieval(
+            catalog, jobs, registry,
+            jobs_spec=(
+                ("the group charter", "append-only", "signal", "populate"),
+            ),
+        )
+        self.assertTrue(report["jobs"][0]["index_found"])
+        self.assertTrue(report["jobs"][0]["catalog_found"])
+        self.assertGreater(report["jobs"][0]["catalog_bytes"], 0)
+        self.assertGreater(report["jobs"][0]["index_bytes"], 0)
+
+    def test_verdict_prefers_the_index_only_when_it_is_strictly_better(self):
+        same = {"index_found": True, "catalog_found": True}
+        self.assertEqual(
+            generate.retrieval_verdict([
+                {**same, "index_bytes": 10, "catalog_bytes": 40},
+            ]),
+            "index",
+        )
+        self.assertEqual(
+            generate.retrieval_verdict([
+                {**same, "index_bytes": 40, "catalog_bytes": 10},
+            ]),
+            "grep",
+        )
+        self.assertEqual(
+            generate.retrieval_verdict([
+                {**same, "index_bytes": 10, "catalog_bytes": 10},
+            ]),
+            "grep",
+        )
+        self.assertEqual(
+            generate.retrieval_verdict([
+                {
+                    "index_found": False, "catalog_found": True,
+                    "index_bytes": 1, "catalog_bytes": 50,
+                },
+            ]),
+            "grep",
+        )
+        self.assertEqual(
+            generate.retrieval_verdict([
+                {
+                    "index_found": True, "catalog_found": False,
+                    "index_bytes": 80, "catalog_bytes": 10,
+                },
+            ]),
+            "index",
+        )
+
+    @requires_full_surface
+    def test_fixed_set_finds_the_populate_specimen_on_the_index(self):
+        registry = load_registry()
+        rendered = generate.render_all(registry)
+        report = generate.compare_retrieval(
+            rendered[generate.CATALOG_FILE],
+            rendered[generate.JOBS_FILE],
+            registry,
+        )
+        labels = [row["label"] for row in report["jobs"]]
+        self.assertIn("populate the corpus", labels)
+        populate = next(
+            row for row in report["jobs"]
+            if row["label"] == "populate the corpus"
+        )
+        self.assertEqual(populate["owner"], "gameright signal populate")
+        self.assertTrue(populate["index_found"])
+        self.assertGreater(report["index_bytes"], 0)
+        self.assertGreater(report["index_lines"], 0)
+        self.assertIn(report["verdict"], {"index", "grep"})
+        help_text = next(
+            command.help for command in registry.commands("signal")
+            if command.name == "populate"
+        )
+        self.assertNotIn("populate", generate.job_line(help_text))
 
 
 class VersionTests(unittest.TestCase):

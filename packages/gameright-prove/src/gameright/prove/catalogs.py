@@ -10,9 +10,11 @@ so their freshness is the landing regeneration's office
 landing, from the landed tree's own code), and a stale
 surface earns a regeneration note on this check's output,
 never a problem. What still fails is authored: a doc whose
-``gameright`` reference names no registered command. The
-shape follows the roadmap check's regeneration note
-(issue #733).
+``gameright`` reference names no registered command, and —
+where ``generated/`` stands — a job index that disagrees with
+the registry (a command with no row, or a row that names no
+command; issue #1811). The shape follows the roadmap check's
+regeneration note (issue #733).
 """
 from __future__ import annotations
 
@@ -77,9 +79,12 @@ def _regen_note(name: str) -> str:
 def catalogs_check(root: Path, registry: Registry | None = None) -> Found:
     """Its docs' ``gameright`` command references name real commands;
     the generated surfaces' freshness is stated as a
-    regeneration note, never a failure (#732). A CHANGELOG.md is scanned
-    only down to its first release heading — the assembled history
-    below it legitimately names retired commands."""
+    regeneration note, never a failure (#732). Where ``generated/``
+    stands, the job index must name each registered command and
+    no other (#1811); a missing index is that failure once, not
+    once per command. A CHANGELOG.md is scanned only down to its
+    first release heading — the assembled history below it
+    legitimately names retired commands."""
     if not root.is_dir():
         return _missing_root(root, "catalogs")
     registry = registry if registry is not None else load_registry()
@@ -91,6 +96,18 @@ def catalogs_check(root: Path, registry: Registry | None = None) -> Found:
         stale = _generate.stale_files(root, registry)
         for name in stale:
             notes.append(_regen_note(name))
+        jobs_path = root / "generated" / _generate.JOBS_FILE
+        if jobs_path.is_file():
+            problems.extend(
+                _generate.jobs_disagreements(
+                    jobs_path.read_text(encoding="utf-8"), registry
+                )
+            )
+        else:
+            problems.append(
+                "jobs index is absent: generated/jobs.md, so no "
+                "command has an index row"
+            )
     else:
         notes.append(
             "no generated/ folder in this tree — the generated-surface "

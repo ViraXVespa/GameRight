@@ -38,6 +38,10 @@ until then there is one chain, and it is the one above.
 
 ## Working shape
 
+- To find the command for a piece of work, read
+  `generated/jobs.md` (one row per command; grep the
+  work's words). The catalog (`generated/catalog.md`)
+  is the flag-by-flag reference once the command is known.
 - design/routes.yaml is the tree's navigation — boot,
   doors, jobs, gates, indexes. Routing questions start
   there, not in a manual's table of contents.

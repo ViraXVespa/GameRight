@@ -233,6 +233,10 @@ class RegistryRegenActTests(ActFixture):
         def regenerate(checkout):
             calls.append(checkout)
             _write(checkout, "generated/catalog.md", "regenerated catalog\n")
+            # The act stages every registry surface, the job index
+            # included, so the file has to stand even though the
+            # event records the list this callback returns.
+            _write(checkout, "generated/jobs.md", "regenerated jobs\n")
             _write(checkout, "generated/mcp_tools.json", "regenerated tools\n")
             return ["generated/catalog.md", "generated/mcp_tools.json"], None
 

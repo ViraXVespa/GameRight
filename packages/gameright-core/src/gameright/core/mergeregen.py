@@ -151,9 +151,9 @@ def surface_generated(root: Path) -> tuple[dict[str, GeneratedSurface], list[str
     declared: dict[str, GeneratedSurface] = {}
     for key in renderable_surfaces(surfaces):
         if key == "registry":
-            paths = (
-                f"{GENERATED_DIR_REL}/{generate.CATALOG_FILE}",
-                f"{GENERATED_DIR_REL}/{generate.MCP_FILE}",
+            paths = tuple(
+                f"{GENERATED_DIR_REL}/{name}"
+                for name in generate.REGISTRY_FILES
             )
             declared[key] = GeneratedSurface(key, paths, paths, ("packages/",))
         elif key == "roadmap":

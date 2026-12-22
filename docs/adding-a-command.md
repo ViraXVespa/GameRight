@@ -24,21 +24,28 @@ definition. To add one:
    (`packages/gameright-core/src/gameright/core/contract.py`)
    enforces the stdout budget, sends overflow to a log file, prints the
    `RESULT` line last, and maps the status to the exit code.
-3. **Do not commit the derived surfaces.** `generated/mcp_tools.json`
-   (the MCP tool list) and `generated/catalog.md` (the command
-   catalog) are derived from the registry — they carry no decisions,
-   so no PR carries them as authored content and no gate judges
-   their freshness on the PR (issue #732). The landing machinery
-   regenerates them from the landed tree's own code: the
-   auto-render after every landing, and the reconcile act when a
-   landing conflicts on them. To read the surfaces your change
-   produces while you work, regenerate them locally —
+3. **Regenerate the derived surfaces; commit the job index when
+   the command set changes.** `generated/mcp_tools.json` (the MCP
+   tool list) is an unversioned instance. `generated/catalog.md`
+   (the command catalog) and `generated/jobs.md` (the job index)
+   are derived from the registry — they carry no decisions, so no
+   gate judges their byte-freshness on the PR (issue #732). The
+   landing machinery regenerates them from the landed tree's own
+   code: the auto-render after every landing, and the reconcile
+   act when a landing conflicts on them. `prove catalogs` does
+   fail when a command has no job-index row or a row names no
+   command (issue #1811), so a change that adds or removes a
+   command commits the regenerated `generated/jobs.md`. To read
+   the surfaces your change produces while you work, regenerate
+   them locally —
 
    ```
    PYTHONPATH=packages/gameright-core/src python3 -m gameright.core.generate
    ```
 
-   — and leave the regenerated files out of your commit.
+   — and leave `generated/mcp_tools.json` and a byte-only refresh
+   of `generated/catalog.md` out of the commit. Commit
+   `generated/jobs.md` when the command set changed.
    `python3 -m gameright.core.generate --check` reads whether a
    tree's committed copies match its registry; that is how the
    landing machinery verifies its own regeneration.

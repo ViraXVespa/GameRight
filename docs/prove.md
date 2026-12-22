@@ -30,6 +30,10 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
 - `catalogs` — catalog vs definitions (the demo's `tool-docs`): a
   tree's `generated/` surfaces match the registry, and every
   `gameright <group> <name>` reference in its docs names a real command.
+  The job index (`generated/jobs.md`), generated with the catalog,
+  fails this check when a command has no row or a row names no
+  command (issue #1811). A byte-stale surface still earns the
+  regeneration note, not a failure (issue #732).
 - `load-graph` — `design/routes.yaml` vs the design docs: every doc
   routes names exists, and every design doc is routed (changelog, refs,
   and tasks folders exempt). Where the folder indexes declare the
