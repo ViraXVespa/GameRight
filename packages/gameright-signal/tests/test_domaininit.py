@@ -23,10 +23,12 @@ superseded and named.
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import sys
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -292,6 +294,24 @@ class DomainInitPostgresTests(unittest.TestCase):
         self.assertTrue(manifest["reconciliation"]["reconciled"])
         self.assertEqual(manifest["landed"]["issues_rows"], 4)
         self.assertEqual(manifest["landed"]["claims_standing"], 1)
+
+    def test_populate_dispatches_through_the_cli(self):
+        from gameright.core import cli
+
+        fetcher = FixtureFetcher(page_size=2)
+        with mock.patch.object(
+            domaininit, "GhCorpusFetcher", lambda: fetcher
+        ):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = cli.main(["signal", "populate", "--repo", REPO,
+                                 "--dsn", self.dsn])
+        self.assertEqual(code, 0)
+        text = out.getvalue()
+        self.assertIn("initialized", text)
+        self.assertIn("RESULT PASS", text)
+        self.assertEqual(
+            self._one("SELECT count(*) FROM issues")[0], 4)
 
     def test_a_comment_outside_the_corpus_lands_nothing(self):
         from gameright.signal import domainschema
