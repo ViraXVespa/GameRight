@@ -2452,20 +2452,30 @@ were arithmetic from the totals); the shipped fetcher
 requests each page explicitly, so every request is a
 counted fact of the act itself.
 
-Initialization is the server's first act in two forms.
-`signal populate` is the operator's: it initializes the
-named repos where they stand unpopulated, and under
-`--catch-up` pulls a standing repo whole — the outage
-case, the operator's explicit act, safe because the
-pull is idempotent on the write side's natural keys. A
-deployment declaring `domain_init` in its
-deployment.json has its serve run the same act at
-startup — the schema stood, each watched repo populated
-where it stands unpopulated — before the endpoint
-serves, on the deployment's Postgres database, the
-domain layer's home; a start never re-pulls a standing
-server, and a declaration on a non-Postgres journal is
-refused in plain words rather than honoured in part.
+Initialization is the setup act's (GR #1834). Where
+a deployment declares `domain_init` in its
+deployment.json, its stand-up names the act as the
+remaining setup step, and the operator's
+`signal populate` command performs it — the schema
+stood on the deployment's Postgres database, the
+domain layer's home, each watched repo populated
+where it stands unpopulated, the read layer applied
+— at stand-up and after. A declaration on a
+deployment whose database is not Postgres is refused
+by setup in plain words, before anything is laid
+down, rather than honoured in part. Under
+`--catch-up` the same command pulls a standing repo
+whole — the outage case, the operator's explicit
+act, safe because the pull is idempotent on the
+write side's natural keys. The serve's startup runs
+no part of the act: the Author's sentence defines it
+whole — the serve polls the state, its steps are
+done, the page is ready — and it carries no repo
+considerations beyond the deployment's exclusions.
+An earlier form ran the initialization as the
+serve's first act, before the endpoint served;
+population is the one-time setup of a new server's
+data, not a step of serving, and GR #1834 struck it.
 Standing the capability up on the live deployment is
 the cutover's act (GR #1769), not this build's.
 ## Consumption: wake-and-reread (GR #1768)
