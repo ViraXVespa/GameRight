@@ -1987,13 +1987,19 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py",
-    "bytes": 14554,
+    "bytes": 17971,
     "raises": [
       {
         "from": null,
         "to": 14554,
         "reason": "docs-size",
         "issue": "#1742"
+      },
+      {
+        "from": 14554,
+        "to": 17971,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
       }
     ]
   },
@@ -2492,6 +2498,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/surfaceadapter.py",
+    "bytes": 10075,
+    "raises": [
+      {
+        "from": null,
+        "to": 10075,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/surfacemonitor.py",
     "bytes": 22533,
     "raises": [
@@ -2709,13 +2727,19 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_grokdriver.py",
-    "bytes": 11629,
+    "bytes": 16808,
     "raises": [
       {
         "from": null,
         "to": 11629,
         "reason": "docs-size",
         "issue": "#1742"
+      },
+      {
+        "from": 11629,
+        "to": 16808,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
       }
     ]
   },
@@ -3291,7 +3315,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2225666,
+    "bytes": 2234488,
     "raises": [
       {
         "from": 1430600,
@@ -3556,6 +3580,12 @@
         "to": 2225666,
         "reason": "GR #1687: the typed store's transaction cure in GR #1685's proven form and its DSN-gated proof tests \u2014 the module's growth banked with its tests",
         "issue": "#1687"
+      },
+      {
+        "from": 2225666,
+        "to": 2234488,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
       }
     ]
   }
