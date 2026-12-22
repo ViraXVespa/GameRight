@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 218 commands · sha256: 23fa09db69b18b50f9129bf759fbf893f09457eb5f9e7a767106182e16a71360
+Producer: gameright 0.3.9 · registry: 218 commands · sha256: 3551bd7e2e3133779c41dc8e84e8faf86bff890b391017c9110f15a341edea51
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2530,7 +2530,7 @@ Arguments:
 - `--host` (option, str) — Endpoint host (default 127.0.0.1).
 - `--tz` (option, str) — The deployment's display timezone, an IANA name (default: UTC; signal times render in it).
 - `--flag-receiver` (option, str) — The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk).
-- `--journal-backend` (option, str) — Journal store: sqlite (the default) or postgres, the optional server backend (issue #1091).
+- `--journal-backend` (option, str) — Journal store: postgres, the flagship store (issue #1091), or sqlite, the afterthought backend for a small standalone deployment.
 - `--journal-dsn` (option, str) — The Postgres DSN (with --journal-backend postgres); may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Written to deployment.json; never printed.
 - `--domain-init` (flag) — Declare corpus population at initialization (issue #1772): the deployment's serve stands the domain schema on its Postgres database and populates each watched repo that stands unpopulated, before the endpoint serves. Recorded as deployment.json's domain_init; a deployment on a non-Postgres journal cannot honour it and its serve refuses in plain words.
 
