@@ -2421,7 +2421,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/typedstore.py",
-    "bytes": 25981,
+    "bytes": 30376,
     "raises": [
       {
         "from": null,
@@ -2440,6 +2440,12 @@
         "to": 25981,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 25981,
+        "to": 30376,
+        "reason": "GR #1687: the typed store's transaction cure in GR #1685's proven form \u2014 reads close their transactions, the open's schema window runs bounded with the named refusal \u2014 and its DSN-gated proof tests",
+        "issue": "#1687"
       }
     ]
   },
