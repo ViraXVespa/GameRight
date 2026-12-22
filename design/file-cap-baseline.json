@@ -205,7 +205,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 44622,
+    "bytes": 44944,
     "raises": [
       {
         "from": 43606,
@@ -248,6 +248,12 @@
         "to": 44695,
         "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
         "issue": "#1200"
+      },
+      {
+        "from": 44622,
+        "to": 44944,
+        "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
+        "issue": "#1726"
       }
     ]
   },
@@ -269,7 +275,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 22522,
+    "bytes": 22761,
     "raises": [
       {
         "from": 22093,
@@ -300,6 +306,12 @@
         "to": 22619,
         "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
         "issue": "#1200"
+      },
+      {
+        "from": 22522,
+        "to": 22761,
+        "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
+        "issue": "#1726"
       }
     ]
   },
@@ -2447,7 +2459,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_cli_dispatch.py",
-    "bytes": 11401,
+    "bytes": 13702,
     "raises": [
       {
         "from": null,
@@ -2472,6 +2484,12 @@
         "to": 11401,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 11401,
+        "to": 13702,
+        "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
+        "issue": "#1726"
       }
     ]
   },
@@ -2859,7 +2877,7 @@
   },
   {
     "component": "core",
-    "bytes": 5444526,
+    "bytes": 5445087,
     "raises": [
       {
         "from": 5250151,
@@ -2974,6 +2992,12 @@
         "to": 5444526,
         "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
+      },
+      {
+        "from": 5444526,
+        "to": 5445087,
+        "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
+        "issue": "#1726"
       }
     ]
   },
@@ -3049,7 +3073,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2149348,
+    "bytes": 2151649,
     "raises": [
       {
         "from": 1430600,
@@ -3271,6 +3295,12 @@
         "from": 2096103,
         "to": 2149348,
         "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
+      },
+      {
+        "from": 2149348,
+        "to": 2151649,
+        "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
         "issue": "#1726"
       }
     ]
