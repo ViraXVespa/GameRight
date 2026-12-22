@@ -190,7 +190,13 @@ def serve_cmd(ctx) -> tuple[str, dict]:
               int(config["port"]), adapter_config,
               view_scope=tuple(config.get("view_scope") or ()) or None,
               privacy_marks_path=_privacy_marks_path(deployment, config),
-              checks_reader=live.checks_for, holder_reader=live.holder_for)
+              checks_reader=live.checks_for, holder_reader=live.holder_for,
+              # The domain layer's standing (GR #1769): the
+              # declaration that ran the initialization above
+              # is the same one that stands the serve on the
+              # settled tables — its home is the deployment's
+              # own Postgres journal database.
+              domain_dsn=config["journal"] if config.get("domain_init") else None)
     else:
         serve(
             getattr(ctx.args, "journal"),
