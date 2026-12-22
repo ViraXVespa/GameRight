@@ -1,0 +1,38 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_standing.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_standing.py",
+    "bytes": 24230,
+    "raises": [
+      {
+        "from": null,
+        "to": 15997,
+        "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
+        "issue": "#1690"
+      },
+      {
+        "from": 15997,
+        "to": 21906,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
+      },
+      {
+        "from": 21906,
+        "to": 24113,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
+      },
+      {
+        "from": 24113,
+        "to": 24230,
+        "reason": "GR #1729 third merge-up: the claiming build composed over current main (GR #1728 landed since the last merge-up); the union of both sides raise records carried whole and the composed growth recorded under this pair",
+        "issue": "#1729"
+      }
+    ]
+  }
+}

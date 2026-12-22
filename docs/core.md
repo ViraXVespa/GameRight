@@ -121,7 +121,9 @@ gameright prove deps --root <tree>      # a named tree's carried deps.toml
 ## `gameright doc mcp`: the MCP server
 
 The MCP tool list has always been generated from the registry
-(it is [generated/mcp_tools.json](../generated/mcp_tools.json));
+(it materializes as `generated/mcp_tools.json` — an
+unversioned instance since issue #1747, generated wherever
+it is read rather than committed);
 this command is the server that serves it. It speaks JSON-RPC 2.0
 over stdio, one message per line, standard library only:
 
@@ -232,7 +234,9 @@ probe (the `gameright_doc` root's `skills` op, verified
 read-class before it is dispatched; a write-class call is
 never the probe) — and judges the answers against the tree's
 side: the running version and the tree's generated
-`generated/mcp_tools.json` (the `--root` tree's). Eight items
+`generated/mcp_tools.json` (the `--root` tree's —
+materialized from the tree's own registry on the read when
+it does not stand, issue #1747). Eight items
 print, each on its own line: the surface word, the server's
 identity, version agreement, the root diff, the op-count
 diff, the server root's own op count (from its catalogue
@@ -635,10 +639,17 @@ removed in the act.
 
 Each surface is judged in its own adjudicated form. A
 tree-input surface standing behind its render FAILs the
-read, naming the surface and its stale paths; a render that
-does not settle FAILs as a render defect; a render that
-refuses — the baselines derivation's beyond-claim refusal
-among them — FAILs with the refusal's own words. The
+read, naming the surface and its stale paths; a declared
+output that does not stand in the judged tree at all is
+judged as a materialization, not a staleness (issue
+#1747): the unversioned instances — a baseline's folded
+JSON, the MCP catalogue, the rendered site — carry no
+committed copy to keep fresh, so the render's settle is
+their whole judgement and the read names them
+materialized. A render that does not settle FAILs as a
+render defect; a render that refuses — the baselines
+derivation's beyond-claim refusal among them — FAILs with
+the refusal's own words. The
 roadmap's render takes the live board, an input outside the
 tree: standing behind the board read is a regeneration note,
 never a failure — `doc roadmap check`'s standing discipline —

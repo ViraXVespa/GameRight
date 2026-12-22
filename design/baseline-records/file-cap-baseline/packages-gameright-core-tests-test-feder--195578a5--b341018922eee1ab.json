@@ -1,0 +1,26 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/tests/test_federation.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_federation.py",
+    "bytes": 10728,
+    "raises": [
+      {
+        "from": 10732,
+        "to": 10766,
+        "reason": "GR #1665's build (commit 9c1f2406, landed by direct push) grew the core component by 29,762 bytes \u2014 mcpfresh.py, mcpfreshcmd.py, the mcp.py and readonly.py changes and their tests \u2014 with no banking act of its own; banked here at PR #1674's landing under the desk's banking direction",
+        "issue": "#1665"
+      },
+      {
+        "from": 10732,
+        "to": 10766,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      }
+    ]
+  }
+}

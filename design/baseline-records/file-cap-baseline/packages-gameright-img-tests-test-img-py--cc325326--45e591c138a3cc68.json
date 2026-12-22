@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-img/tests/test_img.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-img/tests/test_img.py",
+    "bytes": 23362
+  }
+}

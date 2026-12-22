@@ -7,7 +7,6 @@
 design/file-cap-baseline.json merge=gameright-regen
 design/docs-baseline.json merge=gameright-regen
 design/script-cap-baseline.json merge=gameright-regen
-benchmarks/results/*SUMMARY.md merge=gameright-regen
 design/code-map.md merge=gameright-regen
 generated/catalog.md merge=gameright-regen
 generated/mcp_tools.json merge=gameright-regen
@@ -15,6 +14,5 @@ ROADMAP.md merge=gameright-regen
 roadmap-badge.json merge=gameright-regen
 site/** merge=gameright-regen
 .github/workflows/gameright.yml merge=gameright-regen
-.github/workflows/gameright-autorender.yml merge=gameright-regen
 .github/workflows/gameright-pr-sweep.yml merge=gameright-regen
 # gameright-regen:end

@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "component": "media"
+  },
+  "after": [],
+  "entry": {
+    "component": "media",
+    "bytes": 501914
+  }
+}

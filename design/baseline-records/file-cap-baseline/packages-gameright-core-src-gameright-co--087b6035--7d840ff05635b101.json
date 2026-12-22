@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statusorient.py"
+  },
+  "after": [
+    "59699f32ff29bf129adfa5768cf39889dc10061409646ff6754cfe26fe9515c4"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/statusorient.py",
+    "bytes": 29805,
+    "raises": [
+      {
+        "from": 29145,
+        "to": 29805,
+        "reason": "GR #1747's own growth: the records module and its wiring, the verify read's materialization judgement, and the docs passages stating the new form",
+        "issue": "#1747"
+      }
+    ]
+  }
+}

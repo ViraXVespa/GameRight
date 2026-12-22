@@ -1,0 +1,38 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
+    "bytes": 30419,
+    "raises": [
+      {
+        "from": 27697,
+        "to": 28555,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
+      },
+      {
+        "from": 28555,
+        "to": 29100,
+        "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
+        "issue": "#1460"
+      },
+      {
+        "from": 29100,
+        "to": 29688,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
+      },
+      {
+        "from": 29688,
+        "to": 30419,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
+      }
+    ]
+  }
+}

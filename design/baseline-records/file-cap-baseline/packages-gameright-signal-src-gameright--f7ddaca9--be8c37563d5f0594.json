@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/resourcequeue.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/resourcequeue.py",
+    "bytes": 25462,
+    "raises": [
+      {
+        "from": null,
+        "to": 25462,
+        "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
+      }
+    ]
+  }
+}

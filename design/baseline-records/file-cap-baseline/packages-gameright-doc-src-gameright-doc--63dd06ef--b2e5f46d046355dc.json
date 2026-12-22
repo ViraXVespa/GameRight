@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/scaffold.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/scaffold.py",
+    "bytes": 25773
+  }
+}

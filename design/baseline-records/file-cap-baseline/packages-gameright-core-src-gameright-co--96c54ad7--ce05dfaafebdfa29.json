@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/mergeregen.py"
+  },
+  "after": [
+    "919767fdf708a24a3e294008e98c673ef8428916edf565b2a99834949247ee1d"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/mergeregen.py",
+    "bytes": 30759,
+    "raises": [
+      {
+        "from": 30759,
+        "to": 32270,
+        "reason": "GR #1747's own growth: the records module and its wiring, the verify read's materialization judgement, and the docs passages stating the new form",
+        "issue": "#1747"
+      }
+    ]
+  }
+}

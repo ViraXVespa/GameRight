@@ -41,6 +41,19 @@ consumer's own pawl script used to carry: upward moves since
 the ref must be covered by the raise records standing on the
 entries, and the records themselves are append-only while
 their entry stands.
+
+Since issue #1747 a baseline may stand in the records form
+instead: its decisions version as individual append-only
+record files (``baselinerecords``), the JSON file is their
+generated fold — unversioned, materialized wherever a
+reader stands — and every read in this module (the loaders,
+the re-save's carry-forward, the base and change judgements'
+anchors at a ref, the landing derivation's claims) reads the
+fold wherever records stand, in the tree or at the ref. The
+floor a check enforces is unchanged; its expected values
+come from the base's records, never from a baseline file a
+change carries in its own tree. A baseline with no records
+stands in the file form above, untouched.
 """
 from __future__ import annotations
 
@@ -49,6 +62,8 @@ import re
 import subprocess
 from collections import Counter
 from pathlib import Path
+
+from . import baselinerecords
 
 
 # --------------------------------------------------------------------------
@@ -81,6 +96,46 @@ DOCS_BASELINE = "design/docs-baseline.json"
 SCRIPT_CAP_BASELINE = "design/script-cap-baseline.json"
 
 
+def _standing_payload(root: Path, rel: str) -> tuple[list | None, str]:
+    """(payload, problem) for a baseline whose decision
+    records stand in the tree (issue #1747): the records'
+    fold is the baseline, and a materialized JSON file —
+    when one stands at all — is only its copy. A None
+    payload with no problem means no records stand and the
+    file form governs, exactly as before."""
+    if not baselinerecords.records_stand(root, rel):
+        return None, ""
+    payload, _heads, problem = baselinerecords.fold_baseline(root, rel)
+    return payload, problem
+
+
+def _records_from_payload(
+    data: list,
+) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict]]:
+    """({path: record}, {dupe: record}, {component: record})
+    from a parsed baseline payload — the lenient keying
+    _prior_records_from_text applies to a text, for callers
+    holding the payload itself (a records fold)."""
+    sizes: dict[str, dict] = {}
+    dupes: dict[str, dict] = {}
+    components: dict[str, dict] = {}
+    for entry in data:
+        if not isinstance(entry, dict):
+            continue
+        name = entry.get("path")
+        if isinstance(name, str) and name:
+            sizes[name] = entry
+            continue
+        name = entry.get("dupe")
+        if isinstance(name, str) and name:
+            dupes[name] = entry
+            continue
+        name = entry.get("component")
+        if isinstance(name, str) and name:
+            components[name] = entry
+    return sizes, dupes, components
+
+
 def _load_size_baseline(
     root: Path, rel: str
 ) -> tuple[dict[str, int] | None, dict[str, int] | None, str]:
@@ -95,18 +150,24 @@ def _load_size_baseline(
     problem in plain words: a broken baseline must never
     silently read as no baseline, or the ratchet would acquit
     nothing and the failure would look like new debt everywhere."""
-    path = root / rel
-    if not path.is_file():
-        return None, None, ""
-    try:
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError) as exc:
-        return None, None, f"the size baseline at {rel} could not be read: {exc}"
-    if not isinstance(data, list):
-        return None, None, (
-            f"the size baseline at {rel} must be a JSON list of "
-            '{"path", "bytes"} and {"component", "bytes"} records'
-        )
+    folded, fold_problem = _standing_payload(root, rel)
+    if fold_problem:
+        return None, None, fold_problem
+    if folded is not None:
+        data = folded
+    else:
+        path = root / rel
+        if not path.is_file():
+            return None, None, ""
+        try:
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError) as exc:
+            return None, None, f"the size baseline at {rel} could not be read: {exc}"
+        if not isinstance(data, list):
+            return None, None, (
+                f"the size baseline at {rel} must be a JSON list of "
+                '{"path", "bytes"} and {"component", "bytes"} records'
+            )
     entries: dict[str, int] = {}
     components: dict[str, int] = {}
     for index, entry in enumerate(data):
@@ -188,6 +249,11 @@ def _prior_baseline_entries(
     "path" / "dupe" / "component" when it names one; a later
     record for the same name stands over an earlier one, as in
     the loaders."""
+    folded, fold_problem = _standing_payload(root, rel)
+    if folded is not None:
+        return _records_from_payload(folded)
+    if fold_problem:
+        return {}, {}, {}
     path = root / rel
     if not path.is_file():
         return {}, {}, {}
@@ -371,9 +437,26 @@ def _baseline_text(root: Path, rel: str, payload: list) -> str:
 
 
 def _store_baseline(root: Path, rel: str, payload: list) -> None:
-    """Write payload as the baseline file at rel, in the
-    standing file's own form wherever the save changes
-    nothing (issue #562)."""
+    """Write payload as the baseline at rel. In the file
+    form, the standing file's own form is preserved wherever
+    the save changes nothing (issue #562). Where decision
+    records stand (issue #1747), the save is recorded first
+    — one new record per changed entry, chained from its
+    standing head — and the file is then materialized as
+    the fold's canonical text: the records are the write,
+    the file only ever their projection. A fold that
+    refuses (a fork standing uncured) refuses the save with
+    it, in the fold's own words."""
+    if baselinerecords.records_stand(root, rel):
+        _written, problem = baselinerecords.append_records(root, rel, payload)
+        if problem:
+            raise ValueError(problem)
+        target = root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            baselinerecords.payload_text(payload), encoding="utf-8"
+        )
+        return
     target = root / rel
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(_baseline_text(root, rel, payload), encoding="utf-8")
@@ -697,21 +780,27 @@ def _load_cap_baseline(
     totals, issue #748) is a problem in plain words, on the
     size loader's reasoning: a broken baseline must never
     silently read as no baseline."""
-    path = root / rel
-    if not path.is_file():
-        return None, None, None, ""
-    try:
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError) as exc:
-        return None, None, None, (
-            f"the size baseline at {rel} could not be read: {exc}"
-        )
-    if not isinstance(data, list):
-        return None, None, None, (
-            f"the size baseline at {rel} must be a JSON list of "
-            '{"path", "bytes"}, {"dupe", "paths"} and '
-            '{"component", "bytes"} records'
-        )
+    folded, fold_problem = _standing_payload(root, rel)
+    if fold_problem:
+        return None, None, None, fold_problem
+    if folded is not None:
+        data = folded
+    else:
+        path = root / rel
+        if not path.is_file():
+            return None, None, None, ""
+        try:
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError) as exc:
+            return None, None, None, (
+                f"the size baseline at {rel} could not be read: {exc}"
+            )
+        if not isinstance(data, list):
+            return None, None, None, (
+                f"the size baseline at {rel} must be a JSON list of "
+                '{"path", "bytes"}, {"dupe", "paths"} and '
+                '{"component", "bytes"} records'
+            )
     sizes: dict[str, int] = {}
     dupes: dict[str, list[str]] = {}
     components: dict[str, int] = {}
@@ -1185,6 +1274,11 @@ def _baseline_file_state(root: Path, rel: str) -> str:
     "stands". The re-save is the remedy for a broken baseline
     and the engagement of the ratchet for an absent one, so
     the never-up judgement applies only to "stands"."""
+    folded, fold_problem = _standing_payload(root, rel)
+    if folded is not None:
+        return "stands"
+    if fold_problem:
+        return "broken"
     path = root / rel
     if not path.is_file():
         return "absent"
@@ -1669,36 +1763,57 @@ def baseline_base_problems(root: Path, rel: str, ref: str) -> list[str]:
             "against it. Pass a ref that resolves (a merge "
             "base, a branch, a commit)."
         ]
-    try:
-        show = subprocess.run(
-            ["git", "-C", str(root), "show", f"{ref}:{rel}"],
-            capture_output=True,
-            text=True,
-        )
-    except OSError:
-        return [
-            f"{rel}: the baseline base {ref!r} could not be read "
-            "— git itself could not be run on this machine, so "
-            "the standing baseline cannot be judged against it."
-        ]
-    if show.returncode != 0:
-        return []
+    # The base's expected values come from the base's own
+    # records when records stand there (issue #1747): the
+    # fold at the ref, never this tree's copy of the file —
+    # a change carrying a raised baseline in its own tree
+    # is judged against what the base recorded, and its
+    # hand-written file is not read at all.
+    base_fold, base_fold_problem = baselinerecords.fold_baseline_at_ref(
+        root, rel, ref
+    )
+    if base_fold_problem:
+        return [f"at the baseline base {ref}: {base_fold_problem}"]
+    if base_fold is not None:
+        base_text = baselinerecords.payload_text(base_fold)
+    else:
+        try:
+            show = subprocess.run(
+                ["git", "-C", str(root), "show", f"{ref}:{rel}"],
+                capture_output=True,
+                text=True,
+            )
+        except OSError:
+            return [
+                f"{rel}: the baseline base {ref!r} could not be read "
+                "— git itself could not be run on this machine, so "
+                "the standing baseline cannot be judged against it."
+            ]
+        if show.returncode != 0:
+            return []
+        base_text = show.stdout
     base_entries, base_records, problem = _parse_size_records_text(
-        show.stdout, rel
+        base_text, rel
     )
     if problem:
         return [f"at the baseline base {ref}: {problem}"]
-    target = root / rel
-    if not target.is_file():
-        return [
-            f"{rel} stood at {ref} and is gone in this change — "
-            "deleting a baseline disarms its cap; re-save "
-            "instead"
-        ]
-    try:
-        cur_text = target.read_text(encoding="utf-8-sig")
-    except OSError as exc:
-        return [f"the size baseline at {rel} could not be read: {exc}"]
+    cur_fold, cur_fold_problem = _standing_payload(root, rel)
+    if cur_fold_problem:
+        return [cur_fold_problem]
+    if cur_fold is not None:
+        cur_text = baselinerecords.payload_text(cur_fold)
+    else:
+        target = root / rel
+        if not target.is_file():
+            return [
+                f"{rel} stood at {ref} and is gone in this change — "
+                "deleting a baseline disarms its cap; re-save "
+                "instead"
+            ]
+        try:
+            cur_text = target.read_text(encoding="utf-8-sig")
+        except OSError as exc:
+            return [f"the size baseline at {rel} could not be read: {exc}"]
     cur_entries, cur_records, problem = _parse_size_records_text(cur_text, rel)
     if problem:
         return [problem]
@@ -1919,6 +2034,18 @@ def _baseline_records_at_ref(
             "judgement. Pass a ref that resolves (the base "
             "branch, a merge base, a commit)."
         )
+    folded, fold_problem = baselinerecords.fold_baseline_at_ref(
+        root, rel, ref
+    )
+    if fold_problem:
+        return None, fold_problem
+    if folded is not None:
+        f_sizes, f_dupes, f_components, f_problem = _records_from_text(
+            baselinerecords.payload_text(folded), rel, dupes=dupes
+        )
+        if f_problem:
+            return None, f"at the change base {ref}: {f_problem}"
+        return (f_sizes, f_dupes, f_components), ""
     code, text = _git_lines(root, ["show", f"{ref}:{rel}"])
     if code != 0:
         return None, ""
@@ -2214,7 +2341,9 @@ def change_baseline(
     claim_sizes, claim_dupes, claim_components = _prior_baseline_entries(
         root, rel
     )
-    working_stands = (root / rel).is_file()
+    working_stands = (root / rel).is_file() or baselinerecords.records_stand(
+        root, rel
+    )
     if base is None:
         if not working_stands:
             return "absent", None, None, None, [], ""
@@ -2559,7 +2688,14 @@ def _baseline_records_at(
     root: Path, ref: str, rel: str
 ) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict]]:
     """The raw baseline records standing at one git ref — no
-    records when the file does not stand at the ref."""
+    records when the file does not stand at the ref. Where
+    decision records stand at the ref (issue #1747), the
+    fold at the ref is the baseline there."""
+    folded, fold_problem = baselinerecords.fold_baseline_at_ref(
+        root, rel, ref
+    )
+    if folded is not None and not fold_problem:
+        return _records_from_payload(folded)
     code, text = _git_lines(root, ["show", f"{ref}:{rel}"])
     if code != 0:
         return {}, {}, {}

@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/cisetup.py"
+  },
+  "after": [
+    "c80266a4d2a1973d3ab530e6dabb524b19b2117174ec7d03ca15924ca436a7d1"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/cisetup.py",
+    "bytes": 106496,
+    "raises": [
+      {
+        "from": 102783,
+        "to": 104975,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      },
+      {
+        "from": 104975,
+        "to": 106496,
+        "reason": "GR #1747's own growth: the records module and its wiring, the verify read's materialization judgement, and the docs passages stating the new form",
+        "issue": "#1747"
+      }
+    ]
+  }
+}

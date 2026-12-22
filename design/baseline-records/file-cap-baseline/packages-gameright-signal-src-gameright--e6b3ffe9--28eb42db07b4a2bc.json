@@ -1,0 +1,68 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/standing.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/standing.py",
+    "bytes": 37800,
+    "raises": [
+      {
+        "from": null,
+        "to": 20133,
+        "reason": "design/file-cap-baseline.json",
+        "issue": "#1656"
+      },
+      {
+        "from": 20133,
+        "to": 20220,
+        "reason": "the standing rows carry the GPU section (GR #1663): the gpustanding projection and its corpus tests, the statefold derivation extraction, the publish seq patch, and standing.read_record carrying the derived section \u2014 composed at landing over PR #1660's merge (main ca570325), with GR #1609's departure-close rider growth in standing.py and test_standing banked in the same act, record by record under the current pair",
+        "issue": "#1663"
+      },
+      {
+        "from": 20220,
+        "to": 21313,
+        "reason": "journal open lock cure: schema-form guard, bounded lock retry, read-transaction close, and the gated specimen tests",
+        "issue": "#1685"
+      },
+      {
+        "from": 21313,
+        "to": 31631,
+        "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
+        "issue": "#1690"
+      },
+      {
+        "from": 31631,
+        "to": 31916,
+        "reason": "GR #1690: the series leaves the state composition, its route tests repointed",
+        "issue": "#1690"
+      },
+      {
+        "from": 31916,
+        "to": 34809,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
+      },
+      {
+        "from": 34809,
+        "to": 36575,
+        "reason": "GR #1729: claiming at the trigger \u2014 the new claiming derivation module in the signal package, and the signal component growth it and its suite carry; the core component shrinks by the retired claim gate and journal append leg",
+        "issue": "#1729"
+      },
+      {
+        "from": 34809,
+        "to": 36034,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
+      },
+      {
+        "from": 36575,
+        "to": 37800,
+        "reason": "GR #1729 third merge-up: the claiming build composed over current main (GR #1728 landed since the last merge-up); the union of both sides raise records carried whole and the composed growth recorded under this pair",
+        "issue": "#1729"
+      }
+    ]
+  }
+}

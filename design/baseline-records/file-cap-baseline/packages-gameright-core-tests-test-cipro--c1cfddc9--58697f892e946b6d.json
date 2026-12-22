@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/tests/test_ciprovision.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_ciprovision.py",
+    "bytes": 24009,
+    "raises": [
+      {
+        "from": 22017,
+        "to": 24009,
+        "reason": "the provisioning pins amended to the classify form's conditions",
+        "issue": "#1734"
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "docs/media.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "docs/media.md",
+    "bytes": 25448,
+    "raises": [
+      {
+        "from": 24048,
+        "to": 25448,
+        "reason": "docs/media.md documents the new media capture-review-media command",
+        "issue": "#641"
+      }
+    ]
+  }
+}

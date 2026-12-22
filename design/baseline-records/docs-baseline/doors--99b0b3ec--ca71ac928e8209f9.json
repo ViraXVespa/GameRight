@@ -1,0 +1,128 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "component": "doors"
+  },
+  "after": [],
+  "entry": {
+    "component": "doors",
+    "bytes": 73899,
+    "raises": [
+      {
+        "from": null,
+        "to": 49558,
+        "reason": "The component tier adopted for this tree (issue #748's remainder, in the 0.3.3 release task's completion stream): the manuals, guides and doors components' totals banked as first records, judged by the published 0.3.3 build",
+        "issue": "#887"
+      },
+      {
+        "from": 49419,
+        "to": 49991,
+        "reason": "README names the tenth distribution: the gameright-signal table row and the corrected count lines; docs index gains the signal entry",
+        "issue": "#1022"
+      },
+      {
+        "from": 49946,
+        "to": 62475,
+        "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
+        "issue": "#1182"
+      },
+      {
+        "from": 62290,
+        "to": 71876,
+        "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
+        "issue": "#1277"
+      },
+      {
+        "from": 71761,
+        "to": 71762,
+        "reason": "the #1213 landing closed its roadmap items; the roadmap re-render on the composed tree grows README.md's rendered block by one byte (102 -> 104 of 134 done at the landing, 105 with #1231's closing) \u2014 the growth is the landing's own, recorded at its landing cure",
+        "issue": "#1213"
+      },
+      {
+        "from": 71697,
+        "to": 72101,
+        "reason": "README gains the gameright-signal toolsets row (GR #1317), restoring the row the #1022 landing recorded and a later re-cut lost; the assembly paragraph stands on the wiki Home \u2014 the README's boot budget (17,000, 618 of headroom) does not carry its 820 bytes alongside the row, and the budget is not raised to fit copy",
+        "issue": "#1317"
+      },
+      {
+        "from": 72101,
+        "to": 72214,
+        "reason": "the roadmap's assignment item carries the standing-order record's citation, growing ROADMAP.md and the doors component by the clause",
+        "issue": "#1187"
+      },
+      {
+        "from": 72214,
+        "to": 72398,
+        "reason": "README's lead carries the interim discipline lead (GR #1363): the opening paragraph states the discipline the shipped tools share \u2014 the growth is the sentence the Author ordered onto the front door",
+        "issue": "#1363"
+      },
+      {
+        "from": 72398,
+        "to": 72601,
+        "reason": "the slice group's standing surfaces (packages index, read-only classification, partial-install menu) and the merged tree's combined growth under GR #1334 and the main-side landings it merges",
+        "issue": "#1334"
+      },
+      {
+        "from": 72601,
+        "to": 72881,
+        "reason": "docs-size",
+        "issue": "#1388"
+      },
+      {
+        "from": 72881,
+        "to": 73120,
+        "reason": "docs-size",
+        "issue": "#1378"
+      },
+      {
+        "from": 73057,
+        "to": 73212,
+        "reason": "ROADMAP.md",
+        "issue": "#1577"
+      },
+      {
+        "from": 73057,
+        "to": 73212,
+        "reason": "The merge-up roadmap remake over the current main renders the branch's sizes; banked under this issue's raise, the ROADMAP shrink on main banked with it.",
+        "issue": "#1571"
+      },
+      {
+        "from": 73057,
+        "to": 73242,
+        "reason": "generic MCP and Grok pages re-derived over current main",
+        "issue": "#1601"
+      },
+      {
+        "from": 73057,
+        "to": 73173,
+        "reason": "MCP checkout page re-derived over current main",
+        "issue": "#1600"
+      },
+      {
+        "from": 73242,
+        "to": 73358,
+        "reason": "generic MCP and Grok pages re-derived over current main",
+        "issue": "#1601"
+      },
+      {
+        "from": 73349,
+        "to": 73598,
+        "reason": "Grok Build signal walk (GR #1318): the new guide under the guide tier and the signal door's new job, re-banked over current main at the PR #1654 review merge-up",
+        "issue": "#1318"
+      },
+      {
+        "from": 73553,
+        "to": 73721,
+        "reason": "GR #1204's disposition record: the retired router timer's record grows docs/signal.md and the roadmap it renders",
+        "issue": "#1204"
+      },
+      {
+        "from": 73721,
+        "to": 74053,
+        "reason": "Concept docs land (GR #1709): the what-is page, the how-it-works series, the docs-index entries, and the README pointer inside its standing boot budget add measured docs surface.",
+        "issue": "#1709"
+      }
+    ]
+  }
+}

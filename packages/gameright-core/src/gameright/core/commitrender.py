@@ -126,6 +126,7 @@ from pathlib import Path
 from . import __version__, contract, mergeregen
 from .ciform import CoupledForm, detect_ci_form
 from .cisetup import (
+    ABSENT_DIGEST,
     BASELINE_RELS,
     COMMIT_EMAIL,
     COMMIT_NAME,
@@ -992,8 +993,15 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
     read. A tree-input surface (the registry, the code
     map, the baselines, the workflows, the showcase)
     standing behind its render fails the read, naming the
-    surface and its stale paths; a render that does not
-    settle fails likewise, as a render defect; a render
+    surface and its stale paths; a declared output that
+    does not stand in the judged tree at all is judged as
+    a materialization, not a staleness (issue #1747): the
+    unversioned instances — a baseline's folded JSON, the
+    MCP catalogue, the rendered site — carry no committed
+    copy to keep fresh, so the render's settle is their
+    whole judgement, and the read names them materialized.
+    A render that does not settle fails likewise, as a
+    render defect; a render
     that refuses (the baselines derivation's beyond-claim
     refusal among them) fails with the refusal's own
     words. The roadmap's render takes the live board, an
@@ -1199,6 +1207,24 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
                 for path in set(standing) | set(digests[0])
                 if standing.get(path) != digests[0].get(path)
             )
+            # The unversioned-instance judgement (issue
+            # #1747): a declared output that does not stand
+            # in the judged tree cannot be stale — there is
+            # no committed copy to stand behind its render.
+            # The render materializes it, and the settle
+            # above is its whole judgement; only an output
+            # that stands committed and differs from its
+            # settled render is stale.
+            materialized = [
+                path
+                for path in moved
+                if standing.get(path) in (None, ABSENT_DIGEST)
+            ]
+            changed = [
+                path
+                for path in moved
+                if standing.get(path) not in (None, ABSENT_DIGEST)
+            ]
             if not moved:
                 report.append(
                     f"fresh: the {key} surface — every committed "
@@ -1214,7 +1240,18 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
                 )
                 report += [f"  behind: {path}" for path in moved]
             else:
-                stale[key] = moved
+                if materialized:
+                    report.append(
+                        f"materialized: the {key} surface — "
+                        "declared outputs stand unversioned in "
+                        "the judged tree, and the settled render "
+                        "materializes them:"
+                    )
+                    report += [
+                        f"  materialized: {path}" for path in materialized
+                    ]
+                if changed:
+                    stale[key] = changed
     finally:
         board_dir.cleanup()
 

@@ -1,0 +1,32 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/router.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/router.py",
+    "bytes": 43941,
+    "raises": [
+      {
+        "from": 41004,
+        "to": 42939,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
+      },
+      {
+        "from": 42939,
+        "to": 44018,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
+      },
+      {
+        "from": 44018,
+        "to": 44275,
+        "reason": "design/file-cap-baseline.json",
+        "issue": "#1656"
+      }
+    ]
+  }
+}

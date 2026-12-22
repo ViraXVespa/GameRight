@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-prove/tests/test_diffsemantics.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-prove/tests/test_diffsemantics.py",
+    "bytes": 13369,
+    "raises": [
+      {
+        "from": 12745,
+        "to": 13369,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      }
+    ]
+  }
+}

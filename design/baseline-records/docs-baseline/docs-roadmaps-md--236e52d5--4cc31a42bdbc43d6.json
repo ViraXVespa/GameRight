@@ -1,0 +1,44 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "docs/roadmaps.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "docs/roadmaps.md",
+    "bytes": 29009,
+    "raises": [
+      {
+        "from": 23840,
+        "to": 24420,
+        "reason": "issue #613: the worker guide's CI stored-status note for the render change",
+        "issue": "#613"
+      },
+      {
+        "from": 24420,
+        "to": 25463,
+        "reason": "issue #726: docs/roadmaps.md gains the roadmap diagnose command's documentation",
+        "issue": "#726"
+      },
+      {
+        "from": 25463,
+        "to": 26195,
+        "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
+        "issue": "#733"
+      },
+      {
+        "from": 26195,
+        "to": 26895,
+        "reason": "roadmap gains the ahead: statement field and its derivation, check, render, and diagnose handling (#757)",
+        "issue": "#757"
+      },
+      {
+        "from": 26895,
+        "to": 29026,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
+      }
+    ]
+  }
+}

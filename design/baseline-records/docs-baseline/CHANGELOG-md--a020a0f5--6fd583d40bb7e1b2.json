@@ -1,0 +1,98 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "CHANGELOG.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "CHANGELOG.md",
+    "bytes": 915854,
+    "raises": [
+      {
+        "from": 454098,
+        "to": 462760,
+        "reason": "CHANGELOG.md growth is the assembled 0.3.1 release section itself (7 entries, PR #542) \u2014 the standing release-completion banking, as at 0.3.0 (PR #529) and 0.2.5 (PR #490)",
+        "issue": "#542"
+      },
+      {
+        "from": 462760,
+        "to": 480469,
+        "reason": "CHANGELOG.md growth is the assembled 0.3.2 release section itself (12 entries, PR #576) \u2014 the standing release-completion banking, as at 0.3.1 (PR #542), 0.3.0 (PR #529) and 0.2.5 (PR #490)",
+        "issue": "#576"
+      },
+      {
+        "from": 480285,
+        "to": 481869,
+        "reason": "Issue #850/#851: the Keep a Changelog form (kind: header, grouped assembler, compare links), the compatibility deriver, and their tests grow the changelog family, the starter's laid-down texts, and the standing-record readers",
+        "issue": "#850"
+      },
+      {
+        "from": 481869,
+        "to": 716879,
+        "reason": "The 0.3.3 release section assembled into CHANGELOG.md: 186 entries under the new heading \u2014 the release's own growth, declared in the release change",
+        "issue": "#887"
+      },
+      {
+        "from": 716879,
+        "to": 722547,
+        "reason": "The 0.3.4 release section assembled into CHANGELOG.md: 8 entries under the new heading \u2014 the release's own growth, declared in the release change",
+        "issue": "#910"
+      },
+      {
+        "from": 722251,
+        "to": 845537,
+        "reason": "The 0.3.5 release assembles 132 changelog entries into CHANGELOG.md (issue #1139); the growth is the release's own record.",
+        "issue": "#1139"
+      },
+      {
+        "from": 845537,
+        "to": 846406,
+        "reason": "The 0.3.5 release section grows by the dock-width specimen entry consumed from PR #1202 (issue #1139); the growth is the release's own record.",
+        "issue": "#1139"
+      },
+      {
+        "from": 846406,
+        "to": 867906,
+        "reason": "the 0.3.6 release assembles its section into CHANGELOG.md \u2014 the changelog grows by its own releases, and this cut's 21 entries are that growth",
+        "issue": "#1255"
+      },
+      {
+        "from": 867906,
+        "to": 868778,
+        "reason": "the 0.3.6 section takes up the trigger-routing entry (issue #1246) that landed on main after the assembly \u2014 the release leaves no entries pending, so its text joins the section and the changelog grows by it",
+        "issue": "#1255"
+      },
+      {
+        "from": 868778,
+        "to": 870822,
+        "reason": "the 0.3.6 section takes up two more entries that landed on main after the assembly (Batch C's lane labels and light cards, the auto-render's one-board passes) \u2014 the release leaves no entries pending, so their text joins the section and the changelog grows by it",
+        "issue": "#1255"
+      },
+      {
+        "from": 870822,
+        "to": 881889,
+        "reason": "Release 0.3.7 (issue #1291): the assembled 0.3.7 section grows CHANGELOG.md and the version stamp grows README.md; the growth is the release's own, declared in the release's act",
+        "issue": "#1291"
+      },
+      {
+        "from": 881889,
+        "to": 887226,
+        "reason": "Release 0.3.8 (GR #1305): the assembled 0.3.8 section grows CHANGELOG.md; the roadmap render's re-derivation re-measures the docs surface.",
+        "issue": "#1305"
+      },
+      {
+        "from": 887226,
+        "to": 906275,
+        "reason": "docs-size",
+        "issue": "#1359"
+      },
+      {
+        "from": 906275,
+        "to": 915854,
+        "reason": "0.3.9 release assembly: the CHANGELOG section grows by the six entries the gate gained \u2014 20 entries assembled on the merge-up",
+        "issue": "#1359"
+      }
+    ]
+  }
+}
