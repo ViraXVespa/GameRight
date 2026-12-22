@@ -2452,12 +2452,46 @@ were arithmetic from the totals); the shipped fetcher
 requests each page explicitly, so every request is a
 counted fact of the act itself.
 
+The catch-up takes a watermark form (GR #1802). The
+outage case is bounded by the outage's length, so it
+is not a second full pull: the bound is the watermark
+— the newest `updated_at` the repo's landed corpus
+already stands at, read from the domain tables
+themselves at the catch-up's start (the issues table's
+standing maximum; the comments' landing is judged
+against the same instant). No new store stands for
+it: the corpus rows carry each record's own
+`updated_at`, landed monotonically by the write side's
+upserts beside the record's state, and the watermark
+is a fact read off them. A gap pull asks the two
+endpoints with `since=<watermark>` — the platform's
+own delta parameter — walked by the same Link-header
+form and counted the same way, and lands through the
+standing landing unchanged; the manifest states the
+bound it pulled under (the watermark read, the `since`
+asked, the requests issued). The bound is inclusive
+and the landing idempotent by natural key, so the
+boundary records re-land harmlessly — the overlap is
+the form's correctness margin — and the landing walks
+the corpus in `updated_at` order, so an act
+interrupted mid-landing leaves the watermark at a
+record that stands. What the form does not close,
+named: a hard deletion leaves no record to update,
+and a gap comment whose issue stands outside the gap
+is counted and lands nothing, under the standing
+rule. The full re-pull (`--full`) stands as the
+reconciliation of last resort for both, and where no
+watermark stands — a corpus landed before the tables
+carried `updated_at` — the catch-up refuses in plain
+words and names it as the cure.
+
 Initialization is the server's first act in two forms.
-`signal populate` is the operator's: it initializes the
-named repos where they stand unpopulated, and under
-`--catch-up` pulls a standing repo whole — the outage
-case, the operator's explicit act, safe because the
-pull is idempotent on the write side's natural keys. A
+`signal populate` is the operator's: it initializes
+the named repos where they stand unpopulated, and
+under `--catch-up` closes a standing repo's outage
+gap in the watermark form above — the operator's
+explicit act — with `--full` beside it as the
+re-pull of last resort. A
 deployment declaring `domain_init` in its
 deployment.json has its serve run the same act at
 startup — the schema stood, each watched repo populated

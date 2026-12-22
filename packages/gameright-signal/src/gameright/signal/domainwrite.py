@@ -323,18 +323,27 @@ def upsert_issue(db, repository_id: int, issue: dict, *,
     are their own writes' acts and are never clobbered
     by a state write. Labels, where carried, replace the
     row's set whole — a delivery states the issue's
-    labels as they stand, not a delta."""
+    labels as they stand, not a delta. The record's own
+    ``updated_at`` lands with it (GR #1802), held
+    monotonically — the greatest the write side has seen
+    for the record — so a delivery carrying none, or an
+    older one arriving after a newer, never moves the
+    row's stamp backwards: the catch-up's watermark is
+    read off these stamps, and a stamp that could retreat
+    would unbound the gap it measures."""
     milestone = (issue.get("milestone") or {}).get("title", "")
     row = db.execute(
-        "INSERT INTO issues (repository_id, number, title, state, milestone)"
-        " VALUES (%s, %s, %s, %s, %s)"
+        "INSERT INTO issues (repository_id, number, title, state, milestone,"
+        " updated_at)"
+        " VALUES (%s, %s, %s, %s, %s, %s)"
         " ON CONFLICT (repository_id, number) DO UPDATE SET"
         " title = EXCLUDED.title, state = EXCLUDED.state,"
-        " milestone = EXCLUDED.milestone"
+        " milestone = EXCLUDED.milestone,"
+        " updated_at = GREATEST(issues.updated_at, EXCLUDED.updated_at)"
         " RETURNING id",
         (repository_id, int(issue["number"]),
          str(issue.get("title", "")), str(issue.get("state", "open")),
-         str(milestone)),
+         str(milestone), _stamp(issue.get("updated_at"))),
     ).fetchone()
     issue_id = int(row[0])
     if with_labels and isinstance(issue.get("labels"), list):
@@ -354,19 +363,25 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
     """The pull request row for one PR record, on its
     (repository, number) natural key: title, state, and
     head updated in place; the checks jsonb is the check
-    write's own act and is never clobbered here."""
+    write's own act and is never clobbered here. The
+    record's own ``updated_at`` lands with it, held
+    monotonically, on the issue upsert's form
+    (GR #1802)."""
     merged = bool(pr.get("merged"))
     state = "merged" if merged else str(pr.get("state", "open"))
     head = str((pr.get("head") or {}).get("sha", "") or pr.get("head_sha", ""))
     row = db.execute(
-        "INSERT INTO pull_requests (repository_id, number, title, state, head)"
-        " VALUES (%s, %s, %s, %s, %s)"
+        "INSERT INTO pull_requests (repository_id, number, title, state, head,"
+        " updated_at)"
+        " VALUES (%s, %s, %s, %s, %s, %s)"
         " ON CONFLICT (repository_id, number) DO UPDATE SET"
         " title = EXCLUDED.title, state = EXCLUDED.state,"
-        " head = EXCLUDED.head"
+        " head = EXCLUDED.head,"
+        " updated_at = GREATEST(pull_requests.updated_at,"
+        " EXCLUDED.updated_at)"
         " RETURNING id",
         (repository_id, int(pr["number"]), str(pr.get("title", "")),
-         state, head),
+         state, head, _stamp(pr.get("updated_at"))),
     ).fetchone()
     return int(row[0])
 

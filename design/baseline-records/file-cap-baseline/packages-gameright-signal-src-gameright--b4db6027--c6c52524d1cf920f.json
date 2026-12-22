@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainschema.py"
+  },
+  "after": [
+    "2c21d988bf2dcee72a320f483cfa89f4b73737e1fc2fcc120f1af30a1919652d"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainschema.py",
+    "bytes": 26727,
+    "raises": [
+      {
+        "from": null,
+        "to": 23412,
+        "reason": "the domain schema build's two new files stand at their built size",
+        "issue": "#1764"
+      },
+      {
+        "from": 23412,
+        "to": 25149,
+        "reason": "GR #1765: the write side of the settled SQL design \u2014 domainwrite.py new, the domainschema parentage completion, its tests, and the signal manual's write-side section; the feature's own substance, no slack to cut",
+        "issue": "#1765"
+      },
+      {
+        "from": 25149,
+        "to": 26727,
+        "reason": "The watermark catch-up's documentation grows docs/signal.md: the form's statement, its bound and its residue belong in the signal doc, and the guides total rises with it. Deliberate growth for GR #1802's landed form, recorded as the baselines law requires.",
+        "issue": "#1802"
+      }
+    ]
+  }
+}
