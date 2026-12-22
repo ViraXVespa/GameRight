@@ -14,7 +14,11 @@ a claim comment takes the claim for the holder the
 signal names, a label transition names none and moves no
 claim column; a worker's start opens its Job and its
 finish closes it and clears the claims it holds, the
-declaim on the claims channel (GR #1823); a flat-form
+declaim on the claims channel (GR #1823); the
+launcher's terminal write (GR #1822) closes a wrapped
+process's worker the same way — finished on a clean
+exit, died with its exit state on any other, and a
+death named without an exit state refused; a flat-form
 start — no parent field in its refs — joins its desk
 from the envelope's sub_contact and seats under
 assign_next, an explicit parent still governs over the
@@ -514,6 +518,72 @@ class DomainWritePostgresTests(unittest.TestCase):
         writes = self.writer.worker_event(started)
         self.assertEqual(writes, ["worker.opened"])
         self.assertEqual(self._count("work_records"), 0)
+
+    # -- the launcher's terminal write (GR #1822) --------
+
+    def _start_and_claim(self):
+        self._seed_issue()
+        self.writer.worker_event(self._worker_event(
+            "worker.started", 1000.0, worker="gr-seat-a",
+            sub_contact="GameRight", door="signal.ingress",
+            refs={"issue_ref": f"{REPO}#1765", "parent": ""}, label="x"))
+        self._claim_for("gr-seat-a", 1765)
+
+    def test_worker_exit_clean_writes_finished(self):
+        self._start_and_claim()
+        writes = self.writer.worker_exit("gr-seat-a", died=False, at=3000.0)
+        self.assertEqual(
+            writes, ["worker.finished", "work_record.closed",
+                     "claim.released"])
+        self.assertEqual(
+            self._one("SELECT standing, exit_state FROM workers"
+                      " WHERE name = 'gr-seat-a'"),
+            ("finished", None))
+        job = self._one(
+            "SELECT outcome, finished_at IS NOT NULL FROM work_records")
+        self.assertEqual(job, ("finished", True))
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE number = 1765"),
+            (None,))
+
+    def test_worker_exit_death_writes_died_with_exit_state(self):
+        self._start_and_claim()
+        writes = self.writer.worker_exit(
+            "gr-seat-a", died=True, exit_state="exit code 3", at=3000.0)
+        self.assertEqual(
+            writes, ["worker.died_unexpectedly", "work_record.closed",
+                     "claim.released"])
+        self.assertEqual(
+            self._one("SELECT standing, exit_state FROM workers"
+                      " WHERE name = 'gr-seat-a'"),
+            ("died", "exit code 3"))
+        # The Job closes under the death's own outcome,
+        # the exit state standing as its proof.
+        job = self._one(
+            "SELECT outcome, proof, finished_at IS NOT NULL"
+            " FROM work_records")
+        self.assertEqual(job, ("died", "exit code 3", True))
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE number = 1765"),
+            (None,))
+        # The twin carries the death's closing of the
+        # life before it: the worker's open version
+        # stands in the history, its period closed by
+        # the death write.
+        twin = self._one(
+            "SELECT count(*) FROM workers_history"
+            " WHERE name = 'gr-seat-a' AND standing = 'open'"
+            " AND upper(sys_period) IS NOT NULL")
+        self.assertGreaterEqual(twin[0], 1)
+
+    def test_worker_exit_death_without_exit_state_is_refused(self):
+        self._start_and_claim()
+        with self.assertRaises(ValueError):
+            self.writer.worker_exit("gr-seat-a", died=True, at=3000.0)
+        self.assertEqual(
+            self._one("SELECT standing FROM workers"
+                      " WHERE name = 'gr-seat-a'"),
+            ("open",))
 
     # -- parentage: the flat form's derivation (GR #1817) --
 

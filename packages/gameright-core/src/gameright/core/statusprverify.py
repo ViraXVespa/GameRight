@@ -110,6 +110,37 @@ signal system works." The file form stands untouched
 beside it — the watcher's reconcile fallback hands
 reads to the same judge through it.
 
+The derived form (issue #1812): with no door named —
+no ``--serve``, and the ask carrying the serve form's
+target (``--repo``/``--pr``) or nothing at all — the
+command derives the door from the operating surface's
+enrollment in the signal chain, in the Author's words:
+the watcher "should dynamically change how it reads
+depending on whether or not the operating surface is
+opted in to the signal chain." The surface's
+enrollment is its own standing state: a signal
+deployment standing in the surface's discovery place
+(the directory ``$GAMERIGHT_SIGNAL_DEPLOYMENT`` names,
+else the guided form's default ``~/signal-deployment``)
+whose ``deployment.json`` declares the serve's
+endpoint, and whose serve answers its health route at
+the read's moment. Enrolled, the verdict is the
+chain's composition, asked at the derived endpoint
+through the serve form itself; not enrolled — no
+deployment stands, or its serve does not answer — the
+verdict is the file form's, over the GitHub reads the
+caller hands. The derivation runs fresh on every
+invocation and keeps no state: a surface crossing
+enrollment — a deployment laid down, a serve started
+or stopped — changes its next read's door with no
+restart and no configuration act, and the verdict's
+fields carry the derivation's outcome as
+``enrollment`` (``enrolled`` / ``not-enrolled``)
+whenever the door was derived. A door the caller
+names itself — ``--serve``, or reads handed with no
+chain target named — stands as the caller's own act
+and is judged exactly as before, unmarked.
+
 MCP classification (see ``gameright.core.mcp.ACCESS``):
 ``status pr-verify`` is a **read** — it reads the
 named read files and writes nothing.
@@ -117,6 +148,7 @@ named read files and writes nothing.
 from __future__ import annotations
 
 import json
+import os
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -270,20 +302,110 @@ def _serve_verdict(ctx, serve: str) -> tuple[str, dict]:
     return str(answer.get("status") or "FAIL"), fields
 
 
-def pr_verify(ctx) -> tuple[str, dict]:
-    """Handler for ``gameright status pr-verify``.
+# ----------------------------------------------------------------
+# The derived form (issue #1812): the door read from the
+# operating surface's enrollment in the signal chain.
 
-    The two connector reads are named as files
-    (--check-runs, --pr-read; --issue-read for the
-    landing's second half). An unreadable or
-    misshapen read refuses in plain words before any
-    verdict — the command never fabricates a verdict
-    over a read it cannot parse. With --serve, the
-    verdict is the serve's composition from the
-    journal instead (issue #1698)."""
-    serve = str(getattr(ctx.args, "serve", "") or "").strip()
-    if serve:
-        return _serve_verdict(ctx, serve)
+
+#: The environment variable naming the surface's signal
+#: deployment directory when it stands outside the
+#: guided default place — the watch state path's own
+#: idiom ($GAMERIGHT_WATCH_STATE): state the surface's
+#: own stand-up sets, never a per-read choice.
+DEPLOYMENT_ENV = "GAMERIGHT_SIGNAL_DEPLOYMENT"
+
+#: The guided form's standing deployment directory name
+#: (gameright.signal.setup's guided default, stated
+#: here as the data fact it is — core never imports a
+#: toolset).
+DEPLOYMENT_DIR_NAME = "signal-deployment"
+
+#: The enrollment probe's patience: long enough for a
+#: local serve to answer its health route, short
+#: enough that an unenrolled surface's read is not
+#: held up by the asking.
+_PROBE_TIMEOUT = 5
+
+
+def _deployment_dir() -> Path:
+    """The surface's signal deployment directory: the
+    directory $GAMERIGHT_SIGNAL_DEPLOYMENT names, else
+    the guided form's default place in the home
+    directory."""
+    named = os.environ.get(DEPLOYMENT_ENV, "").strip()
+    if named:
+        return Path(named).expanduser()
+    return Path.home() / DEPLOYMENT_DIR_NAME
+
+
+def _deployment_endpoint(directory: Path) -> str | None:
+    """The serve URL a standing deployment declares, or
+    None: deployment.json's host and port, read as data
+    — no other field is read, and nothing read is
+    printed. A directory without the file, an
+    unreadable or misshapen file, or a file declaring
+    no endpoint names no chain door: the surface's
+    state does not stand enrolled."""
+    try:
+        config = json.loads(
+            (directory / "deployment.json").read_text(encoding="utf-8")
+        )
+    except (OSError, ValueError):
+        return None
+    if not isinstance(config, dict):
+        return None
+    host = config.get("host")
+    port = config.get("port")
+    if isinstance(port, str) and port.isdigit():
+        port = int(port)
+    if not isinstance(host, str) or not host.strip():
+        return None
+    if isinstance(port, bool) or not isinstance(port, int):
+        return None
+    if not 0 < port < 65536:
+        return None
+    return f"http://{host.strip()}:{port}"
+
+
+def _serve_answers(url: str) -> bool:
+    """The enrollment probe: the chain's serve answers
+    its health route with a JSON object. Any failure —
+    unreachable, refused, unparseable — is the serve
+    not standing at this read's moment, which is what
+    not enrolled means to the derivation."""
+    try:
+        with urllib.request.urlopen(
+            f"{url}/health", timeout=_PROBE_TIMEOUT
+        ) as response:
+            answer = json.loads(response.read())
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return False
+    return isinstance(answer, dict)
+
+
+def derived_serve() -> str | None:
+    """The surface's chain door, derived from its
+    enrollment at this read's moment (issue #1812):
+    the serve URL its standing deployment declares,
+    where the deployment stands and its serve answers;
+    None where the surface stands unenrolled. Derived
+    fresh on every call — nothing is cached and
+    nothing is configured, so a surface crossing
+    enrollment changes its next read's door without a
+    restart or a configuration act."""
+    url = _deployment_endpoint(_deployment_dir())
+    if url is None:
+        return None
+    return url if _serve_answers(url) else None
+
+
+def _file_verdict(ctx) -> tuple[str, dict]:
+    """The file form: the verdict over the connector
+    reads named as files (--check-runs, --pr-read;
+    --issue-read for the landing's second half). An
+    unreadable or misshapen read refuses in plain
+    words before any verdict — the command never
+    fabricates a verdict over a read it cannot parse."""
     checks_payload, problem = _read_arg(ctx, "check_runs")
     if problem is not None:
         ctx.out.line(f"PR verify refused: {problem}. No verdict was derived.")
@@ -321,3 +443,36 @@ def pr_verify(ctx) -> tuple[str, dict]:
     for line in found.lines:
         ctx.out.line(line)
     return found.status, dict(found.fields)
+
+
+def pr_verify(ctx) -> tuple[str, dict]:
+    """Handler for ``gameright status pr-verify``.
+
+    The door is the caller's where the caller names
+    one: --serve asks the named serve (issue #1698);
+    reads handed with no chain target named are judged
+    as handed. Where no door is named, the door is
+    derived from the operating surface's enrollment in
+    the signal chain (issue #1812): enrolled — a
+    deployment stands in the surface's discovery place
+    and its serve answers — the verdict is the chain's
+    composition at the derived endpoint; not enrolled,
+    the file form's verdict over the GitHub reads the
+    caller hands, its refusals unchanged. A derived
+    verdict's fields carry the derivation's outcome as
+    ``enrollment``; a named door's fields stand
+    exactly as they stood before the derivation."""
+    serve = str(getattr(ctx.args, "serve", "") or "").strip()
+    if serve:
+        return _serve_verdict(ctx, serve)
+    derived = derived_serve()
+    repo = str(getattr(ctx.args, "repo", "") or "").strip()
+    pr_raw = str(getattr(ctx.args, "pr", "") or "").strip()
+    checks_named = bool(str(getattr(ctx.args, "check_runs", "") or "").strip())
+    if derived is not None and (not checks_named or (repo and pr_raw)):
+        status, fields = _serve_verdict(ctx, derived)
+        fields["enrollment"] = "enrolled"
+        return status, fields
+    status, fields = _file_verdict(ctx)
+    fields["enrollment"] = "enrolled" if derived is not None else "not-enrolled"
+    return status, fields

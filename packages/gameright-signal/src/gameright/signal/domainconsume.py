@@ -82,18 +82,25 @@ face):
   standings the schema's own constraints cannot state.
   The successor's set is closed and named — a claim
   held by a worker who stands finished (the write
-  side's finish closes the worker's Job; nothing
-  releases its claims), a Job standing open under a
-  finished worker, a worktree entry standing taken
-  whose Job stands finished, a resource entry standing
-  started under a finished worker. A wake on the
+  side's finish clears its claims in its own act since
+  GR #1823; this branch stands as the guard for a
+  finish that never lands on that path at all), a Job
+  standing open under a finished worker, a worktree
+  entry standing taken whose Job stands finished, a
+  resource entry standing started under a finished
+  worker. A wake on the
   domain channel runs one pass over the four classes'
   standing state; each correction is a state write in
   the pass's own transaction, its notice fired inside
   it (the internal writer's form — the pass is one of
   the design's contained internal writers), and the
   pass's result names every correction with its
-  ground. A pass finding nothing writes nothing and
+  ground. Each correction also persists as standing
+  state in the same transaction (GR #1822's noticing:
+  ``reconciler_corrections``, carried by the read
+  layer beside the conditions the branches picture),
+  so the reconciler's activity stands readable on the
+  record rather than living only in a pass's result. A pass finding nothing writes nothing and
   fires nothing. Its per-issue polling half — the
   whole-pool replay against GitHub that learned what
   the relation events now deliver as signals — dies
@@ -621,6 +628,24 @@ class DomainReconciler(WakeReread):
             "SELECT pg_notify(%s, %s)",
             (DOMAIN, domain_payload(table, row_id, key)))
 
+    def _record(self, result, correction):
+        """One correction, recorded as it is made: the
+        pass's result names it, and the standing record
+        (``reconciler_corrections``) carries it — written
+        here, inside the pass's own transaction, so a
+        correction that stands unrecorded cannot happen
+        (GR #1822's noticing: the corrections persist as
+        standing state beside the conditions they
+        answer)."""
+        self.db.execute(
+            "INSERT INTO reconciler_corrections"
+            " (kind, table_name, row_id, ground)"
+            " VALUES (%s, %s, %s, %s)",
+            (correction.kind, correction.table,
+             correction.row_id, correction.ground),
+        )
+        result.corrections.append(correction)
+
     def _stale_claims(self, result):
         rows = self._rows(
             """
@@ -643,7 +668,7 @@ class DomainReconciler(WakeReread):
                 self._note("issues", row["id"],
                            f"{row['owner']}/{row['repo_name']}"
                            f"#{row['number']}")
-                result.corrections.append(Correction(
+                self._record(result, Correction(
                     "stale-claim", "issues", int(row["id"]),
                     f"the holder {row['worker_name']} stands finished; "
                     f"the claim is released"))
@@ -670,7 +695,7 @@ class DomainReconciler(WakeReread):
             ).rowcount
             if changed:
                 self._note("work_records", row["id"], row["worker_name"])
-                result.corrections.append(Correction(
+                self._record(result, Correction(
                     "orphaned-job", "work_records", int(row["id"]),
                     f"the worker {row['worker_name']} stands finished; "
                     f"its open Job is closed as reconciled"))
@@ -691,7 +716,7 @@ class DomainReconciler(WakeReread):
             ).rowcount
             if changed:
                 self._note("worktree_queue", row["id"], row["name"])
-                result.corrections.append(Correction(
+                self._record(result, Correction(
                     "stranded-worktree", "worktree_queue",
                     int(row["id"]),
                     "the Job that took the entry stands finished; "
@@ -717,7 +742,7 @@ class DomainReconciler(WakeReread):
             ).rowcount
             if changed:
                 self._note("resource_queue", row["id"], row["queue"])
-                result.corrections.append(Correction(
+                self._record(result, Correction(
                     "stranded-resource", "resource_queue",
                     int(row["id"]),
                     f"the holding worker {row['worker_name']} stands "

@@ -2452,12 +2452,46 @@ were arithmetic from the totals); the shipped fetcher
 requests each page explicitly, so every request is a
 counted fact of the act itself.
 
+The catch-up takes a watermark form (GR #1802). The
+outage case is bounded by the outage's length, so it
+is not a second full pull: the bound is the watermark
+— the newest `updated_at` the repo's landed corpus
+already stands at, read from the domain tables
+themselves at the catch-up's start (the issues table's
+standing maximum; the comments' landing is judged
+against the same instant). No new store stands for
+it: the corpus rows carry each record's own
+`updated_at`, landed monotonically by the write side's
+upserts beside the record's state, and the watermark
+is a fact read off them. A gap pull asks the two
+endpoints with `since=<watermark>` — the platform's
+own delta parameter — walked by the same Link-header
+form and counted the same way, and lands through the
+standing landing unchanged; the manifest states the
+bound it pulled under (the watermark read, the `since`
+asked, the requests issued). The bound is inclusive
+and the landing idempotent by natural key, so the
+boundary records re-land harmlessly — the overlap is
+the form's correctness margin — and the landing walks
+the corpus in `updated_at` order, so an act
+interrupted mid-landing leaves the watermark at a
+record that stands. What the form does not close,
+named: a hard deletion leaves no record to update,
+and a gap comment whose issue stands outside the gap
+is counted and lands nothing, under the standing
+rule. The full re-pull (`--full`) stands as the
+reconciliation of last resort for both, and where no
+watermark stands — a corpus landed before the tables
+carried `updated_at` — the catch-up refuses in plain
+words and names it as the cure.
+
 Initialization is the server's first act in two forms.
-`signal populate` is the operator's: it initializes the
-named repos where they stand unpopulated, and under
-`--catch-up` pulls a standing repo whole — the outage
-case, the operator's explicit act, safe because the
-pull is idempotent on the write side's natural keys. A
+`signal populate` is the operator's: it initializes
+the named repos where they stand unpopulated, and
+under `--catch-up` closes a standing repo's outage
+gap in the watermark form above — the operator's
+explicit act — with `--full` beside it as the
+re-pull of last resort. A
 deployment declaring `domain_init` in its
 deployment.json has its serve run the same act at
 startup — the schema stood, each watched repo populated
@@ -2512,15 +2546,19 @@ wiring condition.
 The reconciler's successor corrects the divergences no
 signal announces — the cross-row standings the
 schema's constraints cannot state. Its set is closed:
-a claim held by a worker who stands finished, a Job
-standing open under a finished worker, a worktree
-entry standing taken whose Job stands finished, a
-resource entry standing started under a finished
-worker. A wake runs one pass; each correction is a
-state write in the pass's own transaction with its
-notice fired inside it, and the pass's result names
-every correction with its ground. A pass finding
-nothing writes nothing. The per-issue polling half —
+a claim held by a worker who stands finished (the
+finish itself clears claims since GR #1823 — the
+branch stands as the guard for the roads that
+remain), a Job standing open under a finished worker,
+a worktree entry standing taken whose Job stands
+finished, a resource entry standing started under a
+finished worker. A wake runs one pass; each
+correction is a state write in the pass's own
+transaction with its notice fired inside it, and the
+pass's result names every correction with its ground.
+The corrections persist as they occur — the noticing
+below. A pass finding nothing writes nothing. The
+per-issue polling half —
 the whole-pool replay against GitHub — has no
 successor: the relation events arrive as signals, and
 no consumer in this layer holds a GitHub reader.
@@ -2545,6 +2583,107 @@ live database is touched here; standing the
 deployment's processes over onto these forms is the
 cutover's act), and GR #1730's ingress route, which
 stages from this build and the write side.
+
+## The reconciler noticing and the launcher (GR #1822)
+
+The reconciler exists so divergences no signal
+announces still get corrected; the noticing exists so
+its existence is itself standing state, readable
+without reading its code. It stands in the read
+layer, in two members of the prepared document.
+
+The first is the **conditions**: the divergences the
+reconciler watches for, stated as standing state —
+one row per standing instance in the
+`standing_conditions` view, carried in the document's
+`conditions` member and its own panel. Each row names
+the condition in the audit's plain words, the table
+and row the instance stands on, the row's natural
+key, its ground in plain words, and the moment the
+ground dates from. The four classes are the
+reconciler's own — stale-claim, orphaned-job,
+stranded-worktree, stranded-resource — and each reads
+its holder's or worker's standing whole: finished in
+the tables, died under the launcher, or open with no
+sign of life. That third form is the build's reason:
+the corrected audit on the card proved divergences of
+these classes whose holder or worker never lands in
+the tables as finished at all, so the branch's
+narrower query cannot see them — "never happened" has
+nothing to do with "can be detected." The condition
+stands readable either way; the ground states which
+form the instance presents.
+
+The second member is the **corrections**: the
+reconciler's own acts, persisted in the
+`reconciler_corrections` table in the pass's own
+transaction — kind, table, row, ground, and the
+moment — and carried in the document's `corrections`
+member, newest first. A correction that stands
+unrecorded cannot happen; a clean pass adds nothing.
+The census carries the noticing as counts by class
+beside the corrections' total. The page's work panel
+renders both members in the standing-record grammar —
+the conditions named with their grounds, the
+corrections as counts by class with their recent
+grounds — never a firing count.
+
+"No sign of life" is the read layer's aged standing,
+stated on the worker's own row: a worker's last
+movement is the newest trace it leaves anywhere in
+the record — its row's current version, its Jobs'
+starts and finishes, its claims, its flag stops — and
+the head is the record's own latest movement, never
+the wall clock, so the prepared state changes only
+when the record changes. A worker stands aged when it
+stands open, is no desk or Orchestrator root (the
+assignments table names the roots; a root's silence
+is its standing), stands under no open flag stop (a
+stopped worker never ages — the stop explains the
+silence), and its last movement stands more than the
+stale age — 7,200 seconds, the fold's own weighing
+(GR #1365) — behind the head. A movement landing on
+the worker un-ages it at the next refresh.
+
+The launcher is the noticing's second half, and its
+split is the card's: the house's own processes can be
+wrapped, the runtime's own seat-spawning cannot, from
+inside. For the wrapped half, `domainlaunch.py`'s
+`DomainLauncher` holds a worker's identity and runs
+its process in the foreground: the worker's row
+stands opened in the write side's started form before
+the call (a row already standing open is adopted, not
+re-opened), and the ending is written through the
+write side's `worker_exit` in the act — a clean exit
+writes **finished**; any other exit writes a new
+standing, **died**, with the exit state standing on
+the row (the code, the signal by name, or that the
+process could not be started), the pair held by a
+check on the row: the exit state stands exactly on
+died rows. The Job closes in the same act — finished,
+or died with the exit state as its proof — the claims
+clear as at any close, and the NOTIFY fires in the
+act, so the desk learns of the death from the
+record's own signal. The condition stands in the
+noticing named **died-unexpectedly**, its ground
+carrying the exit state. Its consumer is the revival
+rule: the desk attempts the revival into the stopped
+seat's own conversation while the seat still stands.
+
+For the runtime's seats, the bounded form stands as
+the card states it: the same condition, noticed by
+reading — a worker row standing open with no sign of
+life, its ground stating that it is noticed by
+reading. The two forms are not smoothed into one:
+what the house wrapped, the record knows in the act;
+what it cannot wrap, the record states as a read.
+
+Adoption rides the standing deployment update, as
+every domain build's does: the deployment's runners
+construct the launcher as they construct the
+consumers, and the read layer's new panels and
+columns stand on the live deployment when its read
+layer is re-stood. This build made no live write.
 
 ## The domain serve (GR #1769, GR #1813)
 

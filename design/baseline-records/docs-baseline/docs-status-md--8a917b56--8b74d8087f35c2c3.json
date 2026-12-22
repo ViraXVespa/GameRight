@@ -1,0 +1,250 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/status.md"
+  },
+  "after": [
+    "109e1b387fd5544f1343f2b28d46b3e2d3ec653b063300e8209170b631f2f537"
+  ],
+  "entry": {
+    "path": "docs/status.md",
+    "bytes": 152210,
+    "raises": [
+      {
+        "from": 63392,
+        "to": 67926,
+        "reason": "Issue #538: docs/status.md gains the landing-check section",
+        "issue": "#538"
+      },
+      {
+        "from": 67926,
+        "to": 68797,
+        "reason": "Issue #551: docs/status.md gains the bot-status task-queue section",
+        "issue": "#551"
+      },
+      {
+        "from": 68797,
+        "to": 69893,
+        "reason": "Issue #566: docs/status.md gains the packet's tool section in its field-by-field account",
+        "issue": "#566"
+      },
+      {
+        "from": 69893,
+        "to": 73712,
+        "reason": "Issue #615: docs/status.md gains the orientation bundle section",
+        "issue": "#615"
+      },
+      {
+        "from": 73712,
+        "to": 75610,
+        "reason": "issue #659: docs/status.md documents the direct: section and the coverage read",
+        "issue": "#659"
+      },
+      {
+        "from": 75610,
+        "to": 79272,
+        "reason": "docs/status.md grows by the bullets-gather section the new command's manual account requires",
+        "issue": "#665"
+      },
+      {
+        "from": 79272,
+        "to": 80759,
+        "reason": "issue #680: docs/status.md documents the per-repo claims mode in the claims ledger section",
+        "issue": "#680"
+      },
+      {
+        "from": 80759,
+        "to": 85403,
+        "reason": "issue #681: docs/status.md gains the release grammar and the claim act section beside the claims ledger it extends",
+        "issue": "#681"
+      },
+      {
+        "from": 85403,
+        "to": 88959,
+        "reason": "issue #675 adds the scripture-check command: docs/status.md gains the check's account",
+        "issue": "#675"
+      },
+      {
+        "from": 80759,
+        "to": 82827,
+        "reason": "docs/status.md growth is the receipts-draft section, the new status command's manual account (issue #677)",
+        "issue": "#677"
+      },
+      {
+        "from": 85403,
+        "to": 87471,
+        "reason": "The merged tree carries both landings' manual growth: the claim act's section (issue #681, landed on main) and the receipts-draft section (issue #677)",
+        "issue": "#677"
+      },
+      {
+        "from": 88959,
+        "to": 91027,
+        "reason": "the merged meeting of issues #675 and #677: docs/status.md carries both landings' accounts",
+        "issue": "#675"
+      },
+      {
+        "from": 91027,
+        "to": 95122,
+        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+        "issue": "#639"
+      },
+      {
+        "from": 91027,
+        "to": 95181,
+        "reason": "Issue #638: docs/status.md gains the closure-sweep section \u2014 the new command's manual account, the feature's own documentation, no slack to cut",
+        "issue": "#638"
+      },
+      {
+        "from": 95181,
+        "to": 99276,
+        "reason": "Issue #639: the status friction-scrape registration, its about-budget ledger entry, the MCP access classification, the federation and CLI pins, and the status manual's friction section are the build itself",
+        "issue": "#639"
+      },
+      {
+        "from": 99276,
+        "to": 102626,
+        "reason": "Issue #729: the pr-verify build's own growth \u2014 the status manual's pr-verify section and the roadmap render's new P4 line are the build itself",
+        "issue": "#729"
+      },
+      {
+        "from": 102626,
+        "to": 104298,
+        "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read",
+        "issue": "#722"
+      },
+      {
+        "from": 104298,
+        "to": 105538,
+        "reason": "docs/status.md grows by the friction section's #775 statements: the fire-line contract and the both-routes receipt-silence rule the build adds",
+        "issue": "#775"
+      },
+      {
+        "from": 105538,
+        "to": 106682,
+        "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
+        "issue": "#787"
+      },
+      {
+        "from": 106682,
+        "to": 108053,
+        "reason": "the rulings build's own growth: the new rulings module and its suite, the orientation section, and the docs that name them",
+        "issue": "#743"
+      },
+      {
+        "from": 108053,
+        "to": 110986,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
+      },
+      {
+        "from": 110986,
+        "to": 112117,
+        "reason": "Issue #898: the pr-verify projection and its losses grow statusprjudge.py (new over the cap), statusprverdict.py, statusprsweep.py, the pr-verify witnesses in test_statusprverify.py, and the status manual's pr-verify section \u2014 the build itself",
+        "issue": "#898"
+      },
+      {
+        "from": 112117,
+        "to": 113167,
+        "reason": "the run stamp (issue #875): the stamp, its probes and reuse in statuspacket.py, its witnesses in test_statuspacket.py, and the manual's stamp paragraph in docs/status.md",
+        "issue": "#875"
+      },
+      {
+        "from": 113167,
+        "to": 116711,
+        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
+        "issue": "#837"
+      },
+      {
+        "from": 116711,
+        "to": 120854,
+        "reason": "the manual's board-organization actors section (issue #841)",
+        "issue": "#841"
+      },
+      {
+        "from": 120854,
+        "to": 121387,
+        "reason": "the offline posture: docs/status.md states the posture at the packet's tool section",
+        "issue": "#948"
+      },
+      {
+        "from": 121387,
+        "to": 124203,
+        "reason": "status figures-check: the figures-check section in docs/status.md",
+        "issue": "#1046"
+      },
+      {
+        "from": 124203,
+        "to": 127606,
+        "reason": "GR #961: the Status Update flow's growth, claimed in its own change",
+        "issue": "#961"
+      },
+      {
+        "from": 127606,
+        "to": 130270,
+        "reason": "Issue #1041: the landing-receipt assembler on the tree merged with current main \u2014 statusprreceipt and statusprcompose land in gameright-core, the command registers in definitions.py, its MCP classification lands in mcp.py, the about-budget payment (statuspacket's ledger paragraph, the federation and scripture pins, the budget constants) stands beside it, and docs/status.md gains the landing-receipt section; the core, look and guides totals grow by exactly this change",
+        "issue": "#1041"
+      },
+      {
+        "from": 130270,
+        "to": 134048,
+        "reason": "Issue #1042: status source-check's docs/status.md section, composed on the tree merged with current main",
+        "issue": "#1042"
+      },
+      {
+        "from": 134048,
+        "to": 136981,
+        "reason": "Issue #1043: gate-check recomposed at the #1044 merge \u2014 the status doc's claim re-derived against current main",
+        "issue": "#1043"
+      },
+      {
+        "from": 136981,
+        "to": 139771,
+        "reason": "issue #1049: the dated-entry append stated in docs/status.md, composed on the tree merged with gate-check",
+        "issue": "#1049"
+      },
+      {
+        "from": 139668,
+        "to": 142016,
+        "reason": "the status packet's door axis account in the status manual (issue #1228)",
+        "issue": "#1228"
+      },
+      {
+        "from": 142016,
+        "to": 143921,
+        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+        "issue": "#1480"
+      },
+      {
+        "from": 143921,
+        "to": 148198,
+        "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
+        "issue": "#1460"
+      },
+      {
+        "from": 148198,
+        "to": 149293,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      },
+      {
+        "from": 149293,
+        "to": 150612,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
+      },
+      {
+        "from": 150612,
+        "to": 150693,
+        "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
+        "issue": "#1691"
+      },
+      {
+        "from": 150603,
+        "to": 152210,
+        "reason": "docs/status.md carries the derived form's account for pr-verify (issue #1812): the manual's paragraph on the enrollment-derived door, +1607 bytes on the file and its guides component",
+        "issue": "#1812"
+      }
+    ]
+  }
+}
