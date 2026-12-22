@@ -2,7 +2,10 @@
 store form (GR #1598; the derivation the typed store's
 component registry names for the board-router — "board
 events matched to desks and holders, as a query over the
-claims table", GR #1565).
+claims table", GR #1565 — the table's name in the
+registry's seed; since GR #1729 the query stands over
+the journal's claim derivation, and the seed's words are
+history's).
 
 The router as landed (GR #1172) carries this derivation in
 the deployment's consumer: a fold over the journal's worker
@@ -11,8 +14,8 @@ fallback, and signal lines appended to the inbox of record.
 The derivation's rule — who a board event is delivered to —
 is the chain's, not the deployment's, and in the re-derived
 form it stands here, over the typed store: the holder join
-is a query over the claims table (`TypedStore.holders` —
-"the router's question, answered by the store"), and a
+is a query over the claim derivation (`TypedStore.holders`
+— "the router's question, answered by the store"), and a
 delivery is a row (`deliveries.deliver`), read back from
 the store.
 
@@ -129,7 +132,7 @@ def holder_deliveries(store: TypedStore, repo: str, number,
                       extra_refs: dict,
                       desk_map: dict[str, str]) -> tuple[list[PlannedDelivery], str]:
     """The holder join for an issue event, as queries over
-    the store: the claims table's standing holds first —
+    the store: the claim derivation's standing holds first —
     one delivery per holding agent, addressed to the
     owning desk, naming its agent — and the owning desk by
     the default where no hold stands. Returns the planned
@@ -145,7 +148,7 @@ def holder_deliveries(store: TypedStore, repo: str, number,
         return ([PlannedDelivery(
                     desk=desk, kind=kind, summary=summary,
                     refs={**base, **extra_refs, "agent": agent})
-                 for agent in holders], "claims-table")
+                 for agent in holders], "claims-derivation")
     return ([PlannedDelivery(
         desk=desk, kind=kind, summary=summary,
         refs={**base, **extra_refs, "routed": "no-holder"})],
@@ -240,7 +243,7 @@ def plan_deliveries(store: TypedStore, event: dict, *,
                 planned.append(PlannedDelivery(
                     desk=desk, kind="board.pr", summary=summary,
                     refs={**pr_base, "issue_ref": ref, "agent": agent,
-                          "join": "claims-table"}))
+                          "join": "claims-derivation"}))
         if held:
             planned.append(PlannedDelivery(
                 desk=ORCHESTRATOR, kind="board.pr", summary=summary,

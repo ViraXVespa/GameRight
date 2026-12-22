@@ -1,20 +1,20 @@
-"""The claims journal leg's read (GR #1691): the whole
-span in one request — the serve composes the window's
-claim events with their span, and the client asks once.
+"""The claims journal leg's read (GR #1691's composed
+read, re-homed GR #1729): the derivation in one request —
+the serve composes the journal's standing claims with
+their span, and the client asks once.
 
 The fake serve stands in the publish endpoint's own
-form: /claims answers ``scan`` with the window's claim
-events and the span the composition states (from_seq,
-latest, scanned, claim events found). These tests are
-the sole proof of the composed read's behavior at this
-seam: the window answered in exactly one request (the
-paged walk of GR #1680's cure is retired — no /health,
-no /tail), the specimen's truncated transfer refusing
-the read whole in plain words instead of escaping as a
-raw transport error, and an answer short of its own
-stated count naming itself short — the composition
-carries its span and count so a short read cannot pass
-as the window.
+form: /claims answers the derivation's rows (repo,
+number, worker, desk, door, taken_at, taken_seq) with
+the span the composition states (derived_through,
+standing_claims). These tests are the sole proof of the
+composed read's behavior at this seam: the derivation
+answered in exactly one request, the specimen's
+truncated transfer refusing the read whole in plain
+words instead of escaping as a raw transport error, and
+an answer short of its own stated count naming itself
+short — the composition carries its span and count so a
+short read cannot pass as the whole.
 """
 from __future__ import annotations
 
@@ -22,49 +22,42 @@ import json
 import threading
 import unittest
 import urllib.parse
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from gameright.core.statusclaimjournal import Journal, JournalProblem
 
-CLAIM_KINDS = ("claim.taken", "claim.released")
 
-
-def _envelope(seq: int, kind: str = "worker.started",
-              issue: int = 0, agent: str = "") -> dict:
-    event = {
-        "type": kind,
-        "occurred_at": 1_700_000_000.0 + seq,
-        "repo": "ViraXVespa/GameRight",
+def _claim(seq: int, number: int, agent: str,
+           door: str = "signal.claims") -> dict:
+    return {
+        "repo": "GameRight",
+        "number": number,
         "worker": agent,
-        "refs": {},
+        "desk": "GameRight",
+        "door": door,
+        "taken_at": 1_700_000_000.0 + seq,
+        "taken_seq": seq,
     }
-    if issue:
-        event["refs"] = {"issue": issue, "door": "status"}
-    return {"seq": seq, "event": event}
 
 
 class _Serve:
     """The composed claims read in the endpoint's form,
-    over a fixed journal of `total` events; claim events
-    stand at the seqs `claims` maps to (kind, issue,
-    agent). `truncate` makes the one response's body end
-    before its stated length; `short_by` makes the
-    composition ship that many fewer claim events than
-    its span states."""
+    over a fixed derivation: `claims` rows standing,
+    through seq `through`. `truncate` makes the one
+    response's body end before its stated length;
+    `short_by` makes the composition ship that many
+    fewer claims than its span states; `span_override`
+    replaces the span wholesale."""
 
-    def __init__(self, total: int, claims: dict | None = None,
-                 truncate: bool = False, short_by: int = 0):
-        self.items = []
-        claims = claims or {}
-        for seq in range(1, total + 1):
-            if seq in claims:
-                kind, issue, agent = claims[seq]
-                self.items.append(_envelope(seq, kind, issue, agent))
-            else:
-                self.items.append(_envelope(seq))
-        self.total = total
+    def __init__(self, claims: list | None = None, through: int = 0,
+                 truncate: bool = False, short_by: int = 0,
+                 span_override: dict | None = None):
+        self.claims = claims or []
+        self.through = through
         self.truncate = truncate
         self.short_by = short_by
+        self.span_override = span_override
         self.requests: list[str] = []
         outer = self
 
@@ -74,32 +67,21 @@ class _Serve:
 
             def do_GET(self):
                 parsed = urllib.parse.urlparse(self.path)
-                query = urllib.parse.parse_qs(parsed.query)
                 outer.requests.append(parsed.path)
                 if parsed.path == "/claims":
-                    scan = int(query["scan"][0])
-                    floor = max(1, outer.total - scan + 1)
-                    window = [
-                        item for item in outer.items
-                        if item["seq"] >= floor
-                    ]
-                    found = [
-                        item for item in window
-                        if item["event"]["type"] in CLAIM_KINDS
-                    ]
-                    span = {
-                        "from_seq": floor,
-                        "latest": outer.total,
-                        "scanned": len(window),
-                        "claim_events": len(found),
+                    span = outer.span_override or {
+                        "derived_through": outer.through,
+                        "standing_claims": len(outer.claims),
                     }
-                    shipped = found[:len(found) - outer.short_by] \
-                        if outer.short_by else found
-                    body = json.dumps({
-                        "events": shipped,
+                    shipped = outer.claims[
+                        :len(outer.claims) - outer.short_by
+                    ] if outer.short_by else outer.claims
+                    payload = {
+                        "claims": shipped,
                         "span": span,
-                        "latest": outer.total,
-                    }).encode("utf-8")
+                        "latest": outer.through,
+                    }
+                    body = json.dumps(payload).encode("utf-8")
                     if outer.truncate:
                         self.send_response(200)
                         self.send_header(
@@ -110,11 +92,7 @@ class _Serve:
                         self.wfile.write(body)
                         self.close_connection = True
                         return
-                    self._answer({
-                        "events": shipped,
-                        "span": span,
-                        "latest": outer.total,
-                    })
+                    self._answer(payload)
                     return
                 self.send_response(404)
                 self.end_headers()
@@ -138,45 +116,45 @@ class _Serve:
         self.server.server_close()
 
 
-class ClaimEventsComposedTests(unittest.TestCase):
+class StandingClaimsComposedTests(unittest.TestCase):
     def _journal(self, serve: _Serve) -> Journal:
         return Journal(serve.url, "main", "token")
 
-    def test_window_composed_in_one_request(self):
-        serve = _Serve(2600, claims={
-            101: ("claim.taken", 1500, "gr-a"),
-            1500: ("claim.released", 1500, "gr-a"),
-            2600: ("claim.taken", 1680, "gr-b"),
-        })
+    def test_derivation_composed_in_one_request(self):
+        serve = _Serve(claims=[
+            _claim(101, 1500, "gr-a"),
+            _claim(2600, 1680, "gr-b", door="signal.routes"),
+        ], through=2600)
         try:
-            events, span = self._journal(serve).claim_events(scan=2500)
+            claims, span = self._journal(serve).standing_claims()
         finally:
             serve.close()
-        # The window is seq 101–2600, answered in exactly
-        # one request to the composed read — no health
-        # probe, no tail walk.
+        # The derivation is answered in exactly one
+        # request to the composed read — no scan, no
+        # window, no tail walk.
         self.assertEqual(serve.requests, ["/claims"])
         self.assertEqual(span, {
-            "from_seq": 101, "latest": 2600,
-            "scanned": 2500, "claim_events": 3,
+            "derived_through": 2600, "standing_claims": 2,
         })
-        # Every claim event in the window stands, oldest
-        # first — including the head's, which the unpaged
-        # form's silent slice and the paged form's
-        # transport both lost in their specimens.
+        # Every standing claim stands, oldest first,
+        # normalized to the ledger's shape.
         self.assertEqual(
-            [(e["seq"], e["kind"], e["issue"], e["agent"])
-             for e in events],
-            [(101, "claim.taken", 1500, "gr-a"),
-             (1500, "claim.released", 1500, "gr-a"),
-             (2600, "claim.taken", 1680, "gr-b")],
+            [(c["seq"], c["repo"], c["issue"], c["agent"], c["door"])
+             for c in claims],
+            [(101, "GameRight", 1500, "gr-a", "signal.claims"),
+             (2600, "GameRight", 1680, "gr-b", "signal.routes")],
+        )
+        self.assertEqual(
+            claims[0]["at"],
+            datetime.fromtimestamp(1_700_000_101.0, timezone.utc),
         )
 
     def test_truncated_answer_refuses_whole(self):
-        serve = _Serve(2600, truncate=True)
+        serve = _Serve(claims=[_claim(12, 1680, "gr-b")],
+                       through=12, truncate=True)
         try:
             with self.assertRaises(JournalProblem) as caught:
-                self._journal(serve).claim_events(scan=2500)
+                self._journal(serve).standing_claims()
         finally:
             serve.close()
         # The one response ending before its stated
@@ -186,31 +164,42 @@ class ClaimEventsComposedTests(unittest.TestCase):
         self.assertEqual(serve.requests, ["/claims"])
 
     def test_short_answer_names_itself(self):
-        serve = _Serve(2600, claims={
-            101: ("claim.taken", 1500, "gr-a"),
-            2600: ("claim.taken", 1680, "gr-b"),
-        }, short_by=1)
+        serve = _Serve(claims=[
+            _claim(101, 1500, "gr-a"),
+            _claim(2600, 1680, "gr-b"),
+        ], through=2600, short_by=1)
         try:
             with self.assertRaises(JournalProblem) as caught:
-                self._journal(serve).claim_events(scan=2500)
+                self._journal(serve).standing_claims()
         finally:
             serve.close()
-        # The composition stated two claim events and
+        # The composition stated two standing claims and
         # shipped one: the read names itself short
         # against its own span and refuses whole.
         self.assertIn("names itself short", str(caught.exception))
         self.assertIn("stated count 2", str(caught.exception))
 
-    def test_journal_smaller_than_the_window(self):
-        serve = _Serve(12, claims={12: ("claim.taken", 1680, "gr-b")})
+    def test_a_span_without_its_numbers_refuses(self):
+        serve = _Serve(claims=[], through=12,
+                       span_override={"standing_claims": 0})
         try:
-            events, span = self._journal(serve).claim_events()
+            with self.assertRaises(JournalProblem) as caught:
+                self._journal(serve).standing_claims()
+        finally:
+            serve.close()
+        self.assertIn("derived_through", str(caught.exception))
+
+    def test_an_empty_derivation_reads_empty(self):
+        serve = _Serve(claims=[], through=12)
+        try:
+            claims, span = self._journal(serve).standing_claims()
         finally:
             serve.close()
         self.assertEqual(serve.requests, ["/claims"])
-        self.assertEqual(span["from_seq"], 1)
-        self.assertEqual(span["scanned"], 12)
-        self.assertEqual([e["seq"] for e in events], [12])
+        self.assertEqual(claims, [])
+        self.assertEqual(span, {
+            "derived_through": 12, "standing_claims": 0,
+        })
 
 
 if __name__ == "__main__":

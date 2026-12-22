@@ -91,15 +91,19 @@ def table_boundary(store, *, repo: str, issue_records=(), pr_records=(),
                    claim_via: str = "comment") -> None:
     """The boundary's typed maintenance for one poll read:
     every record the conversion just diffed stands tabled —
-    its issue row, and its claim standing recomputed from the
-    record whole. The webhook path tables its own payloads
-    through ``table_webhook_payload``; the poll path, which
-    reads records whole, tables through here, so the store's
-    baseline is the poll's snapshots and its currency is the
-    webhook's deliveries, both written at the boundary."""
+    its issue row stands here. Claim standing is not tabled
+    (GR #1729): it is the journal's derivation, effected by
+    the append that triggers the work, and no boundary
+    recomputes it from board text — ``claim_via`` rides the
+    signature for the callers that pass it and names
+    nothing here anymore. The webhook path tables its own
+    payloads through ``table_webhook_payload``; the poll
+    path, which reads records whole, tables through here,
+    so the store's baseline is the poll's snapshots and its
+    currency is the webhook's deliveries, both written at
+    the boundary."""
     for record in issue_records:
         store.table_issue_row(record)
-        store.table_issue_claims(record, claim_via=claim_via)
     for record in pr_records:
         # PRs table no row of their own in this build — the
         # typed store's issue and claim tables are the board
@@ -133,24 +137,15 @@ def issue_record_from_payload(issue: dict, repo: str) -> dict:
 def table_webhook_payload(store, event_name: str, payload: dict) -> None:
     """The boundary's typed maintenance for one webhook
     delivery: the issue object a delivery carries stands
-    tabled, and a comment a delivery carries folds its claim
-    movement into the claims table. Deliveries carrying
-    neither table nothing — the store states what the board
-    showed it, and a delivery is a notification, not a
-    snapshot."""
+    tabled. A comment a delivery carries tables nothing:
+    claim standing is the journal's derivation (GR #1729),
+    not a fold of comment text at the boundary. Deliveries
+    carrying no issue table nothing — the store states what
+    the board showed it, and a delivery is a notification,
+    not a snapshot."""
     repo = str((payload.get("repository") or {}).get("full_name") or "")
     if not repo:
         return
     issue = payload.get("issue")
     if isinstance(issue, dict) and issue.get("number") is not None:
         store.table_issue_row(issue_record_from_payload(issue, repo))
-    comment = payload.get("comment")
-    if isinstance(comment, dict) and isinstance(issue, dict):
-        from .githubadapter import parse_ts
-
-        store.table_comment_claim(
-            repo, int(issue.get("number") or 0),
-            str(comment.get("body") or ""),
-            str((comment.get("user") or {}).get("login") or ""),
-            parse_ts(comment.get("created_at")),
-        )

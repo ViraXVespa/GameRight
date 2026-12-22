@@ -16,6 +16,17 @@ than emulated. The NOTIFY payload is denominated here: a compact
 JSON object naming the appended row — ``seq``, ``event_id``,
 ``type`` — so a woken consumer reads from the seq it holds.
 
+Claim changes carry a channel of their own (GR #1729,
+``claiming.CLAIMS_CHANNEL``): an append whose projection
+changes claim standing NOTIFYs the movement — issue,
+worker, action, seq — in the same transaction, and
+``subscribe_claims`` is its LISTEN side. Claims are the
+one standing state managed through SQL notifications in
+this form because the Author's design names them so;
+the derivation that effects them is the standing
+projection's, identical on both backends — only the
+push is this store's.
+
 The contract is the journal interface, whole: append-only, the
 chain hash over the previous row's chain and the event's canonical
 envelope (the same ``_chain`` the other stores use, so a history
@@ -541,7 +552,20 @@ class PostgresJournal:
             db.execute("SELECT pg_notify(%s, %s)", (NOTIFY_CHANNEL, payload))
             from .standing import project as project_standing
 
-            project_standing(db, event, int(seq), postgres=True)
+            claim_changes = project_standing(db, event, int(seq), postgres=True)
+            # The claim changes ride their own channel in the
+            # same transaction (GR #1729): a consumer LISTENing
+            # on gameright_claims is woken by the change itself,
+            # with the movement named in the payload — claims
+            # managed entirely through SQL notifications, on
+            # the store whose substrate carries them.
+            from . import claiming
+
+            for change in claim_changes or []:
+                db.execute(
+                    "SELECT pg_notify(%s, %s)",
+                    (claiming.CLAIMS_CHANNEL, claiming.notice_payload(change)),
+                )
             db.commit()
         except self._unique_violation:
             # A writer outside the advisory discipline won the
@@ -628,6 +652,17 @@ class PostgresJournal:
         from .standing import counts_at
 
         return self._run_read(lambda db: counts_at(db, at, postgres=True))
+
+    def standing_claims(self) -> list[dict]:
+        """The claim derivation's standing rows (GR #1729):
+        every claim the journal's events currently hold,
+        read off the projection — never a fold of the log
+        and never a second ledger."""
+        from .standing import read_claims
+
+        return self._run_read(
+            lambda db: read_claims(db, postgres=True)
+        )
 
     def verify(self) -> VerifyResult:
         rows = self._run_read(lambda db: db.execute(
@@ -826,6 +861,35 @@ class PostgresJournal:
                     )
                 except (ValueError, KeyError, TypeError):
                     continue  # not this store's payload shape; not ours to read
+        finally:
+            conn.close()
+
+    def subscribe_claims(self, timeout: float | None = None):
+        """The claim changes, pushed (GR #1729): yield one
+        ``ClaimNotice`` per claim change, as the append
+        that effected it commits. The subscription holds
+        its own connection, LISTENing on the claims
+        channel (``claiming.CLAIMS_CHANNEL``) the appends
+        NOTIFY on — a consumer manages claims from the
+        notifications themselves and reads the derived
+        rows the notice names, never polling a ledger.
+        Under SQLite the corresponding consumer registers
+        an in-process listener on the appending journal,
+        or reads its ``standing_claims``."""
+        from . import claiming
+
+        psycopg = _driver()
+        conn = psycopg.connect(self._dsn, autocommit=True)
+        try:
+            conn.execute(
+                psycopg.sql.SQL("LISTEN {}").format(
+                    psycopg.sql.Identifier(claiming.CLAIMS_CHANNEL)
+                )
+            )
+            for notify in conn.notifies(timeout=timeout):
+                notice = claiming.ClaimNotice.from_payload(notify.payload)
+                if notice is not None:
+                    yield notice
         finally:
             conn.close()
 

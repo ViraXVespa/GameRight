@@ -1,8 +1,8 @@
 """The board-event router's recipient derivation, in the
 store form (GR #1598): the holder join as a query over
-the claims table, the owning-desk default for unheld
-issues, and the empty-recipient refusal at the
-derivation's boundary.
+the journal's claim derivation (GR #1729), the
+owning-desk default for unheld issues, and the
+empty-recipient refusal at the derivation's boundary.
 
 The specimens run the derivation end to end over a typed
 store on a fixture journal database — board event in,
@@ -28,6 +28,7 @@ from gameright.signal.boardroute import (  # noqa: E402
     plan_deliveries,
     route_board_event,
 )
+from gameright.signal.envelope import make_event  # noqa: E402
 from gameright.signal.journal import SqliteJournal  # noqa: E402
 from gameright.signal.typedstore import TypedStore  # noqa: E402
 
@@ -64,13 +65,33 @@ class BoardRouteTests(unittest.TestCase):
         return self.store.undelivered(desk)
 
     def hold(self, number, agent, at=T0):
-        """An issue row, then the claim that references it."""
+        """An issue row, then the claim that references it
+        — stood the only way a claim stands (GR #1729): a
+        worker's start on the issue, appended to the
+        journal this store shares its database with."""
         self.store.table_issue_row({
             "repo": R, "number": number, "title": f"issue {number}",
             "state": "open", "labels": [], "milestone": "",
             "updated_at": at, "body": "",
         })
-        self.store.set_claim(R, number, agent, taken=True, at=at)
+        self.journal.append(make_event(
+            "worker.started", occurred_at=at, observed_at=at,
+            provenance="reported",
+            source_key=f"fixture:start:{number}:{agent}",
+            ingress="test", repo="GameRight", worker=agent,
+            sub_contact="GameRight",
+            refs={"issue_ref": f"GameRight#{number}"},
+            summary=f"GameRight#{number} worker started"))
+
+    def release(self, number, agent, at=T0 + 1):
+        self.journal.append(make_event(
+            "worker.finished", occurred_at=at, observed_at=at,
+            provenance="reported",
+            source_key=f"fixture:finish:{number}:{agent}",
+            ingress="test", repo="GameRight", worker=agent,
+            sub_contact="GameRight",
+            refs={"issue_ref": f"GameRight#{number}"},
+            summary=f"GameRight#{number} worker finished"))
 
     # -- the filing's specimens, in its own form ---------
 
@@ -139,13 +160,13 @@ class BoardRouteTests(unittest.TestCase):
         self.assertEqual(disposition, "row:comment")
         self.assertEqual(len(written), 1)
         row = self.rows()[0]
-        self.assertEqual(row["refs"]["join"], "claims-table")
+        self.assertEqual(row["refs"]["join"], "claims-derivation")
         self.assertEqual(row["refs"]["agent"], "seat-a")
         self.assertNotIn("routed", row["refs"])
 
     def test_a_released_claim_routes_by_the_default_again(self):
         self.hold(1172, "seat-a")
-        self.store.set_claim(R, 1172, "seat-a", taken=False, at=T0 + 1)
+        self.release(1172, "seat-a")
         event = ev("comment.created", refs={"issue": 1172},
                    source_key="github:comment:4")
         route_board_event(self.store, event, desk_map=DESKS, at=T0)
@@ -164,7 +185,7 @@ class BoardRouteTests(unittest.TestCase):
         by_ref = {r["refs"]["issue_ref"]: r for r in self.rows()}
         held = by_ref["GameRight#7"]
         self.assertEqual(held["kind"], "board.prerequisite")
-        self.assertEqual(held["refs"]["join"], "claims-table")
+        self.assertEqual(held["refs"]["join"], "claims-derivation")
         self.assertEqual(held["refs"]["agent"], "seat-b")
         defaulted = by_ref["GameRight#8"]
         self.assertEqual(defaulted["refs"]["join"], "no-holder-fallback")
@@ -181,7 +202,7 @@ class BoardRouteTests(unittest.TestCase):
         holder_rows = self.rows("GameRight")
         self.assertEqual(len(holder_rows), 1)
         self.assertEqual(holder_rows[0]["refs"]["agent"], "seat-c")
-        self.assertEqual(holder_rows[0]["refs"]["join"], "claims-table")
+        self.assertEqual(holder_rows[0]["refs"]["join"], "claims-derivation")
         orch_rows = self.rows("orchestrator")
         self.assertEqual(len(orch_rows), 1)
         self.assertEqual(orch_rows[0]["refs"]["join"], "type-case")
