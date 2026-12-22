@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/tests/test_watchact.py"
+  },
+  "after": [
+    "e8b0c1cad839a64fc7d17466e8a68c604c2d50950308392781d13196b2efb2e6"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_watchact.py",
+    "bytes": 72456,
+    "raises": [
+      {
+        "from": 62200,
+        "to": 72456,
+        "reason": "the generated-stale loop: the watcher's new transition, its act form, and its manual section (GR #1846)",
+        "issue": "#1846"
+      }
+    ]
+  }
+}
