@@ -13,14 +13,15 @@ imports no GitHub reader, and the shape tests pin that);
 a claim comment takes the claim for the holder the
 signal names, a label transition names none and moves no
 claim column; a worker's start opens its Job and its
-finish closes it; a flat-form start — no parent field
-in its refs — joins its desk from the envelope's
-sub_contact and seats under assign_next, an explicit
-parent still governs over the derivation, an
-underivable desk mints nothing, and a parentless seat
-joins its desk at its next write (GR #1817); the
-resource carriage's transitions and the pool's
-movements land as their queues' rows.
+finish closes it and clears the claims it holds, the
+declaim on the claims channel (GR #1823); a flat-form
+start — no parent field in its refs — joins its desk
+from the envelope's sub_contact and seats under
+assign_next, an explicit parent still governs over the
+derivation, an underivable desk mints nothing, and a
+parentless seat joins its desk at its next write
+(GR #1817); the resource carriage's transitions and
+the pool's movements land as their queues' rows.
 """
 
 from __future__ import annotations
@@ -403,6 +404,107 @@ class DomainWritePostgresTests(unittest.TestCase):
         self.assertEqual(
             self._one("SELECT standing FROM workers WHERE name = 'gr-seat-a'")[0],
             "finished")
+
+    # -- the finish clears the worker's claims (GR #1823) --
+
+    def _claim_for(self, worker, number):
+        body = (f"Claimant: {worker}\n"
+                "Expected next movement: the build lands\n"
+                "By when: 2026-12-22 12:00 CST\n")
+        return self.writer.github_webhook(
+            "issue_comment", self._comment_payload(body, number=number))
+
+    def _finish(self, worker="gr-seat-a", number=1765, at=2000.0):
+        return self.writer.worker_event(self._worker_event(
+            "worker.finished", at, worker=worker,
+            sub_contact="GameRight", door="signal.ingress",
+            refs={"issue_ref": f"{REPO}#{number}",
+                  "proof_ref": "PR #1825"}))
+
+    def test_finish_clears_the_workers_held_claims(self):
+        for number in (1765, 1766, 1767):
+            self.writer.github_webhook(
+                "issues", _payload("opened", issue=_issue(number)))
+        self.writer.worker_event(self._worker_event(
+            "worker.started", 1000.0, worker="gr-seat-a",
+            sub_contact="GameRight", door="signal.ingress",
+            refs={"issue_ref": f"{REPO}#1765", "parent": ""}, label="x"))
+        self._claim_for("gr-seat-a", 1765)
+        self._claim_for("gr-seat-a", 1766)
+        self.writer.github_webhook(
+            "issue_comment",
+            self._comment_payload("/claim", author="seat-b", number=1767))
+        writes = self._finish()
+        # The finish's own writes, then one release per
+        # claim the finisher held — no more, no fewer.
+        self.assertEqual(
+            writes, ["worker.finished", "work_record.closed",
+                     "claim.released", "claim.released"])
+        for number in (1765, 1766):
+            self.assertEqual(
+                self._one("SELECT claimed_by, claimed_at FROM issues"
+                          " WHERE number = %s", (number,)), (None, None))
+        # Another worker's hold is not the finisher's to
+        # clear: seat-b's claim on 1767 stands untouched.
+        holder = self._one(
+            "SELECT w.name FROM issues i JOIN workers w"
+            " ON w.id = i.claimed_by WHERE i.number = 1767")
+        self.assertEqual(holder[0], "seat-b")
+        # The twin carries the clear: the claim-holding
+        # period of 1765 stands closed in issues_history,
+        # under the finisher's name.
+        closed = self._one(
+            "SELECT count(*) FROM issues_history h JOIN workers w"
+            " ON w.id = h.claimed_by WHERE h.number = 1765"
+            " AND w.name = 'gr-seat-a' AND upper(h.sys_period) IS NOT NULL")
+        self.assertGreaterEqual(closed[0], 1)
+
+    def test_finish_declaim_rides_the_claims_channel(self):
+        import psycopg
+
+        listener = psycopg.connect(self.dsn, autocommit=True)
+        try:
+            listener.execute("LISTEN gameright_claims")
+            self._seed_issue()
+            self._claim_for("gr-seat-a", 1765)
+            self._finish()
+            got = [notice.payload for notice in listener.notifies(timeout=5)]
+            released = [p for p in got if '"action":"released"' in p]
+            self.assertEqual(len(released), 1)
+            self.assertIn('"worker":"gr-seat-a"', released[0])
+            self.assertIn('"number":1765', released[0])
+            self.assertIn(f'"repo":"{REPO}"', released[0])
+        finally:
+            listener.close()
+
+    def test_finish_holding_no_claim_writes_nothing_extra(self):
+        import psycopg
+
+        listener = psycopg.connect(self.dsn, autocommit=True)
+        try:
+            listener.execute("LISTEN gameright_claims")
+            listener.execute("LISTEN gameright_domain")
+            self._seed_issue()
+            self.writer.worker_event(self._worker_event(
+                "worker.started", 1000.0, worker="gr-seat-a",
+                sub_contact="GameRight", door="signal.ingress",
+                refs={"issue_ref": f"{REPO}#1765", "parent": ""},
+                label="x"))
+            list(listener.notifies(timeout=1))  # the seed's
+            # and the start's notices stand collected; the
+            # finish's own are what the assertions read
+            writes = self._finish()
+            self.assertEqual(writes, ["worker.finished", "work_record.closed"])
+            got = [(n.channel, n.payload)
+                   for n in listener.notifies(timeout=1)]
+            self.assertEqual([g for g in got if g[0] == "gameright_claims"],
+                             [])
+            self.assertEqual(
+                [g for g in got if '"table":"issues"' in g[1]], [])
+            # No issue row moved, so the twin stands empty.
+            self.assertEqual(self._count("issues_history"), 0)
+        finally:
+            listener.close()
 
     def test_worker_start_naming_untracked_issue_opens_no_job(self):
         started = self._worker_event(

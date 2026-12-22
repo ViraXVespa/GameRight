@@ -11,7 +11,7 @@ the whole stand-up:
    standalone deployment), the token file,
    the signal inbox, and a `deployment.json` carrying the
    deployment's own configuration (repos watched, endpoint
-   host/port, the webhook secret, the journal's denomination);
+   host/port, the webhook secret, the journal's declared store);
 2. issues the deployment's one publish token — shown once, in this
    command's output, and stored only as a hash;
 3. generates the deployment's webhook secret;
@@ -253,7 +253,7 @@ def run_setup(
         lines.append(f"A deployment already stands at {base} — setup is not re-run over it.")
         return Found(lines=lines, status="FAIL", fields={"ok": False, "reason": "deployment exists"})
 
-    # The journal's denomination (GR #1091): Postgres is the
+    # The journal's declared store (GR #1091): Postgres is the
     # flagship store, the deployment's declared form, its
     # DSN named on the command line or through the environment,
     # and carried in deployment.json like the webhook secret —

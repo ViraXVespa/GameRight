@@ -792,15 +792,16 @@ def render_site(
 # and a layer switch are new sets, and the dealing
 # re-forms around what stands. The settings surface
 # carries the layer switches beside the depth bar, in
-# the surface's switch form: Triggers, Lanes, Boards,
+# the surface's switch form: Triggers, Lanes,
 # GPU chain and Job holders (GR #1464 — the Author's
 # defaults: every layer off by default except the
-# lanes). A board stands as its desk: the boards switch
-# governs the desk nodes' standing, and depth still
-# organizes what stands when boards are on — boards
-# off, the desk's workers stand at the root as the main
-# desk's do, and its homed trigger points stand down
-# with their home. The GPU lane stands congruent with
+# lanes). The desk tier carries no switch (GR #1818,
+# the truth pass, retiring GR #1464's boards switch):
+# a desk stands in the tree as the tier between the
+# root and its workers, in every view the tree picture
+# draws — the tier is the tree's structure, not a
+# layer — and its homed trigger points stand in their
+# home when the triggers layer stands. The GPU lane stands congruent with
 # the rest of the graph: its head takes the place-head
 # form (a square in its own colour, its name centred
 # beneath), its standing work is arranged by the
@@ -873,10 +874,10 @@ def render_site(
 # standing start carries the marking is read-only;
 # unmarked is active, never a third state. The fold
 # reads the marking from the starts; the served
-# record's worker record does not carry it yet — that
-# state-to-page leg is GR #1455's named scope, and the
-# grouping reads the record's field where it stands,
-# so #1455's landing completes the state life's
+# record's worker record carries it since GR #1455
+# landed that state-to-page leg, and the grouping
+# reads the record's field where it stands —
+# #1455's landing completed the state life's
 # grouping with no page change. The expanded Workers
 # monitor also carries the seat account — per pool,
 # the working seats, the read-only seats named apart
@@ -1687,8 +1688,6 @@ agent(s) to begin!</p>
 <input type="checkbox" id="trigswitch" role="switch"></label>
 <label class="setrow"><span>Lanes</span>
 <input type="checkbox" id="laneswitch" role="switch" checked></label>
-<label class="setrow"><span>Boards</span>
-<input type="checkbox" id="boardswitch" role="switch"></label>
 <label class="setrow"><span>GPU chain</span>
 <input type="checkbox" id="gpuswitch" role="switch"></label>
 <label class="setrow"><span>Job holders</span>
@@ -2097,11 +2096,15 @@ let depthLevel = 3;
 // The layer switches (GR #1344, the defaults re-ruled
 // by GR #1464): which of the scene's switchable classes
 // stand. The Author's defaults (2026-12-19): every layer
-// off by default except the lanes — triggers, boards,
+// off by default except the lanes — triggers,
 // the GPU chain and job holders all stand down in a
 // fresh view, and a switch stands its class up. A switch
 // changes the standing set, so the dealing re-forms
-// around what remains. Read-only workers carry no
+// around what remains. The desk tier carries no switch
+// (GR #1818, the truth pass): a desk node stands as the
+// tree's tier wherever the tree picture draws, and no
+// layer state can re-home its workers to the root.
+// Read-only workers carry no
 // switch: they stand wherever worker forms stand, in
 // the default view included — on by default, in GR
 // #1455's distinct form when that build lands (until
@@ -2109,7 +2112,7 @@ let depthLevel = 3;
 // worker the data does not mark draws as a write
 // worker).
 let layerOn = { triggers: false, lanes: true,
-  boards: false, gpu: false, holders: false };
+  gpu: false, holders: false };
 // The state answers' view scope (GR #1323, honored by
 // GR #1344): the deployment's desk names this viewing
 // narrows its drawing to, or null for the whole house.
@@ -5599,25 +5602,20 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       // stands in the form as the rule's own read, so
       // the drawing and the counts state one rule.
       if (!deskStands(d, ownItems) && !vw.length) continue;
-      // The boards layer (GR #1464): a board stands as
-      // its desk, and the board's own switch governs
-      // that standing — off, no desk node stands at the
-      // workers' depth, and the desk's workers stand at
-      // the root as the main desk's workers always have.
-      // The desks' depth is a different layer (GR #1335):
-      // Main Chat plus desks draws the population's
-      // squares whether or not the boards switch is on.
-      // The switch hides a drawing, it does not delete a
-      // desk — deskStands and HOUSE_DESKS are untouched.
-      // The desk's homed trigger points stand in their
-      // home or not at all (the standing law at
-      // TRIG_CHAINS: a point homed in a desk stands when
-      // its desk stands), so they stand down with the
-      // board.
-      if (!layerOn.boards && depthLevel >= 3) {
-        for (const n of vw) root.children.push(n);
-        continue;
-      }
+      // The desk tier (GR #1818, the truth pass,
+      // retiring GR #1464's boards layer): a desk node
+      // stands at the workers' depth as the tree's
+      // tier, with its workers beneath it — the tier
+      // is the tree's structure, not a switchable
+      // layer, and no view the tree picture draws
+      // re-homes a desk's workers to the root. The
+      // desks' depth stands as it stood (GR #1335):
+      // at the desks' depth the squares stand
+      // childless, and depth still organizes what
+      // stands. The desk's homed trigger points stand
+      // in their home or not at all (the standing law
+      // at TRIG_CHAINS: a point homed in a desk stands
+      // when its desk stands).
       const n = { id: "desk:" + d.name, kind: "desk",
         label: d.style.label, desk: d,
         deskItems: ownItems,
@@ -6116,17 +6114,18 @@ function layoutTree(root) {
       if (!entries) {
       // A worker's slot is its place in its own desk's
       // band, and the memory keeps it there. A band
-      // that is not the worker's home — the root's
-      // gathering while the boards stand down (GR
-      // #1464), where every desk's workers stand in
-      // one sequence at the root — deals its slots
+      // that is not the worker's home — a convening's
+      // band, which gathers workers from across desks
+      // into one sequence — deals its slots
       // fresh for the gathering, as a convening's band
       // deals fresh, and writes nothing to the memory:
       // the gathering is a view, and a view does not
-      // move a place. When the boards stand up, each
-      // desk's band reads the slots its own dealing
-      // wrote, exactly as if the gathering had never
-      // stood.
+      // move a place. (The root's gathering of every
+      // desk's workers stood in this form while the
+      // boards layer re-homed them there; that form
+      // retired with the layer, GR #1818's truth
+      // pass, and the root's band now holds the main
+      // desk's own workers alone.)
       const slotOf = new Map();
       const used = new Set();
       for (const w of workers) {
@@ -8670,10 +8669,12 @@ document.querySelectorAll(".depthbar button").forEach(btn => {
 // form: the triggers switch governs every trigger point
 // as a class — in its desk home, in the lane, off the
 // root — the lanes switch governs the GPU lane's block,
-// the boards switch governs the desk nodes' standing,
 // the GPU chain's own switch governs the chain within
 // the lanes layer, and the job holders switch governs
-// the holders' drawing. A switch changes the standing
+// the holders' drawing. The desk tier carries no switch
+// (GR #1818, the truth pass): the boards switch that
+// governed the desk nodes' standing stands retired with
+// the layer it governed. A switch changes the standing
 // set, so the scene re-renders from the last feed and
 // the dealing re-forms around what remains; the header's
 // counts are untouched (a hidden class is hidden, not
@@ -8687,12 +8688,6 @@ trigSwitch.addEventListener("change", () => {
 const laneSwitch = document.getElementById("laneswitch");
 laneSwitch.addEventListener("change", () => {
   layerOn.lanes = laneSwitch.checked;
-  storePageSettings();
-  if (lastFeed) render(lastFeed);
-});
-const boardSwitch = document.getElementById("boardswitch");
-boardSwitch.addEventListener("change", () => {
-  layerOn.boards = boardSwitch.checked;
   storePageSettings();
   if (lastFeed) render(lastFeed);
 });
@@ -8778,8 +8773,11 @@ animSwitch.addEventListener("change", () => {
 });
 // The settings that keep the Author's choice (GR #1495).
 // The census is the controls standing on the surface:
-// the animations switch, the depth, and the five layer
-// switches. Reset view is an act, not a choice. The
+// the animations switch, the depth, and the four layer
+// switches. (A stored setting carrying the retired
+// boards key is read past: nothing applies it, and the
+// next store writes the surface as it stands.) Reset
+// view is an act, not a choice. The
 // first view, with nothing stored, leaves the shipped
 // defaults standing and writes nothing. Livestream mode
 // is not a control and is not stored.
@@ -8791,7 +8789,6 @@ function storePageSettings() {
       depth: depthLevel,
       triggers: !!layerOn.triggers,
       lanes: !!layerOn.lanes,
-      boards: !!layerOn.boards,
       gpu: !!layerOn.gpu,
       holders: !!layerOn.holders
     }));
@@ -8817,8 +8814,7 @@ function applyPageSettings() {
   }
   const pairs = [
     ["triggers", trigSwitch], ["lanes", laneSwitch],
-    ["boards", boardSwitch], ["gpu", gpuSwitch],
-    ["holders", holderSwitch]];
+    ["gpu", gpuSwitch], ["holders", holderSwitch]];
   for (const [key, input] of pairs) {
     if (typeof data[key] !== "boolean") continue;
     layerOn[key] = data[key];
@@ -8874,10 +8870,10 @@ function stateToFold(record) {
       statedPhase: r.statedPhase || "",
       statedDoor: r.statedDoor || "",
       // The read-only standing (GR #1453), read from the
-      // record's field where it stands: the record does
-      // not carry it yet — that leg is GR #1455's named
-      // scope — and an unmarked worker reads active, as
-      // the record's own truth states (GR #1351).
+      // record's field where it stands — the record
+      // carries it since GR #1455 landed that leg — and
+      // an unmarked worker reads active, as the record's
+      // own truth states (GR #1351).
       readonly: !!r.readonly, face: r.face || null,
       scanRef: r.scanRef, sortStart: r.sortStart,
       directPastStart: r.directPastStart };
@@ -9062,11 +9058,14 @@ function applyStateAnswer(data) {
 // carries the answers, and an answer whose generation has
 // not moved is not re-applied. What the document does not
 // carry stands absent, never reconstructed: no event
-// history (the flyouts show the standing facts alone), no
-// window series (the monitors' traces stand empty), no
-// worker staleness (the layer states standing, not age) —
-// each absence is the layer's own statement, read as it
-// stands.
+// history (the flyouts show the standing facts alone).
+// The window series stands in the answer's own member,
+// read from the layer's samples table (GR #1818, the
+// truth pass). A worker's aged standing is consumed from
+// the row as the layer states it (GR #1822's condition,
+// when its build states it) and derived by the page
+// never — each absence is the layer's own statement,
+// read as it stands.
 function domainShapeOk(data) {
   return preparedShapeOk(data);
 }
@@ -9176,7 +9175,27 @@ function domainToRecord(state, data) {
       flagStop: stop ? { species: stop.species,
         act: stop.act || "", tree: stop.tree || "",
         at: stop.stopped_at } : null,
-      stale: false, staleSince: null, openItem,
+      // The aged standing, consumed as the layer states
+      // it (GR #1818, the truth pass): the page's form
+      // for a worker standing open but not running
+      // stands in the scene (the dimmed form, the dashed
+      // halo, the state named in the node's own label —
+      // GR #1365's form, which the journal life's fold
+      // feeds from its own derivation). The domain life
+      // takes the standing from the document's row, in
+      // the record's own fields, and derives none of
+      // its own: the condition itself — a worker row
+      // standing open with no sign of life, and the
+      // launcher's death write — is GR #1822's build,
+      // whose prepared views will state it on the row;
+      // until the layer states it, the row carries no
+      // such field and the worker reads unaged, which
+      // is the boundary stated on #1818's face: the
+      // page says a worker is unaccounted the moment
+      // the layer states it, and not before.
+      stale: w.stale === true,
+      staleSince: w.stale ? (w.stale_since || null) : null,
+      openItem,
       statedPhase: "", statedDoor: "", face: null,
       scanRef: undefined, sortStart: undefined,
       directPastStart: undefined };
@@ -9187,6 +9206,23 @@ function domainToRecord(state, data) {
   for (const key of Object.keys(items)) {
     const it = items[key];
     if (it.desk && !desks[it.desk]) deskOf(it.desk);
+  }
+  // The shades, dealt as the fold deals them (the
+  // journal fold's closing act, per desk in the
+  // workers' standing order): the record this adapter
+  // states is the only one the domain life's drawing
+  // reads, and a worker whose shade stands unstated
+  // paints in no colour at all — its triangle takes the
+  // drawing's default black, and its edge and its
+  // working halo read the same shade through the same
+  // helper, so the one unstated field stood the scene
+  // with black, unconnected, unbreathing workers over
+  // a full record (GR #1818 visual QA).
+  for (const d of Object.values(desks)) {
+    d.workers.forEach((key, i) => {
+      const w = workers[key];
+      if (w) w.shade = SHADE_STEPS[i % SHADE_STEPS.length];
+    });
   }
   // The channel: the resource queue's gpu entries, in the
   // lane's own shape — a started entry is the tenant, the
@@ -9239,14 +9275,39 @@ function domainToRecord(state, data) {
       desks: Object.keys(desks).length },
     triggers: { fired, webhooks: {}, reported: null },
     figures: state.figures || {},
-    series: { t0: (data.served_at - 600) * 1000,
-      t1: data.served_at * 1000, pts: [] },
+    // The monitors' series, as the serve states it
+    // (GR #1818, the truth pass): the answer carries
+    // the series read from the layer's samples table —
+    // the sibling read with its own cadence — and the
+    // record binds it whole, as the state life binds
+    // its host's series. An answer carrying no series
+    // member is a deployment whose serve does not yet
+    // carry the read: the empty window frame stands,
+    // as it stood before the read landed.
+    series: (data.series && Array.isArray(data.series.pts))
+      ? { t0: data.series.t0, t1: data.series.t1,
+          pts: data.series.pts }
+      : { t0: (data.served_at - 600) * 1000,
+          t1: data.served_at * 1000, pts: [] },
     journal: null, windowEvents: 0 };
 }
 function domainFeedObject(data) {
+  const record = domainToRecord(data.state, data);
+  // The monitors' trace in this life is the served
+  // series the adapter binds above (GR #1818, the
+  // truth pass): the trace the heart monitors draw is
+  // the layer's own samples, served with the answer —
+  // it covers the serve's history, not this viewing's
+  // watch, and it stands whole from the first answer.
+  // The page-side accumulation that stood here (the
+  // visual QA's workaround, built when the layer was
+  // read as carrying no series) stands retired in the
+  // same act: the monitors load from the derived
+  // table now, and no second generation of their
+  // loading stands beside the served read.
   return { envelope: "signaling-state/1",
     served_at: data.served_at, viewers: data.viewers,
-    events: [], state: domainToRecord(data.state, data),
+    events: [], state: record,
     domain: true };
 }
 function applyDomainAnswer(data) {
@@ -9905,11 +9966,15 @@ function renderWorkPrepared(now) {
 // sortable column headers). The open tab binds the
 // prepared issues rows as they stand; the completed tab
 // binds the read layer's work_records member — the Job
-// rows the settled design names as this tab's source —
-// which the layer does not carry yet (GR #1786): until
-// that panel lands the tab states the case in plain
-// words rather than reading completed work off rows that
-// carry no completion moment. Filtering narrows the
+// rows the settled design names as this tab's source,
+// which the layer carries since GR #1786: the
+// standing_work_records view states the finished Job
+// rows, each carrying its completion moment, and
+// standing_state carries them as the member this tab
+// reads. A state document without the member leaves
+// the tab stating the case in plain words rather than
+// reading completed work off rows that are not there.
+// Filtering narrows the
 // drawing alone, as the view scope does; sorting orders
 // the prepared rows for display — neither derives
 // anything the record does not state.

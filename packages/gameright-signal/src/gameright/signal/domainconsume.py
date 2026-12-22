@@ -13,7 +13,7 @@ the read layer's views and acts. What the journal
 layer carried as machinery — the seq cursor, the delta
 read, the poll standing behind the push — has no
 successor here, because the need it answered does not
-stand in this layer: the notice is denominated with
+stand in this layer: the notice is stated with
 the row it names (the write side, GR #1765), the state
 it names stands current in the tables, and a consumer
 that slept through a burst re-reads the standing state
@@ -131,7 +131,7 @@ The consumers' reads are the read layer's standing
 views and the domain tables they compose — never a
 journal, never a projection, never an outbound query.
 A notice whose payload cannot be read in the
-denominated form is a dead letter: named in the
+stated form is a dead letter: named in the
 cycle's result, never silently skipped, and the wake
 passes it (the anti-flattery rule the reconciler's
 disposition carried into the Realizer: verdicts fire
@@ -175,7 +175,7 @@ class BoardRouteRefused(Exception):
 @dataclass
 class Notice:
     """One notice as it landed: its channel and its
-    payload read in the denominated form — a key naming
+    payload read in the stated form — a key naming
     a table and a row, or a claim movement naming its
     issue, worker, and action."""
 
@@ -186,7 +186,7 @@ class Notice:
 @dataclass
 class DeadLetter:
     """A notice that could not be read in the
-    denominated form: its channel, its raw payload, and
+    stated form: its channel, its raw payload, and
     the ground it failed on. Named in the cycle's
     result, never silently skipped."""
 

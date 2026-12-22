@@ -182,7 +182,7 @@ def derive_emission(record, now: float, adapter: "RuntimeAdapter | None" = None)
     record dict) converted at this boundary into the same
     seam. Returns ``(desk, event)`` — the desk the record
     speaks for, which the carrying door resolves to its own
-    publishing identity (a deployment's denomination, never
+    publishing identity (a deployment's naming, never
     this module's). A record in no standing shape raises
     :class:`EmissionRefused` with the reason in plain words.
     """

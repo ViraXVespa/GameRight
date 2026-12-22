@@ -19,7 +19,7 @@ The stated form:
   ``reconciler``. Its refs carry the board (repo), the issue,
   the flag's form (the board reconciler's standing kinds),
   the flag's fingerprint, and the owning desk where one is
-  denominated; its source record carries the evidence whole —
+  named; its source record carries the evidence whole —
   the flag's detail, the issue's title, labels, and blockers
   as read, and (issue #1181, whose grouping kinds fire
   through this same form) the issue's milestone and parent
@@ -57,9 +57,9 @@ The stated form:
   and to the orchestrator — which the command appends to the
   deployment's inbox of record (the staffing router's proven
   pattern), until the board-event router's delivery form
-  (issue #1172) succeeds it. The owning desk is denominated
+  (issue #1172) succeeds it. The owning desk is named
   per board by a record the run reads; a board no record
-  denominates still journals its flags and routes them to
+  names still journals its flags and routes them to
   the orchestrator alone, and the run names the board as
   desk-unnamed — a desk is never guessed.
 """
@@ -86,7 +86,7 @@ def parse_board_desks(record) -> dict[str, str]:
     """Read the board-desks record: a mapping of repo
     (owner/name) to the name of the desk that owns the board.
     A malformed record raises, naming the defect — a run does
-    not guess about its denominations."""
+    not guess about its names."""
     if not isinstance(record, dict) or not record:
         raise ValueError("the board-desks record is not a non-empty mapping of repo to desk")
     desks: dict[str, str] = {}
@@ -168,7 +168,7 @@ def emit_flags(plan: BoardPlan, state: dict, now: float,
     the episode movements) and the next latch record; the
     caller appends, routes, and persists. ``state`` is the
     latch record ``{flag key: {"since": float|None, "fired":
-    bool}}``; ``desks`` denominates each board's owning desk
+    bool}}``; ``desks`` names each board's owning desk
     (a board absent from it routes to the orchestrator alone).
     """
     emission = FlagEmission()
