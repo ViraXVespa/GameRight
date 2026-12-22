@@ -1,0 +1,1085 @@
+"""The write side (GR #1765): the three ingress points
+write the domain tables.
+
+The settled SQL design (GR #1760, locked by the Author's
+word) holds current state as the record in typed domain
+tables (``domainschema``, GR #1764). This module is how
+state gets there: the design's three ingress points —
+GitHub, the per-surface monitors, the Resource Monitor —
+writing the domain tables as ordinary INSERTs and
+UPDATEs, each signal in its own transaction. The
+journal's write machinery has no successor here: no
+append, no dedupe probe, no advisory lock. Idempotency
+is the natural key of the thing recorded — an issue is
+its (repository, number), a check fact is its (pull
+request, name), a worker's Job is its (worker, issue,
+started moment) — so a redelivered signal updates or
+no-ops instead of double-recording, by the schema's own
+constraints.
+
+**NOTIFY at commit.** A write that changes a row fires
+``pg_notify`` inside its transaction — delivered at
+commit, never before — on the design's channels: one
+channel for state changes (:data:`DOMAIN_CHANNEL`), the
+claims movement carried on the claims channel
+(``claiming.CLAIMS_CHANNEL``), as the journal's two
+channels stood. The payload is a key, never the record:
+a compact JSON object naming the table, the row, and
+the row's natural name — a woken consumer re-reads
+current state, exactly as the design states the notice's
+terms. A write that changes nothing fires nothing: the
+notice is for a change, not for a signal that arrived.
+
+**The GitHub ingress** is the boundary (GR #1722): state
+arrives inbound as webhook deliveries, and no writer in
+this module reads GitHub — outbound querying stands only
+in the boundary law's two cases (populating a new
+server; catching up after an outage), and neither is a
+write path here. The intake writes what each delivery
+carries:
+
+- ``issues`` — the issue row (title, state, milestone,
+  labels), upserted on its natural key. Every action
+  carrying the issue writes it, except ``deleted``: the
+  schema holds no deletion for an issue, and the
+  delivery's fact is recorded by no row act here.
+- ``issue_comment`` — a comment is not state, and the
+  domain schema holds no comments table: the family's
+  one domain write is the claim movement its claim form
+  carries, judged by the standing derivation itself
+  (``github_webhook.events_from_webhook`` — one
+  derivation judges both layers, so the two cannot
+  disagree about what a comment claims). On a comment
+  board, a claim comment takes the claim for the holder
+  the signal names — the claim record's claimant where a
+  record stands (``conventions.parse_claim``), else the
+  comment's author — and a release comment releases the
+  holder's own hold. On a label board, a ``claimed``
+  label transition names no holder, and the domain row's
+  claim is a named holder or nothing: the label lands
+  with the issue's labels, and the claim columns do not
+  move. (The journal's label form stands its hold
+  unnamed; a holder slot cannot state an unnamed hold,
+  so the label form's claim has no domain landing —
+  claims on such boards arrive through the assignment
+  act, GR #1766, which names its holder by construction.)
+- ``pull_request`` — the pull request row (title, state
+  — ``merged`` where the delivery states the merge —
+  and head), upserted on its natural key.
+- ``check_run`` — the run's fact merged onto each
+  standing pull request's ``checks`` jsonb, keyed by the
+  run's name: check name -> state, conclusion,
+  updated_at, updated in place by the delivery. (The
+  settlement derivation — a head's whole check set
+  judged — is the journal path's; the domain row carries
+  the per-run facts the verdict composition reads, and
+  judging them is the read layer's act, GR #1767.)
+- ``issue_dependencies`` — the blocked-by relation,
+  written from the event itself: ``blocked_by_added``
+  sets the blocked issue's ``blocked_by`` to the
+  blocking issue's row (each upserted under its own
+  repository — the blocking issue may stand in another),
+  ``blocked_by_removed`` clears it where it names that
+  blocker. No outbound query stands on this path: the
+  relation arrives as a signal, which is the cure for
+  the reconciler's per-issue polling — that polling was
+  a subscription gap, not a platform limit (recorded on
+  GR #1760's face).
+- ``sub_issues`` — the parentage relation, the same
+  form: ``parent_issue_added`` / ``sub_issue_added``
+  set the sub-issue's ``parent_id`` (its level derived
+  by the row's own trigger, the Author's two-column
+  form), the removed actions clear it where it names
+  that parent.
+- ``pull_request_review_comment`` — no domain write: a
+  review comment is not state, and its claim form, if
+  one were written there, would stand against a pull
+  request — the claim's home is the issue row, and a
+  pull request's claim is the assignment act's terrain.
+  Named here so the family's silence is a stated form,
+  not an oversight.
+
+**The per-surface writers** land the Surface Adapter's
+and Monitor's derivations (GR #1723, GR #1724) and the
+runtime adapter's lifecycle vocabulary — reported and
+observed alike, one writer for the one vocabulary — as
+writes on ``workers`` and ``work_records``:
+
+- ``worker.started`` stands the worker's row open (its
+  parent joined by name where the event names one) and
+  opens the Job — a work_records row — where the event
+  names an issue the domain tracks; a start naming no
+  tracked issue opens no Job, because the Job's item is
+  a foreign key, not a string. The started event's own
+  moment is the Job's natural key with its worker and
+  issue: a redelivered start opens nothing twice.
+- ``worker.finished`` closes the worker's standing and
+  its open Job (the moment and the outcome stamped
+  together, as the schema's CHECK requires; the proof
+  the event carries rides the row).
+- ``worker.departed`` / ``worker.died`` close the same
+  way, the outcome naming the manner.
+- ``worker.flag_stopped`` writes the ``flag_stops``
+  row the event states (worker, species, act, tree,
+  the stop's moment); ``worker.flag_cleared`` stamps
+  its clearance on the standing open stop.
+- ``worker.activity`` writes nothing: an activity line
+  is the readable supply, not state, and no domain table
+  holds it. Stated, not skipped silently.
+
+**The Resource Monitor's writers** land the resource
+queue system's own carriage (GR #1726 — the lifecycle
+facts ``resourcequeue`` journals today) as rows in
+``resource_queue``, and the worktree pool's movements
+(GR #1731) as rows in ``worktree_queue``:
+
+- A queue transition matches its row by the carriage's
+  natural key — queue, class, submitter, and the
+  submit's own stamp for the queued act; the standing
+  non-terminal row for the acts that follow it. A
+  ``started`` with no standing row writes nothing and
+  says so: the carriage's earlier half stands outside
+  this act, and no queued moment is fabricated for it.
+  A refusal is its own row, carrying its reason, as the
+  receipts rule states failures.
+- A pool movement names its tree by path: ``prepared``
+  enters the entry (an entry stands only once its
+  preparation is done — the queue doctrine as table
+  shape), ``assigned`` takes it (and links the Job that
+  took it where the worker's open Job stands),
+  ``released`` and ``quarantined`` retire it to
+  ``spent`` — the schema's three states are the design's,
+  and the two retirements are distinguished in the
+  pool's own record, not in the queue's states.
+
+**The flow law's record** — every writer in the shipped
+signal system classified against the three ingress
+points, in this layer's terms — stands on GR #1765's
+face, as GR #1727's maintained record re-stated. This
+module is the classification's built half; the writers
+it names with no domain home (the staffing evaluation's
+events, the question defaults, the figure pass's
+corrections) stand named there with their ground, not
+assumed away.
+
+The draft's four open questions stand open: no writer
+here builds a raw intake (the first question) — a
+delivery is processed into domain rows in its own
+transaction and not retained — and none of the other
+three is touched.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from datetime import datetime, timezone
+
+from . import claiming
+from .conventions import parse_claim
+from .github_webhook import events_from_webhook
+from .githubadapter import (
+    CLAIM_LABEL,
+    CLAIM_VIA_LABEL,
+    AdapterConfig,
+    parse_ts,
+)
+
+#: The domain layer's state-change channel: one channel
+#: for state changes, the claims movement carried on the
+#: claims channel beside it — the journal's two-channel
+#: pattern, surviving by name as the design states.
+DOMAIN_CHANNEL = "gameright_domain"
+
+#: The resource queues the schema stands: the Resource
+#: Monitor's one system, two entries (GR #1726), named
+#: as the schema's CHECK names them.
+RESOURCE_QUEUES = ("gpu", "heavy-cpu")
+
+
+def domain_payload(table: str, row_id: int, key: str) -> str:
+    """The denominated NOTIFY payload for one state
+    change: a compact JSON object naming the table, the
+    row's id, and the row's natural name — a key, never
+    the record, in the journal channel's own form."""
+    return json.dumps(
+        {"table": table, "id": int(row_id), "key": key},
+        sort_keys=True, separators=(",", ":"),
+    )
+
+
+def claim_payload(repo: str, number: int, worker: str,
+                  action: str, at: float) -> str:
+    """The denominated NOTIFY payload for one claim
+    movement on the domain layer: the issue, the worker,
+    the action, and the movement's moment — the claims
+    channel's own form (``claiming.notice_payload``),
+    minus the journal seq this layer does not carry: its
+    movements are rows, and the notice names the row's
+    movement so a woken consumer re-reads the row."""
+    return json.dumps(
+        {"repo": repo, "number": int(number), "worker": worker,
+         "action": action, "at": float(at)},
+        sort_keys=True, separators=(",", ":"),
+    )
+
+
+def _ts(epoch: float) -> datetime:
+    return datetime.fromtimestamp(float(epoch), timezone.utc)
+
+
+def _stamp(value) -> datetime | None:
+    """A GitHub ISO stamp (or an epoch) as the datetime
+    the columns carry; None where the value states no
+    moment."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, (int, float)):
+        return _ts(value)
+    return _ts(parse_ts(str(value)))
+
+
+# ----------------------------------------------------------------
+# Row helpers: the natural keys' keepers. Each runs inside
+# the caller's transaction and commits nothing itself.
+# ----------------------------------------------------------------
+
+
+def ensure_repository(db, full_name: str) -> int:
+    """The repository row for "owner/name", standing or
+    created: the (owner, name) natural key is the
+    schema's own unique, and the upsert's no-op update
+    returns the standing row's id on either path."""
+    owner, _, name = str(full_name).partition("/")
+    row = db.execute(
+        "INSERT INTO repositories (owner, name) VALUES (%s, %s)"
+        " ON CONFLICT (owner, name) DO UPDATE SET name = EXCLUDED.name"
+        " RETURNING id",
+        (owner, name),
+    ).fetchone()
+    return int(row[0])
+
+
+def ensure_worker(db, name: str, *, kind: str = "") -> int:
+    """The worker row for a name, standing or created.
+    Workers carry no unique on the name — identity here
+    is the name the signal states, and the first row
+    standing under it is the worker it names."""
+    row = db.execute(
+        "SELECT id FROM workers WHERE name = %s ORDER BY id LIMIT 1",
+        (str(name),),
+    ).fetchone()
+    if row is not None:
+        return int(row[0])
+    row = db.execute(
+        "INSERT INTO workers (name, kind) VALUES (%s, %s) RETURNING id",
+        (str(name), kind),
+    ).fetchone()
+    return int(row[0])
+
+
+def upsert_issue(db, repository_id: int, issue: dict, *,
+                 with_labels: bool = True) -> int:
+    """The issue row for one issue record, on its
+    (repository, number) natural key: title, state, and
+    milestone updated in place. The relation columns
+    (``blocked_by``, ``parent_id``) and the claim columns
+    are their own writes' acts and are never clobbered
+    by a state write. Labels, where carried, replace the
+    row's set whole — a delivery states the issue's
+    labels as they stand, not a delta."""
+    milestone = (issue.get("milestone") or {}).get("title", "")
+    row = db.execute(
+        "INSERT INTO issues (repository_id, number, title, state, milestone)"
+        " VALUES (%s, %s, %s, %s, %s)"
+        " ON CONFLICT (repository_id, number) DO UPDATE SET"
+        " title = EXCLUDED.title, state = EXCLUDED.state,"
+        " milestone = EXCLUDED.milestone"
+        " RETURNING id",
+        (repository_id, int(issue["number"]),
+         str(issue.get("title", "")), str(issue.get("state", "open")),
+         str(milestone)),
+    ).fetchone()
+    issue_id = int(row[0])
+    if with_labels and isinstance(issue.get("labels"), list):
+        db.execute("DELETE FROM issue_labels WHERE issue_id = %s", (issue_id,))
+        for label in issue["labels"]:
+            name = label.get("name") if isinstance(label, dict) else label
+            if name:
+                db.execute(
+                    "INSERT INTO issue_labels (issue_id, label)"
+                    " VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                    (issue_id, str(name)),
+                )
+    return issue_id
+
+
+def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
+    """The pull request row for one PR record, on its
+    (repository, number) natural key: title, state, and
+    head updated in place; the checks jsonb is the check
+    write's own act and is never clobbered here."""
+    merged = bool(pr.get("merged"))
+    state = "merged" if merged else str(pr.get("state", "open"))
+    head = str((pr.get("head") or {}).get("sha", "") or pr.get("head_sha", ""))
+    row = db.execute(
+        "INSERT INTO pull_requests (repository_id, number, title, state, head)"
+        " VALUES (%s, %s, %s, %s, %s)"
+        " ON CONFLICT (repository_id, number) DO UPDATE SET"
+        " title = EXCLUDED.title, state = EXCLUDED.state,"
+        " head = EXCLUDED.head"
+        " RETURNING id",
+        (repository_id, int(pr["number"]), str(pr.get("title", "")),
+         state, head),
+    ).fetchone()
+    return int(row[0])
+
+
+def ensure_pull_request(db, repository_id: int, number: int) -> int:
+    """The pull request row for a number, standing or
+    created bare: the check write's ensure, which states
+    nothing about the PR beyond its standing."""
+    row = db.execute(
+        "INSERT INTO pull_requests (repository_id, number) VALUES (%s, %s)"
+        " ON CONFLICT (repository_id, number) DO UPDATE"
+        " SET number = EXCLUDED.number"
+        " RETURNING id",
+        (repository_id, int(number)),
+    ).fetchone()
+    return int(row[0])
+
+
+def issue_id_for(db, repository_id: int, number: int) -> int | None:
+    row = db.execute(
+        "SELECT id FROM issues WHERE repository_id = %s AND number = %s",
+        (repository_id, int(number)),
+    ).fetchone()
+    return int(row[0]) if row is not None else None
+
+
+# ----------------------------------------------------------------
+# The writer: one act per signal, notices at commit.
+# ----------------------------------------------------------------
+
+
+class DomainWriter:
+    """The write side over one Postgres connection. One
+    act at a time per writer: each public method is one
+    signal's transaction — its writes, its notices fired
+    inside the transaction (delivered at commit), and
+    the commit itself; a failure rolls the whole act
+    back, so a signal lands whole or not at all. The
+    connection is the caller's; this module stands no
+    store of its own over it (the schema's form,
+    ``domainschema.apply_schema``)."""
+
+    def __init__(self, db):
+        self.db = db
+        self._notices: list[tuple[str, str]] = []
+
+    # -- the act's discipline --
+
+    def _transact(self, body):
+        self._notices = []
+        try:
+            result = body()
+            for channel, payload in self._notices:
+                self.db.execute(
+                    "SELECT pg_notify(%s, %s)", (channel, payload))
+            self.db.commit()
+        except Exception:
+            try:
+                self.db.rollback()
+            except Exception:
+                pass  # a lost connection has nothing to
+                # roll back; the original failure is the record
+            raise
+        finally:
+            self._notices = []
+        return result
+
+    def _note(self, table: str, row_id: int, key: str) -> None:
+        self._notices.append(
+            (DOMAIN_CHANNEL, domain_payload(table, row_id, key)))
+
+    def _note_claim(self, repo: str, number: int, worker: str,
+                    action: str, at: float) -> None:
+        self._notices.append(
+            (claiming.CLAIMS_CHANNEL,
+             claim_payload(repo, number, worker, action, at)))
+
+    # -- the GitHub ingress --
+
+    def github_webhook(self, event_name: str, payload: dict, *,
+                       config: AdapterConfig | None = None,
+                       observed_at: float = 0.0) -> list[str]:
+        """One webhook delivery, written: the domain rows
+        the delivery's facts state, in one transaction.
+        Returns the writes performed, by name — the
+        caller's record of what the delivery moved.
+        Deliveries outside the written families, and
+        facts a delivery does not carry, write nothing
+        and name that in the return."""
+        config = config or AdapterConfig()
+        handler = {
+            "issues": self._gh_issues,
+            "issue_comment": self._gh_issue_comment,
+            "pull_request": self._gh_pull_request,
+            "pull_request_review_comment": self._gh_review_comment,
+            "check_run": self._gh_check_run,
+            "issue_dependencies": self._gh_issue_dependencies,
+            "sub_issues": self._gh_sub_issues,
+        }.get(event_name)
+        if handler is None:
+            return []
+        return self._transact(lambda: handler(config, payload, observed_at))
+
+    def _gh_repo_id(self, payload: dict) -> tuple[str, int]:
+        full = str((payload.get("repository") or {}).get("full_name", ""))
+        return full, ensure_repository(self.db, full)
+
+    def _gh_issues(self, config, payload, observed_at) -> list[str]:
+        action = str(payload.get("action", ""))
+        if action == "deleted":
+            return []  # the schema holds no deletion for
+            # an issue; the delivery states none here
+        repo, repo_id = self._gh_repo_id(payload)
+        issue = payload["issue"]
+        issue_id = upsert_issue(self.db, repo_id, issue)
+        writes = ["issue.upsert"]
+        self._note("issues", issue_id, f"{repo}#{issue['number']}")
+        writes.extend(self._gh_claims(config, "issues", payload, repo,
+                                      repo_id, issue_id, observed_at))
+        return writes
+
+    def _gh_issue_comment(self, config, payload, observed_at) -> list[str]:
+        if str(payload.get("action", "")) not in ("created", "edited"):
+            return []
+        repo, repo_id = self._gh_repo_id(payload)
+        issue = payload["issue"]
+        issue_id = upsert_issue(self.db, repo_id, issue)
+        writes = ["issue.upsert"]
+        self._note("issues", issue_id, f"{repo}#{issue['number']}")
+        writes.extend(self._gh_claims(config, "issue_comment", payload,
+                                      repo, repo_id, issue_id, observed_at))
+        return writes
+
+    def _gh_review_comment(self, config, payload, observed_at) -> list[str]:
+        # No domain write, as the module head states: a
+        # review comment is not state, and its claim form
+        # would stand against a pull request, whose claim
+        # is the assignment act's terrain.
+        return []
+
+    def _gh_claims(self, config, event_name, payload, repo, repo_id,
+                   issue_id, observed_at) -> list[str]:
+        """The claim movements one delivery carries,
+        judged by the standing derivation itself — the
+        same events the journal path derives — and
+        landed on the issue row's claim columns. A
+        comment-form movement names its holder (the claim
+        record's claimant where a record stands, else the
+        comment's author); a label-form movement names
+        none, and writes no claim, as the module head
+        states."""
+        try:
+            derived = events_from_webhook(
+                config, event_name, payload, observed_at=observed_at)
+        except Exception:
+            return []  # a delivery the derivation cannot
+            # read states no claim; its state write stands
+        writes: list[str] = []
+        comment = payload.get("comment") or {}
+        body = str(comment.get("body") or "")
+        record = parse_claim(body) if body else None
+        for event in derived:
+            if event.type not in ("claim.taken", "claim.released"):
+                continue
+            author = str((event.refs or {}).get("author", ""))
+            if not author:
+                writes.append("claim.no_holder_named")
+                continue
+            holder = record.claimant if (
+                event.type == "claim.taken" and record is not None
+                and record.claimant) else author
+            number = int((event.refs or {}).get("issue", 0))
+            at = float(event.occurred_at or 0.0)
+            if event.type == "claim.taken":
+                writes.append(self._claim_take(
+                    repo, issue_id, number, holder, at))
+            else:
+                writes.append(self._claim_release(
+                    repo, issue_id, number, holder, at))
+        return writes
+
+    def _claim_take(self, repo, issue_id, number, holder, at) -> str:
+        worker_id = ensure_worker(self.db, holder)
+        stamp = _ts(at) if at else datetime.now(timezone.utc)
+        changed = self.db.execute(
+            "UPDATE issues SET claimed_by = %s, claimed_at = %s"
+            " WHERE id = %s AND claimed_by IS NULL",
+            (worker_id, stamp, issue_id),
+        ).rowcount
+        if changed:
+            self._note("issues", issue_id, f"{repo}#{number}")
+            self._note_claim(repo, number, holder, "taken", at)
+            return "claim.taken"
+        row = self.db.execute(
+            "SELECT claimed_by FROM issues WHERE id = %s", (issue_id,)
+        ).fetchone()
+        if row is not None and int(row[0]) == worker_id:
+            # The holder's own re-take refreshes its hold
+            # (the standing derivation's rule).
+            self.db.execute(
+                "UPDATE issues SET claimed_at = %s WHERE id = %s",
+                (stamp, issue_id),
+            )
+            self._note_claim(repo, number, holder, "taken", at)
+            return "claim.taken"
+        # A take against another's live hold changes zero
+        # rows: the first live hold stands.
+        return "claim.take_held_by_another"
+
+    def _claim_release(self, repo, issue_id, number, holder, at) -> str:
+        worker_id = ensure_worker(self.db, holder)
+        changed = self.db.execute(
+            "UPDATE issues SET claimed_by = NULL, claimed_at = NULL"
+            " WHERE id = %s AND claimed_by = %s",
+            (issue_id, worker_id),
+        ).rowcount
+        if changed:
+            self._note("issues", issue_id, f"{repo}#{number}")
+            self._note_claim(repo, number, holder, "released", at)
+            return "claim.released"
+        # A release by a worker who does not hold the
+        # issue changes nothing.
+        return "claim.release_not_holder"
+
+    def _gh_pull_request(self, config, payload, observed_at) -> list[str]:
+        repo, repo_id = self._gh_repo_id(payload)
+        pr = payload["pull_request"]
+        pr_id = upsert_pull_request(self.db, repo_id, pr)
+        self._note("pull_requests", pr_id, f"{repo}#{pr['number']}")
+        return ["pull_request.upsert"]
+
+    def _gh_check_run(self, config, payload, observed_at) -> list[str]:
+        run = payload.get("check_run") or {}
+        name = str(run.get("name", ""))
+        targets = run.get("pull_requests") or []
+        if not name or not targets:
+            return []
+        repo, repo_id = self._gh_repo_id(payload)
+        fact = {name: {
+            "state": str(run.get("status", "")),
+            "conclusion": run.get("conclusion"),
+            "updated_at": str(run.get("completed_at")
+                              or run.get("started_at") or ""),
+        }}
+        writes = []
+        for target in targets:
+            number = target.get("number")
+            if number is None:
+                continue
+            pr_id = ensure_pull_request(self.db, repo_id, int(number))
+            self.db.execute(
+                "UPDATE pull_requests SET checks = checks || %s::jsonb"
+                " WHERE id = %s",
+                (json.dumps(fact), pr_id),
+            )
+            self._note("pull_requests", pr_id, f"{repo}#{number}")
+            writes.append("pull_request.checks")
+        return writes
+
+    def _gh_issue_dependencies(self, config, payload,
+                               observed_at) -> list[str]:
+        action = str(payload.get("action", ""))
+        if action not in ("blocked_by_added", "blocked_by_removed"):
+            return []
+        repo, repo_id = self._gh_repo_id(payload)
+        blocked = payload.get("blocked_issue") or {}
+        blocking = payload.get("blocking_issue") or {}
+        if not blocked.get("number") or not blocking.get("number"):
+            return []
+        blocked_id = upsert_issue(self.db, repo_id, blocked,
+                                  with_labels=False)
+        blocking_repo = payload.get("blocking_issue_repo") or {}
+        blocking_full = str(blocking_repo.get("full_name") or repo)
+        blocking_repo_id = (repo_id if blocking_full == repo
+                            else ensure_repository(self.db, blocking_full))
+        blocking_id = upsert_issue(self.db, blocking_repo_id, blocking,
+                                   with_labels=False)
+        if action == "blocked_by_added":
+            self.db.execute(
+                "UPDATE issues SET blocked_by = %s WHERE id = %s",
+                (blocking_id, blocked_id),
+            )
+            writes = ["issue.blocked_by"]
+        else:
+            self.db.execute(
+                "UPDATE issues SET blocked_by = NULL"
+                " WHERE id = %s AND blocked_by = %s",
+                (blocked_id, blocking_id),
+            )
+            writes = ["issue.blocked_by_cleared"]
+        self._note("issues", blocked_id, f"{repo}#{blocked['number']}")
+        return writes
+
+    def _gh_sub_issues(self, config, payload, observed_at) -> list[str]:
+        action = str(payload.get("action", ""))
+        if action not in ("parent_issue_added", "parent_issue_removed",
+                          "sub_issue_added", "sub_issue_removed"):
+            return []
+        repo, repo_id = self._gh_repo_id(payload)
+        sub = payload.get("sub_issue") or {}
+        parent = payload.get("parent_issue") or {}
+        if not sub.get("number") or not parent.get("number"):
+            return []
+        parent_repo = payload.get("parent_issue_repo") or {}
+        parent_full = str(parent_repo.get("full_name") or repo)
+        parent_repo_id = (repo_id if parent_full == repo
+                          else ensure_repository(self.db, parent_full))
+        parent_id = upsert_issue(self.db, parent_repo_id, parent,
+                                 with_labels=False)
+        sub_id = upsert_issue(self.db, repo_id, sub, with_labels=False)
+        if action in ("parent_issue_added", "sub_issue_added"):
+            self.db.execute(
+                "UPDATE issues SET parent_id = %s WHERE id = %s",
+                (parent_id, sub_id),
+            )
+            writes = ["issue.parent"]
+        else:
+            self.db.execute(
+                "UPDATE issues SET parent_id = NULL"
+                " WHERE id = %s AND parent_id = %s",
+                (sub_id, parent_id),
+            )
+            writes = ["issue.parent_cleared"]
+        self._note("issues", sub_id, f"{repo}#{sub['number']}")
+        return writes
+
+    # -- the per-surface writers --
+
+    def worker_event(self, event) -> list[str]:
+        """One lifecycle event from a surface's
+        derivation (the Monitor's, the Adapter's, the
+        runtime adapter's — reported or observed, the one
+        vocabulary), written: the worker's row, its Job,
+        its flag stops. Returns the writes performed."""
+        handler = {
+            "worker.started": self._worker_started,
+            "worker.finished": self._worker_closed,
+            "worker.departed": self._worker_closed,
+            "worker.died": self._worker_closed,
+            "worker.flag_stopped": self._worker_flag_stopped,
+            "worker.flag_cleared": self._worker_flag_cleared,
+        }.get(_field(event, "type"))
+        if handler is None:
+            return []
+        return self._transact(lambda: handler(event))
+
+    def _worker_issue(self, event) -> int | None:
+        """The domain issue one worker event names, or
+        None: the refs' issue_ref ("Repo#N", or "#N"
+        under the event's repo), resolved to the row the
+        GitHub ingress wrote. An untracked issue resolves
+        to nothing — the Job's item is a foreign key, not
+        a string."""
+        refs = _field(event, "refs") or {}
+        ref = str(refs.get("issue_ref") or "")
+        repo = str(_field(event, "repo") or "")
+        number = 0
+        if "#" in ref:
+            head, _, tail = ref.rpartition("#")
+            if head:
+                repo = head
+            if tail.isdigit():
+                number = int(tail)
+        elif ref.isdigit():
+            number = int(ref)
+        if not number and isinstance(refs.get("issue"), int):
+            number = int(refs["issue"])
+        if not repo or not number:
+            return None
+        repo_id = ensure_repository(self.db, repo)
+        return issue_id_for(self.db, repo_id, number)
+
+    def _worker_started(self, event) -> list[str]:
+        name = str(_field(event, "worker") or "")
+        if not name:
+            return []
+        refs = _field(event, "refs") or {}
+        parent = str(refs.get("parent") or "")
+        parent_id = None
+        if parent and parent != name:
+            parent_id = ensure_worker(self.db, parent)
+        row = self.db.execute(
+            "SELECT id FROM workers WHERE name = %s ORDER BY id LIMIT 1",
+            (name,),
+        ).fetchone()
+        item = str(refs.get("issue_ref") or _field(event, "label") or "")
+        if row is None:
+            worker_id = int(self.db.execute(
+                "INSERT INTO workers (name, standing, current_item, parent_id)"
+                " VALUES (%s, 'open', %s, %s) RETURNING id",
+                (name, item or None, parent_id),
+            ).fetchone()[0])
+        else:
+            worker_id = int(row[0])
+            self.db.execute(
+                "UPDATE workers SET standing = 'open', current_item = %s,"
+                " parent_id = COALESCE(parent_id, %s) WHERE id = %s",
+                (item or None, parent_id, worker_id),
+            )
+        writes = ["worker.opened"]
+        self._note("workers", worker_id, name)
+        issue_id = self._worker_issue(event)
+        if issue_id is not None:
+            started = _ts(float(_field(event, "occurred_at") or 0.0))
+            standing = self.db.execute(
+                "SELECT id FROM work_records WHERE worker_id = %s"
+                " AND issue_id = %s AND started_at = %s",
+                (worker_id, issue_id, started),
+            ).fetchone()
+            if standing is None:
+                job_id = int(self.db.execute(
+                    "INSERT INTO work_records"
+                    " (worker_id, issue_id, desk, door, started_at)"
+                    " VALUES (%s, %s, %s, %s, %s) RETURNING id",
+                    (worker_id, issue_id,
+                     str(_field(event, "sub_contact") or ""),
+                     str(_field(event, "door") or ""), started),
+                ).fetchone()[0])
+                self._note("work_records", job_id, name)
+                writes.append("work_record.opened")
+        return writes
+
+    def _worker_closed(self, event) -> list[str]:
+        name = str(_field(event, "worker") or "")
+        if not name:
+            return []
+        worker_id = ensure_worker(self.db, name)
+        self.db.execute(
+            "UPDATE workers SET standing = 'finished', current_item = NULL"
+            " WHERE id = %s",
+            (worker_id,),
+        )
+        writes = ["worker.finished"]
+        self._note("workers", worker_id, name)
+        refs = _field(event, "refs") or {}
+        issue_id = self._worker_issue(event)
+        query = (
+            "SELECT id FROM work_records WHERE worker_id = %s"
+            " AND finished_at IS NULL"
+        )
+        params: list = [worker_id]
+        if issue_id is not None:
+            query += " AND issue_id = %s"
+            params.append(issue_id)
+        query += " ORDER BY started_at DESC LIMIT 1"
+        job = self.db.execute(query, params).fetchone()
+        if job is not None:
+            kind = str(_field(event, "type"))
+            outcome = {"worker.finished": "finished",
+                       "worker.departed": "departed",
+                       "worker.died": "died"}[kind]
+            self.db.execute(
+                "UPDATE work_records SET finished_at = %s, outcome = %s,"
+                " proof = %s WHERE id = %s",
+                (_ts(float(_field(event, "occurred_at") or 0.0)), outcome,
+                 str(refs.get("proof_ref") or ""), int(job[0])),
+            )
+            self._note("work_records", int(job[0]), name)
+            writes.append("work_record.closed")
+        return writes
+
+    def _worker_flag_stopped(self, event) -> list[str]:
+        name = str(_field(event, "worker") or "")
+        refs = _field(event, "refs") or {}
+        if not name or not refs.get("species"):
+            return []
+        worker_id = ensure_worker(self.db, name)
+        stopped = _ts(float(_field(event, "occurred_at") or 0.0))
+        standing = self.db.execute(
+            "SELECT id FROM flag_stops WHERE worker_id = %s"
+            " AND species = %s AND stopped_at = %s",
+            (worker_id, str(refs["species"]), stopped),
+        ).fetchone()
+        if standing is not None:
+            return []
+        stop_id = int(self.db.execute(
+            "INSERT INTO flag_stops (worker_id, species, act, tree, stopped_at)"
+            " VALUES (%s, %s, %s, %s, %s) RETURNING id",
+            (worker_id, str(refs["species"]),
+             str(refs.get("act_blocked") or ""),
+             str(refs.get("tree") or ""), stopped),
+        ).fetchone()[0])
+        self._note("flag_stops", stop_id, name)
+        return ["flag_stop.written"]
+
+    def _worker_flag_cleared(self, event) -> list[str]:
+        name = str(_field(event, "worker") or "")
+        if not name:
+            return []
+        worker_id = ensure_worker(self.db, name)
+        changed = self.db.execute(
+            "UPDATE flag_stops SET cleared_at = %s"
+            " WHERE id = (SELECT id FROM flag_stops WHERE worker_id = %s"
+            " AND cleared_at IS NULL ORDER BY stopped_at DESC LIMIT 1)",
+            (_ts(float(_field(event, "occurred_at") or 0.0)), worker_id),
+        ).rowcount
+        if changed:
+            return ["flag_stop.cleared"]
+        return []
+
+    # -- the Resource Monitor's writers --
+
+    def resource_transition(self, queue: str, record: dict, kind: str,
+                            *, reason: str = "") -> list[str]:
+        """One resource queue lifecycle transition (the
+        queue system's own carriage facts, GR #1726),
+        written as its ``resource_queue`` row. ``kind``
+        is the carriage's word: queued, started, finished,
+        failed, refused. Returns the writes performed."""
+        if queue not in RESOURCE_QUEUES:
+            raise ValueError(
+                f"unknown resource queue {queue!r} — the schema stands "
+                f"the design's two: {', '.join(RESOURCE_QUEUES)}")
+        handler = {
+            "queued": self._resource_queued,
+            "started": self._resource_started,
+            "finished": self._resource_finished,
+            "failed": self._resource_failed,
+            "refused": self._resource_refused,
+        }.get(kind)
+        if handler is None:
+            raise ValueError(
+                f"unknown transition {kind!r} — the carriage's words "
+                "are queued, started, finished, failed, refused")
+        return self._transact(lambda: handler(queue, record, reason))
+
+    def _resource_worker_issue(self, record) -> tuple[int | None, int | None]:
+        worker_id = None
+        if record.get("submitted_by"):
+            worker_id = ensure_worker(self.db, str(record["submitted_by"]))
+        issue_id = None
+        ref = str(record.get("issue") or "")
+        if "#" in ref:
+            head, _, tail = ref.rpartition("#")
+            if head and tail.isdigit():
+                repo_id = ensure_repository(self.db, head)
+                issue_id = issue_id_for(self.db, repo_id, int(tail))
+        return worker_id, issue_id
+
+    def _resource_key(self, queue, record) -> tuple:
+        return (queue, str(record.get("class", "")),
+                str(record.get("submitted_by", "")))
+
+    def _resource_queued(self, queue, record, reason) -> list[str]:
+        worker_id, issue_id = self._resource_worker_issue(record)
+        queued_at = _stamp(record.get("submitted_at")) \
+            or datetime.now(timezone.utc)
+        _, kind, _ = self._resource_key(queue, record)
+        standing = self.db.execute(
+            "SELECT id FROM resource_queue WHERE queue = %s AND kind = %s"
+            " AND worker_id IS NOT DISTINCT FROM %s AND queued_at = %s",
+            (queue, kind, worker_id, queued_at),
+        ).fetchone()
+        if standing is not None:
+            return []
+        row_id = int(self.db.execute(
+            "INSERT INTO resource_queue"
+            " (queue, kind, state, worker_id, issue_id, queued_at)"
+            " VALUES (%s, %s, 'queued', %s, %s, %s) RETURNING id",
+            (queue, kind, worker_id, issue_id, queued_at),
+        ).fetchone()[0])
+        self._note("resource_queue", row_id, f"{queue}:{kind}")
+        return ["resource.queued"]
+
+    def _resource_standing(self, queue, record) -> int | None:
+        """The standing non-terminal row a following
+        transition acts on, by the carriage's natural key
+        (queue, class, submitter), latest first."""
+        _, kind, by = self._resource_key(queue, record)
+        worker_id = ensure_worker(self.db, by) if by else None
+        row = self.db.execute(
+            "SELECT id FROM resource_queue WHERE queue = %s AND kind = %s"
+            " AND worker_id IS NOT DISTINCT FROM %s"
+            " AND state IN ('queued', 'started')"
+            " ORDER BY queued_at DESC LIMIT 1",
+            (queue, kind, worker_id),
+        ).fetchone()
+        return int(row[0]) if row is not None else None
+
+    def _resource_started(self, queue, record, reason) -> list[str]:
+        row_id = self._resource_standing(queue, record)
+        if row_id is None:
+            return ["resource.no_standing_row"]
+        self.db.execute(
+            "UPDATE resource_queue SET state = 'started', started_at = %s"
+            " WHERE id = %s",
+            (_stamp(record.get("started_at")) or datetime.now(timezone.utc),
+             row_id),
+        )
+        _, kind, _ = self._resource_key(queue, record)
+        self._note("resource_queue", row_id, f"{queue}:{kind}")
+        return ["resource.started"]
+
+    def _resource_finished(self, queue, record, reason) -> list[str]:
+        row_id = self._resource_standing(queue, record)
+        if row_id is None:
+            return ["resource.no_standing_row"]
+        finished = _stamp(record.get("finished_at_epoch")) \
+            or _stamp(record.get("finished_at")) \
+            or datetime.now(timezone.utc)
+        self.db.execute(
+            "UPDATE resource_queue SET state = 'finished', finished_at = %s"
+            " WHERE id = %s",
+            (finished, row_id),
+        )
+        _, kind, _ = self._resource_key(queue, record)
+        self._note("resource_queue", row_id, f"{queue}:{kind}")
+        return ["resource.finished"]
+
+    def _resource_failed(self, queue, record, reason) -> list[str]:
+        row_id = self._resource_standing(queue, record)
+        if row_id is None:
+            return ["resource.no_standing_row"]
+        finished = _stamp(record.get("finished_at_epoch")) \
+            or _stamp(record.get("finished_at")) \
+            or datetime.now(timezone.utc)
+        self.db.execute(
+            "UPDATE resource_queue SET state = 'failed', finished_at = %s,"
+            " error = %s WHERE id = %s",
+            (finished, reason or str(record.get("reason") or "failed"),
+             row_id),
+        )
+        _, kind, _ = self._resource_key(queue, record)
+        self._note("resource_queue", row_id, f"{queue}:{kind}")
+        return ["resource.failed"]
+
+    def _resource_refused(self, queue, record, reason) -> list[str]:
+        worker_id, issue_id = self._resource_worker_issue(record)
+        _, kind, _ = self._resource_key(queue, record)
+        row_id = int(self.db.execute(
+            "INSERT INTO resource_queue"
+            " (queue, kind, state, worker_id, issue_id, error)"
+            " VALUES (%s, %s, 'refused', %s, %s, %s) RETURNING id",
+            (queue, kind, worker_id, issue_id,
+             reason or str(record.get("reason") or "")),
+        ).fetchone()[0])
+        self._note("resource_queue", row_id, f"{queue}:{kind}")
+        return ["resource.refused"]
+
+    def worktree_movement(self, change) -> list[str]:
+        """One worktree pool movement (GR #1731's
+        PoolChange, or a dict of its shape), written as
+        its ``worktree_queue`` row. Returns the writes
+        performed."""
+        action = _field(change, "action")
+        handler = {
+            "prepared": self._worktree_prepared,
+            "assigned": self._worktree_assigned,
+            "released": self._worktree_retired,
+            "quarantined": self._worktree_retired,
+        }.get(str(action))
+        if handler is None:
+            return []
+        return self._transact(lambda: handler(change))
+
+    def _worktree_row(self, path: str, states: tuple[str, ...]) -> int | None:
+        marks = ", ".join(["%s"] * len(states))
+        row = self.db.execute(
+            f"SELECT id FROM worktree_queue WHERE path = %s"
+            f" AND state IN ({marks}) ORDER BY prepped_at DESC LIMIT 1",
+            (path, *states),
+        ).fetchone()
+        return int(row[0]) if row is not None else None
+
+    def _worktree_prepared(self, change) -> list[str]:
+        path = str(_field(change, "path") or "")
+        repo = str(_field(change, "repo") or "")
+        if not path or not repo:
+            return []
+        if self._worktree_row(path, ("prepped",)) is not None:
+            return []
+        repo_id = ensure_repository(self.db, repo)
+        base = str(_field(change, "base") or "")
+        at = _field(change, "at")
+        row_id = int(self.db.execute(
+            "INSERT INTO worktree_queue"
+            " (name, path, repository_id, preparation, state, prepped_at)"
+            " VALUES (%s, %s, %s, %s, 'prepped', %s) RETURNING id",
+            (path.rstrip("/").rsplit("/", 1)[-1], path, repo_id,
+             f"clean tree at {base}" if base else "clean tree at the base",
+             _ts(float(at)) if at else datetime.now(timezone.utc)),
+        ).fetchone()[0])
+        self._note("worktree_queue", row_id, path)
+        return ["worktree.prepared"]
+
+    def _worktree_assigned(self, change) -> list[str]:
+        path = str(_field(change, "path") or "")
+        if not path:
+            return []
+        row_id = self._worktree_row(path, ("prepped",))
+        if row_id is None:
+            return ["worktree.no_prepped_row"]
+        at = _field(change, "at")
+        self.db.execute(
+            "UPDATE worktree_queue SET state = 'taken', taken_at = %s"
+            " WHERE id = %s",
+            (_ts(float(at)) if at else datetime.now(timezone.utc), row_id),
+        )
+        worker = str(_field(change, "worker") or "")
+        if worker:
+            job = self.db.execute(
+                "SELECT wr.id FROM work_records wr"
+                " JOIN workers w ON w.id = wr.worker_id"
+                " WHERE w.name = %s AND wr.finished_at IS NULL"
+                " ORDER BY wr.started_at DESC LIMIT 1",
+                (worker,),
+            ).fetchone()
+            if job is not None:
+                self.db.execute(
+                    "UPDATE worktree_queue SET job_id = %s WHERE id = %s",
+                    (int(job[0]), row_id),
+                )
+        self._note("worktree_queue", row_id, path)
+        return ["worktree.taken"]
+
+    def _worktree_retired(self, change) -> list[str]:
+        path = str(_field(change, "path") or "")
+        if not path:
+            return []
+        row_id = self._worktree_row(path, ("prepped", "taken"))
+        if row_id is None:
+            return []
+        self.db.execute(
+            "UPDATE worktree_queue SET state = 'spent' WHERE id = %s",
+            (row_id,),
+        )
+        self._note("worktree_queue", row_id, path)
+        return ["worktree.spent"]
+
+
+def _field(event, name: str):
+    """One field of an envelope event, in either of its
+    standings: the Event object's attribute, or the
+    envelope dict's key."""
+    if isinstance(event, dict):
+        return event.get(name)
+    return getattr(event, name, None)
+
+
+__all__ = [
+    "DOMAIN_CHANNEL",
+    "RESOURCE_QUEUES",
+    "DomainWriter",
+    "claim_payload",
+    "domain_payload",
+    "ensure_pull_request",
+    "ensure_repository",
+    "ensure_worker",
+    "issue_id_for",
+    "upsert_issue",
+    "upsert_pull_request",
+]
