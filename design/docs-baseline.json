@@ -1175,7 +1175,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 101482,
+    "bytes": 102649,
     "raises": [
       {
         "from": null,
@@ -1584,6 +1584,12 @@
         "to": 101482,
         "reason": "The Surface Monitor's denomination added to docs/signal.md (GR #1724)",
         "issue": "#1724"
+      },
+      {
+        "from": 101482,
+        "to": 102649,
+        "reason": "docs-size",
+        "issue": "#1742"
       }
     ]
   },
@@ -2267,7 +2273,7 @@
   },
  {
     "component": "guides",
-    "bytes": 913468,
+    "bytes": 914635,
     "raises": [
       {
         "from": null,
@@ -3186,6 +3192,12 @@
         "to": 913468,
         "reason": "The Surface Monitor's denomination added to docs/signal.md (GR #1724)",
         "issue": "#1724"
+      },
+      {
+        "from": 913468,
+        "to": 914635,
+        "reason": "docs-size",
+        "issue": "#1742"
       }
     ]
   },

@@ -1900,6 +1900,18 @@
     "bytes": 22466
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py",
+    "bytes": 14554,
+    "raises": [
+      {
+        "from": null,
+        "to": 14554,
+        "reason": "docs-size",
+        "issue": "#1742"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
     "bytes": 20081,
     "raises": [
@@ -2550,6 +2562,18 @@
     "bytes": 14685
   },
   {
+    "path": "packages/gameright-signal/tests/test_grokdriver.py",
+    "bytes": 11629,
+    "raises": [
+      {
+        "from": null,
+        "to": 11629,
+        "reason": "docs-size",
+        "issue": "#1742"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_health.py",
     "bytes": 17759,
     "raises": [
@@ -3049,7 +3073,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2130987,
+    "bytes": 2157170,
     "raises": [
       {
         "from": 1430600,
@@ -3272,6 +3296,12 @@
         "to": 2130987,
         "reason": "New files over the cap: the Surface Monitor module and its test suite, landed as one build",
         "issue": "#1724"
+      },
+      {
+        "from": 2130987,
+        "to": 2157170,
+        "reason": "docs-size",
+        "issue": "#1742"
       }
     ]
   }
