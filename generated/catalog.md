@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 218 commands · sha256: bc086558baadd2bf2f487c2d8d6350267f3af78026c672bb0e6b84c459391759
+Producer: gameright 0.3.9 · registry: 218 commands · sha256: 8fce548ad96f4a35d255d054ef5015376481946ffae88de8304370d0287ba10c
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1801,7 +1801,7 @@ Arguments:
 
 ### `gameright status pr-verify`
 
-A PR's merge verdict from the connector's canonical reads: the check-runs read (--check-runs) judged — newest cluster per name per suite, failures dominating, settled runs only, an empty read is no state — and the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL the verdict is the signal serve's composition from the journal instead (--repo OWNER/REPO --pr N [--issue M]): the seat asks the serve and spends no GitHub API (issue #1698). With no door named, the door is derived from the operating surface's enrollment in the signal chain (issue #1812): a deployment standing in the surface's discovery place ($GAMERIGHT_SIGNAL_DEPLOYMENT, else ~/signal-deployment) whose serve answers makes the verdict the chain's composition at its declared endpoint; no standing deployment or a silent serve makes it the file form's over the handed reads — derived fresh at every read, the outcome carried in the verdict's fields as enrollment. Reads only.
+A PR's merge verdict: the connector's canonical check-runs read (--check-runs) judged by the fixed rules — settled runs only, failures dominating, an empty read is no state — with the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL, the signal serve's composition instead (--repo OWNER/REPO --pr N [--issue M]; no GitHub API spent, issue #1698). With no door named, the door is derived from the surface's enrollment in the chain (issue #1812): the chain's composition where its standing deployment's serve answers ($GAMERIGHT_SIGNAL_DEPLOYMENT, else ~/signal-deployment), the file form's over the handed reads where none stands — derived fresh at every read, the outcome in the fields as enrollment. Reads only.
 
 Arguments:
 

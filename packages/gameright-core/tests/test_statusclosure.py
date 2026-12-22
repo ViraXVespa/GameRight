@@ -233,7 +233,10 @@ class SweepCase(unittest.TestCase):
         ctx = Context(about, SimpleNamespace(), out, registry)
         definitions.about(ctx)
         # The contract budget's numbers, copied as literals: 44
-        # lines / 14336 bytes since the seat-span pair's
+        # lines / 14504 bytes since pr-verify's derived
+        # form raised the byte number by its measured
+        # remainder (issue #1812); 14336 bytes before it,
+        # since the seat-span pair's
         # entries raised the line number (issue #1480); 42
         # since record-append's entry
         # raised the line number on the tree merged with
@@ -249,7 +252,7 @@ class SweepCase(unittest.TestCase):
         self.assertLessEqual(len(out.buffered), 44)
         self.assertLessEqual(
             sum(len(l.encode("utf-8")) + 1 for l in out.buffered),
-            14336,
+            14504,
         )
         self.assertTrue(any(
             "closure-sweep" in line for line in out.buffered
