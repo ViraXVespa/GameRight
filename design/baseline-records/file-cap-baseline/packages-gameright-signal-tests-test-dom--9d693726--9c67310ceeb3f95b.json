@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainserve.py"
+  },
+  "after": [
+    "54a5ea069cf3e262a71aa1beed2ae34a2baf2f45572cc2b99d9c91cc2604bd9a"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainserve.py",
+    "bytes": 26856,
+    "raises": [
+      {
+        "from": null,
+        "to": 14786,
+        "reason": "The GR #1769 cutover batch: the serve's domain mode grows the signal package (publish, domainwrite, domaininit, commands, the new domainserve suite; the signal component total follows), and GR #1758's denomination cure, carried in the same batch, lengthens docs/signal.md and the stated surfaces it touches (journal, journal_postgres, setup, definitions; the guides total follows the doc)",
+        "issue": "#1769"
+      },
+      {
+        "from": 14786,
+        "to": 26856,
+        "reason": "GR #1813: the domain serve stands as its own composition in publish.py (serve_domain and its handler beside the journal serve's), its composed specimens stand in test_domainserve.py, and commands.py dispatches on the declaration",
+        "issue": "#1813"
+      }
+    ]
+  }
+}
