@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 221 commands · sha256: e27a94a0a9eeb984dde13a2225f11fdcd7228b937975a89cab5ce3576305ddb5
+Producer: gameright 0.3.9 · registry: 220 commands · sha256: 502274f2d21ead10609c298042ffc85577004f683bd4f3ee667ccec92c6b5a48
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1391,15 +1391,6 @@ Arguments:
 - `--check` (flag) — Drift read only: PASS while the installed workflow is what this tree and version would generate; write nothing.
 - `--force` (flag) — Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).
 
-### `gameright setup consolidate`
-
-Generated-file consolidation as one script call (issue #1403): the post-merge sibling of setup generate. The act aligns every declared version stamp to the newest version the changelog records — a stamp no changelog entry records is the named inconsistency and stops the act in plain words — then renders every surface the merge driver declares, ungated, through the same dispatch the commit-time hook, the merge resolver, the verify read and setup generate run, each surface judged settled by rendering twice and comparing every output byte for byte. The baselines render is the standing derivation: it banks the raises the renders measure, and the derivation itself composes resolve records over a standing fork (issue #1874), so a forked chain is the act's course, not its refusal; a raise beyond every recorded claim refuses the act in the derivation's own words and nothing commits. With --commit the act stages exactly its own outputs — the renders' outputs and the stamp leg's moved files, nothing else the tree carries — commits them under the tool identity (the setup ci identity: a consolidation commit is machinery's, never a person's), and runs the verify read over the committed tree, reporting its verdict as the act's own; without it the outputs stand in the working tree and the report names the read that judges them once committed. The act never pushes and never moves a branch (issue #1676): its landing route is the caller's. No seat judgment stands inside the act — the stamps, the renders, the banking and the commit are the tree's own machinery, sequenced; it is the call the generated-stale loop's course drives after a landing moves a generated source, and the call a seat runs by hand in the same place, instead of re-deriving surfaces by hand.
-
-Arguments:
-
-- `--root` (option, str) — Repo tree to consolidate (default: the project tree the working directory is in).
-- `--commit` (flag) — Commit the act's outputs under the tool identity and verify the committed tree. The tree must stand clean before the act and on a branch: the commit carries exactly the act's outputs, so standing changes are refused in plain words rather than swept in, and a detached head is refused rather than committed onto. Without the flag the outputs stand in the working tree, uncommitted.
-
 ### `gameright setup generate`
 
 Generated files, pulled and remade before a pull request opens (issue #1505): the one call that performs the pull and the remake as a single programmatic step in the seat's own tree. The pull fetches the remote's default branch and judges the current branch's currency with it; a merge (or a fast-forward of the default branch itself) is performed only when --merge asks for it — unasked, a branch standing behind refuses in plain words naming the merge it did not run, because a regeneration does not move a branch unasked in whatever tree it is invoked in (issue #1676) — and asked, the merge stands as the report's headline, its line first; the remake then regenerates every surface the merge driver declares (the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site; the benchmark summaries stand outside the set, under their own retirement grade) through the same render dispatch the commit-time hook, the merge resolver and the verify read run — each surface twice, and it must settle, the double-render idempotence law — and what the renders changed is staged, in the commit-time hook's form, so the seat's next commit carries the composed surfaces and the PR opens composed. The roadmap's two passes stand on one board snapshot (the one-board discipline); the baselines render is the landing derivation naming the pulled ref — the commit MERGE_HEAD named during the pull's merge — or HEAD when the branch already stood current, and growth beyond every recorded claim refuses the act in the derivation's own words: a raise still takes its recorded, deliberate act, never a silent banking. The refusals are plain: a merge already in progress (that state belongs to the commit and the resolver), a detached head (the pull merges into a branch), and a pull whose merge stops on conflicts — the generated ones name `setup merge-driver`, the rest are a person's, the merge stands exactly as it stopped, and nothing is rendered over a half-merged tree. A render that fails or does not settle refuses likewise and names its surface; the surfaces already remade stand remade and the act is re-runnable — over a composed tree it renders everything and changes nothing. The act never pushes and never opens the PR: it is the step the seat form runs immediately before, so a PR's first board round reads the work, not the drift. --no-pull runs the remake alone over the standing tree, the form a caller that has just pulled by hand or has no remote to pull receives; a tree whose remote names no default branch pulls nothing and says so in the report while the remake proceeds.
@@ -1782,7 +1773,7 @@ Arguments:
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool and output mode — and its own watermarks, so one agent's pull never consumes another's delta. An unconfigured name watches the default pool under its own watermarks.
 - `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
 - `--mode` (option, str) — Output mode for this run, overriding the profile's: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.
-- `--read` (option, str) — Roadmap read source for this run, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub, so a stale or missing local checkout cannot freeze the numbers; db reads the signal domain's prepared views on PostgreSQL (issue #1845) — a db read that cannot answer fails named and never falls back to a stamp.
+- `--read` (option, str) — Roadmap read source for this run, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub, so a stale or missing local checkout cannot freeze the numbers.
 - `--dry-run` (flag) — Build the packet and print the summary, but write nothing: no packet file, no watermark movement.
 
 ### `gameright status populate`
@@ -1795,7 +1786,7 @@ Arguments:
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool, its deadlines, and its checkpoint path — and its own watermarks, so one agent's pull never consumes another's delta. An unconfigured name watches the default pool under its own watermarks.
 - `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
 - `--mode` (option, str) — Output mode for the generated packet, overriding the profile's: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.
-- `--read` (option, str) — Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub; db reads the signal domain's prepared views on PostgreSQL (issue #1845) — a db read that cannot answer fails named and never falls back to a stamp.
+- `--read` (option, str) — Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub.
 - `--dry-run` (flag) — Build the staging and print the summary, but write nothing: no flow files, no watermark movement.
 
 ### `gameright status pr-sweep`
@@ -1810,7 +1801,7 @@ Arguments:
 
 ### `gameright status pr-verify`
 
-A PR's merge verdict: the connector's canonical check-runs read (--check-runs) judged by the fixed rules — settled runs only, failures dominating, an empty read is no state — with the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL, the signal serve's composition instead (--repo OWNER/REPO --pr N [--issue M]; no GitHub API spent, issue #1698). With no door named, the door is derived from the surface's enrollment in the chain (issue #1812): the chain's composition where its standing deployment's serve answers ($GAMERIGHT_SIGNAL_DEPLOYMENT, else ~/signal-deployment), the file form's over the handed reads where none stands — derived fresh at every read, the outcome in the fields as enrollment. Reads only.
+A PR's merge verdict: the connector's canonical check-runs read (--check-runs) judged by the fixed rules — settled runs only, failures dominating, an empty read is no state — with the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL, the signal serve's composition instead (--repo OWNER/REPO --pr N [--issue M]; no GitHub API spent, issue #1698). With no door named, the door is derived from the surface's enrollment in the chain (issue #1812): the chain's composition where its standing deployment's serve answers ($GAMERIGHT_SIGNAL_DEPLOYMENT, else ~/signal-deployment), the file form's over the handed reads where none stands — derived fresh at every read, the outcome in the fields as enrollment. On a red verdict, each failing judged check prints with its conclusion and the fail reason the source read states — the handed check run's output and annotations on the file form, the serve answer's reasons when it carries them — or an explicit reason-unavailable line where that source carries none (issue #1842); any other verdict prints none. Reads only.
 
 Arguments:
 
@@ -1866,7 +1857,7 @@ Arguments:
 - `--requester` (option, str) — Who is asking (default: 'default'): selects that requester's saved profile in design/status.yaml — its repo pool, its deadlines, and its checkpoint/bullets paths — and its own watermarks, so one agent's pull never consumes another's delta. An unconfigured name watches the default pool under its own watermarks.
 - `--repo` (option, str, repeatable) — Watch this repo (owner/name) instead of the configured pool; repeatable.
 - `--mode` (option, str) — Output mode for the generated packet, overriding the profile's: rolling keeps one status-packet.json holding the latest run; archive keeps one stamped file per run under status-packets/.
-- `--read` (option, str) — Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub; db reads the signal domain's prepared views on PostgreSQL (issue #1845) — a db read that cannot answer fails named and never falls back to a stamp.
+- `--read` (option, str) — Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub.
 
 ### `gameright status rows-check`
 
@@ -2096,7 +2087,7 @@ Arguments:
 
 ### `gameright watch reconcile`
 
-The watcher's fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk's own slow cadence — no part of the watcher polls. With --pr-read FILE (a saved pull-request read for the same PR), the read's mergeable state rides the event record beside the verdict, and a settled-green PR standing conflicting fires its own named transition — 'green, unmergeable: main moved' — the reconciler's trigger (watch reconcile-act), with the remedy on the event. With --base-fact FILE (a saved base fact for the same PR: {head_sha, base_head, merge_base}, the host's compare read in the watcher's own shape), a settled red whose only failing check is the generated-surfaces job fires its own named transition — 'red, generated stale: main moved' — when the fact shows the base moved under the head, the same trigger in its generated form. The PR read's mergeable state also completes the waiting-conflicted condition for its head: a conflicting PR whose checks have not settled fires its own named transition — 'waiting, conflicted: main moved' — the same trigger in its waiting form, judged whether the read settles or not. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.
+The watcher's fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk's own slow cadence — no part of the watcher polls. With --pr-read FILE (a saved pull-request read for the same PR), the read's mergeable state rides the event record beside the verdict, and a settled-green PR standing conflicting fires its own named transition — 'green, unmergeable: main moved' — the reconciler's trigger (watch reconcile-act), with the remedy on the event. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.
 
 Arguments:
 
@@ -2104,13 +2095,12 @@ Arguments:
 - `--pr` (option, int) — The registered PR the read belongs to.
 - `--check-runs` (option, str) — A file holding the check-runs read (JSON, the get_check_runs shape: a check_runs list).
 - `--pr-read` (option, str) — A file holding the pull-request read (JSON, the pull_request_read shape) whose mergeable_state judges the event's mergeable field; without it the field stands unknown.
-- `--base-fact` (option, str) — A file holding the base fact (JSON: {head_sha, base_head, merge_base} — the head's standing sha, the base branch's standing head, and the head's merge-base with the base, from the host's compare read); without it the generated-stale condition cannot complete.
 - `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
 - `--sink` (option, str) — The event sink file to append settled events to (JSON lines).
 
 ### `gameright watch reconcile-act`
 
-The watcher's hands: perform the reconciliation a named transition triggers, for one registered PR (--repo, --pr) from a saved pull-request read (--pr-read FILE) over a checkout of its branch (--checkout DIR). On a settled-green PR standing conflicting because the base moved: merge the base branch in, re-derive the baselines at landing through the checks' own saves with --landing-with naming the incoming side, correct a claimed changelog label the chain has taken (the corrections read from the landing step's own plan), push, and record the act on the PR with its evidence — the routine case never reaches a human. On a settled-red PR failing only the generated-surfaces check with the base moved under it (the generated-stale transition), the same hands serve a clean or conflicting PR: the registry surfaces are regenerated over the merged tree on every such act, and the composed tree is read by the verify read (setup verify) before anything pushes — a tree that still stands stale pushes nothing and flags what the read names. On a PR still waiting on its checks standing conflicting (the waiting-conflicted transition), the same hands serve the conflicting PR in the same course — merge in, regenerate, re-derive, verify, push — and a content conflict the merge cannot take cleanly flags to the holder, so the holder is woken with the conflict named either way. A flag fires only for a valid issue: a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, a composed tree still stale after regeneration, or repeated reconciliation failure on the same PR; checks red on the reconciled tree flag where they settle. Writes the watch state (--state) and the sink (--sink); pushes the PR's branch.
+The watcher's hands: perform the reconciliation the green-unmergeable transition triggers, for one registered PR (--repo, --pr) from a saved pull-request read (--pr-read FILE) over a checkout of its branch (--checkout DIR). On a settled-green PR standing conflicting because the base moved: merge the base branch in, re-derive the baselines at landing through the checks' own saves with --landing-with naming the incoming side, correct a claimed changelog label the chain has taken (the corrections read from the landing step's own plan), push, and record the act on the PR with its evidence — the routine case never reaches a human. A flag fires only for a valid issue: a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, or repeated reconciliation failure on the same PR; checks red on the reconciled tree flag where they settle. Writes the watch state (--state) and the sink (--sink); pushes the PR's branch.
 
 Arguments:
 
@@ -2135,7 +2125,7 @@ Arguments:
 
 ### `gameright watch serve`
 
-Run the PR watcher's webhook endpoint until stopped: a stdlib HTTP service (--host, --port) that verifies each delivery's signature against the watch secret ($GAMERIGHT_WATCH_SECRET, or --secret-file outside the repo — never the state file, never printed, and the service refuses to start without one), folds check_run/check_suite payloads into the watch state (--state) — pull_request payloads fold their mergeable fact beside the verdict, and a settled-green PR standing conflicting fires its own named transition, as does a conflicting PR no verdict stands fired for (the waiting-conflicted transition) — and appends each settled transition's event record to the sink (--sink, default watch-events.jsonl beside the state). Expose it through a public HTTPS front door (Tailscale Funnel in the documented setup, docs/watch.md) and point the repo's GitHub webhook at it. Local only: it executes a server and writes state and sink, and MCP refuses it.
+Run the PR watcher's webhook endpoint until stopped: a stdlib HTTP service (--host, --port) that verifies each delivery's signature against the watch secret ($GAMERIGHT_WATCH_SECRET, or --secret-file outside the repo — never the state file, never printed, and the service refuses to start without one), folds check_run/check_suite payloads into the watch state (--state) — pull_request payloads fold their mergeable fact beside the verdict, and a settled-green PR standing conflicting fires its own named transition — and appends each settled transition's event record to the sink (--sink, default watch-events.jsonl beside the state). Expose it through a public HTTPS front door (Tailscale Funnel in the documented setup, docs/watch.md) and point the repo's GitHub webhook at it. Local only: it executes a server and writes state and sink, and MCP refuses it.
 
 Arguments:
 
@@ -2401,15 +2391,14 @@ Arguments:
 
 ### `gameright signal populate`
 
-Corpus population at signal server initialization (issue #1772): the GitHub ingress's initialization act — one pass over the repository's two paginated endpoints (issues in all states, pull requests among them; issue comments whole), landing the corpus on the domain tables through the write side's own forms, with a manifest stating the measured cost. The boundary law's two cases are its whole charter: populate a new server (the default act, where the repo stands unpopulated), or catch up after an outage (--catch-up, the watermark form: only the records updated since the standing corpus's newest updated_at, GR #1802). The full re-pull (--full) stands inside the outage case as its reconciliation of last resort — the only form that sees a hard deletion. No per-question queries stand anywhere on the path, and no schedule repeats the pull.
+Corpus population at signal server initialization (issue #1772): the GitHub ingress's initialization act — one pass over the repository's two paginated endpoints (issues in all states, pull requests among them; issue comments whole), landing the corpus on the domain tables through the write side's own forms, with a manifest stating the measured cost. The boundary law's two cases are its whole charter: populate a new server (the default act, where the repo stands unpopulated), or catch up after an outage (--catch-up, the operator's explicit act). No per-question queries stand anywhere on the path, and no schedule repeats the pull.
 
 Arguments:
 
 - `--repo` (option, str) — The repo to populate, owner/name (without --deployment: the one repo; with --deployment and none named: every watched repo that stands unpopulated).
-- `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed.
-- `--deployment` (option, str) — Deployment directory: where it declares the domain layer, its declared database is the domain layer's home, and its claim boards judge the population's claim movements.
-- `--catch-up` (flag) — Catch up after an outage — the watermark form (issue #1802): pull only the records updated at or after the standing corpus's newest updated_at (the gap), landing them through the write side's own forms; the manifest states the bound it pulled under. The operator's explicit act. Where no watermark stands (a corpus landed before the tables carried updated_at), the act refuses in plain words and names the full re-pull as the cure.
-- `--full` (flag) — Pull the corpus whole even where the repo stands populated — the full re-pull, the reconciliation of last resort: the only form that sees a hard deletion, and the cure where no watermark stands. The operator's explicit act; not the catch-up's shape.
+- `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed.
+- `--deployment` (option, str) — Deployment directory: the domain home is its journal's Postgres database, and its claim boards judge the population's claim movements.
+- `--catch-up` (flag) — Pull even where the repo already stands populated — the outage case, the operator's explicit act. The pull is idempotent on the write side's natural keys, so a catch-up re-lands current state whole.
 - `--out` (option, str) — Write the manifest as JSON to this path (the lines print either way).
 
 ### `gameright signal privacy`
@@ -2524,8 +2513,8 @@ Arguments:
 - `--entry` (option, int, required) — The relay entry's id.
 - `--answer` (option, str) — The answer, stated (with --close: the closing words the waiter reads as its answer).
 - `--close` (flag) — Close the entry by hand instead of answering it: an answer-shaped write, never a silent end.
-- `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed.
-- `--deployment` (option, str) — Deployment directory: where it declares the domain layer, its declared database is the domain layer's home.
+- `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed.
+- `--deployment` (option, str) — Deployment directory: the domain home is its journal's Postgres database.
 
 ### `gameright signal relay-ask`
 
@@ -2539,8 +2528,8 @@ Arguments:
 - `--relay-id` (option, int) — Re-attach to a standing entry by its id: the entry returns as it stands, answered or waiting.
 - `--no-wait` (flag) — Write the ask and return with the entry standing — the wait re-enters by re-firing the ask.
 - `--timeout` (option, float) — The wait's bound in seconds (default: no bound). Reaching it cuts the call, never the wait: the entry and the flag stand.
-- `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed.
-- `--deployment` (option, str) — Deployment directory: where it declares the domain layer, its declared database is the domain layer's home.
+- `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed.
+- `--deployment` (option, str) — Deployment directory: the domain home is its journal's Postgres database.
 
 ### `gameright signal serve`
 
@@ -2570,8 +2559,8 @@ Arguments:
 - `--tz` (option, str) — The deployment's display timezone, an IANA name (default: UTC; signal times render in it).
 - `--flag-receiver` (option, str) — The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk).
 - `--journal-backend` (option, str) — Journal store: postgres, the flagship store (issue #1091), or sqlite, the afterthought backend for a small standalone deployment.
-- `--journal-dsn` (option, str) — The Postgres DSN (with --journal-backend postgres); may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Written to deployment.json; never printed.
-- `--domain-init` (flag) — Declare the domain layer (issue #1772): the deployment serves on the domain layer, its data stood by the setup act's initialization — the operator's populate command at stand-up, which setup's output names; the serve's startup takes no part in it — it polls the state and the page is ready (issue #1834). Recorded as deployment.json's domain_init; a deployment whose database is not Postgres cannot honour it and setup refuses in plain words.
+- `--journal-dsn` (option, str) — The Postgres DSN (with --journal-backend postgres); may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Written to deployment.json; never printed.
+- `--domain-init` (flag) — Declare corpus population at initialization (issue #1772): the deployment's serve stands the domain schema on its Postgres database and populates each watched repo that stands unpopulated, before the endpoint serves. Recorded as deployment.json's domain_init; a deployment on a non-Postgres journal cannot honour it and its serve refuses in plain words.
 
 ### `gameright signal staffing`
 
