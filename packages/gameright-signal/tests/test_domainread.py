@@ -53,9 +53,10 @@ class DomainReadShapeTests(unittest.TestCase):
         self.assertEqual(
             set(domainread.PANEL_NAMES),
             {
-                "workers", "issues", "pull_requests", "triggers",
-                "flag_stops", "work_records", "resource_entries",
-                "worktree_entries", "figures", "relations", "state",
+                "workers", "issues", "groupings", "pull_requests",
+                "triggers", "flag_stops", "work_records",
+                "resource_entries", "worktree_entries", "figures",
+                "relations", "state",
             },
         )
 
@@ -176,6 +177,21 @@ class DomainReadPostgresTests(unittest.TestCase):
             " VALUES (%s, 'task:signal'), (%s, 'priority:high')",
             (self.issue, self.issue),
         )
+        # A grouping as the board authors it: an
+        # umbrella and its member standing under it by
+        # parentage — the derived grouping view carries
+        # it, ready, its member counted.
+        self.umbrella = db.execute(
+            "INSERT INTO issues (repository_id, number, title, milestone)"
+            " VALUES (%s, 1950, 'A prepared grouping', 'Signaling')"
+            " RETURNING id",
+            (self.repo,),
+        ).fetchone()[0]
+        db.execute(
+            "INSERT INTO issues (repository_id, number, title, parent_id)"
+            " VALUES (%s, 1951, 'Its member', %s)",
+            (self.repo, self.umbrella),
+        )
         self.pr = db.execute(
             "INSERT INTO pull_requests (repository_id, number, title, head,"
             " worker_id, checks) VALUES (%s, 1771, 'The read layer',"
@@ -266,10 +282,16 @@ class DomainReadPostgresTests(unittest.TestCase):
         state = rows[0][1]
         self.assertEqual(
             set(state),
-            {"workers", "issues", "pull_requests", "triggers",
+            {"workers", "issues", "groupings", "pull_requests", "triggers",
              "flag_stops", "work_records", "resources", "figures",
              "relations"},
         )
+        grouping = state["groupings"][0]
+        self.assertEqual(grouping["number"], 1950)
+        self.assertTrue(grouping["ready"])
+        self.assertEqual(grouping["members"], 1)
+        self.assertEqual(grouping["open_members"], 1)
+        self.assertEqual(grouping["claimed_members"], 0)
         worker = next(w for w in state["workers"] if w["id"] == self.seat)
         self.assertEqual(worker["desk_name"], "GameRight")
         self.assertEqual(worker["desk_id"], self.desk)

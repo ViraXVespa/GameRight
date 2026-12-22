@@ -137,37 +137,58 @@ face):
   capacity, a worker exits and its seat refills without
   a human prod. The consumer wakes on the domain
   channel; a notice naming a workers row that stands
-  finished is a freed seat, and the cycle calls the
-  assignment act for the freed seat's desk — the root
-  of the finished worker's parentage chain — and for
-  the line its finish closed (the door and the
+  finished is a freed seat, and the cycle draws the
+  next prepared grouping for the freed seat's desk —
+  the root of the finished worker's parentage chain —
+  and for the line its finish closed (the door and the
   resource gate standing on the Job the finish closed,
-  as they stood). The staged order is the act's own:
-  the assignments relation as the claim statement
-  reads it — this layer holds no second order, and the
-  loop invents none. A waiting seat is a worker under
-  the desk standing open, holding no open Job and no
-  claim, seated in standing order, one refill per freed
-  seat. The act runs in the cycle's own transaction,
-  under a savepoint, through its in-transaction form
-  (``domainassign.assign_next_in``): a seating and its
-  outcome stand or fall together, and a failed leg
-  rolls the take back while the outcome still lands.
-  The outcome stands as a delivery in the outbox,
-  addressed to the desk — ``seat.refilled`` naming the
-  seated worker, the issue, the Job, and the tree, or
-  ``seat.unfilled`` naming the reason: no seat waiting,
-  the reserve held, or the act's own leg (no claimable
-  work admitted; the desk's holds at the cap; the
-  staged head's preparation incomplete — the head
-  named, and nothing filled past it; no gate entry
+  as they stood). The draw is the Author's settlement
+  (2026-12-22: triage's product is prepared grouping
+  assignments, and autoassignment assigns from them):
+  the grouping is authored once on the board — an
+  umbrella issue whose sub-issues are its members —
+  and the layer derives its grouping view from that
+  record in the chain's standing one-way form
+  (``standing_groupings`` in the read layer;
+  ``domainassign.staged_grouping`` reads the same
+  derivation for the draw). One source of truth, per
+  her ruling: no grouping is authored in this layer,
+  and no loose card is drawn — a card standing outside
+  every grouping is not the draw's to take. The
+  grouping's readiness is read off its own record: an
+  umbrella carrying triage's unready naming stands
+  unready, and the refill names it and fills nothing
+  past it — unreadiness is triage's unfinished work,
+  never the refill's discovery. A waiting seat is a
+  worker under the desk standing open, holding no open
+  Job and no claim, seated in standing order, one
+  refill per freed seat. The draw runs in the cycle's
+  own transaction, under a savepoint, through its
+  in-transaction form
+  (``domainassign.assign_grouping_in``): the grouping
+  is taken whole — every member standing open claimed,
+  a tree per member, the line's gate taken once, a Job
+  per member — and the seating and its outcome stand
+  or fall together, a failed leg rolling the whole
+  take back while the outcome still lands. The outcome
+  stands as a delivery in the outbox, addressed to the
+  desk — ``seat.refilled`` naming the seated worker,
+  the grouping, its members, their Jobs, and their
+  trees, or ``seat.unfilled`` naming the reason: no
+  seat waiting, no grouping standing for the desk, the
+  head grouping standing unready on its record, the
+  reserve held, or the draw's own leg (the desk's
+  holds at the cap; a member standing blocked or
+  otherwise unclaimable in its own right; a member's
+  preparation incomplete — the member named, and
+  nothing filled past the grouping; no gate entry
   standing; a concurrent take). The reserve is the
   cap's last seat: the loop refills while the desk's
   holds after the refill would stand at or below
   cap − 1, and the refill that would take the last
-  seat proceeds only when the staged head stands
-  priority (its issue's labels carry the board's
-  priority vocabulary) — where no cap stands on the
+  seat proceeds only when the grouping stands priority
+  (the board's priority vocabulary standing on the
+  umbrella or any member) — where no cap stands on the
   admitting entry, no reserve stands either. The
   relay's parked state composes by its standing form
   (GR #1821): a worker carrying ``direction_relay_id``
@@ -954,12 +975,15 @@ class WiringConsumer(WakeReread):
 class Refilled:
     """One freed seat the loop filled: the worker whose
     finish freed it, the seat that took the refill, the
-    issue it stands on, and the Job the act opened."""
+    grouping it took whole (its umbrella's ref), the
+    members it stands on, and the Jobs the draw opened
+    — one per member, in the record's order."""
 
     freed_worker: str
     seated_worker: str
-    issue_ref: str
-    job_id: int
+    grouping_ref: str
+    member_refs: tuple
+    job_ids: tuple
 
 
 @dataclass
@@ -991,16 +1015,16 @@ class RefillResult:
 
 
 #: The board's priority vocabulary, as the issues carry
-#: it: a staged head wearing either label stands
-#: priority work, and priority work alone takes the
-#: reserve seat.
+#: it: a grouping wearing either label — on its
+#: umbrella or any member — stands priority work, and
+#: priority work alone takes the reserve seat.
 PRIORITY_LABELS = ("priority:high", "priority:critical")
 
 
 class RefillConsumer(WakeReread):
     """The seat-refill loop in the domain layer
     (GR #1826): a worker's finish write wakes the loop,
-    and the freed seat's refill is the assignment act
+    and the freed seat's refill is the grouping draw
     called for its desk, its outcome standing in the
     outbox.
 
@@ -1010,7 +1034,7 @@ class RefillConsumer(WakeReread):
     (a start) moves nothing, and a notice naming another
     table is counted, not acted on. The cycle's
     transaction carries the whole act per finish: the
-    reads that judge it, the act itself under a
+    reads that judge it, the draw itself under a
     savepoint, and the outcome row — so the seating and
     its record stand or fall together."""
 
@@ -1090,15 +1114,47 @@ class RefillConsumer(WakeReread):
             (repository_id,))
         return row["name"] if row else ""
 
-    def _head_ref(self, seating):
-        repo = self._repo_name(seating.head_repository_id)
-        return f"{repo}#{seating.head_issue_number}"
+    def _member_ref(self, repository_id, number):
+        return f"{self._repo_name(repository_id)}#{number}"
 
-    def _stands_priority(self, issue_id):
+    def _grouping_priority(self, grouping):
+        """The grouping stands priority when the board's
+        priority vocabulary stands on its record — the
+        umbrella or any member carrying it, read off the
+        derived labels."""
+        ids = [grouping.umbrella_id]
+        ids += [m.issue_id for m in grouping.members]
         rows = self._rows(
-            "SELECT label FROM issue_labels WHERE issue_id = %s",
-            (issue_id,))
+            "SELECT label FROM issue_labels"
+            " WHERE issue_id = ANY(%s)",
+            (ids,))
         return any(row["label"] in PRIORITY_LABELS for row in rows)
+
+    def _member_standing(self, member):
+        """The member's standing in plain words, for a
+        leg that names it: closed, blocked (its blocker
+        named), or held."""
+        row = self._row(
+            """
+            SELECT m.state, m.claimed_by,
+                   b.number AS blocked_number,
+                   b.repository_id AS blocked_repo
+            FROM issues m
+            LEFT JOIN issues b ON b.id = m.blocked_by
+            WHERE m.id = %s
+            """,
+            (member.issue_id,))
+        if row is None:
+            return "no longer stands in the record"
+        if row["claimed_by"] is not None:
+            return "stands held by a live claim"
+        if row["state"] != "open":
+            return f"stands {row['state']}"
+        if row["blocked_number"] is not None:
+            return ("stands blocked by "
+                    + self._member_ref(row["blocked_repo"],
+                                        row["blocked_number"]))
+        return "stands open and unclaimable"
 
     # -- the outcome's write --
 
@@ -1177,25 +1233,50 @@ class RefillConsumer(WakeReread):
                 f"worker holding no Job and no claim")
             return
         door, queue = self._freed_line(worker_id)
-        head = domainassign.staged_head(
+        grouping = domainassign.staged_grouping(
             self.db, int(seat["id"]), door=door)
-        if (head is not None and head.seat_cap is not None
-                and head.seat_cap - 1 <= head.holds < head.seat_cap
-                and not self._stands_priority(head.issue_id)):
+        if grouping is None:
+            self._unfilled(
+                result, desk, freed, source_key, "no-grouping",
+                f"{freed['name']}'s seat stands unfilled: no "
+                f"prepared grouping stands for {desk} on "
+                f"triage's record — the draw takes groupings "
+                f"whole, and none stands for the desk")
+            return
+        umbrella_ref = self._member_ref(
+            grouping.umbrella_repository_id, grouping.umbrella_number)
+        if not grouping.ready:
+            self._unfilled(
+                result, desk, freed, source_key, "grouping-unready",
+                f"{freed['name']}'s seat stands unfilled: the "
+                f"grouping {umbrella_ref} stands named unready "
+                f"on its record at triage — its preparation is "
+                f"triage's unfinished work, and the refill "
+                f"fills nothing past it",
+                {"grouping_ref": umbrella_ref,
+                 "grouping_issue_id": grouping.umbrella_id})
+            return
+        open_count = len(grouping.open_members)
+        if (grouping.seat_cap is not None
+                and grouping.holds < grouping.seat_cap
+                and grouping.holds + open_count == grouping.seat_cap
+                and not self._grouping_priority(grouping)):
             self._unfilled(
                 result, desk, freed, source_key, "reserve",
                 f"{freed['name']}'s seat stands unfilled: "
-                f"{desk}'s holds stand at {head.holds} of its "
-                f"cap {head.seat_cap} — the last seat stands "
-                f"in reserve for priority work, and the staged "
-                f"head {self._repo_name(head.repository_id)}"
-                f"#{head.issue_number} does not stand priority",
-                {"head_issue_id": head.issue_id})
+                f"{desk}'s holds stand at {grouping.holds} of "
+                f"its cap {grouping.seat_cap} — the grouping "
+                f"{umbrella_ref} would take the last seat, "
+                f"which stands in reserve for priority work, "
+                f"and the grouping does not stand priority",
+                {"grouping_ref": umbrella_ref,
+                 "grouping_issue_id": grouping.umbrella_id})
             return
         self.db.execute("SAVEPOINT refill_act")
         try:
-            seating = domainassign.assign_next_in(
-                self.db, int(seat["id"]), door=door, queue=queue)
+            seating = domainassign.assign_grouping_in(
+                self.db, int(seat["id"]), grouping,
+                door=door, queue=queue)
         except domainassign.AssignmentRefusal as refusal:
             self.db.execute("ROLLBACK TO SAVEPOINT refill_act")
             self.db.execute("RELEASE SAVEPOINT refill_act")
@@ -1204,56 +1285,76 @@ class RefillConsumer(WakeReread):
                 f"{freed['name']}'s seat stands unfilled: "
                 f"{refusal}")
             return
-        if seating.assignment is None:
+        if not seating.assignments:
             self.db.execute("ROLLBACK TO SAVEPOINT refill_act")
             self.db.execute("RELEASE SAVEPOINT refill_act")
+            member = next(
+                (m for m in grouping.members
+                 if m.issue_id == seating.member_issue_id), None)
+            member_ref = self._member_ref(
+                seating.member_repository_id,
+                seating.member_issue_number)
             detail = {
-                domainassign.LEG_NO_WORK: (
-                    f"no claimable work stands admitted for "
-                    f"{desk} — the seat stands unfilled"),
                 domainassign.LEG_AT_CAP: (
-                    f"{desk}'s holds stand at the admitting "
-                    f"entry's seat cap — the act takes no more"),
+                    f"the grouping {umbrella_ref} would carry "
+                    f"{desk}'s holds past the admitting entry's "
+                    f"seat cap — the draw takes no more"),
                 domainassign.LEG_CONTENDED: (
-                    f"the staged head {self._head_ref(seating)} "
-                    f"stood under a concurrent take — the seat "
-                    f"stands unfilled this wake"),
+                    f"the grouping {umbrella_ref}'s member "
+                    f"{member_ref} stood under a concurrent "
+                    f"take — the seat stands unfilled this wake"),
+                domainassign.LEG_MEMBER_STANDING: (
+                    f"the grouping {umbrella_ref}'s member "
+                    f"{member_ref} "
+                    f"{self._member_standing(member) if member else 'no longer stands claimable'}"
+                    f" — the grouping seats whole or not at "
+                    f"all, and the refill fills nothing past it"),
                 domainassign.LEG_HEAD_UNPREPARED: (
-                    f"the staged head {self._head_ref(seating)} "
-                    f"stands claimable but no prepped worktree "
-                    f"stands for its repository — its preparation "
-                    f"is incomplete, and the refill fills "
-                    f"nothing past it"),
+                    f"the grouping {umbrella_ref}'s member "
+                    f"{member_ref} stands claimable but no "
+                    f"prepped worktree stands for its "
+                    f"repository — its preparation is "
+                    f"incomplete, and the refill fills nothing "
+                    f"past the grouping"),
                 domainassign.LEG_GATE_EMPTY: (
                     f"no entry stands queued in the {queue} "
                     f"queue for the freed seat's line — the "
                     f"seat stands unfilled"),
             }[seating.leg]
-            extra = {}
-            if seating.head_issue_id is not None:
-                extra = {"head_issue_id": seating.head_issue_id}
+            extra = {"grouping_ref": umbrella_ref,
+                     "grouping_issue_id": grouping.umbrella_id}
+            if seating.member_issue_id is not None:
+                extra["member_issue_id"] = seating.member_issue_id
             self._unfilled(
                 result, desk, freed, source_key, seating.leg,
                 f"{freed['name']}'s seat stands unfilled: {detail}",
                 extra)
             return
         self.db.execute("RELEASE SAVEPOINT refill_act")
-        got = seating.assignment
-        ref = (f"{self._repo_name(got.repository_id)}"
-               f"#{got.issue_number}")
+        member_refs = tuple(
+            self._member_ref(got.repository_id, got.issue_number)
+            for got in seating.assignments)
+        job_ids = tuple(got.job_id for got in seating.assignments)
+        trees = [got.worktree_name for got in seating.assignments]
         self._record(
             result, desk, "seat.refilled",
             f"{freed['name']}'s seat refilled: {seat['name']} "
-            f"takes {ref} (Job {got.job_id}, tree "
-            f"{got.worktree_name})",
+            f"takes the grouping {umbrella_ref} whole — "
+            f"{', '.join(member_refs)} (Jobs "
+            f"{', '.join(str(j) for j in job_ids)}, trees "
+            f"{', '.join(trees)})",
             {"freed_worker": freed["name"],
              "freed_worker_id": int(freed["id"]),
              "seated_worker": seat["name"],
              "seated_worker_id": int(seat["id"]),
-             "issue_ref": ref, "job_id": got.job_id,
-             "worktree": got.worktree_name,
+             "grouping_ref": umbrella_ref,
+             "grouping_issue_id": grouping.umbrella_id,
+             "member_refs": list(member_refs),
+             "job_ids": list(job_ids),
+             "worktrees": trees,
              "source_key": source_key},
-            Refilled(freed["name"], seat["name"], ref, got.job_id))
+            Refilled(freed["name"], seat["name"], umbrella_ref,
+                     member_refs, job_ids))
 
     # -- the cycle --
 

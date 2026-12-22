@@ -2544,37 +2544,56 @@ three consumers left open — from a worker's finish to
 the refill of its seat, which until this build stood
 prod-driven. The refill consumer wakes on the domain
 channel; a notice naming a workers row that stands
-finished is a freed seat, and the cycle calls the
-assignment act (in its in-transaction form,
-`assign_next_in` in `domainassign.py`, under a
-savepoint in the cycle's own transaction) for the
-freed seat's desk and for the line its finish closed —
-the door and the resource gate standing on the Job the
-finish closed. The staged order is the act's own: the
-assignments relation as the claim statement reads it,
-and no second order stands anywhere in the layer. A
-waiting seat is a worker under the desk standing open,
-holding no open Job and no claim, seated in standing
-order, one refill per freed seat. The outcome stands
-as a delivery in the outbox, addressed to the desk:
-`seat.refilled` (the seated worker, the issue, the
-Job, the tree) or `seat.unfilled` with the reason
-named — no seat waiting; the reserve held (the cap's
-last seat refills only when the staged head stands
-priority, by its issue's labels); or the act's own leg
-(no claimable work admitted, the desk's holds at the
-cap, the staged head's preparation incomplete — the
-head named, and nothing filled past it — no gate entry
-standing, a concurrent take). The relay's parked state
-composes by its standing form (GR #1821): a closing
-worker carrying the relay flag triggers no refill, and
-a parked worker is never a candidate. A re-wake of the
-same finish dedupes against the standing outcome row;
-a finish no desk's relation names writes no row and
-stands named in the cycle's result. The loop is
-notice-driven like its siblings: a finish whose notice
-no listener stood for leaves its seat to the desk's
-hand.
+finished is a freed seat, and the cycle draws the next
+prepared grouping for the freed seat's desk and for
+the line its finish closed — the door and the resource
+gate standing on the Job the finish closed. The draw
+is triage's product (the Author's settlement,
+2026-12-22: prepared grouping assignments as part of
+triage): a grouping is authored once on the board —
+an umbrella issue whose sub-issues are its members —
+and the layer derives its grouping view from that
+record in the chain's standing one-way form
+(`standing_groupings` in the read layer;
+`staged_grouping` and `assign_grouping_in` in
+`domainassign.py`). One source of truth, per her
+ruling on the revision: no grouping is authored in
+the layer, and no loose card is drawn — the draw
+takes the first grouping standing for the desk in the
+record's order, whole: every member standing open
+claimed, a tree per member, the line's gate taken
+once, a Job per member, the members' acts standing or
+falling together. Its readiness is read off its own
+record: an umbrella carrying triage's unready naming
+(the label `grouping:unready`) stands unready, and
+the refill names it and fills nothing past it —
+unreadiness is triage's unfinished work, never the
+refill's discovery. A waiting seat is a worker under
+the desk standing open, holding no open Job and no
+claim, seated in standing order, one refill per freed
+seat. The outcome stands as a delivery in the outbox,
+addressed to the desk: `seat.refilled` (the seated
+worker, the grouping, its members, their Jobs, their
+trees) or `seat.unfilled` with the reason named — no
+seat waiting; no grouping standing for the desk; the
+head grouping standing unready; the reserve held (the
+cap's last seat refills only when the grouping stands
+priority, by the board's priority vocabulary standing
+on its umbrella or any member); or the draw's own leg
+(the desk's holds at the cap, a member standing
+blocked or otherwise unclaimable in its own right, a
+member's preparation incomplete — the member named,
+and nothing filled past the grouping — no gate entry
+standing, a concurrent take). The relay's parked
+state composes by its standing form (GR #1821): a
+closing worker carrying the relay flag triggers no
+refill, and a parked worker is never a candidate. A
+re-wake of the same finish dedupes against the
+standing outcome row; a finish no desk's relation
+names writes no row and stands named in the cycle's
+result. The loop is notice-driven like its siblings:
+a finish whose notice no listener stood for leaves
+its seat to the desk's hand.
 
 What this build does not carry: the live deployment's
 cutover (GR #1769 — no live consumer is swapped and no

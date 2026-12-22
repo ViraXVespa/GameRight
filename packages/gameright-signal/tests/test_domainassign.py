@@ -554,37 +554,184 @@ class DomainAssignPostgresTests(unittest.TestCase):
         self.db.rollback()
         self.assertIsNotNone(seating.assignment)
 
-    def test_staged_head_reads_the_pick_without_taking(self):
+    def _grouping(self, repo, umbrella_number, member_numbers,
+                  unready=False):
+        """A grouping as the board authors it: an
+        umbrella issue and its members standing under
+        it by the derived parentage, the umbrella
+        carrying triage's unready naming where named."""
+        umbrella = self._issue(repo, umbrella_number)
+        if unready:
+            self.db.execute(
+                "INSERT INTO issue_labels (issue_id, label)"
+                " VALUES (%s, %s)",
+                (umbrella, domainassign.GROUPING_UNREADY_LABEL),
+            )
+        members = []
+        for number in member_numbers:
+            member = self._issue(repo, number)
+            self.db.execute(
+                "UPDATE issues SET parent_id = %s WHERE id = %s",
+                (umbrella, member),
+            )
+            members.append(member)
+        self.db.commit()
+        return umbrella, members
+
+    def test_staged_grouping_reads_the_draw_without_taking(self):
         root = self._worker("GameRight desk")
         seat = self._worker("seat-a", parent=root)
         repo = self._repo()
-        self._assign_entry(root, repo=repo, cap=3)
+        self._assign_entry(root, repo=repo, cap=5)
+        loose = self._issue(repo, 1766)
         self.db.commit()
-        self.assertIsNone(domainassign.staged_head(self.db, seat))
-        first = self._issue(repo, 1766)
-        second = self._issue(repo, 1767)
-        self._tree(repo, "wt-1")
-        self._tree(repo, "wt-2")
-        self.db.commit()
-        head = domainassign.staged_head(self.db, seat)
-        self.assertEqual(head.issue_id, first)
-        self.assertEqual(head.issue_number, 1766)
-        self.assertEqual(head.repository_id, repo)
+        # A loose card is not a grouping: the draw
+        # reads none standing.
+        self.assertIsNone(domainassign.staged_grouping(self.db, seat))
+        umbrella, members = self._grouping(repo, 1900, [1901, 1902])
+        head = domainassign.staged_grouping(self.db, seat)
+        self.assertEqual(head.umbrella_id, umbrella)
+        self.assertEqual(head.umbrella_number, 1900)
+        self.assertTrue(head.ready)
+        self.assertEqual(
+            [m.issue_id for m in head.members], members)
+        self.assertEqual(
+            [m.issue_id for m in head.open_members], members)
         self.assertEqual(head.desk, "GameRight")
-        self.assertEqual(head.seat_cap, 3)
+        self.assertEqual(head.seat_cap, 5)
         self.assertEqual(head.holds, 0)
         # The read took nothing.
         self.assertEqual(
             self.db.execute(
-                "SELECT claimed_by FROM issues WHERE id = %s", (first,)
+                "SELECT claimed_by FROM issues WHERE id = %s",
+                (members[0],)
             ).fetchone()[0],
             None,
         )
-        got = domainassign.assign_next(self.db, seat)
-        self.assertEqual(got.issue_id, first)
-        head = domainassign.staged_head(self.db, seat)
-        self.assertEqual(head.issue_id, second)
-        self.assertEqual(head.holds, 1)
+        # A member standing claimed is a grouping
+        # already taken: it leaves the draw, and no
+        # grouping stands in its place here.
+        holder = self._worker("seat-b", parent=root)
+        self.db.execute(
+            "UPDATE issues SET claimed_by = %s,"
+            " claimed_at = clock_timestamp() WHERE id = %s",
+            (holder, members[0]),
+        )
+        self.db.commit()
+        self.assertIsNone(domainassign.staged_grouping(self.db, seat))
+        self.assertEqual(
+            self.db.execute(
+                "SELECT claimed_by FROM issues WHERE id = %s",
+                (loose,)
+            ).fetchone()[0],
+            None,
+        )
+
+    def test_staged_grouping_reads_readiness_off_the_record(self):
+        root = self._worker("GameRight desk")
+        seat = self._worker("seat-a", parent=root)
+        repo = self._repo()
+        self._assign_entry(root, repo=repo)
+        umbrella, _members = self._grouping(
+            repo, 1910, [1911], unready=True)
+        head = domainassign.staged_grouping(self.db, seat)
+        self.assertEqual(head.umbrella_id, umbrella)
+        self.assertFalse(head.ready)
+        # The naming lifted on the board, the grouping
+        # stands prepared — the read follows the record.
+        self.db.execute(
+            "DELETE FROM issue_labels WHERE issue_id = %s",
+            (umbrella,))
+        self.db.commit()
+        head = domainassign.staged_grouping(self.db, seat)
+        self.assertTrue(head.ready)
+
+    def test_assign_grouping_in_takes_the_grouping_whole(self):
+        root = self._worker("GameRight desk")
+        seat = self._worker("seat-a", parent=root)
+        repo = self._repo()
+        self._assign_entry(root, repo=repo)
+        _umbrella, members = self._grouping(repo, 1920, [1921, 1922])
+        trees = [self._tree(repo, "wt-1"), self._tree(repo, "wt-2")]
+        self.db.commit()
+        grouping = domainassign.staged_grouping(self.db, seat)
+        seating = domainassign.assign_grouping_in(self.db, seat, grouping)
+        self.assertIsNone(seating.leg)
+        self.assertEqual(
+            [a.issue_id for a in seating.assignments], members)
+        # The take stands in this transaction only: the
+        # caller's rollback undoes the whole grouping —
+        # every claim, tree, and Job together.
+        self.db.rollback()
+        for member in members:
+            self.assertEqual(
+                self.db.execute(
+                    "SELECT claimed_by FROM issues WHERE id = %s",
+                    (member,)
+                ).fetchone()[0],
+                None,
+            )
+        self.assertEqual(
+            self.db.execute("SELECT count(*) FROM work_records")
+            .fetchone()[0],
+            0,
+        )
+        # The caller's commit stands it, whole: both
+        # claims, both Jobs, both trees named back.
+        grouping = domainassign.staged_grouping(self.db, seat)
+        seating = domainassign.assign_grouping_in(self.db, seat, grouping)
+        self.db.commit()
+        self.assertEqual(len(seating.assignments), 2)
+        for assignment, member, tree in zip(
+                seating.assignments, members, trees):
+            self.assertEqual(assignment.issue_id, member)
+            self.assertEqual(
+                self.db.execute(
+                    "SELECT claimed_by FROM issues WHERE id = %s",
+                    (member,)
+                ).fetchone()[0],
+                seat,
+            )
+            self.assertEqual(
+                self.db.execute(
+                    "SELECT state, job_id FROM worktree_queue"
+                    " WHERE id = %s", (tree,)
+                ).fetchone(),
+                ("taken", assignment.job_id),
+            )
+
+    def test_assign_grouping_in_falls_together_on_a_member_leg(self):
+        root = self._worker("GameRight desk")
+        seat = self._worker("seat-a", parent=root)
+        repo = self._repo()
+        self._assign_entry(root, repo=repo)
+        _umbrella, members = self._grouping(repo, 1930, [1931, 1932])
+        # One tree for two members: the second member's
+        # take stands on the head-unprepared leg, and
+        # the first member's claim falls with the
+        # caller's rollback — the grouping is never
+        # seated in part.
+        self._tree(repo, "wt-1")
+        self.db.commit()
+        grouping = domainassign.staged_grouping(self.db, seat)
+        seating = domainassign.assign_grouping_in(self.db, seat, grouping)
+        self.db.rollback()
+        self.assertEqual(seating.assignments, ())
+        self.assertEqual(seating.leg, domainassign.LEG_HEAD_UNPREPARED)
+        self.assertEqual(seating.member_issue_id, members[1])
+        for member in members:
+            self.assertEqual(
+                self.db.execute(
+                    "SELECT claimed_by FROM issues WHERE id = %s",
+                    (member,)
+                ).fetchone()[0],
+                None,
+            )
+        self.assertEqual(
+            self.db.execute("SELECT count(*) FROM work_records")
+            .fetchone()[0],
+            0,
+        )
 
     def test_the_queue_takes_stand_as_their_own_acts(self):
         repo = self._repo()

@@ -25,7 +25,14 @@ parked worker's finish triggers no refill and a
 parked seat is never the candidate; the freed seat's
 gate rides the refill; a re-woken finish dedupes
 against its standing outcome; and a finish no
-relation names writes no row. No consumer holds a
+relation names writes no row. The refill's draw is
+the grouping (the Author's settlement, GR #1826):
+a finish refills the seat with the next prepared
+grouping whole, its order triage's, its readiness
+read off the grouping's own record; a grouping
+standing unready names itself and fills nothing past
+it; no grouping standing names itself too, and loose
+cards are never the draw's. No consumer holds a
 GitHub reader or a journal — the shape tests pin the
 imports.
 """
@@ -40,6 +47,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal import (  # noqa: E402
+    domainassign,
     domainconsume,
     domainread,
     domainschema,
@@ -635,6 +643,29 @@ class DomainRefillPostgresTests(unittest.TestCase):
         self.db.commit()
         return tree
 
+    def _grouping(self, umbrella_number, member_numbers, repo=None,
+                  unready=False, member_labels=None):
+        """A prepared grouping assignment as triage
+        authors it on the board: an umbrella issue and
+        its members standing under it by parentage, the
+        umbrella carrying the unready naming where
+        triage's preparation stands unfinished."""
+        labels = ((domainassign.GROUPING_UNREADY_LABEL,)
+                  if unready else ())
+        umbrella = self._issue(umbrella_number, repo=repo, labels=labels)
+        members = []
+        for index, number in enumerate(member_numbers):
+            member = self._issue(
+                number, repo=repo,
+                labels=(member_labels or {}).get(index, ()))
+            self.db.execute(
+                "UPDATE issues SET parent_id = %s WHERE id = %s",
+                (umbrella, member),
+            )
+            members.append(member)
+        self.db.commit()
+        return umbrella, members
+
     def _working(self, seat, issue, door="", gate=None):
         """A seat at work: its claim on the issue (where
         ``claim`` stands) and its open Job, carrying the
@@ -721,7 +752,8 @@ class DomainRefillPostgresTests(unittest.TestCase):
         seat_c = self._seat("gr-seat-c")
         first = self._issue(1826)
         second = self._issue(1827)
-        third = self._issue(1828)
+        _umbrella, members = self._grouping(1900, [1828])
+        third = members[0]
         self._tree("wt-3")
         self._working(seat_a, first)
         self._working(seat_b, second)
@@ -738,7 +770,8 @@ class DomainRefillPostgresTests(unittest.TestCase):
         refill = result.refilled[0]
         self.assertEqual(refill.freed_worker, "gr-seat-a")
         self.assertEqual(refill.seated_worker, "gr-seat-c")
-        self.assertEqual(refill.issue_ref, "GameRight#1828")
+        self.assertEqual(refill.grouping_ref, "GameRight#1900")
+        self.assertEqual(refill.member_refs, ("GameRight#1828",))
         # The seating stands in the record: the claim,
         # the open Job, the tree taken and named back.
         self.assertEqual(
@@ -751,7 +784,7 @@ class DomainRefillPostgresTests(unittest.TestCase):
         self.assertEqual(
             self._one("SELECT state, job_id FROM worktree_queue"
                       " WHERE id = %s", (job[1],)),
-            ("taken", refill.job_id))
+            ("taken", refill.job_ids[0]))
         # The finisher's claim cleared at its finish
         # (GR #1823) and the refill did not re-take the
         # closed work.
@@ -767,8 +800,9 @@ class DomainRefillPostgresTests(unittest.TestCase):
         self.assertIn("gr-seat-c", summary)
         self.assertEqual(refs["freed_worker"], "gr-seat-a")
         self.assertEqual(refs["seated_worker"], "gr-seat-c")
-        self.assertEqual(refs["issue_ref"], "GameRight#1828")
-        self.assertEqual(refs["job_id"], refill.job_id)
+        self.assertEqual(refs["grouping_ref"], "GameRight#1900")
+        self.assertEqual(refs["member_refs"], ["GameRight#1828"])
+        self.assertEqual(refs["job_ids"], list(refill.job_ids))
 
     def test_the_reserve_seat_refills_only_on_priority_work(self):
         self._entry(cap=2)
@@ -779,13 +813,14 @@ class DomainRefillPostgresTests(unittest.TestCase):
         done = self._issue(1831, state="closed")
         self._claimless_job(finisher, done)
         waiting = self._seat("gr-waiting")
-        head = self._issue(1832)
+        _umbrella, members = self._grouping(1901, [1832])
+        head = members[0]
         self._tree("wt-1")
         consumer = self._consumer()
         # The desk's holds stand at cap − 1 (the
         # finisher's claimless finish moves no hold):
         # the refill would take the reserve seat, and
-        # the staged head does not stand priority.
+        # the grouping does not stand priority.
         self._finish("gr-finisher")
         result = self._wake(consumer)
         self.assertEqual(result.refilled, [])
@@ -797,8 +832,9 @@ class DomainRefillPostgresTests(unittest.TestCase):
         rows = self._outcomes("seat.unfilled")
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][3]["reason"], "reserve")
-        # The same world with the head standing priority:
-        # the reserve seat is its to take.
+        # The same world with the grouping standing
+        # priority (the vocabulary on its member): the
+        # reserve seat is its to take.
         self.db.execute(
             "INSERT INTO issue_labels (issue_id, label)"
             " VALUES (%s, 'priority:high')", (head,))
@@ -828,19 +864,26 @@ class DomainRefillPostgresTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertIn("no seat stands waiting", rows[0][2])
 
-    def test_no_claimable_work_stands_named(self):
+    def test_no_grouping_stands_named(self):
         self._entry()
         worker = self._seat("gr-worker")
         done = self._issue(1834, state="closed")
         self._claimless_job(worker, done)
         self._seat("gr-waiting")
+        # Claimable work stands on the board, loose: the
+        # draw takes groupings whole, and a card outside
+        # every grouping is not its to take.
+        loose = self._issue(1855)
         self._tree("wt-1")
         consumer = self._consumer()
         self._finish("gr-worker")
         result = self._wake(consumer)
         self.assertEqual(result.refilled, [])
         self.assertEqual(len(result.unfilled), 1)
-        self.assertEqual(result.unfilled[0].reason, "no-work")
+        self.assertEqual(result.unfilled[0].reason, "no-grouping")
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (loose,)), (None,))
 
     def test_the_head_unprepared_stands_named_and_nothing_fills_past_it(self):
         other = self.db.execute(
@@ -854,8 +897,12 @@ class DomainRefillPostgresTests(unittest.TestCase):
         done = self._issue(1835, state="closed")
         self._claimless_job(worker, done)
         self._seat("gr-waiting")
-        head = self._issue(1836)  # GameRight's head: no tree prepped
-        ready = self._issue(1837, repo=other)
+        # The head grouping's member: no tree prepped
+        # for its repository.
+        _u1, members = self._grouping(1902, [1836])
+        head = members[0]
+        _u2, ready_members = self._grouping(1903, [1837], repo=other)
+        ready = ready_members[0]
         ready_tree = self._tree("wt-other", repo=other)
         consumer = self._consumer()
         self._finish("gr-worker")
@@ -866,8 +913,9 @@ class DomainRefillPostgresTests(unittest.TestCase):
         self.assertEqual(unfilled.reason, "head-unprepared")
         self.assertIn("GameRight#1836", unfilled.detail)
         self.assertIn("preparation is incomplete", unfilled.detail)
-        # Nothing filled past the head: the ready work
-        # in the other repository stands untouched.
+        # Nothing filled past the grouping: the ready
+        # grouping in the other repository stands
+        # untouched.
         self.assertEqual(
             self._one("SELECT claimed_by FROM issues WHERE id = %s",
                       (ready,)), (None,))
@@ -887,7 +935,8 @@ class DomainRefillPostgresTests(unittest.TestCase):
         done = self._issue(1839, state="closed")
         self._claimless_job(finisher, done)
         self._seat("gr-waiting")
-        head = self._issue(1840)
+        _umbrella, members = self._grouping(1904, [1840])
+        head = members[0]
         self._tree("wt-1")
         consumer = self._consumer()
         self._finish("gr-finisher")
@@ -909,7 +958,8 @@ class DomainRefillPostgresTests(unittest.TestCase):
             (parked,))
         self.db.commit()
         self._seat("gr-waiting")
-        head = self._issue(1842)
+        _umbrella, members = self._grouping(1905, [1842])
+        head = members[0]
         self._tree("wt-1")
         consumer = self._consumer()
         self._finish("gr-parked")
@@ -933,7 +983,8 @@ class DomainRefillPostgresTests(unittest.TestCase):
             (parked,))
         self.db.commit()
         younger = self._seat("gr-younger")
-        head = self._issue(1844)
+        _umbrella, members = self._grouping(1906, [1844])
+        head = members[0]
         self._tree("wt-1")
         consumer = self._consumer()
         self._finish("gr-worker")
@@ -960,7 +1011,8 @@ class DomainRefillPostgresTests(unittest.TestCase):
         )
         self.db.commit()
         waiting = self._seat("gr-waiting")
-        head = self._issue(1846)
+        _umbrella, members = self._grouping(1907, [1846])
+        head = members[0]
         self._tree("wt-1")
         consumer = self._consumer()
         # No entry stands queued in the freed seat's
@@ -1018,7 +1070,7 @@ class DomainRefillPostgresTests(unittest.TestCase):
         done = self._issue(1847, state="closed")
         self._claimless_job(worker, done)
         self._seat("gr-waiting")
-        self._issue(1848)
+        self._grouping(1908, [1848])
         self._tree("wt-1")
         consumer = self._consumer()
         self._finish("gr-worker")
@@ -1039,6 +1091,212 @@ class DomainRefillPostgresTests(unittest.TestCase):
         self.assertEqual(
             self._one("SELECT count(*) FROM work_records"
                       " WHERE finished_at IS NULL"), (1,))
+
+    def test_a_grouping_seats_whole(self):
+        self._entry()
+        worker = self._seat("gr-worker")
+        done = self._issue(1849, state="closed")
+        self._claimless_job(worker, done)
+        waiting = self._seat("gr-waiting")
+        _umbrella, members = self._grouping(1910, [1850, 1851, 1852])
+        for index in range(3):
+            self._tree(f"wt-{index + 1}")
+        consumer = self._consumer()
+        self._finish("gr-worker")
+        result = self._wake(consumer)
+        self.assertEqual(result.unfilled, [])
+        self.assertEqual(len(result.refilled), 1)
+        refill = result.refilled[0]
+        self.assertEqual(refill.grouping_ref, "GameRight#1910")
+        self.assertEqual(
+            refill.member_refs,
+            ("GameRight#1850", "GameRight#1851", "GameRight#1852"))
+        self.assertEqual(len(refill.job_ids), 3)
+        # Every member stands claimed by the seat, each
+        # with its own open Job and its own tree taken.
+        for member in members:
+            self.assertEqual(
+                self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                          (member,)), (waiting,))
+        jobs = self.db.execute(
+            "SELECT issue_id FROM work_records"
+            " WHERE worker_id = %s AND finished_at IS NULL"
+            " ORDER BY id", (waiting,)).fetchall()
+        self.assertEqual([j[0] for j in jobs], members)
+        rows = self._outcomes("seat.refilled")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][3]["grouping_ref"], "GameRight#1910")
+        self.assertEqual(
+            rows[0][3]["member_refs"],
+            ["GameRight#1850", "GameRight#1851", "GameRight#1852"])
+        self.assertEqual(len(rows[0][3]["job_ids"]), 3)
+
+    def test_an_unready_grouping_stands_named_and_fills_nothing_past_it(self):
+        self._entry()
+        worker = self._seat("gr-worker")
+        done = self._issue(1853, state="closed")
+        self._claimless_job(worker, done)
+        self._seat("gr-waiting")
+        _u1, unready_members = self._grouping(
+            1911, [1854], unready=True)
+        _u2, ready_members = self._grouping(1912, [1855])
+        self._tree("wt-1")
+        consumer = self._consumer()
+        self._finish("gr-worker")
+        result = self._wake(consumer)
+        self.assertEqual(result.refilled, [])
+        self.assertEqual(len(result.unfilled), 1)
+        unfilled = result.unfilled[0]
+        self.assertEqual(unfilled.reason, "grouping-unready")
+        self.assertIn("GameRight#1911", unfilled.detail)
+        self.assertIn("triage's unfinished work", unfilled.detail)
+        # Nothing filled past it: the ready grouping
+        # behind it stands untouched, and the unready
+        # grouping's own member stands unclaimed.
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (ready_members[0],)), (None,))
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (unready_members[0],)), (None,))
+
+    def test_triages_order_governs_the_draw(self):
+        self._entry()
+        done = self._issue(1856, state="closed")
+        first_finisher = self._seat("gr-finisher-1")
+        self._claimless_job(first_finisher, done)
+        second_finisher = self._seat("gr-finisher-2")
+        self._claimless_job(second_finisher, done)
+        self._seat("gr-waiting-1")
+        self._seat("gr-waiting-2")
+        self._grouping(1913, [1857])
+        self._grouping(1914, [1858])
+        self._tree("wt-1")
+        self._tree("wt-2")
+        consumer = self._consumer()
+        self._finish("gr-finisher-1")
+        result = self._wake(consumer)
+        self.assertEqual(len(result.refilled), 1)
+        self.assertEqual(
+            result.refilled[0].grouping_ref, "GameRight#1913")
+        self._finish("gr-finisher-2", at=6000.0)
+        result = self._wake(consumer)
+        self.assertEqual(len(result.refilled), 1)
+        self.assertEqual(
+            result.refilled[0].grouping_ref, "GameRight#1914")
+
+    def test_a_grouping_with_a_claimed_member_is_not_the_draw(self):
+        self._entry()
+        holder = self._seat("gr-holder")
+        _u1, taken = self._grouping(1915, [1859])
+        self._working(holder, taken[0])
+        worker = self._seat("gr-worker")
+        done = self._issue(1860, state="closed")
+        self._claimless_job(worker, done)
+        waiting = self._seat("gr-waiting")
+        _u2, standing = self._grouping(1916, [1861])
+        self._tree("wt-1")
+        consumer = self._consumer()
+        self._finish("gr-worker")
+        result = self._wake(consumer)
+        # The first grouping stands taken by its
+        # holder's live claim; the draw takes the next
+        # grouping standing for the desk.
+        self.assertEqual(len(result.refilled), 1)
+        self.assertEqual(
+            result.refilled[0].grouping_ref, "GameRight#1916")
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (standing[0],)), (waiting,))
+
+    def test_a_blocked_member_stands_named(self):
+        self._entry()
+        worker = self._seat("gr-worker")
+        done = self._issue(1862, state="closed")
+        self._claimless_job(worker, done)
+        self._seat("gr-waiting")
+        _umbrella, members = self._grouping(1917, [1863])
+        blocker = self._issue(1864)
+        self.db.execute(
+            "UPDATE issues SET blocked_by = %s WHERE id = %s",
+            (blocker, members[0]))
+        self.db.commit()
+        self._tree("wt-1")
+        consumer = self._consumer()
+        self._finish("gr-worker")
+        result = self._wake(consumer)
+        self.assertEqual(result.refilled, [])
+        self.assertEqual(len(result.unfilled), 1)
+        unfilled = result.unfilled[0]
+        self.assertEqual(unfilled.reason, "member-standing")
+        self.assertIn("GameRight#1863", unfilled.detail)
+        self.assertIn("blocked by GameRight#1864", unfilled.detail)
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (members[0],)), (None,))
+
+    def test_the_grouping_lands_from_the_boards_own_events(self):
+        # The ruling's proof: the grouping is authored
+        # on the board and nowhere else — delivered as
+        # the board's own events (the umbrella's issue
+        # events, the sub_issues relations), it stands
+        # in the derived grouping view, and the draw
+        # takes it from the projection.
+        self._entry()
+        self.writer.github_webhook(
+            "issues", _payload("opened", issue=_issue(1920)))
+        self.writer.github_webhook(
+            "issues", _payload("opened", issue=_issue(1921)))
+        self.writer.github_webhook(
+            "issues", _payload("opened", issue=_issue(1922)))
+        for member in (1921, 1922):
+            self.writer.github_webhook(
+                "sub_issues",
+                _payload("parent_issue_added",
+                         sub_issue=_issue(member),
+                         parent_issue=_issue(1920),
+                         parent_issue_repo={"full_name": REPO}))
+        row = self._one(
+            "SELECT ready, members, open_members, claimed_members"
+            " FROM standing_groupings WHERE number = 1920")
+        self.assertEqual(row, (True, 2, 2, 0))
+        # Triage's unready naming lands the same way —
+        # an issue event carrying the label — and the
+        # view's readiness follows the record.
+        named = _issue(1920)
+        named["labels"] = [{"name": "grouping:unready"}]
+        self.writer.github_webhook(
+            "issues", _payload("labeled", issue=named))
+        row = self._one(
+            "SELECT ready FROM standing_groupings WHERE number = 1920")
+        self.assertEqual(row, (False,))
+        named["labels"] = []
+        self.writer.github_webhook(
+            "issues", _payload("unlabeled", issue=named))
+        row = self._one(
+            "SELECT ready FROM standing_groupings WHERE number = 1920")
+        self.assertEqual(row, (True,))
+        # And the draw takes the grouping the events
+        # authored, whole.
+        worker = self._seat("gr-board-worker")
+        done = self._issue(1865, state="closed")
+        self._claimless_job(worker, done)
+        waiting = self._seat("gr-board-waiting")
+        self._tree("wt-1")
+        self._tree("wt-2")
+        consumer = self._consumer()
+        self._finish("gr-board-worker")
+        result = self._wake(consumer)
+        self.assertEqual(len(result.refilled), 1)
+        refill = result.refilled[0]
+        self.assertEqual(refill.grouping_ref, "GameRight#1920")
+        self.assertEqual(
+            refill.member_refs, ("GameRight#1921", "GameRight#1922"))
+        for number in (1921, 1922):
+            self.assertEqual(
+                self._one(
+                    "SELECT claimed_by FROM issues WHERE number = %s",
+                    (number,)), (waiting,))
 
     def test_a_finish_no_relation_names_writes_no_row(self):
         stray = self.db.execute(
