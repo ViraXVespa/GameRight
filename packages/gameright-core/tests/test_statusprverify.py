@@ -21,6 +21,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -609,6 +610,276 @@ class ServeFormTests(unittest.TestCase):
         status, fields, _ = self.run_serve(
             lambda url: (dict(self.ANSWER), None), issue="x")
         self.assertEqual((status, fields["error"]), ("FAIL", "bad-issue"))
+
+
+class DerivedServeTests(unittest.TestCase):
+    """The enrollment derivation (issue #1812): the
+    surface's chain door read from its own standing
+    state — a deployment in the discovery place
+    declaring an endpoint, and its serve answering.
+    Every seam is stubbed or stood in a temp
+    directory; no test touches a network or the real
+    home."""
+
+    def deployment(self, config=None, raw=None):
+        tmp = self.enterContext(tempfile.TemporaryDirectory())
+        directory = Path(tmp)
+        if raw is not None:
+            (directory / "deployment.json").write_text(raw)
+        elif config is not None:
+            (directory / "deployment.json").write_text(json.dumps(config))
+        return directory
+
+    def derive(self, directory, answers):
+        original_dir = statusprverify._deployment_dir
+        original_answers = statusprverify._serve_answers
+        statusprverify._deployment_dir = lambda: directory
+        statusprverify._serve_answers = lambda url: answers
+        try:
+            return statusprverify.derived_serve()
+        finally:
+            statusprverify._deployment_dir = original_dir
+            statusprverify._serve_answers = original_answers
+
+    def test_the_env_names_the_deployment_directory(self):
+        with mock.patch.dict(
+            statusprverify.os.environ,
+            {"GAMERIGHT_SIGNAL_DEPLOYMENT": "/somewhere/else"},
+        ):
+            self.assertEqual(
+                statusprverify._deployment_dir(), Path("/somewhere/else")
+            )
+
+    def test_the_default_place_is_the_guided_forms(self):
+        with mock.patch.dict(statusprverify.os.environ, {}, clear=True):
+            self.assertEqual(
+                statusprverify._deployment_dir(),
+                Path.home() / "signal-deployment",
+            )
+
+    def test_the_endpoint_reads_host_and_port(self):
+        directory = self.deployment({"host": "127.0.0.1", "port": 8790})
+        self.assertEqual(
+            statusprverify._deployment_endpoint(directory),
+            "http://127.0.0.1:8790",
+        )
+
+    def test_the_endpoint_accepts_a_digit_string_port(self):
+        directory = self.deployment({"host": "chain.local", "port": "8791"})
+        self.assertEqual(
+            statusprverify._deployment_endpoint(directory),
+            "http://chain.local:8791",
+        )
+
+    def test_no_standing_deployment_names_no_endpoint(self):
+        self.assertIsNone(statusprverify._deployment_endpoint(self.deployment()))
+        self.assertIsNone(
+            statusprverify._deployment_endpoint(self.deployment(raw="{no"))
+        )
+        self.assertIsNone(
+            statusprverify._deployment_endpoint(
+                self.deployment({"host": "127.0.0.1"})
+            )
+        )
+        self.assertIsNone(
+            statusprverify._deployment_endpoint(
+                self.deployment({"port": 8790})
+            )
+        )
+
+    def test_a_standing_deployment_whose_serve_answers_enrolls(self):
+        directory = self.deployment({"host": "127.0.0.1", "port": 8790})
+        self.assertEqual(self.derive(directory, True), "http://127.0.0.1:8790")
+
+    def test_a_silent_serve_is_not_enrollment(self):
+        directory = self.deployment({"host": "127.0.0.1", "port": 8790})
+        self.assertIsNone(self.derive(directory, False))
+
+    def test_no_deployment_is_not_enrollment(self):
+        self.assertIsNone(self.derive(self.deployment(), True))
+
+    def test_the_probe_reads_the_health_route(self):
+        class Response:
+            def __init__(self, body):
+                self.body = body
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read(self):
+                return self.body
+
+        asked = []
+
+        def fake_urlopen(url, timeout=None):
+            asked.append(url)
+            return Response(b'{"domain": {"tables_standing": 6}}')
+
+        original = statusprverify.urllib.request.urlopen
+        statusprverify.urllib.request.urlopen = fake_urlopen
+        try:
+            self.assertTrue(statusprverify._serve_answers("http://x:1"))
+        finally:
+            statusprverify.urllib.request.urlopen = original
+        self.assertEqual(asked, ["http://x:1/health"])
+
+    def test_the_probe_refuses_a_non_object_answer(self):
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read(self):
+                return b"[1, 2]"
+
+        original = statusprverify.urllib.request.urlopen
+        statusprverify.urllib.request.urlopen = (
+            lambda url, timeout=None: Response()
+        )
+        try:
+            self.assertFalse(statusprverify._serve_answers("http://x:1"))
+        finally:
+            statusprverify.urllib.request.urlopen = original
+
+
+class EnrollmentSelectionTests(unittest.TestCase):
+    """The derived form's door selection (issue
+    #1812): with no door named, the surface's
+    enrollment — stubbed at the derivation seam —
+    chooses between the chain's composition and the
+    file form's judgement of handed reads, fresh on
+    every invocation; a door the caller names stands
+    unmarked, exactly as before."""
+
+    ANSWER = {
+        "repo": "ViraXVespa/GameRight",
+        "pr": 11,
+        "issue": None,
+        "head_sha": "abc123",
+        "status": "PASS",
+        "state": "mergeable",
+        "lines": ["PR verify: MERGEABLE — settled green, mergeable."],
+        "table": [],
+        "fields": {"state": "mergeable", "checks": "green",
+                   "mergeability": "mergeable", "source": "journal"},
+        "served_at": 1_800_000_000.0,
+    }
+
+    def run_handler(self, derived, read=None, files=None, **arg_overrides):
+        paths = {}
+        tmp = self.enterContext(tempfile.TemporaryDirectory())
+        for key, payload in (files or {}).items():
+            path = Path(tmp) / f"{key}.json"
+            path.write_text(json.dumps(payload))
+            paths[key] = str(path)
+        args = SimpleNamespace(
+            check_runs=paths.get("checks", ""),
+            pr_read=paths.get("pr", ""),
+            issue_read="",
+            serve="",
+            repo="ViraXVespa/GameRight",
+            pr="11",
+            issue="",
+        )
+        for key, value in arg_overrides.items():
+            setattr(args, key, value)
+        registry = Registry()
+        definitions.register(registry)
+        out = Reporter(io.StringIO())
+        ctx = Context(registry.get("status", "pr-verify"), args, out, registry)
+        originals = (
+            statusprverify.derived_serve,
+            statusprverify._serve_read,
+        )
+        statusprverify.derived_serve = lambda: derived
+        if read is not None:
+            statusprverify._serve_read = read
+        try:
+            status, fields = statusprverify.pr_verify(ctx)
+        finally:
+            statusprverify.derived_serve, statusprverify._serve_read = originals
+        return status, fields, out.buffered
+
+    def forbidden_read(self, url):
+        raise AssertionError("the chain was asked on the file door")
+
+    def test_an_enrolled_surface_reads_the_chain(self):
+        asked = []
+
+        def read(url):
+            asked.append(url)
+            return dict(self.ANSWER), None
+
+        status, fields, _ = self.run_handler("http://127.0.0.1:9999", read)
+        self.assertEqual((status, fields["state"]), ("PASS", "mergeable"))
+        self.assertEqual(fields["enrollment"], "enrolled")
+        self.assertTrue(asked[0].startswith("http://127.0.0.1:9999/pr-verdict?"))
+
+    def test_the_derived_door_matches_the_named_door(self):
+        read = lambda url: (dict(self.ANSWER), None)  # noqa: E731
+        derived_run = self.run_handler("http://127.0.0.1:9999", read)
+        named_run = self.run_handler(
+            None, read, serve="http://127.0.0.1:9999"
+        )
+        self.assertEqual(derived_run[0], named_run[0])
+        self.assertEqual(derived_run[2], named_run[2])
+        derived_fields = dict(derived_run[1])
+        derived_fields.pop("enrollment")
+        self.assertEqual(derived_fields, named_run[1])
+        self.assertNotIn("enrollment", named_run[1])
+
+    def test_an_enrolled_surface_with_no_target_refuses_as_the_serve_form(self):
+        status, fields, _ = self.run_handler(
+            "http://127.0.0.1:9999", self.forbidden_read, repo="", pr=""
+        )
+        self.assertEqual(fields["error"], "no-serve-target")
+        self.assertEqual(fields["enrollment"], "enrolled")
+
+    def test_an_enrolled_surface_still_judges_handed_reads_without_a_target(self):
+        status, fields, _ = self.run_handler(
+            "http://127.0.0.1:9999",
+            self.forbidden_read,
+            files={"checks": checks(run("tests")), "pr": pr()},
+            repo="",
+            pr="",
+        )
+        self.assertEqual((status, fields["state"]), ("PASS", "mergeable"))
+        self.assertEqual(fields["enrollment"], "enrolled")
+
+    def test_an_unenrolled_surface_judges_handed_reads(self):
+        status, fields, _ = self.run_handler(
+            None,
+            self.forbidden_read,
+            files={"checks": checks(run("tests")), "pr": pr()},
+        )
+        self.assertEqual((status, fields["state"]), ("PASS", "mergeable"))
+        self.assertEqual(fields["enrollment"], "not-enrolled")
+
+    def test_an_unenrolled_surface_with_nothing_handed_refuses_as_the_file_form(self):
+        status, fields, _ = self.run_handler(None, self.forbidden_read)
+        self.assertEqual(fields["error"], "no-check-runs-read")
+        self.assertEqual(fields["enrollment"], "not-enrolled")
+
+    def test_the_door_is_rederived_at_every_read(self):
+        read = lambda url: (dict(self.ANSWER), None)  # noqa: E731
+        files = {"checks": checks(run("tests")), "pr": pr()}
+        first = self.run_handler("http://127.0.0.1:9999", read, files=files)
+        second = self.run_handler(None, self.forbidden_read, files=files)
+        # The same ask, two surfaces' states: the chain
+        # judged the first (its fields carry the
+        # serve's own source), the handed reads the
+        # second — the crossing changed the door with
+        # no restart and no configuration act.
+        self.assertEqual(first[1]["source"], "journal")
+        self.assertEqual(first[1]["enrollment"], "enrolled")
+        self.assertNotIn("source", second[1])
+        self.assertEqual(second[1]["enrollment"], "not-enrolled")
+        self.assertEqual(second[1]["state"], "mergeable")
 
 
 class RegistrationTests(unittest.TestCase):

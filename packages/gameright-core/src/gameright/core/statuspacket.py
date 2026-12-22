@@ -1681,6 +1681,19 @@ def about_lines() -> list[str]:
     record's full account. The config key the word
     names is the seat-span store's own declaration,
     layered like ``dispatch:``.
+    The bytes ``pr-verify``'s entry grows by its
+    derived form (issue #1812 — no new line; the
+    entry's help states the enrollment derivation
+    beside the serve form) are paid from the
+    entry's own compressed help — the cluster
+    rule's gloss, the serve sentence's framing and
+    the derivation's own prose all tightened, the
+    manual (docs/status.md) carrying the full
+    account of both forms — and the measured
+    remainder from the contract's budget itself:
+    ``DEFAULT_MAX_BYTES`` rises 14336 to 14504 in
+    gameright.core.contract, the about standing at
+    14504 bytes as the change lands.
     The budget is spent deliberately, never silently."""
     return [
         *CONFIG_EXAMPLE.splitlines(),
