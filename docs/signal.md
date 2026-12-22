@@ -1452,6 +1452,37 @@ config names the journal its queues are carried into.
   missed still starts, finishes, or is named heartbeat-lost
   from the observed record; the same movement derived by both
   paths keys identically and fires once.
+- **The Surface Monitor** (GR #1724) is the Surface
+  Adapter's ingestion part, and it reverses the worker
+  runtime's default: programmatic observation is the
+  default wherever a system has access to its own session
+  logs, and the reported path above stands as the fallback
+  for a surface with no readable session store — kept,
+  named as fallback, and never the default where a store
+  stands readable. The Monitor stands on an ingestion
+  driver's read (GR #1723: the driver makes the surface's
+  records ingestible, whole and keyed) and derives what
+  the records mean: a spawned session's `worker.started`
+  and `worker.finished`, keyed exactly as the runtime
+  adapter's observed derivation keys them, so a movement
+  both paths derive fires once — the finish from the
+  parent's completion handoff, the work label from the
+  worker's own brief, the desk from its lineage root, and
+  no death: a quiet worker reads running, and its death
+  stays the runtime adapter's one heartbeat-missed
+  derivation over the same records. It also derives
+  `worker.activity` — the session reader's tool-call
+  supply in product form: one event per tool call a
+  worker's own transcript records, its summary the tool's
+  name and a screened digest of its salient argument
+  under the reader screen's discipline. That supply is
+  the chat-history-to-readable piece in its first home
+  (the Author's "It's both."): the Monitor's uniform
+  logic turning what the driver reads into readable form.
+  Its second home — an internal writer standing after the
+  Monitor — stands staged under GR #1727. The Monitor's
+  first poll is a silent baseline, as every adapter's is:
+  movement is what changes after it.
 - **The router** dedupes on each event's source identity, orders,
   live-resolves before acting, runs the timers (claim stalls,
   flag ageing, question deadlines, a green PR gone quiet), and

@@ -9778,7 +9778,9 @@ def _words_story_page(stamp: dict | None) -> str:
 FACEPALM_NOTES_JS = """\
 {
     "1": { kicker: "Edit note 1 \\u00b7 the typed line, added",
-      text: "Added after the page first stood, when the typed-messages count resolved: the watcher\\u2019s eleven split by form \\u2014 eight reactions, three typed messages. The typed line stands here in its own class beside the reactions\\u2019 twelve, and the eleven stand split by form in the count below. The historical typed total stands uncounted, for the reason the flyout gives. Added 2026-12-21." }
+      text: "Added after the page first stood, when the typed-messages count resolved: the watcher\\u2019s eleven split by form \\u2014 eight reactions, three typed messages. The typed line stands here in its own class beside the reactions\\u2019 twelve, and the eleven stand split by form in the count below. The historical typed total stands uncounted, for the reason the flyout gives. Added 2026-12-21." },
+    "2": { kicker: "Edit note 2 \\u00b7 the typed total, counted",
+      text: "Added 2026-12-21, when the backward reader census the Author commissioned returned: the historical typed total that stood uncounted in this flyout is 56, counted from the fourteen chats\\u2019 own session transcripts after the store\\u2019s read views timed out on every scan. The count includes its own commission \\u2014 the last two of the 56 are the question that reopened the class and the commission itself." }
   }"""
 
 FACEPALM_STORY_JS = _SIGNALING_STORY_JS_TEMPLATE.replace(
