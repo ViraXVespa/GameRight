@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainread.py"
+  },
+  "after": [
+    "0f6fc09637e8b12fc4577e5b751d37784f9e50172db0619a33c33aae8e7317af"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainread.py",
+    "bytes": 30598,
+    "raises": [
+      {
+        "from": null,
+        "to": 25751,
+        "reason": "the read layer build: the domainread module and its tests (GR #1767)",
+        "issue": "#1767"
+      },
+      {
+        "from": 25751,
+        "to": 27604,
+        "reason": "the work_records panel (GR #1786) grows domainread and its suite; the save also banks the read-edges growth standing unbanked from GR #1732's landing in the same component",
+        "issue": "#1786"
+      },
+      {
+        "from": 27604,
+        "to": 30598,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      }
+    ]
+  }
+}
