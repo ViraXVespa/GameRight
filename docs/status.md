@@ -896,34 +896,40 @@ replacing the map. The forms are `comment` (the standing
 behaviour above, and the default: a board with no form
 declared is read exactly as before) and `assignment`. On
 an assignment board the claim stands in the issue's
-**assignment field** and in the **journal's claim events**:
-the field carries THAT the issue is held — it names the
-acting account, never the holder — and the journal's
-`claim.taken` / `claim.released` events, appended by the
-claim act itself through the deployment's publish door,
-are the only holder record, naming the agent, the derived
-Row and the instant. No claim comment is posted and no
-claim label is applied on such a board.
+**assignment field** and in the **journal's claim
+derivation** (GR #1729): the field carries THAT the issue
+is held — it names the acting account, never the holder —
+and the derivation is the only holder record: a claim is
+effected programmatically when the journal event that
+triggers work on the issue lands (the worker's start),
+and stands in the journal's own projection until the
+worker's finish, departure or death releases it. No
+claim comment is posted, no claim label is applied, and
+no hand act appends a claim event on such a board.
 
 The ledger reads an assignment board by joining the two:
-a journal hold is **standing** while the assignment
-stands and its activity stands within the lapse window;
-two standing holds collide, the earliest standing. A hold
-whose window closed, or whose assignment fell, reads
-**lapsed** — the lapse residue, derived from the journal
-against the field — and an assignment still standing over
-only dead holds is an **assignment fossil**, named by the
-derivation for the sweep to clear. An assignment standing
-with no journal hold at all reads **unrecorded** (a
-hand-set assignee: held on the board, its holder unknown
-to the journal) — or **scan-bounded** where fresh board
-activity stands inside the window: the journal leg reads
-through the serve's composed claims read — one request
-over the newest 50,000 events, the answer composed at
-the serve with its span (issue #1691); the span stands
-in the read's provenance — and a scan-bounded reading
-says the holder may stand beyond the window, so no
-machinery acts over it. The
+a derived hold is **standing** while its activity stands
+within the lapse window — the assignment field
+corroborates the hold but does not constitute it, so a
+hold stands on the derivation alone. (The derivation
+holds at most one claim per issue, so the collision
+verdict cannot arise on this form.) A hold whose window
+closed reads **lapsed** — the lapse residue, derived
+from the journal against the field — and an assignment
+still standing over only lapsed holds is an
+**assignment fossil**, named by the derivation for the
+sweep to clear. An assignment standing with no derived
+hold at all reads **unrecorded** (a hand-set assignee:
+held on the board, its holder unknown to the journal,
+because the journal never effected a claim for it). The
+journal leg reads through the serve's composed claims
+read — one request, the derivation's standing claims
+whole, composed at the serve with its span: the seq the
+derivation stands through and how many claims stand
+(issue #1691's composition, re-homed by GR #1729); the
+span stands in the read's provenance. There is no scan
+and no window, so the windowed read's **scan-bounded**
+state retired with it. The
 journal leg is declared beside the form — `claims_journal:`
 names the publish door's base `url:` and the `actor:` its
 token authenticates; the token itself rides the run's
@@ -1011,29 +1017,23 @@ another holder's live claim keeps it standing, and the
 run's lines say why it stays. The command is a write:
 it posts to the board, and MCP classifies it so.
 
-**On an assignment-form board** the same command
-performs the form's acts instead, and the comment
-form's acts never run. The claim act assigns the issue
-to the run's own account and appends its `claim.taken`
-event to the journal in the same act — board first,
-journal second, so a failed assignment leaves nothing
-anywhere and a failed append leaves the ledger's
-unrecorded class, which a re-run completes. The Row
-derives from the issue's **body** record only: the
-comment fallback the comment form reads does not stand
-on this form. The guards are the assignment ledger's
-own read: another agent's live journal hold refuses,
-naming the holder; a scan-bounded assignment refuses
-unnamed-holder claims and releases alike — the
-machinery does not act over a hold it cannot see
-whole. The release appends its `claim.released` event
-and clears the assignment only when the verification
-re-read shows no live hold remaining — another
-holder's live claim keeps the field standing, because
-the field is the issue's, not one holder's. An
-assignment board with no journal declared declines the
-act whole, before any write: the journal is the holder
-record the form stands on.
+**On an assignment-form board** the command declines,
+and the comment form's acts never run: the form's hand
+acts retired with GR #1729, because claiming there is
+programmatic — the journal event that triggers work on
+the issue effects its claim in the journal's derivation,
+and the worker's finish, departure or death releases
+it. The act answers in plain words (the
+`claim-gate-retired` refusal) and writes nothing:
+no assignment is set or cleared, no event is appended,
+and no journal token is needed — the token leg retired
+with the append it authenticated, and the Row derivation
+that served the act's journal event retires as a
+claiming gate with it. The remedy the refusal names is
+the mechanism itself: the dispatch's start emission
+takes the claim before the seat's first command, and
+the ledger reads the standing claim from the
+derivation.
 
 ## The claims sweep: `gameright status claims-sweep` and `gameright status claims-event`
 
@@ -1110,10 +1110,9 @@ writes, and MCP classifies them so.
 
 **On an assignment-form board** the sweep reconciles
 the other carriage: the assignment stands exactly where
-a live journal hold stands — set where a live (or
-window-standing but assignment-less) journal hold lacks
-it, cleared where it stands with no live hold: the
-lapsed and released residue, the unrecorded hand-set
+a live derived hold stands — set where a live hold
+lacks it, cleared where it stands with no live hold:
+the lapsed residue, the unrecorded hand-set
 assignment, and the closed issue's fossil. The retired
 `claimed` / `active` pair comes off wherever it stands —
 the migration of standing claims is the sweep's own act,

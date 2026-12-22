@@ -828,8 +828,9 @@ journal presence, and its gap, as denominated on
   addressed-to-no-one in the router's status, so the
   silence is an addressing, not an absence. The
   recipient derivation itself stands in the store form
-  (#1598): the holder join is a query over the claims
-  table and a delivery is a row, derived by the shipped
+  (#1598): the holder join is a query over the journal's
+  claim derivation (GR #1729) and a delivery is a row,
+  derived by the shipped
   `boardroute` read — the registry had named this
   derivation since the rewire, and until this landing
   no shipped module carried it; the inbox form's
@@ -1215,9 +1216,13 @@ an issue, a page whose two derivations could drift apart
 on the same corpus. The re-derived form keeps the journal
 as the movements record and stands the chain's **facts**
 beside it in typed tables, in the journal's own database
-(`gameright.signal.typedstore`): issues, claims,
-deliveries, evaluations, and the desk and component
-registries.
+(`gameright.signal.typedstore`): issues, deliveries,
+evaluations, and the desk and component registries.
+Claims stood among the tables until GR #1729: a claim is
+not a board fact the boundary tables but a movement the
+journal itself derives — the next section carries the
+design — and the store's holder reads answer from that
+derivation, in the same database.
 
 Conversion happens **at the boundary**, in one registry
 (`gameright.signal.convert`): every intake path — the
@@ -1227,10 +1232,13 @@ and the boundary tables what it read in the same act, so
 the store's board is complete by construction rather than
 by a later pass. A webhook payload is a gateway to the
 store, not an object of its own: the delivery's issue
-object tables its row, its comment folds its claim.
+object tables its row — and nothing else; its comment
+folds no claim, because claim standing is the journal's
+derivation, never a fold of board text.
 
 The staffing evaluation derives from the store. Its board
-is the typed issues and claims tables read through the
+is the typed issues table and the journal's claim
+derivation read through the
 sources' own shape, and its cycle makes **exactly zero
 GitHub API calls** — every fact it reads already flowed
 through the chain. A store whose board stands unseeded
@@ -1243,11 +1251,13 @@ so a dead evaluation is a row a reader can see, never a
 silence, and the serve's `/health` answer carries the
 last evaluations beside the journal's health.
 
-Routing is a query over the claims table
-(`router.route_query`): who holds an issue is one read,
-and the router's own claim movements write through to the
-same table in the act, so the query and the router read
-one derivation — the store's. Delivery is rows in the
+Routing is a query over the claim derivation
+(`router.route_query`): who holds an issue is one read
+over the journal's derived standing claims, and the
+router writes no standing of its own — its claim book is
+its stall machinery, not a ledger — so the query and
+every other reader read one derivation, the journal's.
+Delivery is rows in the
 deliveries table: a signal addressed to a desk stands as
 a row until the serve's `/deliveries/ack` route marks it
 delivered, and a desk's wake hook is one generic script
@@ -1259,6 +1269,93 @@ the wake's carrier, and the row is its record. The drawn
 set of desks and components derives from the store's
 registries (`TypedStore.drawn_set`), never from an
 enumeration taken by hand.
+
+## Claiming at the trigger (GR #1729)
+
+Claiming happens programmatically when a journal event
+triggers work on an issue, managed entirely through the
+journal's own store — there is no separate claims
+ledger. The design stands in
+`gameright.signal.claiming`, and the standing projection
+carries it: a `worker.started` event naming an issue
+effects that worker's claim on the issue **in the
+append's own transaction**, and the worker's
+`worker.finished`, `worker.departed` or `worker.died`
+releases it. A take never displaces another worker's
+live hold — the first live hold stands, and a colliding
+take stands in the log as the attempt it was; a release
+by a non-holder changes nothing. History's
+`claim.taken` / `claim.released` events fold under the
+same rules — the act-appended form the retired gate
+wrote, and the forms the GitHub adapter derives from the
+boards' claim comments and labels (a comment-form event
+names its holder in its refs' author; the label form
+names none, and its hold stands unnamed) — so a journal
+primed from its whole log derives the claims its record
+actually carries. The derivation is one, over the one
+source: the projection's `standing_claims` rows, keyed
+by repo and issue number in the journal's own repo form.
+
+**Notifications.** A claim change is announced on the
+journal store's own notification mechanism, per backend,
+and the bounds are the backends' own:
+
+- **Postgres** (the house deployment's journal): the
+  append issues `pg_notify` on the channel
+  `gameright_claims` inside the append transaction — a
+  change announces exactly when it commits, never
+  before — and `PostgresJournal.subscribe_claims()` is
+  the LISTEN side. This is SQL notifications in the
+  full sense: any process connected to the store hears
+  a claim the moment it stands or falls.
+- **SQLite** (the default for adopters): the store
+  offers no cross-process notification, and the design
+  names that bound rather than papering it — the
+  derivation is identical and in-transaction, listeners
+  registered in the appending process
+  (`SqliteJournal.add_claim_listener`) are called after
+  the commit, and any other process reads the derived
+  rows, which are never stale past an append's commit.
+- **JSONL** (the interchange form): the file stands no
+  projection, so `standing_claims()` folds the log on
+  the ask — the derivation's rules, computed at read
+  time; a typed store over a JSONL journal's sibling
+  database answers no holders, the bound named in its
+  code rather than filled from a second ledger.
+
+**The composed read, re-homed.** The serve's `/claims`
+route (GR #1691's composition, re-homed) answers the
+derivation in one request: the standing claims whole,
+with a span stating the seq the derivation stands
+through and how many claims stand. There is no scan and
+no window — GR #1691's window existed to bound a fold of
+the log, and the derivation has nothing to bound — so
+the core ledger's scan-bounded state retired with it:
+no hold stands beyond the read's span, because the read
+has no span to stand beyond. A repo standing under the
+deployment's privacy marks contributes no claim rows.
+
+**What retired.** The typed claims table (its fold of
+comment grammar at the boundary, and its write-through
+from the router) is gone; the router's claim book stands
+as stall machinery alone. The claim gate's
+assignment-form acts are retired — the hand claim and
+release on an assignment-form board decline in plain
+words — and the gate's journal-token leg retired with
+the append it authenticated; the door Row derivation
+served the act's journal event and retires as a claiming
+gate with the acts. The comment-form claim acts stand:
+they are board-side, and never had a journal leg. The
+core ledger's assignment-form read stands re-homed on
+the derivation: a derived hold stands on the derivation
+alone (the assignment field corroborates; it does not
+constitute), an assignment with no derived hold reads
+unrecorded, and an assignment standing over claims all
+lapsed is the fossil the sweep clears. The live
+deployment's adoption of the derivation — its journals
+re-priming onto the projection — is a later act, named
+here and not performed by the build that lands this
+design.
 
 ## The GitHub access token (GR #1586)
 
