@@ -1634,33 +1634,9 @@
         "issue": "#1723"
       },
       {
-        "from": 99776,
-        "to": 103942,
-        "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
-        "issue": "#1726"
-      },
-      {
-        "from": 103942,
-        "to": 105648,
-        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
-        "issue": "#1726"
-      },
-      {
-        "from": 105648,
-        "to": 107530,
-        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
-        "issue": "#1726"
-      },
-      {
-        "from": 108041,
-        "to": 112207,
-        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
-        "issue": "#1726"
-      },
-      {
-        "from": 112207,
+        "from": 109895,
         "to": 114061,
-        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "reason": "GR #1726: the Resource Monitor section in the signal manual \u2014 one resource queue system, the two config entries, the monitor carriage; re-anchored on the composed chain over current main",
         "issue": "#1726"
       }
     ]
@@ -3314,33 +3290,9 @@
         "issue": "#1723"
       },
       {
-        "from": 911762,
-        "to": 915928,
-        "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
-        "issue": "#1726"
-      },
-      {
-        "from": 915928,
-        "to": 917634,
-        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
-        "issue": "#1726"
-      },
-      {
-        "from": 918299,
-        "to": 922465,
-        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
-        "issue": "#1726"
-      },
-      {
-        "from": 922886,
-        "to": 927052,
-        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
-        "issue": "#1726"
-      },
-      {
-        "from": 927052,
+        "from": 924740,
         "to": 928906,
-        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "reason": "GR #1726: the signal manual's Resource Monitor section grows the guides total; re-anchored on the composed chain over current main",
         "issue": "#1726"
       }
     ]
