@@ -17,7 +17,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cideviations.py",
-    "bytes": 26181
+    "bytes": 33641,
+    "raises": [
+      {
+        "from": 26181,
+        "to": 33641,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciform.py",
@@ -29,15 +37,39 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 102783
+    "bytes": 104975,
+    "raises": [
+      {
+        "from": 102783,
+        "to": 104975,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisteps.py",
-    "bytes": 14717
+    "bytes": 16475,
+    "raises": [
+      {
+        "from": 14717,
+        "to": 16475,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 68258
+    "bytes": 79528,
+    "raises": [
+      {
+        "from": 68258,
+        "to": 79528,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cli.py",
@@ -643,7 +675,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_ciprovision.py",
-    "bytes": 22017
+    "bytes": 24009,
+    "raises": [
+      {
+        "from": 22017,
+        "to": 24009,
+        "reason": "the provisioning pins amended to the classify form's conditions",
+        "issue": "#1734"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup.py",
@@ -651,11 +691,27 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup_carry.py",
-    "bytes": 14738
+    "bytes": 15110,
+    "raises": [
+      {
+        "from": 14738,
+        "to": 15110,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup_steps.py",
-    "bytes": 10041
+    "bytes": 10340,
+    "raises": [
+      {
+        "from": 10041,
+        "to": 10340,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
@@ -2883,7 +2939,7 @@
   },
   {
     "component": "core",
-    "bytes": 5444526,
+    "bytes": 5488348,
     "raises": [
       {
         "from": 5250151,
@@ -2998,6 +3054,24 @@
         "to": 5444526,
         "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
         "issue": "#1717"
+      },
+      {
+        "from": 5444526,
+        "to": 5485419,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      },
+      {
+        "from": 5485419,
+        "to": 5486356,
+        "reason": "landing union growth: the classify form's generator growth joined with main's Surface Monitor landing growth, re-derived at landing",
+        "issue": "#1734"
+      },
+      {
+        "from": 5486356,
+        "to": 5488348,
+        "reason": "the provisioning pins amended to the classify form's conditions",
+        "issue": "#1734"
       }
     ]
   },

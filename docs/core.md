@@ -439,6 +439,53 @@ declaration file that cannot be read refuses the read in
 plain words — an unnamed deviation is the silent loss the
 mechanism exists to end, so there is no blanket form of it.
 
+The same file carries the tree's **remainder records**
+(issue #1734): one `[[remainder]]` entry per hand-owned
+workflow that stands outside the generated set and
+interacts with it — its `file`, its `kind` (the
+remainder's class in the tree's own words: a hand-owned
+exception, a nightly form, a push- or closed-event
+trigger class), and its `reason`. The drift read judges
+them beside the deviations: each named file must stand in
+the tree, the records in effect are named on a passing
+read, and a record whose file has gone is a named stale
+finding — the register and the tree's workflow files
+agree, or the read says where they do not. A remainder
+never enters the render; it is the register's account of
+the hand-owned remainder, so a workflow carrying an
+exception in its own header — an install pinned to a
+partner's main line until a release carries its surface —
+stands named in the register too, not only in the header.
+Whether every hand-owned workflow in a tree carries its
+record is a judgement the read cannot make; the record
+stands for the workflows the tree has declared, and
+declaring them is the tree's act.
+
+Where the tree's affected-tests surface earns its job, the
+generated workflow carries the **classify form**
+(issue #1734), adopted from the harness repo's own
+hand-written CI (issue #1399): a `changes` job stands
+ahead of the jobs, diffs each pull request against its
+base, and classifies the changed paths; the suite-running
+job's steps stand down inside it when the change stands
+entirely in the no-tests class (docs, markdown, the
+changelog pool, repo meta files). The classification is
+fail-safe — a non-pull-request event, an underivable or
+empty change set, or a change to the gating's own inputs
+(the workflow files, the manifests, the derivation's
+declaration) stands the full run, and a push to the
+default branch runs everything, as the standing backstop.
+No trigger `paths:` filter stands anywhere: the scoping
+lives inside the run, and the gated job always runs — its
+closing step reports the stood-down sentence as its pass —
+so a required context is never starved by a workflow that
+never starts or a job that never runs (issue #1416). The
+jobs the classification does not gate are named in the
+generated header with their reasons: the prove umbrella
+selects from the diff itself, the generated-surfaces read
+is diff-scoped by its own form, and the remaining jobs are
+the cheap gates, which run always.
+
 A tree's declared form varies the generation (issue #806). A
 **coupled consumer** — its `coupling.toml` names a gameright
 partner it consumes — gets the coupling's CI form instead of

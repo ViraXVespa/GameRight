@@ -59,6 +59,13 @@ class HomeRenderTests(unittest.TestCase):
         self.assertNotIn("python3 -m pip install gameright", text)
         for job, steps in job_steps(text).items():
             with self.subTest(job=job):
+                if job == "changes":
+                    # The changes job (issue #1734) installs
+                    # nothing: it reads the diff with the
+                    # runner's own python and classifies it.
+                    # Its office is the classification, not
+                    # a judgement, so no install stands in it.
+                    continue
                 installs = [s for s in steps if INSTALL_NAME in s]
                 self.assertEqual(len(installs), 1)
                 self.assertIn('src="$RUNNER_TEMP/gameright-checkout"', installs[0])
@@ -73,6 +80,12 @@ class HomeRenderTests(unittest.TestCase):
         self.assertNotIn("latest published release", text)
         for job, steps in job_steps(text).items():
             with self.subTest(job=job):
+                if job == "changes":
+                    # The changes job (issue #1734) reports
+                    # no version: it installs nothing, so
+                    # there is no build whose version it
+                    # could name.
+                    continue
                 reports = [s for s in steps if "pip show gameright" in s]
                 self.assertEqual(len(reports), 1)
                 self.assertIn('head="$(git rev-parse HEAD)"', reports[0])
@@ -92,21 +105,43 @@ class HomeRenderTests(unittest.TestCase):
         self.assertEqual(len(check), 1)
         self.assertNotIn("if:", check[0])
 
-    def test_affected_tests_runs_unconditional(self):
+    def test_affected_tests_runs_on_the_classification(self):
+        # This test stood as test_affected_tests_runs_
+        # unconditional until issue #1734: the home form's
+        # affected-tests job carried no condition because no
+        # carry probe stands in it. The classify form gives
+        # the job a condition of a different kind — the
+        # change set's classification, not a build's
+        # capability — and the fetch and the run stand down
+        # on it together; the no-probe doctrine this test
+        # guards stands untouched (no carry condition names
+        # a probe's output anywhere in the home render).
         block = job_steps(self.text())["affected-tests"]
         fetch = [s for s in block if "Fetch the base ref" in s]
         run = [s for s in block if "Run the affected tests" in s]
         self.assertEqual(len(fetch), 1)
         self.assertEqual(len(run), 1)
-        self.assertNotIn("if:", fetch[0])
-        self.assertNotIn("if:", run[0])
+        classify_if = "if: needs.changes.outputs.tests == 'true'"
+        self.assertIn(classify_if, fetch[0])
+        self.assertIn(classify_if, run[0])
+        self.assertNotIn("outputs.carried", fetch[0])
+        self.assertNotIn("outputs.carried", run[0])
 
     def test_step_order_and_classification(self):
         # The setup prefix every home job carries, in order,
         # and the classification pin's discipline over the
-        # work steps that follow it (issue #259).
+        # work steps that follow it (issue #259). The
+        # changes job (issue #1734) is exempt from the chain
+        # assertion: it carries no install prefix because it
+        # judges nothing — it reads the diff and classifies
+        # it, and the jobs it gates carry the prefix.
         for job, steps in job_steps(self.text()).items():
             with self.subTest(job=job):
+                if job == "changes":
+                    kinds = [home_step_kind(step) for step in steps]
+                    self.assertEqual(kinds[0], "checkout")
+                    self.assertIn("work", kinds)
+                    continue
                 kinds = [home_step_kind(step) for step in steps]
                 self.assertEqual(
                     kinds[:4],
