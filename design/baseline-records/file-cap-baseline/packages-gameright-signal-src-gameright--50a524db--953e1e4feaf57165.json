@@ -1,0 +1,52 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/journal.py"
+  },
+  "after": [
+    "62266e3764fe3f0dff814c35bb0588e12c02ed740b657bcb5a926fec9d69522d"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/journal.py",
+    "bytes": 22384,
+    "raises": [
+      {
+        "from": 18245,
+        "to": 18694,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 18694,
+        "to": 19437,
+        "reason": "design/file-cap-baseline.json",
+        "issue": "#1656"
+      },
+      {
+        "from": 19437,
+        "to": 20081,
+        "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
+        "issue": "#1690"
+      },
+      {
+        "from": 20081,
+        "to": 21760,
+        "reason": "GR #1729: claiming at the trigger \u2014 the new claiming derivation module in the signal package, and the signal component growth it and its suite carry; the core component shrinks by the retired claim gate and journal append leg",
+        "issue": "#1729"
+      },
+      {
+        "from": 21760,
+        "to": 22219,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, the core classifications, and the manual's section",
+        "issue": "#1731"
+      },
+      {
+        "from": 22219,
+        "to": 22384,
+        "reason": "The GR #1769 cutover batch: the serve's domain mode grows the signal package (publish, domainwrite, domaininit, commands, the new domainserve suite; the signal component total follows), and GR #1758's denomination cure, carried in the same batch, lengthens docs/signal.md and the stated surfaces it touches (journal, journal_postgres, setup, definitions; the guides total follows the doc)",
+        "issue": "#1769"
+      }
+    ]
+  }
+}
