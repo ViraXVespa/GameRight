@@ -503,6 +503,14 @@ ACCESS: dict[str, object] = {
     "signal figcheck": lambda a: _flag(a, "apply"),
     "signal gh-access": "read",
     "signal gpu-account": "read",
+    "signal queue-monitor": "read",
+    "signal queue-resources": "read",
+    "signal queue-status": "read",
+    "signal queue-wait": "read",
+    # queue-run admits and starts jobs; queue-submit writes
+    # the job's record and journals its lifecycle.
+    "signal queue-run": "write",
+    "signal queue-submit": "write",
     "signal handover": "read",
     "signal merge-regen": lambda a: _flag(a, "apply"),
     "signal metrics": "read",

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 211 commands · sha256: 41b0eab1353b2142ffc79c3d60c37769df9e702e198b249e898fd7a181a48ea0
+Producer: gameright 0.3.9 · registry: 216 commands · sha256: af225107d842ae5fd74cc6f043e9073d7fae3b26aa712ab418ac1d504c21cd84
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2421,6 +2421,76 @@ Arguments:
 - `--deployment` (option, str) — Deployment directory (for a direct journal publish).
 - `--journal` (option, str) — Journal path (for a direct journal publish).
 
+### `gameright signal queue-monitor`
+
+The Resource Monitor's read (issue #1726): the fold over the journal's resource.* events — each resource's tenant, waiting, and last outcome, as a prepared view.
+
+Arguments:
+
+- `--deployment` (option, str) — Deployment directory (for the journal).
+- `--journal` (option, str) — Journal path (without --deployment).
+- `--resource` (option, str) — One resource to read (default: every resource the fold holds).
+
+### `gameright signal queue-resources`
+
+List the resource queue system's config entries (issue #1726): each resource, its cap, its setting, and the classes it accepts.
+
+Arguments:
+
+- `--config` (option, str) — Queue config JSON (default: the packaged entries — the GPU and heavy-CPU resources).
+
+### `gameright signal queue-run`
+
+One runner pass over a resource's queue (issue #1726): admit queued jobs while the entry's cap leaves room. --serve keeps the runner standing, passing on its interval.
+
+Arguments:
+
+- `--config` (option, str) — Queue config JSON (default: the packaged entries).
+- `--resource` (option, str, required) — The resource entry's name.
+- `--serve` (flag) — Keep passing until interrupted.
+- `--interval` (option, float, default 2.0) — Seconds between passes under --serve (default 2).
+
+### `gameright signal queue-status`
+
+A resource queue's face (issue #1726): its setting stated, its tenant and waiting named — or, with --job, one job's record.
+
+Arguments:
+
+- `--config` (option, str) — Queue config JSON (default: the packaged entries).
+- `--resource` (option, str, required) — The resource entry's name.
+- `--job` (option, str) — One job id: read its record instead of the queue's face.
+
+### `gameright signal queue-submit`
+
+Submit one job to a resource's queue (issue #1726). The payload stands complete at entry or the submit refuses, naming the bad value; --wait waits on the job and reports its outcome.
+
+Arguments:
+
+- `--config` (option, str) — Queue config JSON (default: the packaged entries).
+- `--resource` (option, str, required) — The resource entry's name, e.g. gpu or heavy-cpu.
+- `--title` (option, str, required) — The job's title — the work the queue is holding.
+- `--by` (option, str, required) — The submitter the record names.
+- `--job-class` (option, str, required) — The job's declared class; the entry's config names the classes it accepts.
+- `--job-command` (option, str) — The job's command, run through the platform shell. (Named job-command: the CLI's own grammar holds the bare word.)
+- `--cwd` (option, str) — The job's working directory; it must stand at submit.
+- `--issue` (option, str) — The issue the job serves, e.g. DepthDriver#2340.
+- `--door` (option, str) — The door the job serves — the job's address is its door.job.
+- `--priority` (option, int, default 0) — A higher number admits ahead of lower ones (default 0: strict submission order).
+- `--wait` (flag) — Admit and wait on the job, reporting its outcome and exit code.
+- `--timeout` (option, float) — The wait's bound in seconds (default: no bound).
+
+### `gameright signal queue-wait`
+
+Wait on one job in a resource's queue (issue #1726) and report its outcome; the fields carry the wait's exit code in the laptop queue's discipline (0 succeeded, the job's own code on failure, 3 refused, 2 timeout or unknown).
+
+Arguments:
+
+- `--config` (option, str) — Queue config JSON (default: the packaged entries).
+- `--resource` (option, str, required) — The resource entry's name.
+- `--job` (option, str, required) — The job id to wait on.
+- `--timeout` (option, float) — The wait's bound in seconds (default: no bound).
+- `--tail` (option, int, default 0) — Lines of the job's log to print at the end (default 0).
+
 ### `gameright signal serve`
 
 Run a deployment's publish endpoint and GitHub webhook receiver.
@@ -2497,26 +2567,6 @@ Arguments:
 - `--desk` (option, str) — The desk to generate the wake hook for.
 - `--endpoint` (option, str) — The serve's base URL (default: the deployment's, else http://127.0.0.1:18790).
 - `--token-file` (option, str) — The token file the script reads its publish token from (default: the deployment's orchestrator token).
-
-### `gameright signal worktrees`
-
-The worktree assignment pool (issue #1731, staged against #1506): prepared worktrees assigned to seats as the system's own act, the assignment standing in the journal — prepare the pool to its configured size, assign a tree to a seating worker on its own branch under a lease, release it by the reset act, run one cycle (reap the expired leases, stand the pool back up), or list the pool's standing state read off the journal's derivation, never git's registry.
-
-Arguments:
-
-- `action` (positional, str, default list) — The act: prepare | assign | release | cycle | list (default list).
-- `--repo` (option, str) — The repo whose pool the act serves (every act but list names one).
-- `--worker` (option, str) — The seating worker an assignment hands the tree to (assign), or whose tree a release returns.
-- `--branch` (option, str) — The seat's own branch, created in the tree at the assignment (assign).
-- `--desk` (option, str) — The desk the assignment stands under, carried on its record.
-- `--door` (option, str) — The door the assignment stands under, carried on its record.
-- `--path` (option, str) — The tree a release returns (release; the worker names it instead when the path is unnamed).
-- `--config` (option, str) — Pool config file (JSON: repos -> clone, pool_root, size, lease_seconds). Without one, the standing shape: every repo cloned at the workspace root pools under worktrees/<repo>.
-- `--workspace` (option, str) — Workspace root the default config shape reads (default ~/workspace).
-- `--size` (option, int) — The named repo's standing pool size, overriding the config for this act.
-- `--lease-seconds` (option, float) — The lease an assignment carries, in seconds, overriding the config for this act (default: the claims system's two hours).
-- `--deployment` (option, str) — Deployment directory (its journal carries the pool's record).
-- `--journal` (option, str) — Journal path (without --deployment).
 
 ## slice — The worker protocol: a slice's session-plan card seeded from the carried map, its tool-maintained context index, and the packet built from the index.
 

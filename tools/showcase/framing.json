@@ -555,6 +555,24 @@
     "signal token": {
       "produces": "The deployment's one publish token, managed: listed, or revoked. issue refuses: one token per deployment; surfaces share that bearer and name themselves with --desk and --worker."
     },
+    "signal queue-monitor": {
+      "produces": "The Resource Monitor's read: the fold over the journal's resource.* events — each resource's tenant, its waiting, its last terminal outcome and its last refusal — composed as the prepared view a consumer pulls at start, with the basis it folded named."
+    },
+    "signal queue-resources": {
+      "produces": "The resource queue system's config entries, listed: each resource with its cap, its enforcement setting, the classes it accepts (the off-cap classes marked), its state directory, and the journal its lifecycle is carried into."
+    },
+    "signal queue-run": {
+      "produces": "One runner pass over a resource's queue — the jobs admitted while the entry's cap left room, named; under --serve, the runner standing on its interval until it is stood down."
+    },
+    "signal queue-status": {
+      "produces": "A resource queue's face: its setting stated in either position, its counts by state, its running tenant and its waiting named — or, with --job, one job's own record: its state, its exit code, and its reason where it carries one."
+    },
+    "signal queue-submit": {
+      "produces": "One job admitted to a resource's queue under its declared class, its whole payload standing at entry — or the refusal in plain words naming the bad value or the missing piece, journaled as the resource.job_refused the monitor folds."
+    },
+    "signal queue-wait": {
+      "produces": "One job's outcome, waited on: its terminal state and the wait's exit code in the laptop queue's discipline — 0 succeeded, the job's own code on failure, 3 refused, 2 on a timed-out or unknown wait — with the job's log tail where one is asked for."
+    },
     "signal wake-script": {
       "produces": "One desk's generic wake hook, generated from the desk's registry entry: a script that asks the store for the desk's undelivered delivery rows and acknowledges them — no cursor, no event-stream tail; the platform's hook delivery is the wake's carrier. An unaddressed desk is refused in plain words."
     },

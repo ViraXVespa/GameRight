@@ -1,5 +1,9 @@
 <!DOCTYPE html>
+<<<<<<< HEAD
 <!-- producer: gameright 0.3.9 · registry: 211 commands · sha256: 41b0eab1353b2142ffc79c3d60c37769df9e702e198b249e898fd7a181a48ea0 -->
+=======
+<!-- producer: gameright 0.3.9 · registry: 216 commands · sha256: af225107d842ae5fd74cc6f043e9073d7fae3b26aa712ab418ac1d504c21cd84 -->
+>>>>>>> origin/main
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -149,6 +153,66 @@
 <p>Publish one movement event — to a deployment endpoint (--url + --token) or straight into a journal.</p>
 <p class="label">What it produces</p>
 <p>One movement event, published: to a deployment&#x27;s endpoint with the deployment&#x27;s one publish token (the server stamps the ingress from the token it accepted; the surface names itself with --desk and --worker), or straight into a journal file.</p>
+<p class="label">Who it is for</p>
+<p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-signal</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md">the signal docs</a> · <a href="https://pypi.org/project/gameright-signal/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-signal-queue-monitor" data-command="signal queue-monitor">
+<h3><code>gameright signal queue-monitor</code></h3>
+<p>The Resource Monitor&#x27;s read (issue #1726): the fold over the journal&#x27;s resource.* events — each resource&#x27;s tenant, waiting, and last outcome, as a prepared view.</p>
+<p class="label">What it produces</p>
+<p>The Resource Monitor&#x27;s read: the fold over the journal&#x27;s resource.* events — each resource&#x27;s tenant, its waiting, its last terminal outcome and its last refusal — composed as the prepared view a consumer pulls at start, with the basis it folded named.</p>
+<p class="label">Who it is for</p>
+<p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-signal</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md">the signal docs</a> · <a href="https://pypi.org/project/gameright-signal/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-signal-queue-resources" data-command="signal queue-resources">
+<h3><code>gameright signal queue-resources</code></h3>
+<p>List the resource queue system&#x27;s config entries (issue #1726): each resource, its cap, its setting, and the classes it accepts.</p>
+<p class="label">What it produces</p>
+<p>The resource queue system&#x27;s config entries, listed: each resource with its cap, its enforcement setting, the classes it accepts (the off-cap classes marked), its state directory, and the journal its lifecycle is carried into.</p>
+<p class="label">Who it is for</p>
+<p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-signal</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md">the signal docs</a> · <a href="https://pypi.org/project/gameright-signal/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-signal-queue-run" data-command="signal queue-run">
+<h3><code>gameright signal queue-run</code></h3>
+<p>One runner pass over a resource&#x27;s queue (issue #1726): admit queued jobs while the entry&#x27;s cap leaves room. --serve keeps the runner standing, passing on its interval.</p>
+<p class="label">What it produces</p>
+<p>One runner pass over a resource&#x27;s queue — the jobs admitted while the entry&#x27;s cap left room, named; under --serve, the runner standing on its interval until it is stood down.</p>
+<p class="label">Who it is for</p>
+<p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-signal</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md">the signal docs</a> · <a href="https://pypi.org/project/gameright-signal/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-signal-queue-status" data-command="signal queue-status">
+<h3><code>gameright signal queue-status</code></h3>
+<p>A resource queue&#x27;s face (issue #1726): its setting stated, its tenant and waiting named — or, with --job, one job&#x27;s record.</p>
+<p class="label">What it produces</p>
+<p>A resource queue&#x27;s face: its setting stated in either position, its counts by state, its running tenant and its waiting named — or, with --job, one job&#x27;s own record: its state, its exit code, and its reason where it carries one.</p>
+<p class="label">Who it is for</p>
+<p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-signal</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md">the signal docs</a> · <a href="https://pypi.org/project/gameright-signal/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-signal-queue-submit" data-command="signal queue-submit">
+<h3><code>gameright signal queue-submit</code></h3>
+<p>Submit one job to a resource&#x27;s queue (issue #1726). The payload stands complete at entry or the submit refuses, naming the bad value; --wait waits on the job and reports its outcome.</p>
+<p class="label">What it produces</p>
+<p>One job admitted to a resource&#x27;s queue under its declared class, its whole payload standing at entry — or the refusal in plain words naming the bad value or the missing piece, journaled as the resource.job_refused the monitor folds.</p>
+<p class="label">Who it is for</p>
+<p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-signal</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md">the signal docs</a> · <a href="https://pypi.org/project/gameright-signal/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-signal-queue-wait" data-command="signal queue-wait">
+<h3><code>gameright signal queue-wait</code></h3>
+<p>Wait on one job in a resource&#x27;s queue (issue #1726) and report its outcome; the fields carry the wait&#x27;s exit code in the laptop queue&#x27;s discipline (0 succeeded, the job&#x27;s own code on failure, 3 refused, 2 timeout or unknown).</p>
+<p class="label">What it produces</p>
+<p>One job&#x27;s outcome, waited on: its terminal state and the wait&#x27;s exit code in the laptop queue&#x27;s discipline — 0 succeeded, the job&#x27;s own code on failure, 3 refused, 2 on a timed-out or unknown wait — with the job&#x27;s log tail where one is asked for.</p>
 <p class="label">Who it is for</p>
 <p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
 <p class="label">Try it</p>

@@ -209,6 +209,7 @@ doors:
       reconciler: docs/signal.md
       measures: docs/signal.md
       merge-regen: docs/signal.md
+      resource: docs/signal.md
       setup-guide: docs/signal-setup-guide.md
       grok-build-setup: docs/signal-grok-build-setup.md
       gh-access: docs/signal.md
