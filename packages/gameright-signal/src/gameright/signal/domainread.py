@@ -1,0 +1,697 @@
+"""The read layer (GR #1767): the settled SQL design's
+composition, standing where the standing projection
+stood.
+
+The design of record is the Author's locked draft of
+2026-12-22 (GR #1760's working paper). Its read form
+runs in two storeys, and the distinction between them
+is the Author's own correction (2026-12-22, verbatim:
+"Well... Nothing should have to rebuild on draw...
+Does python not have MVVM or something?"):
+
+- **The views are the model-side composition.** A
+  plain view is the one-read composition — the query
+  runs at read time over the live tables, so it cannot
+  go stale and there is nothing to maintain. This is
+  the form the Author directed in December and the
+  journal system retired: ``standing_state`` composing
+  workers, items (their claim state read off the issue
+  rows), pull requests, triggers, flag stops, the
+  resource panel, and figures in one SELECT, with
+  per-panel views beneath it where a panel reads
+  alone.
+- **The prepared presentation state is what a surface
+  draws from.** The ViewModel in the pattern's terms:
+  materialized views over the composition, held ready
+  and refreshed when the model changes, so a draw is a
+  bind to prepared state, never a computation.
+  Relations — the desk/Orchestrator/worker relations
+  the assignments table names — are placed in the
+  prepared state at refresh, read from the table that
+  dictates them, not reconstructed from the parentage
+  chain for display.
+
+The refresh is the database's own machinery, not a
+fold beside the writes. PostgreSQL cannot refresh a
+materialized view inside the transaction whose change
+it would carry, so the mechanism is the design's own
+notification shape: a trigger on each composed table
+fires ``pg_notify`` with a small key payload — the
+table's name — at commit, and a listener in the
+serve's neighbourhood (:class:`PresentationRefresher`)
+wakes on the notice and refreshes. The refresh is the
+database recomputing its own view definitions; no
+Python code derives any row of the prepared state.
+Each refresh stands recorded in
+``presentation_refreshes`` — its generation, its
+moment, and the keys that drove it — so a surface (and
+a test) reads the refresh's own record to know the
+prepared state moved, never a timing.
+
+The serve's compositions stand here as the reads the
+serve answers from: :func:`read_state` (the prepared
+state whole, in one request, with the refresh record
+that stands under it), :func:`read_panel` (one panel
+of the prepared state), :func:`read_census` (the
+census as a query — indexed aggregates over the
+domain tables, no maintained count anywhere), and
+:func:`pr_verdict` (one pull request's verdict
+composed from its row's ``checks`` — the per-run facts
+the write side lands on the row, judged with the
+house's green vocabulary). Every one of them answers
+from this layer alone: no journal, no projection.
+
+What stands here is the layer and its proofs only: no
+writer fills these tables (the write side is
+GR #1765), no consumer is re-homed onto the reads
+(GR #1768), the page build that draws from the
+prepared state is GR #1732's — it resumes against this
+build, and the tie stands recorded on both faces — and
+nothing here touches a live deployment. The draft's
+four open questions stand open; this build settles
+none of them. The census carries no materialized
+count: no count in this layer has been measured hot,
+and the draft names a materialized count an exception
+to be stated where measurement names it — none has.
+
+The notification set is the tables the composition
+reads. ``samples`` stands outside it by design: the
+series is a sibling read with its own cadence, not a
+panel of the composed state, and a sample's landing
+changes nothing a draw binds.
+"""
+
+from __future__ import annotations
+
+from gameright.core.watchverdict import GREEN_CONCLUSIONS
+
+#: The notification channel the composed tables'
+#: changes fire on: a wake-up carrying a key (the
+#: changed table's name), never the record.
+CHANNEL = "gameright_presentation"
+
+#: The tables the composition reads — the notification
+#: set. A write to any of them fires the channel at
+#: commit; the prepared state refreshes on the wake.
+NOTIFIED_TABLES: tuple[str, ...] = (
+    "repositories",
+    "workers",
+    "issues",
+    "issue_labels",
+    "pull_requests",
+    "assignments",
+    "resource_queue",
+    "worktree_queue",
+    "work_records",
+    "triggers",
+    "trigger_fires",
+    "flag_stops",
+    "sanitized_texts",
+    "deliveries",
+)
+
+_NOTIFY_FUNCTION = """CREATE OR REPLACE FUNCTION domainread_notify()
+RETURNS trigger AS $$
+BEGIN
+    PERFORM pg_notify('gameright_presentation', TG_TABLE_NAME);
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql"""
+
+
+def _notify_trigger(table: str) -> str:
+    return (
+        f"DROP TRIGGER IF EXISTS domainread_notify ON {table};\n"
+        f"CREATE TRIGGER domainread_notify "
+        f"AFTER INSERT OR UPDATE OR DELETE ON {table} "
+        f"FOR EACH STATEMENT EXECUTE FUNCTION domainread_notify()"
+    )
+
+
+# ----------------------------------------------------------------
+# The views: the model-side composition.
+#
+# A desk is the workers table's root row, and a
+# worker's desk is read by the parentage walk here —
+# the chain is lineage, read where lineage is the
+# question. The relations a surface draws, though,
+# stand in standing_relations, read from the
+# assignments table that dictates them.
+
+_PANEL_VIEWS: tuple[tuple[str, str], ...] = (
+    (
+        "standing_workers",
+        """CREATE OR REPLACE VIEW standing_workers AS
+WITH RECURSIVE chain AS (
+    SELECT id AS worker_id, id AS ancestor_id, parent_id
+    FROM workers
+    UNION ALL
+    SELECT c.worker_id, w.id, w.parent_id
+    FROM chain c JOIN workers w ON w.id = c.parent_id
+),
+roots AS (
+    SELECT worker_id, ancestor_id AS desk_id
+    FROM chain WHERE parent_id IS NULL
+)
+SELECT w.id, w.name, w.kind, w.standing, w.current_item,
+       w.parent_id, w.level,
+       r.desk_id, d.name AS desk_name
+FROM workers w
+JOIN roots r ON r.worker_id = w.id
+JOIN workers d ON d.id = r.desk_id""",
+    ),
+    (
+        "standing_issues",
+        """CREATE OR REPLACE VIEW standing_issues AS
+SELECT i.id, i.repository_id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       i.number, i.title, i.state, i.blocked_by, i.milestone,
+       i.claimed_by, h.name AS claimed_by_name, i.claimed_at,
+       c.is_claimed, c.can_claim,
+       COALESCE((
+           SELECT array_agg(l.label ORDER BY l.label)
+           FROM issue_labels l WHERE l.issue_id = i.id
+       ), '{}'::text[]) AS labels
+FROM issues i
+JOIN repositories r ON r.id = i.repository_id
+LEFT JOIN workers h ON h.id = i.claimed_by
+JOIN issue_claim c ON c.issue_id = i.id""",
+    ),
+    (
+        "standing_pull_requests",
+        """CREATE OR REPLACE VIEW standing_pull_requests AS
+SELECT p.id, p.repository_id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       p.number, p.title, p.state, p.head,
+       p.worker_id, w.name AS worker_name,
+       p.checks
+FROM pull_requests p
+JOIN repositories r ON r.id = p.repository_id
+LEFT JOIN workers w ON w.id = p.worker_id""",
+    ),
+    (
+        "standing_triggers",
+        """CREATE OR REPLACE VIEW standing_triggers AS
+SELECT t.id, t.name, t.config, t.last_success_at,
+       (SELECT count(*)::integer FROM trigger_fires f
+        WHERE f.trigger_id = t.id) AS failed_fires,
+       (SELECT max(f.fired_at) FROM trigger_fires f
+        WHERE f.trigger_id = t.id) AS last_fire_at
+FROM triggers t""",
+    ),
+    (
+        "standing_flag_stops",
+        """CREATE OR REPLACE VIEW standing_flag_stops AS
+SELECT f.id, f.worker_id, w.name AS worker_name,
+       f.species, f.act, f.tree, f.stopped_at, f.cleared_at,
+       (f.cleared_at IS NULL) AS open
+FROM flag_stops f
+JOIN workers w ON w.id = f.worker_id""",
+    ),
+    (
+        "standing_resource_entries",
+        """CREATE OR REPLACE VIEW standing_resource_entries AS
+SELECT q.id, q.queue, q.kind, q.state,
+       q.worker_id, w.name AS worker_name,
+       q.issue_id, i.number AS issue_number,
+       i.repository_id AS issue_repository_id,
+       q.queued_at, q.started_at, q.finished_at, q.error
+FROM resource_queue q
+LEFT JOIN workers w ON w.id = q.worker_id
+LEFT JOIN issues i ON i.id = q.issue_id""",
+    ),
+    (
+        "standing_worktree_entries",
+        """CREATE OR REPLACE VIEW standing_worktree_entries AS
+SELECT q.id, q.name, q.path,
+       q.repository_id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       q.preparation, q.state, q.job_id,
+       q.prepped_at, q.taken_at
+FROM worktree_queue q
+JOIN repositories r ON r.id = q.repository_id""",
+    ),
+    (
+        "standing_figures",
+        """CREATE OR REPLACE VIEW standing_figures AS
+SELECT u.flag AS flag, count(*)::integer AS hits
+FROM sanitized_texts s
+CROSS JOIN LATERAL unnest(s.flags) AS u(flag)
+GROUP BY u.flag""",
+    ),
+    (
+        "standing_relations",
+        """CREATE OR REPLACE VIEW standing_relations AS
+SELECT a.id, a.root_worker_id, w.name AS root_name,
+       a.name, a.repository_id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       a.door, a.seat_cap
+FROM assignments a
+JOIN workers w ON w.id = a.root_worker_id
+LEFT JOIN repositories r ON r.id = a.repository_id""",
+    ),
+)
+
+#: The one-read composition: the whole standing state
+#: as one jsonb document, in one SELECT — the form the
+#: Author directed in December, restored. The view
+#: always stands exactly one row; its ``panel`` column
+#: is the row's own key, the column the prepared
+#: state's unique index stands on.
+STANDING_STATE_VIEW = """CREATE OR REPLACE VIEW standing_state AS
+SELECT 'state'::text AS panel,
+    jsonb_build_object(
+        'workers', COALESCE((
+            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+            FROM standing_workers v), '[]'::jsonb),
+        'issues', COALESCE((
+            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+            FROM standing_issues v), '[]'::jsonb),
+        'pull_requests', COALESCE((
+            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+            FROM standing_pull_requests v), '[]'::jsonb),
+        'triggers', COALESCE((
+            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+            FROM standing_triggers v), '[]'::jsonb),
+        'flag_stops', COALESCE((
+            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+            FROM standing_flag_stops v), '[]'::jsonb),
+        'resources', jsonb_build_object(
+            'queue', COALESCE((
+                SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+                FROM standing_resource_entries v), '[]'::jsonb),
+            'worktrees', COALESCE((
+                SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+                FROM standing_worktree_entries v), '[]'::jsonb)),
+        'figures', COALESCE((
+            SELECT jsonb_object_agg(v.flag, v.hits)
+            FROM standing_figures v), '{}'::jsonb),
+        'relations', COALESCE((
+            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+            FROM standing_relations v), '[]'::jsonb)
+    ) AS state"""
+
+# ----------------------------------------------------------------
+# The prepared presentation state: materialized views
+# over the composition, and the refresh's own record.
+
+_REFRESH_TABLE = """CREATE TABLE IF NOT EXISTS presentation_refreshes (
+    generation BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    refreshed_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+    keys TEXT[] NOT NULL DEFAULT '{}',
+    form TEXT NOT NULL DEFAULT ''
+)"""
+
+#: The prepared state's panels: the materialized
+#: view's name, the view it prepares, and the column
+#: its unique index stands on — the index a concurrent
+#: refresh requires, on a real column of the view.
+PANELS: tuple[tuple[str, str, str], ...] = tuple(
+    (f"presentation_{name.removeprefix('standing_')}", name, key)
+    for name, key in (
+        ("standing_workers", "id"),
+        ("standing_issues", "id"),
+        ("standing_pull_requests", "id"),
+        ("standing_triggers", "id"),
+        ("standing_flag_stops", "id"),
+        ("standing_resource_entries", "id"),
+        ("standing_worktree_entries", "id"),
+        ("standing_figures", "flag"),
+        ("standing_relations", "id"),
+    )
+) + (("presentation_state", "standing_state", "panel"),)
+
+#: Panel names a surface asks for, in standing order.
+PANEL_NAMES: tuple[str, ...] = tuple(
+    name.removeprefix("presentation_") for name, _, _ in PANELS
+)
+
+
+def _matview(name: str, source: str, key: str) -> str:
+    return (
+        f"CREATE MATERIALIZED VIEW IF NOT EXISTS {name} "
+        f"AS SELECT * FROM {source} WITH DATA;\n"
+        f"CREATE UNIQUE INDEX IF NOT EXISTS {name}_key "
+        f"ON {name} ({key})"
+    )
+
+
+#: The read layer's statements, in standing order: the
+#: notification machinery, the panel views, the
+#: one-read composition, the refresh's record, and the
+#: prepared state built over the composition. The
+#: statements are idempotent re-statements, as the
+#: schema's own are — a materialized view stands as
+#: first built (it has no OR REPLACE form), its
+#: definition the view it prepares, which re-states.
+READ_STATEMENTS: tuple[str, ...] = (
+    (_NOTIFY_FUNCTION,)
+    + tuple(_notify_trigger(table) for table in NOTIFIED_TABLES)
+    + tuple(sql for _, sql in _PANEL_VIEWS)
+    + (STANDING_STATE_VIEW, _REFRESH_TABLE)
+    + tuple(_matview(name, source, key) for name, source, key in PANELS)
+)
+
+
+def apply_read_layer(db) -> None:
+    """Stand the read layer on a Postgres connection
+    holding the domain schema: every statement in
+    :data:`READ_STATEMENTS`, in order, committed as one
+    act — a failure rolls the whole standing back. The
+    prepared state is built WITH DATA as it stands, and
+    its first refresh record stands with it, so a record
+    underlies every prepared state a surface draws. The
+    connection is the caller's; this build stands no
+    store of its own over it."""
+    try:
+        for statement in READ_STATEMENTS:
+            db.execute(statement)
+        db.execute(
+            "INSERT INTO presentation_refreshes (keys, form)"
+            " VALUES (%s, 'build')",
+            (["apply"],),
+        )
+        db.commit()
+    except Exception:
+        try:
+            db.rollback()
+        except Exception:
+            pass  # a lost connection has nothing to roll
+            # back; the original failure is the record
+        raise
+
+
+# ----------------------------------------------------------------
+# The refresh act.
+
+
+def refresh_presentation(db, keys=()) -> dict:
+    """Refresh the prepared state whole, and record the
+    refresh: every materialized view recomputed by the
+    database from its own definition — concurrently, so
+    a draw never waits on the refresh — the panels
+    first and the composed state last, then the
+    refresh's record standing in
+    ``presentation_refreshes`` with the keys that drove
+    it. Returns the record as it stands.
+
+    The connection must stand in autocommit: a
+    concurrent refresh runs outside any transaction,
+    as the mechanism requires. A view whose concurrent
+    refresh the database refuses (its unique index
+    disturbed) falls back to the plain form, and the
+    record names the fallback — the prepared state
+    still stands current, and the record says how it
+    got there."""
+    keys = sorted({str(key) for key in keys})
+    form = "concurrent"
+    for name, _, _ in PANELS:
+        try:
+            db.execute(f"REFRESH MATERIALIZED VIEW CONCURRENTLY {name}")
+        except Exception as exc:
+            if getattr(exc, "sqlstate", None) != "55000":
+                raise
+            form = "plain"
+            db.execute(f"REFRESH MATERIALIZED VIEW {name}")
+    row = db.execute(
+        "INSERT INTO presentation_refreshes (keys, form)"
+        " VALUES (%s, %s)"
+        " RETURNING generation, refreshed_at, keys, form",
+        (keys, form),
+    ).fetchone()
+    return {
+        "generation": row[0],
+        "refreshed_at": row[1],
+        "keys": list(row[2]),
+        "form": row[3],
+    }
+
+
+class PresentationRefresher:
+    """The refresh's standing form in the serve's
+    neighbourhood: a listener on the notification
+    channel, waking on the writes' notices and
+    refreshing the prepared state they name.
+
+    The refresher owns its connection and stands it in
+    autocommit — listening and concurrent refresh both
+    live outside transactions. Notices accumulate as
+    keys between cycles: a burst of writes under one
+    wake is one refresh, its record naming every table
+    the burst touched. The cycle is the caller's to
+    drive (the serve's loop, a test, a command): poll
+    for notices, then refresh what stands pending."""
+
+    def __init__(self, db):
+        db.autocommit = True
+        self.db = db
+        self._pending: set[str] = set()
+
+    def listen(self) -> None:
+        """Stand the listener on the channel."""
+        self.db.execute(f"LISTEN {CHANNEL}")
+
+    def poll(self, timeout: float = 0.0) -> list[str]:
+        """Collect the notices standing on the channel,
+        waiting up to ``timeout`` seconds for the first:
+        their keys join the pending set, and the keys
+        this call gathered stand returned."""
+        gathered = []
+        for notice in self.db.notifies(timeout=timeout):
+            gathered.append(notice.payload)
+            self._pending.add(notice.payload)
+        return gathered
+
+    @property
+    def pending(self) -> list[str]:
+        """The keys standing unrefreshed."""
+        return sorted(self._pending)
+
+    def refresh_pending(self) -> dict | None:
+        """Refresh the prepared state for the keys
+        standing pending, if any stand: the refresh's
+        record, or None when no notice has landed since
+        the last refresh."""
+        if not self._pending:
+            return None
+        record = refresh_presentation(self.db, self._pending)
+        self._pending.clear()
+        return record
+
+
+# ----------------------------------------------------------------
+# The serve's compositions: reads from this layer alone.
+
+
+def _dict_rows(db, sql: str, params=()) -> list[dict]:
+    from psycopg.rows import dict_row
+
+    with db.cursor(row_factory=dict_row) as cur:
+        cur.execute(sql, params)
+        return cur.fetchall()
+
+
+def read_state(db) -> dict:
+    """The prepared state whole, in one request: the
+    composed document a surface draws, with the refresh
+    record standing under it — the generation and
+    moment of the refresh that prepared what is drawn,
+    and the keys that drove it. One query against the
+    materialized layer; the read path computes
+    nothing."""
+    rows = _dict_rows(
+        db,
+        """
+        SELECT p.state AS state,
+               r.generation AS generation,
+               r.refreshed_at AS refreshed_at,
+               r.keys AS keys, r.form AS form
+        FROM presentation_state p
+        LEFT JOIN LATERAL (
+            SELECT generation, refreshed_at, keys, form
+            FROM presentation_refreshes
+            ORDER BY generation DESC LIMIT 1
+        ) r ON true
+        """,
+    )
+    row = rows[0]
+    return {
+        "state": row["state"],
+        "presentation": {
+            "generation": row["generation"],
+            "refreshed_at": row["refreshed_at"],
+            "keys": list(row["keys"] or []),
+            "form": row["form"],
+        },
+    }
+
+
+def read_panel(db, panel: str) -> list[dict]:
+    """One panel of the prepared state, read alone:
+    the panel's rows as they stand prepared, in their
+    standing order. A panel the layer does not hold is
+    a plain-words refusal, never an empty read."""
+    panels = {
+        name.removeprefix("presentation_"): (name, key)
+        for name, _, key in PANELS
+    }
+    entry = panels.get(panel)
+    if entry is None:
+        raise ValueError(
+            f"no panel stands named {panel!r} — the panels are "
+            + ", ".join(PANEL_NAMES)
+        )
+    matview, key = entry
+    return _dict_rows(db, f"SELECT * FROM {matview} ORDER BY {key}")
+
+
+def read_census(db) -> dict:
+    """The census as a query: counts over the domain
+    tables, composed in one SELECT of indexed
+    aggregates — no maintained count stands anywhere
+    in this layer, and no materialized count either:
+    none has been measured hot, and the design names
+    that exception where measurement names it."""
+    rows = _dict_rows(
+        db,
+        """
+        SELECT jsonb_build_object(
+            'workers', jsonb_build_object(
+                'total', (SELECT count(*) FROM workers),
+                'open', (SELECT count(*) FROM workers
+                         WHERE standing = 'open'),
+                'finished', (SELECT count(*) FROM workers
+                             WHERE standing = 'finished')),
+            'issues', jsonb_build_object(
+                'total', (SELECT count(*) FROM issues),
+                'open', (SELECT count(*) FROM issues
+                         WHERE state = 'open'),
+                'claimed', (SELECT count(*) FROM issues
+                            WHERE claimed_by IS NOT NULL)),
+            'pull_requests', jsonb_build_object(
+                'total', (SELECT count(*) FROM pull_requests),
+                'open', (SELECT count(*) FROM pull_requests
+                         WHERE state = 'open'),
+                'merged', (SELECT count(*) FROM pull_requests
+                           WHERE state = 'merged')),
+            'triggers', jsonb_build_object(
+                'total', (SELECT count(*) FROM triggers),
+                'failed_fires', (SELECT count(*) FROM trigger_fires)),
+            'flag_stops', jsonb_build_object(
+                'total', (SELECT count(*) FROM flag_stops),
+                'open', (SELECT count(*) FROM flag_stops
+                         WHERE cleared_at IS NULL)),
+            'figures', COALESCE((
+                SELECT jsonb_object_agg(v.flag, v.hits)
+                FROM standing_figures v), '{}'::jsonb),
+            'resource_queue', COALESCE((
+                SELECT jsonb_object_agg(s.state, s.n)
+                FROM (SELECT state, count(*) AS n
+                      FROM resource_queue GROUP BY state) s),
+                '{}'::jsonb),
+            'worktree_queue', COALESCE((
+                SELECT jsonb_object_agg(s.state, s.n)
+                FROM (SELECT state, count(*) AS n
+                      FROM worktree_queue GROUP BY state) s),
+                '{}'::jsonb),
+            'samples', (SELECT count(*) FROM samples)
+        ) AS census
+        """,
+    )
+    return rows[0]["census"]
+
+
+def pr_verdict(db, owner: str, name: str, number: int) -> dict:
+    """One pull request's verdict, composed from its
+    row in this layer: the per-run facts the write side
+    lands on the row's ``checks`` (check name -> state,
+    conclusion, updated_at — the design's form: checks
+    live on the pull request row, there is no checks
+    table), judged with the house's green vocabulary.
+
+    The verdict's states, in the standing words: a PR
+    the layer holds no row for is ``unknown`` — no
+    verdict is derived, and it never reads as a silent
+    green; a head whose checks stand empty or partly
+    unsettled is ``unsettled`` — the wait is the
+    verdict; every run settled with a conclusion
+    outside the green set is ``red``, naming the
+    failing runs; every run settled green is ``green``.
+    The row's own facts (its state, its head, the
+    worker holding it) ride the answer as they stand."""
+    rows = _dict_rows(
+        db,
+        """
+        SELECT p.id, p.state, p.head, p.title, p.checks,
+               w.name AS worker_name
+        FROM pull_requests p
+        JOIN repositories r ON r.id = p.repository_id
+        LEFT JOIN workers w ON w.id = p.worker_id
+        WHERE r.owner = %s AND r.name = %s AND p.number = %s
+        """,
+        (owner, name, number),
+    )
+    ref = f"{owner}/{name}#{number}"
+    if not rows:
+        return {
+            "state": "unknown",
+            "repo": f"{owner}/{name}",
+            "number": number,
+            "lines": [
+                f"PR verify: no verdict derived for {ref} — "
+                "the read layer holds no row for it."
+            ],
+        }
+    row = rows[0]
+    checks = row["checks"] or {}
+    runs = [
+        {
+            "name": check_name,
+            "state": str(fact.get("state", "")),
+            "conclusion": fact.get("conclusion"),
+            "updated_at": str(fact.get("updated_at", "")),
+        }
+        for check_name, fact in sorted(checks.items())
+    ]
+    pending = [run["name"] for run in runs if run["state"] != "completed"]
+    failing = [
+        run["name"]
+        for run in runs
+        if run["state"] == "completed"
+        and run["conclusion"] not in GREEN_CONCLUSIONS
+    ]
+    if not runs:
+        verdict = "unsettled"
+        line = (
+            f"PR verify: {ref} stands unsettled — "
+            "no checks stand on its row."
+        )
+    elif pending:
+        verdict = "unsettled"
+        line = (
+            f"PR verify: {ref} stands unsettled — "
+            f"waiting on {', '.join(pending)}."
+        )
+    elif failing:
+        verdict = "red"
+        line = (
+            f"PR verify: {ref} stands red — "
+            f"failing: {', '.join(failing)}."
+        )
+    else:
+        verdict = "green"
+        line = f"PR verify: {ref} stands green — {len(runs)} runs settled."
+    return {
+        "state": verdict,
+        "repo": f"{owner}/{name}",
+        "number": number,
+        "pr_state": row["state"],
+        "merged": row["state"] == "merged",
+        "head": row["head"],
+        "title": row["title"],
+        "worker": row["worker_name"],
+        "checks": runs,
+        "pending": pending,
+        "failing": failing,
+        "lines": [line],
+    }
