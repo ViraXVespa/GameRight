@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-prove/tests/test_diffsemantics.py"
+  },
+  "after": [
+    "58ade1012c725c07b0d12653d2ee54547e952aa74572cd5ff66df170f80e4560"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/tests/test_diffsemantics.py",
+    "bytes": 14559,
+    "raises": [
+      {
+        "from": 12745,
+        "to": 13369,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      },
+      {
+        "from": 13369,
+        "to": 14559,
+        "reason": "CI cures for the derived-files landing: the registry surface's earning follows the unversioned MCP catalogue, the registry comment's scoping line stands whole, and diff-drift exempts a declared generated output's untracking from removal",
+        "issue": "#1747"
+      }
+    ]
+  }
+}

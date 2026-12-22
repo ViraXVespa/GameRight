@@ -219,11 +219,15 @@ class SurfaceDetectionTests(unittest.TestCase):
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["roadmap"])
 
-    def test_registry_surface_needs_the_surfaces_and_their_source(self):
+    def test_registry_surface_needs_the_catalog_and_its_source(self):
         # Issue #732: the registry surface stands only where the
-        # committed surfaces and their generator stand together —
-        # the registry's own source tree. Any piece missing (an
-        # adopter's tree, a stray generated/ folder) earns nothing.
+        # committed catalog and its generator stand together —
+        # the registry's own source tree. Since issue #1747 the
+        # machine-read catalogue (generated/mcp_tools.json) is
+        # an unversioned instance and earns nothing either way:
+        # the surface stands without it, and it alone (an
+        # adopter's tree, a stray generated/ folder) earns
+        # nothing.
         markers = {
             "generated/catalog.md": "# Command catalog\n",
             "generated/mcp_tools.json": "{}\n",
@@ -233,7 +237,16 @@ class SurfaceDetectionTests(unittest.TestCase):
             surfaces, problems = detect_surfaces(Path(root))
         self.assertEqual(problems, [])
         self.assertEqual(surfaces, ["registry"])
-        for missing in markers:
+        without_mcp = {
+            k: v for k, v in markers.items() if "mcp_tools" not in k
+        }
+        with make_tree(without_mcp) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+        self.assertIn("registry", surfaces)
+        for missing in (
+            "generated/catalog.md",
+            "packages/gameright-core/src/gameright/core/generate.py",
+        ):
             partial = {k: v for k, v in markers.items() if k != missing}
             with make_tree(partial) as root:
                 surfaces, _ = detect_surfaces(Path(root))

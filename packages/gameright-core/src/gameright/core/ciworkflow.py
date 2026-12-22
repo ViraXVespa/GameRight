@@ -318,9 +318,9 @@ REGISTRY_WORKFLOW_COMMENT = [
     "  # is read. They are regenerated at commit time by the",
     "  # pre-commit hook (`gameright setup hooks`), and their",
     "  # freshness is the generated-surfaces job's read (issue",
-    "  # #1307): the one verify-only read renders every declared",
-    "  # surface and fails a stale committed copy by name, so no",
-    "  # second job stands here.",
+    "  # #1307): the one verify-only read renders every declared surface",
+    "  # and fails a stale committed copy by name, so no second job",
+    "  # stands here.",
 ]
 
 # The comment the generated workflow carries where a showcase

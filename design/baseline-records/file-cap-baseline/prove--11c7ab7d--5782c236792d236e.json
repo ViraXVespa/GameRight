@@ -1,0 +1,40 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "62bbcaf43360a4bf5aa22bfef9590ed29bbbaa06bb4109d7dd6a8c105c12d0b3"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1396821,
+    "raises": [
+      {
+        "from": 1319315,
+        "to": 1352639,
+        "reason": "prove",
+        "issue": "#1563"
+      },
+      {
+        "from": 1352639,
+        "to": 1353790,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      },
+      {
+        "from": 1353790,
+        "to": 1393990,
+        "reason": "GR #1747's own growth: the records module and its wiring, the verify read's materialization judgement, and the docs passages stating the new form",
+        "issue": "#1747"
+      },
+      {
+        "from": 1393990,
+        "to": 1396821,
+        "reason": "CI cures for the derived-files landing: the registry surface's earning follows the unversioned MCP catalogue, the registry comment's scoping line stands whole, and diff-drift exempts a declared generated output's untracking from removal",
+        "issue": "#1747"
+      }
+    ]
+  }
+}

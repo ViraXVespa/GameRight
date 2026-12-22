@@ -144,6 +144,33 @@ class DiffDriftTests(DiffRepoTests):
             found.lines,
         )
 
+    def test_an_untracked_generated_output_is_not_a_removal(self):
+        # Issue #1747: a declared generated surface's output
+        # the change set untracks changed form — committed
+        # copy to materialized instance — and the tree goes
+        # on naming it because the machinery goes on
+        # producing it. The registry surface is the witness:
+        # its catalogue deleted, its name standing in a
+        # surviving file, and the read passes; a neighbouring
+        # non-surface deletion in the same tree still fails
+        # (test_deleted_path_still_named_fails).
+        write(self.root, "generated/catalog.md", "# Command catalog\n")
+        write(self.root, "generated/mcp_tools.json", "{}\n")
+        write(
+            self.root,
+            "packages/gameright-core/src/gameright/core/generate.py",
+            "# gen\n",
+        )
+        write(
+            self.root,
+            "guide.md",
+            "The catalogue stands at generated/mcp_tools.json today.\n",
+        )
+        self.commit()
+        (self.root / "generated/mcp_tools.json").unlink()
+        found = diff_drift(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
     def test_removed_json_key_still_named_fails(self):
         write(
             self.root,

@@ -64,14 +64,12 @@ from typing import NamedTuple
 
 from . import generate
 from .cisetup import (
-    BASELINE_RECORDS_REL,
     BASELINE_RELS,
     RENDER_COMMANDS,
     SCRIPT_RENDER_COMMANDS,
     SWEEP_WORKFLOW_REL,
     WORKFLOW_REL,
     _file_digest,
-    baseline_records_stand,
     detect_surfaces,
     renderable_surfaces,
     run_tree_workflows,
@@ -157,18 +155,7 @@ def surface_generated(root: Path) -> tuple[dict[str, GeneratedSurface], list[str
                 f"{GENERATED_DIR_REL}/{generate.CATALOG_FILE}",
                 f"{GENERATED_DIR_REL}/{generate.MCP_FILE}",
             )
-            # The merge-driver patterns name the committed
-            # outputs only (issue #1747): the MCP catalogue
-            # is an unversioned instance where it does not
-            # stand in the tree, and an untracked file has no
-            # merge for a driver to resolve. Where it stands
-            # committed, the driver keeps it, as before.
-            patterns = paths
-            if not (root / paths[1]).is_file():
-                patterns = paths[:1]
-            declared[key] = GeneratedSurface(
-                key, paths, patterns, ("packages/",)
-            )
+            declared[key] = GeneratedSurface(key, paths, paths, ("packages/",))
         elif key == "roadmap":
             paths = (ROADMAP_DOC_REL, ROADMAP_BADGE_REL)
             declared[key] = GeneratedSurface(
@@ -181,23 +168,8 @@ def surface_generated(root: Path) -> tuple[dict[str, GeneratedSurface], list[str
                 key, (CODE_MAP_REL,), (CODE_MAP_REL,), sources
             )
         elif key == "baselines":
-            # The merge-driver patterns follow the form each
-            # baseline stands in (issue #1747): a file-form
-            # baseline names its JSON; a records-form
-            # baseline names its records directory — the
-            # records are what merges meet, and its JSON is
-            # an unversioned fold no merge ever sees.
-            patterns = tuple(
-                (
-                    f"{BASELINE_RECORDS_REL}/"
-                    f"{rel.rsplit('/', 1)[-1][: -len('.json')]}/**"
-                    if baseline_records_stand(root, rel)
-                    else rel
-                )
-                for rel in BASELINE_RELS
-            )
             declared[key] = GeneratedSurface(
-                key, BASELINE_RELS, patterns, (), tree_wide=True
+                key, BASELINE_RELS, BASELINE_RELS, (), tree_wide=True
             )
         elif key == "workflows":
             paths = (WORKFLOW_REL, SWEEP_WORKFLOW_REL)
@@ -214,16 +186,10 @@ def surface_generated(root: Path) -> tuple[dict[str, GeneratedSurface], list[str
                 ),
             )
         elif key == "showcase":
-            # The site's merge-driver pattern stands only
-            # where a site stands committed (issue #1747):
-            # unversioned, the render has no merge to resolve.
-            site_patterns = (
-                (f"{SHOWCASE_DIR_REL}/**",) if _showcase_paths(root) else ()
-            )
             declared[key] = GeneratedSurface(
                 key,
                 _showcase_paths(root),
-                site_patterns,
+                (f"{SHOWCASE_DIR_REL}/**",),
                 (SHOWCASE_SCRIPT_REL, "packages/"),
             )
     return declared, []
