@@ -1,0 +1,47 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainread.py"
+  },
+  "after": [
+    "08949eacb01040c078e700f0e779f228afa424f57a225d9967e34206f4aab902",
+    "f42c3ddf834c142fdc4f0872d432a2dcb1bc5e29fef18c1b1952aa7e4a078613"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainread.py",
+    "bytes": 22049,
+    "raises": [
+      {
+        "from": null,
+        "to": 15811,
+        "reason": "the read layer build: the domainread module and its tests (GR #1767)",
+        "issue": "#1767"
+      },
+      {
+        "from": 15811,
+        "to": 20805,
+        "reason": "the work_records panel (GR #1786) grows domainread and its suite; the save also banks the read-edges growth standing unbanked from GR #1732's landing in the same component",
+        "issue": "#1786"
+      },
+      {
+        "from": 20805,
+        "to": 21982,
+        "reason": "the signal component's growth from the page-truth landing (PR #1839, GR #1818) stands unbanked on main: publish.py, domainread.py, setup.py and the domain tests grew, 6498 bytes on the component; banked at GR #1812's merge-up so the merged tree's baselines judge whole",
+        "issue": "#1818"
+      },
+      {
+        "from": 20805,
+        "to": 21982,
+        "reason": "GR #1817 merge-up resolve: the union banks the growth of the landed GR #1823 claim-clear and GR #1818 truth pass standing unbanked from their landings, with this cure's own growth in domainwrite and its suite",
+        "issue": "#1817"
+      },
+      {
+        "from": 20805,
+        "to": 20872,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      }
+    ]
+  }
+}

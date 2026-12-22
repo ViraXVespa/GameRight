@@ -1,0 +1,226 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "68597f0fe14b5ec90c379b8d784cfd037150709b0059a07cacba83213c0376b3"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5518580,
+    "raises": [
+      {
+        "from": 5250151,
+        "to": 5250327,
+        "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
+        "issue": "#1471"
+      },
+      {
+        "from": 5250327,
+        "to": 5250535,
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
+        "issue": "#1539"
+      },
+      {
+        "from": 5250535,
+        "to": 5274324,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      },
+      {
+        "from": 5274324,
+        "to": 5274470,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
+      },
+      {
+        "from": 5274470,
+        "to": 5361969,
+        "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
+        "issue": "#1460"
+      },
+      {
+        "from": 5361969,
+        "to": 5362285,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
+      },
+      {
+        "from": 5362285,
+        "to": 5362334,
+        "reason": "test_readonly.py grows by the merge-regen gate specimen \u2014 the governed command's stated writing and reading forms, the classification completeness pin's own requirement",
+        "issue": "#1591"
+      },
+      {
+        "from": 5362334,
+        "to": 8610766,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
+      },
+      {
+        "from": 5362377,
+        "to": 5374943,
+        "reason": "the changelog check certifies a labelled slug rename and status pr-verify prints the judged per-check table, with their tests (issue #1294, issue #1236)",
+        "issue": "#1294"
+      },
+      {
+        "from": 5374943,
+        "to": 5404705,
+        "reason": "GR #1665's build (commit 9c1f2406, landed by direct push) grew the core component by 29,762 bytes \u2014 mcpfresh.py, mcpfreshcmd.py, the mcp.py and readonly.py changes and their tests \u2014 with no banking act of its own; banked here at PR #1674's landing under the desk's banking direction",
+        "issue": "#1665"
+      },
+      {
+        "from": 5362377,
+        "to": 5376688,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      },
+      {
+        "from": 5376688,
+        "to": 5389254,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      },
+      {
+        "from": 5389254,
+        "to": 5419016,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      },
+      {
+        "from": 5419016,
+        "to": 5419998,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      },
+      {
+        "from": 5419998,
+        "to": 5425812,
+        "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
+        "issue": "#1676"
+      },
+      {
+        "from": 5404541,
+        "to": 5415737,
+        "reason": "the claims journal read paged: the windowed scan's walk, its named mid-scan refusal, and its sole-proof suite (GR #1680)",
+        "issue": "#1680"
+      },
+      {
+        "from": 5415737,
+        "to": 5424112,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
+      },
+      {
+        "from": 5424112,
+        "to": 5424500,
+        "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
+        "issue": "#1691"
+      },
+      {
+        "from": 5424500,
+        "to": 5444526,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
+      },
+      {
+        "from": 5444526,
+        "to": 5485419,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      },
+      {
+        "from": 5485419,
+        "to": 5486356,
+        "reason": "landing union growth: the classify form's generator growth joined with main's Surface Monitor landing growth, re-derived at landing",
+        "issue": "#1734"
+      },
+      {
+        "from": 5486356,
+        "to": 5488348,
+        "reason": "the provisioning pins amended to the classify form's conditions",
+        "issue": "#1734"
+      },
+      {
+        "from": 5462108,
+        "to": 5462361,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
+      },
+      {
+        "from": 5462108,
+        "to": 5471290,
+        "reason": "GR #1747's own growth: the records module and its wiring, the verify read's materialization judgement, and the docs passages stating the new form",
+        "issue": "#1747"
+      },
+      {
+        "from": 5471290,
+        "to": 5471410,
+        "reason": "GR #1747's own growth: the generated workflow's comment blocks restated in the new form",
+        "issue": "#1747"
+      },
+      {
+        "from": 5471410,
+        "to": 5471663,
+        "reason": "GR #1747's merge-up over the GR #1723 and GR #1687 landings: the merged tree's composed growth, derived from the union of both sides' recorded claims",
+        "issue": "#1747"
+      },
+      {
+        "from": 5462108,
+        "to": 5462669,
+        "reason": "GR #1726 landing derivation, re-anchored on the composed chain: the queue commands' classification entries in core's MCP access and readonly tables grow the component by 561 bytes over current main",
+        "issue": "#1726"
+      },
+      {
+        "from": 5462669,
+        "to": 5462922,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 5462922,
+        "to": 5474755,
+        "reason": "third merge-up composition (issue #1751 over the landed #1726): both sides' raise records carried whole in the resolved chains and every entry the merged tree measures above them re-banked record by record under this pair",
+        "issue": "#1751"
+      },
+      {
+        "from": 5474755,
+        "to": 5483091,
+        "reason": "Landing derivation for the merge-up over the resource-monitor and size-gates landings: main's file-form claims fold into the records",
+        "issue": "#1747"
+      },
+      {
+        "from": 5483091,
+        "to": 5483466,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, the core classifications, and the manual's section",
+        "issue": "#1731"
+      },
+      {
+        "from": 5483466,
+        "to": 5495617,
+        "reason": "the judge-currency build's own growth: the provenance derivation and its currency weighing in judge.py, the baselines read's currency fields, their tests, and the prove manual's judging-install account",
+        "issue": "#1761"
+      },
+      {
+        "from": 5495617,
+        "to": 5495896,
+        "reason": "GR #1772: the classification cure \u2014 core's MCP access and readonly tables classify the populate command as the write it is",
+        "issue": "#1772"
+      },
+      {
+        "from": 5495896,
+        "to": 5500182,
+        "reason": "GR #1809: the argparse help escape at the CLI boundary (cli.py) and its specimens (test_cli.py) \u2014 deliberate growth under the card",
+        "issue": "#1809"
+      },
+      {
+        "from": 5500182,
+        "to": 5518586,
+        "reason": "docs/status.md carries the derived form's account for pr-verify (issue #1812): the manual's paragraph on the enrollment-derived door, +1607 bytes on the file and its guides component",
+        "issue": "#1812"
+      }
+    ]
+  }
+}
