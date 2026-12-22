@@ -1297,6 +1297,50 @@ body {
   font-size: 11px; white-space: nowrap; }
 .bmore { font-size: 12px; color: var(--dim); margin: 4px 2px; }
 .bempty { font-size: 12px; color: var(--dim); margin: 6px 2px; }
+/* The prepared forms (GR #1732): the Work panel's metrics
+   and work-in-hand list, and the Board's tabs, filters and
+   table — the panels that bind the read layer's prepared
+   presentation state, rendered from its rows as they
+   stand. Their vocabulary is the panels' own: compact,
+   plain, and bounded by the panel's scroll region like
+   every other panel's content. */
+.pmetrics { display: flex; flex-wrap: wrap; gap: 4px 12px;
+  margin: 6px 2px 2px; font-size: 12px; color: var(--muted); }
+.pmetrics b { color: var(--ink); font-weight: 600; }
+.pdesk { font-size: 11px; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); margin: 8px 2px 2px; }
+.pwork { list-style: none; margin: 2px 0 0; padding: 0; }
+.pwork li { padding: 3px 2px; border-top: 1px solid var(--line);
+  font-size: 12px; min-width: 0; }
+.pwork li:first-child { border-top: 0; }
+.pwork .pwname { font-weight: 600; }
+.pwork .pwitem { color: var(--ink); }
+.pwork .pwflag { color: var(--dim); }
+.btabs { display: flex; gap: 4px; margin: 6px 2px 2px; }
+.btabs button { flex: 0 0 auto; background: var(--card);
+  color: var(--muted); border: 1px solid var(--line);
+  border-radius: 6px; font: inherit; font-size: 12px;
+  padding: 3px 10px; cursor: pointer; }
+.btabs button.on { background: var(--card2); color: var(--ink);
+  border-color: var(--muted); }
+.bfilters { display: flex; gap: 6px; margin: 4px 2px; }
+.bfilters select { flex: 1 1 0; min-width: 0; font: inherit;
+  font-size: 12px; background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 6px;
+  padding: 3px 4px; }
+.bscroll { overflow-x: auto; margin-top: 4px; }
+.btable { border-collapse: collapse; width: 100%;
+  min-width: 500px; font-size: 12px; }
+.btable th { text-align: left; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .04em;
+  color: var(--muted); font-weight: 600; padding: 3px 4px;
+  border-bottom: 1px solid var(--line); cursor: pointer;
+  white-space: nowrap; }
+.btable td { padding: 3px 4px; border-top: 1px solid
+  var(--line); vertical-align: top; }
+.btable .bnum { white-space: nowrap; font-weight: 600; }
+.btable .btitle { color: var(--ink); min-width: 150px; }
+.btable .bnw { white-space: nowrap; }
 .mhead { display: flex; align-items: baseline; gap: 6px; }
 .mname { font-size: 11px; text-transform: uppercase;
   letter-spacing: .05em; color: var(--muted);
@@ -1677,7 +1721,11 @@ agent(s) to begin!</p>
 // The fold is the demo's stated form of the signal catalogue
 // (plan §5) over the §3.6 envelope: the journal folds per item,
 // per worker, per desk, and the page renders the fold — never the
-// stream. Type strings arrive in either spelling the house uses
+// stream. Two panels stand outside the fold since GR #1732:
+// the Work panel and the Board bind the read layer's prepared
+// presentation state when the serve answers it (the prepared
+// life, below) — no fold of this page's stands between that
+// record and those panels. Type strings arrive in either spelling the house uses
 // (claim_taken / claim.taken); they are matched normalized.
 // A desk's in-hand state folds from all three movement kinds
 // (#951): the worker lifecycles a desk emits, the queue jobs it
@@ -4664,6 +4712,10 @@ function boardLineFor(item, now, plainLine) {
 // whole in the panel's scroll). Working now is not among
 // them: it stands as the work in hand, in the Work panel.
 function renderBoard(feed, folded, now) {
+  // The prepared life (GR #1732): while a prepared answer
+  // stands, the Board binds it directly — the views over
+  // the folded items do not run.
+  if (preparedRecord) { renderBoardPrepared(now); return; }
   const views = boardViews(folded, now);
   const row = document.getElementById("boardrow");
   const cards = [];
@@ -4749,6 +4801,11 @@ function boardTap(key) {
 function renderWidgets(values, series, folded, now) {
   const wrap = document.getElementById("monitorwidgets");
   const views = boardViews(folded, now);
+  // The prepared life (GR #1732): the Work and Board
+  // widgets' counts bind the prepared document's own
+  // extents while a prepared answer stands — never the
+  // fold's (the GR #1704 specimen's cure on this path).
+  const prep = preparedCounts();
   const widgets = [];
   for (const p of PANELS) {
     const b = el("button", "mwidget" +
@@ -4764,10 +4821,10 @@ function renderWidgets(values, series, folded, now) {
       hue = mon.hue;
       b.dataset.identity = "agents:" + mon.key;
     } else if (p.key === "work") {
-      count = values.workers;
+      count = prep ? prep.workers : values.workers;
       b.dataset.identity = "work";
     } else if (p.key === "board") {
-      count = views.open.length;
+      count = prep ? prep.open : views.open.length;
       b.dataset.identity = "board";
     } else {
       count = TRIGGERS.length;
@@ -4850,6 +4907,10 @@ function renderMonitors(events, feed, now, counts, folded) {
 // time render calls this, after the tree), so a tile and
 // its node can never disagree about the work.
 function renderTiles(now) {
+  // The prepared life (GR #1732): while a prepared answer
+  // stands, the Work panel binds it directly — the tiles'
+  // fold-derived form does not run.
+  if (preparedRecord) { renderWorkPrepared(now); return; }
   const slot = document.getElementById("tilesslot");
   const workers = [];
   for (const n of nodeById.values()) {
@@ -9305,6 +9366,356 @@ function loadStaged() {
       feedDown();
     });
 }
+// ------------------------------------------------------------------
+// The prepared life (GR #1732): the Work panel and the
+// Board read the read layer's prepared presentation state.
+//
+// The settled design's read form (GR #1760, built by
+// GR #1767): a surface draws from a prepared presentation
+// state held ready and refreshed when the model changes —
+// a draw is a bind, never a computation. The serve's
+// state answer at the redesign's cutover is the read
+// layer's own composition (domainread.read_state's
+// document: the composed panels under `state`, the
+// refresh's record under `presentation`), and the two
+// panels this build composes — the Work panel and the
+// Board, on the Author's GR #1733 answer — bind that
+// document's rows as they stand. No fold of this page's
+// stands between the prepared record and these panels:
+// no lifecycle is re-derived, no subject rebuilt — the
+// rows are read, grouped for display where the panel's
+// form groups them, and rendered. Each prepared answer
+// replaces the document whole; the page accumulates
+// nothing, so the panels can never read a reconstruction
+// the record does not hold (the GR #1478 species, closed
+// by construction here).
+//
+// The answer is read by its shape, as every life on this
+// page is: an answer that is not the prepared document —
+// the standing deployment's record, until the cutover
+// (GR #1769) stands the new layer up — leaves the panels
+// on the lives they already live, and the prepared poll
+// simply finds nothing to bind yet. The poll is the
+// panels' own: it touches no other part of the page.
+let preparedRecord = null;
+let preparedGeneration = null;
+function preparedShapeOk(data) {
+  return !!(data && data.state &&
+    Array.isArray(data.state.workers) &&
+    Array.isArray(data.state.issues) &&
+    data.presentation &&
+    typeof data.presentation.generation === "number");
+}
+function gatherPrepared() {
+  fetchState("")
+    .then(data => {
+      if (!preparedShapeOk(data)) return;
+      if (preparedGeneration === data.presentation.generation &&
+          preparedRecord) return;
+      preparedRecord = data;
+      preparedGeneration = data.presentation.generation;
+      renderTiles(Date.now());
+      renderBoardPrepared(Date.now());
+    })
+    .catch(() => {});
+}
+// The panels' headline figures in the prepared life: the
+// prepared state's own extents — the standing workers and
+// the open issues standing in the document the page
+// holds whole. Null while no prepared answer stands, so
+// the bar's widgets keep the figures of the life the
+// scene is living.
+function preparedCounts() {
+  if (!preparedRecord) return null;
+  const s = preparedRecord.state;
+  let workers = 0;
+  for (const w of s.workers) {
+    if (w.standing === "open" && w.parent_id != null) workers += 1;
+  }
+  let open = 0;
+  for (const i of s.issues) if (i.state === "open") open += 1;
+  return { workers, open };
+}
+function preparedOpenStops() {
+  const stops = new Map();
+  for (const f of preparedRecord.state.flag_stops || []) {
+    if (f.open) stops.set(f.worker_id, f);
+  }
+  return stops;
+}
+// The Work panel in the prepared life (the Author's
+// GR #1733 answer: work in hand and related metrics go in
+// the Work panel): the metrics are the prepared state's
+// own extents, stated in plain words; the work in hand is
+// the standing workers under their desks — the desk each
+// row itself names — each with the item its row states
+// and the issue it holds where a claim stands, and a
+// flag stop standing against it named where one stands.
+// A finished worker stands nowhere: the panel binds the
+// standing set only, as every surface of this chain does.
+function renderWorkPrepared(now) {
+  const slot = document.getElementById("tilesslot");
+  const s = preparedRecord.state;
+  const stops = preparedOpenStops();
+  const claimedBy = new Map();
+  for (const i of s.issues) {
+    if (i.is_claimed && i.claimed_by != null) {
+      claimedBy.set(i.claimed_by, i);
+    }
+  }
+  let standing = 0, claimed = 0, openIssues = 0, openPrs = 0;
+  let started = 0, queued = 0;
+  for (const i of s.issues) {
+    if (i.state === "open") openIssues += 1;
+    if (i.is_claimed) claimed += 1;
+  }
+  for (const p of s.pull_requests) {
+    if (p.state === "open") openPrs += 1;
+  }
+  for (const q of (s.resources || {}).queue || []) {
+    if (q.state === "started") started += 1;
+    if (q.state === "queued") queued += 1;
+  }
+  const byDesk = new Map();
+  for (const w of s.workers) {
+    if (w.standing !== "open" || w.parent_id == null) continue;
+    standing += 1;
+    const desk = w.desk_name || "—";
+    if (!byDesk.has(desk)) byDesk.set(desk, []);
+    byDesk.get(desk).push(w);
+  }
+  const metrics = el("div", "pmetrics");
+  const metric = (n, words) => {
+    const m = el("span", null);
+    m.appendChild(el("b", null, String(n)));
+    m.appendChild(document.createTextNode(" " + words));
+    metrics.appendChild(m);
+  };
+  metric(standing, standing === 1 ? "worker standing" : "workers standing");
+  metric(claimed, claimed === 1 ? "item claimed" : "items claimed");
+  metric(openIssues, openIssues === 1 ? "open issue" : "open issues");
+  metric(openPrs, openPrs === 1 ? "open pull request" : "open pull requests");
+  if (started || queued) {
+    metric(started, "on the channel");
+    metric(queued, "queued");
+  }
+  if (stops.size) {
+    metric(stops.size, stops.size === 1 ? "flag stop open" : "flag stops open");
+  }
+  const children = [el("div", "tileshead", "The work in hand"), metrics];
+  if (!standing) {
+    children.push(el("div", "tilesempty", "No work in hand."));
+  }
+  for (const desk of [...byDesk.keys()].sort()) {
+    children.push(el("div", "pdesk", desk));
+    const list = el("ul", "pwork");
+    const rows = byDesk.get(desk).slice()
+      .sort((a, b) => a.name < b.name ? -1 : 1);
+    for (const w of rows) {
+      const li = el("li", null);
+      li.appendChild(el("span", "pwname", w.name));
+      const item = claimedBy.get(w.id);
+      const itemText = item
+        ? item.repo_name + "#" + item.number + " — " + item.title
+        : (w.current_item || "");
+      if (itemText) {
+        li.appendChild(document.createTextNode(" · "));
+        li.appendChild(el("span", "pwitem", itemText));
+      }
+      const stop = stops.get(w.id);
+      if (stop) {
+        li.appendChild(document.createTextNode(" · "));
+        li.appendChild(el("span", "pwflag",
+          "stopped on a flag (" + (stop.species || "flag") + ")"));
+      }
+      list.appendChild(li);
+    }
+    children.push(list);
+  }
+  slot.replaceChildren(...children);
+}
+// The Board in the prepared life (the Author's GR #1733
+// answer: tabs for open issues and recently completed
+// work, filtering by repo and milestone configurations,
+// sortable column headers). The open tab binds the
+// prepared issues rows as they stand; the completed tab
+// binds the read layer's work_records member — the Job
+// rows the settled design names as this tab's source —
+// which the layer does not carry yet (GR #1786): until
+// that panel lands the tab states the case in plain
+// words rather than reading completed work off rows that
+// carry no completion moment. Filtering narrows the
+// drawing alone, as the view scope does; sorting orders
+// the prepared rows for display — neither derives
+// anything the record does not state.
+let boardTab = "open";
+let boardRepo = "";
+let boardMilestone = "";
+let boardSort = { key: "number", dir: 1 };
+const BOARD_OPEN_COLS = [
+  ["repo", "Repo"], ["number", "#"], ["title", "Title"],
+  ["milestone", "Milestone"], ["holder", "Holder"]];
+const BOARD_DONE_COLS = [
+  ["worker", "Worker"], ["item", "Item"], ["desk", "Desk"],
+  ["door", "Door"], ["finished", "Finished"],
+  ["outcome", "Outcome"]];
+function boardRepoOf(row) {
+  return (row.repo_owner || "") + "/" + (row.repo_name || "");
+}
+function boardRowsPrepared() {
+  const s = preparedRecord.state;
+  let rows;
+  if (boardTab === "open") {
+    rows = (s.issues || []).filter(i => i.state === "open");
+    if (boardRepo) rows = rows.filter(i => boardRepoOf(i) === boardRepo);
+    if (boardMilestone) {
+      rows = rows.filter(i => (i.milestone || "") === boardMilestone);
+    }
+  } else {
+    rows = Array.isArray(s.work_records) ? s.work_records.slice() : null;
+    if (rows && boardRepo) {
+      rows = rows.filter(r => boardRepoOf(r) === boardRepo);
+    }
+  }
+  if (!rows) return null;
+  const key = boardSort.key, dir = boardSort.dir;
+  const val = (r) => {
+    if (key === "repo") return boardRepoOf(r);
+    if (key === "number" || key === "item") return r.number || 0;
+    if (key === "holder") return r.claimed_by_name || "";
+    if (key === "worker") return r.worker_name || "";
+    if (key === "finished") return r.finished_at || "";
+    return String(r[key] || "");
+  };
+  rows.sort((a, b) => {
+    const va = val(a), vb = val(b);
+    if (typeof va === "number" && typeof vb === "number") {
+      return (va - vb) * dir;
+    }
+    return (va < vb ? -1 : va > vb ? 1 : 0) * dir;
+  });
+  return rows;
+}
+function renderBoardPrepared(now) {
+  const row = document.getElementById("boardrow");
+  row.replaceChildren();
+  row.hidden = true;
+  const slot = document.getElementById("boardslot");
+  const s = preparedRecord.state;
+  const tabs = el("div", "btabs");
+  for (const [key, name] of [["open", "Open issues"],
+                             ["done", "Recently completed"]]) {
+    const b = el("button", key === boardTab ? "on" : null, name);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      boardTab = key;
+      renderBoardPrepared(Date.now());
+    });
+    tabs.appendChild(b);
+  }
+  const filters = el("div", "bfilters");
+  const repoSel = el("select", null);
+  repoSel.setAttribute("aria-label", "Repository");
+  const repos = new Set();
+  const repoSource = boardTab === "open"
+    ? (s.issues || []).filter(i => i.state === "open")
+    : (Array.isArray(s.work_records) ? s.work_records : []);
+  for (const r of repoSource) repos.add(boardRepoOf(r));
+  repoSel.appendChild(el("option", null, "All repositories"));
+  repoSel.children[0].value = "";
+  for (const name of [...repos].sort()) {
+    const o = el("option", null, name);
+    o.value = name;
+    repoSel.appendChild(o);
+  }
+  repoSel.value = boardRepo;
+  repoSel.addEventListener("change", () => {
+    boardRepo = repoSel.value;
+    renderBoardPrepared(Date.now());
+  });
+  filters.appendChild(repoSel);
+  if (boardTab === "open") {
+    const msSel = el("select", null);
+    msSel.setAttribute("aria-label", "Milestone");
+    const milestones = new Set();
+    for (const i of s.issues || []) {
+      if (i.state === "open" && i.milestone) milestones.add(i.milestone);
+    }
+    msSel.appendChild(el("option", null, "All milestones"));
+    msSel.children[0].value = "";
+    for (const name of [...milestones].sort()) {
+      const o = el("option", null, name);
+      o.value = name;
+      msSel.appendChild(o);
+    }
+    msSel.value = boardMilestone;
+    msSel.addEventListener("change", () => {
+      boardMilestone = msSel.value;
+      renderBoardPrepared(Date.now());
+    });
+    filters.appendChild(msSel);
+  }
+  const children = [tabs, filters];
+  const rows = boardRowsPrepared();
+  if (rows === null) {
+    children.push(el("div", "bempty",
+      "The read layer carries no completed-work panel yet — " +
+      "the tab reads it when it lands (GR #1786)."));
+    slot.replaceChildren(...children);
+    return;
+  }
+  if (!rows.length) {
+    children.push(el("div", "bempty", boardTab === "open"
+      ? "No open issues stand."
+      : "No completed work stands."));
+    slot.replaceChildren(...children);
+    return;
+  }
+  const issueById = new Map();
+  for (const i of s.issues || []) issueById.set(i.id, i);
+  const cols = boardTab === "open" ? BOARD_OPEN_COLS : BOARD_DONE_COLS;
+  const table = el("table", "btable");
+  const head = el("tr", null);
+  for (const [key, name] of cols) {
+    const th = el("th", null, name +
+      (boardSort.key === key ? (boardSort.dir > 0 ? " ↑" : " ↓") : ""));
+    th.addEventListener("click", () => {
+      if (boardSort.key === key) boardSort.dir = -boardSort.dir;
+      else boardSort = { key, dir: 1 };
+      renderBoardPrepared(Date.now());
+    });
+    head.appendChild(th);
+  }
+  table.appendChild(head);
+  for (const r of rows) {
+    const tr = el("tr", null);
+    if (boardTab === "open") {
+      tr.appendChild(el("td", "bnw", r.repo_name || ""));
+      tr.appendChild(el("td", "bnum", "#" + r.number));
+      tr.appendChild(el("td", "btitle", r.title || ""));
+      tr.appendChild(el("td", "bnw", r.milestone || "—"));
+      tr.appendChild(el("td", null, r.claimed_by_name || "—"));
+    } else {
+      tr.appendChild(el("td", null, r.worker_name || "—"));
+      const itemText = r.repo_name
+        ? r.repo_name + "#" + (r.number || "") +
+          (r.title ? " — " + r.title : "")
+        : "—";
+      tr.appendChild(el("td", "btitle", itemText));
+      tr.appendChild(el("td", null, r.desk || "—"));
+      tr.appendChild(el("td", null, r.door || "—"));
+      tr.appendChild(el("td", null,
+        r.finished_at ? ago(r.finished_at, now) : "—"));
+      tr.appendChild(el("td", null, r.outcome || "—"));
+    }
+    table.appendChild(tr);
+  }
+  const scroller = el("div", "bscroll");
+  scroller.appendChild(table);
+  children.push(scroller);
+  slot.replaceChildren(...children);
+}
+
 // The flyout's dismissals (#951): a page scroll closes it —
 // it is anchored at the tap, and a scrolled page would leave
 // it floating over the wrong place — and Escape closes it
@@ -9318,6 +9729,11 @@ document.addEventListener("keydown", (ev) => {
 });
 
 load();
+// The prepared life's own poll (GR #1732): the Work and
+// Board panels' bind, on its own cadence, beside the
+// lives above — it feeds no other part of the page.
+gatherPrepared();
+setInterval(gatherPrepared, 15000);
 // The heartbeat (§6.9): in the legacy life it is the poll
 // itself, as it was; in the staged life it retries a
 // backfill the network interrupted and keeps the timers

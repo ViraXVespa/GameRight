@@ -57,6 +57,32 @@ vocabulary, provenance ``observed``, ingress
   reader screen's discipline (a digest carrying anything
   credential-shaped yields the tool's name alone, with the
   withholding stated; never the call's raw text).
+- ``worker.screen`` — the monitor datum (GR #1732): what
+  a worker's thread currently shows, derived in this
+  build as the series' design states it — the Surface
+  Monitor's own product, observed session data made
+  ingestible. One event per worker per newest own call:
+  the call's own readable line (the activity supply's
+  form, under the same reader screen), keyed
+  ``runtime:{worker}:screen:{seq}`` — the retired relay's
+  carriage keying, with the worker keyed by the session
+  this Monitor itself joined. That keying is the cure
+  for the carriage's broken join (GR #1712 §4): the
+  relay joined the runtime activity store's ``agent_id``
+  against the journal's worker ids on the premise that
+  the two were one key space, and the standing workers'
+  emit-named ids stood in neither — the relay read zero
+  rows every cycle and the datum arrived from nothing.
+  Here there is no second key space to join: the screen's
+  worker is the session the Monitor joined from the
+  surface's own spawn records, so the carriage holds by
+  construction, and a surface whose sessions the Monitor
+  can read is a surface whose workers' screens it can
+  state. The datum displaces nothing — not the worker's
+  authored line, not its label, not its activity: it is
+  the thread's showing, stated as such, and the
+  projection folds the newest per worker as it did the
+  relay's.
 
 The chat-history-to-readable piece (the Author's Question
 3 answer: "It's both.") stands in this build in its first
@@ -102,6 +128,15 @@ Stated forms, in the standing adapters' discipline:
   is the runtime adapter's heartbeat-missed derivation
   over the same records — the one derivation path for
   death (§5 #4), not a second one here.
+* **The screen is standing state, derived per newest
+  call.** A worker's screen fires once per newest own
+  call — when the thread's showing changes, never on a
+  cadence — and the baseline marks the standing showing
+  derived with the rest of the standing scaffolding, so
+  a fresh Monitor states no worker's current screen as
+  news. A quiet worker's screen simply stands at its
+  last call; a worker with no own call yet has no screen
+  to state, and none is invented for it.
 * **Roots derive no worker events.** A session no spawn
   record joins is a desk's own chat session: it names
   lineages and carries the joins and handoffs its
@@ -152,7 +187,8 @@ from .runtime_source import (
 )
 from .sources import WorkerRecord
 
-_TYPE_ORDER = {"worker.started": 0, "worker.finished": 1, "worker.activity": 2}
+_TYPE_ORDER = {"worker.started": 0, "worker.finished": 1,
+               "worker.activity": 2, "worker.screen": 3}
 
 #: The digest's cap, the reader screen's own: a digest over
 #: it yields the tool's name alone.
@@ -453,6 +489,39 @@ class SurfaceMonitor:
             summary=summary,
         )
 
+    def _screen_of(self, session: _Session):
+        """The session's screen as it stands: its newest
+        own call — the greatest occurred_at among its
+        calls, the latest read winning a tie — as
+        (seq_key, (occurred_at, summary)), or None where
+        the session has no own call to show."""
+        best = None
+        for seq_key, call in session.calls.items():
+            if best is None or call[0] >= best[1][0]:
+                best = (seq_key, call)
+        return best
+
+    def _screen_key(self, session: _Session, seq_key: str) -> str:
+        return (f"worker.screen|runtime:{session.session_id}"
+                f":screen:{seq_key}")
+
+    def _screen_event(self, session: _Session, seq_key: str,
+                      call: tuple[float, str], now: float):
+        occurred, summary = call
+        return make_event(
+            "worker.screen", occurred_at=occurred,
+            observed_at=now, provenance="observed",
+            source_key=f"runtime:{session.session_id}:screen:{seq_key}",
+            source_record={"worker": session.session_id,
+                           "seq": seq_key, "summary": summary},
+            ingress=self.name,
+            sub_contact=self._desk_of(session), worker=session.session_id,
+            refs={"screen_status":
+                  "finished" if session.finish is not None else "standing",
+                  "parent": session.parent},
+            summary=summary,
+        )
+
     def _derive(self, now: float) -> list:
         events = []
         # Handoffs read in any transcript state their
@@ -481,6 +550,14 @@ class SurfaceMonitor:
                     self._derived.add(activity_key)
                     events.append(self._activity_event(
                         session, seq_key, call, now))
+            screen = self._screen_of(session)
+            if screen is not None:
+                seq_key, call = screen
+                screen_key = self._screen_key(session, seq_key)
+                if screen_key not in self._derived:
+                    self._derived.add(screen_key)
+                    events.append(self._screen_event(
+                        session, seq_key, call, now))
         events.sort(key=lambda e: (e.occurred_at, _TYPE_ORDER.get(e.type, 9)))
         return events
 
@@ -503,6 +580,9 @@ class SurfaceMonitor:
                 self._derived.add(
                     f"worker.activity|runtime:{session.session_id}"
                     f":activity:{seq_key}")
+            screen = self._screen_of(session)
+            if screen is not None:
+                self._derived.add(self._screen_key(session, screen[0]))
 
     # -- the poll --
 
