@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py"
+  },
+  "after": [
+    "d2ebae4908926d078666b0b4b62e50de3d282cfff85d246c5f030fc84ce09bc2"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
+    "bytes": 31623,
+    "raises": [
+      {
+        "from": 17586,
+        "to": 24047,
+        "reason": "docs/signal.md",
+        "issue": "#1577"
+      },
+      {
+        "from": 24047,
+        "to": 31629,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
+      }
+    ]
+  }
+}
