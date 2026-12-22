@@ -251,7 +251,18 @@ def prove_diff(
     at the ref, the working baseline files read only as
     claims, stale reported and never taxed — the judgement
     a pull request's own checks run, where the baselines
-    themselves bank at landing."""
+    themselves bank at landing.
+
+    A size check whose ruleset entry declares `gate: off`
+    (issue #1751) still runs when selected and reports in
+    full — the measurement is the record — and its failure
+    is carried apart, like a red-on-main case's: named on
+    its verdict line as measured-not-blocking, counted in
+    no failure tally and no failure class, and standing in
+    the run's fields under gate_off. The gate is the
+    tree's configuration, read from the same entry the
+    standalone commands and the generated CI jobs read,
+    so every surface the check gates on agrees."""
     if (bad := _negative_timeout(timeout)) is not None:
         return bad
     if not root.is_dir():
@@ -685,11 +696,27 @@ def prove_diff(
     failed = 0
     saw_pass = False
     failed_classes: set[str] = set()
+    gate_off_failed: list[str] = []
     for name, found in plan:
         parts: list[str] = []
+        # A gate stood down by the tree's configuration
+        # (issue #1751): the check ran and its failure is
+        # measured, not blocking — carried apart from the
+        # failure tally and the failure classes, and named
+        # on the verdict line, so the run's green over it
+        # reads as the configuration's act, not the check's
+        # pass.
+        gate_off = (
+            rules is not None
+            and found.status == "FAIL"
+            and rules[name]["gate"] == "off"
+        )
         if rules is not None and found.status == "FAIL" and rules[name]["classes"]:
             parts += rules[name]["classes"]
-            failed_classes.update(rules[name]["classes"])
+            if not gate_off:
+                failed_classes.update(rules[name]["classes"])
+        if gate_off:
+            parts.append("gate off by configuration — measured, not blocking")
         parts += [
             f"door: {address}"
             for address in addresses_by_check.get(name, ())
@@ -699,7 +726,10 @@ def prove_diff(
             label += f" ({', '.join(parts)})"
         lines.append(label)
         if found.status == "FAIL":
-            failed += 1
+            if gate_off:
+                gate_off_failed.append(name)
+            else:
+                failed += 1
             lines += ["  " + line for line in found.lines]
         elif found.fields.get("gameright_godot") == "missing":
             # A Godot-side check skipped for want of the toolset says
@@ -707,6 +737,13 @@ def prove_diff(
             lines += ["  " + line for line in found.lines]
         elif found.status == "PASS":
             saw_pass = True
+    if gate_off_failed:
+        lines.append(
+            f"gate off by configuration: {', '.join(gate_off_failed)} "
+            f"— the tree's prove ruleset ({PROVE_RULES_FILE}) stands "
+            "these checks' gates down; their failures above are "
+            "measured, not blocking"
+        )
     case_failed = 0
     case_skipped = 0
     case_carried = 0
@@ -761,6 +798,8 @@ def prove_diff(
             case_failed += 1
     status = "FAIL" if (failed or case_failed) else ("PASS" if saw_pass else "INFO")
     fields = {"changed": len(changed), "checks": len(plan), "failed": failed}
+    if gate_off_failed:
+        fields["gate_off"] = ",".join(gate_off_failed)
     if universe is not None:
         fields["cases"] = len(universe)
         fields["cases_run"] = len(case_outcomes) - case_skipped
