@@ -75,6 +75,27 @@ The act, :func:`assign_next`, is one transaction:
   same issue, and no seat idling while its tree is
   made ready.
 
+The act also stands in the caller's transaction —
+:func:`assign_next_in`, the same statements committing
+nothing — for the one caller whose work must stand or
+fall with the seating it triggers: the seat-refill
+loop (GR #1826), whose consumer calls the act at a
+worker's finish and records the outcome in the same
+transaction. In that form the act returns its account
+of itself (a :class:`Seating`): the seating, or the
+leg it stood on — no claimable work admitted, the
+desk's holds at the admitting entry's cap, the staged
+head's preparation incomplete, no gate entry standing
+— with the head's facts where a leg names them, so
+the caller records why no seating stands instead of
+deriving a second take of its own. :func:`staged_head`
+is the act's pick read standing alone (the claim
+statement's select, without the take), for that
+caller's reserve judgement: which issue the act would
+take, under the relation that would admit it, against
+the desk's live holds as the claim statement counts
+them.
+
 The queues' takes also stand as their own acts —
 :func:`take_worktree_entry` and :func:`take_resource_entry`,
 each the same UPDATE form, each its own transaction —
@@ -101,6 +122,59 @@ class AssignmentRefusal(RuntimeError):
     standing is finished. A seating that merely finds
     no work standing for it is not a refusal — the act
     returns None, as a queue's take does."""
+
+
+#: The legs the act can stand on when no seating
+#: stands, as its account names them (GR #1826). A leg
+#: is a fact about the standing state the act read, in
+#: the order the act meets it: the pick found no
+#: claimable work the desk's relation admits; the pick
+#: found work but every admitting entry's seat cap
+#: stands reached by the desk's live holds; the pick
+#: stood but a concurrent take held its row (the claim
+#: skips a locked row rather than wait); the claim
+#: stood but the staged head's preparation is
+#: incomplete (no prepped worktree stands for its
+#: repository — the act fills nothing past the head);
+#: the claim and the tree stood but no entry stands
+#: queued in the named gate.
+LEG_NO_WORK = "no-work"
+LEG_AT_CAP = "at-cap"
+LEG_CONTENDED = "contended"
+LEG_HEAD_UNPREPARED = "head-unprepared"
+LEG_GATE_EMPTY = "gate-empty"
+
+
+@dataclass(frozen=True)
+class Seating:
+    """The assignment act's account of one calling
+    (GR #1826): the seating it opened, or the leg it
+    stood on and the staged head's facts where the leg
+    names them. Exactly one of ``assignment`` and
+    ``leg`` stands."""
+
+    assignment: Assignment | None
+    leg: str | None
+    head_issue_id: int | None
+    head_issue_number: int | None
+    head_repository_id: int | None
+
+
+@dataclass(frozen=True)
+class StagedHead:
+    """The act's pick, read without taking (GR #1826):
+    the issue the claim statement would take first for
+    a desk, the entry that would admit it (its name and
+    its seat cap — None where no cap stands), and the
+    desk tree's live claim holds as the claim statement
+    counts them."""
+
+    issue_id: int
+    issue_number: int
+    repository_id: int
+    desk: str
+    seat_cap: int | None
+    holds: int
 
 
 @dataclass(frozen=True)
@@ -202,6 +276,89 @@ ORDER BY (repository_id IS NULL), (door IS NULL), id
 LIMIT 1
 """
 
+# The admitting entry read whole, for the trigger's
+# reserve judgement (GR #1826): the entry _ADMITTING_SQL
+# names, with its seat cap standing beside its name —
+# the cap the claim statement would judge this pick
+# against, on the most specific standing relation.
+_ADMITTING_FULL_SQL = """
+SELECT name, door, seat_cap FROM assignments
+WHERE root_worker_id = %(root)s
+  AND (repository_id IS NULL OR repository_id = %(repo)s)
+  AND (door IS NULL OR door = %(door)s)
+ORDER BY (repository_id IS NULL), (door IS NULL), id
+LIMIT 1
+"""
+
+# The act's pick, read without taking (GR #1826): the
+# claim statement's select with the take and the cap
+# clause struck — the first issue standing can_claim
+# that the desk's relation admits, in the claim's own
+# order. What the act would take, before the question
+# of whether it may.
+_HEAD_SQL = """
+WITH RECURSIVE desk_tree AS (
+    SELECT id FROM workers WHERE id = %(root)s
+    UNION ALL
+    SELECT w.id FROM workers w JOIN desk_tree t ON w.parent_id = t.id
+)
+SELECT cand.id, cand.repository_id, cand.number
+FROM issues AS cand
+JOIN issue_claim AS c ON c.issue_id = cand.id
+WHERE c.can_claim
+  AND EXISTS (
+      SELECT 1 FROM assignments AS a
+      WHERE a.root_worker_id = %(root)s
+        AND (a.repository_id IS NULL
+             OR a.repository_id = cand.repository_id)
+        AND (a.door IS NULL OR a.door = %(door)s)
+  )
+ORDER BY cand.id
+LIMIT 1
+"""
+
+# The pick with the cap clause standing, as the claim
+# statement judges it: the first admitted issue some
+# admitting entry's unreached cap would let the desk
+# take. Read after a claim that took nothing, it tells
+# a cap's refusal from a locked row's skip.
+_TAKEABLE_SQL = """
+WITH RECURSIVE desk_tree AS (
+    SELECT id FROM workers WHERE id = %(root)s
+    UNION ALL
+    SELECT w.id FROM workers w JOIN desk_tree t ON w.parent_id = t.id
+)
+SELECT cand.id
+FROM issues AS cand
+JOIN issue_claim AS c ON c.issue_id = cand.id
+WHERE c.can_claim
+  AND EXISTS (
+      SELECT 1 FROM assignments AS a
+      WHERE a.root_worker_id = %(root)s
+        AND (a.repository_id IS NULL
+             OR a.repository_id = cand.repository_id)
+        AND (a.door IS NULL OR a.door = %(door)s)
+        AND (a.seat_cap IS NULL OR (
+            SELECT count(*) FROM issues AS h
+            WHERE h.claimed_by IN (SELECT id FROM desk_tree)
+        ) < a.seat_cap)
+  )
+ORDER BY cand.id
+LIMIT 1
+"""
+
+# The desk tree's live claim holds, counted as the
+# claim statement counts them.
+_HOLDS_SQL = """
+WITH RECURSIVE desk_tree AS (
+    SELECT id FROM workers WHERE id = %(root)s
+    UNION ALL
+    SELECT w.id FROM workers w JOIN desk_tree t ON w.parent_id = t.id
+)
+SELECT count(*) FROM issues AS h
+WHERE h.claimed_by IN (SELECT id FROM desk_tree)
+"""
+
 # The worktree take: the documented queue form. An
 # entry stands 'prepped' only once its preparation is
 # done; the take is oldest-prepped first.
@@ -275,6 +432,135 @@ def _desk_root(db, worker_id: int) -> int:
     return row[0]
 
 
+def staged_head(db, worker_id: int, *,
+                door: str | None = None) -> StagedHead | None:
+    """The act's pick for one worker's desk, read
+    without taking (GR #1826): the first issue standing
+    ``can_claim`` that the desk's relation admits, the
+    entry that would admit it, and the desk's live
+    holds — the reads the seat-refill trigger judges
+    the reserve against before it calls the act. None
+    where no admitted claimable issue stands. The read
+    takes nothing and locks nothing; the act's own take
+    remains the authority, and its account of a failed
+    leg stands beside this read in :class:`Seating`."""
+    root = _desk_root(db, worker_id)
+    head = db.execute(
+        _HEAD_SQL, {"root": root, "door": door}
+    ).fetchone()
+    if head is None:
+        return None
+    issue_id, repository_id, number = head
+    admitting = db.execute(
+        _ADMITTING_FULL_SQL,
+        {"root": root, "repo": repository_id, "door": door},
+    ).fetchone()
+    holds = db.execute(_HOLDS_SQL, {"root": root}).fetchone()[0]
+    return StagedHead(
+        issue_id=int(issue_id),
+        issue_number=int(number),
+        repository_id=int(repository_id),
+        desk=admitting[0] if admitting else "",
+        seat_cap=admitting[2] if admitting else None,
+        holds=int(holds),
+    )
+
+
+def assign_next_in(db, worker_id: int, *, door: str | None = None,
+                   queue: str | None = None) -> Seating:
+    """Seat one worker, in the caller's transaction
+    (GR #1826): the assignment act's statements,
+    committing nothing, returning the act's account of
+    itself — the :class:`Assignment` in a
+    :class:`Seating`, or the leg it stood on.
+
+    The statements are :func:`assign_next`'s own, in
+    its order: the desk root locked, the claim chosen
+    and taken, the worktree and the named gate taken,
+    the Job opened and named back. On a leg the caller
+    rolls its transaction back to the savepoint it set
+    before the call — the claim the act took on the
+    way stands in the caller's transaction until it
+    does, exactly as the act's own form rolls the whole
+    act back — and on a seating the caller commits. A
+    worker the table does not hold, or one standing
+    finished, refuses by name (:class:`AssignmentRefusal`),
+    as the act's own form refuses.
+    """
+    _worker(db, worker_id)
+    root = _desk_root(db, worker_id)
+    db.execute(
+        "SELECT id FROM workers WHERE id = %s FOR UPDATE",
+        (root,),
+    )
+    claimed = db.execute(
+        _CLAIM_SQL,
+        {"worker": worker_id, "root": root, "door": door},
+    ).fetchone()
+    if claimed is None:
+        head = db.execute(
+            _HEAD_SQL, {"root": root, "door": door}
+        ).fetchone()
+        if head is None:
+            return Seating(None, LEG_NO_WORK, None, None, None)
+        takeable = db.execute(
+            _TAKEABLE_SQL, {"root": root, "door": door}
+        ).fetchone()
+        leg = LEG_CONTENDED if takeable is not None else LEG_AT_CAP
+        return Seating(
+            None, leg, int(head[0]), int(head[2]), int(head[1]))
+    issue_id, repository_id, number, claimed_at = claimed
+    tree = db.execute(
+        _WORKTREE_TAKE_SQL, {"repo": repository_id}
+    ).fetchone()
+    if tree is None:
+        return Seating(
+            None, LEG_HEAD_UNPREPARED,
+            int(issue_id), int(number), int(repository_id))
+    gate_id = None
+    if queue is not None:
+        gate = db.execute(
+            _RESOURCE_TAKE_SQL,
+            {"queue": queue, "worker": worker_id,
+             "issue": issue_id},
+        ).fetchone()
+        if gate is None:
+            return Seating(
+                None, LEG_GATE_EMPTY,
+                int(issue_id), int(number), int(repository_id))
+        gate_id = gate[0]
+    admitting = db.execute(
+        _ADMITTING_SQL,
+        {"root": root, "repo": repository_id, "door": door},
+    ).fetchone()
+    desk = admitting[0] if admitting else ""
+    job_door = door or (admitting[1] if admitting else None) or ""
+    job_id = db.execute(
+        _JOB_SQL,
+        {"worker": worker_id, "issue": issue_id,
+         "desk": desk, "door": job_door,
+         "gate": gate_id, "tree": tree[0]},
+    ).fetchone()[0]
+    db.execute(_LINK_SQL, {"job": job_id, "tree": tree[0]})
+    assignment = Assignment(
+        job_id=job_id,
+        issue_id=issue_id,
+        repository_id=repository_id,
+        issue_number=number,
+        worker_id=worker_id,
+        desk=desk,
+        door=job_door,
+        worktree_queue_id=tree[0],
+        worktree_name=tree[1],
+        worktree_path=tree[2],
+        resource_queue_id=gate_id,
+        claimed_at=claimed_at,
+    )
+    return Seating(
+        assignment, None,
+        int(issue_id), int(number), int(repository_id))
+
+
 def assign_next(db, worker_id: int, *, door: str | None = None,
                 queue: str | None = None) -> Assignment | None:
     """Seat one worker: the assignment act, whole.
@@ -296,53 +582,16 @@ def assign_next(db, worker_id: int, *, door: str | None = None,
     ``queue`` names the resource queue whose standing
     entry gates the claim ('gpu' or 'heavy-cpu', the
     schema's own set); unnamed, the Job carries no gate.
+
+    The act's statements stand in
+    :func:`assign_next_in`; this form is its
+    transaction discipline over them — the commit on a
+    seating, the rollback and None on a leg — unchanged
+    from the act as first built.
     """
     try:
-        _worker(db, worker_id)
-        root = _desk_root(db, worker_id)
-        db.execute(
-            "SELECT id FROM workers WHERE id = %s FOR UPDATE",
-            (root,),
-        )
-        claimed = db.execute(
-            _CLAIM_SQL,
-            {"worker": worker_id, "root": root, "door": door},
-        ).fetchone()
-        if claimed is None:
-            db.rollback()
-            return None
-        issue_id, repository_id, number, claimed_at = claimed
-        tree = db.execute(
-            _WORKTREE_TAKE_SQL, {"repo": repository_id}
-        ).fetchone()
-        if tree is None:
-            db.rollback()
-            return None
-        gate_id = None
-        if queue is not None:
-            gate = db.execute(
-                _RESOURCE_TAKE_SQL,
-                {"queue": queue, "worker": worker_id,
-                 "issue": issue_id},
-            ).fetchone()
-            if gate is None:
-                db.rollback()
-                return None
-            gate_id = gate[0]
-        admitting = db.execute(
-            _ADMITTING_SQL,
-            {"root": root, "repo": repository_id, "door": door},
-        ).fetchone()
-        desk = admitting[0] if admitting else ""
-        job_door = door or (admitting[1] if admitting else None) or ""
-        job_id = db.execute(
-            _JOB_SQL,
-            {"worker": worker_id, "issue": issue_id,
-             "desk": desk, "door": job_door,
-             "gate": gate_id, "tree": tree[0]},
-        ).fetchone()[0]
-        db.execute(_LINK_SQL, {"job": job_id, "tree": tree[0]})
-        db.commit()
+        seating = assign_next_in(
+            db, worker_id, door=door, queue=queue)
     except Exception:
         try:
             db.rollback()
@@ -350,20 +599,11 @@ def assign_next(db, worker_id: int, *, door: str | None = None,
             pass  # a lost connection has nothing to roll
             # back; the original failure is the record
         raise
-    return Assignment(
-        job_id=job_id,
-        issue_id=issue_id,
-        repository_id=repository_id,
-        issue_number=number,
-        worker_id=worker_id,
-        desk=desk,
-        door=job_door,
-        worktree_queue_id=tree[0],
-        worktree_name=tree[1],
-        worktree_path=tree[2],
-        resource_queue_id=gate_id,
-        claimed_at=claimed_at,
-    )
+    if seating.assignment is None:
+        db.rollback()
+        return None
+    db.commit()
+    return seating.assignment
 
 
 def take_worktree_entry(db, repository_id: int) -> dict | None:
