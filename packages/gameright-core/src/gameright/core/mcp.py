@@ -518,6 +518,10 @@ ACCESS: dict[str, object] = {
     # wake-script reads the typed store's desk registry and
     # prints the generated hook; it writes nothing.
     "signal wake-script": "read",
+    # worktrees reads on list; its pool acts (prepare,
+    # assign, release, cycle) write trees and journal
+    # events.
+    "signal worktrees": lambda a: _value(a, "action") != "list",
     "signal emit": "write",
     # privacy writes the marks file it derives.
     "signal privacy": "write",

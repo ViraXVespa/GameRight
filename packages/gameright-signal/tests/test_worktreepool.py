@@ -21,6 +21,8 @@ cannot be reset is quarantined, never handed out.
 
 from __future__ import annotations
 
+import io
+import json
 import os
 import shutil
 import sqlite3
@@ -215,21 +217,28 @@ def _git(*args, cwd):
     return result
 
 
+def _scratch_repo(root: Path):
+    """A bare origin holding one seed commit, and a clone
+    of it named for the repo the pool serves."""
+    origin = root / "origin.git"
+    clone = root / "GameRight"
+    seed = root / "seed"
+    _git("init", "--bare", str(origin), cwd=root)
+    _git("init", "-b", "main", str(seed), cwd=root)
+    (seed / "README.md").write_text("specimen\n")
+    _git("add", "README.md", cwd=seed)
+    _git("commit", "-m", "seed", cwd=seed)
+    _git("push", str(origin), "main", cwd=seed)
+    _git("clone", str(origin), str(clone), cwd=root)
+    return origin, clone
+
+
 class PoolActTests(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
         root = Path(self._tmpdir.name)
-        self.origin = root / "origin.git"
-        self.clone = root / "GameRight"
+        self.origin, self.clone = _scratch_repo(root)
         pool_root = root / "worktrees" / "GameRight"
-        seed = root / "seed"
-        _git("init", "--bare", str(self.origin), cwd=root)
-        _git("init", "-b", "main", str(seed), cwd=root)
-        (seed / "README.md").write_text("specimen\n")
-        _git("add", "README.md", cwd=seed)
-        _git("commit", "-m", "seed", cwd=seed)
-        _git("push", str(self.origin), "main", cwd=seed)
-        _git("clone", str(self.origin), str(self.clone), cwd=root)
         self.journal = SqliteJournal(root / "journal.db")
         config = PoolConfig(repos={
             "GameRight": RepoPool(
@@ -311,6 +320,59 @@ class PoolActTests(unittest.TestCase):
         rows = self.pool.state("GameRight")
         self.assertEqual(
             [r["path"] for r in rows].count(got["path"]), 0)
+
+
+class WorktreesCommandDispatchTests(unittest.TestCase):
+    """The command itself, driven through the real CLI
+    surface (``signal worktrees``) over the scratch repo:
+    prepare, assign, list, release — the seating surface's
+    own path, not only the module under it."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.origin, self.clone = _scratch_repo(self.root)
+        self.workspace = self.root / "workspace"
+        self.workspace.mkdir()
+        self.config = self.root / "pools.json"
+        self.config.write_text(json.dumps({"repos": {"GameRight": {
+            "clone": str(self.clone), "size": 1}}}))
+        self.journal = self.root / "signal.jsonl"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _run(self, *argv):
+        from gameright.core import cli
+
+        stream = io.StringIO()
+        code = cli.main(
+            ["signal", "worktrees", *argv,
+             "--config", str(self.config),
+             "--workspace", str(self.workspace),
+             "--journal", str(self.journal)],
+            stream=stream, log_root=self.root / "logs")
+        return code, stream.getvalue()
+
+    def test_the_command_drives_the_pool(self):
+        code, out = self._run("prepare", "--repo", "GameRight")
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT PASS", out)
+        code, out = self._run(
+            "assign", "--repo", "GameRight", "--worker", "seat-a",
+            "--branch", "seat/a")
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT PASS", out)
+        code, out = self._run("list", "--repo", "GameRight")
+        self.assertEqual(code, 0, out)
+        self.assertIn("seat-a", out)
+        code, out = self._run(
+            "release", "--repo", "GameRight", "--worker", "seat-a")
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT PASS", out)
+        code, out = self._run("list", "--repo", "GameRight")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("seat-a", out)
 
 
 if __name__ == "__main__":
