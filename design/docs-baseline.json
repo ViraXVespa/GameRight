@@ -211,7 +211,7 @@
   },
  {
     "path": "ROADMAP.md",
-    "bytes": 45087,
+    "bytes": 44933,
     "raises": [
       {
         "from": null,
@@ -1175,7 +1175,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 99776,
+    "bytes": 101630,
     "raises": [
       {
         "from": null,
@@ -1578,6 +1578,12 @@
         "to": 99776,
         "reason": "Merge-up re-bank under the current pair (PR #1713): GR #1693's docs growth \u2014 docs/signal.md's flag-signal section \u2014 recorded from current main's standing totals; the branch's component record stood on its own lineage's total and forked the merged chain, so the same growth is carried here in one re-based record.",
         "issue": "#1693"
+      },
+      {
+        "from": 99776,
+        "to": 101630,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
+        "issue": "#1723"
       }
     ]
   },
@@ -2141,7 +2147,7 @@
  },
  {
     "component": "doors",
-    "bytes": 74053,
+    "bytes": 73899,
     "raises": [
       {
         "from": null,
@@ -2261,7 +2267,7 @@
   },
  {
     "component": "guides",
-    "bytes": 911762,
+    "bytes": 913616,
     "raises": [
       {
         "from": null,
@@ -3174,6 +3180,12 @@
         "to": 911762,
         "reason": "Merge-up re-bank under the current pair (PR #1713): GR #1693's docs growth \u2014 docs/signal.md's flag-signal section \u2014 recorded from current main's standing totals; the branch's component record stood on its own lineage's total and forked the merged chain, so the same growth is carried here in one re-based record.",
         "issue": "#1693"
+      },
+      {
+        "from": 911762,
+        "to": 913616,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
+        "issue": "#1723"
       }
     ]
   },
