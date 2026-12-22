@@ -1718,7 +1718,7 @@
       {
         "from": 46541,
         "to": 47823,
-        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, and docs/signal.md gains the Adapter section",
         "issue": "#1723"
       }
     ]
@@ -1782,7 +1782,7 @@
       {
         "from": 21683,
         "to": 22507,
-        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, and docs/signal.md gains the Adapter section",
         "issue": "#1723"
       }
     ]
@@ -3284,18 +3284,6 @@
         "to": 2096103,
         "reason": "Merge-up of PR #1713 with main at 3ad2f39b: the combined claim carries the union of GR #1693's recorded raise and the landed growth of GR #1691 (PR #1714) and GR #1709 (PR #1711); no growth beyond the two sides' recorded claims.",
         "issue": "#1693"
-      },
-      {
-        "from": 2096103,
-        "to": 2120593,
-        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py, and docs/signal.md gains the Adapter section",
-        "issue": "#1723"
-      },
-      {
-        "from": 2120593,
-        "to": 2122145,
-        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, and docs/signal.md gains the Adapter section",
-        "issue": "#1723"
       },
       {
         "from": 2096103,
