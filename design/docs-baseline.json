@@ -1181,7 +1181,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 104503,
+    "bytes": 105218,
     "raises": [
       {
         "from": null,
@@ -1599,7 +1599,13 @@
       },
       {
         "from": 102649,
-        "to": 104503,
+        "to": 103364,
+        "reason": "GR #1728 receipts rule: docs/signal.md states the rule, retires the quiet-receipt passages, and renames the standing firing evidence in the census and state passages",
+        "issue": "#1728"
+      },
+      {
+        "from": 103364,
+        "to": 105218,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
       }
@@ -2285,7 +2291,7 @@
   },
   {
     "component": "guides",
-    "bytes": 919438,
+    "bytes": 920153,
     "raises": [
       {
         "from": null,
@@ -3225,7 +3231,13 @@
       },
       {
         "from": 917584,
-        "to": 919438,
+        "to": 918299,
+        "reason": "GR #1728 receipts rule: docs/signal.md states the rule, retires the quiet-receipt passages, and renames the standing firing evidence in the census and state passages",
+        "issue": "#1728"
+      },
+      {
+        "from": 918299,
+        "to": 920153,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
         "issue": "#1723"
       }

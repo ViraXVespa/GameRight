@@ -18,10 +18,11 @@ divergence becomes a journal event of its own
 (``reconcile.diverged``, naming the figure, the derived
 value, and the primary value), so divergence is a signal its
 consumer reads as it happens, not a census finding. The
-pass's own health stands in the record like every other
-unit's: one ``trigger.fired`` receipt per cycle for the
-``figure-reconciler`` trigger, delivered when divergences or
-corrections stand, quiet when every figure agrees.
+pass writes no receipt for its own cycle (GR #1728, the
+receipts rule): the cycle's outcomes are successes — its
+findings stand in their own events, and the failed readings
+stand in theirs (``gpu.queue_unreadable``) — and a
+successful firing stands untracked.
 
 For the queue figures the pass also carries the correction:
 a job the record holds open that the queue's snapshot holds
@@ -64,7 +65,6 @@ DIVERGED = "reconcile.diverged"
 RETRACTED = "gpu.job_retracted"
 QUEUE_UNREADABLE = "gpu.queue_unreadable"
 QUEUE_READABLE = "gpu.queue_readable"
-TRIGGER = "figure-reconciler"
 INGRESS = "figcheck"
 
 #: The retraction age: a record-standing job with no queue
@@ -438,43 +438,17 @@ def queue_readable_event(now: float) -> Event:
     )
 
 
-def health_event(evaluation: FigcheckEvaluation, now: float) -> Event:
-    """The pass's own health, in the trigger family's form:
-    one receipt per cycle for the figure-reconciler trigger —
-    delivered when divergences or corrections stand, quiet
-    when every figure agrees."""
-    outcome = evaluation.outcome
-    if evaluation.queue_state == "unreadable":
-        detail = (f"the queue read failed: {evaluation.queue_error}; "
-                  f"its figures stand unreadable this cycle")
-    elif evaluation.divergences or evaluation.corrections:
-        detail = (f"{len(evaluation.divergences)} divergence(s), "
-                  f"{len(evaluation.corrections)} correction(s) "
-                  f"this cycle")
-    else:
-        detail = "every served figure agrees with its primary"
-    return make_event(
-        "trigger.fired",
-        occurred_at=now,
-        observed_at=now,
-        provenance="reported",
-        source_key=f"trigger:{TRIGGER}:{int(now // 60)}",
-        source_record={"trigger": TRIGGER, "outcome": outcome,
-                       "detail": detail},
-        ingress=INGRESS,
-        refs={"trigger": TRIGGER, "outcome": outcome,
-              "detail": detail},
-        summary=(f"Figure reconciler: {outcome} — {detail}."),
-    )
-
-
 def figcheck_events(evaluation: FigcheckEvaluation, *, now: float,
                     previous_queue_state: str | None = None
                     ) -> list[Event]:
     """The cycle's whole emission: the corrections, one
-    divergence event per standing divergence, the queue
+    divergence event per standing divergence, and the queue
     read's own standing (its failure, or its recovery after
-    one), and the pass's health receipt."""
+    one). The pass writes no receipt for its own cycle
+    (GR #1728, the receipts rule): a cycle is a successful
+    firing whatever it finds — its findings stand in their
+    own events above, and the cycle itself stands untracked,
+    its trace the journal's history of what it wrote."""
     events: list[Event] = list(evaluation.corrections)
     events.extend(divergence_event(d, now)
                   for d in evaluation.divergences)
@@ -482,5 +456,4 @@ def figcheck_events(evaluation: FigcheckEvaluation, *, now: float,
         events.append(queue_unreadable_event(evaluation.queue_error, now))
     elif previous_queue_state == "unreadable":
         events.append(queue_readable_event(now))
-    events.append(health_event(evaluation, now))
     return events

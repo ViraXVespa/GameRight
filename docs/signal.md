@@ -579,10 +579,15 @@ is to see every signal as it happens so I can diagnose
 issues visually") stands in the Triggers panel, last in
 the panel family — the machinery's own state standing
 after the movement it carries. **Every signal trigger
-stands named, with its last firing, its cadence, and
-its state** — a firing, a silence, and a failure three
-different visible states, and a trigger with no firing
-yet reads as never fired, not as absent. The view reads
+stands named, with its last tracked firing, its cadence,
+and its state** — under the receipts rule (GR #1728) the
+standing firing is the trigger's latest failure, the
+tracked population; a trigger whose firings have all
+succeeded stands with no firing on its row, its trace in
+the journal's history. A firing, a silence, and a
+failure are three different visible states, and a
+trigger with no tracked firing yet reads as never
+failed, not as absent. The view reads
 the journal as it stands; it authors nothing. The
 panel's region is bounded and scrolls inside itself:
 the census stands seventeen rows tall, and opening the
@@ -632,7 +637,7 @@ is; where a delivery is itself a build in flight (the
 board-event router, #1172), the row states the standing
 fact, not the finished one.
 
-A trigger's firing is a journal event of type
+A trigger's failed firing is a journal event of type
 `trigger.fired`, provenance `reported`, its ingress
 server-stamped as standing: `refs` carry `trigger`
 (the census key below), `outcome` — one of
@@ -646,14 +651,24 @@ receipts only; the summary names the trigger's act and
 outcome in plain words. The `source_key` is
 `trigger:<key>:<epoch-ms>`, unique per firing, so the
 journal's dedupe makes re-delivery harmless.
-Write-before-deliver stands throughout: a firing that
-cannot reach the endpoint stands in its producer's
-outbox and lands with its true time. Cyclic triggers
-trace at a coarser cadence than their cycle — every
-five minutes for the fast pollers — so the journal
-carries traces, not floods; transitions into `refused`
-or `failed`, and the recovery from one, fire at the
-moment, off-cadence.
+
+**The receipts rule** (GR #1728, the Author's word on
+GR #1716's Question 5: "You don't track successful
+events. You track the failed ones."): a receipt is
+written only for the failed outcomes — **refused** and
+**failed**, the actionable ones. A successful firing
+(delivered, quiet, latched) writes no receipt: it has
+already completed its action, and its trace is db
+history — the journal's own record of the work it did.
+The standing derivations follow the same rule: the
+fold, the view, and the append-time projection carry a
+trigger's latest *failed* firing as its standing
+evidence, and a successful firing's receipt standing in
+the journal from before the rule folds into none of
+them. Write-before-deliver stands throughout: a failed
+firing that cannot reach the endpoint stands in its
+producer's outbox and lands with its true time. Cyclic
+triggers' failures fire at the moment, off-cadence.
 
 **Every trigger's fire condition names its scope**
 (GR #1498, the Author's rule: triggers are scoped so
@@ -684,24 +699,23 @@ journal presence, and its gap, as denominated on
 - **The three repo webhooks** (key `webhook`, one row
   per repo: GameRight, DepthDriver, WhatDwellsBelow).
   A delivered delivery's payload events are its firing's
-  presence. The gaps were the invisible firings: a
-  refused delivery vanished, and a delivery mapping to
-  no event left no trace. The intake now journals a
+  presence. The gap was the invisible firing: a refused
+  delivery vanished. The intake now journals a
   `trigger.fired` receipt for every refused delivery
   (signature or payload, latched per reason for an hour
-  so a flood reads as one standing refusal) and every
-  no-event delivery — the quiet receipt latched per repo
-  and delivery class for the same hour, its suppressed
-  count riding the next receipt's detail (GR #1514: the
-  unlatched form stood at 24,556 receipts in the
-  2026-12-20 window count, 92.8% of them check_run
-  residue after GR #1479, so the trace now stands at
-  latch cadence, stated by the trace itself, never per
-  delivery). A receipt is the intake's own firing, never
-  a repo's payload evidence: the folds read a repo's
-  last delivery only from events a delivery derived, so
-  a quiet receipt stands on the webhook's row as a quiet
-  firing, in the quiet form, never as a movement. The
+  so a flood reads as one standing refusal) — the failed
+  firing, tracked under the receipts rule (GR #1728). A
+  delivery mapping to no event leaves no receipt: it
+  fired and completed its action, and a successful
+  firing is not tracked (GR #1173's quiet receipt, and
+  GR #1514's latch that bounded it — 24,556 receipts in
+  the 2026-12-20 window count, 92.8% of them check_run
+  residue after GR #1479 — retire with the rule). A
+  receipt is the intake's own firing, never a repo's
+  payload evidence: the folds read a repo's last
+  delivery only from events a delivery derived, so a
+  refusal receipt stands on the webhook's row as a
+  refused firing, never as a movement. The
   receiver is shipped package code, live at the
   deployment's next upgrade. Its
   routing is journaled only: a delivery reaches the
@@ -778,14 +792,15 @@ journal presence, and its gap, as denominated on
   acts and the label/link flags land on the boards'
   faces; the grouping flags' delivery is the journal
   itself (issue #1368).
-- **Figure reconciler** (key `figure-reconciler`): a
-  firing per reconciler cycle — delivered when a served
-  figure diverges from its primary or a correction
-  lands, quiet when every figure agrees. Its routing
-  is the journal itself: the divergences stand as
-  `reconcile.diverged` events, and this page is their
-  reader (issues #1539–#1542; the pass's own account
-  stands at the end of this document).
+- **Figure reconciler** (key `figure-reconciler`): the
+  pass writes no receipt for its own cycle (GR #1728):
+  its findings stand as `reconcile.diverged` events and
+  its failed reads as `gpu.queue_unreadable`, and the
+  cycle itself — a successful firing, delivered or
+  quiet — stands untracked. Its routing is the journal
+  itself, and this page is their reader (issues
+  #1539–#1542; the pass's own account stands at the end
+  of this document).
 - **Warden** (key `warden`): a firing at each relaunch
   of the reader, naming the exit it answers.
   Its routing is acted-on where it fires: the relaunch
@@ -1021,8 +1036,8 @@ monitors' default series. The page's first answer is
 that record's bounded slice (`?initial=1`, #1354): the
 desks, the open set of workers whole, the items they
 hold and the desk-level items still standing open, the
-GPU channel, the triggers' latest firing per trigger,
-and the small aggregates — derived from the whole
+GPU channel, the triggers' latest failed firing per
+trigger, and the small aggregates — derived from the whole
 record by one derivation, so the paint and the record
 it previews cannot disagree about the present. On the
 Postgres backend the slice is maintained in the
@@ -1047,7 +1062,7 @@ and the transient movements themselves — the only events
 the state life ever carries, riding in for the travellers
 and the settle render. The patch's triggers leg is
 bounded the same way (#1497): it carries the evidence's
-latest firing per trigger and repo — the only firing the
+latest tracked firing per trigger and repo — the only firing the
 page's fold ever reads — with the webhook and reported
 reads whole, never the window's firing history, which
 stands in the full record alone; a patch that re-shipped
@@ -1929,11 +1944,10 @@ holds terminal earns the queue adapter's own terminal
 event (the adapter's source key, so the adapter's later
 derivation dedupes to one), and a record-standing job no
 queue record anywhere names earns its retraction once
-its last journal movement stands an hour old. The pass's
-own health stands in the record like every other unit's:
-one `trigger.fired` receipt per cycle under the
-`figure-reconciler` key, delivered when divergences or
-corrections stand, quiet when every figure agrees. A
+its last journal movement stands an hour old. The pass
+writes no receipt for its own cycle (GR #1728, the
+receipts rule): a cycle is a successful firing whatever
+it finds, and its findings stand in their own events. A
 figure whose primary cannot be read is named, never
 improvised around: a failed queue read marks its figures
 unreadable for the cycle and retracts nothing, and an
@@ -2015,11 +2029,11 @@ stands in the journal under its fire's key, and a run
 that re-reads a merge — its cursor written after the
 outcome, or lost — finds the outcome in its own window
 and stands the fire down; the cursor is a reading
-bound, never the record of what fired. The run's own
-health receipts like every other unit's: one
-`trigger.fired` per applied run under the
-`merge-render` key, delivered when outcomes stand,
-quiet when no fire did.
+bound, never the record of what fired. The run writes
+no receipt for itself (GR #1728, the receipts rule):
+the fires' outcomes stand in their own events, and the
+run that carried them is a successful firing, which
+stands untracked.
 
 What the trigger does not carry: the deployment's
 standing cycle that calls it, the live targets record's

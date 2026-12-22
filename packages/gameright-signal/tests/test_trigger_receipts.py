@@ -1,21 +1,17 @@
 """The webhook intake's own firings (GR #1173, the triggers
-census): a delivery the intake refuses — a signature that does
-not verify, a payload that does not parse — and a delivery
-that maps to no event leave a ``trigger.fired`` receipt in the
-journal, so a refusal is a visible state and not a silence. A
-delivered delivery's payload events are its firing's evidence
-and earn no receipt. Refused receipts latch per reason for an
-hour: an unverified caller can flood the endpoint, but it
-cannot flood the journal — the flood reads as one standing
-refusal, and the count of suppressed refusals rides the next
-receipt's detail. Quiet receipts latch per repo and delivery
-class for the same hour (GR #1514): unlatched, every no-event
-delivery wrote its own receipt — 24,556 in the 2026-12-20
-window count, 92.8% of them check_run residue — the intake
-recording every evaluation that matched nothing, the
-construction GR #1498 retired for the chain's other triggers.
-The trace stands at latch cadence: one standing receipt per
-class, the suppressed count riding the next receipt's detail.
+census; GR #1728, the receipts rule): the journal tracks the
+failed firings. A delivery the intake refuses — a signature
+that does not verify, a payload that does not parse — leaves
+a ``trigger.fired`` receipt in the journal, so a refusal is a
+visible state and not a silence. A successful firing earns
+no receipt: a delivered delivery's payload events are its
+firing's evidence, and a delivery that maps to no event has
+completed its action all the same — GR #1173's quiet receipt
+and GR #1514's latch that bounded it retire under the rule.
+Refused receipts latch per reason for an hour: an unverified
+caller can flood the endpoint, but it cannot flood the
+journal — the flood reads as one standing refusal, and the
+count of suppressed refusals rides the next receipt's detail.
 """
 
 from __future__ import annotations
@@ -139,33 +135,6 @@ class WebhookReceiptTests(unittest.TestCase):
         self.assertEqual(receipts[0].refs["outcome"], "refused")
         self.assertIn("did not parse", receipts[0].refs["detail"])
 
-    def test_a_delivery_carrying_no_event_leaves_its_trace(self):
-        body = json.dumps({
-            "action": "edited",
-            "repository": {"full_name": REPO},
-            "issue": {"number": 5, "title": "a thing",
-                      "labels": [], "assignees": []},
-        }).encode("utf-8")
-        status, payload = self.post(body, sign(body),
-                                    delivery="delivery-1")
-        self.assertEqual(status, 200)
-        self.assertEqual(payload["appended"], 0)
-        receipts = self.receipts()
-        self.assertEqual(len(receipts), 1)
-        self.assertEqual(receipts[0].refs["outcome"], "quiet")
-        self.assertEqual(receipts[0].repo, REPO)
-
-    def test_the_same_quiet_delivery_redelivered_dedupes(self):
-        body = json.dumps({
-            "action": "edited",
-            "repository": {"full_name": REPO},
-            "issue": {"number": 5, "title": "a thing",
-                      "labels": [], "assignees": []},
-        }).encode("utf-8")
-        self.post(body, sign(body), delivery="delivery-1")
-        self.post(body, sign(body), delivery="delivery-1")
-        self.assertEqual(len(self.receipts()), 1)
-
     def edited_issue_body(self, repo: str) -> bytes:
         return json.dumps({
             "action": "edited",
@@ -174,27 +143,31 @@ class WebhookReceiptTests(unittest.TestCase):
                       "labels": [], "assignees": []},
         }).encode("utf-8")
 
-    def test_quiet_receipts_latch_inside_the_hour(self):
-        # GR #1514: distinct no-event deliveries of one class
-        # for one repo inside the latch's hour read as one
-        # standing receipt, not one receipt per delivery.
+    def test_a_delivery_carrying_no_event_leaves_no_receipt(self):
+        # GR #1728, the receipts rule: a verified delivery
+        # that maps to no event has completed its action —
+        # a successful firing, untracked. The journal stands
+        # empty: no payload events, and no quiet receipt.
+        body = self.edited_issue_body(REPO)
+        status, payload = self.post(body, sign(body),
+                                    delivery="delivery-1")
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["appended"], 0)
+        self.assertEqual(self.events(), [])
+        self.assertEqual(self.receipts(), [])
+
+    def test_no_event_deliveries_leave_nothing_at_any_volume(self):
+        # The flood form the quiet latch once bounded (GR
+        # #1514) needs no latch under the rule: repeated
+        # no-event deliveries, across repos and classes,
+        # journal nothing at all.
         body = self.edited_issue_body(REPO)
         for i in range(3):
             status, _ = self.post(body, sign(body),
                                   delivery=f"delivery-q{i}")
             self.assertEqual(status, 200)
-        receipts = self.receipts()
-        self.assertEqual(len(receipts), 1,
-                         "three no-event deliveries inside the "
-                         "hour stand as one quiet receipt")
-        self.assertEqual(receipts[0].refs["outcome"], "quiet")
-
-    def test_quiet_receipts_latch_per_repo_and_class(self):
-        # The latch key is the repo and the delivery class:
-        # another repo's no-event delivery, and another
-        # class's, each earn their own standing receipt.
-        body = self.edited_issue_body(REPO)
-        self.post(body, sign(body), delivery="delivery-a")
+        self.post(body, sign(body), delivery="delivery-1")
+        self.post(body, sign(body), delivery="delivery-1")
         other_repo = self.edited_issue_body("ViraXVespa/DepthDriver")
         self.post(other_repo, sign(other_repo),
                   delivery="delivery-b")
@@ -205,15 +178,8 @@ class WebhookReceiptTests(unittest.TestCase):
         }).encode("utf-8")
         self.post(pr_body, sign(pr_body), event="pull_request",
                   delivery="delivery-c")
-        receipts = self.receipts()
-        self.assertEqual(len(receipts), 3)
-        keys = {(r.repo, r.refs["detail"].split()[1])
-                for r in receipts}
-        self.assertEqual(keys, {
-            (REPO, "issues"),
-            ("ViraXVespa/DepthDriver", "issues"),
-            (REPO, "pull_request"),
-        })
+        self.assertEqual(self.events(), [])
+        self.assertEqual(self.receipts(), [])
 
 
 class ReceiptLatchTests(unittest.TestCase):
@@ -260,13 +226,13 @@ def check_run_body() -> bytes:
 
 
 class WebhookCheckRunReceiptTests(unittest.TestCase):
-    """The settled red at the intake's own door (GR #1479,
-    and GR #1514's shrink): a check-run delivery whose head
-    stands settled red derives its ``ci.red`` (and, since
-    GR #1698, its settlement record ``ci.settled``) and
-    earns no quiet receipt; one whose head has not settled
-    red keeps the receipt — its class is the genuinely
-    unmoved, and it shrinks by exactly the settled reds."""
+    """The settled red at the intake's own door (GR #1479;
+    GR #1728's rule): a check-run delivery whose head stands
+    settled red derives its ``ci.red`` (and, since GR #1698,
+    its settlement record ``ci.settled``); one whose head
+    has not settled red derives nothing and leaves no
+    receipt — its evaluation completed, and a completed
+    firing is not tracked."""
 
     RED_RUNS = [
         {"name": "tests", "status": "completed", "conclusion": "failure", "suite": 55},
@@ -317,7 +283,7 @@ class WebhookCheckRunReceiptTests(unittest.TestCase):
             [ev.type for ev in self.events()], ["ci.settled", "ci.red"])
         self.assertEqual(self.events()[1].refs["pr"], 11)
 
-    def test_a_red_so_far_delivery_keeps_its_quiet_receipt(self):
+    def test_a_red_so_far_delivery_leaves_no_receipt(self):
         self.facts = ([
             {"name": "tests", "status": "completed", "conclusion": "failure", "suite": 55},
             {"name": "lint", "status": "in_progress", "conclusion": None, "suite": 55},
@@ -325,10 +291,7 @@ class WebhookCheckRunReceiptTests(unittest.TestCase):
         status, payload = self.post(check_run_body())
         self.assertEqual(status, 200)
         self.assertEqual(payload["appended"], 0)
-        events = self.events()
-        self.assertEqual([ev.type for ev in events], ["trigger.fired"])
-        self.assertEqual(events[0].refs["outcome"], "quiet")
-        self.assertIn("check_run", events[0].refs["detail"])
+        self.assertEqual(self.events(), [])
 
 
 if __name__ == "__main__":

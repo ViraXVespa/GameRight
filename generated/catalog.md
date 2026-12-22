@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 210 commands · sha256: 0ab4837de5cb6b1a84f14a7fac79547680a1381dd79dee3c2624f86a59fe66a0
+Producer: gameright 0.3.9 · registry: 209 commands · sha256: e3cf58fa88b9a2330d4d3df9e2870ea9559b50538e05367c1bbabcb7cec9fd5c
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2240,17 +2240,6 @@ Describe the signal phase group and list its commands.
 
 Arguments: none.
 
-### `gameright signal adapter`
-
-One cycle of a surface's Surface Adapter process (issue #1723): poll the surface's input into the journal through its drivers, and print the notices its realization derives from the cycle's own events.
-
-Arguments:
-
-- `--surface` (option, str, default muse) — The surface whose Adapter runs (default muse). A surface is added by registering its drivers, never by forking the app.
-- `--root` (option, str) — The surface's input root (the driver's default if unnamed; for Muse, the agents root).
-- `--journal` (option, str) — Journal path to append the cycle's events to (without one, events are derived, not appended).
-- `--state` (option, str) — Cursor state file, kept across cycles and restarts.
-
 ### `gameright signal board-reconcile`
 
 The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. Under --apply with a journal named, the flags are also emitted into the journal as events and routed (issue #1183), and the grouping axis's flags are journal-carried, not posted (issue #1368).
@@ -2319,7 +2308,7 @@ Arguments:
 
 ### `gameright signal figcheck`
 
-The standing figure reconciliation pass (issues #1539-#1542): one run comparing the served record's figures against their primaries — the runtime's live seats, the queue's own snapshot, the journal's own count — reported; under --apply, the cycle's emission lands in the journal (the queue figures' corrections, one reconcile.diverged per standing divergence, the queue read's standing, and the pass's health receipt).
+The standing figure reconciliation pass (issues #1539-#1542): one run comparing the served record's figures against their primaries — the runtime's live seats, the queue's own snapshot, the journal's own count — reported; under --apply, the cycle's emission lands in the journal (the queue figures' corrections, one reconcile.diverged per standing divergence, and the queue read's standing; the pass writes no receipt for its own cycle).
 
 Arguments:
 

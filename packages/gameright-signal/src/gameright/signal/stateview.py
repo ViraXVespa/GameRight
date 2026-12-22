@@ -1200,6 +1200,13 @@ SUBJECTS: tuple[str, ...] = (
         -- window.
         SELECT max(occurred_at) INTO head_at FROM sv_facts;
 
+        -- The tracked firings only (GR #1728, the receipts
+        -- rule): the failed outcomes — refused, failed. A
+        -- successful firing's receipt (delivered, quiet,
+        -- latched, or one naming no outcome, which reads as
+        -- delivered) stands in the journal as history and
+        -- enters no standing evidence — the fold's
+        -- TRACKED_FIRING_OUTCOMES in this leg's own form.
         SELECT coalesce(jsonb_agg(x ORDER BY occurred_at, seq),
                         '[]'::jsonb)
             INTO fired
@@ -1215,6 +1222,8 @@ SUBJECTS: tuple[str, ...] = (
             FROM sv_facts
             WHERE ntype = 'trigger fired'
               AND coalesce(refs->>'trigger', '') <> ''
+              AND coalesce(refs->>'outcome', 'delivered')
+                  IN ('refused', 'failed')
         ) t;
 
         SELECT coalesce(jsonb_object_agg(wh_key, wh_val),
@@ -1872,9 +1881,10 @@ INITIAL_VIEW: tuple[str, ...] = (
     # open workers whole, their items and the desk-level
     # items still standing open, the desks with their
     # worker lists bounded to the open set, the triggers'
-    # latest firing per trigger and repo, and the small
-    # aggregates whole). A pure function of the record, so
-    # the paint and the record it previews cannot disagree.
+    # latest tracked firing per trigger and repo (the failed
+    # firings, GR #1728), and the small aggregates whole).
+    # A pure function of the record, so the paint and the
+    # record it previews cannot disagree.
     # ------------------------------------------------------
     """
     CREATE OR REPLACE FUNCTION signal_bounded(r jsonb)

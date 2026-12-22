@@ -166,7 +166,7 @@ def register(registry: Registry) -> None:
     ))
     registry.register(_cmd(
         "figcheck",
-        "The standing figure reconciliation pass (issues #1539-#1542): one run comparing the served record's figures against their primaries — the runtime's live seats, the queue's own snapshot, the journal's own count — reported; under --apply, the cycle's emission lands in the journal (the queue figures' corrections, one reconcile.diverged per standing divergence, the queue read's standing, and the pass's health receipt).",
+        "The standing figure reconciliation pass (issues #1539-#1542): one run comparing the served record's figures against their primaries — the runtime's live seats, the queue's own snapshot, the journal's own count — reported; under --apply, the cycle's emission lands in the journal (the queue figures' corrections, one reconcile.diverged per standing divergence, and the queue read's standing; the pass writes no receipt for its own cycle).",
         "figcheck_cmd",
         args=(
             Arg("deployment", help="Deployment directory."),
