@@ -164,8 +164,16 @@ class AffectedTestsCarryProbeTests(unittest.TestCase):
         # the render carries them) stand down with them —
         # this render passes no provisioning, so the job
         # here is the probe, the fetch and the run alone.
-        self.assertIn(self.CARRIED_IF, steps[fetch])
-        self.assertIn(self.CARRIED_IF, steps[run])
+        # Since issue #1734 the condition is the combined
+        # one: the classification releases the step too, so
+        # the probe's verdict stands as the second conjunct
+        # of the fetch's and the run's condition.
+        combined = (
+            "if: needs.changes.outputs.tests == 'true' && "
+            "steps.affected_tests_carry.outputs.carried == 'true'"
+        )
+        self.assertIn(combined, steps[fetch])
+        self.assertIn(combined, steps[run])
         # The step-ordering pin (issue #259) does not render
         # this surface, so it is kept here for this job:
         # every work step duration-classified exactly once,

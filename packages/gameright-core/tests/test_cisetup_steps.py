@@ -97,6 +97,8 @@ WORK_STEP_CLASSES = {
     "godotengine/godot/releases": 60,  # the affected-tests job's Godot provisioning (issue #907): the pinned release fetch, checksum-verified
     "apt-get install": 120,  # the affected-tests job's declared-deps provisioning (issue #907): apt update plus the derived package set
     "gameright prove affected-tests --root": 600,  # selects from the diff, then runs the selected tests themselves
+    "Classify the changed paths": 10,  # the changes job's classification step (issue #1734): a diff read and a path walk
+    "stands down on the classification": 600,  # the gated job's stood-down report step (issue #1734): stands in the run's place at the job's end, so it carries the run's class
     "gameright setup verify": 600,  # the generated-surfaces job's read (issue #1307): renders every declared surface twice in scratch worktrees
     "prove-tree-venv": 600,  # the prove job's registry-divergence fallback (issue #502): a venv build, a full tree install, then the umbrella again
 }

@@ -31,6 +31,22 @@ from .ciform import COUPLING_TOOL_REL, CiForm, CoupledForm, HomeForm
 # they run only when the gate found the surface touched.
 GATE_IF = "        if: steps.gate.outputs.run == 'true'"
 
+# The condition a class-gated job's steps carry (issue
+# #1734): they run only when the workflow's changes job —
+# the classify job the generator emits beside the gated
+# job — found the change in the job's class. The gated job
+# itself always runs (issue #1416: a skipped job never
+# satisfies a required check, so the classification gates
+# steps inside the job, never the job).
+CLASSIFY_IF = "        if: needs.changes.outputs.tests == 'true'"
+
+# The condition the class-gated job's closing step carries:
+# it stands exactly when the classification stood the
+# job's steps down, and reports the stood-down sentence
+# as the job's pass (issue #1416's form, from the hand
+# workflow's tests job).
+CLASSIFY_DOWN_IF = "        if: needs.changes.outputs.tests != 'true'"
+
 
 def _run_lines(command: str) -> list[str]:
     """A step's ``run`` lines: the command as a literal block
@@ -349,4 +365,31 @@ def _post_gate_steps(form: CiForm = None) -> list[str]:
     lines: list[str] = []
     for chunk in _setup_chunks(form)[1:]:
         lines += [chunk[0], GATE_IF, *chunk[1:]]
+    return lines
+
+
+def _classified_setup_steps(
+    form: CiForm = None,
+    *,
+    full_history: bool = False,
+    platform: str | None = None,
+) -> list[str]:
+    """A class-gated job's header and setup steps, under
+    the classification (issue #1734): the runner, the steps
+    opening, and the whole setup prefix — the checkout
+    included, since the classification already read the
+    diff in the changes job and a stood-down job needs
+    nothing from the tree — each step conditioned on the
+    changes job's verdict, so a change outside the job's
+    class installs nothing and reports no version. The
+    job's own work steps carry the same condition at their
+    builder, and its closing step reports the stood-down
+    sentence when the class stands the job down.
+    """
+    lines = [
+        *_runner_lines(platform),
+        "    steps:",
+    ]
+    for chunk in _setup_chunks(form, full_history=full_history):
+        lines += [chunk[0], CLASSIFY_IF, *chunk[1:]]
     return lines
