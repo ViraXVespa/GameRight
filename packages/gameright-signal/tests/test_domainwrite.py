@@ -14,9 +14,14 @@ a claim comment takes the claim for the holder the
 signal names, a label transition names none and moves no
 claim column; a worker's start opens its Job and its
 finish closes it and clears the claims it holds, the
-declaim on the claims channel (GR #1823); the resource
-carriage's transitions
-and the pool's movements land as their queues' rows.
+declaim on the claims channel (GR #1823); a flat-form
+start — no parent field in its refs — joins its desk
+from the envelope's sub_contact and seats under
+assign_next, an explicit parent still governs over the
+derivation, an underivable desk mints nothing, and a
+parentless seat joins its desk at its next write
+(GR #1817); the resource carriage's transitions and
+the pool's movements land as their queues' rows.
 """
 
 from __future__ import annotations
@@ -509,6 +514,153 @@ class DomainWritePostgresTests(unittest.TestCase):
         writes = self.writer.worker_event(started)
         self.assertEqual(writes, ["worker.opened"])
         self.assertEqual(self._count("work_records"), 0)
+
+    # -- parentage: the flat form's derivation (GR #1817) --
+
+    def _desk_root(self, desk="GameRight"):
+        """A desk root standing in the workers table: the
+        desk's own start, which joins nothing — a root is
+        its own, and the derivation never joins a worker
+        to itself."""
+        self.writer.worker_event(self._worker_event(
+            "worker.started", 900.0, worker=desk, sub_contact=desk,
+            refs={"issue_ref": "", "parent": ""}))
+        row = self._one(
+            "SELECT id, parent_id FROM workers WHERE name = %s", (desk,))
+        self.assertIsNone(row[1])
+        return row[0]
+
+    def test_flat_form_start_joins_desk_from_sub_contact(self):
+        root = self._desk_root()
+        self._seed_issue()
+        # The flat emission form: no parent field stands in
+        # its refs — the desk rides the envelope alone.
+        started = self._worker_event(
+            "worker.started", 1000.0, worker="gr-seat-flat",
+            sub_contact="GameRight", door="signal.write",
+            refs={"issue_ref": f"{REPO}#1765", "parent": ""},
+            label="the flat form")
+        writes = self.writer.worker_event(started)
+        self.assertEqual(writes, ["worker.opened", "work_record.opened"])
+        row = self._one(
+            "SELECT parent_id, level FROM workers"
+            " WHERE name = 'gr-seat-flat'")
+        self.assertEqual(row, (root, 1))
+        # And the seating act seats it whole: the desk's
+        # assignments entry and a prepped tree stand, and
+        # assign_next takes the claim, the tree, and opens
+        # the Job — the staged form of GR #1769's proof,
+        # run for the flat form.
+        from gameright.signal import domainassign
+        seat = self._one(
+            "SELECT id FROM workers WHERE name = 'gr-seat-flat'")[0]
+        repo_id = self._one(
+            "SELECT id FROM repositories WHERE name = 'GameRight'")[0]
+        issue_id = self._one(
+            "SELECT id FROM issues WHERE number = 1765")[0]
+        self.db.execute(
+            "INSERT INTO assignments (root_worker_id, name, repository_id)"
+            " VALUES (%s, 'GameRight', %s)", (root, repo_id))
+        tree = self.db.execute(
+            "INSERT INTO worktree_queue"
+            " (name, path, repository_id, preparation)"
+            " VALUES ('wt-flat', '/tmp/wt-flat', %s, 'clean tree')"
+            " RETURNING id", (repo_id,)).fetchone()[0]
+        self.db.commit()
+        got = domainassign.assign_next(self.db, seat, door="signal.write")
+        self.assertIsNotNone(got)
+        self.assertEqual(got.issue_id, issue_id)
+        self.assertEqual(got.worktree_queue_id, tree)
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (issue_id,))[0],
+            seat)
+
+    def test_explicit_parent_governs_over_the_derivation(self):
+        root = self._desk_root()
+        started = self._worker_event(
+            "worker.started", 1000.0, worker="gr-seat-a",
+            sub_contact="GameRight", door="signal.ingress",
+            refs={"issue_ref": "", "parent": "GameRight desk"},
+            label="the nested form")
+        self.writer.worker_event(started)
+        parent = self._one(
+            "SELECT p.name FROM workers w JOIN workers p"
+            " ON p.id = w.parent_id WHERE w.name = 'gr-seat-a'")
+        self.assertEqual(parent[0], "GameRight desk")
+        self.assertNotEqual(
+            self._one("SELECT parent_id FROM workers"
+                      " WHERE name = 'gr-seat-a'")[0], root)
+
+    def test_underivable_desk_lands_parentless_and_mints_nothing(self):
+        # A sub_contact naming no standing row derives
+        # nothing: the worker lands as its own root, and no
+        # row is minted for the name it carried.
+        started = self._worker_event(
+            "worker.started", 1000.0, worker="gr-seat-a",
+            sub_contact="No Such Desk", door="signal.ingress",
+            refs={"issue_ref": "", "parent": ""}, label="x")
+        self.writer.worker_event(started)
+        self.assertIsNone(self._one(
+            "SELECT parent_id FROM workers WHERE name = 'gr-seat-a'")[0])
+        self.assertEqual(self._count("workers"), 1)
+        # And a start naming no desk at all the same.
+        started = self._worker_event(
+            "worker.started", 1100.0, worker="gr-seat-b",
+            sub_contact="", door="signal.ingress",
+            refs={"issue_ref": "", "parent": ""}, label="x")
+        self.writer.worker_event(started)
+        self.assertIsNone(self._one(
+            "SELECT parent_id FROM workers WHERE name = 'gr-seat-b'")[0])
+
+    def test_retired_desk_stamp_reads_as_the_standing_name(self):
+        # The fold's canonicalization, in the writer: a
+        # stamp in a retired name joins the standing root.
+        root = self._desk_root("DepthDriver")
+        started = self._worker_event(
+            "worker.started", 1000.0, worker="dd-seat-a",
+            sub_contact="DepthDriver HQ", door="signal.ingress",
+            refs={"issue_ref": "", "parent": ""}, label="x")
+        self.writer.worker_event(started)
+        self.assertEqual(
+            self._one("SELECT parent_id FROM workers"
+                      " WHERE name = 'dd-seat-a'")[0], root)
+
+    def test_parentless_seat_joins_its_desk_at_its_next_write(self):
+        # A seat that landed parentless — its desk's root
+        # stood nowhere when it started — joins the desk
+        # when a later write carries the derivation: a
+        # repeated start fills the standing NULL parent,
+        # and a finish joins a seat that never re-started.
+        started = self._worker_event(
+            "worker.started", 1000.0, worker="gr-seat-late",
+            sub_contact="GameRight", door="signal.write",
+            refs={"issue_ref": "", "parent": ""}, label="x")
+        self.writer.worker_event(started)
+        self.assertIsNone(self._one(
+            "SELECT parent_id FROM workers WHERE name = 'gr-seat-late'")[0])
+        root = self._desk_root()
+        self.writer.worker_event(self._worker_event(
+            "worker.started", 1100.0, worker="gr-seat-late",
+            sub_contact="GameRight", door="signal.write",
+            refs={"issue_ref": "", "parent": ""}, label="x"))
+        self.assertEqual(
+            self._one("SELECT parent_id FROM workers"
+                      " WHERE name = 'gr-seat-late'")[0], root)
+        # The finish's road, for a seat that never re-started.
+        self.writer.worker_event(self._worker_event(
+            "worker.started", 1000.0, worker="gr-seat-quiet",
+            sub_contact="DepthDriver", door="signal.write",
+            refs={"issue_ref": "", "parent": ""}, label="x"))
+        dd_root = self._desk_root("DepthDriver")
+        self.writer.worker_event(self._worker_event(
+            "worker.finished", 2000.0, worker="gr-seat-quiet",
+            sub_contact="DepthDriver", door="signal.write",
+            refs={"issue_ref": "", "parent": "", "proof_ref": "done"}))
+        row = self._one(
+            "SELECT parent_id, standing FROM workers"
+            " WHERE name = 'gr-seat-quiet'")
+        self.assertEqual(row, (dd_root, "finished"))
 
     def test_flag_stop_writes_and_clears(self):
         stopped = self._worker_event(

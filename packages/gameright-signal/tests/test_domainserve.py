@@ -287,6 +287,51 @@ class DomainServePostgresTests(unittest.TestCase):
                          ["GameRight", "seat-1"])
         self.assertIn("generation", answer["presentation"])
 
+    def test_the_state_answer_carries_the_samples_series(self):
+        # The monitors' serving (GR #1818, the truth
+        # pass): a state read notes its sample in the
+        # standing figures — the open, parented workers
+        # and their desks, not the workers table's whole
+        # extents — and the answer carries the series
+        # read from the samples table beside the
+        # document, so the next read's series holds the
+        # first read's point.
+        import psycopg
+
+        from gameright.signal import domainread
+
+        conn = psycopg.connect(self.dsn)
+        refresher = domainread.PresentationRefresher(conn)
+        refresher.listen()
+        self.addCleanup(conn.close)
+        status, answer = self._request("POST", "/events", {
+            "type": "worker.started", "source_key": "t:series",
+            "worker": "seat-1", "sub_contact": "GameRight",
+            "occurred_at": 1_700_000_000.0,
+            "refs": {"parent": "GameRight", "issue_ref": "GameRight#1769"},
+            "door": "signal.system", "label": "GameRight#1769",
+        }, self._auth())
+        self.assertEqual(status, 202)
+        record = None
+        for _ in range(50):
+            refresher.poll(timeout=0.2)
+            record = refresher.refresh_pending()
+            if record is not None:
+                break
+        self.assertIsNotNone(record)
+        status, answer = self._request("GET", "/state")
+        self.assertEqual(status, 200)
+        self.assertIn("series", answer)
+        rows = self.db.execute(
+            "SELECT desks, workers FROM samples").fetchall()
+        self.assertEqual(rows, [(1, 1)])
+        status, answer = self._request("GET", "/state")
+        self.assertEqual(status, 200)
+        pts = answer["series"]["pts"]
+        self.assertEqual(len(pts), 1)
+        self.assertEqual(pts[0]["desks"], 1)
+        self.assertEqual(pts[0]["workers"], 1)
+
     def test_an_unmapped_publication_is_named_and_writes_nothing(self):
         status, answer = self._request("POST", "/events", {
             "type": "worker.screen", "source_key": "t:2",
