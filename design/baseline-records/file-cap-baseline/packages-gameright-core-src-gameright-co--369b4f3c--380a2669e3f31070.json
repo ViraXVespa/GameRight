@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/contract.py"
+  },
+  "after": [
+    "adbdc1634810a148be3b8bcc088620b2c34a537a92a8663b87011563d8e2d707"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/contract.py",
+    "bytes": 10767,
+    "raises": [
+      {
+        "from": 10488,
+        "to": 10767,
+        "reason": "docs/status.md carries the derived form's account for pr-verify (issue #1812): the manual's paragraph on the enrollment-derived door, +1607 bytes on the file and its guides component",
+        "issue": "#1812"
+      }
+    ]
+  }
+}
