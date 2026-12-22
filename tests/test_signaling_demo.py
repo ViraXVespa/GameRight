@@ -1250,8 +1250,8 @@ class SignalingPageTests(unittest.TestCase):
         # tabs for open issues and recently completed work,
         # filtering by repo and milestone, sortable column
         # headers — the completed tab reading the layer's
-        # work_records member, and stating its absence in
-        # plain words until GR #1786 lands that panel.
+        # work_records member, and stating a served state
+        # that carries no such member as that state's shape.
         page = self._page()
         self.assertIn("function preparedShapeOk(", page)
         self.assertIn("function gatherPrepared(", page)
@@ -1270,6 +1270,10 @@ class SignalingPageTests(unittest.TestCase):
                       page)
         self.assertIn('"Open issues"', page)
         self.assertIn('"Recently completed"', page)
+        self.assertIn(
+            "This served state carries no completed-work member.",
+            page)
+        self.assertNotIn("no completed-work panel yet", page)
         self.assertIn("GR #1786", page)
         self.assertIn("s.work_records", page)
         # The prepared poll stands on its own cadence and

@@ -10139,8 +10139,7 @@ function renderBoardPrepared(now) {
   const rows = boardRowsPrepared();
   if (rows === null) {
     children.push(el("div", "bempty",
-      "The read layer carries no completed-work panel yet — " +
-      "the tab reads it when it lands (GR #1786)."));
+      "This served state carries no completed-work member."));
     slot.replaceChildren(...children);
     return;
   }
