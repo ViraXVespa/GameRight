@@ -206,8 +206,9 @@ DEFAULT_CLAIMS_MODE = "read"
 # label pair as its board cache. ``assignment`` is the
 # form the Author directed (2026-12-19): the holding state
 # stands in the issue's assignment field, and the holder's
-# identity stands in the signal journal's claim events,
-# which the claim act appends in the act itself. A repo
+# identity stands in the signal journal's claim
+# derivation, effected programmatically by the journal
+# event that triggers the work (GR #1729). A repo
 # with no form declared stands at ``comment`` — the
 # declaration's absence never changes a board's treatment,
 # and a board's form is the board's own: DepthDriver's
@@ -546,7 +547,8 @@ def _claims_form_value(
             "claims in the §3 grammar in the issue's "
             "comments, assignment carries the holding state "
             "in the issue's assignment field with the holder "
-            "named in the journal's claim events (issue #1460)"
+            "named in the journal's claim derivation "
+            "(issue #1460, GR #1729)"
         )
         return ""
     return raw.strip()
@@ -1064,7 +1066,7 @@ class Watch:
         per-repo entry when the run carries one, else the
         run's form. The form states how the board carries
         its claims — the §3 comment grammar, or the
-        assignment field with the journal's claim events —
+        assignment field with the journal's claim derivation —
         and every claims reader and act judges the board in
         its declared form."""
         return self.claims_forms.get(repo, self.claims_form)

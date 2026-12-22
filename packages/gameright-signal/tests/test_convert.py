@@ -93,9 +93,13 @@ class BoundaryTablingTests(unittest.TestCase):
         got = self.store.issue_record(R, 8)
         self.assertEqual(got.title, "tabled")
         self.assertIn("blocked", got.labels)
-        self.assertEqual(self.store.holders(R, 8), ["seat-three"])
+        # The record's claim comment tables no claim
+        # (GR #1729): claim standing is the journal's
+        # derivation, never a fold of board text at the
+        # boundary.
+        self.assertEqual(self.store.holders(R, 8), [])
 
-    def test_a_webhook_delivery_tables_its_issue_and_its_comments_claim(self):
+    def test_a_webhook_delivery_tables_its_issue_and_not_its_comments_claim(self):
         payload = {
             "repository": {"full_name": R},
             "action": "created",
@@ -111,7 +115,11 @@ class BoundaryTablingTests(unittest.TestCase):
         got = self.store.issue_record(R, 9)
         self.assertEqual(got.title, "from a delivery")
         self.assertIn("priority:high", got.labels)
-        self.assertEqual(self.store.holders(R, 9), ["seat-four"])
+        # The delivery's claim comment tables nothing
+        # (GR #1729): the claim the comment derives stands
+        # in the journal as its claim event, and the
+        # derivation — not this boundary — is its record.
+        self.assertEqual(self.store.holders(R, 9), [])
 
     def test_a_delivery_carrying_no_board_facts_tables_nothing(self):
         payload = {"repository": {"full_name": R}, "action": "completed",

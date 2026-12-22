@@ -13,9 +13,18 @@ re-derived form the store carries its facts typed:
   knows it: one row per issue, maintained at the boundary by
   both intake paths (webhook payloads table their issue
   object; the reconciliation poll tables its snapshots whole).
-- ``typed_claims`` — claim standing: one row per (repo,
-  issue, agent) hold, taken and released. Who holds what is a
-  query over this table, not a fold over comment text.
+- Claim standing is **not** a typed table (GR #1729): it is
+  the journal's own derivation — a worker's start on an
+  issue effects the claim in the append's transaction, and
+  ``standing_claims`` in the journal's database is its row.
+  This store creates no claims table and tables no claim
+  from board text; its holders answer reads the
+  derivation's rows in the same database (see the claims
+  section below). The typed claims table this module used
+  to carry — fed by parsing claim comments at the
+  boundary, a second ledger beside the journal — stands
+  retired, and an existing database's copy of it is simply
+  no longer read or written.
 - ``typed_deliveries`` — delivery as rows: a wake or a signal
   addressed to a desk is an insert; its delivery is a select;
   its acknowledgement is the row's ``delivered_at``. The file
@@ -50,17 +59,14 @@ deployment, one database, one derivation.
 from __future__ import annotations
 
 import json
-import re
 import sqlite3
 import threading
 from pathlib import Path
 
-from .conventions import parse_claim
 from .journal import journal_backend_for
 from .sources import IssueRecord
 
 _CLAIM_LABEL = "claimed"
-_AGENT_RE = re.compile(r"(?im)^Agent:\s*(.+?)\s*$")
 
 #: The chain's standing components, as the registry's seed
 #: (GR #1560's carried set: the deployment updater and the
@@ -76,7 +82,7 @@ COMPONENT_SEED: tuple[tuple[str, str, str], ...] = (
     ("emit-door", "ingress", "POST /events — the reported-movement door"),
     ("publish-door", "ingress", "POST /events from outside the house (GR #1560 G7)"),
     ("staffing-evaluation", "derivation", "the pool-staffing comparison, over the store at zero GitHub calls"),
-    ("board-router", "derivation", "board events matched to desks and holders, as a query over the claims table"),
+    ("board-router", "derivation", "board events matched to desks and holders, as a query over the journal's claim derivation"),
     ("wiring-consumer", "consumer", "the wiring spec's conditions over the journal"),
     ("queue-poller", "ingress", "the GPU queue's movements"),
     ("runtime-poller", "ingress", "the worker runtime's movements"),
@@ -108,15 +114,6 @@ _SQLITE_DDL = (
     """
     CREATE INDEX IF NOT EXISTS typed_issues_repo_number
         ON typed_issues(repo, number)
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS typed_claims (
-        repo TEXT NOT NULL, number INTEGER NOT NULL,
-        agent TEXT NOT NULL DEFAULT '',
-        taken_at REAL NOT NULL DEFAULT 0, released_at REAL,
-        PRIMARY KEY (repo, number, agent),
-        FOREIGN KEY (repo, number) REFERENCES typed_issues(repo, number)
-    )
     """,
     """
     CREATE TABLE IF NOT EXISTS typed_deliveries (
@@ -152,31 +149,6 @@ _POSTGRES_DDL = tuple(
     stmt.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")
     for stmt in _SQLITE_DDL
 )
-
-
-def _agent_of(body: str) -> str:
-    match = _AGENT_RE.search(body or "")
-    return match.group(1).strip() if match else ""
-
-
-def claim_transition(body: str) -> tuple[str, str] | None:
-    """The claim movement one comment body carries, in the
-    boards' own grammar: ``(agent, "taken")`` or
-    ``(agent, "released")``, or None where the comment is no
-    claim. The marker forms name the agent on their ``Agent:``
-    line; the §4.1 claim record names its claimant. One
-    reading of the grammar, at the boundary — the folds that
-    used to re-read comment text at evaluation time read the
-    claims table this feeds instead."""
-    text = body or ""
-    stripped = text.lstrip()
-    for marker, verb in (("/claim", "taken"), ("/release", "released")):
-        if stripped.startswith(marker):
-            return (_agent_of(text), verb)
-    record = parse_claim(text)
-    if record is not None:
-        return (record.claimant, "taken")
-    return None
 
 
 class TypedStore:
@@ -287,58 +259,6 @@ class TypedStore:
                 )
             self._commit()
 
-    def table_issue_claims(self, record: dict, *, claim_via: str = "comment") -> None:
-        """Recompute one issue's claim standing from a complete
-        record — the reconciliation poll's snapshots are whole,
-        so the table's claims for the issue become the record's:
-        the ``claimed`` label on a label board, the claim
-        comments' grammar on a comment board."""
-        repo = str(record.get("repo") or "")
-        number = int(record.get("number") or 0)
-        standing: dict[str, float] = {}
-        if claim_via == "label":
-            if _CLAIM_LABEL in (record.get("labels") or []):
-                standing[""] = float(record.get("updated_at") or 0.0)
-        else:
-            comments = sorted(
-                record.get("comments") or [], key=lambda c: float(c.get("created_at") or 0.0)
-            )
-            for comment in comments:
-                transition = claim_transition(str(comment.get("body") or ""))
-                if transition is None:
-                    continue
-                agent, verb = transition
-                agent = agent or str(comment.get("author") or "")
-                at = float(comment.get("created_at") or 0.0)
-                if verb == "taken":
-                    standing[agent] = at
-                else:
-                    standing.pop(agent, None)
-        with self._lock:
-            self._exec("DELETE FROM typed_claims WHERE repo = ? AND number = ?", (repo, number))
-            for agent, at in standing.items():
-                self._exec(
-                    "INSERT INTO typed_claims (repo, number, agent, taken_at, released_at)"
-                    " VALUES (?, ?, ?, ?, NULL)",
-                    (repo, number, agent, at),
-                )
-            self._commit()
-
-    def table_comment_claim(self, repo: str, number: int, body: str,
-                            author: str, created_at: float) -> None:
-        """Fold one comment's claim movement into the table —
-        the webhook path's claim maintenance, one delivery at a
-        time. A comment carrying no claim changes nothing."""
-        transition = claim_transition(body)
-        if transition is None:
-            return
-        agent, verb = transition
-        agent = agent or author
-        if verb == "taken":
-            self.set_claim(repo, number, agent, taken=True, at=created_at)
-        else:
-            self.set_claim(repo, number, agent, taken=False, at=created_at)
-
     def issue_records(self, repo: str) -> list[IssueRecord]:
         """The board as the store stands it, in the sources'
         own record shape: the staffing comparison's board. A
@@ -389,40 +309,75 @@ class TypedStore:
         return int(row[0]) == 0
 
     # -- claims ----------------------------------------------
+    # No claims table stands in this store (GR #1729): claim
+    # standing is the journal's derivation, projected into
+    # standing_claims in the journal's own database by the
+    # append that triggers the work (claiming.py). The reads
+    # below answer from that derivation, in this store's
+    # repo form. A store whose database carries no
+    # standing_claims — the typed sibling of a JSONL journal,
+    # which stands no projection — answers no holders: the
+    # interchange form's bound, named here rather than
+    # filled from a second ledger.
 
-    def set_claim(self, repo: str, number: int, agent: str, *,
-                  taken: bool, at: float) -> None:
+    def _claims_derivation(self) -> list[dict]:
+        """The journal derivation's standing claims, their
+        repos translated to this store's full-name form
+        where the store's issues name one."""
         with self._lock:
-            if taken:
-                self._exec(
-                    "INSERT INTO typed_claims (repo, number, agent, taken_at, released_at)"
-                    " VALUES (?, ?, ?, ?, NULL)"
-                    " ON CONFLICT (repo, number, agent) DO UPDATE SET"
-                    " taken_at = excluded.taken_at, released_at = NULL",
-                    (repo, int(number), agent, float(at)),
-                )
+            if self._pg:
+                row = self._exec(
+                    "SELECT to_regclass('standing_claims')"
+                ).fetchone()
+                if row is None or row[0] is None:
+                    return []
             else:
-                self._exec(
-                    "UPDATE typed_claims SET released_at = ?"
-                    " WHERE repo = ? AND number = ? AND agent = ? AND released_at IS NULL",
-                    (float(at), repo, int(number), agent),
-                )
-            self._commit()
+                row = self._exec(
+                    "SELECT name FROM sqlite_master"
+                    " WHERE type = 'table' AND name = 'standing_claims'"
+                ).fetchone()
+                if row is None:
+                    return []
+            from .standing import read_claims
+
+            rows = read_claims(self._db, postgres=self._pg)
+            known = {
+                str(r[0])
+                for r in self._exec(
+                    "SELECT DISTINCT repo FROM typed_issues"
+                ).fetchall()
+            }
+        by_tail: dict[str, str] = {}
+        for full in known:
+            by_tail.setdefault(full.rsplit("/", 1)[-1], full)
+        for row in rows:
+            if row["repo"] not in known:
+                full = by_tail.get(row["repo"].rsplit("/", 1)[-1])
+                if full is not None:
+                    row["repo"] = full
+        return rows
 
     def standing_claims(self) -> list[tuple[str, int, str]]:
         """Every standing hold: (repo, number, agent) rows —
-        routing's matching read, as a query."""
-        with self._lock:
-            rows = self._exec(
-                "SELECT repo, number, agent FROM typed_claims"
-                " WHERE released_at IS NULL ORDER BY repo, number, agent"
-            ).fetchall()
-        return [(str(r), int(n), str(a)) for r, n, a in rows]
+        routing's matching read, as a query over the
+        journal's claim derivation (GR #1729)."""
+        return [
+            (row["repo"], row["number"], row["worker"])
+            for row in self._claims_derivation()
+        ]
 
     def holders(self, repo: str, number: int) -> list[str]:
-        """Who holds this issue, by the claims table — the
-        router's question, answered by the store."""
-        return [a for (r, n, a) in self.standing_claims() if r == repo and n == number]
+        """Who holds this issue, by the journal's claim
+        derivation — the router's question, answered from
+        the one source. A claim whose repo no typed row
+        names yet stands under the journal's short form;
+        the ask matches it by the full name's tail, the
+        segment the journal's refs carry."""
+        tail = repo.rsplit("/", 1)[-1]
+        return [
+            a for (r, n, a) in self.standing_claims()
+            if n == number and r in (repo, tail)
+        ]
 
     # -- deliveries -------------------------------------------
 

@@ -139,15 +139,17 @@ class DispatchVerdict:
 
 def route_query(store, repo: str, number: int) -> dict:
     """Routing as a query (GR #1565): who holds this issue,
-    and does a claim stand on it — answered from the typed
-    store's claims table in one read. The board router's
+    and does a claim stand on it — answered from the
+    journal's claim derivation in one read (GR #1729: the
+    typed store's holders answer reads the derivation's
+    rows in the journal's database). The board router's
     matching was a process standing between the store and
     delivery, re-deriving claim state from comment text as
     it went; in the re-derived form the match is this join
-    over the claims table, and the router's own claim
-    movements write through to the same table in the act
-    (Router's store binding), so the query and the router
-    read one derivation — the store's."""
+    over the derivation, and no router write stands beside
+    it — the claim movements themselves are journal
+    events, and the append that carries them effects the
+    standing the query reads."""
     holders = store.holders(repo, number)
     return {"repo": repo, "number": number,
             "claimed": bool(holders), "holders": holders}
@@ -283,14 +285,11 @@ class Router:
             "claimant": claim.claimant, "claimed_at": event.occurred_at,
             "deadline": deadline, "expected": claim.expected,
         }
-        if self.store is not None:
-            # The claim references the issue. The row has to
-            # stand first; the database rejects the reference
-            # otherwise (GR #1657).
-            if issue is not None:
-                self.store.table_issue_row(issue.record_dict())
-            self.store.set_claim(repo, number, claim.claimant,
-                                 taken=True, at=event.occurred_at)
+        # No store write stands here (GR #1729): the claim's
+        # standing is the journal's derivation, effected by
+        # the claim.taken event this handler emits below in
+        # the append that carries it — the router's book
+        # above is its stall machinery, not a ledger.
         self._emit("claim.taken", ORCHESTRATOR,
                    f"Claim taken on {repo}#{number} by {claim.claimant}: expected "
                    f"{claim.expected} by {claim.by_when} (armed {format_ts(now)})",
@@ -474,18 +473,13 @@ class Router:
 
     def _on_claim_released(self, event: Event, now: float) -> None:
         repo, number = event.repo, int(event.refs.get("issue", 0))
-        standing = self._claims.pop((repo, number), None)
+        self._claims.pop((repo, number), None)
         self._stall_stage.pop((repo, number), None)
-        if self.store is not None:
-            # The release ends the holder the record names;
-            # where this router never saw the take (a claim
-            # standing from before its watch), the store's
-            # standing holders for the issue are the record —
-            # release each, so the table and the board agree.
-            agents = [standing["claimant"]] if standing else self.store.holders(repo, number)
-            for agent in agents:
-                self.store.set_claim(repo, number, agent,
-                                     taken=False, at=event.occurred_at)
+        # No store write stands here (GR #1729): the release's
+        # standing is the journal's derivation, effected by
+        # the claim.released event itself in its append —
+        # this handler's book is the stall machinery's, not
+        # a ledger, and it writes nothing beside the journal.
         self._emit("claim.taken", ORCHESTRATOR,
                    f"Claim on {repo}#{number} released — its stall timer is disarmed "
                    f"({format_ts(event.occurred_at)} via {event.ingress})",

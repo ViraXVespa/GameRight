@@ -35,6 +35,7 @@ import os
 import re
 import secrets
 import sqlite3
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
@@ -216,6 +217,7 @@ class SqliteJournal:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
+        self._claim_listeners: list = []
         self._db = sqlite3.connect(str(self.path), timeout=30.0, check_same_thread=False)
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("PRAGMA synchronous=FULL")
@@ -301,7 +303,7 @@ class SqliteJournal:
                 )
                 from .standing import project as project_standing
 
-                project_standing(
+                claim_changes = project_standing(
                     self._db, event, int(cur.lastrowid), postgres=False
                 )
                 self._db.commit()
@@ -316,8 +318,45 @@ class SqliteJournal:
                 if existing is not None:
                     return AppendResult(int(existing[0]), False)
                 raise
+            for change in claim_changes or []:
+                self._notify_claim(change)
             self._last_chain = chain
             return AppendResult(int(cur.lastrowid), True)
+
+    def add_claim_listener(self, listener) -> None:
+        """Register an in-process claim listener (GR #1729):
+        called with each claim change after the append that
+        effected it commits. This is the SQLite form of the
+        SQL notification — the store has no server to push
+        across processes, so its listeners stand in the
+        process that appends, and consumers in other
+        processes read :meth:`standing_claims`. The Postgres
+        store's form is its ``gameright_claims`` NOTIFY
+        channel (claiming.py states the bound)."""
+        self._claim_listeners.append(listener)
+
+    def _notify_claim(self, change) -> None:
+        for listener in list(self._claim_listeners):
+            try:
+                listener(change)
+            except Exception as exc:
+                # A listener never fails an append: the claim
+                # stands in the journal, and a broken listener
+                # is the consumer's defect, named on stderr.
+                print(
+                    f"claim listener {listener!r} raised: {exc}",
+                    file=sys.stderr,
+                )
+
+    def standing_claims(self) -> list[dict]:
+        """The claim derivation's standing rows (GR #1729):
+        every claim the journal's events currently hold,
+        read off the projection — never a fold of the log
+        and never a second ledger."""
+        from .standing import read_claims
+
+        with self._lock:
+            return read_claims(self._db, postgres=False)
 
     def _rows(self, sql: str, params: tuple = ()) -> ReadResult:
         result = ReadResult()

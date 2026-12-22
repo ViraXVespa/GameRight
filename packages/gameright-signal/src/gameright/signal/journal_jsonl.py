@@ -90,6 +90,21 @@ class JsonlJournal:
                 self._count = len(lines) + 1
                 return AppendResult(self._count, True)
 
+    def standing_claims(self) -> list[dict]:
+        """The claim derivation's standing rows (GR #1729),
+        folded from the log on the ask: this store stands
+        no standing projection (it is the export/interchange
+        form), so no claim stands projected for it between
+        asks — the fold is the derivation's own rules
+        (claiming.fold_claims) over the whole log, and its
+        cost is the log's length, stated rather than hidden."""
+        from . import claiming
+
+        read = self.read()
+        return claiming.fold_claims(
+            [(seq, ev.to_dict()) for seq, ev in read.events]
+        )
+
     def read(self, from_seq: int = 1, limit: int | None = None) -> ReadResult:
         result = ReadResult()
         taken = 0
