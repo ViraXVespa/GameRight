@@ -2377,16 +2377,14 @@ through the assignment act.
 The per-surface ingress lands the Monitor's and
 Adapter's derivations as writes: a worker's start opens
 its row (the parent joined by name where the event
-names one, and where it names none derived from the
-event's own `sub_contact` — the fold's derivation,
-carried into the writer by GR #1817, joining a row
-already standing under the desk's name and minting
-none; the same derivation runs at the close, so a seat
-that landed parentless joins its desk when its finish
-lands — the level derived by the row's trigger) and
-its Job where the event names a tracked issue; a
-finish, departure, or death closes both; a flag stop
-writes its episode and a clearance stamps it. The Resource Monitor's ingress writes the
+names one, else derived from its own `sub_contact` —
+the fold's derivation, carried into the writer by
+GR #1817, joining the desk's standing row and minting
+none, at the start and at the close — the level by
+the row's trigger) and its Job where the event names
+a tracked issue; a finish, departure, or death closes
+both; a flag stop writes its episode and a clearance
+stamps it. The Resource Monitor's ingress writes the
 two queues: the resource carriage's transitions progress
 one standing row through the queue's states (a refusal
 is its own row, carrying its reason; a transition with
