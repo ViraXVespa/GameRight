@@ -90,10 +90,12 @@ What this module is: the trigger and its record.
   or lost) finds the outcome in its own window and stands
   the fire down. The cursor is a reading bound, never the
   record of what fired.
-- **The run's health receipts like every other unit's**:
-  one ``trigger.fired`` per applied run under the
-  ``merge-render`` key, delivered when outcomes stand,
-  quiet when no fire did.
+- **The run writes no receipt for itself** (GR #1728, the
+  receipts rule): each fire's outcome stands in its own
+  event — rendered, current, or failed in plain words — and
+  the run that carried them is a successful firing, which
+  stands untracked; its trace is the journal's history of
+  the outcomes it wrote.
 
 The run's form is the chain's one-shot form (the figure
 reconciliation pass's shape): a report run fires nothing
@@ -126,7 +128,6 @@ CURRENT = "regen.current"
 FAILED = "regen.failed"
 OUTCOME_TYPES = (RENDERED, CURRENT, FAILED)
 
-TRIGGER = "merge-render"
 INGRESS = "merge-render"
 
 #: The commit the act authors, in its standing form: the
@@ -563,32 +564,6 @@ def outcome_event(fire: MergeFire, outcome: RegenOutcome,
     )
 
 
-def health_event(outcomes: list[RegenOutcome], now: float,
-                 due: int) -> Event:
-    """The run's own health, in the trigger family's form:
-    one receipt per applied run for the merge-render
-    trigger — delivered when outcomes stand, quiet when
-    no fire did."""
-    rendered = sum(1 for o in outcomes if o.kind == RENDERED)
-    current = sum(1 for o in outcomes if o.kind == CURRENT)
-    failed = sum(1 for o in outcomes if o.kind == FAILED)
-    outcome = "delivered" if outcomes else "quiet"
-    detail = (f"{due} fire(s) due: {rendered} rendered, "
-              f"{current} already current, {failed} failed"
-              if outcomes else "no merge fire stood due")
-    return make_event(
-        "trigger.fired",
-        occurred_at=now, observed_at=now, provenance="reported",
-        source_key=f"trigger:{TRIGGER}:{int(now // 60)}",
-        source_record={"trigger": TRIGGER, "outcome": outcome,
-                       "detail": detail},
-        ingress=INGRESS,
-        refs={"trigger": TRIGGER, "outcome": outcome,
-              "detail": detail},
-        summary=f"Merge regeneration: {outcome} — {detail}.",
-    )
-
-
 # ------------------------------------------------------------------
 # The run: one pass over the journal's new movement
 # ------------------------------------------------------------------
@@ -708,8 +683,6 @@ def run_regen(journal, targets: dict[str, RegenTarget],
             f"— {outcome.detail}"
             + ("" if result.inserted else
                " (the journal already carried this outcome)"))
-    receipt = health_event(appended, now, due=len(fires))
-    journal.append(receipt)
     lines.append(f"merge regeneration: {len(fires)} fire(s) "
                  f"due, {len(appended)} outcome(s) appended, "
                  f"cursor to seq {head_seq}")
