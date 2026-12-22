@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 220 commands · sha256: a39dff89b68fe44ff35d528b42fbc552c0df11bbee1fc3f8b445d1bacff7426f
+Producer: gameright 0.3.9 · registry: 220 commands · sha256: c5b4a8ca392ca296a324a8ec81abd8d1d83b96b5b114d5de21eb99b00663aea9
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2066,7 +2066,7 @@ Arguments:
 
 ### `gameright watch list`
 
-List the PR watcher's standing registrations and how many settled transitions stand fired on record, read from the watch state (--state). Reads only.
+List the PR watcher's standing registrations and the count of settled transitions fired on record, read from the watch state (--state). Reads only.
 
 Arguments:
 

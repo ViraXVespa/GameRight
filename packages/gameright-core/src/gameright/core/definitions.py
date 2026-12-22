@@ -1918,7 +1918,7 @@ def register(registry: Registry) -> None:
         Command(
             name="list",
             group="watch",
-            help="List the PR watcher's standing registrations and how many settled transitions stand fired on record, read from the watch state (--state). Reads only.",
+            help="List the PR watcher's standing registrations and the count of settled transitions fired on record, read from the watch state (--state). Reads only.",
             handler="gameright.core.watch:registrations",
             args=(
                 Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
