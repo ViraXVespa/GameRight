@@ -67,7 +67,16 @@ the row — the level derived from the parent's level by
 the row's own trigger at insert and at re-parenting. No
 recursive walk for the ordinary questions, no maintained
 root column, no path type: the key says whose, the level
-says how deep. There is no desks table and no claims
+says how deep. The pair stands on the two tables whose
+rows nest: ``workers`` from this build, and ``issues``
+— the sub-issue relation is the issue table's nesting,
+and its pair was completed by the write side's build
+(GR #1765), whose relation events (``sub_issues``) land
+on it: the schema as first built gave issue parentage
+no home, and a relation the ingress carries cannot land
+on a column that does not stand. The completion is the
+pattern's own form, stated here so the schema stands in
+one module whole. There is no desks table and no claims
 table: a desk is the workers table's root row, and the
 facts that are really assignment facts (a bound
 repository, a seat cap) live in ``assignments``, the
@@ -145,6 +154,8 @@ TABLES: tuple[TableSpec, ...] = (
             ("title", "TEXT NOT NULL DEFAULT ''"),
             ("state", "TEXT NOT NULL DEFAULT 'open'"),
             ("blocked_by", "BIGINT REFERENCES issues(id)"),
+            ("parent_id", "BIGINT REFERENCES issues(id)"),
+            ("level", "INTEGER NOT NULL DEFAULT 0"),
             ("milestone", "TEXT NOT NULL DEFAULT ''"),
             ("claimed_by", "BIGINT REFERENCES workers(id)"),
             ("claimed_at", "TIMESTAMPTZ"),
@@ -153,6 +164,7 @@ TABLES: tuple[TableSpec, ...] = (
         "constraints": (
             "UNIQUE (repository_id, number)",
             "CHECK (blocked_by IS NULL OR blocked_by <> id)",
+            "CHECK (parent_id IS NULL OR parent_id <> id)",
             # The claim pair stands or falls together: a
             # holder with no taken-at, or a taken-at with
             # no holder, is not a claim state the row can
@@ -508,6 +520,33 @@ _PARENTAGE_TRIGGER = (
     "FOR EACH ROW EXECUTE FUNCTION domainschema_workers_level()"
 )
 
+#: The same derivation on the issue table (completed by
+#: GR #1765, in the workers pair's own form): a
+#: sub-issue's level is its parent issue's level plus
+#: one, derived at insert and at re-parenting, so the
+#: nesting the ``sub_issues`` relation events carry
+#: lands as the pattern states it — the key says whose,
+#: the level says how deep.
+_ISSUES_PARENTAGE_FUNCTION = """CREATE OR REPLACE FUNCTION domainschema_issues_level()
+RETURNS trigger AS $$
+BEGIN
+    IF NEW.parent_id IS NULL THEN
+        NEW.level := 0;
+    ELSE
+        SELECT level + 1 INTO NEW.level
+        FROM issues WHERE id = NEW.parent_id;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql"""
+
+_ISSUES_PARENTAGE_TRIGGER = (
+    "DROP TRIGGER IF EXISTS issues_parentage ON issues;\n"
+    "CREATE TRIGGER issues_parentage "
+    "BEFORE INSERT OR UPDATE OF parent_id ON issues "
+    "FOR EACH ROW EXECUTE FUNCTION domainschema_issues_level()"
+)
+
 #: The worktree queue's job reference, joined after both
 #: tables stand: work_records names the worktree it was
 #: sent to, the entry names the Job that took it, and
@@ -525,6 +564,7 @@ $$"""
 _INDEXES: tuple[str, ...] = (
     "CREATE INDEX IF NOT EXISTS issues_claimed_by ON issues(claimed_by)",
     "CREATE INDEX IF NOT EXISTS issues_blocked_by ON issues(blocked_by)",
+    "CREATE INDEX IF NOT EXISTS issues_parent_id ON issues(parent_id)",
     "CREATE INDEX IF NOT EXISTS resource_queue_take"
     " ON resource_queue(queue, state, queued_at)",
     "CREATE INDEX IF NOT EXISTS worktree_queue_state"
@@ -581,7 +621,9 @@ SCHEMA_STATEMENTS: tuple[str, ...] = (
     + _HISTORY_INDEXES
     + tuple(_closing_function(spec) for spec in TABLES if spec["twin"])
     + tuple(_closing_trigger(spec) for spec in TABLES if spec["twin"])
-    + (_PARENTAGE_FUNCTION, _PARENTAGE_TRIGGER, ISSUE_CLAIM_VIEW)
+    + (_PARENTAGE_FUNCTION, _PARENTAGE_TRIGGER,
+       _ISSUES_PARENTAGE_FUNCTION, _ISSUES_PARENTAGE_TRIGGER,
+       ISSUE_CLAIM_VIEW)
 )
 
 
