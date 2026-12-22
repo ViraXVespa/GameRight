@@ -317,6 +317,166 @@ def populate_cmd(ctx) -> tuple[str, dict]:
     return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))
 
 
+def _relay_dsn(ctx) -> str:
+    """The relay commands' DSN resolution, in populate's
+    form: a deployment's Postgres journal first, then
+    --dsn, then the journal DSN's environment variable.
+    The value is never printed."""
+    import os
+
+    from .journal import journal_backend_for
+    from .setup import DSN_ENV
+
+    deployment = getattr(ctx.args, "deployment", None)
+    dsn = getattr(ctx.args, "dsn", None) or ""
+    if deployment and not dsn:
+        config = load_deployment(deployment)
+        journal_ref = str(config.get("journal", ""))
+        if journal_backend_for(journal_ref) == "postgres":
+            dsn = journal_ref
+    if not dsn:
+        dsn = os.environ.get(DSN_ENV, "")
+    return dsn
+
+
+def _relay_connect(ctx):
+    """Open the relay's acting connection, or the
+    plain-words refusal the command answers with:
+    (connection, None) or (None, Found)."""
+    from .journal import journal_backend_for
+    from .setup import DSN_ENV
+
+    dsn = _relay_dsn(ctx)
+    if not dsn or journal_backend_for(dsn) != "postgres":
+        return None, Found(
+            lines=["the relay stands on the domain layer's "
+                   "PostgreSQL: name its DSN (--dsn, a deployment "
+                   "on a Postgres journal, or the "
+                   f"{DSN_ENV} environment variable)"],
+            status="FAIL", fields={"ok": False})
+    try:
+        import psycopg
+    except ImportError:
+        return None, Found(
+            lines=["psycopg is not installed — the postgres extra "
+                   "is the cure (gameright-signal[postgres])"],
+            status="FAIL", fields={"ok": False})
+    return psycopg.connect(dsn), None
+
+
+def relay_ask_cmd(ctx) -> tuple[str, dict]:
+    """The relay's ask (issue #1821): one call — the
+    entry written and the worker flagged in one
+    transaction, then the wait as the call's second
+    half, the answer printed as the call's own return.
+    The wait is re-enterable: --relay-id (or the
+    standing flag) re-attaches, --no-wait returns with
+    the entry standing, and a --timeout cut leaves the
+    entry and the flag exactly as they stood."""
+    from .domainrelay import (
+        RelayRefusal, RelayTimeout, RelayWriter, settle_answered,
+        wait_for_answer,
+    )
+
+    worker = str(getattr(ctx.args, "worker", "") or "")
+    target = str(getattr(ctx.args, "target", "") or "")
+    message = str(getattr(ctx.args, "message", "") or "")
+    relay_id = getattr(ctx.args, "relay_id", None)
+    db, refusal = _relay_connect(ctx)
+    if refusal is not None:
+        return _emit(ctx, refusal)
+    assert db is not None
+    writer = RelayWriter(db)
+    try:
+        entry = writer.ask(worker, target, message,
+                           relay_id=relay_id)
+    except RelayRefusal as refused:
+        db.close()
+        return _emit(ctx, Found(
+            lines=[str(refused)], status="FAIL",
+            fields={"ok": False}))
+    if not entry.open:
+        # A re-attach onto an answered entry: the answer
+        # returns at once, and the resume's flag-clear
+        # lands in the same act — the settle the wait's
+        # own wake performs.
+        settled = settle_answered(writer, worker, entry)
+        db.close()
+        return _emit(ctx, Found(
+            lines=[str(settled.answer)], status="PASS",
+            fields={"ok": True, "relay_id": settled.id,
+                    "answered_by": settled.answered_by_name}))
+    if bool(getattr(ctx.args, "no_wait", False)):
+        db.close()
+        return _emit(ctx, Found(
+            lines=[f"relay entry {entry.id} stands open — "
+                   f"{worker} stands parked, flagged "
+                   "direction_requested; the wait re-enters "
+                   "by re-firing the ask"],
+            status="PASS",
+            fields={"ok": True, "relay_id": entry.id,
+                    "parked": True}))
+    import psycopg
+
+    listen_db = psycopg.connect(_relay_dsn(ctx))
+    try:
+        answered = wait_for_answer(
+            listen_db, db, entry.id, worker,
+            timeout=getattr(ctx.args, "timeout", None))
+    except RelayTimeout as cut:
+        return _emit(ctx, Found(
+            lines=[str(cut)], status="INFO",
+            fields={"ok": True, "relay_id": entry.id,
+                    "waiting": True}))
+    except RelayRefusal as refused:
+        return _emit(ctx, Found(
+            lines=[str(refused)], status="FAIL",
+            fields={"ok": False, "relay_id": entry.id}))
+    finally:
+        listen_db.close()
+        db.close()
+    return _emit(ctx, Found(
+        lines=[str(answered.answer)], status="PASS",
+        fields={"ok": True, "relay_id": answered.id,
+                "answered_by": answered.answered_by_name}))
+
+
+def relay_answer_cmd(ctx) -> tuple[str, dict]:
+    """The relay's desk side (issue #1821): the answer
+    written to the entry's own row — or, under --close,
+    the desk's closing words standing as the answer.
+    The write's notice is the waiter's wake."""
+    from .domainrelay import RelayRefusal, RelayWriter
+
+    worker = str(getattr(ctx.args, "worker", "") or "")
+    entry_id = int(getattr(ctx.args, "entry", 0) or 0)
+    answer = str(getattr(ctx.args, "answer", "") or "")
+    db, refusal = _relay_connect(ctx)
+    if refusal is not None:
+        return _emit(ctx, refusal)
+    assert db is not None
+    writer = RelayWriter(db)
+    try:
+        if bool(getattr(ctx.args, "close", False)):
+            entry = writer.close(entry_id, worker, answer)
+            verb = "closed"
+        else:
+            entry = writer.answer(entry_id, worker, answer)
+            verb = "answered"
+    except RelayRefusal as refused:
+        return _emit(ctx, Found(
+            lines=[str(refused)], status="FAIL",
+            fields={"ok": False}))
+    finally:
+        db.close()
+    return _emit(ctx, Found(
+        lines=[f"relay entry {entry.id} {verb} by {worker} — "
+               "the waiter wakes on the write"],
+        status="PASS",
+        fields={"ok": True, "relay_id": entry.id,
+                "answered_by": entry.answered_by_name}))
+
+
 def publish_cmd(ctx) -> tuple[str, dict]:
     event_type = str(getattr(ctx.args, "type", "") or "")
     refs: dict = {}

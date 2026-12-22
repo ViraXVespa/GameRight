@@ -576,6 +576,12 @@
     "signal queue-wait": {
       "produces": "One job's outcome, waited on: its terminal state and the wait's exit code in the laptop queue's discipline — 0 succeeded, the job's own code on failure, 3 refused, 2 on a timed-out or unknown wait — with the job's log tail where one is asked for."
     },
+    "signal relay-answer": {
+      "produces": "The desk's answer written to a relay entry's own row: the write's notice wakes the parked worker's hanging ask, which reads the answer as its own return — or, under --close, the desk's closing words standing as the answer, ending a wait by hand."
+    },
+    "signal relay-ask": {
+      "produces": "A worker's question standing in the relay (issue #1821): the entry written and the asker flagged direction_requested in one transaction, the call then hanging on the relay channel until the answer lands — and the answer printed as the call's own return, the flag cleared in the act of resuming. The wait is re-enterable by relay id; the parked state stands in the row, not the call."
+    },
     "signal wake-script": {
       "produces": "One desk's generic wake hook, generated from the desk's registry entry: a script that asks the store for the desk's undelivered delivery rows and acknowledges them — no cursor, no event-stream tail; the platform's hook delivery is the wake's carrier. An unaddressed desk is refused in plain words."
     },

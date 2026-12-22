@@ -218,6 +218,88 @@ class RemakeTests(unittest.TestCase):
         self.assertIn("RESULT PASS", stream.getvalue())
 
 
+SHOWCASE_SCRIPT = '''
+import argparse
+from pathlib import Path
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", required=True)
+    args = parser.parse_args()
+    root = Path(args.root)
+    site = root / "site"
+    site.mkdir(parents=True, exist_ok=True)
+    banner = (root / "tools" / "showcase" / "banner.txt").read_text(
+        encoding="utf-8"
+    )
+    (site / "index.html").write_text(banner, encoding="utf-8")
+
+if __name__ == "__main__":
+    main()
+'''
+
+
+class IgnoredOutputTests(unittest.TestCase):
+    """The ignored derived outputs (issue #1800): a tree
+    carrying a derived output its ignore rules keep
+    unversioned — here the showcase site, the fixture's
+    stand-in for the baselines' JSON fold and the
+    registry's machine-read catalogue — completes its
+    staging without refusal, its composed tracked surfaces
+    staged, the ignored output never named into the add."""
+
+    def setUp(self):
+        ids = {c.id for c in load_registry().commands()}
+        if "doc roadmap" not in ids:
+            self.skipTest("doc toolset not installed in this environment")
+        self.tree = FixtureTree(
+            {
+                "design/roadmap.yaml": roadmap_yaml("First piece"),
+                "README.md": README_WITH_MARKERS,
+                "notes.txt": NOTES,
+                ".gitignore": "site/\n",
+                "tools/showcase.py": SHOWCASE_SCRIPT,
+                "tools/showcase/banner.txt": "one\n",
+            }
+        )
+        self.addCleanup(self.tree.close)
+        # The derived output stands materialized, exactly
+        # as its render leaves it — untracked and ignored.
+        site = self.tree.work / "site"
+        site.mkdir()
+        (site / "index.html").write_text("one\n", encoding="utf-8")
+
+    def test_a_generate_over_an_ignored_output_stages_its_tracked_surfaces(self):
+        (self.tree.work / "design" / "roadmap.yaml").write_text(
+            roadmap_yaml("Second piece"), encoding="utf-8"
+        )
+        commit_all(self.tree.work, "The source moved; the render did not")
+        found = generate_all_run(self.tree.work, pull=False)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn("roadmap", found.fields["remade"])
+        self.assertIn("ROADMAP.md", self.tree.staged())
+        self.assertNotIn("site/index.html", self.tree.staged())
+
+    def test_a_remake_of_only_the_ignored_output_stages_nothing(self):
+        (self.tree.work / "tools" / "showcase" / "banner.txt").write_text(
+            "two\n", encoding="utf-8"
+        )
+        commit_all(self.tree.work, "The banner moved")
+        found = generate_all_run(self.tree.work, pull=False)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn("showcase", found.fields["remade"])
+        self.assertEqual(found.fields["files"], "")
+        self.assertEqual(self.tree.staged(), [])
+        rendered = (self.tree.work / "site" / "index.html").read_text(
+            encoding="utf-8"
+        )
+        self.assertEqual(rendered, "two\n")
+        self.assertTrue(
+            any("stand unversioned" in line for line in found.lines),
+            found.lines,
+        )
+
+
 class GateTests(unittest.TestCase):
     """The gate (issue #1717): a surface whose inputs stand
     exactly as its last settled render left them is not

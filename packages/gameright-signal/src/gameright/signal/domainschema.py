@@ -84,6 +84,26 @@ table whose distinct function is dictating the issue
 assignment relation and its limits — and which also
 names the desks and Orchestrators who are parties to
 that relation.
+
+The relay amendment (GR #1821) joins the schema in the
+schema's own forms: ``relay_entries``, one row per
+exchange between a worker that cannot continue and the
+desk it asks — the message, the answer written to the
+same row, the answerer, the two moments, the answer
+triple standing or falling together as the claim pair
+does — and the worker row's ``direction_relay_id``, the
+flag the asking worker carries for exactly as long as
+its wait stands, null at rest, its parked state derived
+at read in the claims idiom (the read layer names the
+state ``direction_requested``, the Author's provisional
+name settled there). The flag's foreign key is joined
+after both tables stand, as the worktree queue's job
+reference is: the two tables name each other. A column
+joining a table that already stands in a live database
+is carried by idempotent ensures in the statements'
+standing order below — ``CREATE TABLE IF NOT EXISTS``
+cannot add it — so applying the schema to a standing
+database and to a fresh one lands the same shape.
 """
 
 from __future__ import annotations
@@ -137,6 +157,12 @@ TABLES: tuple[TableSpec, ...] = (
             ("current_item", "TEXT"),
             ("parent_id", "BIGINT REFERENCES workers(id)"),
             ("level", "INTEGER NOT NULL DEFAULT 0"),
+            # The relay flag (GR #1821): the entry the
+            # worker stands parked on, null at rest. Its
+            # reference joins after both tables stand
+            # (the two name each other), in the worktree
+            # queue's job-reference form below.
+            ("direction_relay_id", "BIGINT"),
             ("sys_period", _PERIOD),
         ),
         "constraints": (
@@ -144,6 +170,36 @@ TABLES: tuple[TableSpec, ...] = (
             "CHECK (parent_id IS NULL OR parent_id <> id)",
         ),
         "twin": True,
+    },
+    {
+        # The relay (GR #1821): one row per exchange —
+        # a worker that hits something it cannot
+        # understand to continue asks its desk here, and
+        # the answer is a write to the same row, never a
+        # second row: the NOTIFY the waiter hangs on is
+        # that row's answer write. The answer triple
+        # (the answer, its answerer, its moment) stands
+        # or falls together, as the claim pair does. No
+        # twin: an exchange is a record that closes, in
+        # the flag stops' form — its history is its own
+        # row's two moments.
+        "name": "relay_entries",
+        "columns": (
+            ("id", _IDENTITY),
+            ("from_worker_id", "BIGINT NOT NULL REFERENCES workers(id)"),
+            ("target_worker_id", "BIGINT NOT NULL REFERENCES workers(id)"),
+            ("message", "TEXT NOT NULL"),
+            ("answer", "TEXT"),
+            ("answered_by", "BIGINT REFERENCES workers(id)"),
+            ("asked_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("answered_at", "TIMESTAMPTZ"),
+        ),
+        "constraints": (
+            "CHECK ((answer IS NULL) = (answered_at IS NULL))",
+            "CHECK ((answered_by IS NULL) = (answered_at IS NULL))",
+            "CHECK (answered_at IS NULL OR answered_at >= asked_at)",
+        ),
+        "twin": False,
     },
     {
         "name": "issues",
@@ -593,6 +649,41 @@ _TWIN_COLUMN_ADDITIONS: tuple[str, ...] = tuple(
     " updated_at TIMESTAMPTZ"
     for name in ("issues", "pull_requests"))
 
+#: The relay flag's reference, joined after both tables
+#: stand, in the same form: the worker row names the
+#: entry it stands parked on, the entry names the worker
+#: that asked it, and neither table can be created whole
+#: first.
+_DIRECTION_RELAY_FK = """DO $$
+BEGIN
+    ALTER TABLE workers
+        ADD CONSTRAINT workers_direction_relay_fk
+        FOREIGN KEY (direction_relay_id) REFERENCES relay_entries(id);
+EXCEPTION
+    WHEN duplicate_object THEN NULL;
+END;
+$$"""
+
+#: The relay flag's column, ensured on a standing
+#: database (GR #1821): ``CREATE TABLE IF NOT EXISTS``
+#: states a table whole or not at all, so a column
+#: joining a table that already stands is carried by
+#: idempotent ensures — the live table's standing
+#: right after the tables are created (before the
+#: flag's index and reference, which name the column),
+#: its history twin's after the twins are created and
+#: before the twins' closing functions are re-stated
+#: over the column. On a fresh database both are
+#: no-ops: the column stands from the spec.
+_LIVE_COLUMN_ENSURES: tuple[str, ...] = (
+    "ALTER TABLE workers"
+    " ADD COLUMN IF NOT EXISTS direction_relay_id BIGINT",
+)
+_TWIN_COLUMN_ENSURES: tuple[str, ...] = (
+    "ALTER TABLE workers_history"
+    " ADD COLUMN IF NOT EXISTS direction_relay_id BIGINT",
+)
+
 _INDEXES: tuple[str, ...] = (
     "CREATE INDEX IF NOT EXISTS issues_claimed_by ON issues(claimed_by)",
     "CREATE INDEX IF NOT EXISTS issues_blocked_by ON issues(blocked_by)",
@@ -604,6 +695,13 @@ _INDEXES: tuple[str, ...] = (
     "CREATE INDEX IF NOT EXISTS samples_at ON samples(at)",
     "CREATE INDEX IF NOT EXISTS trigger_fires_trigger"
     " ON trigger_fires(trigger_id, fired_at)",
+    "CREATE INDEX IF NOT EXISTS relay_entries_open_target"
+    " ON relay_entries(target_worker_id) WHERE answered_at IS NULL",
+    "CREATE INDEX IF NOT EXISTS relay_entries_from"
+    " ON relay_entries(from_worker_id, asked_at)",
+    "CREATE INDEX IF NOT EXISTS workers_direction_relay"
+    " ON workers(direction_relay_id)"
+    " WHERE direction_relay_id IS NOT NULL",
 )
 
 _HISTORY_INDEXES: tuple[str, ...] = tuple(
@@ -641,18 +739,24 @@ FROM issues i"""
 #: The schema's statements, in standing order: the live
 #: tables in dependency order, the cross-reference
 #: joined, the indexes, the twins with their closing
-#: triggers, the parentage derivation, and the claim
+#: triggers, the standing-database column ensures and
+#: the relay flag's reference (GR #1821 — after the
+#: twins stand, before their closing functions
+#: re-state), the parentage derivation, and the claim
 #: view. Every statement is an idempotent re-statement
 #: — an ensure against a standing schema re-states the
 #: current build's form and changes nothing that stands.
 SCHEMA_STATEMENTS: tuple[str, ...] = (
     tuple(_create_table(spec) for spec in TABLES)
+    + _LIVE_COLUMN_ENSURES
     + (_WORKTREE_JOB_FK,)
     + _COLUMN_ADDITIONS
     + _INDEXES
     + tuple(_create_twin(spec) for spec in TABLES if spec["twin"])
     + _TWIN_COLUMN_ADDITIONS
     + _HISTORY_INDEXES
+    + _TWIN_COLUMN_ENSURES
+    + (_DIRECTION_RELAY_FK,)
     + tuple(_closing_function(spec) for spec in TABLES if spec["twin"])
     + tuple(_closing_trigger(spec) for spec in TABLES if spec["twin"])
     + (_PARENTAGE_FUNCTION, _PARENTAGE_TRIGGER,

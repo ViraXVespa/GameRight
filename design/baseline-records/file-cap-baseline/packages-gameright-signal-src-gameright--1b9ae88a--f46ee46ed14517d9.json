@@ -1,0 +1,106 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/publish.py"
+  },
+  "after": [
+    "96f368247828e8c785dd365f54a393e914eb071b0e18ef5041feb729c77c2d3d"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/publish.py",
+    "bytes": 122898,
+    "raises": [
+      {
+        "from": 58431,
+        "to": 60466,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 60466,
+        "to": 62700,
+        "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
+        "issue": "#1471"
+      },
+      {
+        "from": 62700,
+        "to": 69122,
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
+        "issue": "#1539"
+      },
+      {
+        "from": 69122,
+        "to": 74902,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
+      },
+      {
+        "from": 74902,
+        "to": 75166,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
+      },
+      {
+        "from": 75166,
+        "to": 75918,
+        "reason": "Merge-up union with PR #1651 (GR #1556) under the words rework: the combined tree's file-cap growth re-banked record by record under the current pair",
+        "issue": "#1596"
+      },
+      {
+        "from": 75918,
+        "to": 80436,
+        "reason": "design/file-cap-baseline.json",
+        "issue": "#1656"
+      },
+      {
+        "from": 80436,
+        "to": 80488,
+        "reason": "the standing rows carry the GPU section (GR #1663): the gpustanding projection and its corpus tests, the statefold derivation extraction, the publish seq patch, and standing.read_record carrying the derived section \u2014 composed at landing over PR #1660's merge (main ca570325), with GR #1609's departure-close rider growth in standing.py and test_standing banked in the same act, record by record under the current pair",
+        "issue": "#1663"
+      },
+      {
+        "from": 80488,
+        "to": 80583,
+        "reason": "GR #1682: the serve-open cure's growth composed with current main at the merge-up - PR #1670 (GR #1663) landed under the branch: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1682"
+      },
+      {
+        "from": 80583,
+        "to": 80587,
+        "reason": "GR #1690: the series leaves the state composition, its route tests repointed",
+        "issue": "#1690"
+      },
+      {
+        "from": 80587,
+        "to": 82965,
+        "reason": "the signal manual's patch paragraph gains the standing path's other side: the bounded record the serve stands at the reader's cursor (GR #1696)",
+        "issue": "#1696"
+      },
+      {
+        "from": 82965,
+        "to": 85941,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
+      },
+      {
+        "from": 85941,
+        "to": 89837,
+        "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
+        "issue": "#1691"
+      },
+      {
+        "from": 88248,
+        "to": 111044,
+        "reason": "The GR #1769 cutover batch: the serve's domain mode grows the signal package (publish, domainwrite, domaininit, commands, the new domainserve suite; the signal component total follows), and GR #1758's denomination cure, carried in the same batch, lengthens docs/signal.md and the stated surfaces it touches (journal, journal_postgres, setup, definitions; the guides total follows the doc)",
+        "issue": "#1769"
+      },
+      {
+        "from": 111044,
+        "to": 122903,
+        "reason": "GR #1813: the domain serve stands as its own composition in publish.py (serve_domain and its handler beside the journal serve's), its composed specimens stand in test_domainserve.py, and commands.py dispatches on the declaration",
+        "issue": "#1813"
+      }
+    ]
+  }
+}
