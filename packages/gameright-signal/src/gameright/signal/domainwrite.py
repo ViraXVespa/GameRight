@@ -146,6 +146,21 @@ writes on ``workers`` and ``work_records``:
 - ``worker.activity`` writes nothing: an activity line
   is the readable supply, not state, and no domain table
   holds it. Stated, not skipped silently.
+- The launcher's terminal write (``worker_exit``,
+  GR #1822) is this side's other worker act, and it is
+  not an event: the launcher (``domainlaunch``) holds a
+  process the house called, and its observed exit lands
+  here so the notice and the twins stand as they do for
+  every write. A clean finish writes the close above; a
+  death writes its own standing — ``died``, with the
+  exit state on the row — distinct from a *reported*
+  death (the ``worker.died`` event a surface derives,
+  which closes the worker as finished with the manner
+  named on its Job): the launcher's death is the house's
+  own observation, and its row must stand un-dissolved
+  in the current set — the noticing's condition and the
+  revival rule read it there — until a revival or a
+  desk act resolves it.
 
 **The Resource Monitor's writers** land the resource
 queue system's own carriage (GR #1726 — the lifecycle
@@ -829,7 +844,25 @@ class DomainWriter:
         writes = ["worker.finished"]
         self._note("workers", worker_id, name)
         refs = _field(event, "refs") or {}
-        issue_id = self._worker_issue(event)
+        kind = str(_field(event, "type"))
+        outcome = {"worker.finished": "finished",
+                   "worker.departed": "departed",
+                   "worker.died": "died"}[kind]
+        at = float(_field(event, "occurred_at") or 0.0)
+        writes.extend(self._close_job(
+            worker_id, name, self._worker_issue(event), outcome, at,
+            str(refs.get("proof_ref") or "")))
+        writes.extend(self._claims_cleared_at_close(worker_id, name, at))
+        return writes
+
+    def _close_job(self, worker_id, name, issue_id, outcome, at,
+                   proof) -> list[str]:
+        """The closing worker's open Job, closed in the
+        close's own act: the latest open Job — the one
+        the event's issue names, where it names a tracked
+        one — stamped with the moment and the outcome
+        together, as the schema's CHECK requires, the
+        proof riding the row."""
         query = (
             "SELECT id FROM work_records WHERE worker_id = %s"
             " AND finished_at IS NULL"
@@ -840,23 +873,78 @@ class DomainWriter:
             params.append(issue_id)
         query += " ORDER BY started_at DESC LIMIT 1"
         job = self.db.execute(query, params).fetchone()
-        if job is not None:
-            kind = str(_field(event, "type"))
-            outcome = {"worker.finished": "finished",
-                       "worker.departed": "departed",
-                       "worker.died": "died"}[kind]
-            self.db.execute(
-                "UPDATE work_records SET finished_at = %s, outcome = %s,"
-                " proof = %s WHERE id = %s",
-                (_ts(float(_field(event, "occurred_at") or 0.0)), outcome,
-                 str(refs.get("proof_ref") or ""), int(job[0])),
-            )
-            self._note("work_records", int(job[0]), name)
-            writes.append("work_record.closed")
-        writes.extend(self._claims_cleared_at_close(worker_id, name, event))
-        return writes
+        if job is None:
+            return []
+        self.db.execute(
+            "UPDATE work_records SET finished_at = %s, outcome = %s,"
+            " proof = %s WHERE id = %s",
+            (_ts(at), outcome, proof, int(job[0])),
+        )
+        self._note("work_records", int(job[0]), name)
+        return ["work_record.closed"]
 
-    def _claims_cleared_at_close(self, worker_id, name, event) -> list[str]:
+    def worker_exit(self, name: str, *, died: bool,
+                    exit_state: str = "", at: float = 0.0) -> list[str]:
+        """The launcher's terminal write for a worker the
+        house called as a process (GR #1822,
+        ``domainlaunch``): the exit the launcher observed,
+        written through this side so the notice and the
+        twins stand as they do for every write.
+
+        A clean finish writes the close the finish events
+        write — the standing finished, the open Job
+        closed as finished, the claims cleared in the
+        act. Any other exit writes the death as its own
+        standing: the row stands ``died`` with the exit
+        state on it — never dissolved as a finish, never
+        counted among the standing — its open Job closed
+        as died with the exit state as its proof, its
+        claims cleared in the same act, so the death
+        stands in the record for the noticing and the
+        revival rule to read in the act. A death stating
+        no exit state is refused in plain words: the
+        state is the write's whole content."""
+        name = str(name or "")
+        if not name:
+            return []
+        if died and not str(exit_state).strip():
+            raise ValueError(
+                "a death write states its exit state — the "
+                "state is the write's whole content, and a "
+                "death without it records nothing true")
+
+        def act() -> list[str]:
+            worker_id = ensure_worker(self.db, name)
+            stamp = at or time.time()
+            if not died:
+                self.db.execute(
+                    "UPDATE workers SET standing = 'finished',"
+                    " current_item = NULL WHERE id = %s",
+                    (worker_id,),
+                )
+                writes = ["worker.finished"]
+                self._note("workers", worker_id, name)
+                writes.extend(self._close_job(
+                    worker_id, name, None, "finished", stamp, ""))
+            else:
+                self.db.execute(
+                    "UPDATE workers SET standing = 'died',"
+                    " exit_state = %s, current_item = NULL"
+                    " WHERE id = %s",
+                    (str(exit_state), worker_id),
+                )
+                writes = ["worker.died_unexpectedly"]
+                self._note("workers", worker_id, name)
+                writes.extend(self._close_job(
+                    worker_id, name, None, "died", stamp,
+                    str(exit_state)))
+            writes.extend(
+                self._claims_cleared_at_close(worker_id, name, stamp))
+            return writes
+
+        return self._transact(act)
+
+    def _claims_cleared_at_close(self, worker_id, name, at) -> list[str]:
         """The claims a closing worker holds, cleared in
         the finish's own act (GR #1823): the finish is the
         last moment the hold's truth is the worker's own
@@ -877,7 +965,6 @@ class DomainWriter:
             " WHERE i.claimed_by = %s ORDER BY i.id",
             (worker_id,),
         ).fetchall()
-        at = float(_field(event, "occurred_at") or 0.0)
         writes: list[str] = []
         for issue_id, number, owner, repo_name in held:
             repo = f"{owner}/{repo_name}"
