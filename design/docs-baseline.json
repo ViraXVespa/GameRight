@@ -1181,7 +1181,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 106204,
+    "bytes": 107326,
     "raises": [
       {
         "from": null,
@@ -1587,20 +1587,32 @@
       },
       {
         "from": 99776,
-        "to": 104498,
-        "reason": "GR #1729: claiming at the trigger \u2014 the signal manual gains the claiming design section and the typed-store and routing passages are re-homed on the derivation; the status manual states the derived form",
-        "issue": "#1729"
-      },
-      {
-        "from": 99776,
         "to": 101482,
         "reason": "The Surface Monitor's denomination added to docs/signal.md (GR #1724)",
         "issue": "#1724"
       },
       {
+        "from": 99776,
+        "to": 104498,
+        "reason": "GR #1729: claiming at the trigger \u2014 the signal manual gains the claiming design section and the typed-store and routing passages are re-homed on the derivation; the status manual states the derived form",
+        "issue": "#1729"
+      },
+      {
         "from": 104498,
         "to": 106204,
         "reason": "GR #1729 merge-up: the claiming manuals composed over current main; the union of both sides raise records carried whole and the composed growth recorded under this pair",
+        "issue": "#1729"
+      },
+      {
+        "from": 101482,
+        "to": 102649,
+        "reason": "docs-size",
+        "issue": "#1742"
+      },
+      {
+        "from": 106204,
+        "to": 107326,
+        "reason": "GR #1729 second merge-up: the claiming manuals composed over current main; the union of both sides raise records carried whole and the composed growth recorded under this pair",
         "issue": "#1729"
       }
     ]
@@ -2285,7 +2297,7 @@
   },
   {
     "component": "guides",
-    "bytes": 921049,
+    "bytes": 922171,
     "raises": [
       {
         "from": null,
@@ -3221,6 +3233,18 @@
         "from": 916417,
         "to": 921049,
         "reason": "GR #1729 merge-up: the claiming manuals composed over current main; the union of both sides raise records carried whole and the composed growth recorded under this pair",
+        "issue": "#1729"
+      },
+      {
+        "from": 916417,
+        "to": 917584,
+        "reason": "docs-size",
+        "issue": "#1742"
+      },
+      {
+        "from": 921049,
+        "to": 922171,
+        "reason": "GR #1729 second merge-up: the claiming manuals composed over current main; the union of both sides raise records carried whole and the composed growth recorded under this pair",
         "issue": "#1729"
       }
     ]

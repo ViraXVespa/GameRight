@@ -1950,6 +1950,18 @@
     "bytes": 22466
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py",
+    "bytes": 14554,
+    "raises": [
+      {
+        "from": null,
+        "to": 14554,
+        "reason": "docs-size",
+        "issue": "#1742"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
     "bytes": 21760,
     "raises": [
@@ -2624,6 +2636,18 @@
     "bytes": 14685
   },
   {
+    "path": "packages/gameright-signal/tests/test_grokdriver.py",
+    "bytes": 11629,
+    "raises": [
+      {
+        "from": null,
+        "to": 11629,
+        "reason": "docs-size",
+        "issue": "#1742"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_health.py",
     "bytes": 17759,
     "raises": [
@@ -3147,7 +3171,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2160091,
+    "bytes": 2186274,
     "raises": [
       {
         "from": 1430600,
@@ -3375,6 +3399,18 @@
         "from": 2130987,
         "to": 2160091,
         "reason": "GR #1729 merge-up: the claiming build composed over current main (GR #1734 and GR #1724 landed since the branch base); the union of both sides raise records carried whole and the composed growth recorded under this pair",
+        "issue": "#1729"
+      },
+      {
+        "from": 2130987,
+        "to": 2157170,
+        "reason": "docs-size",
+        "issue": "#1742"
+      },
+      {
+        "from": 2160091,
+        "to": 2186274,
+        "reason": "GR #1729 second merge-up: the claiming build composed over current main (GR #1742 landed since the last merge-up); the union of both sides raise records carried whole and the composed growth recorded under this pair",
         "issue": "#1729"
       }
     ]

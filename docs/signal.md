@@ -1499,7 +1499,28 @@ claim nothing about what the store cannot see.
   Its second home — an internal writer standing after the
   Monitor — stands staged under GR #1727. The Monitor's
   first poll is a silent baseline, as every adapter's is:
-  movement is what changes after it.
+  movement is what changes after it. Two drivers stand
+  beside each other under it: the Muse driver, over the
+  session files the runtime writes on the Monitor's own
+  machine, and the Grok Build driver (GR #1742,
+  `gameright.signal.grokdriver`), over Grok Build's
+  session store on its own machine — the layout the
+  Author's Question 4 answer names, organized first by
+  working directory and second by session id. The Grok
+  driver reads the three records that state a session's
+  movement and nothing else: `summary.json` states the
+  session and its birth; `subagents/<child>/meta.json`,
+  the surface's own spawn record, states the join (its
+  brief riding the spawn call, so the label derivation
+  reads it unchanged) and the finish (its header's fields
+  alone — the child's report body is never read into a
+  record); and `updates.jsonl` states the session's tool
+  calls, for the activity supply. A child whose own
+  session directory stands outside the store the driver
+  is pointed at still has its birth stated, by its spawn
+  record's start. The driver reads its store and never
+  writes it; the deployment's route to the store is the
+  deployment's act, as the Monitor's wiring is.
 - **The router** dedupes on each event's source identity, orders,
   live-resolves before acting, runs the timers (claim stalls,
   flag ageing, question deadlines, a green PR gone quiet), and
