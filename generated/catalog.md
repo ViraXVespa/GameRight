@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 220 commands · sha256: f48ee8f855db64189054f3148aab779eaa4ac13869020466047f3ff60a7e89cf
+Producer: gameright 0.3.9 · registry: 220 commands · sha256: ad6e846ff8be58ba1b778fd7a897c30b523ebafa98c85dcc2254efa17d1e00bd
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2397,7 +2397,7 @@ Arguments:
 
 - `--repo` (option, str) — The repo to populate, owner/name (without --deployment: the one repo; with --deployment and none named: every watched repo that stands unpopulated).
 - `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed.
-- `--deployment` (option, str) — Deployment directory: the domain home is its journal's Postgres database, and its claim boards judge the population's claim movements.
+- `--deployment` (option, str) — Deployment directory: where it declares the domain layer, its declared database is the domain layer's home, and its claim boards judge the population's claim movements.
 - `--catch-up` (flag) — Pull even where the repo already stands populated — the outage case, the operator's explicit act. The pull is idempotent on the write side's natural keys, so a catch-up re-lands current state whole.
 - `--out` (option, str) — Write the manifest as JSON to this path (the lines print either way).
 
@@ -2560,7 +2560,7 @@ Arguments:
 - `--flag-receiver` (option, str) — The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk).
 - `--journal-backend` (option, str) — Journal store: postgres, the flagship store (issue #1091), or sqlite, the afterthought backend for a small standalone deployment.
 - `--journal-dsn` (option, str) — The Postgres DSN (with --journal-backend postgres); may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Written to deployment.json; never printed.
-- `--domain-init` (flag) — Declare corpus population at initialization (issue #1772): the deployment's serve stands the domain schema on its Postgres database and populates each watched repo that stands unpopulated, before the endpoint serves. Recorded as deployment.json's domain_init; a deployment on a non-Postgres journal cannot honour it and its serve refuses in plain words.
+- `--domain-init` (flag) — Declare the domain layer (issue #1772): the deployment serves on the domain layer, its data stood by the setup act's initialization — the operator's populate command at stand-up, which setup's output names; the serve's startup takes no part in it — it polls the state and the page is ready (issue #1834). Recorded as deployment.json's domain_init; a deployment whose database is not Postgres cannot honour it and setup refuses in plain words.
 
 ### `gameright signal staffing`
 
