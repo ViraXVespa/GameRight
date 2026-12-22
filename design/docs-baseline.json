@@ -1181,7 +1181,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 115570,
+    "bytes": 115931,
     "raises": [
       {
         "from": null,
@@ -1641,7 +1641,13 @@
       },
       {
         "from": 113030,
-        "to": 115570,
+        "to": 113391,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
+      },
+      {
+        "from": 113391,
+        "to": 115931,
         "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, and the manual's section",
         "issue": "#1731"
       }
@@ -2327,7 +2333,7 @@
   },
   {
     "component": "guides",
-    "bytes": 930415,
+    "bytes": 930776,
     "raises": [
       {
         "from": null,
@@ -3303,7 +3309,13 @@
       },
       {
         "from": 927875,
-        "to": 930415,
+        "to": 928236,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
+      },
+      {
+        "from": 928236,
+        "to": 930776,
         "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, and the manual's section",
         "issue": "#1731"
       }

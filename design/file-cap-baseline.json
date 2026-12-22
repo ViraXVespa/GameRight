@@ -1999,13 +1999,19 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py",
-    "bytes": 14554,
+    "bytes": 17971,
     "raises": [
       {
         "from": null,
         "to": 14554,
         "reason": "docs-size",
         "issue": "#1742"
+      },
+      {
+        "from": 14554,
+        "to": 17971,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
       }
     ]
   },
@@ -2523,13 +2529,19 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/surfaceadapter.py",
-    "bytes": 12041,
+    "bytes": 12267,
     "raises": [
       {
         "from": null,
         "to": 12041,
         "reason": "the Surface Realizer build (GR #1725): surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
         "issue": "#1725"
+      },
+      {
+        "from": 12041,
+        "to": 12267,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
       }
     ]
   },
@@ -2763,13 +2775,19 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_grokdriver.py",
-    "bytes": 11629,
+    "bytes": 16808,
     "raises": [
       {
         "from": null,
         "to": 11629,
         "reason": "docs-size",
         "issue": "#1742"
+      },
+      {
+        "from": 11629,
+        "to": 16808,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
       }
     ]
   },
@@ -3357,7 +3375,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2301321,
+    "bytes": 2310143,
     "raises": [
       {
         "from": 1430600,
@@ -3631,7 +3649,13 @@
       },
       {
         "from": 2247639,
-        "to": 2301321,
+        "to": 2256461,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
+      },
+      {
+        "from": 2256461,
+        "to": 2310143,
         "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, and the manual's section",
         "issue": "#1731"
       }

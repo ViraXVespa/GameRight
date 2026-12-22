@@ -34,7 +34,9 @@ surface is added by writing its drivers and registering
 their factory in ``DRIVER_FACTORIES`` — never by forking
 this app (the card's acceptance, in executable form).
 
-The first driver set is Muse's (``musedriver``). The
+The first driver set is Muse's (``musedriver``); the
+Grok Build set (``grokdriver``, GR #1749) stands
+registered beside it, carrying the ingestion half. The
 Monitor's ingestion logic (GR #1724) builds on the
 ingestion driver's shape; the Realizer's response machinery
 (GR #1725) builds on the notice form and stands in
@@ -240,8 +242,11 @@ def register_driver(surface: str, factory) -> None:
 def adapter_for(surface: str, **kwargs) -> SurfaceAdapter:
     """Build the Adapter for a named surface from its
     registered drivers — the same app, whatever the surface."""
-    if surface not in DRIVER_FACTORIES and surface == "muse":
-        from . import musedriver  # noqa: F401 — registers itself
+    if surface not in DRIVER_FACTORIES:
+        if surface == "muse":
+            from . import musedriver  # noqa: F401 — registers itself
+        elif surface == "grok-build":
+            from . import grokdriver  # noqa: F401 — registers itself
     factory = DRIVER_FACTORIES.get(surface)
     if factory is None:
         raise ValueError(
