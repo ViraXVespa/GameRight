@@ -1987,19 +1987,13 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py",
-    "bytes": 17971,
+    "bytes": 14554,
     "raises": [
       {
         "from": null,
         "to": 14554,
         "reason": "docs-size",
         "issue": "#1742"
-      },
-      {
-        "from": 14554,
-        "to": 17971,
-        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
-        "issue": "#1749"
       }
     ]
   },
@@ -2499,13 +2493,13 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/surfaceadapter.py",
-    "bytes": 10075,
+    "bytes": 12041,
     "raises": [
       {
         "from": null,
-        "to": 10075,
-        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
-        "issue": "#1749"
+        "to": 12041,
+        "reason": "the Surface Realizer build (GR #1725): surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
+        "issue": "#1725"
       }
     ]
   },
@@ -2727,19 +2721,13 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_grokdriver.py",
-    "bytes": 16808,
+    "bytes": 11629,
     "raises": [
       {
         "from": null,
         "to": 11629,
         "reason": "docs-size",
         "issue": "#1742"
-      },
-      {
-        "from": 11629,
-        "to": 16808,
-        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
-        "issue": "#1749"
       }
     ]
   },
@@ -3315,7 +3303,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2234488,
+    "bytes": 2247639,
     "raises": [
       {
         "from": 1430600,
@@ -3583,9 +3571,9 @@
       },
       {
         "from": 2225666,
-        "to": 2234488,
-        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
-        "issue": "#1749"
+        "to": 2247639,
+        "reason": "GR #1725 merge-up: the Surface Realizer build composed over current main (GR #1687 landed since the branch point); the union of both sides' raise records carried whole and the composed growth recorded under this pair \u2014 surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
+        "issue": "#1725"
       }
     ]
   }

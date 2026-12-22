@@ -1181,7 +1181,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 110256,
+    "bytes": 113030,
     "raises": [
       {
         "from": null,
@@ -1635,9 +1635,9 @@
       },
       {
         "from": 109895,
-        "to": 110256,
-        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
-        "issue": "#1749"
+        "to": 113030,
+        "reason": "the Surface Realizer build (GR #1725): surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
+        "issue": "#1725"
       }
     ]
   },
@@ -2321,7 +2321,7 @@
   },
   {
     "component": "guides",
-    "bytes": 925101,
+    "bytes": 927875,
     "raises": [
       {
         "from": null,
@@ -3291,9 +3291,9 @@
       },
       {
         "from": 924740,
-        "to": 925101,
-        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
-        "issue": "#1749"
+        "to": 927875,
+        "reason": "the Surface Realizer build (GR #1725): surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
+        "issue": "#1725"
       }
     ]
   },
