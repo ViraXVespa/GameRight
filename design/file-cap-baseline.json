@@ -2364,6 +2364,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/surfacemonitor.py",
+    "bytes": 22533,
+    "raises": [
+      {
+        "from": null,
+        "to": 22533,
+        "reason": "New files over the cap: the Surface Monitor module and its test suite, landed as one build",
+        "issue": "#1724"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/typedstore.py",
     "bytes": 25981,
     "raises": [
@@ -2828,6 +2840,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_surfacemonitor.py",
+    "bytes": 12351,
+    "raises": [
+      {
+        "from": null,
+        "to": 12351,
+        "reason": "New files over the cap: the Surface Monitor module and its test suite, landed as one build",
+        "issue": "#1724"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_trigger_receipts.py",
     "bytes": 13891,
     "raises": [
@@ -3043,7 +3067,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2122067,
+    "bytes": 2156951,
     "raises": [
       {
         "from": 1430600,
@@ -3270,6 +3294,18 @@
       {
         "from": 2120593,
         "to": 2122145,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, and docs/signal.md gains the Adapter section",
+        "issue": "#1723"
+      },
+      {
+        "from": 2096103,
+        "to": 2130987,
+        "reason": "New files over the cap: the Surface Monitor module and its test suite, landed as one build",
+        "issue": "#1724"
+      },
+      {
+        "from": 2130987,
+        "to": 2156951,
         "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, and docs/signal.md gains the Adapter section",
         "issue": "#1723"
       }
