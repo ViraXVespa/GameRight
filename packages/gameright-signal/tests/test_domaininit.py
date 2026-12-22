@@ -1,0 +1,339 @@
+"""Corpus population at initialization (GR #1772): the
+GitHub ingress's initialization act — one pass over the
+two paginated endpoints, the corpus landed on the
+domain tables through the write side's own forms, a
+manifest stating the measured cost.
+
+The specimens: the pull's request shape is the two
+endpoints' pages and nothing else, proved by a recorded
+corpus fixture's request record; a fresh database
+initializes from the pull alone and its counts
+reconcile against the manifest and the corpus's own
+totals; the fixture's claim sequence lands as the one
+derivation judges it — the claim record's take stands,
+the marker-form takes against its live hold change
+nothing, and releases naming another holder release
+nothing; a standing server is not
+re-pulled at a start, and a catch-up re-lands the same
+state whole. The manifest's cost is the pull's counted
+requests, with the rate counter's delta standing as the
+observation it is — the specimen's unverified figure,
+superseded and named.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+import sys
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from gameright.signal import domaininit  # noqa: E402
+
+DSN_ENV = "GAMERIGHT_TEST_POSTGRES_DSN"
+REPO = "ViraXVespa/GameRight"
+FIXTURE = json.loads(
+    (Path(__file__).resolve().parent / "corpus_fixture.json")
+    .read_text(encoding="utf-8"))
+
+#: The fixture's first claimant, as the corpus's own
+#: claim record states it — the holder the derivation
+#: lands for issue #952's standing claim.
+CLAIMANT = (
+    "GameRight desk worker (Muse subagent, seat held "
+    "for GR #952)")
+
+
+class FixtureFetcher:
+    """A fetcher serving the recorded corpus fixture in
+    pages of a standing size, recording every request it
+    is handed. Its rate readings are canned and their
+    delta deliberately disagrees with the request count:
+    the counter is the shared pool's, and the manifest
+    must not mistake its movement for the pull's cost."""
+
+    def __init__(self, page_size=2, corpus=None):
+        self.page_size = page_size
+        self.corpus = corpus or FIXTURE
+        self.requests: list[tuple[str, int]] = []
+        self._rates = iter([4900, 4850])
+
+    def fetch_pages(self, endpoint):
+        if "/issues?" in endpoint:
+            items = self.corpus["issues"]
+        elif endpoint.endswith("/issues/comments?per_page=100"):
+            items = self.corpus["comments"]
+        else:  # a request shape the pull never makes
+            raise AssertionError(f"unexpected endpoint: {endpoint}")
+        pages = [items[i:i + self.page_size]
+                 for i in range(0, len(items), self.page_size)]
+        for number in range(1, len(pages) + 1):
+            self.requests.append((endpoint, number))
+        return pages
+
+    def rate_remaining(self):
+        return next(self._rates)
+
+
+class PullShapeTests(unittest.TestCase):
+    """The pull's shape and its measurement, no server:
+    the request record is the two endpoints' pages in
+    order and nothing else, and the cost the manifest
+    states is the counted requests."""
+
+    def test_requests_are_the_two_endpoints_pages_only(self):
+        fetcher = FixtureFetcher(page_size=2)
+        pull = domaininit.pull_corpus(REPO, fetcher)
+        expected = (
+            [(domaininit.ISSUES_ENDPOINT.format(repo=REPO), n)
+             for n in (1, 2)]
+            + [(domaininit.COMMENTS_ENDPOINT.format(repo=REPO), n)
+               for n in (1, 2, 3, 4, 5)])
+        self.assertEqual(
+            [(r["endpoint"], r["page"]) for r in pull["requests"]],
+            expected)
+        self.assertEqual(fetcher.requests, expected)
+        self.assertEqual(len(pull["issues"]), 4)
+        self.assertEqual(len(pull["comments"]), 9)
+
+    def test_cost_is_the_counted_requests_not_the_counter(self):
+        pull = domaininit.pull_corpus(REPO, FixtureFetcher())
+        counts = {"issues_rows": 4, "pull_requests_rows": 1,
+                  "label_rows": 6, "claims_standing": 1,
+                  "comments_without_issue": 0, "writes": {}}
+        manifest = domaininit.manifest_for(
+            REPO, pull, counts, act="initialized")
+        self.assertEqual(manifest["cost"]["requests_issued"], 7)
+        self.assertEqual(manifest["cost"]["pages"], 7)
+        # The canned counter moved by 50 over the same
+        # window — the shared pool's movement, standing
+        # as its own field beside the counted 7 it does
+        # not replace — and the specimen's figure stands
+        # named as superseded by the count.
+        self.assertEqual(manifest["cost"]["rate_counter_delta"], 50)
+        self.assertEqual(manifest["cost"]["measurement_calls"], 2)
+        self.assertIn("superseded",
+                      manifest["cost"]["supersedes"])
+        self.assertTrue(manifest["reconciliation"]["reconciled"])
+        self.assertEqual(
+            manifest["reconciliation"]["issues_rows_expected"], 4)
+        self.assertEqual(manifest["issues_total"], 4)
+        self.assertEqual(manifest["pull_requests_among_them"], 1)
+        self.assertEqual(manifest["comments_total"], 9)
+
+
+class GhFetcherTests(unittest.TestCase):
+    """The shipped fetcher's own acts, over a stubbed
+    ``gh``: each page is requested explicitly and stands
+    as one counted request — the merged ``--paginate``
+    output the specimen pulled with states no page
+    count, which is how its cost figure stood
+    unverified — a short page ends the walk, and a
+    refused read names itself instead of working
+    around."""
+
+    def _run(self, stdout, returncode=0, stderr=""):
+        return mock.Mock(returncode=returncode, stdout=stdout,
+                         stderr=stderr)
+
+    def test_pages_requested_explicitly_and_counted(self):
+        calls = []
+
+        def fake_run(argv, **kw):
+            calls.append(argv[2])
+            if "rate_limit" in argv:
+                return self._run("4995\n")
+            if "page=1" in argv[2]:
+                return self._run('[{"n": 1}, {"n": 2}]')
+            return self._run('[{"n": 3}]')
+
+        fetcher = domaininit.GhCorpusFetcher()
+        with mock.patch.object(domaininit.subprocess, "run", fake_run):
+            pages = fetcher.fetch_pages(
+                "repos/X/Y/issues?state=all&per_page=2")
+            self.assertEqual(fetcher.rate_remaining(), 4995)
+        self.assertEqual(pages, [[{"n": 1}, {"n": 2}], [{"n": 3}]])
+        self.assertEqual(
+            calls[:2],
+            ["repos/X/Y/issues?state=all&per_page=2&page=1",
+             "repos/X/Y/issues?state=all&per_page=2&page=2"])
+        self.assertEqual(len(calls), 3)  # two pages + the rate read
+
+    def test_refusal_names_itself(self):
+        fetcher = domaininit.GhCorpusFetcher()
+        with mock.patch.object(
+                domaininit.subprocess, "run",
+                lambda argv, **kw: self._run("", 1, "rate limited")):
+            with self.assertRaises(domaininit.DomainInitError) as ctx:
+                fetcher.fetch_pages("repos/X/Y/issues?state=all")
+        self.assertIn("refused or failed", str(ctx.exception))
+
+
+@unittest.skipUnless(os.environ.get(DSN_ENV),
+                     f"{DSN_ENV} is not set — no Postgres server "
+                     "stands for this proof")
+class DomainInitPostgresTests(unittest.TestCase):
+    """Initialization over a real Postgres server, in
+    the domain write tests' standing form: the class
+    stands only where the DSN names a reachable server
+    the run may create a scratch database on."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import psycopg
+            from psycopg import conninfo
+        except ImportError:
+            raise unittest.SkipTest(
+                "psycopg is not installed — the postgres extra "
+                "is the cure")
+        dsn = os.environ[DSN_ENV]
+        try:
+            maint = psycopg.connect(dsn, connect_timeout=5,
+                                     autocommit=True)
+        except Exception as exc:
+            raise unittest.SkipTest(
+                f"the named Postgres server does not answer: {exc}")
+        import uuid
+
+        cls._scratch = f"gr_init_test_{uuid.uuid4().hex[:12]}"
+        create = psycopg.sql.SQL("CREATE DATABASE {}")
+        maint.execute(create.format(psycopg.sql.Identifier(cls._scratch)))
+        maint.close()
+        cls._maint_dsn = dsn
+        cls.dsn = conninfo.make_conninfo(dsn, dbname=cls._scratch)
+
+    @classmethod
+    def tearDownClass(cls):
+        import psycopg
+
+        maint = psycopg.connect(cls._maint_dsn, connect_timeout=5,
+                                 autocommit=True)
+        maint.execute(
+            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
+            " WHERE datname = %s", (cls._scratch,))
+        drop = psycopg.sql.SQL("DROP DATABASE IF EXISTS {}")
+        maint.execute(drop.format(psycopg.sql.Identifier(cls._scratch)))
+        maint.close()
+
+    def setUp(self):
+        import psycopg
+
+        self.db = psycopg.connect(self.dsn)
+        self.db.execute("DROP SCHEMA public CASCADE")
+        self.db.execute("CREATE SCHEMA public")
+        self.db.commit()
+
+    def tearDown(self):
+        self.db.close()
+
+    def _one(self, sql, params=()):
+        return self.db.execute(sql, params).fetchone()
+
+    def test_initialize_from_the_pull_alone(self):
+        fetcher = FixtureFetcher(page_size=2)
+        manifest = domaininit.initialize(self.db, REPO, fetcher)
+        self.assertEqual(manifest["act"], "initialized")
+        self.assertTrue(manifest["reconciliation"]["reconciled"])
+        landed = manifest["landed"]
+        # The corpus's own totals, reconciled by the
+        # stated rule: 3 plain issues as issue rows, the
+        # one pull request as a pull_requests row — and
+        # standing in issues too, where its comments'
+        # deliveries upserted it, as the live path
+        # stands it.
+        self.assertEqual(landed["issues_rows"], 4)
+        self.assertEqual(landed["pull_requests_rows"], 1)
+        self.assertEqual(landed["label_rows"], 6)
+        self.assertEqual(landed["comments_without_issue"], 0)
+        # The fixture's claim sequence, judged by the one
+        # derivation: the first comment carries a §4.1
+        # claim record, which on a comment board IS a
+        # take — it stands, holder the record's claimant.
+        # The marker-form takes that follow name other
+        # claimants against the live hold and change
+        # nothing; the releases name the author, not the
+        # holder, and release nothing. The claim stands,
+        # at the record's own moment.
+        self.assertEqual(landed["claims_standing"], 1)
+        row = self._one(
+            "SELECT w.name, i.claimed_at FROM issues i"
+            " JOIN workers w ON w.id = i.claimed_by"
+            " WHERE i.number = 952")
+        self.assertEqual(row[0], CLAIMANT)
+        self.assertEqual(row[1].strftime("%Y-%m-%dT%H:%M:%SZ"),
+                         "2026-12-17T11:47:58Z")
+        # States and labels stand as the records state
+        # them.
+        self.assertEqual(
+            self._one("SELECT state FROM issues WHERE number = 1765")[0],
+            "open")
+        self.assertEqual(
+            self._one("SELECT state FROM pull_requests"
+                      " WHERE number = 1718")[0], "closed")
+
+    def test_a_standing_server_is_not_repulled_at_a_start(self):
+        domaininit.initialize(self.db, REPO, FixtureFetcher())
+        fetcher = FixtureFetcher()
+        manifest = domaininit.initialize(self.db, REPO, fetcher)
+        self.assertEqual(manifest["act"], "already-populated")
+        self.assertEqual(manifest["issues_rows"], 4)
+        self.assertEqual(fetcher.requests, [])
+
+    def test_catch_up_relands_the_same_state_whole(self):
+        domaininit.initialize(self.db, REPO, FixtureFetcher())
+        manifest = domaininit.initialize(
+            self.db, REPO, FixtureFetcher(), catch_up=True)
+        self.assertEqual(manifest["act"], "caught-up")
+        self.assertTrue(manifest["reconciliation"]["reconciled"])
+        self.assertEqual(manifest["landed"]["issues_rows"], 4)
+        self.assertEqual(manifest["landed"]["claims_standing"], 1)
+
+    def test_populate_dispatches_through_the_cli(self):
+        from gameright.core import cli
+
+        fetcher = FixtureFetcher(page_size=2)
+        with mock.patch.object(
+            domaininit, "GhCorpusFetcher", lambda: fetcher
+        ):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = cli.main(["signal", "populate", "--repo", REPO,
+                                 "--dsn", self.dsn])
+        self.assertEqual(code, 0)
+        text = out.getvalue()
+        self.assertIn("initialized", text)
+        self.assertIn("RESULT PASS", text)
+        self.assertEqual(
+            self._one("SELECT count(*) FROM issues")[0], 4)
+
+    def test_a_comment_outside_the_corpus_lands_nothing(self):
+        from gameright.signal import domainschema
+
+        domainschema.apply_schema(self.db)
+        pull = {
+            "issues": [FIXTURE["issues"][3]],  # #1765 alone
+            "comments": [{
+                "id": 1, "body": "/claim by a stranger",
+                "created_at": "2026-12-22T00:00:00Z",
+                "user": {"login": "someone"},
+                "issue_url": ("https://api.github.com/repos/"
+                              "ViraXVespa/GameRight/issues/9999"),
+            }],
+            "requests": [], "rate_before": None, "rate_after": None,
+            "seconds": 0.0,
+        }
+        counts = domaininit.populate(self.db, REPO, pull)
+        self.assertEqual(counts["comments_without_issue"], 1)
+        self.assertEqual(counts["issues_rows"], 1)
+        self.assertEqual(counts["claims_standing"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

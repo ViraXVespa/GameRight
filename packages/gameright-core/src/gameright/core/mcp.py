@@ -523,6 +523,9 @@ ACCESS: dict[str, object] = {
     # events.
     "signal worktrees": lambda a: _value(a, "action") != "list",
     "signal emit": "write",
+    # populate pulls a repo's corpus and lands it in the
+    # domain tables; it writes on every act it performs.
+    "signal populate": "write",
     # privacy writes the marks file it derives.
     "signal privacy": "write",
     "signal publish": "write",
