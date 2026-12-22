@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- producer: gameright 0.3.9 · registry: 210 commands · sha256: beaa0df0e86564f6c77a1a71b4e88db0d038c2a85942632636222e086f170f1a -->
+<!-- producer: gameright 0.3.9 · registry: 211 commands · sha256: 41b0eab1353b2142ffc79c3d60c37769df9e702e198b249e898fd7a181a48ea0 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -209,6 +209,16 @@
 <p>Print the generic event-to-chat wake hook for one desk (issue #1565): the platform hook&#x27;s script and worker instruction, generated from the desk&#x27;s registry entry — the script asks the serve for the desk&#x27;s undelivered delivery rows and wakes with them; delivery state stands in the store, never in a cursor file.</p>
 <p class="label">What it produces</p>
 <p>One desk&#x27;s generic wake hook, generated from the desk&#x27;s registry entry: a script that asks the store for the desk&#x27;s undelivered delivery rows and acknowledges them — no cursor, no event-stream tail; the platform&#x27;s hook delivery is the wake&#x27;s carrier. An unaddressed desk is refused in plain words.</p>
+<p class="label">Who it is for</p>
+<p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
+<p class="label">Try it</p>
+<p class="try"><code>pip install gameright-signal</code> (or <code>pip install gameright</code> for everything) · <a href="https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md">the signal docs</a> · <a href="https://pypi.org/project/gameright-signal/">PyPI</a></p>
+</article>
+<article class="card" id="cmd-signal-worktrees" data-command="signal worktrees">
+<h3><code>gameright signal worktrees</code></h3>
+<p>The worktree assignment pool (issue #1731, staged against #1506): prepared worktrees assigned to seats as the system&#x27;s own act, the assignment standing in the journal — prepare the pool to its configured size, assign a tree to a seating worker on its own branch under a lease, release it by the reset act, run one cycle (reap the expired leases, stand the pool back up), or list the pool&#x27;s standing state read off the journal&#x27;s derivation, never git&#x27;s registry.</p>
+<p class="label">What it produces</p>
+<p>The worktree assignment pool&#x27;s one act (issue #1731): prepare stands a repo&#x27;s pool of prepared worktrees at its configured size, each clean at origin/main and verified; assign hands a free tree to a seating worker on the seat&#x27;s own branch under a lease; release returns it by the reset act; cycle reaps the expired leases and stands the pool back up; list reads the pool&#x27;s standing state off the journal&#x27;s derivation — every act journaled, and a tree whose reset cannot be verified quarantined, never handed out on a hope.</p>
 <p class="label">Who it is for</p>
 <p class="who">For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it.</p>
 <p class="label">Try it</p>

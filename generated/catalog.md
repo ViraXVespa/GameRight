@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 210 commands · sha256: beaa0df0e86564f6c77a1a71b4e88db0d038c2a85942632636222e086f170f1a
+Producer: gameright 0.3.9 · registry: 211 commands · sha256: 41b0eab1353b2142ffc79c3d60c37769df9e702e198b249e898fd7a181a48ea0
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2497,6 +2497,26 @@ Arguments:
 - `--desk` (option, str) — The desk to generate the wake hook for.
 - `--endpoint` (option, str) — The serve's base URL (default: the deployment's, else http://127.0.0.1:18790).
 - `--token-file` (option, str) — The token file the script reads its publish token from (default: the deployment's orchestrator token).
+
+### `gameright signal worktrees`
+
+The worktree assignment pool (issue #1731, staged against #1506): prepared worktrees assigned to seats as the system's own act, the assignment standing in the journal — prepare the pool to its configured size, assign a tree to a seating worker on its own branch under a lease, release it by the reset act, run one cycle (reap the expired leases, stand the pool back up), or list the pool's standing state read off the journal's derivation, never git's registry.
+
+Arguments:
+
+- `action` (positional, str, default list) — The act: prepare | assign | release | cycle | list (default list).
+- `--repo` (option, str) — The repo whose pool the act serves (every act but list names one).
+- `--worker` (option, str) — The seating worker an assignment hands the tree to (assign), or whose tree a release returns.
+- `--branch` (option, str) — The seat's own branch, created in the tree at the assignment (assign).
+- `--desk` (option, str) — The desk the assignment stands under, carried on its record.
+- `--door` (option, str) — The door the assignment stands under, carried on its record.
+- `--path` (option, str) — The tree a release returns (release; the worker names it instead when the path is unnamed).
+- `--config` (option, str) — Pool config file (JSON: repos -> clone, pool_root, size, lease_seconds). Without one, the standing shape: every repo cloned at the workspace root pools under worktrees/<repo>.
+- `--workspace` (option, str) — Workspace root the default config shape reads (default ~/workspace).
+- `--size` (option, int) — The named repo's standing pool size, overriding the config for this act.
+- `--lease-seconds` (option, float) — The lease an assignment carries, in seconds, overriding the config for this act (default: the claims system's two hours).
+- `--deployment` (option, str) — Deployment directory (its journal carries the pool's record).
+- `--journal` (option, str) — Journal path (without --deployment).
 
 ## slice — The worker protocol: a slice's session-plan card seeded from the carried map, its tool-maintained context index, and the packet built from the index.
 
