@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 218 commands · sha256: 3551bd7e2e3133779c41dc8e84e8faf86bff890b391017c9110f15a341edea51
+Producer: gameright 0.3.9 · registry: 218 commands · sha256: bc086558baadd2bf2f487c2d8d6350267f3af78026c672bb0e6b84c459391759
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1801,14 +1801,14 @@ Arguments:
 
 ### `gameright status pr-verify`
 
-A PR's merge verdict from the connector's canonical reads: the check-runs read (--check-runs) judged — newest cluster per name per suite, failures dominating, settled runs only, an empty read is no state — and the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL the verdict is the signal serve's composition from the journal instead (--repo OWNER/REPO --pr N [--issue M]): the seat asks the serve and spends no GitHub API (issue #1698). Reads only.
+A PR's merge verdict from the connector's canonical reads: the check-runs read (--check-runs) judged — newest cluster per name per suite, failures dominating, settled runs only, an empty read is no state — and the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL the verdict is the signal serve's composition from the journal instead (--repo OWNER/REPO --pr N [--issue M]): the seat asks the serve and spends no GitHub API (issue #1698). With no door named, the door is derived from the operating surface's enrollment in the signal chain (issue #1812): a deployment standing in the surface's discovery place ($GAMERIGHT_SIGNAL_DEPLOYMENT, else ~/signal-deployment) whose serve answers makes the verdict the chain's composition at its declared endpoint; no standing deployment or a silent serve makes it the file form's over the handed reads — derived fresh at every read, the outcome carried in the verdict's fields as enrollment. Reads only.
 
 Arguments:
 
 - `--check-runs` (option, str) — A file holding the check-runs read (JSON, the get_check_runs shape: a check_runs list; the connector's envelope is unwrapped one level).
 - `--pr-read` (option, str) — A file holding the pull-request read (JSON, the pull_request_read shape) whose state, merge instant and mergeable_state the verdict judges from; without it mergeability stands unread and nothing certifies.
 - `--issue-read` (option, str) — A file holding the closing issue's read (JSON), judged only when the PR read stands merged: the landing's issue half. Without it that half stands unread, named on the verdict.
-- `--serve` (option, str) — The signal serve's URL: ask it for the verdict composed from the journal (issue #1698), instead of handing reads. Names its PR with --repo and --pr.
+- `--serve` (option, str) — The signal serve's URL: ask it for the verdict composed from the journal (issue #1698), instead of handing reads. Names its PR with --repo and --pr. Omit it and the door is derived from the surface's enrollment in the chain (issue #1812) whenever the ask names --repo/--pr or names nothing.
 - `--repo` (option, str) — The repo the serve form names, OWNER/REPO.
 - `--pr` (option, str) — The PR number the serve form names.
 - `--issue` (option, str) — The closing issue number the serve form names, judged only for a landing.
