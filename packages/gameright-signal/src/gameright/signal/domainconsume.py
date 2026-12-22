@@ -127,6 +127,70 @@ face):
   (GR #1498): a pass that matched nothing records
   nothing.
 
+- **The seat-refill loop — built as
+  :class:`RefillConsumer` (GR #1826).** The loop the
+  three above left open: the assignment act stood, the
+  finishes stood as writes, the notice stood as the
+  wake — and no consumer closed the path from a finish
+  to a refill, so every refill stood prod-driven. The
+  Author's test question names the behaviour: at full
+  capacity, a worker exits and its seat refills without
+  a human prod. The consumer wakes on the domain
+  channel; a notice naming a workers row that stands
+  finished is a freed seat, and the cycle calls the
+  assignment act for the freed seat's desk — the root
+  of the finished worker's parentage chain — and for
+  the line its finish closed (the door and the
+  resource gate standing on the Job the finish closed,
+  as they stood). The staged order is the act's own:
+  the assignments relation as the claim statement
+  reads it — this layer holds no second order, and the
+  loop invents none. A waiting seat is a worker under
+  the desk standing open, holding no open Job and no
+  claim, seated in standing order, one refill per freed
+  seat. The act runs in the cycle's own transaction,
+  under a savepoint, through its in-transaction form
+  (``domainassign.assign_next_in``): a seating and its
+  outcome stand or fall together, and a failed leg
+  rolls the take back while the outcome still lands.
+  The outcome stands as a delivery in the outbox,
+  addressed to the desk — ``seat.refilled`` naming the
+  seated worker, the issue, the Job, and the tree, or
+  ``seat.unfilled`` naming the reason: no seat waiting,
+  the reserve held, or the act's own leg (no claimable
+  work admitted; the desk's holds at the cap; the
+  staged head's preparation incomplete — the head
+  named, and nothing filled past it; no gate entry
+  standing; a concurrent take). The reserve is the
+  cap's last seat: the loop refills while the desk's
+  holds after the refill would stand at or below
+  cap − 1, and the refill that would take the last
+  seat proceeds only when the staged head stands
+  priority (its issue's labels carry the board's
+  priority vocabulary) — where no cap stands on the
+  admitting entry, no reserve stands either. The
+  relay's parked state composes by its standing form
+  (GR #1821): a worker carrying ``direction_relay_id``
+  stands parked (``direction_requested`` in the read
+  layer) — a closing worker carrying the flag triggers
+  no refill, its outcome standing named as held for
+  the wait, and a parked worker is never a refill
+  candidate. The outcome's refs carry the movement's
+  key (the freed worker and its finish's version), and
+  a re-wake of the same finish dedupes against the
+  standing row, delivered or not — the act it records
+  happened once. A finish with no recipient — a worker
+  no desk's relation names, a desk root's own close —
+  writes no row and stands named in the cycle's
+  result, under the router's refusal discipline. The
+  loop is notice-driven, as every consumer here
+  stands: a finish whose notice no listener stood for
+  leaves its seat to the desk's hand, the build's
+  bound stated rather than discovered. The trigger
+  fires on every finish, at capacity or below —
+  capacity is where its absence was felt, not a
+  condition of its firing.
+
 The consumers' reads are the read layer's standing
 views and the domain tables they compose — never a
 journal, never a projection, never an outbound query.
@@ -154,7 +218,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
-from . import claiming
+from . import claiming, domainassign
 from .domainwrite import DOMAIN_CHANNEL, domain_payload
 
 #: The design's channels the consumers stand on: the
@@ -877,6 +941,331 @@ class WiringConsumer(WakeReread):
                 "SELECT id, name, config FROM triggers ORDER BY id")
             for trigger in triggers:
                 self._evaluate(result, trigger)
+            return result
+
+        return self._transact(cycle)
+
+
+# ----------------------------------------------------------------
+# The seat-refill loop (GR #1826).
+
+
+@dataclass
+class Refilled:
+    """One freed seat the loop filled: the worker whose
+    finish freed it, the seat that took the refill, the
+    issue it stands on, and the Job the act opened."""
+
+    freed_worker: str
+    seated_worker: str
+    issue_ref: str
+    job_id: int
+
+
+@dataclass
+class Unfilled:
+    """One freed seat the loop left standing, with the
+    reason named: its code and its plain words, the
+    same words its outbox row carries."""
+
+    freed_worker: str
+    reason: str
+    detail: str
+
+
+@dataclass
+class RefillResult:
+    """One refill cycle's record: the seats refilled,
+    the seats left standing with their named reasons,
+    the finishes that earned no row (each named, under
+    the refusal discipline), the re-wakes deduped
+    against a standing outcome, the notices that named
+    no exit, and the wake's dead letters."""
+
+    refilled: list = field(default_factory=list)
+    unfilled: list = field(default_factory=list)
+    refusals: list = field(default_factory=list)
+    deduped: int = 0
+    no_row: int = 0
+    dead_letters: list = field(default_factory=list)
+
+
+#: The board's priority vocabulary, as the issues carry
+#: it: a staged head wearing either label stands
+#: priority work, and priority work alone takes the
+#: reserve seat.
+PRIORITY_LABELS = ("priority:high", "priority:critical")
+
+
+class RefillConsumer(WakeReread):
+    """The seat-refill loop in the domain layer
+    (GR #1826): a worker's finish write wakes the loop,
+    and the freed seat's refill is the assignment act
+    called for its desk, its outcome standing in the
+    outbox.
+
+    The consumer wakes on the domain channel alone. A
+    notice naming a workers row that stands finished is
+    the trigger; a notice naming a worker standing open
+    (a start) moves nothing, and a notice naming another
+    table is counted, not acted on. The cycle's
+    transaction carries the whole act per finish: the
+    reads that judge it, the act itself under a
+    savepoint, and the outcome row — so the seating and
+    its record stand or fall together."""
+
+    CHANNELS = (DOMAIN,)
+
+    # -- the cycle's reads --
+
+    def _worker_row(self, worker_id):
+        return self._row(
+            "SELECT id, name, standing, desk_id, desk_name"
+            " FROM standing_workers WHERE id = %s",
+            (worker_id,))
+
+    def _version(self, worker_id):
+        row = self._row(
+            "SELECT lower(sys_period) AS version FROM workers"
+            " WHERE id = %s",
+            (worker_id,))
+        return str(row["version"]) if row else ""
+
+    def _parked(self, worker_id):
+        """The relay's parked state, by its standing
+        form (GR #1821): the worker row's relay flag
+        standing non-null. The flag is the state; no
+        second read of the wait stands here."""
+        row = self._row(
+            "SELECT direction_relay_id FROM workers WHERE id = %s",
+            (worker_id,))
+        return row is not None and row["direction_relay_id"] is not None
+
+    def _candidate(self, desk_id):
+        """The desk's waiting seat: a worker under the
+        desk standing open, holding no open Job and no
+        claim, and not parked — the oldest standing
+        first, the seats' standing order."""
+        return self._row(
+            """
+            SELECT v.id, v.name FROM standing_workers v
+            JOIN workers w ON w.id = v.id
+            WHERE v.desk_id = %s AND v.id <> %s
+              AND v.standing = 'open'
+              AND w.direction_relay_id IS NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM work_records j
+                  WHERE j.worker_id = v.id
+                    AND j.finished_at IS NULL)
+              AND NOT EXISTS (
+                  SELECT 1 FROM issues i WHERE i.claimed_by = v.id)
+            ORDER BY v.id LIMIT 1
+            """,
+            (desk_id, desk_id))
+
+    def _freed_line(self, worker_id):
+        """The line the freed seat stood on: the door
+        and the resource gate of the Job its finish
+        closed — the worker's latest finished Job —
+        standing as they stood. No Job, no line: the
+        refill call stands undoored and ungated."""
+        job = self._row(
+            "SELECT door, resource_queue_id FROM work_records"
+            " WHERE worker_id = %s AND finished_at IS NOT NULL"
+            " ORDER BY finished_at DESC, id DESC LIMIT 1",
+            (worker_id,))
+        if job is None:
+            return None, None
+        queue = None
+        if job["resource_queue_id"] is not None:
+            entry = self._row(
+                "SELECT queue FROM resource_queue WHERE id = %s",
+                (job["resource_queue_id"],))
+            queue = entry["queue"] if entry else None
+        return job["door"] or None, queue
+
+    def _repo_name(self, repository_id):
+        row = self._row(
+            "SELECT owner, name FROM repositories WHERE id = %s",
+            (repository_id,))
+        return row["name"] if row else ""
+
+    def _head_ref(self, seating):
+        repo = self._repo_name(seating.head_repository_id)
+        return f"{repo}#{seating.head_issue_number}"
+
+    def _stands_priority(self, issue_id):
+        rows = self._rows(
+            "SELECT label FROM issue_labels WHERE issue_id = %s",
+            (issue_id,))
+        return any(row["label"] in PRIORITY_LABELS for row in rows)
+
+    # -- the outcome's write --
+
+    def _record(self, result, desk, kind, summary, refs, outcome):
+        self._row(
+            "INSERT INTO deliveries (desk, kind, summary, refs)"
+            " VALUES (%s, %s, %s, %s) RETURNING id",
+            (desk, kind, summary, json.dumps(refs, sort_keys=True)),
+        )
+        if kind == "seat.refilled":
+            result.refilled.append(outcome)
+        else:
+            result.unfilled.append(outcome)
+
+    def _unfilled(self, result, desk, freed, source_key,
+                  reason, detail, extra=None):
+        refs = {"freed_worker": freed["name"],
+                "freed_worker_id": int(freed["id"]),
+                "reason": reason, "source_key": source_key}
+        if extra:
+            refs.update(extra)
+        self._record(
+            result, desk, "seat.unfilled", detail, refs,
+            Unfilled(freed["name"], reason, detail))
+
+    # -- one finish's refill --
+
+    def _refill(self, result, worker_id):
+        freed = self._worker_row(worker_id)
+        if freed is None or freed["standing"] != "finished":
+            # A start's notice, or a row the table no
+            # longer holds: no exit stands to refill.
+            result.no_row += 1
+            return
+        source_key = f"refill:{worker_id}:{self._version(worker_id)}"
+        standing = self._row(
+            "SELECT id FROM deliveries"
+            " WHERE refs->>'source_key' = %s",
+            (source_key,))
+        if standing is not None:
+            result.deduped += 1
+            return
+        desk_id = int(freed["desk_id"])
+        desk = freed["desk_name"]
+        relation = self._row(
+            "SELECT 1 AS stands FROM assignments"
+            " WHERE root_worker_id = %s LIMIT 1",
+            (desk_id,))
+        if relation is None:
+            result.refusals.append(
+                f"no desk's relation names {freed['name']}: "
+                f"its root {desk} stands in no assignments "
+                f"entry — no recipient stands for its "
+                f"refill; no row is written")
+            return
+        if worker_id == desk_id:
+            result.refusals.append(
+                f"{freed['name']} stands as its desk's root — "
+                f"a desk's own close frees no seat; no row "
+                f"is written")
+            return
+        if self._parked(worker_id):
+            self._unfilled(
+                result, desk, freed, source_key, "parked",
+                f"{freed['name']}'s seat stands unfilled: the "
+                f"worker stands parked (direction_requested) — "
+                f"its seat does not refill out from under "
+                f"its wait")
+            return
+        seat = self._candidate(desk_id)
+        if seat is None:
+            self._unfilled(
+                result, desk, freed, source_key, "no-seat",
+                f"{freed['name']}'s seat stands unfilled: no "
+                f"seat stands waiting under {desk} — an open "
+                f"worker holding no Job and no claim")
+            return
+        door, queue = self._freed_line(worker_id)
+        head = domainassign.staged_head(
+            self.db, int(seat["id"]), door=door)
+        if (head is not None and head.seat_cap is not None
+                and head.seat_cap - 1 <= head.holds < head.seat_cap
+                and not self._stands_priority(head.issue_id)):
+            self._unfilled(
+                result, desk, freed, source_key, "reserve",
+                f"{freed['name']}'s seat stands unfilled: "
+                f"{desk}'s holds stand at {head.holds} of its "
+                f"cap {head.seat_cap} — the last seat stands "
+                f"in reserve for priority work, and the staged "
+                f"head {self._repo_name(head.repository_id)}"
+                f"#{head.issue_number} does not stand priority",
+                {"head_issue_id": head.issue_id})
+            return
+        self.db.execute("SAVEPOINT refill_act")
+        try:
+            seating = domainassign.assign_next_in(
+                self.db, int(seat["id"]), door=door, queue=queue)
+        except domainassign.AssignmentRefusal as refusal:
+            self.db.execute("ROLLBACK TO SAVEPOINT refill_act")
+            self.db.execute("RELEASE SAVEPOINT refill_act")
+            self._unfilled(
+                result, desk, freed, source_key, "refused",
+                f"{freed['name']}'s seat stands unfilled: "
+                f"{refusal}")
+            return
+        if seating.assignment is None:
+            self.db.execute("ROLLBACK TO SAVEPOINT refill_act")
+            self.db.execute("RELEASE SAVEPOINT refill_act")
+            detail = {
+                domainassign.LEG_NO_WORK: (
+                    f"no claimable work stands admitted for "
+                    f"{desk} — the seat stands unfilled"),
+                domainassign.LEG_AT_CAP: (
+                    f"{desk}'s holds stand at the admitting "
+                    f"entry's seat cap — the act takes no more"),
+                domainassign.LEG_CONTENDED: (
+                    f"the staged head {self._head_ref(seating)} "
+                    f"stood under a concurrent take — the seat "
+                    f"stands unfilled this wake"),
+                domainassign.LEG_HEAD_UNPREPARED: (
+                    f"the staged head {self._head_ref(seating)} "
+                    f"stands claimable but no prepped worktree "
+                    f"stands for its repository — its preparation "
+                    f"is incomplete, and the refill fills "
+                    f"nothing past it"),
+                domainassign.LEG_GATE_EMPTY: (
+                    f"no entry stands queued in the {queue} "
+                    f"queue for the freed seat's line — the "
+                    f"seat stands unfilled"),
+            }[seating.leg]
+            extra = {}
+            if seating.head_issue_id is not None:
+                extra = {"head_issue_id": seating.head_issue_id}
+            self._unfilled(
+                result, desk, freed, source_key, seating.leg,
+                f"{freed['name']}'s seat stands unfilled: {detail}",
+                extra)
+            return
+        self.db.execute("RELEASE SAVEPOINT refill_act")
+        got = seating.assignment
+        ref = (f"{self._repo_name(got.repository_id)}"
+               f"#{got.issue_number}")
+        self._record(
+            result, desk, "seat.refilled",
+            f"{freed['name']}'s seat refilled: {seat['name']} "
+            f"takes {ref} (Job {got.job_id}, tree "
+            f"{got.worktree_name})",
+            {"freed_worker": freed["name"],
+             "freed_worker_id": int(freed["id"]),
+             "seated_worker": seat["name"],
+             "seated_worker_id": int(seat["id"]),
+             "issue_ref": ref, "job_id": got.job_id,
+             "worktree": got.worktree_name,
+             "source_key": source_key},
+            Refilled(freed["name"], seat["name"], ref, got.job_id))
+
+    # -- the cycle --
+
+    def _act(self, notices, dead):
+        result = RefillResult(dead_letters=list(dead))
+
+        def cycle():
+            for notice in notices:
+                if notice.payload.get("table") != "workers":
+                    result.no_row += 1
+                    continue
+                self._refill(result, int(notice.payload.get("id") or 0))
             return result
 
         return self._transact(cycle)

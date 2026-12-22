@@ -16,8 +16,18 @@ reconciler's four named divergences stand corrected in
 one pass and the pass is idempotent; a wiring
 condition fires once per standing, its failure stands
 as a trigger_fires row, and a pass that matched
-nothing records nothing. No consumer holds a GitHub
-reader or a journal — the shape tests pin the imports.
+nothing records nothing. The refill loop's specimens
+stand in their own class: a finish at capacity refills
+the freed seat from the record alone; the reserve seat
+moves only for priority work; an unprepared head
+blocks the fill and fills nothing past itself; a
+parked worker's finish triggers no refill and a
+parked seat is never the candidate; the freed seat's
+gate rides the refill; a re-woken finish dedupes
+against its standing outcome; and a finish no
+relation names writes no row. No consumer holds a
+GitHub reader or a journal — the shape tests pin the
+imports.
 """
 
 from __future__ import annotations
@@ -70,7 +80,8 @@ class DomainConsumeShapeTests(unittest.TestCase):
         self.assertEqual(domainconsume.DOMAIN, "gameright_domain")
         self.assertEqual(domainconsume.CLAIMS, "gameright_claims")
         for cls in (domainconsume.DomainReconciler,
-                    domainconsume.WiringConsumer):
+                    domainconsume.WiringConsumer,
+                    domainconsume.RefillConsumer):
             self.assertEqual(cls.CHANNELS, (domainconsume.DOMAIN,))
 
     def test_imports_carry_no_reader_and_no_journal(self):
@@ -494,6 +505,559 @@ class DomainConsumePostgresTests(unittest.TestCase):
         self.assertEqual(
             self._one("SELECT last_success_at FROM triggers"
                       " WHERE name = 'issue-closed'"), (None,))
+
+
+class DomainRefillPostgresTests(unittest.TestCase):
+    """The seat-refill loop (GR #1826) over a real
+    Postgres server: a worker's finish — written through
+    the write side, so the notice is the layer's own —
+    wakes the loop, and the freed seat's refill stands
+    in the record: the seating the act opened and the
+    outbox row naming it, or the row naming why the seat
+    stands unfilled. The class stands only where
+    ``GAMERIGHT_TEST_POSTGRES_DSN`` names a reachable
+    server, in the standing form.
+
+    The workers table's relay flag (GR #1821) is stood
+    in the fixture in the schema's ensure idiom — the
+    column the relay's build carries onto the table,
+    referenced here in its standing form; the ensure is
+    a no-op once the schema carries it."""
+
+    @classmethod
+    def setUpClass(cls):
+        dsn = os.environ.get(DSN_ENV)
+        if not dsn:
+            raise unittest.SkipTest(
+                f"{DSN_ENV} is not set — no Postgres server stands for this proof"
+            )
+        try:
+            import psycopg
+            from psycopg import conninfo
+        except ImportError:
+            raise unittest.SkipTest("psycopg is not installed — the postgres extra is the cure")
+        try:
+            maint = psycopg.connect(dsn, connect_timeout=5, autocommit=True)
+        except Exception as exc:
+            raise unittest.SkipTest(f"the named Postgres server does not answer: {exc}")
+        import uuid
+
+        cls._scratch = f"gr_refill_test_{uuid.uuid4().hex[:12]}"
+        create = psycopg.sql.SQL("CREATE DATABASE {}")
+        maint.execute(create.format(psycopg.sql.Identifier(cls._scratch)))
+        maint.close()
+        cls._maint_dsn = dsn
+        cls.dsn = conninfo.make_conninfo(dsn, dbname=cls._scratch)
+
+    @classmethod
+    def tearDownClass(cls):
+        import psycopg
+
+        maint = psycopg.connect(cls._maint_dsn, connect_timeout=5, autocommit=True)
+        maint.execute(
+            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = %s",
+            (cls._scratch,),
+        )
+        drop = psycopg.sql.SQL("DROP DATABASE IF EXISTS {}")
+        maint.execute(drop.format(psycopg.sql.Identifier(cls._scratch)))
+        maint.close()
+
+    def setUp(self):
+        import psycopg
+
+        self.db = psycopg.connect(self.dsn)
+        self.db.execute("DROP SCHEMA public CASCADE")
+        self.db.execute("CREATE SCHEMA public")
+        self.db.commit()
+        domainschema.apply_schema(self.db)
+        domainread.apply_read_layer(self.db)
+        self.db.execute(
+            "ALTER TABLE workers ADD COLUMN IF NOT EXISTS"
+            " direction_relay_id BIGINT")
+        self.db.commit()
+        self.writer = domainwrite.DomainWriter(self.db)
+        self._consumers = []
+        self.repo = self.db.execute(
+            "INSERT INTO repositories (owner, name)"
+            " VALUES ('ViraXVespa', 'GameRight') RETURNING id"
+        ).fetchone()[0]
+        self.desk = self.db.execute(
+            "INSERT INTO workers (name, kind) VALUES ('GameRight', 'desk')"
+            " RETURNING id"
+        ).fetchone()[0]
+        self.db.commit()
+
+    def tearDown(self):
+        for consumer in self._consumers:
+            consumer.listener.db.close()
+            consumer.db.close()
+        self.db.close()
+
+    # -- the world --
+
+    def _entry(self, cap=None, repo=None, door=None):
+        self.db.execute(
+            "INSERT INTO assignments (root_worker_id, name, repository_id,"
+            " door, seat_cap) VALUES (%s, 'GameRight', %s, %s, %s)",
+            (self.desk, self.repo if repo is None else repo, door, cap),
+        )
+        self.db.commit()
+
+    def _seat(self, name):
+        seat = self.db.execute(
+            "INSERT INTO workers (name, kind, parent_id)"
+            " VALUES (%s, 'seat', %s) RETURNING id",
+            (name, self.desk),
+        ).fetchone()[0]
+        self.db.commit()
+        return seat
+
+    def _issue(self, number, repo=None, labels=(), state="open"):
+        issue = self.db.execute(
+            "INSERT INTO issues (repository_id, number, title, state)"
+            " VALUES (%s, %s, 'the work', %s) RETURNING id",
+            (self.repo if repo is None else repo, number, state),
+        ).fetchone()[0]
+        for label in labels:
+            self.db.execute(
+                "INSERT INTO issue_labels (issue_id, label) VALUES (%s, %s)",
+                (issue, label),
+            )
+        self.db.commit()
+        return issue
+
+    def _tree(self, name="wt-1", repo=None):
+        tree = self.db.execute(
+            "INSERT INTO worktree_queue (name, path, repository_id, preparation)"
+            " VALUES (%s, %s, %s, 'clean tree at the base') RETURNING id",
+            (name, f"/tmp/{name}", self.repo if repo is None else repo),
+        ).fetchone()[0]
+        self.db.commit()
+        return tree
+
+    def _working(self, seat, issue, door="", gate=None):
+        """A seat at work: its claim on the issue (where
+        ``claim`` stands) and its open Job, carrying the
+        gate's started entry where one is named."""
+        self.db.execute(
+            "UPDATE issues SET claimed_by = %s, claimed_at = clock_timestamp()"
+            " WHERE id = %s",
+            (seat, issue),
+        )
+        gate_id = None
+        if gate is not None:
+            gate_id = self.db.execute(
+                "INSERT INTO resource_queue (queue, kind, state, worker_id,"
+                " issue_id, started_at) VALUES (%s, 'seat', 'started', %s,"
+                " %s, clock_timestamp()) RETURNING id",
+                (gate, seat, issue),
+            ).fetchone()[0]
+        job = self.db.execute(
+            "INSERT INTO work_records (worker_id, issue_id, desk, door,"
+            " resource_queue_id) VALUES (%s, %s, 'GameRight', %s, %s)"
+            " RETURNING id",
+            (seat, issue, door, gate_id),
+        ).fetchone()[0]
+        self.db.commit()
+        return job
+
+    def _claimless_job(self, seat, issue, door=""):
+        job = self.db.execute(
+            "INSERT INTO work_records (worker_id, issue_id, desk, door)"
+            " VALUES (%s, %s, 'GameRight', %s) RETURNING id",
+            (seat, issue, door),
+        ).fetchone()[0]
+        self.db.commit()
+        return job
+
+    def _finish(self, name, at=5000.0):
+        return self.writer.worker_event({
+            "type": "worker.finished", "worker": name,
+            "occurred_at": at, "sub_contact": "GameRight", "door": "",
+            "refs": {"proof_ref": "the landing"},
+        })
+
+    def _consumer(self):
+        import psycopg
+
+        listener_db = psycopg.connect(self.dsn)
+        acting_db = psycopg.connect(self.dsn)
+        consumer = domainconsume.RefillConsumer(listener_db, acting_db)
+        consumer.listen()
+        self._consumers.append(consumer)
+        self.addCleanup(listener_db.close)
+        self.addCleanup(acting_db.close)
+        return consumer
+
+    def _wake(self, consumer):
+        for _ in range(50):
+            consumer.poll(timeout=0.2)
+            if consumer.listener.pending:
+                return consumer.run_pending()
+        self.fail("no notice woke the consumer")
+
+    def _one(self, sql, params=()):
+        return self.db.execute(sql, params).fetchone()
+
+    def _outcomes(self, kind=None):
+        if kind is None:
+            return self.db.execute(
+                "SELECT desk, kind, summary, refs FROM deliveries"
+                " ORDER BY id").fetchall()
+        return self.db.execute(
+            "SELECT desk, kind, summary, refs FROM deliveries"
+            " WHERE kind = %s ORDER BY id", (kind,)).fetchall()
+
+    # -- the proofs --
+
+    def test_a_finish_at_capacity_refills_the_seat(self):
+        # The Author's behaviour: the desk's working
+        # seats stand full (holds at cap − 1, the reserve
+        # seat standing empty), a seat waits, and a
+        # finish refills the freed seat with no prod.
+        self._entry(cap=3)
+        seat_a = self._seat("gr-seat-a")
+        seat_b = self._seat("gr-seat-b")
+        seat_c = self._seat("gr-seat-c")
+        first = self._issue(1826)
+        second = self._issue(1827)
+        third = self._issue(1828)
+        self._tree("wt-3")
+        self._working(seat_a, first)
+        self._working(seat_b, second)
+        # The finisher's own work stands done: its issue
+        # closed before its finish, the landing's form.
+        self.db.execute(
+            "UPDATE issues SET state = 'closed' WHERE id = %s", (first,))
+        self.db.commit()
+        consumer = self._consumer()
+        self._finish("gr-seat-a")
+        result = self._wake(consumer)
+        self.assertEqual(result.unfilled, [])
+        self.assertEqual(len(result.refilled), 1)
+        refill = result.refilled[0]
+        self.assertEqual(refill.freed_worker, "gr-seat-a")
+        self.assertEqual(refill.seated_worker, "gr-seat-c")
+        self.assertEqual(refill.issue_ref, "GameRight#1828")
+        # The seating stands in the record: the claim,
+        # the open Job, the tree taken and named back.
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (third,)), (seat_c,))
+        job = self._one(
+            "SELECT issue_id, worktree_queue_id FROM work_records"
+            " WHERE worker_id = %s AND finished_at IS NULL", (seat_c,))
+        self.assertEqual(job[0], third)
+        self.assertEqual(
+            self._one("SELECT state, job_id FROM worktree_queue"
+                      " WHERE id = %s", (job[1],)),
+            ("taken", refill.job_id))
+        # The finisher's claim cleared at its finish
+        # (GR #1823) and the refill did not re-take the
+        # closed work.
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (first,)), (None,))
+        # And the outcome stands in the outbox, addressed
+        # to the desk.
+        rows = self._outcomes("seat.refilled")
+        self.assertEqual(len(rows), 1)
+        desk, _kind, summary, refs = rows[0]
+        self.assertEqual(desk, "GameRight")
+        self.assertIn("gr-seat-c", summary)
+        self.assertEqual(refs["freed_worker"], "gr-seat-a")
+        self.assertEqual(refs["seated_worker"], "gr-seat-c")
+        self.assertEqual(refs["issue_ref"], "GameRight#1828")
+        self.assertEqual(refs["job_id"], refill.job_id)
+
+    def test_the_reserve_seat_refills_only_on_priority_work(self):
+        self._entry(cap=2)
+        holder = self._seat("gr-holder")
+        held = self._issue(1830)
+        self._working(holder, held)
+        finisher = self._seat("gr-finisher")
+        done = self._issue(1831, state="closed")
+        self._claimless_job(finisher, done)
+        waiting = self._seat("gr-waiting")
+        head = self._issue(1832)
+        self._tree("wt-1")
+        consumer = self._consumer()
+        # The desk's holds stand at cap − 1 (the
+        # finisher's claimless finish moves no hold):
+        # the refill would take the reserve seat, and
+        # the staged head does not stand priority.
+        self._finish("gr-finisher")
+        result = self._wake(consumer)
+        self.assertEqual(result.refilled, [])
+        self.assertEqual(len(result.unfilled), 1)
+        self.assertEqual(result.unfilled[0].reason, "reserve")
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (head,)), (None,))
+        rows = self._outcomes("seat.unfilled")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][3]["reason"], "reserve")
+        # The same world with the head standing priority:
+        # the reserve seat is its to take.
+        self.db.execute(
+            "INSERT INTO issue_labels (issue_id, label)"
+            " VALUES (%s, 'priority:high')", (head,))
+        self.db.commit()
+        worker2 = self._seat("gr-finisher-2")
+        self._claimless_job(worker2, done)
+        self._finish("gr-finisher-2", at=6000.0)
+        result = self._wake(consumer)
+        self.assertEqual(len(result.refilled), 1)
+        self.assertEqual(result.refilled[0].seated_worker, "gr-waiting")
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (head,)), (waiting,))
+
+    def test_no_waiting_seat_stands_named(self):
+        self._entry()
+        worker = self._seat("gr-only")
+        issue = self._issue(1833, state="closed")
+        self._claimless_job(worker, issue)
+        consumer = self._consumer()
+        self._finish("gr-only")
+        result = self._wake(consumer)
+        self.assertEqual(result.refilled, [])
+        self.assertEqual(len(result.unfilled), 1)
+        self.assertEqual(result.unfilled[0].reason, "no-seat")
+        rows = self._outcomes("seat.unfilled")
+        self.assertEqual(len(rows), 1)
+        self.assertIn("no seat stands waiting", rows[0][2])
+
+    def test_no_claimable_work_stands_named(self):
+        self._entry()
+        worker = self._seat("gr-worker")
+        done = self._issue(1834, state="closed")
+        self._claimless_job(worker, done)
+        self._seat("gr-waiting")
+        self._tree("wt-1")
+        consumer = self._consumer()
+        self._finish("gr-worker")
+        result = self._wake(consumer)
+        self.assertEqual(result.refilled, [])
+        self.assertEqual(len(result.unfilled), 1)
+        self.assertEqual(result.unfilled[0].reason, "no-work")
+
+    def test_the_head_unprepared_stands_named_and_nothing_fills_past_it(self):
+        other = self.db.execute(
+            "INSERT INTO repositories (owner, name)"
+            " VALUES ('ViraXVespa', 'DepthDriver') RETURNING id"
+        ).fetchone()[0]
+        self.db.commit()
+        self._entry()
+        self._entry(repo=other)
+        worker = self._seat("gr-worker")
+        done = self._issue(1835, state="closed")
+        self._claimless_job(worker, done)
+        self._seat("gr-waiting")
+        head = self._issue(1836)  # GameRight's head: no tree prepped
+        ready = self._issue(1837, repo=other)
+        ready_tree = self._tree("wt-other", repo=other)
+        consumer = self._consumer()
+        self._finish("gr-worker")
+        result = self._wake(consumer)
+        self.assertEqual(result.refilled, [])
+        self.assertEqual(len(result.unfilled), 1)
+        unfilled = result.unfilled[0]
+        self.assertEqual(unfilled.reason, "head-unprepared")
+        self.assertIn("GameRight#1836", unfilled.detail)
+        self.assertIn("preparation is incomplete", unfilled.detail)
+        # Nothing filled past the head: the ready work
+        # in the other repository stands untouched.
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (ready,)), (None,))
+        self.assertEqual(
+            self._one("SELECT state FROM worktree_queue WHERE id = %s",
+                      (ready_tree,)), ("prepped",))
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (head,)), (None,))
+
+    def test_at_cap_stands_named(self):
+        self._entry(cap=1)
+        holder = self._seat("gr-holder")
+        held = self._issue(1838)
+        self._working(holder, held)
+        finisher = self._seat("gr-finisher")
+        done = self._issue(1839, state="closed")
+        self._claimless_job(finisher, done)
+        self._seat("gr-waiting")
+        head = self._issue(1840)
+        self._tree("wt-1")
+        consumer = self._consumer()
+        self._finish("gr-finisher")
+        result = self._wake(consumer)
+        self.assertEqual(result.refilled, [])
+        self.assertEqual(len(result.unfilled), 1)
+        self.assertEqual(result.unfilled[0].reason, "at-cap")
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (head,)), (None,))
+
+    def test_a_parked_workers_finish_triggers_no_refill(self):
+        self._entry()
+        parked = self._seat("gr-parked")
+        worked = self._issue(1841, state="closed")
+        self._claimless_job(parked, worked)
+        self.db.execute(
+            "UPDATE workers SET direction_relay_id = 4242 WHERE id = %s",
+            (parked,))
+        self.db.commit()
+        self._seat("gr-waiting")
+        head = self._issue(1842)
+        self._tree("wt-1")
+        consumer = self._consumer()
+        self._finish("gr-parked")
+        result = self._wake(consumer)
+        self.assertEqual(result.refilled, [])
+        self.assertEqual(len(result.unfilled), 1)
+        self.assertEqual(result.unfilled[0].reason, "parked")
+        self.assertIn("direction_requested", result.unfilled[0].detail)
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (head,)), (None,))
+
+    def test_a_parked_seat_is_never_the_candidate(self):
+        self._entry()
+        worker = self._seat("gr-worker")
+        done = self._issue(1843, state="closed")
+        self._claimless_job(worker, done)
+        parked = self._seat("gr-parked-waiting")
+        self.db.execute(
+            "UPDATE workers SET direction_relay_id = 4242 WHERE id = %s",
+            (parked,))
+        self.db.commit()
+        younger = self._seat("gr-younger")
+        head = self._issue(1844)
+        self._tree("wt-1")
+        consumer = self._consumer()
+        self._finish("gr-worker")
+        result = self._wake(consumer)
+        self.assertEqual(len(result.refilled), 1)
+        self.assertEqual(result.refilled[0].seated_worker, "gr-younger")
+        self.assertEqual(
+            self._one("SELECT claimed_by FROM issues WHERE id = %s",
+                      (head,)), (younger,))
+
+    def test_the_freed_seats_gate_rides_the_refill(self):
+        self._entry()
+        gated = self._seat("gr-gated")
+        done = self._issue(1845, state="closed")
+        self._claimless_job(gated, done)
+        self.db.execute(
+            "UPDATE work_records SET resource_queue_id = %s"
+            " WHERE worker_id = %s",
+            (self.db.execute(
+                "INSERT INTO resource_queue (queue, kind, state, worker_id,"
+                " issue_id, started_at) VALUES ('heavy-cpu', 'seat',"
+                " 'started', %s, %s, clock_timestamp()) RETURNING id",
+                (gated, done)).fetchone()[0], gated),
+        )
+        self.db.commit()
+        waiting = self._seat("gr-waiting")
+        head = self._issue(1846)
+        self._tree("wt-1")
+        consumer = self._consumer()
+        # No entry stands queued in the freed seat's
+        # pool: the gate leg names it.
+        self._finish("gr-gated")
+        result = self._wake(consumer)
+        self.assertEqual(result.refilled, [])
+        self.assertEqual(len(result.unfilled), 1)
+        self.assertEqual(result.unfilled[0].reason, "gate-empty")
+        # An entry queued: the refill takes it, and the
+        # new Job carries the gate.
+        queued = self.db.execute(
+            "INSERT INTO resource_queue (queue, kind, state)"
+            " VALUES ('heavy-cpu', 'seat', 'queued') RETURNING id"
+        ).fetchone()[0]
+        self.db.commit()
+        second = self._seat("gr-gated-2")
+        self._claimless_job(second, done)
+        self.db.execute(
+            "UPDATE work_records SET resource_queue_id = %s"
+            " WHERE worker_id = %s",
+            (self._one("SELECT resource_queue_id FROM work_records"
+                       " WHERE worker_id = %s", (gated,))[0], second),
+        )
+        self.db.commit()
+        self._finish("gr-gated-2", at=6000.0)
+        result = self._wake(consumer)
+        self.assertEqual(len(result.refilled), 1)
+        self.assertEqual(
+            self._one("SELECT resource_queue_id FROM work_records"
+                      " WHERE worker_id = %s AND finished_at IS NULL",
+                      (waiting,)), (queued,))
+        self.assertEqual(
+            self._one("SELECT state, worker_id FROM resource_queue"
+                      " WHERE id = %s", (queued,)),
+            ("started", waiting))
+
+    def test_a_start_notice_moves_nothing(self):
+        self._entry()
+        consumer = self._consumer()
+        self.writer.worker_event({
+            "type": "worker.started", "worker": "gr-fresh",
+            "occurred_at": 5000.0, "sub_contact": "GameRight", "door": "",
+            "refs": {"parent": "GameRight"},
+        })
+        result = self._wake(consumer)
+        self.assertEqual(result.refilled, [])
+        self.assertEqual(result.unfilled, [])
+        self.assertEqual(self._outcomes(), [])
+        self.assertGreaterEqual(result.no_row, 1)
+
+    def test_the_same_finish_rewoken_dedupes(self):
+        self._entry()
+        worker = self._seat("gr-worker")
+        done = self._issue(1847, state="closed")
+        self._claimless_job(worker, done)
+        self._seat("gr-waiting")
+        self._issue(1848)
+        self._tree("wt-1")
+        consumer = self._consumer()
+        self._finish("gr-worker")
+        result = self._wake(consumer)
+        self.assertEqual(len(result.refilled), 1)
+        # The same finish's notice delivered again: the
+        # standing outcome answers for it, and no second
+        # seating or row stands.
+        payload = domainwrite.domain_payload(
+            "workers", worker, "gr-worker")
+        self.db.execute("SELECT pg_notify('gameright_domain', %s)",
+                        (payload,))
+        self.db.commit()
+        result = self._wake(consumer)
+        self.assertEqual(result.deduped, 1)
+        self.assertEqual(result.refilled, [])
+        self.assertEqual(len(self._outcomes()), 1)
+        self.assertEqual(
+            self._one("SELECT count(*) FROM work_records"
+                      " WHERE finished_at IS NULL"), (1,))
+
+    def test_a_finish_no_relation_names_writes_no_row(self):
+        stray = self.db.execute(
+            "INSERT INTO workers (name, kind, standing)"
+            " VALUES ('stray-seat', 'seat', 'finished') RETURNING id"
+        ).fetchone()[0]
+        self.db.commit()
+        consumer = self._consumer()
+        payload = domainwrite.domain_payload(
+            "workers", stray, "stray-seat")
+        self.db.execute("SELECT pg_notify('gameright_domain', %s)",
+                        (payload,))
+        self.db.commit()
+        result = self._wake(consumer)
+        self.assertEqual(result.refilled, [])
+        self.assertEqual(result.unfilled, [])
+        self.assertEqual(self._outcomes(), [])
+        self.assertEqual(len(result.refusals), 1)
+        self.assertIn("no desk's relation names", result.refusals[0])
 
 
 if __name__ == "__main__":

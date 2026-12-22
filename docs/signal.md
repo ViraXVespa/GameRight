@@ -2539,6 +2539,43 @@ standing never fires twice. A failed firing is a
 stamp left unwritten so a later wake retries; a pass
 that matched nothing records nothing.
 
+The seat-refill loop (GR #1826) closes the path the
+three consumers left open — from a worker's finish to
+the refill of its seat, which until this build stood
+prod-driven. The refill consumer wakes on the domain
+channel; a notice naming a workers row that stands
+finished is a freed seat, and the cycle calls the
+assignment act (in its in-transaction form,
+`assign_next_in` in `domainassign.py`, under a
+savepoint in the cycle's own transaction) for the
+freed seat's desk and for the line its finish closed —
+the door and the resource gate standing on the Job the
+finish closed. The staged order is the act's own: the
+assignments relation as the claim statement reads it,
+and no second order stands anywhere in the layer. A
+waiting seat is a worker under the desk standing open,
+holding no open Job and no claim, seated in standing
+order, one refill per freed seat. The outcome stands
+as a delivery in the outbox, addressed to the desk:
+`seat.refilled` (the seated worker, the issue, the
+Job, the tree) or `seat.unfilled` with the reason
+named — no seat waiting; the reserve held (the cap's
+last seat refills only when the staged head stands
+priority, by its issue's labels); or the act's own leg
+(no claimable work admitted, the desk's holds at the
+cap, the staged head's preparation incomplete — the
+head named, and nothing filled past it — no gate entry
+standing, a concurrent take). The relay's parked state
+composes by its standing form (GR #1821): a closing
+worker carrying the relay flag triggers no refill, and
+a parked worker is never a candidate. A re-wake of the
+same finish dedupes against the standing outcome row;
+a finish no desk's relation names writes no row and
+stands named in the cycle's result. The loop is
+notice-driven like its siblings: a finish whose notice
+no listener stood for leaves its seat to the desk's
+hand.
+
 What this build does not carry: the live deployment's
 cutover (GR #1769 — no live consumer is swapped and no
 live database is touched here; standing the
