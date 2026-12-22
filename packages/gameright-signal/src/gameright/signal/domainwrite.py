@@ -106,24 +106,25 @@ observed alike, one writer for the one vocabulary — as
 writes on ``workers`` and ``work_records``:
 
 - ``worker.started`` stands the worker's row open (its
-  parent joined by name where the event names one, and
-  where it names none, derived from the event's own
-  ``sub_contact`` — the fold's derivation carried into
-  the writer, GR #1817: the flat emission form carries
-  no parent field, and a desk join that depends on a
-  field one standing form cannot carry seats no worker
-  that form brings) and opens the Job — a work_records
-  row — where the event names an issue the domain
-  tracks; a start naming no tracked issue opens no Job,
-  because the Job's item is a foreign key, not a string.
-  The started event's own moment is the Job's natural
-  key with its worker and issue: a redelivered start
-  opens nothing twice. The derivation joins a row
-  already standing under the desk's name and no other —
-  it mints no root and guesses no parent — and the same
-  derivation runs at the worker's close, so a seat that
-  landed parentless joins its desk when its finish
-  lands.
+  parent joined by name where the event names one) and
+  opens the Job — a work_records row — where the event
+  names an issue the domain tracks; a start naming no
+  tracked issue opens no Job, because the Job's item is
+  a foreign key, not a string. The started event's own
+  moment is the Job's natural key with its worker and
+  issue: a redelivered start opens nothing twice.
+- The desk join (GR #1817): where a started event
+  names no parent, the worker's parent is derived
+  from the event's own ``sub_contact`` — the fold's
+  derivation carried into the writer — joining a row
+  already standing under the desk's name; the
+  derivation mints no root and guesses no parent, and
+  it runs at the worker's close as well, so a seat
+  that landed parentless joins its desk when its
+  finish lands. The flat emission form carries no
+  parent field, and a desk join that depends on a
+  field one standing form cannot carry seats no
+  worker that form brings.
 - ``worker.finished`` closes the worker's standing and
   its open Job (the moment and the outcome stamped
   together, as the schema's CHECK requires; the proof
