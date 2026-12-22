@@ -123,6 +123,20 @@ further panels and a mark on the worker row:
   consumes both from the row as the layer states
   them and derives neither (GR #1818's boundary,
   closed by this build).
+
+The relay (GR #1821) stands in the composition in the
+same form: the workers panel carries the flag the
+asking worker stands under — ``direction_relay_id``,
+and the parked state derived from it in the claims
+idiom under the Author's settled name,
+``direction_requested`` — and the relay panel carries
+the exchanges themselves, one row per entry, the
+unanswered standing open. A worker parked on an
+unanswered relay stands in the prepared document for
+exactly as long as its wait stands, by construction:
+the flag is a column on the row the panel already
+composes, and the entry is a row in the panel beside
+it. No second surface carries the wait.
 """
 
 from __future__ import annotations
@@ -158,6 +172,7 @@ NOTIFIED_TABLES: tuple[str, ...] = (
     "sanitized_texts",
     "deliveries",
     "reconciler_corrections",
+    "relay_entries",
 )
 
 #: The stale age (GR #1365's weighing, carried into
@@ -281,6 +296,8 @@ roots AS (
 SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        w.parent_id, w.level,
        r.desk_id, d.name AS desk_name,
+       w.direction_relay_id,
+       (w.direction_relay_id IS NOT NULL) AS direction_requested,
        w.exit_state,
        mv.stale,
        CASE WHEN mv.stale THEN mv.last_movement END AS stale_since
@@ -288,6 +305,21 @@ FROM workers w
 JOIN roots r ON r.worker_id = w.id
 JOIN workers d ON d.id = r.desk_id
 JOIN standing_worker_movements mv ON mv.worker_id = w.id""",
+    ),
+    (
+        "standing_relay_entries",
+        """CREATE OR REPLACE VIEW standing_relay_entries AS
+SELECT e.id,
+       e.from_worker_id, f.name AS from_worker_name,
+       e.target_worker_id, t.name AS target_worker_name,
+       e.message, e.answer,
+       e.answered_by, a.name AS answered_by_name,
+       e.asked_at, e.answered_at,
+       (e.answered_at IS NULL) AS open
+FROM relay_entries e
+JOIN workers f ON f.id = e.from_worker_id
+JOIN workers t ON t.id = e.target_worker_id
+LEFT JOIN workers a ON a.id = e.answered_by""",
     ),
     (
         "standing_issues",
@@ -591,7 +623,10 @@ SELECT 'state'::text AS panel,
         'corrections', COALESCE((
             SELECT jsonb_agg(row_to_json(v)
                              ORDER BY v.corrected_at DESC, v.id DESC)
-            FROM standing_corrections v), '[]'::jsonb)
+            FROM standing_corrections v), '[]'::jsonb),
+        'relay_entries', COALESCE((
+            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+            FROM standing_relay_entries v), '[]'::jsonb)
     ) AS state"""
 
 # ----------------------------------------------------------------
@@ -624,6 +659,7 @@ PANELS: tuple[tuple[str, str, str], ...] = tuple(
         ("standing_relations", "id"),
         ("standing_conditions", 'condition, "table", row_id'),
         ("standing_corrections", "id"),
+        ("standing_relay_entries", "id"),
     )
 ) + (("presentation_state", "standing_state", "panel"),)
 
@@ -652,19 +688,48 @@ def _matview(name: str, source: str, key: str) -> str:
     )
 
 
+#: Prepared panels whose source view's shape a build
+#: has changed since the panel first stood (GR #1821):
+#: the workers panel gains the relay flag's columns,
+#: appended at its view's end as a standing view's
+#: replacement requires, and the composed document
+#: gains the relay member. A materialized view stands
+#: as first built — it has no OR REPLACE form, and a
+#: refresh recomputes its own stored query — so a
+#: build that changes a panel view's shape re-states
+#: that panel's prepared form in the same act, by
+#: name: the drop stands here in the statements, the
+#: create in :data:`PANELS` below. On a fresh database
+#: the drops are no-ops; on a standing one they are
+#: the shape change's whole adoption act, and the
+#: refresh that follows any write rebuilds the data
+#: the drop let go.
+_RESTATE_PANELS: tuple[str, ...] = (
+    "presentation_workers",
+    "presentation_state",
+)
+
+
 #: The read layer's statements, in standing order: the
 #: notification machinery, the panel views, the
-#: one-read composition, the refresh's record, and the
-#: prepared state built over the composition. The
-#: statements are idempotent re-statements, as the
-#: schema's own are — a materialized view stands as
-#: first built (it has no OR REPLACE form), its
-#: definition the view it prepares, which re-states.
+#: one-read composition, the refresh's record, the
+#: shape-changed panels' re-statement drops
+#: (:data:`_RESTATE_PANELS`), and the prepared state
+#: built over the composition. The statements are
+#: idempotent re-statements, as the schema's own are
+#: — a materialized view stands as first built (it
+#: has no OR REPLACE form), its definition the view
+#: it prepares, which re-states; a panel a build
+#: reshapes is dropped and rebuilt by name, above.
 READ_STATEMENTS: tuple[str, ...] = (
     (_NOTIFY_FUNCTION,)
     + tuple(_notify_trigger(table) for table in NOTIFIED_TABLES)
     + tuple(sql for _, sql in _PANEL_VIEWS)
     + (STANDING_STATE_VIEW, _REFRESH_TABLE)
+    + tuple(
+        f"DROP MATERIALIZED VIEW IF EXISTS {name}"
+        for name in _RESTATE_PANELS
+    )
     + tuple(_matview(name, source, key) for name, source, key in PANELS)
 )
 
@@ -947,6 +1012,12 @@ def read_census(db) -> dict:
                 'total', (SELECT count(*) FROM flag_stops),
                 'open', (SELECT count(*) FROM flag_stops
                          WHERE cleared_at IS NULL)),
+            'relay', jsonb_build_object(
+                'total', (SELECT count(*) FROM relay_entries),
+                'open', (SELECT count(*) FROM relay_entries
+                         WHERE answered_at IS NULL),
+                'parked', (SELECT count(*) FROM workers
+                           WHERE direction_relay_id IS NOT NULL)),
             'figures', COALESCE((
                 SELECT jsonb_object_agg(v.flag, v.hits)
                 FROM standing_figures v), '{}'::jsonb),

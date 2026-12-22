@@ -1,0 +1,41 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainwrite.py"
+  },
+  "after": [
+    "095a6f34f55e0a0f103b5f6df1f646752f7105fdc9b5674c4c0f9fa2884421b2",
+    "b95c5e7ec12cf50de9f8e0883a248652c48a24aa35ecfd1a488137c6194daa86"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainwrite.py",
+    "bytes": 37078,
+    "raises": [
+      {
+        "from": null,
+        "to": 24804,
+        "reason": "GR #1765: the write side of the settled SQL design \u2014 domainwrite.py new, the domainschema parentage completion, its tests, and the signal manual's write-side section; the feature's own substance, no slack to cut",
+        "issue": "#1765"
+      },
+      {
+        "from": 24804,
+        "to": 32284,
+        "reason": "the flat-form parentage cure (GR #1817) grows domainwrite and its suite, and the write-side manual's statement of the derivation",
+        "issue": "#1817"
+      },
+      {
+        "from": 32284,
+        "to": 37078,
+        "reason": "GR #1817 merge-up resolve: the union banks the growth of the landed GR #1823 claim-clear and GR #1818 truth pass standing unbanked from their landings, with this cure's own growth in domainwrite and its suite",
+        "issue": "#1817"
+      },
+      {
+        "from": 24804,
+        "to": 29598,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      }
+    ]
+  }
+}

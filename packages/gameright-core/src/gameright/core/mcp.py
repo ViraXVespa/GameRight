@@ -526,6 +526,11 @@ ACCESS: dict[str, object] = {
     # populate pulls a repo's corpus and lands it in the
     # domain tables; it writes on every act it performs.
     "signal populate": "write",
+    # the relay pair writes on every act: the ask writes
+    # its entry and the asker's flag before its wait
+    # stands, and the answer writes the entry's own row.
+    "signal relay-answer": "write",
+    "signal relay-ask": "write",
     # privacy writes the marks file it derives.
     "signal privacy": "write",
     "signal publish": "write",

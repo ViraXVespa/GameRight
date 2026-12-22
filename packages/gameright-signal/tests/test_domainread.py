@@ -56,7 +56,7 @@ class DomainReadShapeTests(unittest.TestCase):
                 "workers", "issues", "pull_requests", "triggers",
                 "flag_stops", "work_records", "resource_entries",
                 "worktree_entries", "figures", "relations", "state",
-                "conditions", "corrections",
+                "conditions", "corrections", "relay_entries",
             },
         )
 
@@ -81,6 +81,7 @@ class DomainReadShapeTests(unittest.TestCase):
                 "worktree_queue", "work_records", "triggers",
                 "trigger_fires", "flag_stops", "sanitized_texts",
                 "deliveries", "reconciler_corrections",
+                "relay_entries",
             },
         )
 
@@ -269,7 +270,8 @@ class DomainReadPostgresTests(unittest.TestCase):
             set(state),
             {"workers", "issues", "pull_requests", "triggers",
              "flag_stops", "work_records", "resources", "figures",
-             "relations", "conditions", "corrections"},
+             "relations", "conditions", "corrections",
+             "relay_entries"},
         )
         worker = next(w for w in state["workers"] if w["id"] == self.seat)
         self.assertEqual(worker["desk_name"], "GameRight")

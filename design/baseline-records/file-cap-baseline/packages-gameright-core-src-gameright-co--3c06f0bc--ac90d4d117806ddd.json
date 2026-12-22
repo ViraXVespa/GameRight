@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/found.py"
+  },
+  "after": [
+    "4518c2126712b068f2e36a798c54713e9fe1be13e4c196c58975932c460dd961"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/found.py",
+    "bytes": 72643,
+    "raises": [
+      {
+        "from": 71536,
+        "to": 72643,
+        "reason": "the merge-up re-bank: GR #1800's setup-generate staging change (landed in PR #1844) grew core's generate surfaces \u2014 found.py, commitrender.py, generateall.py and its test \u2014 recorded here under its own issue, as the merge-up pair carries it",
+        "issue": "#1800"
+      }
+    ]
+  }
+}

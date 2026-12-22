@@ -47,7 +47,7 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "worktree_queue", "work_records", "triggers",
                 "trigger_fires", "flag_stops", "samples",
                 "sanitized_texts", "deliveries",
-                "reconciler_corrections",
+                "reconciler_corrections", "relay_entries",
             },
         )
 
