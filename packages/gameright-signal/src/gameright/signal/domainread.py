@@ -17,9 +17,9 @@ Does python not have MVVM or something?"):
   journal system retired: ``standing_state`` composing
   workers, items (their claim state read off the issue
   rows), pull requests, triggers, flag stops, the
-  resource panel, and figures in one SELECT, with
-  per-panel views beneath it where a panel reads
-  alone.
+  finished Jobs, the resource panel, and figures in
+  one SELECT, with per-panel views beneath it where a
+  panel reads alone.
 - **The prepared presentation state is what a surface
   draws from.** The ViewModel in the pattern's terms:
   materialized views over the composition, held ready
@@ -79,6 +79,17 @@ reads. ``samples`` stands outside it by design: the
 series is a sibling read with its own cadence, not a
 panel of the composed state, and a sample's landing
 changes nothing a draw binds.
+
+The work_records panel (GR #1786) completes the
+composition as landed: the settled design names the
+Job's record — worker, item, desk and door as they
+stood, started and finished, outcome, proof — as
+what the Board's recently-completed tab reads, and
+the panel stands in its siblings' form, one row per
+finished Job, newest finish first: its plain view,
+its prepared panel, its member in the composed
+document. GR #1732's tab binds the member as it
+stands; no page change rides this build.
 """
 
 from __future__ import annotations
@@ -209,6 +220,26 @@ FROM flag_stops f
 JOIN workers w ON w.id = f.worker_id""",
     ),
     (
+        "standing_work_records",
+        """CREATE OR REPLACE VIEW standing_work_records AS
+SELECT j.id,
+       j.worker_id, w.name AS worker_name,
+       j.issue_id, j.pull_request_id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       COALESCE(i.number, p.number) AS number,
+       COALESCE(i.title, p.title) AS title,
+       j.desk, j.door, j.started_at, j.finished_at,
+       j.outcome, j.proof
+FROM work_records j
+JOIN workers w ON w.id = j.worker_id
+LEFT JOIN issues i ON i.id = j.issue_id
+LEFT JOIN pull_requests p ON p.id = j.pull_request_id
+JOIN repositories r
+  ON r.id = COALESCE(i.repository_id, p.repository_id)
+WHERE j.finished_at IS NOT NULL
+ORDER BY j.finished_at DESC, j.id DESC""",
+    ),
+    (
         "standing_resource_entries",
         """CREATE OR REPLACE VIEW standing_resource_entries AS
 SELECT q.id, q.queue, q.kind, q.state,
@@ -276,6 +307,10 @@ SELECT 'state'::text AS panel,
         'flag_stops', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
             FROM standing_flag_stops v), '[]'::jsonb),
+        'work_records', COALESCE((
+            SELECT jsonb_agg(row_to_json(v)
+                             ORDER BY v.finished_at DESC, v.id DESC)
+            FROM standing_work_records v), '[]'::jsonb),
         'resources', jsonb_build_object(
             'queue', COALESCE((
                 SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
@@ -314,6 +349,7 @@ PANELS: tuple[tuple[str, str, str], ...] = tuple(
         ("standing_pull_requests", "id"),
         ("standing_triggers", "id"),
         ("standing_flag_stops", "id"),
+        ("standing_work_records", "id"),
         ("standing_resource_entries", "id"),
         ("standing_worktree_entries", "id"),
         ("standing_figures", "flag"),
@@ -325,6 +361,15 @@ PANELS: tuple[tuple[str, str, str], ...] = tuple(
 PANEL_NAMES: tuple[str, ...] = tuple(
     name.removeprefix("presentation_") for name, _, _ in PANELS
 )
+
+#: The one panel whose standing order is not its key:
+#: the key stands under the prepared state's unique
+#: index, but the panel reads newest finish first —
+#: the order its view carries and the composed
+#: document's member aggregates in.
+_PANEL_ORDERS: dict[str, str] = {
+    "work_records": "finished_at DESC, id DESC",
+}
 
 
 def _matview(name: str, source: str, key: str) -> str:
@@ -542,7 +587,8 @@ def read_panel(db, panel: str) -> list[dict]:
             + ", ".join(PANEL_NAMES)
         )
     matview, key = entry
-    return _dict_rows(db, f"SELECT * FROM {matview} ORDER BY {key}")
+    order = _PANEL_ORDERS.get(panel, key)
+    return _dict_rows(db, f"SELECT * FROM {matview} ORDER BY {order}")
 
 
 def read_census(db) -> dict:

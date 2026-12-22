@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/surfacemonitor.py"
+  },
+  "after": [
+    "68ca37f260a6d9677d065621421a8d845662d3426fa88fc234b38d67da4d144e",
+    "9753e8be330533f26cb1fcee607067ecd6c1ef8000265a0cec497af831dc6e1f"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/surfacemonitor.py",
+    "bytes": 26432,
+    "raises": [
+      {
+        "from": null,
+        "to": 22533,
+        "reason": "New files over the cap: the Surface Monitor module and its test suite, landed as one build",
+        "issue": "#1724"
+      },
+      {
+        "from": 22533,
+        "to": 26432,
+        "reason": "GR #1772 merge-up: GR #1732's landed growth in the Surface Monitor module and its suite, composed on the merged tree and recorded record by record under the current pair",
+        "issue": "#1772"
+      },
+      {
+        "from": 22533,
+        "to": 26432,
+        "reason": "the work_records panel (GR #1786) grows domainread and its suite; the save also banks the read-edges growth standing unbanked from GR #1732's landing in the same component",
+        "issue": "#1786"
+      }
+    ]
+  }
+}

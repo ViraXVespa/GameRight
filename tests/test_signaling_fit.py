@@ -1731,7 +1731,9 @@ def _record_projection(events: list) -> dict:
 # holding GameRight#9001, gr-beta-seat holding
 # GameRight#9002 and stopped on an approval flag,
 # dd-alpha-seat holding DepthDriver#9001), one worker
-# finished (gr-done-seat, standing nowhere), six open
+# finished (gr-done-seat, standing nowhere — its
+# finished Job on GameRight#9003 standing in the
+# work_records member, GR #1786), six open
 # issues, one open pull request. Frozen here as the
 # layer's output stood; the layer's own suite proves the
 # document's production, this suite proves the page binds
@@ -1743,7 +1745,7 @@ PREPARED_DOCUMENT = json.loads(r'''{
   "keys": [
    "apply"
   ],
-  "refreshed_at": "2026-12-22 11:23:29.304412+00:00"
+  "refreshed_at": "2026-12-22 12:17:28.000425+00:00"
  },
  "state": {
   "figures": {
@@ -1756,7 +1758,7 @@ PREPARED_DOCUMENT = json.loads(r'''{
     "id": 1,
     "open": true,
     "species": "approval",
-    "stopped_at": "2026-12-22T11:23:29.162426+00:00",
+    "stopped_at": "2026-12-22T12:17:27.778283+00:00",
     "tree": "seat/beta",
     "worker_id": 4,
     "worker_name": "gr-beta-seat"
@@ -1766,7 +1768,7 @@ PREPARED_DOCUMENT = json.loads(r'''{
    {
     "blocked_by": null,
     "can_claim": false,
-    "claimed_at": "2026-12-22T11:23:29.106201+00:00",
+    "claimed_at": "2026-12-22T12:17:27.717431+00:00",
     "claimed_by": 3,
     "claimed_by_name": "gr-alpha-seat",
     "id": 1,
@@ -1785,7 +1787,7 @@ PREPARED_DOCUMENT = json.loads(r'''{
    {
     "blocked_by": null,
     "can_claim": false,
-    "claimed_at": "2026-12-22T11:23:29.107834+00:00",
+    "claimed_at": "2026-12-22T12:17:27.718786+00:00",
     "claimed_by": 4,
     "claimed_by_name": "gr-beta-seat",
     "id": 2,
@@ -1841,7 +1843,7 @@ PREPARED_DOCUMENT = json.loads(r'''{
    {
     "blocked_by": null,
     "can_claim": false,
-    "claimed_at": "2026-12-22T11:23:29.150504+00:00",
+    "claimed_at": "2026-12-22T12:17:27.71923+00:00",
     "claimed_by": 5,
     "claimed_by_name": "dd-alpha-seat",
     "id": 5,
@@ -1936,8 +1938,8 @@ PREPARED_DOCUMENT = json.loads(r'''{
      "issue_repository_id": 2,
      "kind": "train",
      "queue": "gpu",
-     "queued_at": "2026-12-22T10:23:29.164333+00:00",
-     "started_at": "2026-12-22T10:33:29.164333+00:00",
+     "queued_at": "2026-12-22T11:17:27.779685+00:00",
+     "started_at": "2026-12-22T11:27:27.779685+00:00",
      "state": "started",
      "worker_id": 5,
      "worker_name": "dd-alpha-seat"
@@ -1951,7 +1953,7 @@ PREPARED_DOCUMENT = json.loads(r'''{
      "issue_repository_id": null,
      "kind": "train",
      "queue": "gpu",
-     "queued_at": "2026-12-22T11:23:29.167008+00:00",
+     "queued_at": "2026-12-22T12:17:27.781794+00:00",
      "started_at": null,
      "state": "queued",
      "worker_id": null,
@@ -1965,9 +1967,28 @@ PREPARED_DOCUMENT = json.loads(r'''{
     "config": {},
     "failed_fires": 1,
     "id": 1,
-    "last_fire_at": "2026-12-22T11:23:29.168565+00:00",
+    "last_fire_at": "2026-12-22T12:17:27.783311+00:00",
     "last_success_at": null,
     "name": "size-sweep"
+   }
+  ],
+  "work_records": [
+   {
+    "desk": "GameRight",
+    "door": "signal.page",
+    "finished_at": "2026-12-22T11:00:00+00:00",
+    "id": 1,
+    "issue_id": 3,
+    "number": 9003,
+    "outcome": "finished",
+    "proof": "PR #9001",
+    "pull_request_id": null,
+    "repo_name": "GameRight",
+    "repo_owner": "ViraXVespa",
+    "started_at": "2026-12-22T10:00:00+00:00",
+    "title": "The read layer carries no completed-work panel",
+    "worker_id": 6,
+    "worker_name": "gr-done-seat"
    }
   ],
   "workers": [
@@ -5509,18 +5530,42 @@ class SignalingFitTests(unittest.TestCase):
                 "document.querySelector("
                 "'#boardslot .btable td.bnum').textContent")
             self.assertEqual(first, "#9001")
-            # The completed tab states its case in plain
-            # words: the read layer carries no completed-
-            # work panel yet (GR #1786), and the tab reads
-            # it when it lands — no completed work is
-            # derived off rows that carry no completion
-            # moment.
+            # The completed tab binds the work_records
+            # member the read layer now carries (GR #1786):
+            # the finished Job stands as its row — worker,
+            # item, desk and door as they stood, its finish
+            # and outcome — and the tab's stated-absence
+            # form stands nowhere.
             page.click("#boardslot .btabs button >> nth=1")
             page.wait_for_timeout(300)
-            text = page.evaluate(
-                "document.getElementById('boardslot').textContent")
-            self.assertIn("GR #1786", text)
-            self.assertIn("no completed-work panel yet", text)
+            done = page.evaluate("""() => {
+              const slot = document.getElementById('boardslot');
+              return {
+                text: slot.textContent,
+                rows: [...slot.querySelectorAll('.btable tr')]
+                  .filter(tr => tr.querySelector('td'))
+                  .map(tr => [...tr.querySelectorAll('td')]
+                    .map(td => td.textContent)),
+                headers: [...slot.querySelectorAll('.btable th')]
+                  .map(th => th.textContent)
+              };
+            }""")
+            self.assertNotIn("no completed-work panel yet",
+                             done["text"])
+            self.assertEqual(done["headers"],
+                             ["Worker", "Item", "Desk", "Door",
+                              "Finished", "Outcome"])
+            self.assertEqual(len(done["rows"]), 1)
+            row = done["rows"][0]
+            self.assertEqual(row[0], "gr-done-seat")
+            self.assertEqual(
+                row[1],
+                "GameRight#9003 — The read layer carries no"
+                " completed-work panel")
+            self.assertEqual(row[2], "GameRight")
+            self.assertEqual(row[3], "signal.page")
+            self.assertNotEqual(row[4], "—")
+            self.assertEqual(row[5], "finished")
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])
