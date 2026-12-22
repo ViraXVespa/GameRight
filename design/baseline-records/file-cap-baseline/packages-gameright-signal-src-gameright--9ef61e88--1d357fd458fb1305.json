@@ -1,0 +1,40 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domaininit.py"
+  },
+  "after": [
+    "516dca59d1b7d91efa0470f118b399c056ac44c73248d968cc6b73b180970635"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domaininit.py",
+    "bytes": 26392,
+    "raises": [
+      {
+        "from": null,
+        "to": 21359,
+        "reason": "GR #1772: the corpus-population build \u2014 domaininit.py and its suite are the build's new substance, and the signal component's forked heads (GR #1765's and GR #1766's concurrent raises) stand resolved in this act",
+        "issue": "#1772"
+      },
+      {
+        "from": 21359,
+        "to": 22001,
+        "reason": "The GR #1769 cutover batch: the serve's domain mode grows the signal package (publish, domainwrite, domaininit, commands, the new domainserve suite; the signal component total follows), and GR #1758's denomination cure, carried in the same batch, lengthens docs/signal.md and the stated surfaces it touches (journal, journal_postgres, setup, definitions; the guides total follows the doc)",
+        "issue": "#1769"
+      },
+      {
+        "from": 22001,
+        "to": 25715,
+        "reason": "GR #1801: the corpus fetcher's cursor walk \u2014 the Link-header following, its plain-words refusals, and the boundary specimen's statement in domaininit.py and its suite",
+        "issue": "#1801"
+      },
+      {
+        "from": 25715,
+        "to": 26392,
+        "reason": "file-cap",
+        "issue": "#1805"
+      }
+    ]
+  }
+}
