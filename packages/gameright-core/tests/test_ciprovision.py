@@ -44,6 +44,16 @@ SPEC = Provisioning(
     ("viewer",),
 )
 CARRIED_IF = "if: steps.affected_tests_carry.outputs.carried == 'true'"
+# The classify form's conditions (issue #1734): the gated
+# job's steps stand down on the change set's
+# classification, and its closing step reports the
+# stood-down sentence on the classification's other side.
+CLASSIFY_IF = "if: needs.changes.outputs.tests == 'true'"
+CLASSIFY_DOWN_IF = "if: needs.changes.outputs.tests != 'true'"
+CLASSIFY_CARRIED_IF = (
+    "if: needs.changes.outputs.tests == 'true' && "
+    "steps.affected_tests_carry.outputs.carried == 'true'"
+)
 
 COUPLED_FORM = CoupledForm(
     repository="ViraXVespa/GameRight",
@@ -311,11 +321,22 @@ class RenderTests(unittest.TestCase):
                 "Restore the apt package archive cache",
                 "Install the declared external deps (deps.toml)",
                 "Run the affected tests",
+                "Report the stood-down selection",
             ],
         )
-        # Unconditional, like the home fetch and run.
-        for step in steps:
-            self.assertNotIn("if:", step)
+        # Conditioned on the classification, like the home
+        # fetch and run (issue #1734): every step stands
+        # down inside the job when the change stands in
+        # the no-tests class, and the closing step reports
+        # the stood-down sentence on the other side of the
+        # same condition. Before the classify form this
+        # loop asserted the steps unconditional; the home
+        # form's no-probe doctrine stands — no condition
+        # here names a probe's output.
+        for step in steps[:-1]:
+            self.assertIn(CLASSIFY_IF, step)
+            self.assertNotIn("outputs.carried", step)
+        self.assertIn(CLASSIFY_DOWN_IF, steps[-1])
         # The step-ordering pin over this job (issue #259).
         classes = work_classes(steps, home_step_kind)
         self.assertEqual(classes, sorted(classes))
@@ -350,22 +371,38 @@ class RenderTests(unittest.TestCase):
         self.assertLess(probe, head)
         self.assertLess(head, fetch)
         self.assertLess(fetch, run)
-        # Every provisioning step stands down on the probe.
-        for step in steps[head:]:
+        # Every provisioning step stands down on the probe —
+        # since issue #1734 under the combined condition:
+        # the classification releases the step too, so the
+        # probe's verdict stands as the condition's second
+        # conjunct. The closing stood-down step is the one
+        # step past the run, on the classification's other
+        # side.
+        for step in steps[head:-1]:
             if "actions/checkout@" in step:
                 continue
-            self.assertIn(CARRIED_IF, step, step)
+            self.assertIn(CLASSIFY_CARRIED_IF, step, step)
+        self.assertIn("Report the stood-down selection", names[-1])
+        self.assertIn(CLASSIFY_DOWN_IF, steps[-1])
         classes = work_classes(steps, step_kind)
         self.assertEqual(classes, sorted(classes))
 
-    def test_the_coupled_job_provisions_unconditional(self):
+    def test_the_coupled_job_provisions_on_the_classification(self):
+        # This test stood as ..._provisions_unconditional
+        # until issue #1734: the coupled job's steps carried
+        # no condition because the coupled form has no carry
+        # probe. The classify form conditions them on the
+        # classification instead — the no-probe doctrine
+        # this test guards stands (no step names a probe's
+        # output), and the run carries the classify
+        # condition like every step of the job.
         steps = self.affected_steps(COUPLED_FORM)
         text = "\n".join(steps)
         self.assertIn("apt-get install", text)
         self.assertIn("godotengine/godot/releases", text)
         self.assertNotIn("outputs.carried", text)
         run = next(s for s in steps if "Run the affected" in s)
-        self.assertNotIn("if:", run)
+        self.assertIn(CLASSIFY_IF, run)
 
     def test_no_provisioning_no_steps(self):
         for provisioning in (None, EMPTY_PROVISIONING):

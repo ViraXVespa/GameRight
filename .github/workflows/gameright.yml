@@ -14,6 +14,21 @@
 # The version each job reports is the checkout's, with
 # its head.
 #
+# This workflow carries the classify form (issue #1734):
+# a `changes` job diffs each pull request against its
+# base and classifies the changed paths, and the
+# suite-running job's steps stand down inside it when
+# the change stands entirely in the no-tests class
+# (words and generated surfaces). The classification is
+# fail-safe — a non-pull-request event, an underivable
+# or empty change set, or a change to the gating's own
+# inputs stands the full run — and no trigger `paths:`
+# filter stands anywhere: the scoping lives inside the
+# run, so a required context is never starved by a
+# workflow that never starts, and the gated job always
+# runs, its closing step reporting a stood-down
+# sentence as its pass (issue #1416).
+#
 # Trigger discipline (issue #1010): the pull_request
 # trigger names no branch filter, so a stacked pull
 # request (one based on another pull request's branch)
@@ -36,6 +51,140 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Classify the change set
+    runs-on: ubuntu-latest
+    outputs:
+      tests: ${{ steps.classify.outputs.tests }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Classify the changed paths
+        id: classify
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          python3 - <<'PYEOF'
+          import fnmatch
+          import os
+          import subprocess
+          import sys
+          
+          
+          def emit(name, value):
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+                  fh.write(f"{name}={value}\n")
+          
+          
+          def summarize(lines):
+              target = os.environ.get("GITHUB_STEP_SUMMARY")
+              if target:
+                  with open(target, "a", encoding="utf-8") as fh:
+                      fh.write("\n".join(lines) + "\n")
+          
+          
+          def all_on(reason):
+              emit("tests", "true")
+              summarize([
+                  "## Change set: the full run stands",
+                  "",
+                  reason,
+                  "",
+                  "The gated job runs in full (issue #1734: the "
+                  "classification scopes pull requests only; the "
+                  "push-to-default-branch full run is the standing "
+                  "backstop).",
+              ])
+              print(reason)
+          
+          
+          event = os.environ.get("EVENT_NAME", "")
+          base_ref = os.environ.get("BASE_REF", "")
+          if event != "pull_request" or not base_ref:
+              all_on(
+                  f"The event is {event or 'unnamed'}, not a pull "
+                  "request: there is no base to scope against."
+              )
+              sys.exit(0)
+          
+          proc = subprocess.run(
+              ["git", "diff", "--name-only", f"origin/{base_ref}...HEAD"],
+              capture_output=True, text=True,
+          )
+          changed = [line for line in proc.stdout.splitlines() if line]
+          if proc.returncode != 0 or not changed:
+              all_on(
+                  "The change set could not be derived, or names "
+                  "nothing: the run stands full rather than scoped "
+                  "on a guess."
+              )
+              sys.exit(0)
+          
+          # A change to the gating's own inputs — the workflows
+          # themselves, the build declarations the derivation
+          # reads, the derivation's own declaration — forces
+          # everything on: the derivation cannot judge its own
+          # change, so the full run stands. The lists mirror the
+          # derivation's declared defaults (gameright prove
+          # affected-tests' full triggers and no-tests classes,
+          # read through its matching: a trailing slash is a
+          # prefix, a star is a glob, anything else is exact).
+          FULL_TRIGGERS = (
+              ".github/workflows/", "pyproject.toml", "setup.cfg",
+              "design/affected.yaml",
+          )
+          NO_TESTS = ("docs/", "*.md", "changelog/", ".gitignore", "LICENSE")
+          
+          
+          def matches(path, pattern):
+              if pattern.endswith("/"):
+                  return path.startswith(pattern)
+              if "*" in pattern:
+                  return fnmatch.fnmatch(path, pattern)
+              return path == pattern
+          
+          
+          full = any(
+              matches(p, pattern) for p in changed for pattern in FULL_TRIGGERS
+          )
+          tests = full or not all(
+              any(matches(p, pattern) for pattern in NO_TESTS) for p in changed
+          )
+          emit("tests", "true" if tests else "false")
+          
+          lines = [
+              "## Change set: classification (issue #1734)",
+              "",
+              f"{len(changed)} changed path(s) against "
+              f"`origin/{base_ref}`"
+              + ("; a full trigger stands among them." if full else "."),
+              "",
+              "- affected-tests: **"
+              + ("runs" if tests else "STOOD DOWN")
+              + "** — it runs the suites the change's selection "
+              "names; the change "
+              + (
+                  "carries paths outside the no-tests class (words "
+                  "and generated surfaces), so the selection runs."
+                  if tests
+                  else "stands entirely in the no-tests class "
+                  "(words and generated surfaces: docs, markdown, "
+                  "the changelog pool, repo meta), so no suite "
+                  "judges it and the job's steps stand down "
+                  "inside it."
+              ),
+              "",
+              "A stood-down job still runs and reports: its steps "
+              "stand down inside it and its closing step reports "
+              "the stood-down sentence as its pass, so a required "
+              "context is never left skipped (issue #1416).",
+          ]
+          summarize(lines)
+          print("\n".join(lines))
+          PYEOF
+
   changelog:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -507,13 +656,17 @@ jobs:
 
   affected-tests:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    needs: changes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        if: needs.changes.outputs.tests == 'true'
       - uses: actions/setup-python@v5
+        if: needs.changes.outputs.tests == 'true'
         with:
           python-version: "3.12"
       - name: Restore the pip download cache
+        if: needs.changes.outputs.tests == 'true'
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
@@ -521,6 +674,7 @@ jobs:
           restore-keys: |
             pip-${{ runner.os }}-gameright-
       - name: Install gameright (this checkout)
+        if: needs.changes.outputs.tests == 'true'
         run: |
           src="$RUNNER_TEMP/gameright-checkout"
           mkdir -p "$src"
@@ -528,6 +682,7 @@ jobs:
           cp pyproject.toml README.md LICENSE "$src/"
           ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
       - name: Report the installed gameright version
+        if: needs.changes.outputs.tests == 'true'
         run: |
           resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
           head="$(git rev-parse HEAD)"
@@ -541,10 +696,12 @@ jobs:
             echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Name the runner image (for the apt cache key)
+        if: needs.changes.outputs.tests == 'true'
         id: runner-image
         run: |
           echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
       - name: Fetch the base ref for the diff
+        if: needs.changes.outputs.tests == 'true'
         env:
           BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
           HEAD_REF: ${{ github.ref }}
@@ -572,11 +729,13 @@ jobs:
           done
           echo "merge-base $base...HEAD = $prev"
       - name: Restore the Godot archive cache
+        if: needs.changes.outputs.tests == 'true'
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/godot-cache
           key: godot-${{ runner.os }}-4.7.2
       - name: Install Godot (deps.toml)
+        if: needs.changes.outputs.tests == 'true'
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/4.7.2-stable"
@@ -596,21 +755,32 @@ jobs:
           echo "GODOT_BIN=$install_dir/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
           "$install_dir/Godot_v4.7.2-stable_linux.x86_64" --version
       - name: Restore the apt package archive cache
+        if: needs.changes.outputs.tests == 'true'
         uses: actions/cache@v4
         with:
           path: .apt-cache
           key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-fontconfig-tesseract-ocr-xvfb
       - name: Install the declared external deps (deps.toml)
+        if: needs.changes.outputs.tests == 'true'
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
           sudo apt-get update
           sudo apt-get install -y -o Dir::Cache::Archives="$GITHUB_WORKSPACE/.apt-cache" ffmpeg fontconfig tesseract-ocr xvfb
           sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/.apt-cache"
       - name: Run the affected tests
+        if: needs.changes.outputs.tests == 'true'
         env:
           BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
         run: |
           gameright prove affected-tests --root . --base "$BASE_REF" --pr --run
+      - name: Report the stood-down selection
+        if: needs.changes.outputs.tests != 'true'
+        run: |
+          echo "affected-tests stands down on the classification: this change stands entirely in the no-tests class (words and generated surfaces), so no suite judges it (issue #1734)."
+          {
+            echo "## affected-tests: stood down on the classification"
+            echo "The changes job classified this change entirely in the no-tests class — docs, markdown, the changelog pool, repo meta — so the selection has nothing to run. The job itself ran and reports this sentence as its pass: a required context is never left skipped (issue #1416)."
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # No workflows job of its own (issue #738): the generated
   # workflows (.github/workflows/gameright.yml and the sweep
