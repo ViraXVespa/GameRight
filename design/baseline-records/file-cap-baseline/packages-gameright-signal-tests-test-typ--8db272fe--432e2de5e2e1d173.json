@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_typedstore.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_typedstore.py",
+    "bytes": 14874,
+    "raises": [
+      {
+        "from": null,
+        "to": 14874,
+        "reason": "GR #1687: the typed store's transaction cure in GR #1685's proven form and its DSN-gated proof tests \u2014 the module's growth banked with its tests",
+        "issue": "#1687"
+      }
+    ]
+  }
+}
