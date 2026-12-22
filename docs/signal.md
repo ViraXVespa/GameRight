@@ -1958,7 +1958,14 @@ so the same record read twice keys identically. What a
 record means — the lifecycle the Monitor derives from
 session data — is GR #1724's build on the ingestion
 driver's shape; the response machinery that answers a
-notice is GR #1725's build on the notice form. The process
+notice is GR #1725's build on the notice form. The second
+driver set is Grok Build's (`grokdriver`, GR #1749): the
+Monitor's Grok driver standing under the same interface,
+its records made ingestible in the same form and its
+factory registered beside Muse's, so the app polls the
+Grok store as it polls Muse's sessions; it carries the
+ingestion half only, no realization driver standing for
+the surface yet. The process
 form stands as `gameright signal adapter` (one cycle), and
 the module's `main` with `--interval` stands as the
 per-surface process.
