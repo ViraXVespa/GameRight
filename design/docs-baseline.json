@@ -1181,7 +1181,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 101482,
+    "bytes": 102649,
     "raises": [
       {
         "from": null,
@@ -1590,6 +1590,12 @@
         "to": 101482,
         "reason": "The Surface Monitor's denomination added to docs/signal.md (GR #1724)",
         "issue": "#1724"
+      },
+      {
+        "from": 101482,
+        "to": 102649,
+        "reason": "docs-size",
+        "issue": "#1742"
       }
     ]
   },
@@ -2273,7 +2279,7 @@
   },
   {
     "component": "guides",
-    "bytes": 916417,
+    "bytes": 917584,
     "raises": [
       {
         "from": null,
@@ -3204,6 +3210,12 @@
         "to": 916417,
         "reason": "landing union growth: the classify form's manual statement joined with main's Surface Monitor manual growth, re-derived at landing",
         "issue": "#1734"
+      },
+      {
+        "from": 916417,
+        "to": 917584,
+        "reason": "docs-size",
+        "issue": "#1742"
       }
     ]
   },
