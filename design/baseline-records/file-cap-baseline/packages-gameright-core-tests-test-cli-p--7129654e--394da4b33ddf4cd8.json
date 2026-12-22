@@ -1,0 +1,40 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/tests/test_cli.py"
+  },
+  "after": [
+    "3f81f85400b06b36a28acab558b5e7adcd7e229bfb191a8de0214e11b967750c"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_cli.py",
+    "bytes": 22103,
+    "raises": [
+      {
+        "from": 18965,
+        "to": 19003,
+        "reason": "GR #1665's build (commit 9c1f2406, landed by direct push) grew the core component by 29,762 bytes \u2014 mcpfresh.py, mcpfreshcmd.py, the mcp.py and readonly.py changes and their tests \u2014 with no banking act of its own; banked here at PR #1674's landing under the desk's banking direction",
+        "issue": "#1665"
+      },
+      {
+        "from": 18965,
+        "to": 19003,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      },
+      {
+        "from": 19003,
+        "to": 19074,
+        "reason": "Banked in this change against current main's records at the merge-up landing: main's landings under this open branch grew test_cli.py on their own records (the tests-leg and serve-open suites' standing text), and this change's own count-chain record for the retired warm-venv surface composes in the same file; the composed size is banked here under this landing's pair, and the kill's shrinks (definitions.py, mcp.py, readonly.py, test_federation.py, docs/setup.md) bank down in the same save.",
+        "issue": "#1480"
+      },
+      {
+        "from": 19074,
+        "to": 22103,
+        "reason": "GR #1809: the argparse help escape at the CLI boundary (cli.py) and its specimens (test_cli.py) \u2014 deliberate growth under the card",
+        "issue": "#1809"
+      }
+    ]
+  }
+}

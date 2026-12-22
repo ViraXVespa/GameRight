@@ -440,5 +440,73 @@ class ParserShapeTests(unittest.TestCase):
             self.assertEqual(sorted(command_action.choices), expected)
 
 
+class ArgparseHelpEscapingTests(unittest.TestCase):
+    """A definition's help is the reader's text; argparse alone
+    %-interpolates it (issue #1809).
+
+    The media frames definition carries a bare percent ("25%").
+    Handed to argparse as-is, the string kept the whole CLI from
+    starting under Python 3.15, whose argparse validates help
+    strings when the parser is built — and under the standing
+    interpreters it died later, when that command's help was
+    displayed. The escape lives at the boundary (cli._argparse_help):
+    the parser builds, the help renders, and the percent reads
+    single — while the listing, catalog and MCP surfaces, which
+    print the definition raw, never see an escape at all.
+    """
+
+    def _registry(self) -> Registry:
+        registry = Registry()
+        registry.register(
+            Command(
+                name="frames",
+                group="media",
+                help="Sample stills from a clip (head/mid/tail by default; or 25%, 12.5s, f40) — one PNG and one manifest line per position.",
+                handler="fake_toolset:frames",
+                args=(
+                    Arg("clip", kind="positional", help="The clip."),
+                    Arg("at", many=True, help="Position: head, mid, tail, 25%, 12.5s or f40; repeatable."),
+                ),
+            )
+        )
+        return registry
+
+    def test_bare_percent_help_builds_and_renders_single(self):
+        parser = cli.build_parser(self._registry())
+        stream = io.StringIO()
+        with contextlib.redirect_stdout(stream):
+            with self.assertRaises(SystemExit) as caught:
+                parser.parse_args(["media", "frames", "--help"])
+        self.assertEqual(caught.exception.code, 0)
+        rendered = stream.getvalue()
+        self.assertIn("25%", rendered)
+        self.assertNotIn("25%%", rendered)
+
+    def test_the_escape_doubles_bare_percents_only(self):
+        self.assertEqual(cli._argparse_help("or 25%, 12.5s"), "or 25%%, 12.5s")
+        self.assertEqual(cli._argparse_help("%(prog)s at 25%"), "%(prog)s at 25%%")
+        self.assertEqual(cli._argparse_help("no percents"), "no percents")
+
+    @requires_full_surface
+    def test_every_registered_help_builds_and_renders(self):
+        # The registry-wide specimen: the full parser builds and
+        # every group and command help formats without raising,
+        # so a bare percent in any definition — present or future —
+        # is caught here rather than at a user's terminal.
+        parser = cli.build_parser(load_registry())
+        stack = [parser]
+        rendered = []
+        while stack:
+            current = stack.pop()
+            rendered.append(current.format_help())
+            for action in current._actions:
+                choices = getattr(action, "choices", None)
+                if isinstance(choices, dict):
+                    stack.extend(choices.values())
+        joined = "".join(rendered)
+        self.assertIn("25%", joined)
+        self.assertNotIn("25%%", joined)
+
+
 if __name__ == "__main__":
     unittest.main()

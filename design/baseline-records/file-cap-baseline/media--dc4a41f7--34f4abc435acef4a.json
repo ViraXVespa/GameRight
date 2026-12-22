@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "media"
+  },
+  "after": [
+    "4cb389d31073d059ef622f78b0794605770edac421ca578eed64ebcf95a67b0b"
+  ],
+  "entry": {
+    "component": "media",
+    "bytes": 502789,
+    "raises": [
+      {
+        "from": 501914,
+        "to": 502789,
+        "reason": "GR #1809: the argparse help escape at the CLI boundary (cli.py) and its specimens (test_cli.py) \u2014 deliberate growth under the card",
+        "issue": "#1809"
+      }
+    ]
+  }
+}

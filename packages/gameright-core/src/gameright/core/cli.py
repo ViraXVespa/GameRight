@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import re
 import sys
 from pathlib import Path
 from typing import TextIO
@@ -40,6 +41,31 @@ from .registry import (
 
 _PY_TYPES = {"str": str, "int": int, "float": float}
 
+_BARE_PERCENT = re.compile(r"%(?!\()")
+
+
+def _argparse_help(text: str) -> str:
+    """Escape a definition's help text for the argparse slots
+    that %-interpolate what they are handed.
+
+    A definition's help is the reader's text, shared verbatim by
+    the command listing, the catalog and the MCP descriptions;
+    argparse alone expands it as a format string in its help
+    slots (an argument's help, a subcommand's entry in its
+    group's listing), where a literal percent must stand
+    doubled — and Python 3.15 validates those strings when the
+    parser is built, so a bare percent handed over as-is keeps
+    the whole CLI from starting (issue #1809). The escape lives
+    here, at the boundary: a ``%(name)s`` interpolation a
+    definition intends keeps its form, every other percent is
+    doubled, and argparse renders the reader's text back
+    exactly. Descriptions are not a help slot — argparse neither
+    validates nor expands them (a bare percent there builds and
+    renders as written on 3.15 too) — so they pass raw, at the
+    call sites below.
+    """
+    return _BARE_PERCENT.sub("%%", text)
+
 
 def _add_arg(parser: argparse.ArgumentParser, arg: Arg) -> None:
     py_type = _PY_TYPES[arg.type]
@@ -53,9 +79,9 @@ def _add_arg(parser: argparse.ArgumentParser, arg: Arg) -> None:
             extra = {"nargs": "?"}
         else:
             extra = {}
-        parser.add_argument(arg.name, type=py_type, help=arg.help, choices=choices, **extra)
+        parser.add_argument(arg.name, type=py_type, help=_argparse_help(arg.help), choices=choices, **extra)
     elif arg.kind == "flag":
-        parser.add_argument(f"--{arg.name}", action="store_true", help=arg.help)
+        parser.add_argument(f"--{arg.name}", action="store_true", help=_argparse_help(arg.help))
     elif arg.many:  # repeatable option: each use appends one value
         parser.add_argument(
             f"--{arg.name}",
@@ -63,7 +89,7 @@ def _add_arg(parser: argparse.ArgumentParser, arg: Arg) -> None:
             type=py_type,
             default=None,
             required=arg.required,
-            help=arg.help,
+            help=_argparse_help(arg.help),
             choices=choices,
             action="append",
         )
@@ -74,7 +100,7 @@ def _add_arg(parser: argparse.ArgumentParser, arg: Arg) -> None:
             type=py_type,
             default=arg.default,
             required=arg.required,
-            help=arg.help,
+            help=_argparse_help(arg.help),
             choices=choices,
         )
 
@@ -87,11 +113,13 @@ def build_parser(registry: Registry) -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"gameright {__version__}")
     group_sub = parser.add_subparsers(dest="group")
     for group, purpose in registry.groups():
-        group_parser = group_sub.add_parser(group, help=purpose, description=purpose)
+        group_parser = group_sub.add_parser(
+            group, help=_argparse_help(purpose), description=purpose
+        )
         command_sub = group_parser.add_subparsers(dest="command")
         for command in registry.commands(group):
             command_parser = command_sub.add_parser(
-                command.name, help=command.help, description=command.help
+                command.name, help=_argparse_help(command.help), description=command.help
             )
             for arg in command.args:
                 _add_arg(command_parser, arg)
