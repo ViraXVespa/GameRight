@@ -16,7 +16,7 @@ import json
 import re
 import shutil
 import subprocess
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NamedTuple
@@ -238,6 +238,31 @@ def _git(
     except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
         return 1, "", ""
     return proc.returncode, proc.stdout, proc.stderr
+
+
+def _ignored_paths(root: Path, rels: Iterable[str]) -> set[str]:
+    """The paths among ``rels`` the tree's ignore rules keep
+    out of the index (issue #1800).
+
+    Read through ``git check-ignore`` in its index-aware
+    form: a tracked path is never reported, however its name
+    matches a pattern — the ignore rules bind the untracked
+    alone — so the set this returns is exactly the set a
+    ``git add`` naming every path at once would refuse over:
+    a derived output standing unversioned under issue #1747's
+    settled form (the baselines' JSON fold, the registry's
+    machine-read catalogue, the showcase site) is reported,
+    and every tracked surface beside it is not. A read git
+    cannot give degrades to the empty set on the runner's
+    standing contract: the caller stages as it staged before
+    this read existed, and a refusal there reports itself as
+    it always has.
+    """
+    rels = sorted(set(rels))
+    if not rels:
+        return set()
+    _code, out, _err = _git(root, "check-ignore", "--", *rels)
+    return {line for line in out.splitlines() if line}
 
 
 # ---------------------------------------------------------------------------
