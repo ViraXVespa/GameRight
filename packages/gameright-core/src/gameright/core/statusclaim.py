@@ -182,7 +182,10 @@ def run_claim(
         # The board's declared form chooses the acts
         # (issue #1460): on an assignment-form board the
         # claim stands in the assignment field and the
-        # journal, and the comment form's acts never run.
+        # journal's derivation, and the comment form's
+        # acts never run — the form's own hand acts
+        # retired with GR #1729, and run_act carries the
+        # retirement's refusal.
         from . import statusclaimassign
 
         return statusclaimassign.run_act(

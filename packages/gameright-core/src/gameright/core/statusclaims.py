@@ -123,25 +123,35 @@ keyed from the issue's derivation record — is
 ``gameright status claim`` (``statusclaim``); this
 module remains the reader both acts are judged by.
 
-**The assignment form (issue #1460).** A board whose
-declared claims form is ``assignment`` carries its claims
-in the issue's assignment field and the journal's claim
-events instead of comments: the field carries THAT the
-issue is held (it names the acting account, never the
-holder), and the journal's ``claim.taken`` /
-``claim.released`` events are the holder record.
+**The assignment form (issue #1460, re-homed
+GR #1729).** A board whose declared claims form is
+``assignment`` carries its claims in the issue's
+assignment field and the journal's claim derivation
+instead of comments. Under GR #1729 the derivation is
+the holder record: a claim is effected programmatically
+when the journal event that triggers work on the issue
+lands — the worker's start — and stands in the
+journal's own projection until the worker's finish,
+departure or death releases it; there is no separate
+claims ledger and no hand act appends one. The
+assignment field is corroboration, not a constituent:
+it carries THAT the issue is held (it names the acting
+account, never the holder), and a derived hold stands
+whether or not the field was set.
 ``issue_ledger_assignment`` is this module's reader of
 that carriage — the same verdicts, computed from the
-assignment field joined with the journal leg's events
-(``statusclaimjournal``): a hold stands while the
-assignment stands and its activity stands within the
-window; a dead hold under a standing assignment is the
-lapse residue and the assignment an **assignment
-fossil**; an assignment with no journal hold reads
-**unrecorded**, or **scan-bounded** where fresh board
-activity stands inside the window — the journal read is
-the serve's composed read over its stated window, and
-no machinery acts over a hold it cannot see whole. An
+journal leg's standing claims (``statusclaimjournal``)
+joined with the board's assignment fields: a hold
+stands while its activity stands within the window; a
+dead hold under a standing assignment is the lapse
+residue and the assignment an **assignment fossil**; an
+assignment with no derived hold reads **unrecorded** (a
+hand-set assignee the journal never effected). The
+journal read is the serve's composed read of the
+derivation — whole by construction, no scan and no
+window — so the windowed read's **scan-bounded** state
+retired with it: no hold stands beyond the read's span,
+because the read has no span to stand beyond. An
 assignment board whose journal cannot be read stands
 unverified, never zero.
 
@@ -732,7 +742,8 @@ def issue_ledger(
 # ---------------------------------------------------------------------------
 # one issue's ledger entry under the assignment form (issue
 # #1460): the board's assignment joined with the journal's
-# claim events. Pure over the records it is handed.
+# standing claims (GR #1729). Pure over the records it is
+# handed.
 # ---------------------------------------------------------------------------
 
 
@@ -740,39 +751,40 @@ def issue_ledger_assignment(
     number: int,
     comments: object,
     assignees: object,
-    journal_events: list[dict],
+    journal_claims: list[dict],
     prs: list[dict],
     moment: datetime,
 ) -> dict | None:
     """One open issue's ledger entry under the assignment
     form, or None when the issue carries neither an
-    assignment nor a journal hold. ``assignees`` is the
+    assignment nor a derived hold. ``assignees`` is the
     issue's assignment field as gh returns it (a list of
-    login records); ``journal_events`` is this issue's
-    claim events from the journal leg's read, in the
-    shape ``statusclaimjournal`` normalizes (agent, row,
-    batch, door, kind, at, seq).
+    login records); ``journal_claims`` is this issue's
+    standing claims from the journal leg's read, in the
+    shape ``statusclaimjournal`` normalizes (agent, door,
+    at, seq) — the journal's claim derivation (GR #1729):
+    the claims that stand now, each effected by the
+    journal event that triggered its work. There is no
+    event history to fold: a released hold is absent,
+    not closed, so this reader reports no released
+    claims and no supersessions.
 
-    The fold: a ``claim.taken`` opens its agent's hold, a
-    ``claim.released`` closes the agent's open hold, and
-    the entry reports each agent's latest hold — the
-    comment form's supersession convention, carried over.
-    A hold is **standing** while the assignment stands
-    and its last activity (the claim itself, any later
-    non-machinery comment, its referencing PRs) stands
-    within the lapse window; two standing holds collide,
-    the earliest standing. A hold with no release whose
-    window closed, or whose assignment fell, is the
-    claim-lapse residue: it reads **lapsed**, derived
-    here from the journal's events against the
-    assignment field — named by the derivation, never
+    A derived hold is **standing** while its last
+    activity (the claim itself, any later non-machinery
+    comment, its referencing PRs) stands within the
+    lapse window — the assignment field corroborates
+    but does not constitute the hold, so a hold stands
+    on the derivation alone. (The derivation itself
+    holds at most one claim per issue, so the collision
+    verdict cannot arise from this source; the state
+    stands in the vocabulary for the comment form.) A
+    hold whose window closed is the claim-lapse residue:
+    it reads **lapsed**, named by the derivation, never
     cleared by hand. An assignment standing with no
-    journal hold at all is **unrecorded** (a hand-set
+    derived hold at all is **unrecorded** (a hand-set
     assignee: held on the board, its holder unknown to
-    the journal) — or **scan-bounded** where fresh board
-    activity stands inside the window, the reading that
-    says the holder may stand beyond the journal scan's
-    span and no machinery acts over it."""
+    the journal — the journal never effected a claim
+    for it)."""
     if not isinstance(comments, list):
         comments = []
     activity: list[datetime] = []
@@ -792,51 +804,9 @@ def issue_ledger_assignment(
             for a in assignees
         )
     )
-    holds: dict[str, list[dict]] = {}
-    open_hold: dict[str, dict] = {}
-    for event in sorted(journal_events, key=lambda e: e["seq"]):
-        agent = event["agent"]
-        if event["kind"] == "claim.taken":
-            hold = {
-                "agent": agent,
-                "row": event["row"],
-                "batch": event["batch"],
-                "door": event["door"],
-                "claimed_at": event["at"],
-                "released_at": None,
-            }
-            holds.setdefault(agent, []).append(hold)
-            open_hold[agent] = hold
-        else:
-            hold = open_hold.pop(agent, None)
-            if hold is not None:
-                hold["released_at"] = event["at"]
     claims: list[dict] = []
-    for agent, own in holds.items():
-        hold = own[-1]
-        claimed_at = hold["claimed_at"]
-        base = {
-            "agent": agent,
-            "row": hold["row"],
-            "batch": hold["batch"],
-            "door": hold["door"],
-            "date": claimed_at.date().isoformat(),
-            "since": _iso(claimed_at),
-            "claimed_at": _iso(claimed_at),
-            "blocks": 1,
-            "superseded": len(own) - 1,
-            "prs": [],
-        }
-        if hold["released_at"] is not None:
-            claims.append(
-                {
-                    **base,
-                    "last_activity": _iso(hold["released_at"]),
-                    "released_at": _iso(hold["released_at"]),
-                    "state": "released",
-                }
-            )
-            continue
+    for claim_in in sorted(journal_claims, key=lambda e: e["seq"]):
+        claimed_at = claim_in["at"]
         last_activity = claimed_at
         for instant in activity:
             if instant >= claimed_at:
@@ -848,13 +818,21 @@ def issue_ledger_assignment(
                 last_activity = max(last_activity, pr_active)
         claims.append(
             {
-                **base,
+                "agent": claim_in["agent"],
+                "row": "",
+                "batch": "",
+                "door": claim_in["door"],
+                "date": claimed_at.date().isoformat(),
+                "since": _iso(claimed_at),
+                "claimed_at": _iso(claimed_at),
+                "blocks": 1,
+                "superseded": 0,
+                "prs": own_prs,
                 "last_activity": _iso(last_activity),
                 "released_at": "",
-                "prs": own_prs,
                 "state": (
                     "standing"
-                    if assigned and moment - last_activity <= LAPSE
+                    if moment - last_activity <= LAPSE
                     else "lapsed"
                 ),
             }
@@ -868,24 +846,12 @@ def issue_ledger_assignment(
     elif live:
         verdict = "held"
     elif claims:
-        verdict = (
-            "lapsed"
-            if any(claim["state"] == "lapsed" for claim in claims)
-            else "released"
-        )
+        verdict = "lapsed"
     elif assigned:
-        # No journal hold names this assignment. Fresh
-        # board activity inside the window makes the
-        # reading scan-bounded (the holder may stand
-        # beyond the scan); silence makes it unrecorded
-        # (a hand-set assignee outside the protocol).
-        fresh = any(
-            moment - instant <= LAPSE for instant in activity
-        ) or any(
-            moment - pr_active <= LAPSE
-            for _n, _c, pr_active in referencing
-        )
-        state = "scan-bounded" if fresh else "unrecorded"
+        # No derived hold names this assignment: a
+        # hand-set assignee outside the protocol — held
+        # on the board, its holder unrecorded, because
+        # the journal never effected a claim for it.
         last = max(activity) if activity else None
         claims = [
             {
@@ -901,7 +867,7 @@ def issue_ledger_assignment(
                 "blocks": 0,
                 "superseded": 0,
                 "prs": [],
-                "state": state,
+                "state": "unrecorded",
             }
         ]
         verdict = "held"
@@ -914,7 +880,7 @@ def issue_ledger_assignment(
         "malformed": [],
     }
     if assigned and claims and all(
-        claim["state"] in ("lapsed", "released") for claim in claims
+        claim["state"] == "lapsed" for claim in claims
     ):
         # The assignment outlives the hold it carried:
         # a fossil on the board's face, the sweep's to
@@ -933,16 +899,16 @@ def _read_board(
     repo: str,
     moment: datetime,
     form: str = "comment",
-    journal_events: list[dict] | None = None,
+    journal_claims: list[dict] | None = None,
 ) -> tuple[list[dict] | None, str]:
     """(ledger entries, problem) for one repo's open issues:
     one entry per open issue carrying claims, in the
     board's declared form. Under the assignment form the
     read also carries each issue's assignment field, and
-    ``journal_events`` is the journal leg's claim events
-    for the repo (an empty list is a read that found
-    none; the caller never passes None for a board it
-    judged read). A failed read is a problem and no
+    ``journal_claims`` is the journal leg's standing
+    claims for the repo (an empty list is a read that
+    found none; the caller never passes None for a board
+    it judged read). A failed read is a problem and no
     list — the check names the unknown rather than
     reading silence as no claims."""
     if not _gh_on_path():
@@ -980,9 +946,9 @@ def _read_board(
     for rec in _entries(issue_records):
         if form == "assignment":
             own = [
-                event
-                for event in (journal_events or [])
-                if event["issue"] == rec["number"]
+                claim
+                for claim in (journal_claims or [])
+                if claim["issue"] == rec["number"]
             ]
             entry = issue_ledger_assignment(
                 rec["number"],
@@ -1017,20 +983,20 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
     the state entirely. A board record may carry a
     ``"form"`` (issue #1460): an assignment-form board's
     entries stand computed from its assignment fields and
-    the journal's claim events, and its ``"journal_span"``
-    states the scan its holder read covered — an
-    assignment board whose journal could not be read
-    stands unverified, never zero. The section's state is ``collision`` when any
-    issue stands under two live claims, ``partial`` when
-    nothing collided but a board went unread, ``flagged``
-    when lapsed, released, malformed, unrecorded or
-    scan-bounded claims stand and nothing collided, and
+    the journal's standing claims, and its
+    ``"journal_span"`` states the derivation its holder
+    read stands through (GR #1729) — an assignment board
+    whose journal could not be read stands unverified,
+    never zero. The section's state is ``collision`` when
+    any issue stands under two live claims, ``partial``
+    when nothing collided but a board went unread,
+    ``flagged`` when lapsed, released, malformed or
+    unrecorded claims stand and nothing collided, and
     ``clean`` otherwise."""
     repos: list[dict] = []
     counts = {
         "claims": 0, "collisions": 0, "lapsed": 0,
         "released": 0, "malformed": 0, "unrecorded": 0,
-        "scan_bounded": 0,
     }
     any_unread = False
     journal_clauses: list[str] = []
@@ -1068,8 +1034,6 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
                     counts["released"] += 1
                 elif claim["state"] == "unrecorded":
                     counts["unrecorded"] += 1
-                elif claim["state"] == "scan-bounded":
-                    counts["scan_bounded"] += 1
         repo_entry: dict = {
             "repo": repo, "verdict": "read", "issues": issues,
         }
@@ -1079,14 +1043,14 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
             if span:
                 repo_entry["journal_span"] = span
                 journal_clauses.append(
-                    f"{repo}'s claim events composed by the "
-                    f"serve in one request at {_iso(moment)}: "
-                    f"seq {span.get('from_seq')}–"
-                    f"{span.get('latest')}, "
-                    f"{span.get('scanned')} events scanned, "
-                    f"{span.get('claim_events')} claim events "
-                    "found (the composed read's stated span, "
-                    "issue #1460)"
+                    f"{repo}'s standing claims composed by "
+                    f"the serve from the journal's claim "
+                    f"derivation in one request at "
+                    f"{_iso(moment)}: derivation through seq "
+                    f"{span.get('derived_through')}, "
+                    f"{span.get('standing_claims')} claims "
+                    "standing (the derived read's stated "
+                    "span, GR #1729)"
                 )
         repos.append(repo_entry)
     if counts["collisions"]:
@@ -1096,7 +1060,6 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
     elif (
         counts["lapsed"] or counts["released"]
         or counts["malformed"] or counts["unrecorded"]
-        or counts["scan_bounded"]
     ):
         state = "flagged"
     else:
@@ -1115,13 +1078,13 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
 def _journal_read(
     journal_cfg: dict | None,
 ) -> tuple[list[dict] | None, dict | None, str]:
-    """(claim events, span, problem): the journal leg's
-    one read for a run, shared by every assignment-form
-    board in it. A run with no journal declared, or a
-    declared journal that cannot run or answer, returns
-    no events and the problem in plain words — the
-    caller judges an assignment board on an unread
-    journal unverified, never zero."""
+    """(standing claims, span, problem): the journal
+    leg's one read for a run, shared by every
+    assignment-form board in it. A run with no journal
+    declared, or a declared journal that cannot run or
+    answer, returns no claims and the problem in plain
+    words — the caller judges an assignment board on an
+    unread journal unverified, never zero."""
     from . import statusclaimjournal
 
     if not statusclaimjournal.configured(journal_cfg):
@@ -1129,17 +1092,17 @@ def _journal_read(
             "no claims journal is declared "
             "(`claims_journal:` in design/status.yaml), so "
             "an assignment-form board's holders cannot be "
-            "read — the journal's claim events are the "
-            "holder record (issue #1460)"
+            "read — the journal's claim derivation is the "
+            "holder record (GR #1729)"
         )
     try:
         journal = statusclaimjournal.open_journal(journal_cfg)
         if journal is None:
             return None, None, "the claims journal did not open"
-        events, span = journal.claim_events()
+        claims, span = journal.standing_claims()
     except statusclaimjournal.JournalProblem as exc:
         return None, None, str(exc)
-    return events, span, ""
+    return claims, span, ""
 
 
 def section_for_packet(
@@ -1158,10 +1121,10 @@ def section_for_packet(
     read did — the ledger does not read there. An
     assignment-form repo (issue #1460) is read in its form:
     its board's assignment fields joined with the journal
-    leg's claim events, read once for the run."""
+    leg's standing claims, read once for the run."""
     modes = claims_modes or {}
     forms = claims_forms or {}
-    journal_events: list[dict] | None = None
+    journal_claims: list[dict] | None = None
     journal_span: dict | None = None
     journal_problem = ""
     journal_tried = False
@@ -1186,10 +1149,10 @@ def section_for_packet(
         if form == "assignment":
             if not journal_tried:
                 journal_tried = True
-                journal_events, journal_span, journal_problem = (
+                journal_claims, journal_span, journal_problem = (
                     _journal_read(journal_cfg)
                 )
-            if journal_events is None:
+            if journal_claims is None:
                 boards.append(
                     {
                         "repo": repo,
@@ -1200,9 +1163,9 @@ def section_for_packet(
                 )
                 continue
             own = [
-                event
-                for event in journal_events
-                if event["repo"] == repo
+                claim
+                for claim in journal_claims
+                if claim["repo"] in (repo, repo.rsplit("/", 1)[-1])
             ]
             entries, problem = _read_board(
                 repo, moment, "assignment", own
@@ -1342,24 +1305,13 @@ def section_lines(section: dict) -> list[str]:
                 if claim["state"] == "unrecorded":
                     lines.append(
                         f"Claims check: {name} #{issue} stands "
-                        "assigned with no claim event in the "
-                        "journal — held on the board, its "
-                        "holder unrecorded: a hand-set "
-                        "assignment stands outside the claims "
-                        "protocol until the claim tool takes "
-                        "it (issue #1460)."
-                    )
-                elif claim["state"] == "scan-bounded":
-                    span = repo_entry.get("journal_span") or {}
-                    lines.append(
-                        f"Claims check: {name} #{issue} stands "
-                        "assigned with fresh work in the "
-                        "lapse window but no claim event "
-                        f"inside the journal scan (from seq "
-                        f"{span.get('from_seq')}) — its "
-                        "holder stands beyond the scan, and "
-                        "the machinery does not act over it "
-                        "(issue #1460)."
+                        "assigned with no standing claim in "
+                        "the journal's derivation — held on "
+                        "the board, its holder unrecorded: a "
+                        "hand-set assignment stands outside "
+                        "the claims protocol until a worker's "
+                        "start on the issue effects its claim "
+                        "(issue #1460, GR #1729)."
                     )
             if item.get("assignment_fossil"):
                 lines.append(
@@ -1392,10 +1344,10 @@ def section_lines(section: dict) -> list[str]:
     elif state == "flagged":
         lines.append(
             "Claims check: no issue stands under two live "
-            "claims; the lapsed, released, malformed, "
-            "unrecorded and scan-bounded claims above are "
-            "flagged on the ledger, as the protocol's "
-            "lapse and release rules leave them."
+            "claims; the lapsed, released, malformed and "
+            "unrecorded claims above are flagged on the "
+            "ledger, as the protocol's lapse and release "
+            "rules leave them."
         )
     else:
         lines.append(
@@ -1415,8 +1367,8 @@ def section_lines_composed(section: dict) -> list[str]:
     text, which the delivered report does not relay). An
     unread board is a live unknown and is named. A board
     declared off is named as the declaration it is. The
-    standing history — lapsed, released, malformed, unrecorded
-    and scan-bounded claims — is carried as one counts line,
+    standing history — lapsed, released, malformed and
+    unrecorded claims — is carried as one counts line,
     its enumeration's home
     named: this module's standalone run, whose detailed
     output carries every line. The full enumeration stands
@@ -1465,15 +1417,14 @@ def section_lines_composed(section: dict) -> list[str]:
             )
     history = (
         counts["lapsed"] + counts["released"] + counts["malformed"]
-        + counts.get("unrecorded", 0) + counts.get("scan_bounded", 0)
+        + counts.get("unrecorded", 0)
     )
     if history:
         lines.append(
             f"Claims check: {counts['lapsed']} lapsed, "
             f"{counts['released']} released, "
-            f"{counts['malformed']} malformed, "
-            f"{counts.get('unrecorded', 0)} unrecorded and "
-            f"{counts.get('scan_bounded', 0)} scan-bounded "
+            f"{counts['malformed']} malformed and "
+            f"{counts.get('unrecorded', 0)} unrecorded "
             "claim(s) stand in the boards' history — counted "
             "here, not enumerated; the full enumeration "
             "stands in the claims ledger's detailed output "
@@ -1542,15 +1493,9 @@ def _ledger_lines(section: dict) -> list[str]:
                 elif claim["state"] == "unrecorded":
                     lines.append(
                         f"{name} #{item['issue']}: assigned, "
-                        "with no claim event in the journal "
-                        "— held on the board, its holder "
-                        "unrecorded."
-                    )
-                elif claim["state"] == "scan-bounded":
-                    lines.append(
-                        f"{name} #{item['issue']}: assigned, "
-                        "its holder beyond the journal scan "
-                        "— held, and not acted over."
+                        "with no standing claim in the "
+                        "journal's derivation — held on the "
+                        "board, its holder unrecorded."
                     )
                 else:
                     lines.append(
@@ -1600,7 +1545,7 @@ def run_claims_check(
             fields={"requester": watch.requester, "error": "no-repos"},
         ), None
     boards: list[dict] = []
-    journal_events: list[dict] | None = None
+    journal_claims: list[dict] | None = None
     journal_span: dict | None = None
     journal_problem = ""
     journal_tried = False
@@ -1614,10 +1559,10 @@ def run_claims_check(
         if form == "assignment":
             if not journal_tried:
                 journal_tried = True
-                journal_events, journal_span, journal_problem = (
+                journal_claims, journal_span, journal_problem = (
                     _journal_read(watch.claims_journal)
                 )
-            if journal_events is None:
+            if journal_claims is None:
                 boards.append(
                     {
                         "repo": repo,
@@ -1628,9 +1573,9 @@ def run_claims_check(
                 )
                 continue
             own = [
-                event
-                for event in journal_events
-                if event["repo"] == repo
+                claim
+                for claim in journal_claims
+                if claim["repo"] in (repo, repo.rsplit("/", 1)[-1])
             ]
             entries, problem = _read_board(
                 repo, moment, "assignment", own
@@ -1676,7 +1621,6 @@ def run_claims_check(
         "released": counts["released"],
         "malformed": counts["malformed"],
         "unrecorded": counts["unrecorded"],
-        "scan_bounded": counts["scan_bounded"],
         "state": section["state"],
     }
     return Found(lines=lines, status=status, fields=fields), section
