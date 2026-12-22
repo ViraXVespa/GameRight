@@ -1,0 +1,46 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainread.py"
+  },
+  "after": [
+    "d9b80799f9134567d28e7626f514fbed681cef1a1a018157cdee073387e9187f"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainread.py",
+    "bytes": 44432,
+    "raises": [
+      {
+        "from": null,
+        "to": 25751,
+        "reason": "the read layer build: the domainread module and its tests (GR #1767)",
+        "issue": "#1767"
+      },
+      {
+        "from": 25751,
+        "to": 27604,
+        "reason": "the work_records panel (GR #1786) grows domainread and its suite; the save also banks the read-edges growth standing unbanked from GR #1732's landing in the same component",
+        "issue": "#1786"
+      },
+      {
+        "from": 27604,
+        "to": 29500,
+        "reason": "GR #1817 merge-up resolve: the union banks the growth of the landed GR #1823 claim-clear and GR #1818 truth pass standing unbanked from their landings, with this cure's own growth in domainwrite and its suite",
+        "issue": "#1817"
+      },
+      {
+        "from": 27604,
+        "to": 30598,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      },
+      {
+        "from": 32494,
+        "to": 44432,
+        "reason": "the reconciler noticing and the launcher (GR #1822): the conditions and corrections in the read layer, the died standing and its write, the launcher, and their proofs grow the signal package and its manual",
+        "issue": "#1822"
+      }
+    ]
+  }
+}

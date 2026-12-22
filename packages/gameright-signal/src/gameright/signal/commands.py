@@ -221,12 +221,13 @@ def populate_cmd(ctx) -> tuple[str, dict]:
     """Corpus population at initialization (GR #1772):
     the ingress's initialization act as an operator's
     command — initialize the named repos on the domain
-    layer's Postgres database, or, under --catch-up, pull
-    a standing repo whole: the outage case, the
-    operator's explicit act. The DSN comes from --dsn,
-    from a deployment's Postgres journal, or from the
-    journal DSN's environment variable; it is never
-    printed."""
+    layer's Postgres database; under --catch-up, close a
+    standing repo's outage gap in the watermark form
+    (GR #1802); under --full, re-pull a standing repo
+    whole, the reconciliation of last resort. The DSN
+    comes from --dsn, from a deployment's Postgres
+    journal, or from the journal DSN's environment
+    variable; it is never printed."""
     import os
 
     from .domaininit import (
@@ -274,6 +275,15 @@ def populate_cmd(ctx) -> tuple[str, dict]:
                    "is the cure (gameright-signal[postgres])"],
             status="FAIL", fields={"ok": False}))
     catch_up = bool(getattr(ctx.args, "catch_up", False))
+    full = bool(getattr(ctx.args, "full", False))
+    if catch_up and full:
+        return _emit(ctx, Found(
+            lines=["name one act, not both: --catch-up is the "
+                   "watermark form (the outage gap, bounded by "
+                   "the standing corpus's newest updated_at) and "
+                   "--full the re-pull of last resort (the corpus "
+                   "whole)"],
+            status="FAIL", fields={"ok": False}))
     lines: list[str] = []
     manifests: list[dict] = []
     db = psycopg.connect(dsn)
@@ -282,7 +292,7 @@ def populate_cmd(ctx) -> tuple[str, dict]:
             try:
                 manifest = initialize(
                     db, repo, GhCorpusFetcher(), config=adapter_config,
-                    catch_up=catch_up)
+                    catch_up=catch_up, full=full)
             except DomainInitError as refusal:
                 return _emit(ctx, Found(
                     lines=[str(refusal)], status="FAIL",
