@@ -4,8 +4,7 @@ the first surface's drivers, proving the interface's shape.
 Muse's session data stands on disk as folders under one
 root: ``agent-<agent_id>/sessions/<session_id>.jsonl`` — one
 transcript per session, appended live. The layout is the one
-the runtime source (``runtime_source``) reads for worker
-records, and the one the Author's Q4 answer names: "on Muse
+the Author's Q4 answer names: "on Muse
 all of the info the monitor needs for ingestion are in your
 /agents folder and are folders for individual sessions."
 
