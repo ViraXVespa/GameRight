@@ -873,10 +873,10 @@ def render_site(
 # standing start carries the marking is read-only;
 # unmarked is active, never a third state. The fold
 # reads the marking from the starts; the served
-# record's worker record does not carry it yet — that
-# state-to-page leg is GR #1455's named scope, and the
-# grouping reads the record's field where it stands,
-# so #1455's landing completes the state life's
+# record's worker record carries it since GR #1455
+# landed that state-to-page leg, and the grouping
+# reads the record's field where it stands —
+# #1455's landing completed the state life's
 # grouping with no page change. The expanded Workers
 # monitor also carries the seat account — per pool,
 # the working seats, the read-only seats named apart
@@ -8874,10 +8874,10 @@ function stateToFold(record) {
       statedPhase: r.statedPhase || "",
       statedDoor: r.statedDoor || "",
       // The read-only standing (GR #1453), read from the
-      // record's field where it stands: the record does
-      // not carry it yet — that leg is GR #1455's named
-      // scope — and an unmarked worker reads active, as
-      // the record's own truth states (GR #1351).
+      // record's field where it stands — the record
+      // carries it since GR #1455 landed that leg — and
+      // an unmarked worker reads active, as the record's
+      // own truth states (GR #1351).
       readonly: !!r.readonly, face: r.face || null,
       scanRef: r.scanRef, sortStart: r.sortStart,
       directPastStart: r.directPastStart };
@@ -9905,11 +9905,15 @@ function renderWorkPrepared(now) {
 // sortable column headers). The open tab binds the
 // prepared issues rows as they stand; the completed tab
 // binds the read layer's work_records member — the Job
-// rows the settled design names as this tab's source —
-// which the layer does not carry yet (GR #1786): until
-// that panel lands the tab states the case in plain
-// words rather than reading completed work off rows that
-// carry no completion moment. Filtering narrows the
+// rows the settled design names as this tab's source,
+// which the layer carries since GR #1786: the
+// standing_work_records view states the finished Job
+// rows, each carrying its completion moment, and
+// standing_state carries them as the member this tab
+// reads. A state document without the member leaves
+// the tab stating the case in plain words rather than
+// reading completed work off rows that are not there.
+// Filtering narrows the
 // drawing alone, as the view scope does; sorting orders
 // the prepared rows for display — neither derives
 // anything the record does not state.
