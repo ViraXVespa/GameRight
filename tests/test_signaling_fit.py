@@ -1723,6 +1723,325 @@ def _record_projection(events: list) -> dict:
     }
 
 
+# The prepared document (GR #1732): a genuine read_state
+# document, produced by the read layer itself
+# (gameright.signal.domainread.read_state) over a scratch
+# PostgreSQL house built for this suite — desks GameRight
+# and DepthDriver, three workers standing (gr-alpha-seat
+# holding GameRight#9001, gr-beta-seat holding
+# GameRight#9002 and stopped on an approval flag,
+# dd-alpha-seat holding DepthDriver#9001), one worker
+# finished (gr-done-seat, standing nowhere), six open
+# issues, one open pull request. Frozen here as the
+# layer's output stood; the layer's own suite proves the
+# document's production, this suite proves the page binds
+# it.
+PREPARED_DOCUMENT = json.loads(r'''{
+ "presentation": {
+  "form": "build",
+  "generation": 1,
+  "keys": [
+   "apply"
+  ],
+  "refreshed_at": "2026-12-22 11:23:29.304412+00:00"
+ },
+ "state": {
+  "figures": {
+   "facepalm": 1
+  },
+  "flag_stops": [
+   {
+    "act": "the push",
+    "cleared_at": null,
+    "id": 1,
+    "open": true,
+    "species": "approval",
+    "stopped_at": "2026-12-22T11:23:29.162426+00:00",
+    "tree": "seat/beta",
+    "worker_id": 4,
+    "worker_name": "gr-beta-seat"
+   }
+  ],
+  "issues": [
+   {
+    "blocked_by": null,
+    "can_claim": false,
+    "claimed_at": "2026-12-22T11:23:29.106201+00:00",
+    "claimed_by": 3,
+    "claimed_by_name": "gr-alpha-seat",
+    "id": 1,
+    "is_claimed": true,
+    "labels": [
+     "task:signal"
+    ],
+    "milestone": "Signaling",
+    "number": 9001,
+    "repo_name": "GameRight",
+    "repo_owner": "ViraXVespa",
+    "repository_id": 1,
+    "state": "open",
+    "title": "The prepared page binds the state"
+   },
+   {
+    "blocked_by": null,
+    "can_claim": false,
+    "claimed_at": "2026-12-22T11:23:29.107834+00:00",
+    "claimed_by": 4,
+    "claimed_by_name": "gr-beta-seat",
+    "id": 2,
+    "is_claimed": true,
+    "labels": [
+     "priority:high",
+     "task:signal"
+    ],
+    "milestone": "Signaling",
+    "number": 9002,
+    "repo_name": "GameRight",
+    "repo_owner": "ViraXVespa",
+    "repository_id": 1,
+    "state": "open",
+    "title": "Consumption re-homes the consumers"
+   },
+   {
+    "blocked_by": 1,
+    "can_claim": false,
+    "claimed_at": null,
+    "claimed_by": null,
+    "claimed_by_name": null,
+    "id": 3,
+    "is_claimed": false,
+    "labels": [
+     "task:signal"
+    ],
+    "milestone": "Signaling",
+    "number": 9003,
+    "repo_name": "GameRight",
+    "repo_owner": "ViraXVespa",
+    "repository_id": 1,
+    "state": "open",
+    "title": "The read layer carries no completed-work panel"
+   },
+   {
+    "blocked_by": null,
+    "can_claim": true,
+    "claimed_at": null,
+    "claimed_by": null,
+    "claimed_by_name": null,
+    "id": 4,
+    "is_claimed": false,
+    "labels": [],
+    "milestone": "Signaling",
+    "number": 9004,
+    "repo_name": "GameRight",
+    "repo_owner": "ViraXVespa",
+    "repository_id": 1,
+    "state": "open",
+    "title": "The trial gate runs when the page is ready"
+   },
+   {
+    "blocked_by": null,
+    "can_claim": false,
+    "claimed_at": "2026-12-22T11:23:29.150504+00:00",
+    "claimed_by": 5,
+    "claimed_by_name": "dd-alpha-seat",
+    "id": 5,
+    "is_claimed": true,
+    "labels": [],
+    "milestone": "Contest",
+    "number": 9001,
+    "repo_name": "DepthDriver",
+    "repo_owner": "ViraXVespa",
+    "repository_id": 2,
+    "state": "open",
+    "title": "The acceptance leg's tenth run"
+   },
+   {
+    "blocked_by": null,
+    "can_claim": true,
+    "claimed_at": null,
+    "claimed_by": null,
+    "claimed_by_name": null,
+    "id": 6,
+    "is_claimed": false,
+    "labels": [],
+    "milestone": "",
+    "number": 9002,
+    "repo_name": "DepthDriver",
+    "repo_owner": "ViraXVespa",
+    "repository_id": 2,
+    "state": "open",
+    "title": "A second repo's open work"
+   }
+  ],
+  "pull_requests": [
+   {
+    "checks": {},
+    "head": "abc123",
+    "id": 1,
+    "number": 9001,
+    "repo_name": "GameRight",
+    "repo_owner": "ViraXVespa",
+    "repository_id": 1,
+    "state": "merged",
+    "title": "The read layer",
+    "worker_id": 6,
+    "worker_name": "gr-done-seat"
+   },
+   {
+    "checks": {},
+    "head": "def456",
+    "id": 2,
+    "number": 9002,
+    "repo_name": "GameRight",
+    "repo_owner": "ViraXVespa",
+    "repository_id": 1,
+    "state": "open",
+    "title": "The prepared page",
+    "worker_id": null,
+    "worker_name": null
+   }
+  ],
+  "relations": [
+   {
+    "door": "signal.page",
+    "id": 1,
+    "name": "GameRight",
+    "repo_name": "GameRight",
+    "repo_owner": "ViraXVespa",
+    "repository_id": 1,
+    "root_name": "GameRight",
+    "root_worker_id": 1,
+    "seat_cap": 7
+   },
+   {
+    "door": null,
+    "id": 2,
+    "name": "DepthDriver",
+    "repo_name": "DepthDriver",
+    "repo_owner": "ViraXVespa",
+    "repository_id": 2,
+    "root_name": "DepthDriver",
+    "root_worker_id": 2,
+    "seat_cap": 6
+   }
+  ],
+  "resources": {
+   "queue": [
+    {
+     "error": null,
+     "finished_at": null,
+     "id": 1,
+     "issue_id": 5,
+     "issue_number": 9001,
+     "issue_repository_id": 2,
+     "kind": "train",
+     "queue": "gpu",
+     "queued_at": "2026-12-22T10:23:29.164333+00:00",
+     "started_at": "2026-12-22T10:33:29.164333+00:00",
+     "state": "started",
+     "worker_id": 5,
+     "worker_name": "dd-alpha-seat"
+    },
+    {
+     "error": null,
+     "finished_at": null,
+     "id": 2,
+     "issue_id": null,
+     "issue_number": null,
+     "issue_repository_id": null,
+     "kind": "train",
+     "queue": "gpu",
+     "queued_at": "2026-12-22T11:23:29.167008+00:00",
+     "started_at": null,
+     "state": "queued",
+     "worker_id": null,
+     "worker_name": null
+    }
+   ],
+   "worktrees": []
+  },
+  "triggers": [
+   {
+    "config": {},
+    "failed_fires": 1,
+    "id": 1,
+    "last_fire_at": "2026-12-22T11:23:29.168565+00:00",
+    "last_success_at": null,
+    "name": "size-sweep"
+   }
+  ],
+  "workers": [
+   {
+    "current_item": null,
+    "desk_id": 1,
+    "desk_name": "GameRight",
+    "id": 1,
+    "kind": "desk",
+    "level": 0,
+    "name": "GameRight",
+    "parent_id": null,
+    "standing": "open"
+   },
+   {
+    "current_item": null,
+    "desk_id": 2,
+    "desk_name": "DepthDriver",
+    "id": 2,
+    "kind": "desk",
+    "level": 0,
+    "name": "DepthDriver",
+    "parent_id": null,
+    "standing": "open"
+   },
+   {
+    "current_item": "GameRight#9001",
+    "desk_id": 1,
+    "desk_name": "GameRight",
+    "id": 3,
+    "kind": "",
+    "level": 1,
+    "name": "gr-alpha-seat",
+    "parent_id": 1,
+    "standing": "open"
+   },
+   {
+    "current_item": "GameRight#9002",
+    "desk_id": 1,
+    "desk_name": "GameRight",
+    "id": 4,
+    "kind": "",
+    "level": 1,
+    "name": "gr-beta-seat",
+    "parent_id": 1,
+    "standing": "open"
+   },
+   {
+    "current_item": "DepthDriver#9001",
+    "desk_id": 2,
+    "desk_name": "DepthDriver",
+    "id": 5,
+    "kind": "",
+    "level": 1,
+    "name": "dd-alpha-seat",
+    "parent_id": 2,
+    "standing": "open"
+   },
+   {
+    "current_item": null,
+    "desk_id": 1,
+    "desk_name": "GameRight",
+    "id": 6,
+    "kind": "",
+    "level": 1,
+    "name": "gr-done-seat",
+    "parent_id": 1,
+    "standing": "finished"
+   }
+  ]
+ }
+}''')
+
+
 def _page_html() -> str:
     import sys
     if str(ROOT) not in sys.path:
@@ -5013,6 +5332,200 @@ class SignalingFitTests(unittest.TestCase):
         page.wait_for_selector("#tree [data-node]", timeout=15000)
         page.wait_for_timeout(700)
         return page
+
+    def _open_prepared(self, holder):
+        """Open the page against an endpoint that answers
+        the state route with the prepared document (GR
+        #1732): the feed route serves a journal whose fold
+        disagrees with the document — the live-shaped feed
+        stands many workers where the document stands
+        three — so the panels' reading the document, never
+        the fold, is the specimen. The state life rejects
+        the document by its own shape check (it carries no
+        signaling-state envelope) and the page lives the
+        feed life for its scene, as it stands."""
+        page = self._browser.new_page(
+            viewport={"width": 360, "height": 800},
+            device_scale_factor=2)
+        page.route("**/*", lambda r: r.abort())
+
+        def state_route(route):
+            route.fulfill(status=200, content_type="application/json",
+                          headers=CORS,
+                          body=json.dumps(holder["prepared"]))
+
+        def feed_route(route):
+            route.fulfill(status=200, content_type="application/json",
+                          headers=CORS,
+                          body=json.dumps(holder["feed"]))
+
+        page.route("**/state**", state_route)
+        page.route("**/feed**", feed_route)
+        page.route("https://api.github.com/**", lambda r: r.fulfill(
+            status=200, content_type="application/json", body="{}"))
+        page.set_content(self._html)
+        page.wait_for_selector("#tilesslot .pwork li",
+                               state="attached", timeout=15000)
+        page.wait_for_timeout(700)
+        return page
+
+    def test_the_work_panel_binds_the_prepared_state(self):
+        holder = {"feed": live_shaped_feed(),
+                  "prepared": PREPARED_DOCUMENT}
+        page = self._open_prepared(holder)
+        try:
+            # The widgets' counts are the prepared state's
+            # own extents — three workers standing, six
+            # issues open — never the fold's: the feed's
+            # fold stands many more workers than three (the
+            # GR #1704 specimen's form, on the prepared
+            # path).
+            self.assertEqual(page.evaluate(
+                "document.querySelector("
+                "'#monitorwidgets .mwidget[data-panel=\"work\"]"
+                " .mwcount').textContent"), "3")
+            self.assertEqual(page.evaluate(
+                "document.querySelector("
+                "'#monitorwidgets .mwidget[data-panel=\"board\"]"
+                " .mwcount').textContent"), "6")
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="work"]')
+            page.wait_for_timeout(300)
+            facts = page.evaluate("""() => {
+              const slot = document.getElementById('tilesslot');
+              return {
+                text: slot.textContent,
+                tiles: slot.querySelectorAll('.tile').length,
+                desks: [...slot.querySelectorAll('.pdesk')]
+                  .map(d => d.textContent),
+                lines: [...slot.querySelectorAll('.pwork li')]
+                  .map(li => li.textContent)
+              };
+            }""")
+            # The fold-derived tiles do not stand; the
+            # prepared form does, with its metrics in plain
+            # words off the document's own extents.
+            self.assertEqual(facts["tiles"], 0)
+            for words in ("3 workers standing", "3 items claimed",
+                          "6 open issues", "1 open pull request",
+                          "1 on the channel", "1 queued",
+                          "1 flag stop open"):
+                self.assertIn(words, facts["text"])
+            self.assertEqual(facts["desks"],
+                             ["DepthDriver", "GameRight"])
+            self.assertEqual(len(facts["lines"]), 3)
+            joined = " ".join(facts["lines"])
+            self.assertIn("gr-alpha-seat", joined)
+            self.assertIn(
+                "GameRight#9001 — The prepared page binds the state",
+                joined)
+            self.assertIn("gr-beta-seat", joined)
+            self.assertIn("stopped on a flag (approval)", joined)
+            self.assertIn("dd-alpha-seat", joined)
+            self.assertIn(
+                "DepthDriver#9001 — The acceptance leg's tenth run",
+                joined)
+            # The finished worker stands nowhere.
+            self.assertNotIn("gr-done-seat", facts["text"])
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+        finally:
+            page.close()
+
+    def test_the_board_binds_the_prepared_state(self):
+        holder = {"feed": live_shaped_feed(),
+                  "prepared": PREPARED_DOCUMENT}
+        page = self._open_prepared(holder)
+        try:
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="board"]')
+            page.wait_for_timeout(300)
+            facts = page.evaluate("""() => {
+              const slot = document.getElementById('boardslot');
+              return {
+                rowHidden: document.getElementById('boardrow')
+                  .hidden,
+                tabs: [...slot.querySelectorAll('.btabs button')]
+                  .map(b => b.textContent),
+                rows: [...slot.querySelectorAll('.btable tr')]
+                  .filter(tr => tr.querySelector('td'))
+                  .map(tr => [...tr.querySelectorAll('td')]
+                    .map(td => td.textContent)),
+                headers: [...slot.querySelectorAll('.btable th')]
+                  .map(th => th.textContent)
+              };
+            }""")
+            # The fold form's monitors row stands hidden;
+            # the prepared tabs stand in its place.
+            self.assertTrue(facts["rowHidden"])
+            self.assertEqual(facts["tabs"],
+                             ["Open issues", "Recently completed"])
+            self.assertEqual(len(facts["rows"]), 6)
+            numbers = sorted(r[1] for r in facts["rows"])
+            self.assertEqual(numbers, ["#9001", "#9001", "#9002",
+                                       "#9002", "#9003", "#9004"])
+            holders = {r[1] + r[0]: r[4] for r in facts["rows"]}
+            self.assertEqual(holders["#9001GameRight"],
+                             "gr-alpha-seat")
+            self.assertEqual(holders["#9003GameRight"], "—")
+            # Filtering by repo narrows the drawing alone.
+            page.select_option("#boardslot .bfilters select",
+                               "ViraXVespa/DepthDriver")
+            page.wait_for_timeout(300)
+            rows = page.evaluate("""() => [...document
+              .querySelectorAll('#boardslot .btable tr')]
+              .map(tr => [...tr.querySelectorAll('td')]
+                .map(td => td.textContent))
+              .filter(cells => cells.length)""")
+            self.assertEqual(len(rows), 2)
+            self.assertTrue(all(r[0] == "DepthDriver" for r in rows))
+            page.select_option("#boardslot .bfilters select", "")
+            page.wait_for_timeout(300)
+            # Filtering by milestone: the configuration the
+            # rows carry — Signaling narrows to its four.
+            page.select_option(
+                "#boardslot .bfilters select >> nth=1", "Signaling")
+            page.wait_for_timeout(300)
+            count = page.evaluate(
+                "document.querySelectorAll("
+                "'#boardslot .btable td.bnum').length")
+            self.assertEqual(count, 4)
+            page.select_option(
+                "#boardslot .bfilters select >> nth=1", "")
+            page.wait_for_timeout(300)
+            # A header tap sorts; a second tap reverses.
+            # The board stands sorted by number ascending,
+            # so the first tap on its header reverses it.
+            page.click("#boardslot .btable th >> nth=1")
+            page.wait_for_timeout(300)
+            first = page.evaluate(
+                "document.querySelector("
+                "'#boardslot .btable td.bnum').textContent")
+            self.assertEqual(first, "#9004")
+            page.click("#boardslot .btable th >> nth=1")
+            page.wait_for_timeout(300)
+            first = page.evaluate(
+                "document.querySelector("
+                "'#boardslot .btable td.bnum').textContent")
+            self.assertEqual(first, "#9001")
+            # The completed tab states its case in plain
+            # words: the read layer carries no completed-
+            # work panel yet (GR #1786), and the tab reads
+            # it when it lands — no completed work is
+            # derived off rows that carry no completion
+            # moment.
+            page.click("#boardslot .btabs button >> nth=1")
+            page.wait_for_timeout(300)
+            text = page.evaluate(
+                "document.getElementById('boardslot').textContent")
+            self.assertIn("GR #1786", text)
+            self.assertIn("no completed-work panel yet", text)
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+        finally:
+            page.close()
 
     def _scene_facts(self, page, flyouts=()) -> dict:
         facts = page.evaluate("""() => {
