@@ -116,7 +116,15 @@ writes on ``workers`` and ``work_records``:
 - ``worker.finished`` closes the worker's standing and
   its open Job (the moment and the outcome stamped
   together, as the schema's CHECK requires; the proof
-  the event carries rides the row).
+  the event carries rides the row) and clears every
+  claim the worker holds — the automated table clear at
+  the claim layer (GR #1823): the claim pair clears on
+  each held issue row in the finish's own transaction,
+  the declaim carried on the claims channel as the
+  holder's own release carries it, so no claim stands
+  held by a finished worker out of this path. (The
+  reconciler's stale-claim correction stands as the
+  guard for a finish that never lands here at all.)
 - ``worker.departed`` / ``worker.died`` close the same
   way, the outcome naming the manner.
 - ``worker.flag_stopped`` writes the ``flag_stops``
@@ -790,6 +798,43 @@ class DomainWriter:
             )
             self._note("work_records", int(job[0]), name)
             writes.append("work_record.closed")
+        writes.extend(self._claims_cleared_at_close(worker_id, name, event))
+        return writes
+
+    def _claims_cleared_at_close(self, worker_id, name, event) -> list[str]:
+        """The claims a closing worker holds, cleared in
+        the finish's own act (GR #1823): the finish is the
+        last moment the hold's truth is the worker's own
+        to state, so the clear rides the finish's
+        transaction rather than waiting for a later pass
+        over state the finish may never have written —
+        the stale claims of GR #1822's audit stood because
+        no finish path touched the claim pair. Each held
+        row's pair clears, its declaim carried on the
+        claims channel in the channel's standing form,
+        exactly as the holder's own release carries it;
+        the issues twin records the clear as it records
+        every claim movement. A worker holding nothing
+        writes nothing extra."""
+        held = self.db.execute(
+            "SELECT i.id, i.number, r.owner, r.name FROM issues i"
+            " JOIN repositories r ON r.id = i.repository_id"
+            " WHERE i.claimed_by = %s ORDER BY i.id",
+            (worker_id,),
+        ).fetchall()
+        at = float(_field(event, "occurred_at") or 0.0)
+        writes: list[str] = []
+        for issue_id, number, owner, repo_name in held:
+            repo = f"{owner}/{repo_name}"
+            changed = self.db.execute(
+                "UPDATE issues SET claimed_by = NULL, claimed_at = NULL"
+                " WHERE id = %s AND claimed_by = %s",
+                (int(issue_id), worker_id),
+            ).rowcount
+            if changed:
+                self._note("issues", int(issue_id), f"{repo}#{number}")
+                self._note_claim(repo, int(number), name, "released", at)
+                writes.append("claim.released")
         return writes
 
     def _worker_flag_stopped(self, event) -> list[str]:
