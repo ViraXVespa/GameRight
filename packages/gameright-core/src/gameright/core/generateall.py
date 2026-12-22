@@ -126,7 +126,7 @@ from pathlib import Path
 
 from . import cisetup, generategate, mergeregen
 from .commitrender import EXCLUDED_SURFACES, README_REL, _invocation, _render_surface, _run_cli
-from .found import Found, _git, _missing_root, _root, git_stand_down
+from .found import Found, _git, _ignored_paths, _missing_root, _root, git_stand_down
 from .mergeregen import surface_generated
 
 __all__ = [
@@ -674,10 +674,20 @@ def generate_all_run(
             candidates.append(README_REL)
     candidates = sorted(set(candidates))
     tracked = _tracked_paths(top)
+    # The staging set is the surfaces this act owns, never
+    # the tree's ignored derived outputs (issue #1800): a
+    # derived output standing unversioned under issue
+    # #1747's settled form — the baselines' JSON fold, the
+    # registry's machine-read catalogue, the showcase site —
+    # is not named into the add, because git refuses an add
+    # that names an ignored path, and the refusal would fail
+    # an act whose composition stands.
+    ignored = _ignored_paths(top, candidates)
     addable = [
         rel
         for rel in candidates
-        if (top / rel).is_file() or rel in tracked
+        if rel not in ignored
+        and ((top / rel).is_file() or rel in tracked)
     ]
     staged: list[str] = []
     if addable:
@@ -733,6 +743,12 @@ def generate_all_run(
             "seat's next commit carries them:"
         )
         lines += [f"  staged: {path}" for path in staged]
+    elif remade:
+        lines.append(
+            "The remade surfaces' outputs stand unversioned "
+            "under the tree's ignore rules, so nothing "
+            "further stands staged."
+        )
     else:
         lines.append(
             "Every generated surface was already fresh; "
