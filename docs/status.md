@@ -2886,6 +2886,24 @@ reason named — red (the failing runs named),
 unsettled, conflicting, draft, or an unread half,
 which certifies nothing.
 
+On a red verdict the console also names why (issue
+#1842), on its own line beside the per-check table.
+For each failing judged check — a settled run whose
+conclusion is not success, skipped, or neutral — the
+line carries the check's name, its conclusion, and
+the fail reason the source read states. The file
+form reads that reason from the handed check-runs
+payload and does not fetch another page: the run's
+output title and summary, then its failure and
+warning annotations, and where those are absent a
+short tail of the run's output text. A run whose
+payload carries none of those states an explicit
+reason-unavailable line. The lines print only when
+the verdict's state is red. A green verdict, an
+unsettled read, an empty read, a partial read, a
+conflict, and a draft print none, and the verdict's
+own rules are unchanged.
+
 Every run in the payload is accounted for (issue
 #898). The lift from the raw payload is an explicit
 projection, and a run it cannot attribute is named
@@ -2974,6 +2992,20 @@ carries no movement for reads `unknown`, never a
 silent green. The file form stands untouched beside
 it — the watcher's reconcile fallback hands reads
 to the same judge through it.
+
+The reason lines are the door's own read of the
+source it already holds (issue #1842). The journal's
+run set carries the reduced facts — name, status,
+conclusion, suite — and no check output, so the
+reason does not ride the composition, and the serve
+form does not poll GitHub to fetch one. The verdict
+stays the one judge's. Where the answer carries a
+`reasons` list, each failing judged check the table
+names prints the reason that list states for it
+(name, conclusion, and text); where the answer
+carries none, each such check prints an explicit
+reason-unavailable line. The asking still spends no
+GitHub API.
 
 The derived form (issue #1812) removes the seat's
 door choice itself. The Author's direction stands at

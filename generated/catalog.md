@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 220 commands · sha256: f48ee8f855db64189054f3148aab779eaa4ac13869020466047f3ff60a7e89cf
+Producer: gameright 0.3.9 · registry: 220 commands · sha256: 502274f2d21ead10609c298042ffc85577004f683bd4f3ee667ccec92c6b5a48
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1801,7 +1801,7 @@ Arguments:
 
 ### `gameright status pr-verify`
 
-A PR's merge verdict: the connector's canonical check-runs read (--check-runs) judged by the fixed rules — settled runs only, failures dominating, an empty read is no state — with the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL, the signal serve's composition instead (--repo OWNER/REPO --pr N [--issue M]; no GitHub API spent, issue #1698). With no door named, the door is derived from the surface's enrollment in the chain (issue #1812): the chain's composition where its standing deployment's serve answers ($GAMERIGHT_SIGNAL_DEPLOYMENT, else ~/signal-deployment), the file form's over the handed reads where none stands — derived fresh at every read, the outcome in the fields as enrollment. Reads only.
+A PR's merge verdict: the connector's canonical check-runs read (--check-runs) judged by the fixed rules — settled runs only, failures dominating, an empty read is no state — with the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL, the signal serve's composition instead (--repo OWNER/REPO --pr N [--issue M]; no GitHub API spent, issue #1698). With no door named, the door is derived from the surface's enrollment in the chain (issue #1812): the chain's composition where its standing deployment's serve answers ($GAMERIGHT_SIGNAL_DEPLOYMENT, else ~/signal-deployment), the file form's over the handed reads where none stands — derived fresh at every read, the outcome in the fields as enrollment. On a red verdict, each failing judged check prints with its conclusion and the fail reason the source read states — the handed check run's output and annotations on the file form, the serve answer's reasons when it carries them — or an explicit reason-unavailable line where that source carries none (issue #1842); any other verdict prints none. Reads only.
 
 Arguments:
 
