@@ -1,0 +1,58 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_cli_dispatch.py"
+  },
+  "after": [
+    "ab29b9765683d7db6113277e66453a039bed70bf20af80aeccfcac7a32a746fc"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_cli_dispatch.py",
+    "bytes": 15254,
+    "raises": [
+      {
+        "from": null,
+        "to": 10519,
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
+        "issue": "#1539"
+      },
+      {
+        "from": 10519,
+        "to": 11115,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
+      },
+      {
+        "from": 11115,
+        "to": 11199,
+        "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table",
+        "issue": "#1659"
+      },
+      {
+        "from": 11199,
+        "to": 11401,
+        "reason": "design/file-cap-baseline.json",
+        "issue": "#1656"
+      },
+      {
+        "from": 11401,
+        "to": 12953,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
+      },
+      {
+        "from": 11401,
+        "to": 13702,
+        "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
+        "issue": "#1726"
+      },
+      {
+        "from": 13702,
+        "to": 15254,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      }
+    ]
+  }
+}

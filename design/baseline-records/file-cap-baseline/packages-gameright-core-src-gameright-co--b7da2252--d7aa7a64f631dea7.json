@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/rulings.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/rulings.py",
+    "bytes": 15876
+  }
+}

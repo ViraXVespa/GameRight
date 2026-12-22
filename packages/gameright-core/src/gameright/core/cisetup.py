@@ -375,6 +375,27 @@ BASELINE_RELS = (
     "design/script-cap-baseline.json",
 )
 
+# The baselines' records form (issue #1747): a baseline's
+# decisions may stand as individual record files under this
+# root — design/baseline-records/<baseline name>/*.json —
+# with the baseline JSON as their generated fold. The prove
+# package's baselinerecords module is the form's authority;
+# the directory convention is restated here for detection,
+# on the BASELINE_RELS precedent.
+BASELINE_RECORDS_REL = "design/baseline-records"
+
+
+def baseline_records_stand(root: Path, rel: str) -> bool:
+    """Whether decision records stand for the baseline at
+    rel in this tree — the records form's whole declaration,
+    read by directory standing (the fold itself is prove's
+    to judge)."""
+    name = rel.rsplit("/", 1)[-1]
+    if name.endswith(".json"):
+        name = name[: -len(".json")]
+    folder = root / BASELINE_RECORDS_REL / name
+    return folder.is_dir() and any(folder.glob("*.json"))
+
 
 def read_baseline_bases(root: Path) -> tuple[dict[str, str], list[str]]:
     """(baseline bases, problems) for a tree: the per-check
@@ -557,30 +578,29 @@ DEPS_NOTE = (
 
 SHOWCASE_NOTE = (
     "showcase: the tree carries a generated site (tools/showcase.py "
-    "and the site/ it renders), and no job of its own was wired "
-    "for it (issue #736) — the site is derived content, regenerated "
-    "at commit time by the pre-commit hook (`gameright setup "
-    "hooks`), and its committed copy's freshness is the "
-    "generated-surfaces job's read (issue #1307): the one "
-    "verify-only read renders every declared surface and fails a "
-    "stale copy by name."
+    "and the sources it renders from), and no job of its own was "
+    "wired for it (issue #736) — the site is derived content, an "
+    "unversioned instance (issue #1747) materialized wherever it "
+    "is read: the pages workflow regenerates it at deploy, and "
+    "the generated-surfaces job's read (issue #1307) renders it "
+    "in a scratch tree and judges the render's settle, there "
+    "being no committed copy left to stale."
 )
 
 BASELINES_NOTE = (
-    "baselines: the tree carries prove size baselines "
-    "(design/file-cap-baseline.json, design/docs-baseline.json, "
-    "design/script-cap-baseline.json), and no job of their own "
-    "was wired for them (issue #873) — the baselines are derived "
-    "from the tree's measurements and its recorded claims, so no "
-    "PR-time job judges a branch copy's freshness on its own; "
-    "the checks judge the change against the base's baselines "
-    "plus the change's own claims (their --change-base form), "
-    "the pre-commit hook (`gameright setup hooks`) re-derives "
-    "the baselines at commit time, and their committed copies' "
-    "freshness is the generated-surfaces job's read (issue "
-    "#1307): the one verify-only read renders every declared "
-    "surface and fails a stale copy by name, so a branch's "
-    "freshness no longer depends on when it was cut."
+    "baselines: the tree carries prove size baselines, and no "
+    "job of their own was wired for them (issue #873) — a "
+    "baseline's decisions stand as append-only records under "
+    "design/baseline-records/ and its JSON file is their "
+    "generated fold (issue #1747), unversioned and materialized "
+    "wherever a reader stands, so no PR-time job judges a "
+    "branch copy's freshness on its own and no merge ever "
+    "meets in the fold; the checks judge the change against "
+    "the base's records plus the change's own claims (their "
+    "--change-base form), the pre-commit hook (`gameright "
+    "setup hooks`) re-derives the baselines at commit time, "
+    "and the generated-surfaces job's read (issue #1307) "
+    "renders the fold in a scratch tree and judges its settle."
 )
 
 WORKFLOWS_NOTE = (
@@ -1133,6 +1153,9 @@ COMMIT_NAME = "gameright setup ci"
 COMMIT_EMAIL = "setup-ci@localhost"
 
 
+ABSENT_DIGEST = "<absent>"
+
+
 def _file_digest(root: Path, rel: str) -> str:
     """One path's content digest, for the idempotence reads.
 
@@ -1143,7 +1166,7 @@ def _file_digest(root: Path, rel: str) -> str:
     """
     path = root / rel
     if not path.is_file():
-        return "<absent>"
+        return ABSENT_DIGEST
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
@@ -1164,20 +1187,32 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         surfaces.add("roadmap")
     if (root / CODE_MAP_REL).is_file():
         surfaces.add("code-map")
-    if (root / SHOWCASE_SCRIPT_REL).is_file() and (root / SHOWCASE_SITE_REL).is_dir():
+    if (root / SHOWCASE_SCRIPT_REL).is_file() and (
+        (root / SHOWCASE_SITE_REL).is_dir()
+        or (root / "tools/showcase").is_dir()
+    ):
         # The showcase surface (issue #736): the tree carries
-        # both the generator and the committed site it renders.
-        # The script alone earns nothing — a tree that never
-        # committed a site carries no derived copy to keep fresh.
+        # the generator and its sources. The site it renders
+        # is a materialized instance (issue #1747) — committed
+        # in the form before, unversioned now — so the
+        # sources' standing earns the surface, not the
+        # output's: a tree whose site was never materialized
+        # still carries the surface its generator declares.
         surfaces.add("showcase")
-    if any((root / rel).is_file() for rel in BASELINE_RELS):
+    if any(
+        (root / rel).is_file() or baseline_records_stand(root, rel)
+        for rel in BASELINE_RELS
+    ):
         # The baselines surface (issue #873): the tree
         # carries at least one prove size baseline — derived
         # state the commit-time hook re-derives from the
         # tree, so its place in the checks workflow is the
         # no-job comment and its freshness is the
         # generated-surfaces job's verify read (issue
-        # #1307), never a branch's banking.
+        # #1307), never a branch's banking. A baseline in
+        # the records form (issue #1747) earns the surface
+        # by its records' standing: its JSON is their fold,
+        # unversioned, and may not stand in the tree at all.
         surfaces.add("baselines")
     if (root / WORKFLOW_REL).is_file():
         # The workflows surface (issue #738): the tree
@@ -1296,10 +1331,12 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
     # tree carries the pair, so the surface, its (jobless)
     # place in the checks workflow, and its landing render
     # exist only where the surfaces are this generator's
-    # to keep.
+    # to keep. The machine-read catalogue (mcp_tools.json)
+    # is a materialized instance (issue #1747) and no longer
+    # needs to stand for the surface to be earned: the
+    # human-read catalog and the generator earn it.
     if (
         (root / "generated" / generate.CATALOG_FILE).is_file()
-        and (root / "generated" / generate.MCP_FILE).is_file()
         and (root / generate.SOURCE_MODULE_REL).is_file()
     ):
         surfaces.add("registry")

@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "godot"
+  },
+  "after": [
+    "abc2a3d361033adedd7ff74e48aca7cf5ad0bb21bb01ac192518be440bb52bad"
+  ],
+  "entry": {
+    "component": "godot",
+    "bytes": 652738,
+    "raises": [
+      {
+        "from": 636474,
+        "to": 651532,
+        "reason": "ship 4.8 version parse and declared-engine pin choice, split out of ship.py",
+        "issue": "#1321"
+      },
+      {
+        "from": 651532,
+        "to": 652483,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      },
+      {
+        "from": 652483,
+        "to": 652738,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_surfacemonitor.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_surfacemonitor.py",
+    "bytes": 12351,
+    "raises": [
+      {
+        "from": null,
+        "to": 12351,
+        "reason": "New files over the cap: the Surface Monitor module and its test suite, landed as one build",
+        "issue": "#1724"
+      }
+    ]
+  }
+}

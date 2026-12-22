@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-prove/tests/test_baselinereport.py"
+  },
+  "after": [
+    "ad6a9c7cec2529dd530646b800928872b6dc3f44c921f26b91a729895499e67d"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/tests/test_baselinereport.py",
+    "bytes": 13712,
+    "raises": [
+      {
+        "from": 11513,
+        "to": 13712,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
+      }
+    ]
+  }
+}

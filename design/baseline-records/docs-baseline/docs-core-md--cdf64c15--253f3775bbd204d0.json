@@ -1,0 +1,208 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/core.md"
+  },
+  "after": [
+    "fb5c67c884547605e8f4cc0c329d27ece3848aa287dd282333bd37b1f036d77c"
+  ],
+  "entry": {
+    "path": "docs/core.md",
+    "bytes": 44602,
+    "raises": [
+      {
+        "from": 15484,
+        "to": 16047,
+        "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
+        "issue": "#543"
+      },
+      {
+        "from": 16047,
+        "to": 16851,
+        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+        "issue": "#543"
+      },
+      {
+        "from": 16851,
+        "to": 18369,
+        "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
+        "issue": "#539"
+      },
+      {
+        "from": 18369,
+        "to": 19626,
+        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+        "issue": "#569"
+      },
+      {
+        "from": 19626,
+        "to": 19646,
+        "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
+        "issue": "#579"
+      },
+      {
+        "from": 19646,
+        "to": 20123,
+        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+        "issue": "#586"
+      },
+      {
+        "from": 20123,
+        "to": 22035,
+        "reason": "docs/core.md gains the doc mcp-verify section; docs/skills.md's attach-and-verify section is rewritten as the skill's retirement record \u2014 this landing's own docs",
+        "issue": "#717"
+      },
+      {
+        "from": 22035,
+        "to": 22497,
+        "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
+        "issue": "#713"
+      },
+      {
+        "from": 22497,
+        "to": 23017,
+        "reason": "issue #730: the setup proof --run closing run documented in docs/core.md and docs/closing-checks.md, and the install-and-adopt reduction recorded in docs/skills.md",
+        "issue": "#730"
+      },
+      {
+        "from": 23017,
+        "to": 23233,
+        "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
+        "issue": "#733"
+      },
+      {
+        "from": 23233,
+        "to": 23280,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
+      },
+      {
+        "from": 23233,
+        "to": 24636,
+        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+        "issue": "#782"
+      },
+      {
+        "from": 24636,
+        "to": 24683,
+        "reason": "merge-in union growth joined at landing",
+        "issue": "#782"
+      },
+      {
+        "from": 24683,
+        "to": 24722,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
+      },
+      {
+        "from": 24722,
+        "to": 25020,
+        "reason": "issue #744 adds the output store module and its tests (both over the file cap by design of their subject), grows the contract with the stored presentation, and registers the look output command",
+        "issue": "#744"
+      },
+      {
+        "from": 25020,
+        "to": 26175,
+        "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
+        "issue": "#806"
+      },
+      {
+        "from": 26175,
+        "to": 26869,
+        "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
+        "issue": "#856"
+      },
+      {
+        "from": 26869,
+        "to": 28072,
+        "reason": "Issue #846: the setup ci manual documents the declared-deviation read where the drift read is documented",
+        "issue": "#846"
+      },
+      {
+        "from": 28072,
+        "to": 30174,
+        "reason": "the setup merge-driver section in the core manual",
+        "issue": "#840"
+      },
+      {
+        "from": 30174,
+        "to": 30572,
+        "reason": "issue #1010: docs/core.md's setup ci section states the one trigger discipline in place of the #334 job-guard form",
+        "issue": "#1010"
+      },
+      {
+        "from": 30572,
+        "to": 30720,
+        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+        "issue": "#1012"
+      },
+      {
+        "from": 30720,
+        "to": 33641,
+        "reason": "Issue #998: the declared MCP providers section \u2014 the declaration form, the enumeration, the fold, the routed call and its named states, in docs/core.md",
+        "issue": "#998"
+      },
+      {
+        "from": 33604,
+        "to": 33745,
+        "reason": "Issue #1192 (the releaser names the version): the changelog scheme's manuals state the named form \u2014 docs/core.md's changelog passage and the guides/manuals totals grow by the ruling's text. Re-banked on the composed tree after the #1173, #1181 and #1207-figures landings.",
+        "issue": "#1192"
+      },
+      {
+        "from": 33745,
+        "to": 36334,
+        "reason": "the commit-time generation hook, its tests and classifications, composed with current main (issue #1213)",
+        "issue": "#1213"
+      },
+      {
+        "from": 36270,
+        "to": 37371,
+        "reason": "Plan steps 10 and 13: the verify-only read \u2014 verify_generated and the setup verify handler in commitrender, the generated-surfaces job in ciworkflow, the command registration in definitions, the coupled-skip and leftover tests \u2014 is this change's growth; the retirement's own files only shrank.",
+        "issue": "#1307"
+      },
+      {
+        "from": 37371,
+        "to": 37990,
+        "reason": "The reserved-version guard's documented form in docs/core.md (issue #1327)",
+        "issue": "#1327"
+      },
+      {
+        "from": 37990,
+        "to": 39637,
+        "reason": "GR #1505: the setup generate command \u2014 the generateall module and its registration, the docs/core.md setup generate section, and the act's specimens are this change's growth, with no slack to cut",
+        "issue": "#1505"
+      },
+      {
+        "from": 39637,
+        "to": 39878,
+        "reason": "generic MCP and Grok pages re-derived over current main",
+        "issue": "#1601"
+      },
+      {
+        "from": 39878,
+        "to": 41028,
+        "reason": "the MCP freshness read and the setup and walk forms (GR #1665)",
+        "issue": "#1665"
+      },
+      {
+        "from": 41028,
+        "to": 41618,
+        "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
+        "issue": "#1676"
+      },
+      {
+        "from": 41618,
+        "to": 44076,
+        "reason": "the classify form and the remainder records stated in the CI manual",
+        "issue": "#1734"
+      },
+      {
+        "from": 44076,
+        "to": 44602,
+        "reason": "GR #1747's own growth: the records module and its wiring, the verify read's materialization judgement, and the docs passages stating the new form",
+        "issue": "#1747"
+      }
+    ]
+  }
+}

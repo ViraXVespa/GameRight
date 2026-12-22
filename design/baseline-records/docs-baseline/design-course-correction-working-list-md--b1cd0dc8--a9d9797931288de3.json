@@ -1,0 +1,38 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "design/course-correction-working-list.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "design/course-correction-working-list.md",
+    "bytes": 10275,
+    "raises": [
+      {
+        "from": null,
+        "to": 8478,
+        "reason": "design/course-correction-working-list.md enters the measured set at 8478 bytes carrying the plan steps 80/81 completion record (PR #1431) \u2014 the working list is the plan's living record and its growth is the record's own; first entry banked deliberately, future growth raises on the same terms",
+        "issue": "#1413"
+      },
+      {
+        "from": 8478,
+        "to": 8860,
+        "reason": "design/course-correction-working-list.md grows to record the handoff form's settlement on the Author's word (2026-12-19), closing this list's own open item; the working list is the plan's living record and its growth is the record's own",
+        "issue": "#1431"
+      },
+      {
+        "from": 8860,
+        "to": 9070,
+        "reason": "design/course-correction-working-list.md grows: its step-85 entry takes the step's cured text from the multi-house re-audit (the playing as sessions under this house's carried form, not a stand-in for a Build or Bot session)",
+        "issue": "#1431"
+      },
+      {
+        "from": 9070,
+        "to": 10275,
+        "reason": "design/course-correction-working-list.md grows to carry the 2026-12-19 evening refresh: its state sections re-derived from the boards (steps 48, 50, 51, 52 landed on their DepthDriver records; steps 30\u201334 landed and step 35 decided in the house's surfaces; steps 19\u201320 at their deployed form; steps 22 and 24 as their producing acts) \u2014 the working list is the plan's living record and its growth is the record's own (PR #1468)",
+        "issue": "#1468"
+      }
+    ]
+  }
+}

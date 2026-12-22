@@ -1,0 +1,26 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/mergeregen.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/mergeregen.py",
+    "bytes": 29706,
+    "raises": [
+      {
+        "from": null,
+        "to": 30669,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
+      },
+      {
+        "from": 30669,
+        "to": 30839,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
+      }
+    ]
+  }
+}

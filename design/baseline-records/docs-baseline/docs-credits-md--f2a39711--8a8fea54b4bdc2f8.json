@@ -1,0 +1,20 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "docs/credits.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "docs/credits.md",
+    "bytes": 14960,
+    "raises": [
+      {
+        "from": null,
+        "to": 14961,
+        "reason": "docs/credits.md grows by the 2026-12-17 novelty audits' prior-art credits, consolidated into the one credits surface on the Author's single-source-of-truth ruling",
+        "issue": "#1006"
+      }
+    ]
+  }
+}

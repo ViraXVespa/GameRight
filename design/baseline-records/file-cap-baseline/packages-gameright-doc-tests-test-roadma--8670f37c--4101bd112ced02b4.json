@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-doc/tests/test_roadmap_milestones.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-doc/tests/test_roadmap_milestones.py",
+    "bytes": 16122
+  }
+}

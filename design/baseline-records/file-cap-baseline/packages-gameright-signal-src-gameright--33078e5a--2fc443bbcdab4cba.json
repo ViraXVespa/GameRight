@@ -1,0 +1,32 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/typedstore.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/typedstore.py",
+    "bytes": 23920,
+    "raises": [
+      {
+        "from": null,
+        "to": 23490,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
+      },
+      {
+        "from": 23490,
+        "to": 23645,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
+      },
+      {
+        "from": 23645,
+        "to": 25981,
+        "reason": "design/file-cap-baseline.json",
+        "issue": "#1656"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/regate.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/regate.py",
+    "bytes": 17601
+  }
+}

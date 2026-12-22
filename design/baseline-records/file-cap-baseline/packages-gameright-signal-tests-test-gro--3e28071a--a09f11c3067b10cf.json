@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_grokdriver.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_grokdriver.py",
+    "bytes": 11629,
+    "raises": [
+      {
+        "from": null,
+        "to": 11629,
+        "reason": "docs-size",
+        "issue": "#1742"
+      }
+    ]
+  }
+}

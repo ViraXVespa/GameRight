@@ -1,0 +1,26 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "component": "doc"
+  },
+  "after": [],
+  "entry": {
+    "component": "doc",
+    "bytes": 910084,
+    "raises": [
+      {
+        "from": 874858,
+        "to": 885773,
+        "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
+        "issue": "#1676"
+      },
+      {
+        "from": 885773,
+        "to": 910084,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "docs/game-setup.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "docs/game-setup.md",
+    "bytes": 15446,
+    "raises": [
+      {
+        "from": null,
+        "to": 13703,
+        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+        "issue": "#543"
+      },
+      {
+        "from": 13703,
+        "to": 14030,
+        "reason": "Issue #539 merged with main's #544/#545 growth; re-judging the merged tree",
+        "issue": "#539"
+      },
+      {
+        "from": 14030,
+        "to": 14230,
+        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+        "issue": "#569"
+      },
+      {
+        "from": 14230,
+        "to": 14311,
+        "reason": "Issue #579: the closing set's move to docs/closing-checks.md retargets the pointers in core.md and game-setup.md; the growth is the fix's own pointer text, and adopting.md's shrink is banked in the same save",
+        "issue": "#579"
+      },
+      {
+        "from": 14304,
+        "to": 14370,
+        "reason": "Issue #579: the second fresh walk's hunt fixes \u2014 game-setup.md's step 6 splits the lookup expectations (xref no-hits vs context packet) instead of lumping them; the growth is the fix's own words",
+        "issue": "#579"
+      },
+      {
+        "from": 14370,
+        "to": 14433,
+        "reason": "Issue #579: the third fresh walk's hunt fixes \u2014 game-setup.md's step 6 names the proof record's scope (the recorded steps, and the three that stand outside it); the growth is the fix's own words",
+        "issue": "#579"
+      },
+      {
+        "from": 14433,
+        "to": 15446,
+        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+        "issue": "#586"
+      }
+    ]
+  }
+}

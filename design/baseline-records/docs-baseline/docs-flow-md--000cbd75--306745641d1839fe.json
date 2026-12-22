@@ -1,0 +1,50 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "docs/flow.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "docs/flow.md",
+    "bytes": 22197,
+    "raises": [
+      {
+        "from": null,
+        "to": 12489,
+        "reason": "GUIP S5 (issue #552): docs/flow.md gains the Running prove section; the section was cut by a third first, the remainder is the binding's working description beside the S1-S4 sections",
+        "issue": "#552"
+      },
+      {
+        "from": 12489,
+        "to": 14818,
+        "reason": "docs/flow.md gains the corrective-edit section documenting the re-entry loop this slice builds (issue #611)",
+        "issue": "#611"
+      },
+      {
+        "from": 14818,
+        "to": 15147,
+        "reason": "fifth merge of origin/main; the baseline re-derives over the merged tree",
+        "issue": "#583"
+      },
+      {
+        "from": 15147,
+        "to": 17779,
+        "reason": "the opposite-route review build: the new flow review command, its module and tests, and the registration pins it moves",
+        "issue": "#746"
+      },
+      {
+        "from": 17779,
+        "to": 21869,
+        "reason": "the stop-routing build's own growth: the new flowstops module and its suite, flowcheck's integration, and the flow and credits pages",
+        "issue": "#749"
+      },
+      {
+        "from": 21864,
+        "to": 22197,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
+  }
+}

@@ -48,6 +48,17 @@ the ruleset: the diff-drift entry's ``allow`` list carries
 reported (the demo's ``drift_allow`` in prove_rules.json, in
 this tree's ruleset idiom).
 
+A generated surface's declared output is never a removal
+(issue #1747): a change set that untracks one — a baseline's
+folded JSON, the MCP catalogue, the rendered site — changes
+its form from committed copy to materialized instance, and
+the tree goes on naming it because the machinery goes on
+producing it. The generated-surfaces verify read judges
+that form; this check judges removals, and a declared
+output's untracking is not one. The exemption reads the
+new tree's own declarations, and a tree whose surfaces
+cannot be read keeps every removal judged, as before.
+
 The diff read is the umbrella's own change set: the working
 tree against HEAD by default, or the caller's range
 (``A..B`` / ``A...B`` / a single rev against the working tree),
@@ -66,6 +77,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from gameright.core.found import Found, _git, _missing_root
+from gameright.core.mergeregen import _pattern_matches, surface_generated
 
 
 _TEXT_EXTS = (
@@ -541,6 +553,31 @@ def diff_drift(
     if isinstance(diff, Found):
         return diff
     gones = _gones(diff)
+    # The generated outputs' exemption (issue #1747, see the
+    # module head): a removed path the new tree's declared
+    # surfaces own — by declared path or by pattern — was
+    # untracked, not removed, and its surviving namings are
+    # the producing machinery's own vocabulary. A tree whose
+    # surfaces cannot be read declares nothing, and every
+    # removal stands judged as before.
+    declared, surface_problems = surface_generated(root)
+    if not surface_problems and declared:
+        owned = [
+            (surface.paths, surface.patterns) for surface in declared.values()
+        ]
+
+        def _is_generated(path: str) -> bool:
+            return any(
+                path in paths
+                or any(_pattern_matches(pattern, path) for pattern in patterns)
+                for paths, patterns in owned
+            )
+
+        gones = [
+            gone
+            for gone in gones
+            if not (gone.what == "path" and _is_generated(gone.owner))
+        ]
     allowed = set(allow)
     hits: list[str] = []
     for gone in gones:

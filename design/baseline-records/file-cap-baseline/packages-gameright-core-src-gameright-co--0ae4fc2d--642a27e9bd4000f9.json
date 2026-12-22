@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/watchact.py"
+  },
+  "after": [
+    "e17c0cf0096ffd60ad16d0472413260772ed509fe4424620e438f19972088fc9"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/watchact.py",
+    "bytes": 70639,
+    "raises": [
+      {
+        "from": 69898,
+        "to": 70639,
+        "reason": "GR #1747's own growth: the records module and its wiring, the verify read's materialization judgement, and the docs passages stating the new form",
+        "issue": "#1747"
+      }
+    ]
+  }
+}

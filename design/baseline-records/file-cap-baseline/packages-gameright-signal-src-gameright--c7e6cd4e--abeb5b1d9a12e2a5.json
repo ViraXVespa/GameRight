@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py"
+  },
+  "after": [
+    "e57a5e633a6e3efa95da045e2e4e8234700dfaed8e6ff3e6b267d95d660b5a74"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py",
+    "bytes": 17971,
+    "raises": [
+      {
+        "from": null,
+        "to": 14554,
+        "reason": "docs-size",
+        "issue": "#1742"
+      },
+      {
+        "from": 14554,
+        "to": 17971,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
+      }
+    ]
+  }
+}

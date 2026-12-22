@@ -105,6 +105,7 @@ from .changelog import (
     git_tags,
 )
 from .changelogpool import EntryError, load_entries, read_mode
+from .cisetup import BASELINE_RECORDS_REL, baseline_records_stand
 from .found import FILE_CAP_BYTES, _root, _subset_scan_problem, parse_routes
 from .rulings import ruling_line, rulings_section
 from .statuslanding import LANDING_REL, parse_declaration
@@ -298,6 +299,19 @@ def _landing_section(
 def _baseline_fact(root: Path, rel: str) -> dict:
     path = root / rel
     if not path.is_file():
+        if baseline_records_stand(root, rel):
+            # The records form (issue #1747): the baseline
+            # stands as its decision records; the JSON is
+            # their fold and need not stand in the tree.
+            name = rel.rsplit("/", 1)[-1]
+            if name.endswith(".json"):
+                name = name[: -len(".json")]
+            folder = root / BASELINE_RECORDS_REL / name
+            return {
+                "state": "records",
+                "source": f"{BASELINE_RECORDS_REL}/{name}",
+                "records": len(list(folder.glob("*.json"))),
+            }
         return {"state": "absent", "source": rel}
     try:
         data = json.loads(path.read_text(encoding="utf-8"))

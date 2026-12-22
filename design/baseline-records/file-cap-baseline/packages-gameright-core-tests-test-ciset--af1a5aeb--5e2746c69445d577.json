@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/tests/test_cisetup.py"
+  },
+  "after": [
+    "eb82a368ce89815d953eeae362289fc579465712977f0883fc6111faaca1e33e"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_cisetup.py",
+    "bytes": 60022,
+    "raises": [
+      {
+        "from": 59477,
+        "to": 60022,
+        "reason": "CI cures for the derived-files landing: the registry surface's earning follows the unversioned MCP catalogue, the registry comment's scoping line stands whole, and diff-drift exempts a declared generated output's untracking from removal",
+        "issue": "#1747"
+      }
+    ]
+  }
+}

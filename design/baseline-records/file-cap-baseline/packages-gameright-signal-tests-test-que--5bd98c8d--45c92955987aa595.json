@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_queue_adapter.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_queue_adapter.py",
+    "bytes": 42010,
+    "raises": [
+      {
+        "from": 34933,
+        "to": 42010,
+        "reason": "GR #1706: the queue read's wire-encoding cure \u2014 the encoding form and decode ladder in queue_source.py, and the WireEncoding specimen tests carrying the defect's real byte values in test_queue_adapter.py",
+        "issue": "#1706"
+      }
+    ]
+  }
+}

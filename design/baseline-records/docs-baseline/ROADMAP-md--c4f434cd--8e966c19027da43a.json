@@ -1,0 +1,182 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "ROADMAP.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "ROADMAP.md",
+    "bytes": 44933,
+    "raises": [
+      {
+        "from": null,
+        "to": 15474,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
+        "issue": "#582"
+      },
+      {
+        "from": 15474,
+        "to": 16554,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
+        "issue": "#611"
+      },
+      {
+        "from": 16187,
+        "to": 16215,
+        "reason": "the roadmap surfaces re-rendered on their documented stored-state basis for #611's landing (the CI roadmap gate measures source-state); ROADMAP.md's recorded size follows the corrected render",
+        "issue": "#611"
+      },
+      {
+        "from": 16215,
+        "to": 18110,
+        "reason": "merge-in of origin/main (PR #741) into the pack-configuration branch: shared docs carry both landings' growth; this change's share is the pack mechanism's and its roadmap act's",
+        "issue": "#713"
+      },
+      {
+        "from": 16215,
+        "to": 16855,
+        "reason": "Issue #729: the pr-verify build's own growth \u2014 the status manual's pr-verify section and the roadmap render's new P4 line are the build itself",
+        "issue": "#729"
+      },
+      {
+        "from": 18110,
+        "to": 18750,
+        "reason": "Merge-in regeneration for #729's landing: the roadmap renders re-derived on the merged tree carry the union of the in-flight landings' lines (#713/#663's and #729's); the render's size follows the tracked programme's size",
+        "issue": "#729"
+      },
+      {
+        "from": 18750,
+        "to": 19310,
+        "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read",
+        "issue": "#722"
+      },
+      {
+        "from": 19310,
+        "to": 19349,
+        "reason": "issue #722: the landing-check section of docs/status.md gains the issue-coverage read; ROADMAP.md re-rendered on the source-state basis with this build's item",
+        "issue": "#722"
+      },
+      {
+        "from": 19349,
+        "to": 20379,
+        "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
+        "issue": "#733"
+      },
+      {
+        "from": 20321,
+        "to": 20819,
+        "reason": "docs/status.md gains the body-scan section; ROADMAP.md gains this build's roadmap item render",
+        "issue": "#787"
+      },
+      {
+        "from": 20819,
+        "to": 20840,
+        "reason": "ROADMAP.md re-rendered on the published judge's stored-state basis for this cycle; the merged source's counts text measures above either landing's recorded claim",
+        "issue": "#787"
+      },
+      {
+        "from": 20840,
+        "to": 21423,
+        "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
+      },
+      {
+        "from": 21423,
+        "to": 21922,
+        "reason": "the #737 build's own growth, re-derived over the merged tree after PR #791 landed mid-flight: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
+      },
+      {
+        "from": 21922,
+        "to": 21963,
+        "reason": "ROADMAP.md re-rendered under the published 0.3.2 judge on the stored basis for the PR-time roadmap check (the #733 cycle: the released judge's render stands for one cycle, the landing regeneration refreshes it after the release)",
+        "issue": "#737"
+      },
+      {
+        "from": 20321,
+        "to": 20864,
+        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+        "issue": "#782"
+      },
+      {
+        "from": 21963,
+        "to": 22408,
+        "reason": "merge-in union growth joined at landing",
+        "issue": "#782"
+      },
+      {
+        "from": 19349,
+        "to": 19924,
+        "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
+        "issue": "#732"
+      },
+      {
+        "from": 20321,
+        "to": 20955,
+        "reason": "the merge of origin/main (PR #784, issue #733) into this build: the docs baseline re-derived at landing on the merged tree, the two landings' claims judged together",
+        "issue": "#732"
+      },
+      {
+        "from": 20955,
+        "to": 21013,
+        "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
+        "issue": "#732"
+      },
+      {
+        "from": 21013,
+        "to": 21433,
+        "reason": "merge-in union growth from the body-scan landing joined with this build's registry surfaces, re-derived at landing",
+        "issue": "#732"
+      },
+      {
+        "from": 22408,
+        "to": 23306,
+        "reason": "roadmap.py grows by the milestones action and its drift axis; roadmap_milestones.py and its tests are new files banked at their authored sizes; definitions and docs grow by the action's surface",
+        "issue": "#836"
+      },
+      {
+        "from": 23306,
+        "to": 23364,
+        "reason": "ROADMAP.md re-rendered on the stored basis under the 0.3.3 renderer: its header line grew the file 23306 -> 23364 bytes; the growth is declared in this change so the landing regeneration re-derives against a current record",
+        "issue": "#887"
+      },
+      {
+        "from": 23163,
+        "to": 35668,
+        "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
+        "issue": "#1182"
+      },
+      {
+        "from": 35483,
+        "to": 44990,
+        "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
+        "issue": "#1277"
+      },
+      {
+        "from": 44869,
+        "to": 44982,
+        "reason": "the roadmap's assignment item carries the standing-order record's citation, growing ROADMAP.md and the doors component by the clause",
+        "issue": "#1187"
+      },
+      {
+        "from": 44973,
+        "to": 45130,
+        "reason": "ROADMAP.md",
+        "issue": "#1577"
+      },
+      {
+        "from": 44973,
+        "to": 45130,
+        "reason": "The merge-up roadmap remake over the current main renders the branch's sizes; banked under this issue's raise, the ROADMAP shrink on main banked with it.",
+        "issue": "#1571"
+      },
+      {
+        "from": 44919,
+        "to": 45087,
+        "reason": "GR #1204's disposition record: the retired router timer's record grows docs/signal.md and the roadmap it renders",
+        "issue": "#1204"
+      }
+    ]
+  }
+}

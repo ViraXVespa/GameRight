@@ -1,0 +1,26 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_health.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_health.py",
+    "bytes": 17759,
+    "raises": [
+      {
+        "from": 14519,
+        "to": 16094,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 16094,
+        "to": 17759,
+        "reason": "design/file-cap-baseline.json",
+        "issue": "#1656"
+      }
+    ]
+  }
+}

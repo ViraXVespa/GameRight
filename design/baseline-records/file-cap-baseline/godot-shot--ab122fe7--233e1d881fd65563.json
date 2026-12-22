@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "component": "godot-shot"
+  },
+  "after": [],
+  "entry": {
+    "component": "godot-shot",
+    "bytes": 531633
+  }
+}
