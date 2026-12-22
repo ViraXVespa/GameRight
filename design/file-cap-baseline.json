@@ -3188,12 +3188,6 @@
         "issue": "#1734"
       },
       {
-        "from": 5444526,
-        "to": 5445087,
-        "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
-        "issue": "#1726"
-      },
-      {
         "from": 5488348,
         "to": 5488909,
         "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
