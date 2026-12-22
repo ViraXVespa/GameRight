@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainassign.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainassign.py",
+    "bytes": 17209,
+    "raises": [
+      {
+        "from": null,
+        "to": 17209,
+        "reason": "the assignment act build: the new module, its tests, and the signal component's growth",
+        "issue": "#1766"
+      }
+    ]
+  }
+}
