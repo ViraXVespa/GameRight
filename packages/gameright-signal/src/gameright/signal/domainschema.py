@@ -222,6 +222,13 @@ TABLES: tuple[TableSpec, ...] = (
             ("milestone", "TEXT NOT NULL DEFAULT ''"),
             ("claimed_by", "BIGINT REFERENCES workers(id)"),
             ("claimed_at", "TIMESTAMPTZ"),
+            # The status window's moments (GR #1845). A row
+            # written before a delivery carried them stands
+            # with both null, and a db read that needs the
+            # moment fails named rather than guessing it.
+            ("opened_at", "TIMESTAMPTZ"),
+            ("closed_at", "TIMESTAMPTZ"),
+            ("body", "TEXT NOT NULL DEFAULT ''"),
             ("sys_period", _PERIOD),
         ),
         "constraints": (
@@ -256,10 +263,47 @@ TABLES: tuple[TableSpec, ...] = (
             ("head", "TEXT NOT NULL DEFAULT ''"),
             ("worker_id", "BIGINT REFERENCES workers(id)"),
             ("checks", "JSONB NOT NULL DEFAULT '{}'::jsonb"),
+            ("opened_at", "TIMESTAMPTZ"),
+            ("merged_at", "TIMESTAMPTZ"),
             ("sys_period", _PERIOD),
         ),
         "constraints": ("UNIQUE (repository_id, number)",),
         "twin": True,
+    },
+    {
+        # A pull request's changed paths, as a delivery
+        # stated them (GR #1845). The status door axis
+        # reads them from the prepared view; a delivery
+        # that carries no file list writes none, and the
+        # view then answers an empty list.
+        "name": "pull_request_files",
+        "columns": (
+            ("pull_request_id", "BIGINT NOT NULL REFERENCES pull_requests(id) ON DELETE CASCADE"),
+            ("path", "TEXT NOT NULL"),
+        ),
+        "constraints": ("PRIMARY KEY (pull_request_id, path)",),
+        "twin": False,
+    },
+    {
+        # A repo's design documents as the domain holds
+        # them (GR #1845): the roadmap text and the door
+        # map, keyed by repository and path. The status
+        # packet's db read draws the roadmap derivation
+        # and the door counts from the view over this
+        # table. A path is the repo-relative path
+        # (design/roadmap.yaml, design/routes.yaml,
+        # design/code-map.md).
+        "name": "repo_documents",
+        "columns": (
+            ("id", _IDENTITY),
+            ("repository_id", "BIGINT NOT NULL REFERENCES repositories(id)"),
+            ("path", "TEXT NOT NULL"),
+            ("body", "TEXT NOT NULL"),
+            ("sha", "TEXT NOT NULL DEFAULT ''"),
+            ("read_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+        ),
+        "constraints": ("UNIQUE (repository_id, path)",),
+        "twin": False,
     },
     {
         # The assignment relation and its limits: which
@@ -674,10 +718,28 @@ $$"""
 _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
     "ALTER TABLE workers"
     " ADD COLUMN IF NOT EXISTS direction_relay_id BIGINT",
+    # The status window's moments on a database that
+    # already stands (GR #1845). CREATE TABLE IF NOT
+    # EXISTS does not add a column to a table that
+    # stands, so the ensure carries them. On a fresh
+    # database the spec already stated them.
+    "ALTER TABLE issues ADD COLUMN IF NOT EXISTS opened_at TIMESTAMPTZ",
+    "ALTER TABLE issues ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ",
+    "ALTER TABLE issues ADD COLUMN IF NOT EXISTS body TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE pull_requests ADD COLUMN IF NOT EXISTS opened_at TIMESTAMPTZ",
+    "ALTER TABLE pull_requests ADD COLUMN IF NOT EXISTS merged_at TIMESTAMPTZ",
 )
 _TWIN_COLUMN_ENSURES: tuple[str, ...] = (
     "ALTER TABLE workers_history"
     " ADD COLUMN IF NOT EXISTS direction_relay_id BIGINT",
+    "ALTER TABLE issues_history ADD COLUMN IF NOT EXISTS opened_at TIMESTAMPTZ",
+    "ALTER TABLE issues_history ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ",
+    "ALTER TABLE issues_history"
+    " ADD COLUMN IF NOT EXISTS body TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE pull_requests_history"
+    " ADD COLUMN IF NOT EXISTS opened_at TIMESTAMPTZ",
+    "ALTER TABLE pull_requests_history"
+    " ADD COLUMN IF NOT EXISTS merged_at TIMESTAMPTZ",
 )
 
 _INDEXES: tuple[str, ...] = (
