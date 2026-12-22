@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/ciworkflow.py"
+  },
+  "after": [
+    "1dde5ffa1001ce41cad922ca32399bc9b826617c4ff1f4bae4d1ba3f02defaaa"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
+    "bytes": 79648,
+    "raises": [
+      {
+        "from": 68258,
+        "to": 79528,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      },
+      {
+        "from": 79528,
+        "to": 79648,
+        "reason": "GR #1747's own growth: the generated workflow's comment blocks restated in the new form",
+        "issue": "#1747"
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_feed_route.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_feed_route.py",
+    "bytes": 15160,
+    "raises": [
+      {
+        "from": 14906,
+        "to": 15160,
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
+        "issue": "#1539"
+      }
+    ]
+  }
+}

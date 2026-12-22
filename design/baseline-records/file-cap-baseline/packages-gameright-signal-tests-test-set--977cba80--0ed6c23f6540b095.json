@@ -1,0 +1,32 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_setup_publish.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_setup_publish.py",
+    "bytes": 12463,
+    "raises": [
+      {
+        "from": 11929,
+        "to": 12155,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 12155,
+        "to": 12241,
+        "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table",
+        "issue": "#1659"
+      },
+      {
+        "from": 12241,
+        "to": 12463,
+        "reason": "design/file-cap-baseline.json",
+        "issue": "#1656"
+      }
+    ]
+  }
+}

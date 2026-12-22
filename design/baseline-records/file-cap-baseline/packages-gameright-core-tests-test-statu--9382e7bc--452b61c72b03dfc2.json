@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/tests/test_statusprsweep.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_statusprsweep.py",
+    "bytes": 20540
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_mergeregen.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_mergeregen.py",
+    "bytes": 19925,
+    "raises": [
+      {
+        "from": null,
+        "to": 19763,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
+      },
+      {
+        "from": 19763,
+        "to": 19925,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
+      }
+    ]
+  }
+}

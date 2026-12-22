@@ -1,0 +1,176 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "docs/setup.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "docs/setup.md",
+    "bytes": 38501,
+    "raises": [
+      {
+        "from": null,
+        "to": 13112,
+        "reason": "Issue #556: docs/setup.md's scenario section is rewritten present-tense for the guided setup it now documents \u2014 the profiles as tool behaviour (the record block, the closing set and CI following it, the change path), cut ~1100 bytes in the rewrite and still over the guide budget on the mechanism's own prose",
+        "issue": "#556"
+      },
+      {
+        "from": 13112,
+        "to": 14106,
+        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+        "issue": "#586"
+      },
+      {
+        "from": 14106,
+        "to": 14526,
+        "reason": "issue #733: the regeneration-at-landing build's own growth \u2014 the roadmap check/diagnose rework and its tests, the auto-render idempotence pass in cisetup, the roadmap command's help, and the manuals (roadmaps, setup, core) plus the roadmap render carrying the build's own P4 item, re-derived on the merged tree after the mid-flight merge-in",
+        "issue": "#733"
+      },
+      {
+        "from": 14526,
+        "to": 14802,
+        "reason": "issue #736: the showcase surface's machinery in cisetup/ciworkflow, its runner and generation tests, the setup-ci help line, and the docs passages that name the new render",
+        "issue": "#736"
+      },
+      {
+        "from": 14526,
+        "to": 14536,
+        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+        "issue": "#782"
+      },
+      {
+        "from": 14802,
+        "to": 14812,
+        "reason": "merge-in union growth joined at landing",
+        "issue": "#782"
+      },
+      {
+        "from": 14812,
+        "to": 15078,
+        "reason": "issue #739: the benchmark-summaries landing build's own growth (the cisetup surface machinery, the watchact union and re-render seams, their tests, and the setup/core manual passages)",
+        "issue": "#739"
+      },
+      {
+        "from": 15078,
+        "to": 15516,
+        "reason": "the workflows surface, its regeneration, and the watcher's landing seam (issue #738)",
+        "issue": "#738"
+      },
+      {
+        "from": 15516,
+        "to": 19111,
+        "reason": "setup ci generation carries the coupled-tree form: the new ciform module and its tests, the form-aware rendering in cisteps/ciworkflow/cisetup, and the docs that document the form",
+        "issue": "#806"
+      },
+      {
+        "from": 19111,
+        "to": 19965,
+        "reason": "Issue #826's build: the coupled generator's surface audit adds report fields and generation-time words; any baseline movement is the merged tree's own measurements under the landing derivation.",
+        "issue": "#826"
+      },
+      {
+        "from": 19965,
+        "to": 20170,
+        "reason": "prove deps judges the carried manifest (issue #856): deps.py, its tests, the command definition, and the deps-note wording grew by the change itself",
+        "issue": "#856"
+      },
+      {
+        "from": 20170,
+        "to": 21100,
+        "reason": "pr-sweep surface, union-verdict read, and the status-about budget payment (issue #838)",
+        "issue": "#838"
+      },
+      {
+        "from": 21100,
+        "to": 22050,
+        "reason": "Issue #837: the claims-sweep pair \u2014 the new statusclaimssweep module at family size, the sweep's wiring through statusclaims/statusactive/definitions/mcp/cisetup/ciworkflow, the about-budget payment's ledger and pin moves, the sweep's docs sections, and the standing surfaces' growth (federation/cli/scripture pins, the prove botstatus budget comment)",
+        "issue": "#837"
+      },
+      {
+        "from": 22050,
+        "to": 22475,
+        "reason": "Human-operator voice (issue #950): the operator fact and operator-voice generation in routegen/skills/starter and their docs",
+        "issue": "#950"
+      },
+      {
+        "from": 22475,
+        "to": 23649,
+        "reason": "the engine fact: docs/setup.md states the declared engine fact beside the scenario profiles",
+        "issue": "#949"
+      },
+      {
+        "from": 23649,
+        "to": 23729,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/setup.md's routes section names the placed skills among the files the starter renders",
+        "issue": "#947"
+      },
+      {
+        "from": 23729,
+        "to": 25631,
+        "reason": "the source-control posture governance lands in the standing files",
+        "issue": "#944"
+      },
+      {
+        "from": 25631,
+        "to": 27783,
+        "reason": "the platform fact stated in the setup guide and the non-godot path's machine expectations, issue #946's fourth act",
+        "issue": "#946"
+      },
+      {
+        "from": 27783,
+        "to": 28262,
+        "reason": "Issue #1004's build: the coupled-form passage records the derived install list and the named-partner install step; the raise is this landing's own measured growth.",
+        "issue": "#1004"
+      },
+      {
+        "from": 28262,
+        "to": 28530,
+        "reason": "issue #1012: the autorender passages in docs/core.md and docs/setup.md state the protection-aware delivery form in place of the plain push",
+        "issue": "#1012"
+      },
+      {
+        "from": 28530,
+        "to": 34691,
+        "reason": "the scenario census record (issue #945): docs/setup.md gains the census section \u2014 every posture's disposition with its evidence, the form the issue's deliverable takes in the setup doc's own home",
+        "issue": "#945"
+      },
+      {
+        "from": 34691,
+        "to": 34694,
+        "reason": "the census record's currency cure (issue #945): the Windows tail line now names both cures landed (#1093, #1092) where it named #1092 open \u2014 re-banked on the combined tree at the in-PR merge of current main",
+        "issue": "#945"
+      },
+      {
+        "from": 34694,
+        "to": 34875,
+        "reason": "Issue #1124: the starter's generation phase stands down under local-git and none \u2014 starter.py's stand-down act and its left-standing accounting, the cisetup stand-down sentence hoisted to one source, and their witnesses in test_starter.py and test_posture.py",
+        "issue": "#1124"
+      },
+      {
+        "from": 34875,
+        "to": 36660,
+        "reason": "the read-only classification passage in the posture section: the three classes, where the record stands, the dispatch gate, and the completeness read (issue #1123)",
+        "issue": "#1123"
+      },
+      {
+        "from": 36554,
+        "to": 37470,
+        "reason": "GR #1185: docs/setup.md's auto-render section denominates the workflow files' seat route and the named GH013 refusal class",
+        "issue": "#1185"
+      },
+      {
+        "from": 36086,
+        "to": 37327,
+        "reason": "the settings render's docs and code growth (#1439)",
+        "issue": "#1439"
+      },
+      {
+        "from": 37327,
+        "to": 38815,
+        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+        "issue": "#1480"
+      }
+    ]
+  }
+}

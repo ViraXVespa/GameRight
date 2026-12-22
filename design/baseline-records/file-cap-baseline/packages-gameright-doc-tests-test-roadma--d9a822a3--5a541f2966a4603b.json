@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-doc/tests/test_roadmap_diagnose.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-doc/tests/test_roadmap_diagnose.py",
+    "bytes": 16152,
+    "raises": [
+      {
+        "from": 15876,
+        "to": 16152,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-godot/src/gameright/godot/gates.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-godot/src/gameright/godot/gates.py",
+    "bytes": 59135
+  }
+}

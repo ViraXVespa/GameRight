@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "component": "look"
+  },
+  "after": [],
+  "entry": {
+    "component": "look",
+    "bytes": 93866
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statusprverify.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/statusprverify.py",
+    "bytes": 13954,
+    "raises": [
+      {
+        "from": null,
+        "to": 13954,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
+      }
+    ]
+  }
+}

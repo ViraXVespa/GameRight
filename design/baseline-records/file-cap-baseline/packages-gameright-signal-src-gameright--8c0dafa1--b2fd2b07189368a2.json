@@ -1,0 +1,38 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/stateview.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
+    "bytes": 88986,
+    "raises": [
+      {
+        "from": 89646,
+        "to": 95255,
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
+        "issue": "#1539"
+      },
+      {
+        "from": 95255,
+        "to": 97159,
+        "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
+        "issue": "#1455"
+      },
+      {
+        "from": 97159,
+        "to": 98917,
+        "reason": "README.md",
+        "issue": "#1436"
+      },
+      {
+        "from": 88428,
+        "to": 88986,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
+      }
+    ]
+  }
+}

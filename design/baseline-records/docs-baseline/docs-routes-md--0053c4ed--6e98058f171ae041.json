@@ -1,0 +1,26 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "docs/routes.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "docs/routes.md",
+    "bytes": 13104,
+    "raises": [
+      {
+        "from": null,
+        "to": 12994,
+        "reason": "Native skill placement (issue #947), re-derived on the tree merged with origin/main after the posture landings (#948, #949, #950, #962): docs/routes.md crosses the guide tier on the merged tree: the skills fact, the placed-skills generation bullet, and the drift read's placement paragraph join the human-operator section the same programme landed",
+        "issue": "#947"
+      },
+      {
+        "from": 12994,
+        "to": 13104,
+        "reason": "Issue #1232: the starter carries the whole map \u2014 the routes skeleton in the carried form (the doors' stated jobs, the standing-jobs section rendered from the constitution's job table) and its tests, and the adoption docs stating the same form; re-banked on the merged tree after the #1252 and #1253 landings",
+        "issue": "#1232"
+      }
+    ]
+  }
+}

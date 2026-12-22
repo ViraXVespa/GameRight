@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/tests/test_statusflow.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_statusflow.py",
+    "bytes": 13367,
+    "raises": [
+      {
+        "from": 13325,
+        "to": 13383,
+        "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
+        "issue": "#1460"
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_githubadapter_webhook.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_githubadapter_webhook.py",
+    "bytes": 19496,
+    "raises": [
+      {
+        "from": 14615,
+        "to": 17416,
+        "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1538"
+      },
+      {
+        "from": 17416,
+        "to": 19496,
+        "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+        "issue": "#1698"
+      }
+    ]
+  }
+}

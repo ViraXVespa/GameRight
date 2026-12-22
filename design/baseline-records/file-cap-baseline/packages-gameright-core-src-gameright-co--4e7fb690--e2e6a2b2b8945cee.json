@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statusreport.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/statusreport.py",
+    "bytes": 23176
+  }
+}

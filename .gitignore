@@ -6,6 +6,19 @@ _logs/
 build/
 dist/
 
+# Derived files, unversioned as instances (issue #1747): the
+# baselines' JSON is the generated fold of the decision
+# records under design/baseline-records/; the MCP catalogue
+# is generated from the registry; the site is rendered from
+# tools/showcase/. Each materializes wherever it is read —
+# CI, a fresh clone, the pages deploy — and no merge ever
+# meets in an instance again.
+design/file-cap-baseline.json
+design/docs-baseline.json
+design/script-cap-baseline.json
+generated/mcp_tools.json
+site/
+
 # Benchmark suite work area: state, never committed (2026-12-13 ruling)
 # — except the scorer custody, which IS committed by the same day's
 # later ruling: the keys' home is this repo, never a packaged install.

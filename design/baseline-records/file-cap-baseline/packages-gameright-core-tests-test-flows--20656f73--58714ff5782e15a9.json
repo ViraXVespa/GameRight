@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/tests/test_flowsteps.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_flowsteps.py",
+    "bytes": 40319,
+    "raises": [
+      {
+        "from": 36675,
+        "to": 40319,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      }
+    ]
+  }
+}

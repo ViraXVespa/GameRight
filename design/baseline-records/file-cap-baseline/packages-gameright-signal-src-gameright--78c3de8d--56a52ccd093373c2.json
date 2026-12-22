@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/sources.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/sources.py",
+    "bytes": 11766,
+    "raises": [
+      {
+        "from": 11467,
+        "to": 11766,
+        "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
+        "issue": "#1460"
+      }
+    ]
+  }
+}

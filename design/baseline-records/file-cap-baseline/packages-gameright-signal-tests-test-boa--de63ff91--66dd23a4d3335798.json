@@ -1,0 +1,32 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_boardroute.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_boardroute.py",
+    "bytes": 13199,
+    "raises": [
+      {
+        "from": null,
+        "to": 11908,
+        "reason": "GR #1598's build, composed on the merged tree: the signal component gains boardroute.py and its specimen suite (file-cap), and docs/signal.md gains the derivation's standing statement (docs-size)",
+        "issue": "#1598"
+      },
+      {
+        "from": 11908,
+        "to": 12167,
+        "reason": "design/file-cap-baseline.json",
+        "issue": "#1656"
+      },
+      {
+        "from": 12167,
+        "to": 13199,
+        "reason": "GR #1729: claiming at the trigger \u2014 the new claiming derivation module in the signal package, and the signal component growth it and its suite carry; the core component shrinks by the retired claim gate and journal append leg",
+        "issue": "#1729"
+      }
+    ]
+  }
+}

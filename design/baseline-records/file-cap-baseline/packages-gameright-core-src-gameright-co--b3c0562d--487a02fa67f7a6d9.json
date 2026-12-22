@@ -1,0 +1,26 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statuspacket.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
+    "bytes": 170483,
+    "raises": [
+      {
+        "from": 162376,
+        "to": 170409,
+        "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
+        "issue": "#1460"
+      },
+      {
+        "from": 170409,
+        "to": 170483,
+        "reason": "GR #1729: claiming at the trigger \u2014 the new claiming derivation module in the signal package, and the signal component growth it and its suite carry; the core component shrinks by the retired claim gate and journal append leg",
+        "issue": "#1729"
+      }
+    ]
+  }
+}

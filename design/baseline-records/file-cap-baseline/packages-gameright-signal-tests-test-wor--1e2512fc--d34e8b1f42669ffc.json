@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_workerset.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_workerset.py",
+    "bytes": 20983,
+    "raises": [
+      {
+        "from": 20258,
+        "to": 20983,
+        "reason": "README.md",
+        "issue": "#1436"
+      }
+    ]
+  }
+}

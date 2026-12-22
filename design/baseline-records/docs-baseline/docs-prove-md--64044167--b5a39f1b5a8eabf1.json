@@ -1,0 +1,218 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "docs/prove.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "docs/prove.md",
+    "bytes": 72639,
+    "raises": [
+      {
+        "from": 22672,
+        "to": 22913,
+        "reason": "the bundled-skills documentation (#543): docs/core.md gains the doc skills command section and docs/prove.md the file-cap pointer \u2014 the feature's own documentation, no slack to cut",
+        "issue": "#543"
+      },
+      {
+        "from": 22913,
+        "to": 25875,
+        "reason": "Prove programme S1 (issue #545), re-banked on the merged tree: docs/prove.md gains the prove-cases declaration and coverage section the two new commands document.",
+        "issue": "#545"
+      },
+      {
+        "from": 25875,
+        "to": 28603,
+        "reason": "Prove programme S2 (issue #545): docs/prove.md gains the case runner and verdict ledger section the slice documents",
+        "issue": "#545"
+      },
+      {
+        "from": 28603,
+        "to": 29461,
+        "reason": "Prove programme S3 (issue #545): docs/prove.md gains the shot-case run and fourth-zero counting the slice lands",
+        "issue": "#545"
+      },
+      {
+        "from": 29461,
+        "to": 30983,
+        "reason": "Prove programme S4 (issue #545): docs/prove.md gains the derivation and failure-classes documentation the slice lands",
+        "issue": "#545"
+      },
+      {
+        "from": 30983,
+        "to": 31231,
+        "reason": "issue #588: docs/prove.md gains the case-name grammar paragraph where case ids are taught; trimmed before banking",
+        "issue": "#588"
+      },
+      {
+        "from": 31231,
+        "to": 31466,
+        "reason": "issue #561: docs/prove.md states that the file-cap refusal's RESULT line names the remedy",
+        "issue": "#561"
+      },
+      {
+        "from": 31466,
+        "to": 33777,
+        "reason": "Issue #546: the prove manual gains the diff-semantic detectors' section (re-saved over the merged tree after origin/main moved)",
+        "issue": "#546"
+      },
+      {
+        "from": 33777,
+        "to": 34016,
+        "reason": "issue #562: docs/prove.md states that a baseline re-save preserves the form of the entries it does not change",
+        "issue": "#562"
+      },
+      {
+        "from": 34016,
+        "to": 35605,
+        "reason": "issue #661: docs/prove.md states the landing derivation the slice lands",
+        "issue": "#661"
+      },
+      {
+        "from": 35605,
+        "to": 38073,
+        "reason": "Issue #640: the caption-correspondence section in docs/prove.md \u2014 the new check's manual entry",
+        "issue": "#640"
+      },
+      {
+        "from": 38073,
+        "to": 38948,
+        "reason": "the re-save-baseline mechanization's own growth, re-banked over the moved base at this merge-in (the prove registration, the MCP classification entry, the guard test, the two manuals)",
+        "issue": "#725"
+      },
+      {
+        "from": 38948,
+        "to": 41662,
+        "reason": "the prove triage section in docs/prove.md (issue #728); docs/skills.md shrank on the retirement, re-derived on the merged tree after #769 landed",
+        "issue": "#728"
+      },
+      {
+        "from": 41662,
+        "to": 42989,
+        "reason": "the #735 build's own growth on the baselined surfaces it extends",
+        "issue": "#735"
+      },
+      {
+        "from": 42989,
+        "to": 44460,
+        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+        "issue": "#760"
+      },
+      {
+        "from": 44460,
+        "to": 47373,
+        "reason": "Issue #748: the component tier's own build \u2014 the component records and totals in the two size checks and their baseline machinery, the routes and ruleset declaration readers, the classification/report wiring, the docs, and the new test suite are the deliberate growth",
+        "issue": "#748"
+      },
+      {
+        "from": 47373,
+        "to": 50171,
+        "reason": "prove selection discipline (issue #747) on the tree merged with the component tier (issue #748): baselines re-derived over the merged tree",
+        "issue": "#747"
+      },
+      {
+        "from": 50171,
+        "to": 51030,
+        "reason": "Issue #828's build: the baseline-base declaration surface \u2014 the ruleset key and its readers, the umbrella carrying it, the CI generator emitting --baseline-base, their tests, and the prove manual's paragraph",
+        "issue": "#828"
+      },
+      {
+        "from": 51030,
+        "to": 53055,
+        "reason": "Issue #844: docs/prove.md gains the affected-tests section \u2014 the new command's own manual growth",
+        "issue": "#844"
+      },
+      {
+        "from": 53055,
+        "to": 55716,
+        "reason": "message-scan (issue #839) lands composed with affected-tests (issue #844): the prove registry, handler module and docs carry both commands; the size baselines re-derive over the merged tree",
+        "issue": "#839"
+      },
+      {
+        "from": 55716,
+        "to": 56231,
+        "reason": "issue #901: the --emit-ci provenance discipline is documented where the command's modes are described; docs/prove.md grows by the change's own words",
+        "issue": "#901"
+      },
+      {
+        "from": 56231,
+        "to": 58286,
+        "reason": "The floor-check change's documentation: prove.md's floor-check section, composed at the merge with main's landed documentation growth in the same file.",
+        "issue": "#843"
+      },
+      {
+        "from": 58286,
+        "to": 59068,
+        "reason": "issue #912: docs/prove.md gains the change-base entry in its prove-ruleset section \u2014 the manual documents the setting this change declares for the tree",
+        "issue": "#912"
+      },
+      {
+        "from": 59068,
+        "to": 59774,
+        "reason": "docs/prove.md states the affected selection's scope and run shape as landed",
+        "issue": "#914"
+      },
+      {
+        "from": 59774,
+        "to": 60858,
+        "reason": "issue #1008: docs/prove.md states the verdict door stamp beside the failure classes",
+        "issue": "#1008"
+      },
+      {
+        "from": 60801,
+        "to": 61112,
+        "reason": "Issue #1243: the prove manual's ratchet passages reworded to match the checks' new failure texts",
+        "issue": "#1243"
+      },
+      {
+        "from": 61112,
+        "to": 61820,
+        "reason": "docs/prove.md's change-base passage rewritten to state the scoped claim judgement this change builds",
+        "issue": "#1243"
+      },
+      {
+        "from": 61820,
+        "to": 63285,
+        "reason": "Issue #1227 (plan step 7): the prove manual's verdict passage now states the whole door.job address and the selection by address",
+        "issue": "#1227"
+      },
+      {
+        "from": 63285,
+        "to": 64476,
+        "reason": "Three commands land for issue #1480 (status seat-span, status seat-table, setup warm-venv, prove re-gate): their registrations, classifications, records and manuals grow the banked surfaces by their measured weight.",
+        "issue": "#1480"
+      },
+      {
+        "from": 64476,
+        "to": 67056,
+        "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
+        "issue": "#1406"
+      },
+      {
+        "from": 64476,
+        "to": 65949,
+        "reason": "docs/prove.md grows by the re-gate separation's record (issue #1544)",
+        "issue": "#1544"
+      },
+      {
+        "from": 67056,
+        "to": 68529,
+        "reason": "the prove manual grows with the facade-graph passage (GR #1406)",
+        "issue": "#1406"
+      },
+      {
+        "from": 68529,
+        "to": 71212,
+        "reason": "guides",
+        "issue": "#1563"
+      },
+      {
+        "from": 71212,
+        "to": 72639,
+        "reason": "The run-plan account in docs/prove.md grows by the standing-verdicts rule's own statement (issue #1652): the design record moves with the change it documents; re-banked under the current pair on the second merge-up.",
+        "issue": "#1652"
+      }
+    ]
+  }
+}

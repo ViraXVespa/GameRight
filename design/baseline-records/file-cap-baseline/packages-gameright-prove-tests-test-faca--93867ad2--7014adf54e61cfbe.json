@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-prove/tests/test_facadegraph.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-prove/tests/test_facadegraph.py",
+    "bytes": 11405
+  }
+}

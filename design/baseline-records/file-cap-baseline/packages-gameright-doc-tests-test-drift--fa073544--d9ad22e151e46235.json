@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-doc/tests/test_drift.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-doc/tests/test_drift.py",
+    "bytes": 10404
+  }
+}

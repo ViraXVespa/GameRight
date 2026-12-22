@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/tests/test_cisetup_steps.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_cisetup_steps.py",
+    "bytes": 10340,
+    "raises": [
+      {
+        "from": 10041,
+        "to": 10340,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      }
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "README.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "README.md",
+    "bytes": 16998,
+    "raises": [
+      {
+        "from": 13434,
+        "to": 15157,
+        "reason": "the bundled-skills documentation (#543), re-banked on the merged tree after #541 landed: docs/core.md's doc skills section and docs/prove.md's file-cap pointer stand over their baselined sizes",
+        "issue": "#543"
+      },
+      {
+        "from": 15157,
+        "to": 15308,
+        "reason": "README gains the front-door pointer to the new docs/job-cycle.md manual (issue #544), re-based on the merged tree after #555; the file stands over its door budget as recorded debt and the pointer is the deliberate growth",
+        "issue": "#544"
+      },
+      {
+        "from": 15308,
+        "to": 15871,
+        "reason": "round-2 docs residue fixes (#569): README's two-starting-points labelling and named tour commands (Trace C/U), core.md's copyable by-hand MCP payloads and PATH statement (Trace M), game-setup.md's starter .venv exclusion and FAIL wording (Trace U) \u2014 the fixes are the deliberate growth on baselined files; setup.md was trimmed back under its tier instead",
+        "issue": "#569"
+      },
+      {
+        "from": 15871,
+        "to": 15904,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now tracks the whole completion programme (pillar P4, 25 items + 3 pen items, each with its want prose) \u2014 the growth is the deliverable of the rework, not new prose debt; the render's size follows the programme's size",
+        "issue": "#582"
+      },
+      {
+        "from": 15904,
+        "to": 15932,
+        "reason": "The trace-G docs cluster (issue #586) adds its nine mandated text fixes to four baselined pages: the canonical install line (README), the deps-gate way-past and the CI cause-reading pointer (setup.md, game-setup.md), the pre-filled qualification and the --language clause (core.md). The text is the fix the issue orders; wording was trimmed first and the remainder is the fixes' own length.",
+        "issue": "#586"
+      },
+      {
+        "from": 15932,
+        "to": 15933,
+        "reason": "ROADMAP.md and the README roadmap block grew because the roadmap now cites two more completion-programme items (#611 the flow re-entry loop, #613 the render stored-state silence) with their want prose, and the render refreshed the closed items' states \u2014 the growth is the tracked programme's size, as at the rework's own banking (#582)",
+        "issue": "#611"
+      },
+      {
+        "from": 15933,
+        "to": 15983,
+        "reason": "merge-in union growth: the install-check build's documented growth joined with main's landings since the branch point, re-derived at landing",
+        "issue": "#782"
+      },
+      {
+        "from": 15953,
+        "to": 15983,
+        "reason": "merge-in union growth joined at landing",
+        "issue": "#782"
+      },
+      {
+        "from": 15983,
+        "to": 16000,
+        "reason": "README.md rises 15983 -> 16000 bytes in the landing re-render: its generated roadmap block catches up to the board \u2014 51 of 51 pieces done as the completion programme's last items closed \u2014 declared in this change so the landing regeneration re-derives against a current record",
+        "issue": "#910"
+      },
+      {
+        "from": 16000,
+        "to": 16337,
+        "reason": "README names the tenth distribution: the gameright-signal table row and the corrected count lines; docs index gains the signal entry",
+        "issue": "#1022"
+      },
+      {
+        "from": 16337,
+        "to": 16361,
+        "reason": "The roadmap render grows its surfaces with the signaling pillar's section (issue #1182): ROADMAP.md carries P5's standing items and done list, the README progress block gains the pillar's line",
+        "issue": "#1182"
+      },
+      {
+        "from": 16361,
+        "to": 16440,
+        "reason": "The roadmap re-cut (issue #1277) adds the current programme's lines: ROADMAP.md and the doors component grow by the programme's own items",
+        "issue": "#1277"
+      },
+      {
+        "from": 16440,
+        "to": 16441,
+        "reason": "Release 0.3.7 (issue #1291): the assembled 0.3.7 section grows CHANGELOG.md and the version stamp grows README.md; the growth is the release's own, declared in the release's act",
+        "issue": "#1291"
+      },
+      {
+        "from": 16381,
+        "to": 16382,
+        "reason": "the #1213 landing closed its roadmap items; the roadmap re-render on the composed tree grows README.md's rendered block by one byte (102 -> 104 of 134 done at the landing, 105 with #1231's closing) \u2014 the growth is the landing's own, recorded at its landing cure",
+        "issue": "#1213"
+      },
+      {
+        "from": 16382,
+        "to": 16786,
+        "reason": "README gains the gameright-signal toolsets row (GR #1317), restoring the row the #1022 landing recorded and a later re-cut lost; the assembly paragraph stands on the wiki Home \u2014 the README's boot budget (17,000, 618 of headroom) does not carry its 820 bytes alongside the row, and the budget is not raised to fit copy",
+        "issue": "#1317"
+      },
+      {
+        "from": 16786,
+        "to": 16970,
+        "reason": "README's lead carries the interim discipline lead (GR #1363): the opening paragraph states the discipline the shipped tools share \u2014 the growth is the sentence the Author ordered onto the front door",
+        "issue": "#1363"
+      },
+      {
+        "from": 16914,
+        "to": 16916,
+        "reason": "README.md",
+        "issue": "#1566"
+      },
+      {
+        "from": 16914,
+        "to": 16916,
+        "reason": "docs/flow.md",
+        "issue": "#1442"
+      },
+      {
+        "from": 16916,
+        "to": 16998,
+        "reason": "Concept docs land (GR #1709): the what-is page, the how-it-works series, the docs-index entries, and the README pointer inside its standing boot budget add measured docs surface.",
+        "issue": "#1709"
+      }
+    ]
+  }
+}

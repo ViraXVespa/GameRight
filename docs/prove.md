@@ -422,6 +422,35 @@ it replaces stands as the transition for trees that have
 not adopted the flag. The committed form is unchanged —
 only the derivation's inputs differ.
 
+A baseline may instead stand in the records form
+(issue #1747): its decisions version as individual
+append-only record files under
+`design/baseline-records/<baseline>/` — one file per
+decision, naming its entry, the digests of the record(s)
+it succeeds, and the entry's whole standing form after
+the decision — and the baseline JSON becomes their
+generated fold: unversioned, materialized wherever a
+reader stands, its content at any tree state exactly the
+fold of the committed records. Two branches recording
+different decisions add different files, so a merge-up
+carries concurrent raises on both sides with no baseline
+conflict and no re-bank; two records for one entry that
+neither chains into the other leave the entry forked,
+and the fold refuses in plain words naming both heads —
+the cure is a further record (kind `resolve`) chaining
+from every head, never a side taken whole. Every read
+above stands on the fold wherever records stand: the
+loaders, a re-save (which appends one record per changed
+entry and materializes the fold), the base and change
+judgements (whose anchors read the base's records at the
+ref — a change carrying a raised baseline JSON in its
+own tree is judged against the base's recorded values,
+its hand-written file never read), and the landing
+derivation's claims. A baseline with no records stands
+in the file form above, untouched; the records'
+standing is the whole declaration, and the two forms
+never mix for one baseline.
+
 The cap checks' baselines also record duplicate basenames
 (issue #338): a `{"dupe", "paths"}` record beside the size
 records names a duplicate basename and the paths it stands at,

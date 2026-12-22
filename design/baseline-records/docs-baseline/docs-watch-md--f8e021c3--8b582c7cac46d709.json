@@ -1,0 +1,80 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "docs/watch.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "docs/watch.md",
+    "bytes": 22065,
+    "raises": [
+      {
+        "from": null,
+        "to": 14160,
+        "reason": "docs/watch.md grows with the label-stale condition's section",
+        "issue": "#669"
+      },
+      {
+        "from": 14160,
+        "to": 14529,
+        "reason": "docs/watch.md grows with the reconcile section's Actions-form note",
+        "issue": "#689"
+      },
+      {
+        "from": 14160,
+        "to": 16256,
+        "reason": "docs/watch.md grows with the Actions form's section",
+        "issue": "#689"
+      },
+      {
+        "from": 16196,
+        "to": 16720,
+        "reason": "issue #734: the code-map landing sync's doc passages (docs/skills.md's reduced skill section, docs/watch.md's reconcile-act step and flag classes), banked at landing",
+        "issue": "#734"
+      },
+      {
+        "from": 16720,
+        "to": 17279,
+        "reason": "the #737 build's own growth: the watchact landing seam and its fixtures, the roadmap item's render, the watch act's step list",
+        "issue": "#737"
+      },
+      {
+        "from": 16196,
+        "to": 17212,
+        "reason": "issue #732's build: docs/watch.md states the reconcile act's registry regeneration and the derived-content rule; docs/adding-a-command.md step 3 rewritten to the regeneration-at-landing discipline",
+        "issue": "#732"
+      },
+      {
+        "from": 17212,
+        "to": 17750,
+        "reason": "the reconcile's joins: the registry build's and the landed siblings' growth stand together in the shared machinery files, re-derived at landing",
+        "issue": "#732"
+      },
+      {
+        "from": 17750,
+        "to": 18321,
+        "reason": "merge-in union growth joined at landing",
+        "issue": "#732"
+      },
+      {
+        "from": 18321,
+        "to": 19060,
+        "reason": "the #760 build's growth: the growth-ledger machinery in prove baselines and the watcher's reconcile act, their tests, and the docs",
+        "issue": "#760"
+      },
+      {
+        "from": 19060,
+        "to": 21997,
+        "reason": "the landing queue build's own growth: the watchqueue module and its tests, the queue's command surface in the definitions and the standalone lists",
+        "issue": "#745"
+      },
+      {
+        "from": 21987,
+        "to": 22065,
+        "reason": "Issue #1194: docs/watch.md's Actions-form paragraph states the install's true form \u2014 the latest published build resolved at run time, cache-checked, its version recorded \u2014 in place of the stale source-pin sentence it carried.",
+        "issue": "#1194"
+      }
+    ]
+  }
+}

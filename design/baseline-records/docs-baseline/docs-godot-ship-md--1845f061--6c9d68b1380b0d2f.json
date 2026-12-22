@@ -1,0 +1,12 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "docs/godot-ship.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "docs/godot-ship.md",
+    "bytes": 13323
+  }
+}

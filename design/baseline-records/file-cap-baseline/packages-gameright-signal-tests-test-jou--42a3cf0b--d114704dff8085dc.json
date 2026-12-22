@@ -1,0 +1,44 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_journal_postgres.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_journal_postgres.py",
+    "bytes": 28026,
+    "raises": [
+      {
+        "from": 11882,
+        "to": 20005,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 20005,
+        "to": 20117,
+        "reason": "design/file-cap-baseline.json",
+        "issue": "#1656"
+      },
+      {
+        "from": 20117,
+        "to": 24225,
+        "reason": "journal open lock cure: schema-form guard, bounded lock retry, read-transaction close, and the gated specimen tests",
+        "issue": "#1685"
+      },
+      {
+        "from": 24225,
+        "to": 24770,
+        "reason": "the Postgres journal test reset drops the census counter with the counted table, and its naming comment",
+        "issue": "#1684"
+      },
+      {
+        "from": 24770,
+        "to": 28026,
+        "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
+        "issue": "#1690"
+      }
+    ]
+  }
+}

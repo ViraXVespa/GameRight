@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/prove.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/prove.py",
+    "bytes": 26257,
+    "raises": [
+      {
+        "from": 25980,
+        "to": 26257,
+        "reason": "prove",
+        "issue": "#1563"
+      }
+    ]
+  }
+}

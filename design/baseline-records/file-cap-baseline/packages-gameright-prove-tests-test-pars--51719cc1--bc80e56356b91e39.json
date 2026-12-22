@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-prove/tests/test_parser_equivalence.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-prove/tests/test_parser_equivalence.py",
+    "bytes": 11746
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
+    "bytes": 38692,
+    "raises": [
+      {
+        "from": 18674,
+        "to": 27294,
+        "reason": "docs/signal.md",
+        "issue": "#1535"
+      },
+      {
+        "from": 25761,
+        "to": 25901,
+        "reason": "GR #1682: the serve-open cure's growth composed with current main at the merge-up - PR #1670 (GR #1663) landed under the branch: each raise chains from current main's recorded size to the merged tree's standing size",
+        "issue": "#1682"
+      },
+      {
+        "from": 25901,
+        "to": 34096,
+        "reason": "journal open lock cure: schema-form guard, bounded lock retry, read-transaction close, and the gated specimen tests",
+        "issue": "#1685"
+      },
+      {
+        "from": 34096,
+        "to": 35910,
+        "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
+        "issue": "#1690"
+      },
+      {
+        "from": 35910,
+        "to": 38692,
+        "reason": "GR #1729: claiming at the trigger \u2014 the new claiming derivation module in the signal package, and the signal component growth it and its suite carry; the core component shrinks by the retired claim gate and journal append leg",
+        "issue": "#1729"
+      }
+    ]
+  }
+}
