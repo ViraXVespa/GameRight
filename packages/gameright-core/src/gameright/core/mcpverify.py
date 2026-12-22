@@ -26,9 +26,13 @@ A surface that cannot be read at all — the server command does
 not start, the server never answers, the tree's catalogue file
 is missing or unparseable — refuses in plain words before any
 verdict: the command never fabricates a verdict over an unread
-surface. Nothing here writes: the launched server is the only
-process, and the probe is verified read-class against the
-registry's own classification before it is dispatched.
+surface. The one write is the catalogue's own
+materialization: the file is an unversioned instance (issue
+#1747), so a tree where it does not stand has it generated
+from its own registry before the read. The launched server
+is the only process, and the probe is verified read-class
+against the registry's own classification before it is
+dispatched.
 """
 
 from __future__ import annotations
@@ -55,12 +59,25 @@ def _tree_catalogue(root: Path) -> list:
     no verdict is ever fabricated over an unread surface."""
     path = root / "generated" / "mcp_tools.json"
     if not path.is_file():
-        raise _Refusal(
-            f"the tree's generated catalogue is not there: {path} does not "
-            "exist. It is generated from the tree's registry "
-            "(python3 -m gameright.core.generate); without it there is "
-            "no tree side to verify against, and nothing was verified."
-        )
+        # The catalogue is an unversioned instance (issue
+        # #1747): a tree that carries the registry's source
+        # materializes it on the read, from its own code —
+        # the one write this command makes, of a derived
+        # file git does not carry. A tree without the source
+        # has no tree side to materialize, and refuses as
+        # before.
+        from . import generate
+
+        ok, lines = generate.run_tree_generate(root)
+        if not ok or not path.is_file():
+            detail = lines[-1] if lines else "the generation failed"
+            raise _Refusal(
+                "the tree's generated catalogue does not stand "
+                f"at {path} and could not be materialized from "
+                f"the tree's registry: {detail}. Without it "
+                "there is no tree side to verify against, and "
+                "nothing was verified."
+            )
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:

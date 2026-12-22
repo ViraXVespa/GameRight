@@ -387,6 +387,62 @@ class VerifyTests(unittest.TestCase):
         self.assertIn("regeneration note, not a failure", report)
         self.assertIn("ROADMAP.md", report)
 
+    def test_an_unversioned_baseline_is_materialized_not_stale(self):
+        # The records form (issue #1747): the baseline's
+        # decisions stand as record files and its JSON is
+        # their unversioned fold — no committed copy stands
+        # in the tree. The read renders the fold in its
+        # scratch tree and names it materialized; there is
+        # no committed copy to stand behind its render.
+        try:
+            from gameright.prove import baselinerecords
+        except ImportError:
+            self.skipTest("prove toolset not installed in this environment")
+        entry = {
+            "path": "src/big.py",
+            "bytes": 150,
+            "raises": [
+                {"from": None, "to": 150, "reason": "fixture start", "issue": "#1"}
+            ],
+        }
+        record = {
+            "baseline": "design/file-cap-baseline.json",
+            "kind": "bank",
+            "key": {"path": "src/big.py"},
+            "after": [],
+            "entry": entry,
+        }
+        filename = baselinerecords.record_filename(record)
+        tree = self.make_tree(
+            {
+                "design/routes.yaml": (
+                    "code_roots: [src]\n"
+                    "file_types:\n"
+                    "  python:\n"
+                    "    extensions: [.py]\n"
+                    "    limit: 100\n"
+                    "    dupes: off\n"
+                ),
+                "src/big.py": "# " + "x" * 147 + "\n",
+                f"design/baseline-records/file-cap-baseline/{filename}": (
+                    json.dumps(record, indent=2) + "\n"
+                ),
+            }
+        )
+        found = verify_generated(tree.work)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["stale"], "")
+        report = "\n".join(found.lines)
+        self.assertIn("materialized: the baselines surface", report)
+        self.assertIn("design/file-cap-baseline.json", report)
+        # The judged tree is untouched: no fold was written
+        # into it, and the scratch worktree is gone.
+        self.assertFalse(
+            (tree.work / "design" / "file-cap-baseline.json").is_file()
+        )
+        worktrees = git(tree.work, "worktree", "list", "--porcelain").stdout
+        self.assertEqual(worktrees.count("worktree "), 1)
+
     def test_a_stale_tree_input_surface_fails_by_name(self):
         # The baselines witness: shrink the measured file
         # below its cap and commit the change without
