@@ -124,6 +124,26 @@ def register(registry: Registry) -> None:
         ),
     ))
     registry.register(_cmd(
+        "worktrees",
+        "The worktree assignment pool (issue #1731, staged against #1506): prepared worktrees assigned to seats as the system's own act, the assignment standing in the journal — prepare the pool to its configured size, assign a tree to a seating worker on its own branch under a lease, release it by the reset act, run one cycle (reap the expired leases, stand the pool back up), or list the pool's standing state read off the journal's derivation, never git's registry.",
+        "worktrees_cmd",
+        args=(
+            Arg("action", kind="positional", default="list", help="The act: prepare | assign | release | cycle | list (default list)."),
+            Arg("repo", help="The repo whose pool the act serves (every act but list names one)."),
+            Arg("worker", help="The seating worker an assignment hands the tree to (assign), or whose tree a release returns."),
+            Arg("branch", help="The seat's own branch, created in the tree at the assignment (assign)."),
+            Arg("desk", help="The desk the assignment stands under, carried on its record."),
+            Arg("door", help="The door the assignment stands under, carried on its record."),
+            Arg("path", help="The tree a release returns (release; the worker names it instead when the path is unnamed)."),
+            Arg("config", help="Pool config file (JSON: repos -> clone, pool_root, size, lease_seconds). Without one, the standing shape: every repo cloned at the workspace root pools under worktrees/<repo>."),
+            Arg("workspace", help="Workspace root the default config shape reads (default ~/workspace)."),
+            Arg("size", type="int", help="The named repo's standing pool size, overriding the config for this act."),
+            Arg("lease-seconds", type="float", help="The lease an assignment carries, in seconds, overriding the config for this act (default: the claims system's two hours)."),
+            Arg("deployment", help="Deployment directory (its journal carries the pool's record)."),
+            Arg("journal", help="Journal path (without --deployment)."),
+        ),
+    ))
+    registry.register(_cmd(
         "census",
         "The lost-waits census over the named repos' live boards.",
         "census_cmd",

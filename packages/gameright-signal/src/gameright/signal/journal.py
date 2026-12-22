@@ -358,6 +358,17 @@ class SqliteJournal:
         with self._lock:
             return read_claims(self._db, postgres=False)
 
+    def standing_worktrees(self) -> list[dict]:
+        """The worktree pool's standing rows (GR #1731):
+        every tree the pool's events currently place —
+        free, or held by the worker its assignment
+        named — read off the projection, never a fold
+        of the log and never git's registry read live."""
+        from .standing import read_worktrees
+
+        with self._lock:
+            return read_worktrees(self._db, postgres=False)
+
     def _rows(self, sql: str, params: tuple = ()) -> ReadResult:
         result = ReadResult()
         for seq, envelope_text in self._db.execute(sql, params):

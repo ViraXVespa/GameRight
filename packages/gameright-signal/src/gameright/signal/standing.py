@@ -35,6 +35,14 @@ a worker's start on an issue effects its claim in the
 append's transaction, and its closing movements release
 it — claiming as a derivation of the journal, where the
 typed claims ledger used to stand beside it.
+
+The worktree rows stand among them the same way
+(GR #1731, worktreepool.py): the pool's assignment
+acts append their movements, and the projection
+derives each tree's standing — free, or held by the
+worker its assignment named, under its lease — so the
+pool's state is read from rows, never from git's
+registry live.
 """
 
 from __future__ import annotations
@@ -43,7 +51,7 @@ import dataclasses
 import json
 import time
 
-from . import claiming
+from . import claiming, worktreepool
 from .envelope import Event, UnknownSchema
 from .gpustanding import ensure_gpu, project_gpu, read_gpu
 from .statefold import (
@@ -171,6 +179,24 @@ def ensure(db, *, postgres: bool, migrate: bool = True) -> None:
             taken_at REAL,
             taken_seq INTEGER NOT NULL DEFAULT 0,
             PRIMARY KEY (repo, number)
+        )
+        """
+    )
+    c.exec(
+        """
+        CREATE TABLE IF NOT EXISTS standing_worktrees (
+            repo TEXT NOT NULL,
+            path TEXT NOT NULL,
+            branch TEXT NOT NULL DEFAULT '',
+            worker TEXT NOT NULL DEFAULT '',
+            desk TEXT NOT NULL DEFAULT '',
+            door TEXT NOT NULL DEFAULT '',
+            base TEXT NOT NULL DEFAULT '',
+            prepared_at REAL,
+            assigned_at REAL,
+            expires_at REAL,
+            seq INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (repo, path)
         )
         """
     )
@@ -449,6 +475,7 @@ def prime(db, *, postgres: bool) -> dict:
         "standing_kinds", "standing_samples",
         "standing_figure_hits", "standing_gpu",
         "standing_flag_stops", "standing_claims",
+        "standing_worktrees",
     ):
         c.exec(f"DELETE FROM {tbl}")
     c.exec("UPDATE standing_desks SET last_at = NULL")
@@ -511,6 +538,9 @@ def project(db, event, seq: int, *, postgres: bool) -> list:
     change = claiming.claim_change(e)
     if change is not None and claiming.apply_change(c, change, seq):
         claim_changes.append(dataclasses.replace(change, seq=int(seq)))
+    pool_movement = worktreepool.pool_change(e)
+    if pool_movement is not None:
+        worktreepool.apply_pool_change(c, pool_movement, seq)
     at = e.get("occurred_at")
     c.exec(
         "UPDATE journal_census SET last_type = ?, last_at = ? WHERE id = 1",
@@ -728,6 +758,16 @@ def read_claims(db, *, postgres: bool) -> list[dict]:
     claims read and the journals' own standing_claims
     stand on this."""
     return claiming.read_claims(_DB(db, postgres))
+
+
+def read_worktrees(db, *, postgres: bool) -> list[dict]:
+    """Every standing worktree the pool's derivation
+    holds (GR #1731): one dict per tree — repo, path,
+    branch, the holding worker where one stands, its
+    desk and door, its base, and its lease's moments —
+    read off the projection's rows, never a fold of
+    the log and never git's registry."""
+    return worktreepool.read_pool(_DB(db, postgres))
 
 
 def _population(c: _DB) -> tuple[int, int]:

@@ -1371,6 +1371,60 @@ re-priming onto the projection — is a later act, named
 here and not performed by the build that lands this
 design.
 
+## The worktree assignment pool (GR #1731)
+
+A seat's second need, beside its claim, is a tree to
+work in. The pool (`gameright.signal.worktreepool`,
+staged against GR #1506's record) keeps that need as a
+system: per repo, a standing set of prepared worktrees
+under the library bucket (`worktrees/<repo>/pool-<n>`),
+created, synced, and reaped by the pool itself — not
+prepared by each seat ad hoc, and not read off git's
+registry live, where the router once read it
+(GR #1716's D6). A prepared tree stands clean at
+`origin/main`, verified: the reset is the pool's first
+discipline, GR #1506's hazard being a standing checkout
+silently diverged, and a tree whose reset cannot be
+verified is quarantined — removed, its row struck —
+never handed out on a hope.
+
+Assignment is the pool's own act, journaled as it
+happens (`worktree.prepared`, `worktree.assigned`,
+`worktree.released`, `worktree.quarantined`), under the
+Author's seating note: self seating for remote agent
+surfaces, with assignment managed by the issues board.
+A surface seats itself — it takes its claim at the
+trigger (claiming, above) and its tree from the pool in
+the same act; no desk's hand places it. The assignment
+creates the seat's own branch in the tree and carries a
+lease — the claims system's two hours unless configured
+otherwise — and the pool's cycle reaps an expired lease
+by the release act. A release is the reset act: the
+seat's branch deleted, the tree cleaned and back at
+`origin/main`, verified before the release stands.
+
+The pool's standing state is a derivation of the
+journal in claiming's form: the standing projection
+applies each movement in the append's transaction
+(`standing_worktrees`), a prime re-derives it from the
+whole log, and the JSONL store folds on the ask — so
+the board's surfaces read the pool from rows, and an
+assignment over another worker's live hold leaves the
+row, the first live hold standing, the collision in the
+log. The acts stand as one command —
+`gameright signal worktrees <prepare|assign|release|cycle|list>`
+— the list reading the derivation and touching nothing.
+
+One question stands open on the card's face, recorded
+and not settled by this build: the placement rider —
+whether the pool's cycle is driven by an internal
+writer deriving assignments from journal triggers, or
+by a governing logic inside the Surface Adapter. The
+component above is the decided part either placement
+consumes; standing the cycle up as a process, in
+either home, is the deployment's act once the rider
+is ruled.
+
 ## The GitHub access token (GR #1586)
 
 The chain reads out to GitHub through one access, and the

@@ -317,6 +317,145 @@ def adapter_cmd(ctx) -> tuple[str, dict]:
                 "ingested": len(events), "notified": len(notices)}))
 
 
+def worktrees_cmd(ctx) -> tuple[str, dict]:
+    """The worktree assignment pool (issue #1731): one act
+    of the pool — prepare, assign, release, cycle — or
+    its standing state read off the journal's derivation.
+    The acts run the git substrate and journal what
+    stands; the list reads rows and touches nothing."""
+    from dataclasses import replace as _replace
+
+    from .worktreepool import Pool, PoolRefusal, load_config
+
+    args = ctx.args
+    action = getattr(args, "action", None) or "list"
+    try:
+        journal, _config = _journal_for(ctx)
+    except ValueError as refusal:
+        return _emit(ctx, Found(
+            lines=[str(refusal)], status="FAIL",
+            fields={"ok": False}))
+    try:
+        workspace = getattr(args, "workspace", None) \
+            or str(Path.home() / "workspace")
+        config = load_config(getattr(args, "config", None),
+                             workspace)
+        repo = getattr(args, "repo", None) or ""
+        if repo and (getattr(args, "size", None)
+                     or getattr(args, "lease_seconds", None)):
+            pool_repo = config.repo(repo)
+            config.repos[repo] = _replace(
+                pool_repo,
+                size=int(getattr(args, "size", None)
+                         or pool_repo.size),
+                lease_seconds=float(
+                    getattr(args, "lease_seconds", None)
+                    or pool_repo.lease_seconds),
+            )
+        pool = Pool(config, journal)
+        now = time.time()
+        if action == "list":
+            rows = journal.standing_worktrees()
+            if repo:
+                rows = [r for r in rows if r["repo"] == repo]
+            lines = []
+            for row in rows:
+                if row["worker"]:
+                    lines.append(
+                        f"{row['repo']} {row['path']} — held by "
+                        f"{row['worker']} on {row['branch']}, "
+                        f"lease to {row['expires_at']:.0f}")
+                else:
+                    lines.append(
+                        f"{row['repo']} {row['path']} — free, "
+                        f"base {row['base'][:12]}")
+            if not lines:
+                lines = ["the pool's record stands empty"]
+            return _emit(ctx, Found(
+                lines=lines, status="PASS",
+                fields={
+                    "trees": len(rows),
+                    "free": sum(1 for r in rows
+                                if not r["worker"]),
+                    "held": sum(1 for r in rows if r["worker"]),
+                }))
+        if not repo:
+            return _emit(ctx, Found(
+                lines=[f"the {action} act names its repo "
+                       f"(--repo)"],
+                status="FAIL", fields={"ok": False}))
+        if action == "prepare":
+            acts = pool.prepare(repo, now)
+            lines = [
+                f"{a['action']}: {a['path']}" for a in acts
+            ] or [f"{repo}'s pool already stands at its "
+                  f"configured size"]
+            return _emit(ctx, Found(
+                lines=lines, status="PASS",
+                fields={"acts": acts}))
+        if action == "assign":
+            result = pool.assign(
+                repo,
+                getattr(args, "worker", None) or "",
+                getattr(args, "branch", None) or "",
+                now,
+                desk=getattr(args, "desk", None) or "",
+                door=getattr(args, "door", None) or "",
+            )
+            return _emit(ctx, Found(
+                lines=[
+                    f"assigned {result['path']} to "
+                    f"{result['worker']} on "
+                    f"{result['branch']} — lease to "
+                    f"{result['expires_at']:.0f}",
+                ],
+                status="PASS", fields=result))
+        if action == "release":
+            result = pool.release(
+                repo, now,
+                worker=getattr(args, "worker", None) or "",
+                path=getattr(args, "path", None) or "",
+            )
+            return _emit(ctx, Found(
+                lines=[
+                    f"released {result['path']} — reset, "
+                    f"verified, standing prepared",
+                ],
+                status="PASS", fields=result))
+        if action == "cycle":
+            result = pool.cycle(repo, now)
+            lines = [
+                f"reaped {len(result['reaped'])} expired "
+                f"lease(s); prepared "
+                f"{len(result['prepared'])} tree(s); "
+                f"{len(result['standing'])} standing",
+            ]
+            lines += [
+                f"refused: {r['path']} — {r['refusal']}"
+                for r in result["refused"]
+            ]
+            return _emit(ctx, Found(
+                lines=lines, status="PASS",
+                fields={
+                    "reaped": len(result["reaped"]),
+                    "prepared": len(result["prepared"]),
+                    "refused": len(result["refused"]),
+                    "standing": len(result["standing"]),
+                }))
+        return _emit(ctx, Found(
+            lines=[
+                f"no pool act is named {action!r}: the acts "
+                f"are prepare, assign, release, cycle, list",
+            ],
+            status="FAIL", fields={"ok": False}))
+    except PoolRefusal as refusal:
+        return _emit(ctx, Found(
+            lines=[str(refusal)], status="FAIL",
+            fields={"ok": False}))
+    finally:
+        journal.close()
+
+
 def census_cmd(ctx) -> tuple[str, dict]:
     repos = _split(getattr(ctx.args, "repos", ""))
     if not repos:

@@ -105,6 +105,20 @@ class JsonlJournal:
             [(seq, ev.to_dict()) for seq, ev in read.events]
         )
 
+    def standing_worktrees(self) -> list[dict]:
+        """The worktree pool's standing rows (GR #1731),
+        folded from the log on the ask, on the same
+        terms as this store's claims: no projection
+        stands between asks, and the fold is the
+        derivation's own rules (worktreepool.fold_pool)
+        over the whole log."""
+        from . import worktreepool
+
+        read = self.read()
+        return worktreepool.fold_pool(
+            [(seq, ev.to_dict()) for seq, ev in read.events]
+        )
+
     def read(self, from_seq: int = 1, limit: int | None = None) -> ReadResult:
         result = ReadResult()
         taken = 0
