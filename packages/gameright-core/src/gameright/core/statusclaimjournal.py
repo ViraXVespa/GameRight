@@ -28,34 +28,41 @@ read surface answers from a sequence forward; there is
 no claim-event query over the store (the projection
 that would provide one is GR #1565's typed-store
 terrain). The ledger therefore reads the claim events
-through a windowed scan — the newest :data:`SCAN`
-events, filtered to the claim kinds — and the scan's
+through a bounded window — the newest :data:`SCAN`
+events, filtered to the claim kinds — and the read's
 span stands in every read's provenance. The safety rule
 the bound carries stands in ``statusclaims``: a standing
 assignment with fresh board activity but no journal hold
-inside the scan reads as scan-bounded, and no machinery
+inside the window reads as scan-bounded, and no machinery
 acts over it; a fossil clears only when the journal is
-silent inside the scan AND the board is silent inside
+silent inside the window AND the board is silent inside
 the lapse window.
 
-**The scan's transfer unit, stated (GR #1680).** The
-scan walks its window in pages of :data:`PAGE` events
-through the tail surface's paged form — the serve caps
-a page at 1,000 — never as one request for the whole
-window. The form this replaces asked for the window
-entire: against the serve's unbounded answer the
-window at the standing journal measured ~29.5 MB in
-one response body, and the transfer truncated mid-read
+**The read's transfer unit, stated (GR #1691).** The
+read is ONE request: the serve composes the answer —
+the window's claim events with their span — and returns
+it in a single response (the publish endpoint's
+``/claims`` route), so the derivation happens at the
+source and no consumer re-folds raw events client-side.
+The forms this replaces state why: the unpaged ask
+(before GR #1680) drew one ~29.5 MB response body at the
+standing journal, and the transfer truncated mid-read
 (IncompleteRead at 1.1 MB and at 17.0 MB), so a release
-could neither verify nor post; against the serve's
-paged form the same unpaged request was answered with
-only the first default page, a slice standing the
-window's depth behind the head, and the scan read
-silently short. A page that fails mid-scan refuses the
-read whole, naming the page and the span covered so
-far — a partial scan returned as the window would be
-worse than the refusal, and the ledger already judges
-an unread journal unverified rather than zero.
+could neither verify nor post; GR #1680's paged cure
+walked the window in pages of 1,000 through the tail
+surface, which completed on a synthetic journal and
+then failed twice under live transport (an
+IncompleteRead inside one page, a remote close five
+pages in — GR #1691's specimen): fifty requests are
+fifty chances for the transport to cut one. The
+composed answer is small by construction — the serve
+ships only the window's claim events — and it carries
+its span and count, so a short read names itself: an
+answer whose events fall short of its stated count is
+refused whole at this seam, and a truncated response is
+a journal problem in plain words, never a partial read
+returned as the window. The ledger already judges an
+unread journal unverified rather than zero.
 
 MCP classification (see ``gameright.core.mcp.ACCESS``):
 the append rides ``status claim``, a **write**; the
@@ -72,19 +79,12 @@ from datetime import datetime, timezone
 
 TOKEN_ENV = "GAMERIGHT_CLAIMS_JOURNAL_TOKEN"
 
-#: The windowed scan's span, in journal events: the
+#: The read's window span, in journal events: the
 #: newest this many events are read for claim events.
 #: The house journal's claim events are rare against its
 #: traffic; the span is a stated bound, not a silent one
 #: — every read names the span it actually covered.
 SCAN = 50000
-
-#: The scan's page, in journal events: one tail request
-#: carries at most this many. The serve caps its page at
-#: 1,000 (the publish endpoint's limit bound), so the
-#: scan asks for exactly the cap — each response stays a
-#: transfer that can finish, at any journal size.
-PAGE = 1000
 
 CLAIM_KINDS = ("claim.taken", "claim.released")
 
@@ -113,9 +113,10 @@ def _token() -> str:
 
 class Journal:
     """One declared journal leg: appends through the
-    publish door, reads through the tail surface. The
-    acts and the ledger stand on this seam; tests hand
-    them a fake with the same two methods."""
+    publish door, reads through the serve's composed
+    claims read. The acts and the ledger stand on this
+    seam; tests hand them a fake with the same two
+    methods."""
 
     def __init__(self, url: str, actor: str, token: str):
         self.url = url.rstrip("/")
@@ -216,16 +217,48 @@ class Journal:
         first, each normalized to the ledger's shape —
         repo, issue, agent (the event's worker), the Row
         fields its refs carry, its kind and its instant.
-        The span states what the scan covered: the seq
+        The span states what the read covered: the seq
         floor, the journal's head, and how many events
-        were read. The window is walked in pages (see
-        :meth:`_scan_window`), so the read completes at
-        any journal size; a page that fails refuses the
-        read whole."""
-        health = self._request("GET", "/health")
-        latest = int(health.get("events") or 0)
-        floor = max(1, latest - scan + 1)
-        served = self._scan_window(floor, latest)
+        were read. The read is one request (GR #1691):
+        the serve composes the window's claim events
+        with their span, and the answer is checked
+        against its own stated count — an answer short
+        of its count names itself short and refuses the
+        read whole, as does a composition that does not
+        carry its span."""
+        answer = self._request("GET", f"/claims?scan={scan}")
+        if (
+            not isinstance(answer, dict)
+            or not isinstance(answer.get("events"), list)
+            or not isinstance(answer.get("span"), dict)
+        ):
+            raise JournalProblem(
+                f"the claims journal at {self.url} answered "
+                f"the composed claims read without the "
+                f"composition's own shape (events and span): "
+                f"{answer!r}"
+            )
+        served = answer["events"]
+        span: dict = {}
+        for key in ("from_seq", "latest", "scanned", "claim_events"):
+            try:
+                span[key] = int(answer["span"][key])
+            except (KeyError, TypeError, ValueError):
+                raise JournalProblem(
+                    f"the composed claims answer from "
+                    f"{self.url} carries no {key} in its "
+                    f"span — the composition does not state "
+                    f"what it covered"
+                ) from None
+        if len(served) != span["claim_events"]:
+            raise JournalProblem(
+                f"the composed claims answer from {self.url} "
+                f"carried {len(served)} claim events against "
+                f"its stated count {span['claim_events']} "
+                f"(span seq {span['from_seq']}–{span['latest']}) "
+                f"— the read names itself short and is "
+                f"refused whole"
+            )
         events: list[dict] = []
         for item in served:
             if not isinstance(item, dict):
@@ -257,73 +290,7 @@ class Journal:
                 }
             )
         events.sort(key=lambda e: e["seq"])
-        span = {
-            "from_seq": floor,
-            "latest": latest,
-            "scanned": len(served),
-            "claim_events": len(events),
-        }
         return events, span
-
-    def _scan_window(self, floor: int, latest: int) -> list:
-        """The window's raw tail items, oldest first,
-        walked in pages of :data:`PAGE` from ``floor``
-        to the head ``latest`` as read at the scan's
-        start. Each page is one bounded transfer; the
-        walk stops at the head or at a short page (the
-        journal's end as the serve sees it). A page that
-        fails refuses the read whole, naming the page's
-        floor and the count covered so far — the scan
-        never returns a prefix as the window."""
-        served: list = []
-        from_seq = floor
-        while from_seq <= latest:
-            try:
-                answer = self._request(
-                    "GET",
-                    f"/tail?from={from_seq}&limit={PAGE}",
-                )
-            except JournalProblem as exc:
-                raise JournalProblem(
-                    f"the windowed scan of the claims "
-                    f"journal stopped at seq {from_seq} "
-                    f"after {len(served)} of the window's "
-                    f"events (seq {floor}–{latest}): {exc}"
-                ) from exc
-            page = answer.get("events") or []
-            seqs = [
-                int(item["seq"]) for item in page
-                if isinstance(item, dict)
-                and isinstance(item.get("seq"), int)
-            ]
-            if not seqs:
-                if page:
-                    raise JournalProblem(
-                        f"the claims journal's tail page "
-                        f"at seq {from_seq} carried no "
-                        f"sequences to advance from — the "
-                        f"scan cannot walk past it"
-                    )
-                break
-            if max(seqs) < from_seq:
-                raise JournalProblem(
-                    f"the claims journal's tail page at "
-                    f"seq {from_seq} answered with events "
-                    f"below the page's floor (newest "
-                    f"{max(seqs)}) — the serve is not "
-                    f"honoring the scan's walk"
-                )
-            for item in page:
-                if (
-                    isinstance(item, dict)
-                    and isinstance(item.get("seq"), int)
-                    and item["seq"] <= latest
-                ):
-                    served.append(item)
-            if max(seqs) >= latest or len(page) < PAGE:
-                break
-            from_seq = max(seqs) + 1
-        return served
 
 
 def open_journal(journal_cfg: dict | None) -> Journal | None:

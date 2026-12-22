@@ -1,20 +1,20 @@
-"""The claims journal leg's read (GR #1680): the
-windowed scan walks its window in pages, so the read
-completes at any journal size — and refuses whole,
-never partial, when a page fails.
+"""The claims journal leg's read (GR #1691): the whole
+span in one request — the serve composes the window's
+claim events with their span, and the client asks once.
 
 The fake serve stands in the publish endpoint's own
-form: /health carries the head count; /tail answers
-``from``/``limit`` with the handler's standing bound
-(default 50, capped at 1,000). These tests are the
-sole proof of the scan's paging behavior: the window
-assembling across pages (including claim events
-standing past the first page, where the unpaged read
-silently stopped), and the specimen's truncated
-transfer — one response body ending before its stated
-length — refusing the read whole in plain words
-instead of escaping as a raw transport error or
-returning a prefix as the window.
+form: /claims answers ``scan`` with the window's claim
+events and the span the composition states (from_seq,
+latest, scanned, claim events found). These tests are
+the sole proof of the composed read's behavior at this
+seam: the window answered in exactly one request (the
+paged walk of GR #1680's cure is retired — no /health,
+no /tail), the specimen's truncated transfer refusing
+the read whole in plain words instead of escaping as a
+raw transport error, and an answer short of its own
+stated count naming itself short — the composition
+carries its span and count so a short read cannot pass
+as the window.
 """
 from __future__ import annotations
 
@@ -24,8 +24,9 @@ import unittest
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from gameright.core import statusclaimjournal
 from gameright.core.statusclaimjournal import Journal, JournalProblem
+
+CLAIM_KINDS = ("claim.taken", "claim.released")
 
 
 def _envelope(seq: int, kind: str = "worker.started",
@@ -43,14 +44,16 @@ def _envelope(seq: int, kind: str = "worker.started",
 
 
 class _Serve:
-    """The tail surface in the endpoint's form, over a
-    fixed journal of `total` events; claim events stand
-    at the seqs `claims` maps to (kind, issue, agent).
-    `truncate_page` (1-based over /tail requests) makes
-    that page's body end before its stated length."""
+    """The composed claims read in the endpoint's form,
+    over a fixed journal of `total` events; claim events
+    stand at the seqs `claims` maps to (kind, issue,
+    agent). `truncate` makes the one response's body end
+    before its stated length; `short_by` makes the
+    composition ship that many fewer claim events than
+    its span states."""
 
     def __init__(self, total: int, claims: dict | None = None,
-                 truncate_page: int = 0):
+                 truncate: bool = False, short_by: int = 0):
         self.items = []
         claims = claims or {}
         for seq in range(1, total + 1):
@@ -60,8 +63,9 @@ class _Serve:
             else:
                 self.items.append(_envelope(seq))
         self.total = total
-        self.truncate_page = truncate_page
-        self.tail_requests = 0
+        self.truncate = truncate
+        self.short_by = short_by
+        self.requests: list[str] = []
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -71,22 +75,32 @@ class _Serve:
             def do_GET(self):
                 parsed = urllib.parse.urlparse(self.path)
                 query = urllib.parse.parse_qs(parsed.query)
-                if parsed.path == "/health":
-                    self._answer({"events": outer.total})
-                    return
-                if parsed.path == "/tail":
-                    outer.tail_requests += 1
-                    from_seq = int(query["from"][0])
-                    limit = int(query.get("limit", ["50"])[0])
-                    limit = max(1, min(limit, 1000))
-                    page = [
+                outer.requests.append(parsed.path)
+                if parsed.path == "/claims":
+                    scan = int(query["scan"][0])
+                    floor = max(1, outer.total - scan + 1)
+                    window = [
                         item for item in outer.items
-                        if item["seq"] >= from_seq
-                    ][:limit]
-                    body = json.dumps(
-                        {"events": page, "latest": outer.total}
-                    ).encode("utf-8")
-                    if outer.tail_requests == outer.truncate_page:
+                        if item["seq"] >= floor
+                    ]
+                    found = [
+                        item for item in window
+                        if item["event"]["type"] in CLAIM_KINDS
+                    ]
+                    span = {
+                        "from_seq": floor,
+                        "latest": outer.total,
+                        "scanned": len(window),
+                        "claim_events": len(found),
+                    }
+                    shipped = found[:len(found) - outer.short_by] \
+                        if outer.short_by else found
+                    body = json.dumps({
+                        "events": shipped,
+                        "span": span,
+                        "latest": outer.total,
+                    }).encode("utf-8")
+                    if outer.truncate:
                         self.send_response(200)
                         self.send_header(
                             "Content-Type", "application/json")
@@ -96,8 +110,11 @@ class _Serve:
                         self.wfile.write(body)
                         self.close_connection = True
                         return
-                    self._answer({"events": page,
-                                  "latest": outer.total})
+                    self._answer({
+                        "events": shipped,
+                        "span": span,
+                        "latest": outer.total,
+                    })
                     return
                 self.send_response(404)
                 self.end_headers()
@@ -121,11 +138,11 @@ class _Serve:
         self.server.server_close()
 
 
-class ClaimEventsPagingTests(unittest.TestCase):
+class ClaimEventsComposedTests(unittest.TestCase):
     def _journal(self, serve: _Serve) -> Journal:
         return Journal(serve.url, "main", "token")
 
-    def test_window_assembles_across_pages(self):
+    def test_window_composed_in_one_request(self):
         serve = _Serve(2600, claims={
             101: ("claim.taken", 1500, "gr-a"),
             1500: ("claim.released", 1500, "gr-a"),
@@ -135,17 +152,18 @@ class ClaimEventsPagingTests(unittest.TestCase):
             events, span = self._journal(serve).claim_events(scan=2500)
         finally:
             serve.close()
-        # The window is seq 101–2600: three pages of
-        # 1,000 walked, not one request.
-        self.assertEqual(serve.tail_requests, 3)
+        # The window is seq 101–2600, answered in exactly
+        # one request to the composed read — no health
+        # probe, no tail walk.
+        self.assertEqual(serve.requests, ["/claims"])
         self.assertEqual(span, {
             "from_seq": 101, "latest": 2600,
             "scanned": 2500, "claim_events": 3,
         })
-        # Every claim event in the window stands,
-        # oldest first — including the head's, past
-        # both the old default page and the first
-        # paged answer.
+        # Every claim event in the window stands, oldest
+        # first — including the head's, which the unpaged
+        # form's silent slice and the paged form's
+        # transport both lost in their specimens.
         self.assertEqual(
             [(e["seq"], e["kind"], e["issue"], e["agent"])
              for e in events],
@@ -154,17 +172,34 @@ class ClaimEventsPagingTests(unittest.TestCase):
              (2600, "claim.taken", 1680, "gr-b")],
         )
 
-    def test_truncated_page_refuses_whole(self):
-        serve = _Serve(2600, truncate_page=2)
+    def test_truncated_answer_refuses_whole(self):
+        serve = _Serve(2600, truncate=True)
         try:
             with self.assertRaises(JournalProblem) as caught:
                 self._journal(serve).claim_events(scan=2500)
         finally:
             serve.close()
-        # The refusal names where the scan stopped and
-        # what it had covered; no partial scan returns.
-        self.assertIn("stopped at seq 1101", str(caught.exception))
-        self.assertIn("after 1000", str(caught.exception))
+        # The one response ending before its stated
+        # length is a journal problem in plain words at
+        # this seam; no partial read returns.
+        self.assertIn("/claims", str(caught.exception))
+        self.assertEqual(serve.requests, ["/claims"])
+
+    def test_short_answer_names_itself(self):
+        serve = _Serve(2600, claims={
+            101: ("claim.taken", 1500, "gr-a"),
+            2600: ("claim.taken", 1680, "gr-b"),
+        }, short_by=1)
+        try:
+            with self.assertRaises(JournalProblem) as caught:
+                self._journal(serve).claim_events(scan=2500)
+        finally:
+            serve.close()
+        # The composition stated two claim events and
+        # shipped one: the read names itself short
+        # against its own span and refuses whole.
+        self.assertIn("names itself short", str(caught.exception))
+        self.assertIn("stated count 2", str(caught.exception))
 
     def test_journal_smaller_than_the_window(self):
         serve = _Serve(12, claims={12: ("claim.taken", 1680, "gr-b")})
@@ -172,7 +207,7 @@ class ClaimEventsPagingTests(unittest.TestCase):
             events, span = self._journal(serve).claim_events()
         finally:
             serve.close()
-        self.assertEqual(serve.tail_requests, 1)
+        self.assertEqual(serve.requests, ["/claims"])
         self.assertEqual(span["from_seq"], 1)
         self.assertEqual(span["scanned"], 12)
         self.assertEqual([e["seq"] for e in events], [12])
