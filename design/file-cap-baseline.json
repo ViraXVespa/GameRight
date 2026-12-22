@@ -2577,7 +2577,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/typedstore.py",
-    "bytes": 23920,
+    "bytes": 28315,
     "raises": [
       {
         "from": null,
@@ -2596,6 +2596,12 @@
         "to": 25981,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 23920,
+        "to": 28315,
+        "reason": "GR #1687: the typed store's transaction cure in GR #1685's proven form and its DSN-gated proof tests \u2014 the module's growth banked with its tests",
+        "issue": "#1687"
       }
     ]
   },
@@ -3130,6 +3136,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_typedstore.py",
+    "bytes": 14874,
+    "raises": [
+      {
+        "from": null,
+        "to": 14874,
+        "reason": "GR #1687: the typed store's transaction cure in GR #1685's proven form and its DSN-gated proof tests \u2014 the module's growth banked with its tests",
+        "issue": "#1687"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_workerset.py",
     "bytes": 20983,
     "raises": [
@@ -3369,7 +3387,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2269497,
+    "bytes": 2281212,
     "raises": [
       {
         "from": 1430600,
@@ -3630,6 +3648,12 @@
         "issue": "#1723"
       },
       {
+        "from": 2213951,
+        "to": 2225666,
+        "reason": "GR #1687: the typed store's transaction cure in GR #1685's proven form and its DSN-gated proof tests \u2014 the module's growth banked with its tests",
+        "issue": "#1687"
+      },
+      {
         "from": 2096103,
         "to": 2149348,
         "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
@@ -3662,6 +3686,12 @@
       {
         "from": 2243533,
         "to": 2269497,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 2269497,
+        "to": 2281212,
         "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
