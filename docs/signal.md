@@ -2399,3 +2399,81 @@ widening that delivers the relation events (GR #1769 —
 the shipped handler is this build's), and raw intake:
 no writer stores a signal's raw payload, the draft's
 first open question standing open.
+
+## Consumption: wake-and-reread (GR #1768)
+
+The domain layer's consumers stand in
+`domainconsume.py`, in the one form this layer has: a
+consumer LISTENs on the design's channels (the
+state-change channel `gameright_domain`, and the claims
+channel `gameright_claims` beside it), a notice wakes
+it, and it re-reads current state through the read
+layer's standing views and acts. There is no cursor to
+keep and no interval to poll on — the notice names the
+row it announces, the state stands current in the
+tables, and silence wakes nothing: a consumer with
+nothing pending does nothing. This is the form GR
+#1757's intent names — the wake is the standing act,
+organized around no backend's bound, with no pushless
+refusal standing anywhere in the layer.
+
+The board router's question — who a board event
+reaches — is a query over the domain tables: the
+holder join reads the issue row's claim columns
+through the standing views, the owning desk reads from
+the assignments table's relations, and a delivery is a
+row in the outbox (the `deliveries` table), written in
+the router's own transaction. A claim movement reaches
+the holder's desk on a take and the owning desk on a
+release; an issue standing closed routes a
+prerequisite delivery to each dependent the closing
+frees; a pull request's standing reaches its worker's
+desk on a merge and the owning desk otherwise. The
+landed derivation's disciplines stand carried whole:
+the default (an unheld issue's event is addressed to
+the owning desk and reads as defaulted in its own
+refs — `routed: no-holder`, the join
+`no-holder-fallback`), the refusal (a derivation
+yielding an empty desk refuses by name and writes no
+row), and dedupe (a re-route of one movement finds its
+row standing undelivered and writes no second). A
+comment is not state in this layer and derives no
+routing; a desk that wants merge deliveries states a
+wiring condition.
+
+The reconciler's successor corrects the divergences no
+signal announces — the cross-row standings the
+schema's constraints cannot state. Its set is closed:
+a claim held by a worker who stands finished, a Job
+standing open under a finished worker, a worktree
+entry standing taken whose Job stands finished, a
+resource entry standing started under a finished
+worker. A wake runs one pass; each correction is a
+state write in the pass's own transaction with its
+notice fired inside it, and the pass's result names
+every correction with its ground. A pass finding
+nothing writes nothing. The per-issue polling half —
+the whole-pool replay against GitHub — has no
+successor: the relation events arrive as signals, and
+no consumer in this layer holds a GitHub reader.
+
+The wiring consumer's act stands as data: a `triggers`
+row whose config names a watch (a standing view's row
+by its natural key, and a field's expected standing)
+and a delivery (the desk, kind, and summary the firing
+announces in the outbox). A wake re-reads each standing
+condition; where one stands met and unfired for that
+standing, the consumer fires — the outbox row and the
+trigger's success stamp in one transaction, the fired
+standing recorded on the trigger's config so the same
+standing never fires twice. A failed firing is a
+`trigger_fires` row carrying its error, the success
+stamp left unwritten so a later wake retries; a pass
+that matched nothing records nothing.
+
+What this build does not carry: the live deployment's
+cutover (GR #1769 — no live consumer is swapped and no
+live database is touched here; standing the
+deployment's processes over onto these forms is the
+cutover's act), and GR #1730's ingress route, which
+stages from this build and the write side.
