@@ -18,6 +18,13 @@ pull request's verdict composes from its row's checks;
 and the figures accounting is a count over the
 sanitized_texts rows carrying the flags value — no
 figure table stands to find.
+
+The work_records panel (GR #1786) carries the finished
+Jobs: one row per Job the write side closed, the item
+it worked in the repository's own naming, newest
+finish first — and a Job still open stands nowhere in
+it, because the panel is the Board's completed work,
+not the work in hand.
 """
 
 from __future__ import annotations
@@ -29,7 +36,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.signal import domainread, domainschema  # noqa: E402
+from gameright.signal import domainread, domainschema, domainwrite  # noqa: E402
+from gameright.signal.envelope import make_event  # noqa: E402
 
 DSN_ENV = "GAMERIGHT_TEST_POSTGRES_DSN"
 
@@ -46,7 +54,7 @@ class DomainReadShapeTests(unittest.TestCase):
             set(domainread.PANEL_NAMES),
             {
                 "workers", "issues", "pull_requests", "triggers",
-                "flag_stops", "resource_entries",
+                "flag_stops", "work_records", "resource_entries",
                 "worktree_entries", "figures", "relations", "state",
             },
         )
@@ -207,6 +215,23 @@ class DomainReadPostgresTests(unittest.TestCase):
             " VALUES ('e1', 'one', '{facepalm}'),"
             " ('e2', 'two', '{facepalm}'), ('e3', 'three', '{}')"
         )
+        # The Jobs: one finished on the pull request, one
+        # still open on the issue — the panel carries the
+        # finished one alone.
+        db.execute(
+            "INSERT INTO work_records (worker_id, pull_request_id,"
+            " desk, door, started_at, finished_at, outcome, proof)"
+            " VALUES (%s, %s, 'GameRight', 'signal.page',"
+            " '2026-12-22T08:00:00Z', '2026-12-22T09:00:00Z',"
+            " 'finished', 'PR #1770')",
+            (self.seat, self.pr),
+        )
+        db.execute(
+            "INSERT INTO work_records (worker_id, issue_id, desk,"
+            " door, started_at) VALUES (%s, %s, 'GameRight',"
+            " 'signal.page', '2026-12-22T10:30:00Z')",
+            (self.seat, self.issue),
+        )
         db.commit()
 
     # -- the composition ---------------------------------
@@ -218,7 +243,8 @@ class DomainReadPostgresTests(unittest.TestCase):
         self.assertEqual(
             set(state),
             {"workers", "issues", "pull_requests", "triggers",
-             "flag_stops", "resources", "figures", "relations"},
+             "flag_stops", "work_records", "resources", "figures",
+             "relations"},
         )
         worker = next(w for w in state["workers"] if w["id"] == self.seat)
         self.assertEqual(worker["desk_name"], "GameRight")
@@ -233,11 +259,27 @@ class DomainReadPostgresTests(unittest.TestCase):
         self.assertTrue(state["flag_stops"][0]["open"])
         self.assertEqual(len(state["resources"]["queue"]), 1)
         self.assertEqual(len(state["resources"]["worktrees"]), 1)
+        # The finished Job stands in the document with the
+        # item in the repository's own naming; the open
+        # Job on the issue stands nowhere in the panel.
+        records = state["work_records"]
+        self.assertEqual(len(records), 1)
+        record = records[0]
+        self.assertEqual(record["worker_name"], "gr-1767-read-seat")
+        self.assertEqual(record["repo_owner"], "ViraXVespa")
+        self.assertEqual(record["repo_name"], "GameRight")
+        self.assertEqual(record["number"], 1771)
+        self.assertEqual(record["title"], "The read layer")
+        self.assertEqual(record["desk"], "GameRight")
+        self.assertEqual(record["door"], "signal.page")
+        self.assertEqual(record["outcome"], "finished")
+        self.assertEqual(record["proof"], "PR #1770")
 
     def test_per_panel_views_read_alone(self):
         for view in (
             "standing_workers", "standing_issues", "standing_pull_requests",
             "standing_triggers", "standing_flag_stops",
+            "standing_work_records",
             "standing_resource_entries", "standing_worktree_entries",
             "standing_figures", "standing_relations",
         ):
@@ -318,6 +360,65 @@ class DomainReadPostgresTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             domainread.read_panel(self.db, "no-such-panel")
 
+    # -- the work records panel ---------------------------
+
+    def _worker_event(self, kind, at, **kw):
+        return make_event(
+            kind, occurred_at=at, observed_at=at, provenance="observed",
+            source_key=f"test:{kind}:{at}", source_record={},
+            ingress="surfacemonitor", **kw)
+
+    def test_a_finished_job_stands_in_the_prepared_panel(self):
+        refresher = self._refresher()
+        writer = domainwrite.DomainWriter(self.db)
+        started = self._worker_event(
+            "worker.started", 1797926400.0, worker="gr-1786-seat",
+            sub_contact="GameRight", door="signal.page",
+            refs={"issue_ref": "ViraXVespa/GameRight#1767",
+                  "parent": "GameRight"},
+            label="the work records panel")
+        self.assertEqual(
+            writer.worker_event(started),
+            ["worker.opened", "work_record.opened"])
+        finished = self._worker_event(
+            "worker.finished", 1797937200.0, worker="gr-1786-seat",
+            sub_contact="GameRight", door="signal.page",
+            refs={"issue_ref": "ViraXVespa/GameRight#1767",
+                  "proof_ref": "PR #1780", "parent": "GameRight"})
+        self.assertEqual(
+            writer.worker_event(finished),
+            ["worker.finished", "work_record.closed"])
+        # The plain view carries the closed Job at once,
+        # newest finish first, the fixture's behind it;
+        # the still-open Job stands nowhere in it.
+        view = self.db.execute(
+            "SELECT worker_name, number, outcome, proof"
+            " FROM standing_work_records").fetchall()
+        self.assertEqual(
+            view,
+            [("gr-1786-seat", 1767, "finished", "PR #1780"),
+             ("gr-1767-read-seat", 1771, "finished", "PR #1770")])
+        # A draw before the refresh binds the prepared
+        # state as it stood: no work records yet.
+        drawn = domainread.read_state(self.db)
+        self.assertEqual(drawn["state"]["work_records"], [])
+        self.assertEqual(domainread.read_panel(self.db, "work_records"), [])
+        # The writes' notifications drive the refresh, and
+        # the refresh's record names the table among them.
+        record = self._await_refresh(refresher)
+        self.assertIn("work_records", record["keys"])
+        records = domainread.read_state(self.db)["state"]["work_records"]
+        self.assertEqual(
+            [(r["worker_name"], r["number"], r["proof"]) for r in records],
+            [("gr-1786-seat", 1767, "PR #1780"),
+             ("gr-1767-read-seat", 1771, "PR #1770")])
+        self.assertEqual(records[0]["repo_owner"], "ViraXVespa")
+        self.assertEqual(records[0]["title"], "The read layer")
+        self.assertEqual(records[0]["outcome"], "finished")
+        panel = domainread.read_panel(self.db, "work_records")
+        self.assertEqual(
+            [r["proof"] for r in panel], ["PR #1780", "PR #1770"])
+
     # -- the census and the verdict ------------------------
 
     def test_the_census_is_a_query(self):
@@ -386,6 +487,7 @@ class DomainReadPostgresTests(unittest.TestCase):
             ).fetchall()
         }
         self.assertIn("presentation_figures", matviews)
+        self.assertIn("presentation_work_records", matviews)
         self.assertIn("presentation_state", matviews)
 
 
