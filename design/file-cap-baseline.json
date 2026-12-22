@@ -37,13 +37,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 104975,
+    "bytes": 107612,
     "raises": [
       {
         "from": 102783,
         "to": 104975,
         "reason": "the classify form in the CI generator and the deviation register's remainder records",
         "issue": "#1734"
+      },
+      {
+        "from": 104975,
+        "to": 107612,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
       }
     ]
   },
@@ -61,13 +67,19 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 79528,
+    "bytes": 83889,
     "raises": [
       {
         "from": 68258,
         "to": 79528,
         "reason": "the classify form in the CI generator and the deviation register's remainder records",
         "issue": "#1734"
+      },
+      {
+        "from": 79528,
+        "to": 83889,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
       }
     ]
   },
@@ -445,7 +457,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/starter.py",
-    "bytes": 164192
+    "bytes": 164888,
+    "raises": [
+      {
+        "from": 164192,
+        "to": 164888,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusactive.py",
@@ -675,7 +695,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cibaseline.py",
-    "bytes": 11714
+    "bytes": 15853,
+    "raises": [
+      {
+        "from": 11714,
+        "to": 15853,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_cideviations.py",
@@ -1371,7 +1399,15 @@
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/prove.py",
-    "bytes": 49759
+    "bytes": 50014,
+    "raises": [
+      {
+        "from": 49759,
+        "to": 50014,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
+      }
+    ]
   },
   {
     "path": "packages/gameright-godot/src/gameright/godot/ship.py",
@@ -1507,7 +1543,15 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselinereport.py",
-    "bytes": 11771
+    "bytes": 13581,
+    "raises": [
+      {
+        "from": 11771,
+        "to": 13581,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/baselines.py",
@@ -1555,7 +1599,15 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
-    "bytes": 31942
+    "bytes": 33667,
+    "raises": [
+      {
+        "from": 31942,
+        "to": 33667,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/diffsemantics.py",
@@ -1591,13 +1643,19 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/prove.py",
-    "bytes": 26257,
+    "bytes": 26611,
     "raises": [
       {
         "from": 25980,
         "to": 26257,
         "reason": "prove",
         "issue": "#1563"
+      },
+      {
+        "from": 26257,
+        "to": 26611,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
       }
     ]
   },
@@ -1607,7 +1665,15 @@
   },
   {
     "path": "packages/gameright-prove/src/gameright/prove/ruleset.py",
-    "bytes": 26074
+    "bytes": 30271,
+    "raises": [
+      {
+        "from": 26074,
+        "to": 30271,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/tests/test_baseline_ledger.py",
@@ -1615,7 +1681,15 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_baselinereport.py",
-    "bytes": 11513
+    "bytes": 13712,
+    "raises": [
+      {
+        "from": 11513,
+        "to": 13712,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/tests/test_botstatus.py",
@@ -1675,7 +1749,15 @@
   },
   {
     "path": "packages/gameright-prove/tests/test_prove.py",
-    "bytes": 130002
+    "bytes": 135198,
+    "raises": [
+      {
+        "from": 130002,
+        "to": 135198,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
+      }
+    ]
   },
   {
     "path": "packages/gameright-prove/tests/test_prove_address.py",
@@ -3191,7 +3273,7 @@
   },
   {
     "component": "core",
-    "bytes": 5462922,
+    "bytes": 5474755,
     "raises": [
       {
         "from": 5250151,
@@ -3342,6 +3424,12 @@
         "to": 5462922,
         "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
+      },
+      {
+        "from": 5462922,
+        "to": 5474755,
+        "reason": "third merge-up composition (issue #1751 over the landed #1726): both sides' raise records carried whole in the resolved chains and every entry the merged tree measures above them re-banked record by record under this pair",
+        "issue": "#1751"
       }
     ]
   },
@@ -3365,7 +3453,7 @@
   },
   {
     "component": "godot",
-    "bytes": 652483,
+    "bytes": 652738,
     "raises": [
       {
         "from": 636474,
@@ -3378,6 +3466,12 @@
         "to": 652483,
         "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
         "issue": "#1254"
+      },
+      {
+        "from": 652483,
+        "to": 652738,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
       }
     ]
   },
@@ -3399,7 +3493,7 @@
   },
   {
     "component": "prove",
-    "bytes": 1353790,
+    "bytes": 1369271,
     "raises": [
       {
         "from": 1319315,
@@ -3412,6 +3506,12 @@
         "to": 1353790,
         "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
         "issue": "#1254"
+      },
+      {
+        "from": 1353790,
+        "to": 1369271,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
       }
     ]
   },

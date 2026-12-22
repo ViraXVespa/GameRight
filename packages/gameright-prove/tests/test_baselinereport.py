@@ -137,6 +137,57 @@ class FileCapFlowTests(TreeTests):
         self.assertEqual(found.status, "FAIL")
 
 
+class GateOffReadTests(TreeTests):
+    """Issue #1751: the baselines read under a stood-down
+    gate — a bankable or raise member keeps its verdict
+    and its tallies, names the configuration, and does
+    not fail the read; a defect member still fails it,
+    and the save form stands as the act it is."""
+
+    RULESET = "checks:\n  file-cap:\n    gate: off\n"
+
+    def setUp(self):
+        super().setUp()
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+        write(self.root, "design/prove_rules.yaml", self.RULESET)
+        sized(self.root, "src/big.py", 150)
+        saved = file_cap(self.root, save_baseline=CAP)
+        self.assertEqual(saved.status, "PASS", saved.lines)
+
+    def test_raise_member_does_not_fail_the_read(self):
+        sized(self.root, "src/big.py", 200)
+        found = baselines_report(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["file_cap"], "raise")
+        self.assertEqual(found.fields["raise"], 1)
+        self.assertEqual(found.fields["gate_off"], "file-cap")
+        self.assertTrue(
+            any("gate off by configuration" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_bankable_member_does_not_fail_the_read(self):
+        sized(self.root, "src/big.py", 120)
+        found = baselines_report(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["file_cap"], "bankable")
+        self.assertEqual(found.fields["gate_off"], "file-cap")
+
+    def test_defect_member_still_fails_the_read(self):
+        write(self.root, CAP, "not a baseline\n")
+        found = baselines_report(self.root)
+        self.assertEqual(found.fields["file_cap"], "defect")
+        self.assertEqual(found.status, "FAIL")
+        self.assertNotIn("gate_off", found.fields)
+
+    def test_save_form_is_an_act_not_a_gate(self):
+        sized(self.root, "src/big.py", 200)
+        refused = baselines_report(self.root, save=True)
+        self.assertEqual(refused.status, "FAIL", refused.lines)
+        self.assertEqual(refused.fields["file_cap"], "refused")
+        self.assertEqual(self.records(CAP)[0]["bytes"], 150)
+
+
 class BandFlowTests(TreeTests):
     """Issue #924: the certification's composite shape at the
     umbrella — src/signals.py planted in the baseline at 420

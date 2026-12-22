@@ -749,7 +749,7 @@
  },
  {
     "path": "docs/prove.md",
-    "bytes": 72639,
+    "bytes": 73743,
     "raises": [
       {
         "from": 22672,
@@ -954,6 +954,12 @@
         "to": 72639,
         "reason": "The run-plan account in docs/prove.md grows by the standing-verdicts rule's own statement (issue #1652): the design record moves with the change it documents; re-banked under the current pair on the second merge-up.",
         "issue": "#1652"
+      },
+      {
+        "from": 72639,
+        "to": 73743,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
       }
     ]
   },
@@ -2345,7 +2351,7 @@
   },
  {
     "component": "guides",
-    "bytes": 932402,
+    "bytes": 933506,
     "raises": [
       {
         "from": null,
@@ -3342,6 +3348,12 @@
         "to": 932402,
         "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
+      },
+      {
+        "from": 932402,
+        "to": 933506,
+        "reason": "third merge-up composition (issue #1751 over the landed #1726): both sides' raise records carried whole in the resolved chains and every entry the merged tree measures above them re-banked record by record under this pair",
+        "issue": "#1751"
       }
     ]
   },

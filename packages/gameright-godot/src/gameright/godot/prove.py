@@ -72,6 +72,7 @@ from gameright.prove.baselines import (
     change_baseline,
     landing_claims,
 )
+from gameright.prove.ruleset import gate_off, measured_not_blocking
 
 # The demo's Bot script floor (BOT.md, via bot_gate_lib.SHIP_BYTES): a
 # live script at or over this many bytes fails the cap.
@@ -910,19 +911,21 @@ def script_cap_cmd(ctx) -> tuple[str, dict]:
                 fields={"error": "save-baseline-with-slice"},
             ),
         )
-    return _emit(
-        ctx,
-        script_cap(
-            _root(ctx),
-            limit=limit,
-            baseline=getattr(ctx.args, "baseline", None),
-            save_baseline=save_baseline,
-            allow_raise=allowance,
-            baseline_base=getattr(ctx.args, "baseline_base", None) or None,
-            landing_with=landing_with,
-            change_base=getattr(ctx.args, "change_base", None) or None,
-        ),
+    found = script_cap(
+        _root(ctx),
+        limit=limit,
+        baseline=getattr(ctx.args, "baseline", None),
+        save_baseline=save_baseline,
+        allow_raise=allowance,
+        baseline_base=getattr(ctx.args, "baseline_base", None) or None,
+        landing_with=landing_with,
+        change_base=getattr(ctx.args, "change_base", None) or None,
     )
+    # A save is an act, not a gate: the gate-off wrap stands
+    # only on the read form (issue #1751).
+    if not save_baseline and gate_off(_root(ctx), "script-cap"):
+        found = measured_not_blocking(found, "script-cap")
+    return _emit(ctx, found)
 
 
 def dupes_cmd(ctx) -> tuple[str, dict]:

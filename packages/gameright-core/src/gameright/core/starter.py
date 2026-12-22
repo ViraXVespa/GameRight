@@ -1582,6 +1582,18 @@ def _prove_rules_text() -> str:
 #                    --baseline-base, issue #828) — under the
 #                    umbrella and in the CI jobs `gameright
 #                    setup ci` generates for the plain checks
+#   gate: on|off     docs-size / file-cap / script-cap only:
+#                    the check's gate state (issue #1751) —
+#                    off leaves the check measuring and
+#                    reporting in full and takes only its
+#                    power to fail a run, on every surface
+#                    (the umbrella, the standalone command,
+#                    the baselines read, the generated CI
+#                    jobs); on (the default) is the standing
+#                    blocking form. The temporary form: a
+#                    tree stands a gate down for a window it
+#                    names, and stands it back up by the
+#                    flip and a regeneration
 #
 # This file declares the default selection: every check on
 # its built-in trigger, the docs-size limit the caps have

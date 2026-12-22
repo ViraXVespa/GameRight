@@ -470,6 +470,55 @@ def read_change_bases(root: Path) -> tuple[dict[str, str], list[str]]:
     return bases, problems
 
 
+def read_gate_offs(root: Path) -> tuple[frozenset[str], list[str]]:
+    """(gate-off checks, problems) for a tree: the size
+    checks its prove ruleset stands down as gates (issue
+    #1751: `gate: off` on a docs-size / file-cap /
+    script-cap entry), read on read_change_bases' terms —
+    the subset parse of the same file the prove package's
+    ruleset reader validates, and a declaration in a shape
+    that parse cannot carry (a gate on a check that carries
+    none, a value that is not on or off) stands as a problem
+    in plain words, never silently dropped from the
+    generated workflow: a dropped declaration would wire a
+    blocking job the tree declared non-blocking. A tree
+    with no ruleset file stands no gate down."""
+    path = root / PROVE_RULES_REL
+    if not path.is_file():
+        return frozenset(), []
+    try:
+        text = path.read_bytes().decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        return frozenset(), [f"{PROVE_RULES_REL} cannot be read: {exc}"]
+    problem = _subset_scan_problem(text, "prove-rules", lambda line: line[:80])
+    if problem:
+        return frozenset(), [f"{PROVE_RULES_REL} is not readable prove rules: {problem}"]
+    checks = parse_routes(text).get("checks")
+    if not isinstance(checks, dict):
+        return frozenset(), []
+    offs: set[str] = set()
+    problems: list[str] = []
+    for name, spec in checks.items():
+        if not isinstance(spec, dict) or "gate" not in spec:
+            continue
+        raw = spec["gate"]
+        if name not in BASELINE_BASE_CHECKS:
+            problems.append(
+                f"{PROVE_RULES_REL}: check {name!r} declares a "
+                "gate, but only docs-size, file-cap and "
+                "script-cap carry a gate the configuration "
+                "can stand down"
+            )
+        elif not isinstance(raw, str) or raw.strip().lower() not in ("on", "off"):
+            problems.append(
+                f"{PROVE_RULES_REL}: check {name!r} sets "
+                f"gate to {raw!r} — write on or off"
+            )
+        elif raw.strip().lower() == "off":
+            offs.add(name)
+    return frozenset(offs), problems
+
+
 # What each surface's job is called, for the report lines.
 SURFACE_TITLES = {
     "changelog": "changelog entry check (doc changelog check)",
@@ -833,6 +882,10 @@ def regenerate_workflows(root: Path) -> Found:
     for problem in change_problems:
         if problem not in problems:
             problems.append(problem)
+    gate_offs, gate_problems = read_gate_offs(root)
+    for problem in gate_problems:
+        if problem not in problems:
+            problems.append(problem)
     provisioning, provisioning_problems = read_provisioning(root)
     for problem in provisioning_problems:
         if problem not in problems:
@@ -863,7 +916,7 @@ def regenerate_workflows(root: Path) -> Found:
     # handed in like the platform.
     default_branch = discover_default_branch(root)
     expected = [
-        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning, platform, default_branch, verify=bool(renderable_surfaces(surfaces)))),
+        (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, provisioning, platform, default_branch, verify=bool(renderable_surfaces(surfaces)), gate_offs=gate_offs)),
     ]
     if (root / SWEEP_WORKFLOW_REL).is_file():
         # The sweep's workflow (issue #838) rides the
@@ -951,6 +1004,7 @@ def regenerate_workflows(root: Path) -> Found:
         "change_bases": ",".join(
             f"{key}={change_bases[key]}" for key in sorted(change_bases)
         ),
+        "gate_off": ",".join(sorted(gate_offs)),
         "provisioning": provisioning_field(provisioning),
         "version": __version__,
         "changed": 0,
@@ -1461,6 +1515,10 @@ def build_ci(
     for problem in change_problems:
         if problem not in problems:
             problems.append(problem)
+    gate_offs, gate_problems = read_gate_offs(root)
+    for problem in gate_problems:
+        if problem not in problems:
+            problems.append(problem)
     provisioning, provisioning_problems = read_provisioning(root)
     for problem in provisioning_problems:
         if problem not in problems:
@@ -1601,6 +1659,7 @@ def build_ci(
         "change_bases": ",".join(
             f"{key}={change_bases[key]}" for key in sorted(change_bases)
         ),
+        "gate_off": ",".join(sorted(gate_offs)),
         "provisioning": provisioning_field(provisioning),
         "jobs": len(job_surfaces(surfaces, form)),
         "version": __version__,
@@ -1618,7 +1677,7 @@ def build_ci(
             else provisioning._replace(platform=render_platform or "linux")
         )
         built: list[tuple[str, str, str | None]] = [
-            (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, prov, render_platform, default_branch, verify=bool(renderable)), _read_existing(root / WORKFLOW_REL))
+            (WORKFLOW_REL, render_workflow(surfaces, __version__, form, guards, baseline_bases, change_bases, prov, render_platform, default_branch, verify=bool(renderable), gate_offs=gate_offs), _read_existing(root / WORKFLOW_REL))
         ]
         if "pr-sweep" in surfaces:
             # The sweep's workflow (issue #838) is managed

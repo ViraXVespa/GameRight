@@ -296,6 +296,8 @@ from .ruleset import (
     _prove_rules_problem,
     _rules_entry,
     _rules_tiers,
+    gate_off,
+    measured_not_blocking,
     prove_ruleset,
 )
 from .cases import (
@@ -520,17 +522,17 @@ def docs_size_cmd(ctx) -> tuple[str, dict]:
                     fields={"error": "save-baseline-with-dupes"},
                 ),
             )
-        return _emit(
-            ctx,
-            doc_dupes(
-                _root(ctx),
-                min_chars=int(
-                    getattr(ctx.args, "min_chars", DOC_DUPES_MIN_CHARS)
-                    or DOC_DUPES_MIN_CHARS
-                ),
-                allow_rel=getattr(ctx.args, "allow", None) or DOC_DUPES_ALLOW,
+        dupes = doc_dupes(
+            _root(ctx),
+            min_chars=int(
+                getattr(ctx.args, "min_chars", DOC_DUPES_MIN_CHARS)
+                or DOC_DUPES_MIN_CHARS
             ),
+            allow_rel=getattr(ctx.args, "allow", None) or DOC_DUPES_ALLOW,
         )
+        if gate_off(_root(ctx), "docs-size"):
+            dupes = measured_not_blocking(dupes, "docs-size")
+        return _emit(ctx, dupes)
     if save_baseline:
         # A size baseline records debt judged under the tree's
         # budgets, so saving one runs the tier judgement the
@@ -579,17 +581,17 @@ def docs_size_cmd(ctx) -> tuple[str, dict]:
                 landing_with=landing_with,
             ),
         )
-    return _emit(
-        ctx,
-        docs_size(
-            _root(ctx),
-            limit=int(getattr(ctx.args, "limit", DOCS_SIZE_BYTES) or DOCS_SIZE_BYTES),
-            list_all=bool(getattr(ctx.args, "all", False)),
-            baseline=getattr(ctx.args, "baseline", None),
-            baseline_base=getattr(ctx.args, "baseline_base", None) or None,
-            change_base=getattr(ctx.args, "change_base", None) or None,
-        ),
+    found = docs_size(
+        _root(ctx),
+        limit=int(getattr(ctx.args, "limit", DOCS_SIZE_BYTES) or DOCS_SIZE_BYTES),
+        list_all=bool(getattr(ctx.args, "all", False)),
+        baseline=getattr(ctx.args, "baseline", None),
+        baseline_base=getattr(ctx.args, "baseline_base", None) or None,
+        change_base=getattr(ctx.args, "change_base", None) or None,
     )
+    if gate_off(_root(ctx), "docs-size"):
+        found = measured_not_blocking(found, "docs-size")
+    return _emit(ctx, found)
 
 
 def file_cap_cmd(ctx) -> tuple[str, dict]:
@@ -618,20 +620,22 @@ def file_cap_cmd(ctx) -> tuple[str, dict]:
                 fields={"error": "save-baseline-with-slice"},
             ),
         )
-    return _emit(
-        ctx,
-        file_cap(
-            _root(ctx),
-            type_name=type_name,
-            limit=limit,
-            baseline=getattr(ctx.args, "baseline", None),
-            save_baseline=save_baseline,
-            allow_raise=allowance,
-            baseline_base=getattr(ctx.args, "baseline_base", None) or None,
-            landing_with=landing_with,
-            change_base=getattr(ctx.args, "change_base", None) or None,
-        ),
+    found = file_cap(
+        _root(ctx),
+        type_name=type_name,
+        limit=limit,
+        baseline=getattr(ctx.args, "baseline", None),
+        save_baseline=save_baseline,
+        allow_raise=allowance,
+        baseline_base=getattr(ctx.args, "baseline_base", None) or None,
+        landing_with=landing_with,
+        change_base=getattr(ctx.args, "change_base", None) or None,
     )
+    # A save is an act, not a gate: the gate-off wrap stands
+    # only on the read form (issue #1751).
+    if not save_baseline and gate_off(_root(ctx), "file-cap"):
+        found = measured_not_blocking(found, "file-cap")
+    return _emit(ctx, found)
 
 
 def selftests(ctx) -> tuple[str, dict]:
