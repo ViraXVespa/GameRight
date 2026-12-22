@@ -747,16 +747,18 @@ def render_site(
 # (treeArea). #1196's dock specimen is this build's bar,
 # and it passes on this page.
 #
-# The page consumes journal events in the plan §3.6 envelope and
-# nothing else; the envelope is the contract between this page and
-# the prototype's journal (issue #952), which never share code.
-# The board's data path is the live journal (the Author's
-# correction, 2026-12-17): the generated page is a static shell
-# that fetches the journal's serving endpoint at view time — the
-# endpoint URL is the §13 settlement's to name, and the page's
-# JOURNAL_URL constant is the one line that changes when it
-# lands. The generator renders no feed for this page; an
-# export-fed board is the lag the Author named as failure.
+# The page's data path is the serving endpoint's state answer,
+# read by its shape at view time (the generator renders no feed
+# for this page; an export-fed board is the lag the Author named
+# as failure). Two contracts stand: the domain document — the
+# read layer's prepared presentation state (GR #1767), which
+# the page lives whole in the domain life (GR #1818) — and the
+# journal form of the plan §3.6 envelope, which the state and
+# feed lives below read on a deployment that still serves it.
+# The boot takes the domain life from the answer's shape when
+# the answer is the domain document; against the domain serve
+# no part of the page fetches or derives from the journal feed,
+# which that deployment refuses (GR #1769).
 #
 # Discipline the page is built under (plan §3.7/§4.5): current
 # state is resolved live from GitHub when the page renders, never
@@ -1785,13 +1787,15 @@ const STATE_WORDS = {
 };
 const OWNER = "ViraXVespa";
 // The board's data path is the live journal (the Author's
-// correction, 2026-12-17): this page fetches the journal's
-// serving endpoint at view time — never an export. The endpoint
-// URL is the §13 settlement's to name (the read contract stands
-// on #952's face); this constant is the one line that changes
-// when the settlement lands. Empty means not named yet,
-// and the page renders that state honestly rather than falling
-// back to a lagging feed.
+// correction, 2026-12-17): this page fetches the serving
+// endpoint at view time — never an export. The endpoint URL is
+// the §13 settlement's to name (the read contract stands on
+// #952's face); these constants are the lines that change when
+// the settlement lands. The feed route is the journal form's
+// endpoint, read only by that form's lives; the state route
+// (STATE_URL, at the data path below) is the domain life's.
+// Empty means not named yet, and the page renders that state
+// honestly rather than falling back to a lagging feed.
 const JOURNAL_URL = "https://vincentv-laptop.tail34b98c.ts.net/feed";
 const STALE_MS = 60 * 1000;
 // The one quiet age (GR #1365's stale worker, GR #1470's
@@ -3473,6 +3477,15 @@ function monitorSeries(events, feed) {
 // reading.
 function chartSvg(series, mon) {
   const pts = series.pts;
+  if (!pts.length) {
+    // No points stand in the window: the chart is the
+    // empty surface, not a path built from nothing. The
+    // domain life's standing case (GR #1818) — the layer
+    // carries no window series, and the trace stands
+    // empty rather than malformed.
+    return svgEl("svg", { viewBox: "0 0 100 40",
+      preserveAspectRatio: "none", "aria-hidden": "true" });
+  }
   let max = 1;
   for (const p of pts) {
     if (p[mon.key] > max) max = p[mon.key];
@@ -4989,6 +5002,29 @@ function clearReconnecting() {
 // the dot stays the one circle, yellow.
 function paintLiveness(feed, now) {
   const stale = document.getElementById("stale");
+  if (feed.domain) {
+    // The domain life (GR #1818): no journal stands behind
+    // this viewing, so the journal's marks cannot speak for
+    // it — liveness is the document's own freshness: the
+    // newest answer's served moment, kept by the prepared
+    // poll whether the answer moved the generation or not.
+    // A serving older than the stale bar reads as the
+    // reconnect it is; the poll's next answer clears it.
+    if (reconnecting) {
+      showReconnecting();
+      return;
+    }
+    const freshest = Math.max(tsMs(feed.served_at) || 0,
+      tsMs(domainServedAt) || 0);
+    if (freshest && now - freshest > STALE_MS) {
+      showReconnecting();
+      return;
+    }
+    noteFace("Live · " + firingClause() + " · gap 0");
+    stale.hidden = true;
+    setStatusDot("live");
+    return;
+  }
   const events = feed.events || [];
   const hasJournal = feed.state
     ? (feed.state.windowEvents || 0) > 0
@@ -5730,11 +5766,16 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
     // surface. It stands with the trigger points whose
     // routes it terminates — with the triggers layer
     // off, no journal-routed firing stands to arrive,
-    // and the sink stands down with its traffic.
-    const jn = journalPoint();
-    byId.set(jn.id, jn);
-    jn.chainOwn = true;
-    root.children.push(jn);
+    // and the sink stands down with its traffic. In the
+    // domain life (GR #1818) no journal stands behind
+    // the page at all, and the point stands down with
+    // it: the chain terminates at the layer's own rows.
+    if (!domainLife) {
+      const jn = journalPoint();
+      byId.set(jn.id, jn);
+      jn.chainOwn = true;
+      root.children.push(jn);
+    }
   }
   return { root, byId };
 }
@@ -8880,7 +8921,7 @@ function stateToFold(record) {
 const FIRST_SLICE = 1500;
 const BACKFILL_STAGE = 4000;
 const DELTA_WAIT = 20;
-let feedMode = "start";       // start | state-try | state | staged | delta | legacy
+let feedMode = "start";       // start | domain-try | domain | state-try | state | staged | delta | legacy
 let feedEvents = [];
 let feedEventIds = new Set();
 let feedCursor = 0;           // the highest seq applied
@@ -8892,8 +8933,21 @@ let deltaLoopId = 0;
 // the journal sequence it stands at, the long series the
 // expansion fetched (keyed by the cursor it was read at),
 // and whether this viewing lives the state life at all.
-const STATE_URL = JOURNAL_URL.replace(/\\/feed$/, "/state");
+// The state route stands on its own constant (GR #1818): it
+// is the domain life's endpoint, not a derivation from the
+// feed's — the domain deployment serves this route and
+// refuses the feed, so a page that derived its state route
+// from the journal's would hang over a healthy serve.
+const STATE_URL = "https://vincentv-laptop.tail34b98c.ts.net/state";
 let stateLife = false;
+// The domain life's standing state (GR #1818): whether this
+// viewing lives it, the presentation generation the page
+// stands at, and the newest domain answer's served moment
+// (the liveness read's freshness, kept by every answer the
+// prepared poll takes, applied or not).
+let domainLife = false;
+let domainCursor = null;
+let domainServedAt = null;
 let stateRecord = null;
 let stateCursor = 0;
 let stateLong = null;
@@ -8958,6 +9012,223 @@ function applyStateAnswer(data) {
   noteJournal(data, data.latest);
   clearReconnecting();
   render(stateFeedObject([]));
+}
+// ------------------------------------------------------------------
+// The domain life (GR #1818): the page lived whole against
+// the read layer's prepared presentation state — the domain
+// document the redesign's serve answers at the state route
+// (GR #1767's composition, GR #1769's cutover, GR #1813's
+// separated serve). The Work panel and the Board have bound
+// that document since GR #1732; this life extends the same
+// binding to the whole page: the scene, the monitors, and
+// the triggers draw from the document's rows, and no part
+// of the page fetches or derives from the journal feed,
+// which the domain deployment refuses with the retirement
+// named. The boot reads the first answer by its shape, as
+// every life on this page is read: an answer in the domain
+// document's shape (preparedShapeOk — the panels' own gate)
+// takes this life; any other answer falls to the state and
+// feed lives below, which stand as the read of a deployment
+// that still serves the journal form. Against the domain
+// serve only this life can engage.
+//
+// The document replaces the record whole at each applied
+// answer (the GR #1732 principle): the page accumulates
+// nothing, keeps no cursor, and asks for no patch — the
+// prepared poll (gatherPrepared, the panels' own poll)
+// carries the answers, and an answer whose generation has
+// not moved is not re-applied. What the document does not
+// carry stands absent, never reconstructed: no event
+// history (the flyouts show the standing facts alone), no
+// window series (the monitors' traces stand empty), no
+// worker staleness (the layer states standing, not age) —
+// each absence is the layer's own statement, read as it
+// stands.
+function domainShapeOk(data) {
+  return preparedShapeOk(data);
+}
+// The domain document in the record's shape: the scene's
+// fold (stateToFold) and the evidence reads speak the
+// record's keyed form, so the adapter states the document's
+// rows in it — desks placed by the workers' own desk names
+// and the items' holders, the open set the layer states
+// (a worker standing open under a desk), an item standing
+// where a claim or a worker's own current_item names it,
+// the counts the document's own extents (the prepared
+// panels' arithmetic, carried on the record so the bar
+// reads them, never re-derives them — GR #1478).
+function domainToRecord(state, data) {
+  const byId = new Map();
+  for (const w of state.workers || []) byId.set(w.id, w);
+  const itemKey = (name, number) => name + "#" + number;
+  const items = {};
+  const addItem = (row, kind) => {
+    const key = itemKey(row.repo_name, row.number);
+    if (!items[key]) {
+      items[key] = { key,
+        repo: row.repo_owner + "/" + row.repo_name,
+        number: row.number, kind,
+        url: "https://github.com/" + row.repo_owner + "/" +
+          row.repo_name +
+          (kind === "pr" ? "/pull/" : "/issues/") + row.number,
+        title: row.title || "",
+        latest: row.claimed_at || null,
+        workLatest: row.claimed_at || null,
+        prState: kind === "pr" ? (row.state || "") : "",
+        desk: null, worker: null, line: "", lineSource: "",
+        jobStartedAt: row.claimed_at || null };
+    }
+    return items[key];
+  };
+  // A claim is the item's standing tie to its holder: the
+  // item stands with the holder's name and desk whether or
+  // not the holder still stands — desk-level work in hand,
+  // in the fold's own terms.
+  for (const i of state.issues || []) {
+    if (!i.is_claimed || i.claimed_by == null) continue;
+    const it = addItem(i, "issue");
+    const holder = byId.get(i.claimed_by);
+    it.worker = holder ? holder.name
+      : (i.claimed_by_name || null);
+    it.desk = holder ? holder.desk_name : null;
+  }
+  const stops = new Map();
+  for (const f of state.flag_stops || []) {
+    if (f.open) stops.set(f.worker_id, f);
+  }
+  const workers = {};
+  const desks = {};
+  const deskOf = (name) => {
+    if (!desks[name]) {
+      desks[name] = { name, style: deskStyle(name),
+        workers: [], last: null };
+    }
+    return desks[name];
+  };
+  for (const w of state.workers || []) {
+    if (w.standing !== "open" || w.parent_id == null) continue;
+    const key = "w" + w.id;
+    const held = [];
+    let openItem = null;
+    for (const i of state.issues || []) {
+      if (i.is_claimed && i.claimed_by === w.id) {
+        const k = itemKey(i.repo_name, i.number);
+        held.push(k);
+        openItem = k;
+      }
+    }
+    if (!held.length && w.current_item) {
+      // The worker's own statement of its work in hand, in
+      // the key's form (Repo#number): the item it names
+      // stands where the corpus carries it.
+      const m = /^(.+)#(\d+)$/.exec(w.current_item);
+      if (m) {
+        const num = Number(m[2]);
+        const irow = (state.issues || []).find(i =>
+          i.repo_name === m[1] && i.number === num);
+        const prow = irow ? null : (state.pull_requests || [])
+          .find(p => p.repo_name === m[1] && p.number === num);
+        const row = irow || prow;
+        if (row) {
+          const it = addItem(row, irow ? "issue" : "pr");
+          if (!it.worker) {
+            it.worker = w.name;
+            it.desk = w.desk_name;
+          }
+          held.push(it.key);
+          openItem = it.key;
+        }
+      }
+    }
+    let last = null;
+    for (const k of held) {
+      const t = items[k] && items[k].latest;
+      if (t && (!last || t > last)) last = t;
+    }
+    const stop = stops.get(w.id);
+    workers[key] = { key, desk: w.desk_name, name: w.name,
+      items: held, direct: [], last, shade: undefined,
+      lifecycles: {}, open: true, jobHolder: false,
+      readonly: false,
+      flagStop: stop ? { species: stop.species,
+        act: stop.act || "", tree: stop.tree || "",
+        at: stop.stopped_at } : null,
+      stale: false, staleSince: null, openItem,
+      statedPhase: "", statedDoor: "", face: null,
+      scanRef: undefined, sortStart: undefined,
+      directPastStart: undefined };
+    const d = deskOf(w.desk_name);
+    d.workers.push(key);
+    if (last && (!d.last || last > d.last)) d.last = last;
+  }
+  for (const key of Object.keys(items)) {
+    const it = items[key];
+    if (it.desk && !desks[it.desk]) deskOf(it.desk);
+  }
+  // The channel: the resource queue's gpu entries, in the
+  // lane's own shape — a started entry is the tenant, the
+  // queued stand staged, each a job in the lane's terms
+  // (its title, its sourced start, the issue its row
+  // names). The queue stands empty in the document until
+  // the layer's writers carry it; the lane reads at rest,
+  // as it stands.
+  const jobs = {};
+  let tenant = null;
+  const staged = [];
+  for (const q of (state.resources && state.resources.queue) || []) {
+    if (q.queue !== "gpu") continue;
+    const job = { title: q.worker_name || q.kind ||
+        ("queue entry " + q.id),
+      cls: undefined,
+      startedAt: q.started_at ? tsMs(q.started_at) : null,
+      issue: q.issue_number != null
+        ? "#" + q.issue_number : null };
+    jobs["q" + q.id] = job;
+    if (q.state === "started") tenant = job;
+    else if (q.state === "queued") staged.push(job);
+  }
+  const gpu = { jobs, tenant, staged, idle: null,
+    rest: !tenant, held: false };
+  // The triggers' evidence, from the layer's own rows: each
+  // standing trigger's last firing, its outcome read from
+  // the row's own marks — a last success at or after the
+  // last firing reads delivered; a firing with no success
+  // at or after it reads failed (the receipts rule's form:
+  // the layer records the firings that stand, GR #1728).
+  const fired = [];
+  for (const t of state.triggers || []) {
+    if (!t.last_fire_at) continue;
+    const ok = t.last_success_at &&
+      t.last_success_at >= t.last_fire_at;
+    fired.push({ key: t.name, at: t.last_fire_at,
+      outcome: ok ? "delivered" : "failed" });
+  }
+  let openWorkers = 0;
+  for (const k of Object.keys(workers)) openWorkers += 1;
+  return { items, workers, desks, gpu,
+    counts: { workers: openWorkers,
+      desks: Object.keys(desks).length },
+    triggers: { fired, webhooks: {}, reported: null },
+    figures: state.figures || {},
+    series: { t0: (data.served_at - 600) * 1000,
+      t1: data.served_at * 1000, pts: [] },
+    journal: null, windowEvents: 0 };
+}
+function domainFeedObject(data) {
+  return { envelope: "signaling-state/1",
+    served_at: data.served_at, viewers: data.viewers,
+    events: [], state: domainToRecord(data.state, data),
+    domain: true };
+}
+function applyDomainAnswer(data) {
+  domainLife = true;
+  feedServedAt = data.served_at;
+  domainServedAt = data.served_at;
+  if (typeof data.viewers === "number") feedViewers = data.viewers;
+  if ("view_scope" in data) viewScope = data.view_scope || null;
+  domainCursor = data.presentation.generation;
+  clearReconnecting();
+  render(domainFeedObject(data));
 }
 function patchUnusable(data) {
   return !data || data.reset || data.gap || !data.patch;
@@ -9197,6 +9468,14 @@ function resyncFeed() {
 }
 function beginReconnect() {
   if (reconnectFlight) return;
+  if (feedMode === "domain") {
+    // The domain life's reconnect is its own poll, taken
+    // now (GR #1818): the answer clears the face or the
+    // face stands reconnecting on the poll's cadence.
+    showReconnecting();
+    gatherPrepared();
+    return;
+  }
   if (feedMode === "state") {
     reloadState();
     return;
@@ -9270,6 +9549,37 @@ function load() {
     setStatusDot("down");
     return;
   }
+  if (feedMode === "domain") return;
+  if (feedMode === "domain-try") return;
+  if (feedMode === "start") {
+    // The first load asks the state route for the domain
+    // document first (GR #1818): the deployment the page
+    // stands against serves the read layer's prepared
+    // document there and refuses the feed, so the domain
+    // life is tried before any journal form. The answer is
+    // read by its shape, as every life on this page is read:
+    // the domain document's shape takes the domain life
+    // whole; any other answer — or no answer — falls to the
+    // state form's try below, and from there to the feed
+    // lives, which stand as the read of a deployment that
+    // still serves the journal form.
+    feedMode = "domain-try";
+    fetchState("")
+      .then(data => {
+        if (feedMode !== "domain-try") return;
+        if (!domainShapeOk(data)) {
+          throw new Error("the endpoint does not serve the domain document");
+        }
+        feedMode = "domain";
+        applyDomainAnswer(data);
+      })
+      .catch(() => {
+        if (feedMode !== "domain-try") return;
+        feedMode = "start";
+        load();
+      });
+    return;
+  }
   if (feedMode === "state") { gatherStateNow(); return; }
   if (feedMode === "delta") { gatherDeltaNow(); return; }
   if (feedMode === "staged") return;
@@ -9330,6 +9640,7 @@ function load() {
     .catch(() => { loadStaged(); });
 }
 function loadStaged() {
+  if (feedMode === "domain" || feedMode === "domain-try") return;
   // The staged life's first load: the newest slice, painted
   // as it lands, the window backfilled behind the paint.
   feedMode = "staged";
@@ -9396,7 +9707,10 @@ function loadStaged() {
 // (GR #1769) stands the new layer up — leaves the panels
 // on the lives they already live, and the prepared poll
 // simply finds nothing to bind yet. The poll is the
-// panels' own: it touches no other part of the page.
+// panels' own — and, since GR #1818, the domain life's
+// carriage besides: where the page lives that life, this
+// same poll's answers drive the whole page, in the domain
+// life's section above.
 let preparedRecord = null;
 let preparedGeneration = null;
 function preparedShapeOk(data) {
@@ -9410,10 +9724,32 @@ function gatherPrepared() {
   fetchState("")
     .then(data => {
       if (!preparedShapeOk(data)) return;
-      if (preparedGeneration === data.presentation.generation &&
-          preparedRecord) return;
-      preparedRecord = data;
-      preparedGeneration = data.presentation.generation;
+      // The answer is the domain document: its served moment
+      // is the domain life's freshness, kept by every answer
+      // whether the generation moved or not (GR #1818).
+      domainServedAt = data.served_at;
+      const moved = preparedGeneration !==
+          data.presentation.generation || !preparedRecord;
+      if (moved) {
+        preparedRecord = data;
+        preparedGeneration = data.presentation.generation;
+      }
+      if (feedMode === "domain") {
+        // The domain life's own poll: a moved generation is
+        // applied whole (the render binds the scene, the
+        // monitors, the Board, and the panels from the one
+        // document); an unmoved one is not re-applied — the
+        // document stands as applied, and a viewing standing
+        // reconnecting clears on the answer alone.
+        if (data.presentation.generation !== domainCursor) {
+          applyDomainAnswer(data);
+        } else if (reconnecting) {
+          clearReconnecting();
+          if (lastFeed) render(lastFeed);
+        }
+        return;
+      }
+      if (!moved) return;
       renderTiles(Date.now());
       renderBoardPrepared(Date.now());
     })
@@ -9731,7 +10067,9 @@ document.addEventListener("keydown", (ev) => {
 load();
 // The prepared life's own poll (GR #1732): the Work and
 // Board panels' bind, on its own cadence, beside the
-// lives above — it feeds no other part of the page.
+// lives above — and, since GR #1818, the domain life's
+// carriage: in that life this poll is the page's only
+// fetch, and its answers drive the whole page.
 gatherPrepared();
 setInterval(gatherPrepared, 15000);
 // The heartbeat (§6.9): in the legacy life it is the poll
