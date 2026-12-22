@@ -218,6 +218,70 @@ class RemakeTests(unittest.TestCase):
         self.assertIn("RESULT PASS", stream.getvalue())
 
 
+class GateTests(unittest.TestCase):
+    """The gate (issue #1717): a surface whose inputs stand
+    exactly as its last settled render left them is not
+    regenerated; a moved source or a hand-edited output
+    renders it again; --full renders regardless."""
+
+    def setUp(self):
+        ids = {c.id for c in load_registry().commands()}
+        if "doc roadmap" not in ids:
+            self.skipTest("doc toolset not installed in this environment")
+        self.tree = roadmap_tree()
+        self.addCleanup(self.tree.close)
+
+    def state_file(self):
+        return self.tree.work / ".git" / "gameright-generate-gate.json"
+
+    def test_first_run_records_and_second_run_gates(self):
+        first = generate_all_run(self.tree.work, pull=False)
+        self.assertEqual(first.status, "PASS", first.lines)
+        self.assertTrue(self.state_file().is_file())
+        second = generate_all_run(self.tree.work, pull=False)
+        self.assertEqual(second.status, "PASS", second.lines)
+        self.assertIn("roadmap", second.fields["gated"])
+        self.assertEqual(second.fields["remade"], "")
+        self.assertTrue(
+            any(line.startswith("Gated: the roadmap") for line in second.lines),
+            second.lines,
+        )
+
+    def test_a_changed_source_rerenders(self):
+        first = generate_all_run(self.tree.work, pull=False)
+        self.assertEqual(first.status, "PASS", first.lines)
+        (self.tree.work / "design" / "roadmap.yaml").write_text(
+            roadmap_yaml("Second piece"), encoding="utf-8"
+        )
+        commit_all(self.tree.work, "The source moved")
+        second = generate_all_run(self.tree.work, pull=False)
+        self.assertEqual(second.status, "PASS", second.lines)
+        self.assertEqual(second.fields["gated"], "")
+        self.assertIn("roadmap", second.fields["remade"])
+
+    def test_a_hand_edited_output_rerenders(self):
+        first = generate_all_run(self.tree.work, pull=False)
+        self.assertEqual(first.status, "PASS", first.lines)
+        out = self.tree.work / "ROADMAP.md"
+        out.write_text(
+            out.read_text(encoding="utf-8") + "\nhand edit\n",
+            encoding="utf-8",
+        )
+        second = generate_all_run(self.tree.work, pull=False)
+        self.assertEqual(second.status, "PASS", second.lines)
+        self.assertEqual(second.fields["gated"], "")
+        self.assertIn("roadmap", second.fields["remade"])
+        self.assertNotIn("hand edit", out.read_text(encoding="utf-8"))
+
+    def test_full_bypasses_the_gate(self):
+        first = generate_all_run(self.tree.work, pull=False)
+        self.assertEqual(first.status, "PASS", first.lines)
+        second = generate_all_run(self.tree.work, pull=False, full=True)
+        self.assertEqual(second.status, "PASS", second.lines)
+        self.assertEqual(second.fields["gated"], "")
+        self.assertIn("roadmap", second.fields["fresh"])
+
+
 class PullTests(unittest.TestCase):
     def setUp(self):
         ids = {c.id for c in load_registry().commands()}
