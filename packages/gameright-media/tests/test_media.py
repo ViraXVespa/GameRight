@@ -74,6 +74,25 @@ class TestRegistryExtensions(unittest.TestCase):
              "frames", "freezescan", "joincheck", "letter", "seqextract", "sfx"],
         )
 
+    def test_frames_help_renders_its_percents(self):
+        # Issue #1809's specimen, on the card's own strings: the
+        # frames help carries a bare percent, which kept the CLI
+        # from starting under Python 3.15 (argparse validates help
+        # at parser build) and crashed its display under the
+        # standing interpreters. The parser builds and the help
+        # renders, the percents reading single.
+        import contextlib
+
+        parser = cli.build_parser(load_registry())
+        stream = io.StringIO()
+        with contextlib.redirect_stdout(stream):
+            with self.assertRaises(SystemExit) as caught:
+                parser.parse_args(["media", "frames", "--help"])
+        self.assertEqual(caught.exception.code, 0)
+        rendered = stream.getvalue()
+        self.assertIn("25%", rendered)
+        self.assertNotIn("25%%", rendered)
+
     def test_float_and_many_parse(self):
         parser = cli.build_parser(load_registry())
         args = parser.parse_args(

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-media/tests/test_media.py"
+  },
+  "after": [
+    "bc1607ac207e386ae53ccc7724c139bf648053c6a0039fb50b692460b4285607"
+  ],
+  "entry": {
+    "path": "packages/gameright-media/tests/test_media.py",
+    "bytes": 120089,
+    "raises": [
+      {
+        "from": 119214,
+        "to": 120089,
+        "reason": "GR #1809: the argparse help escape at the CLI boundary (cli.py) and its specimens (test_cli.py) \u2014 deliberate growth under the card",
+        "issue": "#1809"
+      }
+    ]
+  }
+}
