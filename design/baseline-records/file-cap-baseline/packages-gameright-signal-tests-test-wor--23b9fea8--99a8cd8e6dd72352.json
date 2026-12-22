@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_worktreepool.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_worktreepool.py",
+    "bytes": 14543,
+    "raises": [
+      {
+        "from": null,
+        "to": 14543,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, the core classifications, and the manual's section",
+        "issue": "#1731"
+      }
+    ]
+  }
+}

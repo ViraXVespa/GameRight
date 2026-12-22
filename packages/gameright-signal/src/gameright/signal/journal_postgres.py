@@ -664,6 +664,18 @@ class PostgresJournal:
             lambda db: read_claims(db, postgres=True)
         )
 
+    def standing_worktrees(self) -> list[dict]:
+        """The worktree pool's standing rows (GR #1731):
+        every tree the pool's events currently place —
+        free, or held by the worker its assignment
+        named — read off the projection, never a fold
+        of the log and never git's registry read live."""
+        from .standing import read_worktrees
+
+        return self._run_read(
+            lambda db: read_worktrees(db, postgres=True)
+        )
+
     def verify(self) -> VerifyResult:
         rows = self._run_read(lambda db: db.execute(
             "SELECT seq, envelope, chain FROM events ORDER BY seq"

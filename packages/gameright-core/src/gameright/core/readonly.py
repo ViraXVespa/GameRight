@@ -386,6 +386,9 @@ CLASS: dict[str, Entry] = {
     "signal token": _down(
         "The signal token surface", "its token issue and revocation"
     ),
+    "signal worktrees": _down(
+        "The signal worktrees surface", "its pool acts' tree and journal writes"
+    ),
     # slice — the worker protocol's writers: open creates a
     # worktree and seeds its card, start and plan write the
     # card, adjust writes the card and its delta log, expand

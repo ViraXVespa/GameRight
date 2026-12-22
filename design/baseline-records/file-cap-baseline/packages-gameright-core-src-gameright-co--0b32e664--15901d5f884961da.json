@@ -1,0 +1,70 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/readonly.py"
+  },
+  "after": [
+    "01d94a71f18716bc0bef5efecb8c864b196630918858e8c9ac01e70f903afb80"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/readonly.py",
+    "bytes": 22999,
+    "raises": [
+      {
+        "from": 22093,
+        "to": 22190,
+        "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
+        "issue": "#1471"
+      },
+      {
+        "from": 22190,
+        "to": 22300,
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
+        "issue": "#1539"
+      },
+      {
+        "from": 22300,
+        "to": 22410,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
+      },
+      {
+        "from": 22410,
+        "to": 22619,
+        "reason": "GR #1665's build (commit 9c1f2406, landed by direct push) grew the core component by 29,762 bytes \u2014 mcpfresh.py, mcpfreshcmd.py, the mcp.py and readonly.py changes and their tests \u2014 with no banking act of its own; banked here at PR #1674's landing under the desk's banking direction",
+        "issue": "#1665"
+      },
+      {
+        "from": 22410,
+        "to": 22619,
+        "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
+        "issue": "#1200"
+      },
+      {
+        "from": 22522,
+        "to": 22641,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
+      },
+      {
+        "from": 22522,
+        "to": 22761,
+        "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
+        "issue": "#1726"
+      },
+      {
+        "from": 22761,
+        "to": 22880,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 22880,
+        "to": 22999,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, the core classifications, and the manual's section",
+        "issue": "#1731"
+      }
+    ]
+  }
+}

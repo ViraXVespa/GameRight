@@ -576,6 +576,9 @@
     "signal wake-script": {
       "produces": "One desk's generic wake hook, generated from the desk's registry entry: a script that asks the store for the desk's undelivered delivery rows and acknowledges them — no cursor, no event-stream tail; the platform's hook delivery is the wake's carrier. An unaddressed desk is refused in plain words."
     },
+    "signal worktrees": {
+      "produces": "The worktree assignment pool's one act (issue #1731): prepare stands a repo's pool of prepared worktrees at its configured size, each clean at origin/main and verified; assign hands a free tree to a seating worker on the seat's own branch under a lease; release returns it by the reset act; cycle reaps the expired leases and stands the pool back up; list reads the pool's standing state off the journal's derivation — every act journaled, and a tree whose reset cannot be verified quarantined, never handed out on a hope."
+    },
     "slice about": {
       "produces": "The slice department's own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from."
     },

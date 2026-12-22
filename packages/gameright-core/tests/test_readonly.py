@@ -140,6 +140,7 @@ GATE_SPECIMENS: dict[str, tuple[dict, dict]] = {
     "signal figcheck": ({"apply": True}, {}),
     "signal merge-regen": ({"apply": True}, {}),
     "signal token": ({"action": "issue"}, {"action": "list"}),
+    "signal worktrees": ({"action": "assign"}, {"action": "list"}),
 }
 
 
