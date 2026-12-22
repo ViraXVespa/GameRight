@@ -17,7 +17,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cideviations.py",
-    "bytes": 26181
+    "bytes": 33641,
+    "raises": [
+      {
+        "from": 26181,
+        "to": 33641,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciform.py",
@@ -29,15 +37,39 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisetup.py",
-    "bytes": 102783
+    "bytes": 104975,
+    "raises": [
+      {
+        "from": 102783,
+        "to": 104975,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cisteps.py",
-    "bytes": 14717
+    "bytes": 16475,
+    "raises": [
+      {
+        "from": 14717,
+        "to": 16475,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
-    "bytes": 68258
+    "bytes": 79528,
+    "raises": [
+      {
+        "from": 68258,
+        "to": 79528,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/cli.py",
@@ -655,7 +687,15 @@
   },
   {
     "path": "packages/gameright-core/tests/test_ciprovision.py",
-    "bytes": 22017
+    "bytes": 24009,
+    "raises": [
+      {
+        "from": 22017,
+        "to": 24009,
+        "reason": "the provisioning pins amended to the classify form's conditions",
+        "issue": "#1734"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup.py",
@@ -663,11 +703,27 @@
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup_carry.py",
-    "bytes": 14738
+    "bytes": 15110,
+    "raises": [
+      {
+        "from": 14738,
+        "to": 15110,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_cisetup_steps.py",
-    "bytes": 10041
+    "bytes": 10340,
+    "raises": [
+      {
+        "from": 10041,
+        "to": 10340,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/tests/test_cli.py",
@@ -1671,7 +1727,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 53063,
+    "bytes": 53093,
     "raises": [
       {
         "from": 28449,
@@ -1729,8 +1785,20 @@
       },
       {
         "from": 46541,
+        "to": 46571,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
+      },
+      {
+        "from": 46541,
         "to": 53063,
         "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
+      },
+      {
+        "from": 53063,
+        "to": 53093,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
     ]
@@ -1741,7 +1809,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 26116,
+    "bytes": 26135,
     "raises": [
       {
         "from": 15116,
@@ -1793,8 +1861,20 @@
       },
       {
         "from": 21683,
+        "to": 21702,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
+      },
+      {
+        "from": 21683,
         "to": 26116,
         "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
+      },
+      {
+        "from": 26116,
+        "to": 26135,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
     ]
@@ -1837,7 +1917,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/figcheck.py",
-    "bytes": 19577,
+    "bytes": 18516,
     "raises": [
       {
         "from": null,
@@ -1924,6 +2004,18 @@
     "bytes": 22466
   },
   {
+    "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py",
+    "bytes": 14554,
+    "raises": [
+      {
+        "from": null,
+        "to": 14554,
+        "reason": "docs-size",
+        "issue": "#1742"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/src/gameright/signal/journal.py",
     "bytes": 20081,
     "raises": [
@@ -1983,7 +2075,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/mergeregen.py",
-    "bytes": 30839,
+    "bytes": 29706,
     "raises": [
       {
         "from": null,
@@ -2031,7 +2123,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 89837,
+    "bytes": 88585,
     "raises": [
       {
         "from": 58431,
@@ -2269,7 +2361,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/standing.py",
-    "bytes": 34809,
+    "bytes": 36034,
     "raises": [
       {
         "from": null,
@@ -2306,12 +2398,18 @@
         "to": 34809,
         "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
         "issue": "#1693"
+      },
+      {
+        "from": 34809,
+        "to": 36034,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
-    "bytes": 68455,
+    "bytes": 69481,
     "raises": [
       {
         "from": 57162,
@@ -2360,12 +2458,18 @@
         "to": 68455,
         "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
         "issue": "#1693"
+      },
+      {
+        "from": 68455,
+        "to": 69481,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/stateview.py",
-    "bytes": 88428,
+    "bytes": 88986,
     "raises": [
       {
         "from": 89646,
@@ -2384,6 +2488,12 @@
         "to": 98917,
         "reason": "README.md",
         "issue": "#1436"
+      },
+      {
+        "from": 88428,
+        "to": 88986,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
@@ -2592,6 +2702,18 @@
     "bytes": 14685
   },
   {
+    "path": "packages/gameright-signal/tests/test_grokdriver.py",
+    "bytes": 11629,
+    "raises": [
+      {
+        "from": null,
+        "to": 11629,
+        "reason": "docs-size",
+        "issue": "#1742"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_health.py",
     "bytes": 17759,
     "raises": [
@@ -2651,13 +2773,19 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_mergeregen.py",
-    "bytes": 19763,
+    "bytes": 19925,
     "raises": [
       {
         "from": null,
         "to": 19763,
         "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
         "issue": "#1591"
+      },
+      {
+        "from": 19763,
+        "to": 19925,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
@@ -2757,7 +2885,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_standing.py",
-    "bytes": 21906,
+    "bytes": 24113,
     "raises": [
       {
         "from": null,
@@ -2770,12 +2898,18 @@
         "to": 21906,
         "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
         "issue": "#1693"
+      },
+      {
+        "from": 21906,
+        "to": 24113,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/tests/test_state_route.py",
-    "bytes": 26778,
+    "bytes": 26821,
     "raises": [
       {
         "from": 13987,
@@ -2800,12 +2934,18 @@
         "to": 26778,
         "reason": "the signal manual's patch paragraph gains the standing path's other side: the bounded record the serve stands at the reader's cursor (GR #1696)",
         "issue": "#1696"
+      },
+      {
+        "from": 26778,
+        "to": 26821,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/tests/test_statefold.py",
-    "bytes": 53791,
+    "bytes": 54968,
     "raises": [
       {
         "from": 31596,
@@ -2836,12 +2976,18 @@
         "to": 53791,
         "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
         "issue": "#1693"
+      },
+      {
+        "from": 53791,
+        "to": 54968,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
   {
     "path": "packages/gameright-signal/tests/test_stateview.py",
-    "bytes": 34753,
+    "bytes": 35063,
     "raises": [
       {
         "from": 30147,
@@ -2860,6 +3006,12 @@
         "to": 34753,
         "reason": "GR #1682: test_stateview.py's docstring brought to the retired form its gate now proves - the growth is the retirement's account in the suite's own head",
         "issue": "#1682"
+      },
+      {
+        "from": 34753,
+        "to": 35063,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
       }
     ]
   },
@@ -2877,7 +3029,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_trigger_receipts.py",
-    "bytes": 13891,
+    "bytes": 12208,
     "raises": [
       {
         "from": 13800,
@@ -2901,7 +3053,7 @@
   },
   {
     "component": "core",
-    "bytes": 5445087,
+    "bytes": 5488909,
     "raises": [
       {
         "from": 5250151,
@@ -3019,8 +3171,32 @@
       },
       {
         "from": 5444526,
+        "to": 5485419,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      },
+      {
+        "from": 5485419,
+        "to": 5486356,
+        "reason": "landing union growth: the classify form's generator growth joined with main's Surface Monitor landing growth, re-derived at landing",
+        "issue": "#1734"
+      },
+      {
+        "from": 5486356,
+        "to": 5488348,
+        "reason": "the provisioning pins amended to the classify form's conditions",
+        "issue": "#1734"
+      },
+      {
+        "from": 5444526,
         "to": 5445087,
         "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
+        "issue": "#1726"
+      },
+      {
+        "from": 5488348,
+        "to": 5488909,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
     ]
@@ -3097,7 +3273,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2186533,
+    "bytes": 2214429,
     "raises": [
       {
         "from": 1430600,
@@ -3322,6 +3498,18 @@
         "issue": "#1724"
       },
       {
+        "from": 2130987,
+        "to": 2157170,
+        "reason": "docs-size",
+        "issue": "#1742"
+      },
+      {
+        "from": 2157170,
+        "to": 2158883,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
+      },
+      {
         "from": 2096103,
         "to": 2149348,
         "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
@@ -3336,6 +3524,12 @@
       {
         "from": 2151649,
         "to": 2186533,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 2186533,
+        "to": 2214429,
         "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }

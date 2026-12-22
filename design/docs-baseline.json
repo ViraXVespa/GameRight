@@ -415,7 +415,7 @@
  },
  {
     "path": "docs/core.md",
-    "bytes": 41618,
+    "bytes": 44076,
     "raises": [
       {
         "from": 15484,
@@ -596,6 +596,12 @@
         "to": 41618,
         "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
+      },
+      {
+        "from": 41618,
+        "to": 44076,
+        "reason": "the classify form and the remainder records stated in the CI manual",
+        "issue": "#1734"
       }
     ]
   },
@@ -1175,7 +1181,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 105648,
+    "bytes": 107530,
     "raises": [
       {
         "from": null,
@@ -1586,6 +1592,18 @@
         "issue": "#1724"
       },
       {
+        "from": 101482,
+        "to": 102649,
+        "reason": "docs-size",
+        "issue": "#1742"
+      },
+      {
+        "from": 102649,
+        "to": 103364,
+        "reason": "GR #1728 receipts rule: docs/signal.md states the rule, retires the quiet-receipt passages, and renames the standing firing evidence in the census and state passages",
+        "issue": "#1728"
+      },
+      {
         "from": 99776,
         "to": 103942,
         "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
@@ -1594,6 +1612,12 @@
       {
         "from": 103942,
         "to": 105648,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 105648,
+        "to": 107530,
         "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
@@ -2279,7 +2303,7 @@
   },
  {
     "component": "guides",
-    "bytes": 917634,
+    "bytes": 922465,
     "raises": [
       {
         "from": null,
@@ -3195,9 +3219,33 @@
       },
       {
         "from": 911762,
+        "to": 914711,
+        "reason": "the classify form and the remainder records stated in the CI manual",
+        "issue": "#1734"
+      },
+      {
+        "from": 911762,
         "to": 913468,
         "reason": "The Surface Monitor's denomination added to docs/signal.md (GR #1724)",
         "issue": "#1724"
+      },
+      {
+        "from": 914711,
+        "to": 916417,
+        "reason": "landing union growth: the classify form's manual statement joined with main's Surface Monitor manual growth, re-derived at landing",
+        "issue": "#1734"
+      },
+      {
+        "from": 916417,
+        "to": 917584,
+        "reason": "docs-size",
+        "issue": "#1742"
+      },
+      {
+        "from": 917584,
+        "to": 918299,
+        "reason": "GR #1728 receipts rule: docs/signal.md states the rule, retires the quiet-receipt passages, and renames the standing firing evidence in the census and state passages",
+        "issue": "#1728"
       },
       {
         "from": 911762,
@@ -3208,6 +3256,12 @@
       {
         "from": 915928,
         "to": 917634,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 918299,
+        "to": 922465,
         "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
