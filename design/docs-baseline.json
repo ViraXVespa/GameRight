@@ -1181,7 +1181,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 112207,
+    "bytes": 114061,
     "raises": [
       {
         "from": null,
@@ -1628,6 +1628,12 @@
         "issue": "#1729"
       },
       {
+        "from": 108041,
+        "to": 109895,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
+      },
+      {
         "from": 99776,
         "to": 103942,
         "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
@@ -1648,6 +1654,12 @@
       {
         "from": 108041,
         "to": 112207,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 112207,
+        "to": 114061,
         "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
@@ -2333,7 +2345,7 @@
   },
  {
     "component": "guides",
-    "bytes": 927052,
+    "bytes": 928906,
     "raises": [
       {
         "from": null,
@@ -3296,6 +3308,12 @@
         "issue": "#1729"
       },
       {
+        "from": 922886,
+        "to": 924740,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
+      },
+      {
         "from": 911762,
         "to": 915928,
         "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
@@ -3316,6 +3334,12 @@
       {
         "from": 922886,
         "to": 927052,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 927052,
+        "to": 928906,
         "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
