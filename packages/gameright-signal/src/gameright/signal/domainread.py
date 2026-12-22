@@ -101,6 +101,11 @@ from gameright.core.watchverdict import GREEN_CONCLUSIONS
 #: changed table's name), never the record.
 CHANNEL = "gameright_presentation"
 
+#: The series read's bound, in the journal series'
+#: standing form (standing.SERIES_MAX_POINTS): past it
+#: the points stride, first and last kept.
+_SERIES_MAX_POINTS = 1440
+
 #: The tables the composition reads — the notification
 #: set. A write to any of them fires the channel at
 #: commit; the prepared state refreshes on the wake.
@@ -568,6 +573,53 @@ def read_state(db) -> dict:
             "keys": list(row["keys"] or []),
             "form": row["form"],
         },
+    }
+
+
+def read_series(db, now: float, window_seconds: float = 600.0) -> dict:
+    """The samples series in the page's shape, read from
+    the ``samples`` table (GR #1818, the truth pass): the
+    sibling read with its own cadence — not a panel of
+    the composed state, and no part of ``read_state``'s
+    document. The serve writes one sample row at every
+    state read (the figures the monitors state: the
+    open, parented workers and their desks, at the
+    read's moment); this read answers the standing
+    window's rows in the journal series' standing shape
+    (``t0``, ``t1``, ``pts`` of ``t``/``desks``/
+    ``workers``/``users``), striding past the bound so
+    the read stays bounded however dense the reads
+    stand. An empty window answers its frame: the
+    window's span with no points in it."""
+    rows = _dict_rows(
+        db,
+        """
+        SELECT extract(epoch from at) AS at, desks, workers, users
+        FROM samples
+        WHERE at > to_timestamp(%s) AND at <= to_timestamp(%s)
+        ORDER BY at, id
+        """,
+        (now - window_seconds, now),
+    )
+    pts = [
+        {
+            "t": float(row["at"]) * 1000.0,
+            "desks": int(row["desks"] or 0),
+            "workers": int(row["workers"] or 0),
+            "users": int(row["users"] or 0),
+        }
+        for row in rows
+    ]
+    if len(pts) > _SERIES_MAX_POINTS:
+        stride = -(-len(pts) // _SERIES_MAX_POINTS)
+        bounded = pts[::stride]
+        if bounded[-1] is not pts[-1]:
+            bounded.append(pts[-1])
+        pts = bounded
+    return {
+        "t0": pts[0]["t"] if pts else (now - window_seconds) * 1000.0,
+        "t1": pts[-1]["t"] if pts else now * 1000.0,
+        "pts": pts,
     }
 
 
