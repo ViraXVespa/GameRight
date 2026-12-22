@@ -1175,7 +1175,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 99776,
+    "bytes": 101482,
     "raises": [
       {
         "from": null,
@@ -1578,6 +1578,12 @@
         "to": 99776,
         "reason": "Merge-up re-bank under the current pair (PR #1713): GR #1693's docs growth \u2014 docs/signal.md's flag-signal section \u2014 recorded from current main's standing totals; the branch's component record stood on its own lineage's total and forked the merged chain, so the same growth is carried here in one re-based record.",
         "issue": "#1693"
+      },
+      {
+        "from": 99776,
+        "to": 101482,
+        "reason": "The Surface Monitor's denomination added to docs/signal.md (GR #1724)",
+        "issue": "#1724"
       }
     ]
   },
@@ -2261,7 +2267,7 @@
   },
  {
     "component": "guides",
-    "bytes": 911762,
+    "bytes": 913468,
     "raises": [
       {
         "from": null,
@@ -3174,6 +3180,12 @@
         "to": 911762,
         "reason": "Merge-up re-bank under the current pair (PR #1713): GR #1693's docs growth \u2014 docs/signal.md's flag-signal section \u2014 recorded from current main's standing totals; the branch's component record stood on its own lineage's total and forked the merged chain, so the same growth is carried here in one re-based record.",
         "issue": "#1693"
+      },
+      {
+        "from": 911762,
+        "to": 913468,
+        "reason": "The Surface Monitor's denomination added to docs/signal.md (GR #1724)",
+        "issue": "#1724"
       }
     ]
   },
