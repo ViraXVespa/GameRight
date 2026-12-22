@@ -10202,7 +10202,9 @@ FACEPALM_NOTES_JS = """\
     "4": { kicker: "Edit note 4 \\u00b7 the split at #1377",
       text: "Added 2026-12-22, on the Author\\u2019s direction: the count is split before and after GR #1377 was entered \\u2014 the facepalm issue itself, 2026-12-19 \\u2014 across every class that can bear a split. The journal\\u2019s eleven cannot: their count was an aggregate read and no per-event timestamps were saved, so their passage names the span instead." },
     "5": { kicker: "Edit note 5 \\u00b7 the true scale",
-      text: "Added 2026-12-22, on the Author\\u2019s direction: the page is re-scoped to the story\\u2019s true scale. The GitHub-side class \\u2014 comments, opening posts, titles, references, counted from the boards on 2026-12-22 \\u2014 joins the count, and a new chapter carries the spiral: every counting attempt finding another uncounted class, until the counting itself became part of the system." }
+      text: "Added 2026-12-22, on the Author\\u2019s direction: the page is re-scoped to the story\\u2019s true scale. The GitHub-side class \\u2014 comments, opening posts, titles, references, counted from the boards on 2026-12-22 \\u2014 joins the count, and a new chapter carries the spiral: every counting attempt finding another uncounted class, until the counting itself became part of the system." },
+    "6": { kicker: "Edit note 6 \u00b7 the story, retold as one telling",
+      text: "Added 2026-12-22, on the Author\u2019s verdict: the page stood as chapters \u2014 the whole story condensed at the front, record-parsing at the back. It is rewritten as one continuous story, its arcs threaded through each other in the order they happened, with the record one tap down. The Author\u2019s story and every figure stand exactly as they stood." }
   }"""
 
 FACEPALM_STORY_JS = _SIGNALING_STORY_JS_TEMPLATE.replace(
