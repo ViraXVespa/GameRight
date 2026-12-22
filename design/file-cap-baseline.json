@@ -45,7 +45,15 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/commitrender.py",
-    "bytes": 56047
+    "bytes": 56099,
+    "raises": [
+      {
+        "from": 56047,
+        "to": 56099,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
+      }
+    ]
   },
   {
     "path": "packages/gameright-core/src/gameright/core/contract.py",
@@ -53,7 +61,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/definitions.py",
-    "bytes": 160670,
+    "bytes": 161348,
     "raises": [
       {
         "from": 159200,
@@ -78,6 +86,12 @@
         "to": 160670,
         "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
         "issue": "#1698"
+      },
+      {
+        "from": 160670,
+        "to": 161348,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
       }
     ]
   },
@@ -157,13 +171,31 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/generateall.py",
-    "bytes": 26903,
+    "bytes": 31985,
     "raises": [
       {
         "from": 23397,
         "to": 26903,
         "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
+      },
+      {
+        "from": 26903,
+        "to": 31985,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
+      }
+    ]
+  },
+  {
+    "path": "packages/gameright-core/src/gameright/core/generategate.py",
+    "bytes": 11322,
+    "raises": [
+      {
+        "from": null,
+        "to": 11322,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
       }
     ]
   },
@@ -741,13 +773,19 @@
   },
   {
     "path": "packages/gameright-core/tests/test_generateall.py",
-    "bytes": 14075,
+    "bytes": 16967,
     "raises": [
       {
         "from": 12595,
         "to": 14075,
         "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
+      },
+      {
+        "from": 14075,
+        "to": 16967,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
       }
     ]
   },
@@ -1061,7 +1099,15 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/definitions.py",
-    "bytes": 18987
+    "bytes": 19412,
+    "raises": [
+      {
+        "from": 18987,
+        "to": 19412,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/drift.py",
@@ -1077,13 +1123,19 @@
   },
   {
     "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
-    "bytes": 231813,
+    "bytes": 249452,
     "raises": [
       {
         "from": 222656,
         "to": 231813,
         "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
+      },
+      {
+        "from": 231813,
+        "to": 249452,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
       }
     ]
   },
@@ -1133,19 +1185,33 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap.py",
-    "bytes": 137135,
+    "bytes": 142830,
     "raises": [
       {
         "from": 135377,
         "to": 137135,
         "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
+      },
+      {
+        "from": 137135,
+        "to": 142830,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
       }
     ]
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_diagnose.py",
-    "bytes": 15876
+    "bytes": 16152,
+    "raises": [
+      {
+        "from": 15876,
+        "to": 16152,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_doors.py",
@@ -1161,7 +1227,15 @@
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
-    "bytes": 14145
+    "bytes": 14421,
+    "raises": [
+      {
+        "from": 14145,
+        "to": 14421,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
+      }
+    ]
   },
   {
     "path": "packages/gameright-doc/tests/test_roadmap_rows.py",
@@ -2761,7 +2835,7 @@
   },
   {
     "component": "core",
-    "bytes": 5424500,
+    "bytes": 5444526,
     "raises": [
       {
         "from": 5250151,
@@ -2870,18 +2944,30 @@
         "to": 5424500,
         "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
         "issue": "#1691"
+      },
+      {
+        "from": 5424500,
+        "to": 5444526,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
       }
     ]
   },
   {
     "component": "doc",
-    "bytes": 885773,
+    "bytes": 910084,
     "raises": [
       {
         "from": 874858,
         "to": 885773,
         "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
+      },
+      {
+        "from": 885773,
+        "to": 910084,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
       }
     ]
   },

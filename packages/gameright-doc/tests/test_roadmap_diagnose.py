@@ -65,6 +65,12 @@ class FakeGh:
         self.views = views or {}
 
     def __call__(self, *args):
+        if args[:2] == ("api", "graphql"):
+            # The composed scoped read (issue #1717) does not
+            # answer through this fixture: the standing read
+            # serves, as it does whenever the scoped form
+            # cannot stand.
+            return None
         if args[:2] == ("issue", "list"):
             label = args[args.index("--label") + 1]
             return json.dumps(self.labelled.get(label, []))

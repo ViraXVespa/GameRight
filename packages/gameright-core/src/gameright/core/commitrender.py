@@ -644,6 +644,7 @@ def _render_surface(
     board_snapshot: Path | None,
     board_pass: int,
     claims_ref: str | None,
+    board_captured: bool = False,
 ) -> tuple[int, str]:
     """One surface's render over the tree: (exit code,
     output). The roadmap and baselines surfaces take their
@@ -655,7 +656,7 @@ def _render_surface(
     if key == "roadmap":
         argv = ["doc", "roadmap", "render", "--root", str(root)]
         if board_snapshot is not None:
-            if board_pass == 2:
+            if board_pass == 2 or board_captured:
                 argv += ["--board-records", str(board_snapshot)]
             else:
                 argv += ["--board-records-out", str(board_snapshot)]

@@ -337,7 +337,7 @@ MODES = ("milestones", "pillars")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}$")
 ID_RE = re.compile(r"[a-z0-9][a-z0-9-]*$")
 MID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*$")
-ACTIONS = ("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "diagnose", "issues", "sync", "batch", "milestones")
+ACTIONS = ("init", "pillar", "milestone", "add", "set", "list", "show", "render", "check", "diagnose", "issues", "sync", "batch", "milestones", "capture")
 STATE_LABELS = {
     "planned": "Planned",
     "audited": "Audited",
@@ -3988,6 +3988,309 @@ def _read_universe(
     return repo, known, unreadable
 
 
+# ---------------------------------------------------------------------------
+# the composed board read (issue #1717): the whole gather the
+# derivation stands on — the group spans, every cited issue's
+# record and evidence, and the closing-PR map for the cited
+# set — composed as ONE scoped GraphQL request, in the form
+# the status packet's citation-states read (#1228's line of
+# work) already stands in: aliased fields over a named set,
+# one round trip, the answer stating its own span. The
+# standing many-request read above remains the form the
+# scoped read falls back to when the board outgrows the
+# scope — a span that reports a next page anywhere in the
+# answer — or when the scoped request does not answer: the
+# fallback is the standing read's own, never a second
+# assembly, and the derivation's line names which form
+# served. The scoped map's one asymmetry with the standing
+# read's stands in the open: the standing closing-PR read
+# is windowed at the newest 1000 merged PRs, while the
+# scoped read asks each cited issue for its own closers and
+# so is complete for the cited set; on a board inside the
+# window the two agree exactly (measured on the live board
+# at this build: every cited issue's winning PR and file
+# list, identical). The winner rule is the standing map's
+# own construction read backwards: `gh pr list` answers
+# newest-first and the map's later writes win, so an issue's
+# standing closer is its OLDEST merged closing PR — the
+# scoped read picks the same winner from the issue's own
+# closers by (createdAt, number).
+# ---------------------------------------------------------------------------
+
+_COMPOSED_GROUP_PAGE = 100
+_COMPOSED_LABEL_PAGE = 100
+_COMPOSED_COMMENT_PAGE = 100
+_COMPOSED_CLOSER_PAGE = 10
+_COMPOSED_FILE_PAGE = 100
+
+
+def _graphql_string(text: str) -> str:
+    """One GraphQL string literal for `text`: JSON's quoting
+    is GraphQL's for the escapes both share, so the literal
+    is json's encoding of the string."""
+    return json.dumps(text)
+
+
+def _graphql_board_query(
+    rm: Roadmap, cited: list[int], repo: str = ""
+) -> str:
+    """The one scoped request's text: a span per declared
+    group (its labelled issues, one page), and a node per
+    cited issue carrying its record, its body and comments
+    (the row evidence's read) and its closing PRs with their
+    files (the closing map's read, scoped to the cited set).
+    Every connection carries its pageInfo, so an answer that
+    outgrew the scope says so in its own form."""
+    prefix = _group_label_prefix(rm)
+    parts: list[str] = []
+    for idx, g in enumerate(rm.groups()):
+        label = _graphql_string(f"{prefix}{g.id}")
+        parts.append(
+            f"g{idx}: issues(first: {_COMPOSED_GROUP_PAGE}, "
+            f"labels: [{label}], states: [OPEN, CLOSED]) {{ "
+            "pageInfo { hasNextPage } "
+            "nodes { number state title "
+            f"labels(first: {_COMPOSED_LABEL_PAGE}) {{ "
+            "pageInfo { hasNextPage } nodes { name } } "
+            "milestone { title } } }"
+        )
+    for num in cited:
+        parts.append(
+            f"i{num}: issue(number: {num}) {{ "
+            "number state title "
+            f"labels(first: {_COMPOSED_LABEL_PAGE}) {{ "
+            "pageInfo { hasNextPage } nodes { name } } "
+            "milestone { title } body "
+            f"comments(first: {_COMPOSED_COMMENT_PAGE}) {{ "
+            "pageInfo { hasNextPage } nodes { body } } "
+            f"closedByPullRequestsReferences(first: {_COMPOSED_CLOSER_PAGE}) {{ "
+            "pageInfo { hasNextPage } "
+            "nodes { number state createdAt "
+            f"files(first: {_COMPOSED_FILE_PAGE}) {{ "
+            "pageInfo { hasNextPage } nodes { path } } } } }"
+        )
+    owner, _, name = repo.partition("/")
+    return (
+        "query { repository(owner: "
+        + _graphql_string(owner)
+        + ", name: "
+        + _graphql_string(name)
+        + ") { "
+        + " ".join(parts)
+        + " } }"
+    )
+
+
+def _graphql_record(node: object) -> tuple[int, dict] | None:
+    """One GraphQL issue node → the board record every read
+    in this module carries ({state, labels, title,
+    milestone}), the `_issue_record` shape read off the
+    GraphQL form of the same fields."""
+    if not isinstance(node, dict):
+        return None
+    number = node.get("number")
+    if not isinstance(number, int):
+        return None
+    labels: set[str] = set()
+    conn = node.get("labels")
+    if isinstance(conn, dict):
+        for lab in conn.get("nodes") or []:
+            if isinstance(lab, dict) and isinstance(lab.get("name"), str):
+                labels.add(lab["name"])
+    milestone = node.get("milestone")
+    return number, {
+        "state": str(node.get("state") or ""),
+        "labels": labels,
+        "title": str(node.get("title") or ""),
+        "milestone": (
+            str(milestone.get("title") or "")
+            if isinstance(milestone, dict) else ""
+        ),
+    }
+
+
+def _connection_overflow(conn: object) -> bool:
+    """Whether a GraphQL connection in the scoped answer
+    reports a next page — the board outgrew the scope at
+    that span, stated in the answer's own form."""
+    if not isinstance(conn, dict):
+        return True
+    page = conn.get("pageInfo")
+    if not isinstance(page, dict):
+        return True
+    return bool(page.get("hasNextPage"))
+
+
+def _read_board_composed(
+    root: Path, rm: Roadmap, opts: dict,
+) -> tuple[tuple | None, str]:
+    """The composed board read: (the `_read_board` tuple,
+    "") when the scoped form serves — the success tuple, or
+    the degradation tuple when a cited issue the board does
+    not have makes the read partial in the standing sense —
+    and (None, why) when the scoped form cannot stand: the
+    request did not answer, or a span outgrew its page. A
+    repo that cannot be inferred and a missing `gh` answer
+    (None, ""): the standing read produces that degradation
+    in its own words, and no second wording stands here.
+    A malformed --repo refuses, as the standing read's does."""
+    repo = str(opts.get("repo") or "")
+    if repo:
+        if not REPO_RE.fullmatch(repo):
+            raise _Refused(
+                f"--repo is {repo!r}; a repo is owner/name "
+                "(e.g. --repo ViraXVespa/GameRight)."
+            )
+    else:
+        inferred = _repo_from_origin(root)
+        if inferred is None:
+            return None, ""
+        repo = inferred
+    if not _gh_on_path():
+        return None, ""
+    cited = sorted({n for it in rm.items for n in it.cited_issues})
+    query = _graphql_board_query(rm, cited, repo)
+    resp = _gh_json("api", "graphql", "-f", f"query={query}")
+    if not isinstance(resp, dict):
+        return None, "the scoped request did not answer"
+    data = resp.get("data")
+    repository = data.get("repository") if isinstance(data, dict) else None
+    if not isinstance(repository, dict):
+        return None, "the scoped request did not answer"
+    # An error standing on a cited issue's own alias is that
+    # issue answering null — the board does not have it, the
+    # standing read's unreadable case. Any other error
+    # declines the scoped form whole.
+    null_aliases: set[str] = set()
+    for err in resp.get("errors") or []:
+        if not isinstance(err, dict):
+            return None, "the scoped request did not answer"
+        path = err.get("path")
+        if (
+            isinstance(path, list) and len(path) == 2
+            and path[0] == "repository"
+            and isinstance(path[1], str)
+            and path[1].startswith("i")
+            and path[1][1:].isdigit()
+        ):
+            null_aliases.add(path[1])
+        else:
+            return None, "the scoped request did not answer"
+    groups = rm.groups()
+    for idx in range(len(groups)):
+        if _connection_overflow(repository.get(f"g{idx}")):
+            return None, "the board outgrew the scoped form"
+    records: dict[int, dict] = {}
+    for idx in range(len(groups)):
+        conn = repository[f"g{idx}"]
+        for node in conn.get("nodes") or []:
+            rec = _graphql_record(node)
+            if rec is not None:
+                records[rec[0]] = rec[1]
+            if _connection_overflow(
+                node.get("labels") if isinstance(node, dict) else None
+            ):
+                return None, "the board outgrew the scoped form"
+    predictions: dict[int, roadmap_rows.Prediction | None] = {}
+    closing: dict[int, tuple[int, list[str]]] = {}
+    unreadable: list[Item] = []
+    for num in cited:
+        node = repository.get(f"i{num}")
+        if node is None or f"i{num}" in null_aliases:
+            for it in rm.items:
+                if num in it.cited_issues and it not in unreadable:
+                    unreadable.append(it)
+            continue
+        if not isinstance(node, dict):
+            return None, "the scoped request did not answer"
+        if (
+            _connection_overflow(node.get("labels"))
+            or _connection_overflow(node.get("comments"))
+            or _connection_overflow(
+                node.get("closedByPullRequestsReferences")
+            )
+        ):
+            return None, "the board outgrew the scoped form"
+        rec = _graphql_record(node)
+        if rec is not None and rec[0] not in records:
+            records[rec[0]] = rec[1]
+        comments = [
+            str(c.get("body") or "")
+            for c in (node.get("comments") or {}).get("nodes") or []
+            if isinstance(c, dict)
+        ]
+        predictions[num] = roadmap_rows.find_prediction(
+            str(node.get("body") or ""), comments
+        )
+        closers = [
+            pr
+            for pr in (
+                node.get("closedByPullRequestsReferences") or {}
+            ).get("nodes") or []
+            if isinstance(pr, dict) and pr.get("state") == "MERGED"
+        ]
+        if closers:
+            winner = min(
+                closers,
+                key=lambda pr: (
+                    str(pr.get("createdAt") or ""),
+                    pr.get("number") or 0,
+                ),
+            )
+            files_conn = winner.get("files")
+            if _connection_overflow(files_conn):
+                return None, "the board outgrew the scoped form"
+            closing[num] = (
+                winner.get("number") or 0,
+                [
+                    str(f.get("path"))
+                    for f in files_conn.get("nodes") or []
+                    if isinstance(f, dict) and f.get("path")
+                ],
+            )
+    if unreadable:
+        names = ", ".join(
+            f"item {it.id} ({_cite_label(it)})" for it in unreadable
+        )
+        return (None, "", (
+            f"the issue(s) cited by {names} could not be read on "
+            f"{repo} through `gh` — the issue(s) may not exist"
+        ), None), ""
+    bundle = {
+        "predictions": predictions,
+        "closing_prs": closing,
+        "read_report": {
+            "form": "scoped",
+            "groups": len(groups),
+            "records": len(records),
+            "cited": len(cited),
+            "closing": len(closing),
+        },
+    }
+    return (records, repo, "", bundle), ""
+
+
+def _board_read_line(report: dict) -> str:
+    """The derivation's board line: the read that served,
+    stated with its span — the scoped form in one request
+    with its counts, the standing form named with the reason
+    the scoped form did not serve."""
+    if report.get("form") == "scoped":
+        return (
+            "board read in one scoped request: "
+            f"{report['groups']} group span(s), "
+            f"{report['records']} issue record(s), "
+            f"{report['cited']} cited issue(s) with their "
+            f"evidence, {report['closing']} of them closed "
+            "by a merged PR (issue #1717)"
+        )
+    return (
+        "board read in the standing many-request form: "
+        f"{report.get('declined', 'the scoped form did not serve')} "
+        "(issue #1717)"
+    )
+
+
 def _claimed_by_issue(named: list[Item]) -> dict[int, Item]:
     """Issue number → the item citing it, for every number the
     `issue:` fields name (an item citing several issues claims
@@ -4297,9 +4600,41 @@ def _read_board(
     the live board, and `--board-records-out <file>` writes
     the board a live derivation just read to a snapshot file,
     for a later read to stand on."""
+    records, repo, reason, bundle, _line = _read_board_full(
+        root, rm, opts
+    )
+    return records, repo, reason, bundle
+
+
+def _read_board_full(
+    root: Path, rm: Roadmap, opts: dict,
+) -> tuple[dict[int, dict] | None, str, str, dict | None, str]:
+    """`_read_board` with the read's own provenance line:
+    (records, repo, reason, bundle, board line) — the line
+    states which form of the gather served and its span
+    (issue #1717), and stands empty when the read stood on
+    a snapshot, a form the caller named itself.
+
+    A live read tries the composed scoped form first
+    (`_read_board_composed`): one request for the whole
+    gather. When the scoped form cannot stand — the board
+    outgrew its scope, or the request did not answer — the
+    standing many-request read below serves instead, and
+    the line names the fallback and its reason; the board
+    the derivation stands on is the same either way."""
     snapshot = str(opts.get("board_records") or "")
     if snapshot:
-        return _read_board_snapshot(rm, snapshot)
+        records, repo, reason, bundle = _read_board_snapshot(
+            rm, snapshot
+        )
+        return records, repo, reason, bundle, ""
+    composed, declined = _read_board_composed(root, rm, opts)
+    if composed is not None:
+        records, repo, reason, bundle = composed
+        line = ""
+        if bundle is not None and "read_report" in bundle:
+            line = _board_read_line(bundle["read_report"])
+        return records, repo, reason, bundle, line
     captured: list[str] = []
 
     def info(lines: list[str], repo: str = "") -> Found:
@@ -4310,7 +4645,7 @@ def _read_board(
     if isinstance(got, Found):
         line = captured[0] if captured else "the GitHub read did not run"
         reason = line.removesuffix(" The derivation was not run.")
-        return None, "", reason.rstrip(), None
+        return None, "", reason.rstrip(), None, ""
     repo, known, unreadable = got
     if unreadable:
         names = ", ".join(
@@ -4319,8 +4654,13 @@ def _read_board(
         return None, "", (
             f"the issue(s) cited by {names} could not be read on "
             f"{repo} through `gh` — the issue(s) may not exist"
-        ), None
-    return known, repo, "", None
+        ), None, ""
+    line = ""
+    if declined:
+        line = _board_read_line(
+            {"form": "standing", "declined": declined}
+        )
+    return known, repo, "", None, line
 
 
 def _read_issue_records(
@@ -4536,6 +4876,7 @@ class Derivation:
     rm: Roadmap
     live: bool
     note: str = ""
+    board_line: str = ""
     changed: list[str] = dc_field(default_factory=list)
     derived: list[tuple[str, str]] = dc_field(
         default_factory=list
@@ -4716,14 +5057,16 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
                 "from GitHub — the stored states stand"
             ),
         )
-    records, repo, reason, bundle = _read_board(root, rm, opts)
+    records, repo, reason, bundle, board_line = _read_board_full(
+        root, rm, opts
+    )
     if records is None:
         return Derivation(rm=rm, live=False, note=reason)
     rows, row_note, doors, door_note, join, extras = _derive_area(
         root, rm, repo, records, replay=bundle
     )
     capture = str(opts.get("board_records_out") or "")
-    if capture and bundle is None:
+    if capture and not str(opts.get("board_records") or ""):
         # The snapshot is written here, not in the board read:
         # since issue #1676 it holds the whole board read —
         # the records and the area axes' evidence together —
@@ -4792,6 +5135,108 @@ def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:
         labels=labels, disputed=disputed,
         rows=rows, row_note=row_note,
         doors=doors, door_note=door_note, join=join,
+        board_line=board_line,
+    )
+
+
+def _do_capture(root: Path, rm: Roadmap, opts: dict) -> Found:
+    """The capture action (issue #1717): read the board —
+    in the composed scoped form when it stands — and write
+    the whole read (records, evidence, closing PRs) to the
+    snapshot `--board-records-out` names, rendering nothing.
+    The act `setup generate`'s gate stands on: the capture
+    is the roadmap surface's board input, taken once, in one
+    request, so the gate can price the surface's inputs
+    before any render runs. A roadmap citing nothing has no
+    board to capture and says so; a board that cannot be
+    read whole captures nothing and names why — the INFO
+    degradation form every board read in this module uses,
+    with `captured` at 0 in the fields either way it fails."""
+    out = str(opts.get("board_records_out") or "")
+    if not out:
+        return _fail(
+            [
+                "the capture writes a board snapshot, and "
+                "--board-records-out names no file for it. "
+                "Name the snapshot file, then run the act again."
+            ],
+            action="capture", changed=0,
+        )
+    if not any(it.cited_issues for it in rm.items):
+        return Found(
+            lines=[
+                "The roadmap cites no issues, so there is no "
+                "board to capture: a derivation over it reads "
+                "nothing, and no snapshot stands."
+            ],
+            status="PASS",
+            fields={"action": "capture", "captured": 0, "records": 0},
+        )
+    from gameright.core import scenarioprofile
+
+    posture, posture_problem = scenarioprofile.recorded_posture(root)
+    if posture_problem is None and posture.source_control != "github":
+        return Found(
+            lines=[
+                "The tree's source-control posture is "
+                f"{posture.source_control} (recorded in "
+                "SETUP_NOTES.md), so the board is not read "
+                "from GitHub and no snapshot stands."
+            ],
+            status="INFO",
+            fields={"action": "capture", "captured": 0, "records": 0},
+        )
+    records, repo, reason, bundle, board_line = _read_board_full(
+        root, rm, opts
+    )
+    if records is None:
+        return Found(
+            lines=[
+                f"The board could not be read whole, so no "
+                f"snapshot stands: {reason}"
+            ],
+            status="INFO",
+            fields={"action": "capture", "captured": 0, "records": 0},
+        )
+    _rows, _rn, _doors, _dn, _join, extras = _derive_area(
+        root, rm, repo, records, replay=bundle
+    )
+    try:
+        Path(out).write_text(
+            _board_snapshot_text(repo, records, extras),
+            encoding="utf-8",
+        )
+    except OSError:
+        return Found(
+            lines=[
+                f"The board snapshot could not be written to "
+                f"{out}, so no snapshot stands."
+            ],
+            status="INFO",
+            fields={"action": "capture", "captured": 0, "records": 0},
+        )
+    lines = []
+    if board_line:
+        lines.append(board_line[0].upper() + board_line[1:] + ".")
+    lines.append(
+        f"Board snapshot written to {out}: "
+        f"{len(records)} issue record(s), "
+        f"{len(extras['predictions'])} cited issue(s) with "
+        f"evidence, {len(extras['closing_prs'] or {})} closing "
+        "PR(s) in the map."
+    )
+    report = (bundle or {}).get("read_report") or {}
+    return Found(
+        lines=lines,
+        status="PASS",
+        fields={
+            "action": "capture",
+            "captured": 1,
+            "records": len(records),
+            "cited": len(extras["predictions"]),
+            "requests": 1 if report.get("form") == "scoped" else "",
+            "form": str(report.get("form") or "standing"),
+        },
     )
 
 
@@ -5678,7 +6123,7 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
             )
     if action in (
         "init", "pillar", "milestone", "add", "set", "sync",
-        "milestones", "batch", "render",
+        "milestones", "batch", "render", "capture",
     ):
         down = read_only_stand_down(
             root, f"The roadmap {action} action", "its writes",
@@ -5725,13 +6170,15 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     if action == "milestones":
         return _do_milestones(root, opts)
     _path, _before, rm = _load(root)
-    if action in ("render", "list", "show", "issues", "batch", "diagnose"):
+    if action in ("render", "list", "show", "issues", "batch", "diagnose", "capture"):
         _require_valid(rm)
     today = opts.get("today")
     if not isinstance(today, date):
         today = date.today()
     if action == "issues":
         return _do_issues(root, rm, opts)
+    if action == "capture":
+        return _do_capture(root, rm, opts)
     # The generation actions derive item state from the board
     # (#260): list, show, render and check all work on the derived
     # roadmap when the board reads whole, and on the stored
@@ -5772,6 +6219,8 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
     note = _derivation_line(d, cited_count)
     if note:
         found.lines.append(note)
+    if d.board_line:
+        found.lines.append(d.board_line)
     row_line = _row_axis_line(d, cited_count)
     if row_line:
         found.lines.append(row_line)

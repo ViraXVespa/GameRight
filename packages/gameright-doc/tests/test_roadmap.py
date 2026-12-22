@@ -1300,6 +1300,12 @@ class FakeGh:
 
     def __call__(self, *args):
         self.calls.append(args)
+        if args[:2] == ("api", "graphql"):
+            # The composed scoped read (issue #1717) does not
+            # answer through this fixture: the standing read
+            # serves, as it does whenever the scoped form
+            # cannot stand.
+            return None
         if args[:2] == ("issue", "list"):
             if self.fail_lists:
                 return None
@@ -1323,6 +1329,165 @@ def clean_gh():
         },
         views={13: gh_issue(13, "OPEN", [], "Pen")},
     )
+
+
+def gql_issue(number, state="OPEN", labels=(), title="", body="",
+              comments=(), closers=(), milestone=None):
+    return {
+        "number": number,
+        "state": state,
+        "title": title,
+        "labels": {
+            "pageInfo": {"hasNextPage": False},
+            "nodes": [{"name": name} for name in labels],
+        },
+        "milestone": {"title": milestone} if milestone else None,
+        "body": body,
+        "comments": {
+            "pageInfo": {"hasNextPage": False},
+            "nodes": [{"body": text} for text in comments],
+        },
+        "closedByPullRequestsReferences": {
+            "pageInfo": {"hasNextPage": False},
+            "nodes": list(closers),
+        },
+    }
+
+
+def gql_pr(number, created, files):
+    return {
+        "number": number,
+        "state": "MERGED",
+        "createdAt": created,
+        "files": {
+            "pageInfo": {"hasNextPage": False},
+            "nodes": [{"path": path} for path in files],
+        },
+    }
+
+
+def composed_payload(**overrides):
+    repo = {
+        "g0": {
+            "pageInfo": {"hasNextPage": False},
+            "nodes": [
+                gql_issue(11, "OPEN", ["milestone:M1"], "Claimed"),
+                gql_issue(12, "CLOSED", ["milestone:M1"], "Done"),
+            ],
+        },
+        "g1": {"pageInfo": {"hasNextPage": False}, "nodes": []},
+        "i11": gql_issue(11, "OPEN", ["milestone:M1"], "Claimed"),
+        "i12": gql_issue(
+            12, "CLOSED", ["milestone:M1"], "Done",
+            closers=[gql_pr(50, "2026-01-01T00:00:00Z", ["packages/x.py"])],
+        ),
+        "i13": gql_issue(13, "OPEN", [], "Pen"),
+    }
+    repo.update(overrides)
+    return {"data": {"repository": repo}}
+
+
+class ComposedGh:
+    """Fixture `gh` for the composed read (issue #1717): the
+    one GraphQL request answers with the composed payload;
+    when a fallback stands, the standing verbs answer from
+    the wrapped FakeGh. Every call is recorded."""
+
+    def __init__(self, payload, standing=None):
+        self.payload = payload
+        self.standing = standing
+        self.calls = []
+
+    def __call__(self, *args):
+        self.calls.append(args)
+        if args[:2] == ("api", "graphql"):
+            return json.dumps(self.payload)
+        if self.standing is not None:
+            return self.standing(*args)
+        raise AssertionError(f"unexpected gh call: {args}")
+
+
+class ComposedReadTests(TreeCase):
+    def setUp(self):
+        super().setUp()
+        self.write("design/roadmap.yaml", ISSUES_SOURCE)
+        self.write("README.md", README)
+
+    def run_capture(self, gh, **opts):
+        opts.setdefault("repo", "Owner/Repo")
+        opts.setdefault(
+            "board_records_out", str(self.root / "snap.json")
+        )
+        with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
+            roadmap_mod, "_gh_on_path", lambda: True
+        ):
+            return self.roadmap("capture", **opts)
+
+    def test_capture_writes_the_snapshot_in_one_request(self):
+        gh = ComposedGh(composed_payload())
+        found = self.run_capture(gh)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["captured"], 1)
+        self.assertEqual(found.fields["requests"], 1)
+        self.assertEqual(found.fields["form"], "scoped")
+        self.assertEqual(len(gh.calls), 1)
+        self.assertEqual(gh.calls[0][:2], ("api", "graphql"))
+        snap = json.loads(
+            (self.root / "snap.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(sorted(snap["records"]), ["11", "12", "13"])
+        self.assertEqual(
+            snap["closing_prs"], {"12": [50, ["packages/x.py"]]}
+        )
+        self.assertEqual(sorted(snap["evidence"]), ["11", "12", "13"])
+
+    def test_render_derives_from_one_request(self):
+        gh = ComposedGh(composed_payload())
+        found = self.run_render(gh)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(len(gh.calls), 1)
+        self.assertTrue(
+            any(
+                line.startswith("board read in one scoped request")
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_an_outgrown_scope_falls_back_to_the_standing_read(self):
+        payload = composed_payload()
+        payload["data"]["repository"]["g0"]["pageInfo"] = {
+            "hasNextPage": True
+        }
+        gh = ComposedGh(payload, standing=clean_gh())
+        found = self.run_render(gh)
+        self.assertEqual(found.status, "PASS", found.lines)
+        graphql = [c for c in gh.calls if c[:2] == ("api", "graphql")]
+        self.assertEqual(len(graphql), 1)
+        self.assertTrue(
+            any(
+                "standing many-request form" in line
+                and "outgrew" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_a_cited_issue_the_board_lacks_degrades(self):
+        payload = composed_payload()
+        payload["data"]["repository"]["i13"] = None
+        payload["errors"] = [
+            {
+                "path": ["repository", "i13"],
+                "message": "Could not resolve to an Issue.",
+            }
+        ]
+        gh = ComposedGh(payload)
+        found = self.run_render(gh)
+        self.assertTrue(
+            any("could not be read" in line for line in found.lines),
+            found.lines,
+        )
 
 
 class IssueFieldTests(TreeCase):

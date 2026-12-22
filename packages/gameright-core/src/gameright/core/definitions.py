@@ -183,6 +183,11 @@ def register(registry: Registry) -> None:
                     kind="flag",
                     help="Ask the pull to perform the merge it judges necessary: merge the remote's default branch into the current branch (fast-forwarding when the tree stands on the default branch itself) before the remake, announced as the report's headline. Without it, a branch standing behind the default branch refuses, naming the unrun merge — the act does not move a branch unasked (issue #1676).",
                 ),
+                Arg(
+                    "full",
+                    kind="flag",
+                    help="Run the remake ungated: render every declared surface in the standing form, whether or not its inputs moved. Without it, the remake is gated (issue #1717): a surface whose declared sources and own outputs stand exactly as its last settled render left them — priced from the tree's own state, never a clock — is left untouched and named gated in the report, and the roadmap's board read is taken once, in one scoped request, to price its board input; a gated run and a full run over the same tree state produce identical surfaces, byte for byte.",
+                ),
             ),
         )
     )

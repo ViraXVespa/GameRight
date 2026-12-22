@@ -85,6 +85,21 @@ already remade stand remade, and the act is re-runnable —
 a second run over a composed tree renders everything and
 changes nothing.
 
+The remake is gated (issue #1717): a surface regenerates
+only when its own inputs moved for it — its declared
+sources and its own outputs, priced from the tree's own
+state by :mod:`gameright.core.generategate`, never a clock
+or a seat's say-so — and a surface whose inputs stand
+exactly as its last settled render left them is left
+untouched and named gated in the report. The roadmap's
+board input is priced by capturing the board read first,
+in the composed one-request form the roadmap's capture
+action stands on, so a no-change run's whole board cost
+is that one request. ``--full`` runs the remake ungated,
+every surface rendered in the standing form; a gated run
+and a full run over the same tree state produce identical
+surfaces, byte for byte.
+
 ``--no-pull`` runs the remake alone over the standing tree:
 the form a caller that has just pulled by hand, or a tree
 with no remote to pull, receives. Under a local-git posture
@@ -109,8 +124,8 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-from . import mergeregen
-from .commitrender import EXCLUDED_SURFACES, README_REL, _invocation, _render_surface
+from . import cisetup, generategate, mergeregen
+from .commitrender import EXCLUDED_SURFACES, README_REL, _invocation, _render_surface, _run_cli
 from .found import Found, _git, _missing_root, _root, git_stand_down
 from .mergeregen import surface_generated
 
@@ -393,7 +408,8 @@ def _tracked_paths(root: Path) -> set[str]:
 
 
 def generate_all_run(
-    root: Path, *, pull: bool = True, merge: bool = False
+    root: Path, *, pull: bool = True, merge: bool = False,
+    full: bool = False,
 ) -> Found:
     """The pre-PR act: pull the default branch in, remake
     every generated surface over the pulled tree, and stage
@@ -472,7 +488,7 @@ def generate_all_run(
         return Found(
             lines=lines,
             status="PASS",
-            fields={"pulled_ref": pulled_ref, "surfaces": "", "remade": "", "files": ""},
+            fields={"pulled_ref": pulled_ref, "surfaces": "", "remade": "", "files": "", "gated": ""},
         )
     board_dir = tempfile.TemporaryDirectory(prefix="gameright-generate-board-")
     board_snapshot = (
@@ -480,17 +496,88 @@ def generate_all_run(
     )
     remade: dict[str, list[str]] = {}
     fresh: list[str] = []
+    gated: list[str] = []
+    # The gate (issue #1717): the recorded state and the
+    # tree's priced identities, taken once up front. `--full`
+    # leaves both standing empty and the run renders in the
+    # standing form throughout; a tree git cannot price does
+    # the same, the gate simply not standing there.
+    gate_state: dict | None = None
+    gate_ids: dict[str, str] | None = None
+    if not full:
+        gate_state = generategate.load_state(top)
+        gate_ids = generategate.tree_file_ids(top)
+        if gate_ids is None:
+            gate_state = None
+    # The roadmap's board input, priced before any render:
+    # the capture act takes the whole board read — in its
+    # composed one-request form when the board fits the
+    # scope — into a snapshot both render passes then stand
+    # on, and the snapshot's digest is the gate's board
+    # extra. A capture that does not stand leaves the
+    # roadmap ungated this run and its passes in the
+    # standing form, exactly as an ungated run renders them.
+    board_captured = False
+    board_extra = ""
+    render_snapshot = board_snapshot
+    if gate_ids is not None and "roadmap" in declared:
+        capture_path = Path(board_dir.name) / "board-capture.json"
+        code, output = _run_cli(
+            top,
+            [
+                "doc", "roadmap", "capture", "--root", str(top),
+                "--board-records-out", str(capture_path),
+            ],
+            "gameright-generate-capture-",
+        )
+        if code == 0 and " captured=1" in output and capture_path.is_file():
+            board_captured = True
+            board_extra = cisetup._file_digest(
+                Path(board_dir.name), "board-capture.json"
+            )
+            render_snapshot = capture_path
+        elif code == 0 and " captured=0" in output and "RESULT PASS" in output:
+            board_captured = True
+            board_extra = "board:uncited"
+            render_snapshot = capture_path
     try:
         for key, surface in declared.items():
+            extras: dict[str, str] = {}
+            extra_paths: tuple[str, ...] = ()
+            out_paths = tuple(surface.paths)
+            if key == "showcase":
+                out_paths = tuple(mergeregen._showcase_paths(top))
+            if key == "roadmap":
+                extra_paths = (README_REL,)
+                if board_captured:
+                    extras["board"] = board_extra
+            if key == "baselines":
+                extras["claims-ref"] = claims_ref
+            gate_ok = gate_ids is not None and not (
+                key == "roadmap" and not board_captured
+            )
+            if gate_ok:
+                assert gate_state is not None and gate_ids is not None
+                inputs_now = generategate.surface_inputs(
+                    surface, gate_ids, extra_paths
+                )
+                if generategate.stands(
+                    gate_state, key, inputs_now, extras, top, out_paths
+                ):
+                    gated.append(key)
+                    continue
             before = mergeregen._surface_digests(top, surface)
             digests: list[dict[str, str]] = []
             for board_pass in (1, 2):
                 code, output = _render_surface(
                     top,
                     key,
-                    board_snapshot=board_snapshot,
+                    board_snapshot=(
+                        render_snapshot if key == "roadmap" else board_snapshot
+                    ),
                     board_pass=board_pass,
                     claims_ref=claims_ref if key == "baselines" else None,
+                    board_captured=board_captured and key == "roadmap",
                 )
                 if code != 0:
                     tail = [
@@ -558,6 +645,24 @@ def generate_all_run(
                 remade[key] = moved
             else:
                 fresh.append(key)
+            if gate_state is not None:
+                ids_after = generategate.tree_file_ids(top)
+                if ids_after is not None:
+                    gate_ids = ids_after
+                    out_after = out_paths
+                    if key == "showcase":
+                        out_after = tuple(mergeregen._showcase_paths(top))
+                    generategate.record(
+                        gate_state,
+                        key,
+                        generategate.surface_inputs(
+                            surface, ids_after, extra_paths
+                        ),
+                        extras,
+                        top,
+                        out_after,
+                    )
+                    generategate.save_state(top, gate_state)
     finally:
         board_dir.cleanup()
     candidates: list[str] = []
@@ -611,6 +716,12 @@ def generate_all_run(
         if key in remade:
             lines.append(f"Remade: the {key} surface.")
             lines += [f"  remade: {path}" for path in remade[key]]
+        elif key in gated:
+            lines.append(
+                f"Gated: the {key} surface — its inputs stand "
+                "exactly as its last settled render left them, "
+                "so nothing was regenerated."
+            )
         else:
             lines.append(
                 f"Fresh: the {key} surface — its files "
@@ -641,6 +752,7 @@ def generate_all_run(
             "surfaces": ",".join(declared),
             "remade": ",".join(remade),
             "fresh": ",".join(fresh),
+            "gated": ",".join(gated),
             "files": ",".join(staged),
         },
     )
@@ -662,6 +774,7 @@ def generate(ctx) -> tuple[str, dict]:
         root,
         pull=not bool(getattr(ctx.args, "no_pull", False)),
         merge=bool(getattr(ctx.args, "merge", False)),
+        full=bool(getattr(ctx.args, "full", False)),
     )
     ctx.out.extend(found.lines)
     return found.status, dict(found.fields)
