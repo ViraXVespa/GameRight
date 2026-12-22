@@ -1,0 +1,53 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite.py"
+  },
+  "after": [
+    "1be81a66b9acbbd6d622a4cebec48a8bc9397464b1dec8dc42a0bb55771252a2",
+    "53afc8b8d75df6390e8653832b5fd823562e770be8b14f615eeea0d9fe502cc4"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite.py",
+    "bytes": 54641,
+    "raises": [
+      {
+        "from": null,
+        "to": 46229,
+        "reason": "GR #1765: the write side of the settled SQL design \u2014 domainwrite.py new, the domainschema parentage completion, its tests, and the signal manual's write-side section; the feature's own substance, no slack to cut",
+        "issue": "#1765"
+      },
+      {
+        "from": 46229,
+        "to": 48826,
+        "reason": "The GR #1769 cutover batch: the serve's domain mode grows the signal package (publish, domainwrite, domaininit, commands, the new domainserve suite; the signal component total follows), and GR #1758's denomination cure, carried in the same batch, lengthens docs/signal.md and the stated surfaces it touches (journal, journal_postgres, setup, definitions; the guides total follows the doc)",
+        "issue": "#1769"
+      },
+      {
+        "from": 48826,
+        "to": 51551,
+        "reason": "the flat-form parentage cure (GR #1817) grows domainwrite and its suite, and the write-side manual's statement of the derivation",
+        "issue": "#1817"
+      },
+      {
+        "from": 51551,
+        "to": 51580,
+        "reason": "the flat-form parentage cure (GR #1817) grows domainwrite and its suite, and the write-side manual's statement of the derivation",
+        "issue": "#1817"
+      },
+      {
+        "from": 51580,
+        "to": 53850,
+        "reason": "GR #1817 merge-up resolve: the union banks the growth of the landed GR #1823 claim-clear and GR #1818 truth pass standing unbanked from their landings, with this cure's own growth in domainwrite and its suite",
+        "issue": "#1817"
+      },
+      {
+        "from": 53850,
+        "to": 54641,
+        "reason": "GR #1802 merge-up resolve: the merged domainwrite.py carries the write side's updated_at upserts composed with GR #1817's parentage derivation and GR #1823's claim-clear \u2014 the union's size is the merged file's own",
+        "issue": "#1802"
+      }
+    ]
+  }
+}
