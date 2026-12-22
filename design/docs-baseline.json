@@ -1181,7 +1181,7 @@
   },
  {
     "path": "docs/signal.md",
-    "bytes": 117196,
+    "bytes": 117557,
     "raises": [
       {
         "from": null,
@@ -1640,6 +1640,12 @@
         "issue": "#1725"
       },
       {
+        "from": 113030,
+        "to": 113391,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
+      },
+      {
         "from": 109895,
         "to": 114061,
         "reason": "GR #1726: the Resource Monitor section in the signal manual \u2014 one resource queue system, the two config entries, the monitor carriage; re-anchored on the composed chain over current main",
@@ -1648,6 +1654,12 @@
       {
         "from": 114061,
         "to": 117196,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 117196,
+        "to": 117557,
         "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
@@ -2333,7 +2345,7 @@
   },
  {
     "component": "guides",
-    "bytes": 932041,
+    "bytes": 932402,
     "raises": [
       {
         "from": null,
@@ -3308,6 +3320,12 @@
         "issue": "#1725"
       },
       {
+        "from": 927875,
+        "to": 928236,
+        "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+        "issue": "#1749"
+      },
+      {
         "from": 924740,
         "to": 928906,
         "reason": "GR #1726: the signal manual's Resource Monitor section grows the guides total; re-anchored on the composed chain over current main",
@@ -3316,6 +3334,12 @@
       {
         "from": 928906,
         "to": 932041,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 932041,
+        "to": 932402,
         "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
         "issue": "#1726"
       }
