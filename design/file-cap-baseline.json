@@ -2932,6 +2932,18 @@
     ]
   },
   {
+    "path": "packages/gameright-signal/tests/test_typedstore.py",
+    "bytes": 14579,
+    "raises": [
+      {
+        "from": null,
+        "to": 14579,
+        "reason": "GR #1687: the typed store's transaction cure in GR #1685's proven form and its DSN-gated proof tests \u2014 the module's growth banked with its tests",
+        "issue": "#1687"
+      }
+    ]
+  },
+  {
     "path": "packages/gameright-signal/tests/test_workerset.py",
     "bytes": 20983,
     "raises": [
@@ -3153,7 +3165,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2157170,
+    "bytes": 2168885,
     "raises": [
       {
         "from": 1430600,
@@ -3382,6 +3394,12 @@
         "to": 2157170,
         "reason": "docs-size",
         "issue": "#1742"
+      },
+      {
+        "from": 2157170,
+        "to": 2168885,
+        "reason": "GR #1687: the typed store's transaction cure in GR #1685's proven form and its DSN-gated proof tests \u2014 the module's growth banked with its tests",
+        "issue": "#1687"
       }
     ]
   }
