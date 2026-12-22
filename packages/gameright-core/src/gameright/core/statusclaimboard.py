@@ -21,7 +21,7 @@ The label the act caches under is a pair (issue
 #1184): ``claimed``, the claim's standing, and
 ``active``, its companion — the board's face for
 work live now, standing where she reads the board.
-Both are denominated here, created and applied by
+Both are named here, created and applied by
 the claim act together, removed by the release
 together, and reconciled as a pair by the sweep
 (``statusclaimssweep``).

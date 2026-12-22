@@ -113,10 +113,30 @@ writes on ``workers`` and ``work_records``:
   a foreign key, not a string. The started event's own
   moment is the Job's natural key with its worker and
   issue: a redelivered start opens nothing twice.
+- The desk join (GR #1817): where a started event
+  names no parent, the worker's parent is derived
+  from the event's own ``sub_contact`` — the fold's
+  derivation carried into the writer — joining a row
+  already standing under the desk's name; the
+  derivation mints no root and guesses no parent, and
+  it runs at the worker's close as well, so a seat
+  that landed parentless joins its desk when its
+  finish lands. The flat emission form carries no
+  parent field, and a desk join that depends on a
+  field one standing form cannot carry seats no
+  worker that form brings.
 - ``worker.finished`` closes the worker's standing and
   its open Job (the moment and the outcome stamped
   together, as the schema's CHECK requires; the proof
-  the event carries rides the row).
+  the event carries rides the row) and clears every
+  claim the worker holds — the automated table clear at
+  the claim layer (GR #1823): the claim pair clears on
+  each held issue row in the finish's own transaction,
+  the declaim carried on the claims channel as the
+  holder's own release carries it, so no claim stands
+  held by a finished worker out of this path. (The
+  reconciler's stale-claim correction stands as the
+  guard for a finish that never lands here at all.)
 - ``worker.departed`` / ``worker.died`` close the same
   way, the outcome naming the manner.
 - ``worker.flag_stopped`` writes the ``flag_stops``
@@ -184,6 +204,7 @@ from .githubadapter import (
     AdapterConfig,
     parse_ts,
 )
+from .statefold import desk_name
 
 #: The domain layer's state-change channel: one channel
 #: for state changes, the claims movement carried on the
@@ -198,7 +219,7 @@ RESOURCE_QUEUES = ("gpu", "heavy-cpu")
 
 
 def domain_payload(table: str, row_id: int, key: str) -> str:
-    """The denominated NOTIFY payload for one state
+    """The stated NOTIFY payload for one state
     change: a compact JSON object naming the table, the
     row's id, and the row's natural name — a key, never
     the record, in the journal channel's own form."""
@@ -210,7 +231,7 @@ def domain_payload(table: str, row_id: int, key: str) -> str:
 
 def claim_payload(repo: str, number: int, worker: str,
                   action: str, at: float) -> str:
-    """The denominated NOTIFY payload for one claim
+    """The stated NOTIFY payload for one claim
     movement on the domain layer: the issue, the worker,
     the action, and the movement's moment — the claims
     channel's own form (``claiming.notice_payload``),
@@ -718,15 +739,57 @@ class DomainWriter:
         repo_id = ensure_repository(self.db, repo)
         return issue_id_for(self.db, repo_id, number)
 
+    def _parent_id(self, event, name: str) -> int | None:
+        """The worker's parent, as one event states it: the
+        refs' parent reference first — the explicit
+        statement, joined by name (and minted where it
+        stands nowhere, as the wrapper's word) — and where
+        the event names none, the desk derived from its
+        sub_contact (:meth:`_desk_parent_id`). Neither
+        stands, no parent: the worker lands as its own
+        root, as it landed before the derivation stood."""
+        refs = _field(event, "refs") or {}
+        parent = str(refs.get("parent") or "")
+        if parent and parent != name:
+            return ensure_worker(self.db, parent)
+        return self._desk_parent_id(event, name)
+
+    def _desk_parent_id(self, event, name: str) -> int | None:
+        """The worker's desk root, derived from the event's
+        own ``sub_contact`` where the event names no parent
+        of its own (GR #1817): the fold's derivation
+        (``statefold.desk_for`` — the event's sub_contact
+        first, a stamp in a retired name read as the
+        standing name through ``desk_name``) carried into
+        the writer, so one derivation judges both layers.
+        The flat emission form carries no parent field;
+        every publication carries its desk, and the desk
+        join must not depend on the field one standing
+        form cannot carry.
+
+        The join is to a row already standing under the
+        canonicalized name, and to no other: the derivation
+        mints no root and guesses no parent. A sub_contact
+        naming no standing row — a serve-stamped publisher
+        identity with no root under it, a desk with no
+        root yet — derives nothing, and the worker lands
+        parentless as it landed before this cure, the gap
+        standing named on GR #1817's face."""
+        desk = desk_name(str(_field(event, "sub_contact") or ""))
+        if not desk or desk == name:
+            return None
+        row = self.db.execute(
+            "SELECT id FROM workers WHERE name = %s ORDER BY id LIMIT 1",
+            (desk,),
+        ).fetchone()
+        return int(row[0]) if row is not None else None
+
     def _worker_started(self, event) -> list[str]:
         name = str(_field(event, "worker") or "")
         if not name:
             return []
         refs = _field(event, "refs") or {}
-        parent = str(refs.get("parent") or "")
-        parent_id = None
-        if parent and parent != name:
-            parent_id = ensure_worker(self.db, parent)
+        parent_id = self._parent_id(event, name)
         row = self.db.execute(
             "SELECT id FROM workers WHERE name = %s ORDER BY id LIMIT 1",
             (name,),
@@ -774,9 +837,9 @@ class DomainWriter:
             return []
         worker_id = ensure_worker(self.db, name)
         self.db.execute(
-            "UPDATE workers SET standing = 'finished', current_item = NULL"
-            " WHERE id = %s",
-            (worker_id,),
+            "UPDATE workers SET standing = 'finished', current_item = NULL,"
+            " parent_id = COALESCE(parent_id, %s) WHERE id = %s",
+            (self._parent_id(event, name), worker_id),
         )
         writes = ["worker.finished"]
         self._note("workers", worker_id, name)
@@ -805,6 +868,43 @@ class DomainWriter:
             )
             self._note("work_records", int(job[0]), name)
             writes.append("work_record.closed")
+        writes.extend(self._claims_cleared_at_close(worker_id, name, event))
+        return writes
+
+    def _claims_cleared_at_close(self, worker_id, name, event) -> list[str]:
+        """The claims a closing worker holds, cleared in
+        the finish's own act (GR #1823): the finish is the
+        last moment the hold's truth is the worker's own
+        to state, so the clear rides the finish's
+        transaction rather than waiting for a later pass
+        over state the finish may never have written —
+        the stale claims of GR #1822's audit stood because
+        no finish path touched the claim pair. Each held
+        row's pair clears, its declaim carried on the
+        claims channel in the channel's standing form,
+        exactly as the holder's own release carries it;
+        the issues twin records the clear as it records
+        every claim movement. A worker holding nothing
+        writes nothing extra."""
+        held = self.db.execute(
+            "SELECT i.id, i.number, r.owner, r.name FROM issues i"
+            " JOIN repositories r ON r.id = i.repository_id"
+            " WHERE i.claimed_by = %s ORDER BY i.id",
+            (worker_id,),
+        ).fetchall()
+        at = float(_field(event, "occurred_at") or 0.0)
+        writes: list[str] = []
+        for issue_id, number, owner, repo_name in held:
+            repo = f"{owner}/{repo_name}"
+            changed = self.db.execute(
+                "UPDATE issues SET claimed_by = NULL, claimed_at = NULL"
+                " WHERE id = %s AND claimed_by = %s",
+                (int(issue_id), worker_id),
+            ).rowcount
+            if changed:
+                self._note("issues", int(issue_id), f"{repo}#{number}")
+                self._note_claim(repo, int(number), name, "released", at)
+                writes.append("claim.released")
         return writes
 
     def _worker_flag_stopped(self, event) -> list[str]:

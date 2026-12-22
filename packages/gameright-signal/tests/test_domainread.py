@@ -236,6 +236,30 @@ class DomainReadPostgresTests(unittest.TestCase):
 
     # -- the composition ---------------------------------
 
+    def test_read_series_answers_the_samples_window(self):
+        # The sibling series read (GR #1818, the truth
+        # pass): the samples table's standing window,
+        # answered in the journal series' shape — the
+        # rows inside the window in their order, the
+        # frame standing when the window stands empty.
+        import time
+
+        now = time.time()
+        ins = ("INSERT INTO samples (at, viewers, desks, workers, users)"
+               " VALUES (to_timestamp(%s), %s, %s, %s, %s)")
+        self.db.execute(ins, (now - 900, 1, 5, 6, 1))
+        self.db.execute(ins, (now - 300, 1, 1, 2, 1))
+        self.db.execute(ins, (now - 60, 2, 2, 3, 2))
+        self.db.commit()
+        series = domainread.read_series(self.db, now)
+        self.assertEqual([p["workers"] for p in series["pts"]], [2, 3])
+        self.assertEqual([p["desks"] for p in series["pts"]], [1, 2])
+        self.assertEqual(series["t0"], series["pts"][0]["t"])
+        self.assertEqual(series["t1"], series["pts"][-1]["t"])
+        empty = domainread.read_series(self.db, now - 100000)
+        self.assertEqual(empty["pts"], [])
+        self.assertLess(empty["t0"], empty["t1"])
+
     def test_standing_state_reads_whole_in_one_request(self):
         rows = self.db.execute("SELECT panel, state FROM standing_state").fetchall()
         self.assertEqual(len(rows), 1)

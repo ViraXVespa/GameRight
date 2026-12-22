@@ -83,7 +83,7 @@ A name outside the grammar is refused here, in plain words,
 rather than carried into the record under a name the map
 does not hold.
 
-One event type is denominated whole here, because its form
+One event type is stated whole here, because its form
 is the contract several doors share: the **direction event**
 (``principal.directed``, issue #1082, the Author's ask of
 2026-12-17: livestream mode — "off by default, her switch
@@ -110,7 +110,7 @@ by the board's livestream switch — the journal is the
 house's record, and a direction is recorded when it is
 received whether or not any page is watching; the switch
 gates only the page's carrying (docs/signal.md states the
-mode's whole denomination).
+mode whole).
 
 """
 

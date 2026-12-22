@@ -333,7 +333,7 @@ def publish_cmd(ctx) -> tuple[str, dict]:
     if event_type == DIRECTED_TYPE:
         # A direction event (issue #1082) builds through its
         # deriver, so its key and record line take the
-        # denominated form, and the envelope's refusal of a
+        # stated form, and the envelope's refusal of a
         # malformed one is named here in plain words rather
         # than raised through the dispatch.
         from .direction import direction_event
