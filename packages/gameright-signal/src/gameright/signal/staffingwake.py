@@ -171,8 +171,8 @@ def plan_wake(event: dict, *, face_texts=None,
         attributed = bool(desk)
         if not attributed:
             desk = FALLBACK_DESK
-            summary = (f"{summary} (unattributed — no desk "
-                       f"denominates the job; routed to main)")
+            summary = (f"{summary} (unattributed — the job "
+                       f"names no desk; routed to main)")
         refs = dict(base_refs)
         refs.update({
             "job": _job_id(event.get("source_key") or ""),
