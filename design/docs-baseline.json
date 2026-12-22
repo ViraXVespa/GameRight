@@ -415,7 +415,7 @@
  },
  {
     "path": "docs/core.md",
-    "bytes": 41618,
+    "bytes": 44076,
     "raises": [
       {
         "from": 15484,
@@ -596,6 +596,12 @@
         "to": 41618,
         "reason": "GR #1676's growth composed over current main on the second merge-up (PR #1673 landed under the PR): this change's records appended to origin/main's standing chains in both baselines, the chains standing untouched ahead of them",
         "issue": "#1676"
+      },
+      {
+        "from": 41618,
+        "to": 44076,
+        "reason": "the classify form and the remainder records stated in the CI manual",
+        "issue": "#1734"
       }
     ]
   },
@@ -2261,7 +2267,7 @@
   },
  {
     "component": "guides",
-    "bytes": 911762,
+    "bytes": 914711,
     "raises": [
       {
         "from": null,
@@ -3174,6 +3180,12 @@
         "to": 911762,
         "reason": "Merge-up re-bank under the current pair (PR #1713): GR #1693's docs growth \u2014 docs/signal.md's flag-signal section \u2014 recorded from current main's standing totals; the branch's component record stood on its own lineage's total and forked the merged chain, so the same growth is carried here in one re-based record.",
         "issue": "#1693"
+      },
+      {
+        "from": 911762,
+        "to": 914711,
+        "reason": "the classify form and the remainder records stated in the CI manual",
+        "issue": "#1734"
       }
     ]
   },

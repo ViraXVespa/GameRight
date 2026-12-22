@@ -1,0 +1,43 @@
+# Declared deviations and remainders for this tree's CI
+# workflows (GameRight issues #846 and #1734): the
+# deviations name jobs inside the generated workflows this
+# tree's copies deliberately differ on; the remainders
+# name the hand-owned workflows that stand outside the
+# generated set and interact with it, so the register and
+# the tree's workflow files agree. `gameright setup ci
+# --check` judges both halves.
+
+[[remainder]]
+file = ".github/workflows/ci.yml"
+kind = "hand-owned checks"
+reason = "the repo's own full CI — the install chain, the test suites, the wheel builds, the per-package independence matrix and the wheelhouse smoke — stands hand-owned beside the generated checks workflow. It is the classify form's original (issues #1399, #1416, #844): the generator adopts its shape for adopter trees (issue #1734) rather than this file becoming generated output."
+
+[[remainder]]
+file = ".github/workflows/changelog-pr.yml"
+kind = "hand-owned checks"
+reason = "the changelog-entry check (the required context changelog-entry) stands hand-owned: it diffs the change set against the PR base in its own workflow, beside the audit that covers pushes, and the generated changelog job in gameright.yml judges the same entries from the generated side — the pair is deliberate, each named where it stands."
+
+[[remainder]]
+file = ".github/workflows/changelog-audit.yml"
+kind = "push-event"
+reason = "fires on pushes to main only: the landed changelog entry's audit, opening its tracking issue — an event the checks workflow's pull-request form does not carry, standing as its own trigger class."
+
+[[remainder]]
+file = ".github/workflows/pages.yml"
+kind = "push-event"
+reason = "publishes the site on pushes to main and on manual dispatch; no pull-request form stands for it in the generated set."
+
+[[remainder]]
+file = ".github/workflows/release-tag.yml"
+kind = "closed-event"
+reason = "fires on pull_request closed: the release tag act on a merged release PR — the closed-event trigger class, which the checks workflow never fires on."
+
+[[remainder]]
+file = ".github/workflows/watch-reconcile.yml"
+kind = "scheduled actor"
+reason = "an actor over the repo's pull requests on a schedule and check-suite events, not a check on a change: it reconciles stalled heads the token-caused completions cannot wake it for."
+
+[[remainder]]
+file = ".github/workflows/publish.yml"
+kind = "manual act"
+reason = "the release publish act, workflow_dispatch only: a hand-invoked act over the distributions, standing outside every trigger class the generated set carries."
