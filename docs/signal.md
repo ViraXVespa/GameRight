@@ -1284,10 +1284,9 @@ append's own transaction**, and the worker's
 releases it. A take never displaces another worker's
 live hold — the first live hold stands, and a colliding
 take stands in the log as the attempt it was; a release
-by a non-holder changes nothing. History's
-`claim.taken` / `claim.released` events fold under the
-same rules — the act-appended form the retired gate
-wrote, and the forms the GitHub adapter derives from the
+by a non-holder changes nothing. History's claim
+events — the take and release kinds the retired gate
+appended, and the forms the GitHub adapter derives from the
 boards' claim comments and labels (a comment-form event
 names its holder in its refs' author; the label form
 names none, and its hold stands unnamed) — so a journal
