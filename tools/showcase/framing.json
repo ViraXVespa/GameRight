@@ -500,6 +500,9 @@
     "signal about": {
       "produces": "The signal department's own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from."
     },
+    "signal adapter": {
+      "produces": "One cycle of a surface's Surface Adapter (issue #1723): the surface's new input read through its registered drivers, made ingestible, and appended to the journal — and the notices its realization driver derives from the cycle's own events, printed in the uniform notice form. The app is the same on every surface; a surface's difference rides its drivers alone."
+    },
     "signal board-reconcile": {
       "produces": "The board-state reconciler's one run over the named repos' boards: the reconcile set — blocked labels whose native blockers have all closed and whose faces name no other bar — and the flag set (a blocked label with no link and no bar named, a spent link whose stated bar has moved on, a filing with no triage state past the grace window), reported, and under --apply acted and posted."
     },

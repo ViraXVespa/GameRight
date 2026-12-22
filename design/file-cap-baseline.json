@@ -237,7 +237,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/mcp.py",
-    "bytes": 44622,
+    "bytes": 44756,
     "raises": [
       {
         "from": 43606,
@@ -280,6 +280,12 @@
         "to": 44695,
         "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
         "issue": "#1200"
+      },
+      {
+        "from": 44622,
+        "to": 44756,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
       }
     ]
   },
@@ -301,7 +307,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 22522,
+    "bytes": 22641,
     "raises": [
       {
         "from": 22093,
@@ -332,6 +338,12 @@
         "to": 22619,
         "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
         "issue": "#1200"
+      },
+      {
+        "from": 22522,
+        "to": 22641,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
       }
     ]
   },
@@ -1709,7 +1721,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/commands.py",
-    "bytes": 46571,
+    "bytes": 47853,
     "raises": [
       {
         "from": 28449,
@@ -1770,6 +1782,12 @@
         "to": 46571,
         "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
         "issue": "#1728"
+      },
+      {
+        "from": 46571,
+        "to": 47853,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
       }
     ]
   },
@@ -1779,7 +1797,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
-    "bytes": 21702,
+    "bytes": 22526,
     "raises": [
       {
         "from": 15116,
@@ -1834,6 +1852,12 @@
         "to": 21702,
         "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
         "issue": "#1728"
+      },
+      {
+        "from": 21702,
+        "to": 22526,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
       }
     ]
   },
@@ -2557,7 +2581,7 @@
   },
   {
     "path": "packages/gameright-signal/tests/test_cli_dispatch.py",
-    "bytes": 11401,
+    "bytes": 12953,
     "raises": [
       {
         "from": null,
@@ -2582,6 +2606,12 @@
         "to": 11401,
         "reason": "design/file-cap-baseline.json",
         "issue": "#1656"
+      },
+      {
+        "from": 11401,
+        "to": 12953,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
       }
     ]
   },
@@ -3029,7 +3059,7 @@
   },
   {
     "component": "core",
-    "bytes": 5462108,
+    "bytes": 5462361,
     "raises": [
       {
         "from": 5250151,
@@ -3162,6 +3192,12 @@
         "to": 5488348,
         "reason": "the provisioning pins amended to the classify form's conditions",
         "issue": "#1734"
+      },
+      {
+        "from": 5462108,
+        "to": 5462361,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
       }
     ]
   },
@@ -3237,7 +3273,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2187987,
+    "bytes": 2213951,
     "raises": [
       {
         "from": 1430600,
@@ -3490,6 +3526,12 @@
         "to": 2187987,
         "reason": "GR #1729 third merge-up: the claiming build composed over current main (GR #1728 landed since the last merge-up); the union of both sides raise records carried whole and the composed growth recorded under this pair",
         "issue": "#1729"
+      },
+      {
+        "from": 2187987,
+        "to": 2213951,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
       }
     ]
   }

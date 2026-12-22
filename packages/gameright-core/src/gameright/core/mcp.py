@@ -492,6 +492,9 @@ ACCESS: dict[str, object] = {
     # commits it pushes to the target branches), and token
     # writes when it issues or revokes — list only reads.
     "signal about": "read",
+    # adapter appends its cycle's events to the journal and
+    # persists its cursor state beside it.
+    "signal adapter": "write",
     "signal board-reconcile": lambda a: _flag(a, "apply"),
     # capture-review writes its capture set (the view
     # PNGs and the set's manifest).

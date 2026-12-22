@@ -1181,7 +1181,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 108041,
+    "bytes": 109895,
     "raises": [
       {
         "from": null,
@@ -1626,6 +1626,12 @@
         "to": 108041,
         "reason": "GR #1729 third merge-up: the claiming manuals composed over current main; the union of both sides raise records carried whole and the composed growth recorded under this pair",
         "issue": "#1729"
+      },
+      {
+        "from": 108041,
+        "to": 109895,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
       }
     ]
   },
@@ -2309,7 +2315,7 @@
   },
   {
     "component": "guides",
-    "bytes": 922886,
+    "bytes": 924740,
     "raises": [
       {
         "from": null,
@@ -3270,6 +3276,12 @@
         "to": 922886,
         "reason": "GR #1729 third merge-up: the claiming manuals composed over current main; the union of both sides raise records carried whole and the composed growth recorded under this pair",
         "issue": "#1729"
+      },
+      {
+        "from": 922886,
+        "to": 924740,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
       }
     ]
   },
