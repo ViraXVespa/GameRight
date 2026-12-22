@@ -27,7 +27,7 @@ from .tokens import TokenStore
 from .gpuaccount import compute_account, render_account
 from .metrics import compute_measures, render_measures
 from .privacy import MARKS_FILENAME, derive_marks, write_marks
-from .publish import publish_event, serve
+from .publish import publish_event, serve, serve_domain
 from .setup import (
     ONE_TOKEN_REASON, SETUP_STEPS, guided_root, load_deployment, run_setup,
 )
@@ -186,17 +186,26 @@ def serve_cmd(ctx) -> tuple[str, dict]:
                     fields={"ok": False, "reason": "initialization refused"}))
             ctx.out.extend(init_lines)
         live = GhCliSource()
-        serve(config["journal"], config["tokens"], config["webhook_secret"], config["host"],
-              int(config["port"]), adapter_config,
-              view_scope=tuple(config.get("view_scope") or ()) or None,
-              privacy_marks_path=_privacy_marks_path(deployment, config),
-              checks_reader=live.checks_for, holder_reader=live.holder_for,
-              # The domain layer's standing (GR #1769): the
-              # declaration that ran the initialization above
-              # is the same one that stands the serve on the
-              # settled tables — its home is the deployment's
-              # own Postgres journal database.
-              domain_dsn=config["journal"] if config.get("domain_init") else None)
+        if config.get("domain_init"):
+            # The domain serve (GR #1769; the separate
+            # composition is GR #1813's cure): the
+            # declaration that ran the initialization above
+            # stands this deployment on the settled tables,
+            # in a process that opens no journal — the
+            # domain layer's home is the deployment's own
+            # Postgres database, and the journal form is
+            # not a mode inside it.
+            serve_domain(config["journal"], config["tokens"],
+                         config["webhook_secret"], config["host"],
+                         int(config["port"]), adapter_config,
+                         view_scope=tuple(config.get("view_scope") or ()) or None,
+                         privacy_marks_path=_privacy_marks_path(deployment, config))
+        else:
+            serve(config["journal"], config["tokens"], config["webhook_secret"], config["host"],
+                  int(config["port"]), adapter_config,
+                  view_scope=tuple(config.get("view_scope") or ()) or None,
+                  privacy_marks_path=_privacy_marks_path(deployment, config),
+                  checks_reader=live.checks_for, holder_reader=live.holder_for)
     else:
         serve(
             getattr(ctx.args, "journal"),

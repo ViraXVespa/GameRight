@@ -190,23 +190,30 @@ through a Tailscale Funnel (the route the plan names sufficient);
 a hosted deployment fronts the same service its own way. Nothing
 here knows which.
 
-**The domain mode (GR #1769).** A deployment that declares the
-settled domain layer (``domain_init`` in its declaration, the
-initialization run at startup by domaininit) stands this same
-endpoint on the domain tables instead: :class:`DomainServe`
-carries the mode, and the handler's branches for it stand
-beside the journal branches above. The webhook intake writes
-through the domain write side; the token publications route to
-the domain writers by type, their answer naming the writes and
-any unmapped type; ``/state`` answers the read layer's prepared
-document; ``/pr-verdict`` composes from the read layer;
-``/claims`` and the deliveries routes compose from the domain
-tables; the journal-bound reads (``/feed``, ``/tail``) refuse
-with the retirement named. The journal itself is never written
-in this mode — it stands as the archived store beside the live
-layer. A deployment that does not declare the layer runs the
-journal form whole: the mode is the deployment's declaration,
-never a package gate.
+**The domain serve (GR #1769, GR #1813).** Two compositions
+stand in this module, and each process stands one of them.
+The journal serve above is the old system's own process: a
+deployment that has not cut over runs it whole, exactly as
+described. A deployment that declares the settled domain
+layer (``domain_init`` in its declaration, the initialization
+run at startup by domaininit) runs the domain serve instead —
+:func:`serve_domain` and :func:`make_domain_handler`, a
+separate composition carrying no journal form at all: no
+journal is opened in its process, no projection is stood, no
+event is appended, and no route in it can stand the old
+system up. :class:`DomainServe` carries its standing: the
+webhook intake writes through the domain write side; the
+token publications route to the domain writers by type,
+their answer naming the writes and any unmapped type;
+``/state`` answers the read layer's prepared document;
+``/pr-verdict`` composes from the read layer; ``/claims``
+and the deliveries routes compose from the domain tables;
+the journal-bound reads (``/feed``, ``/tail``) answer with
+the retirement named, as a signpost, not a store. Its
+``/health`` answers the domain layer's standing alone. The
+composition a deployment runs is its declaration, chosen at
+the command surface; the domain process contains no road
+back to the journal form.
 """
 
 from __future__ import annotations
@@ -466,19 +473,18 @@ class DomainServe:
 
     Where a deployment declares the domain layer (its
     ``domain_init`` declaration, initialized at startup by
-    :func:`domaininit.serve_initialization`), the serve's
-    write and read paths stand on the landed domain
-    modules instead of the journal: the GitHub webhook
-    intake writes through ``domainwrite``'s webhook writer,
-    the token publications route to the domain writers by
-    type, ``/state`` answers ``domainread``'s prepared
-    document, ``/pr-verdict`` composes from the read layer,
-    and the claims and deliveries reads compose from the
-    domain tables. The journal stands untouched beside it —
-    a deployment that does not declare the layer runs the
-    journal form whole, exactly as before (deployment
-    closure is not product closure: the two forms are the
-    deployment's declaration, not the package's gate).
+    :func:`domaininit.serve_initialization`), this class
+    carries the domain serve's standing (see
+    :func:`serve_domain`): the GitHub webhook intake writes
+    through ``domainwrite``'s webhook writer, the token
+    publications route to the domain writers by type,
+    ``/state`` answers ``domainread``'s prepared document,
+    ``/pr-verdict`` composes from the read layer, and the
+    claims and deliveries reads compose from the domain
+    tables. No journal stands in this composition — the
+    domain serve's process opens none (GR #1813): the old
+    system's remaining home is its own serve, in the
+    deployments that have not cut over.
 
     The routing's dispositions, stated once here: a worker
     lifecycle publication lands through ``worker_event``
@@ -762,8 +768,7 @@ def _table_stands(db, name: str) -> bool:
 
 def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: AdapterConfig | None = None,
                  view_scope: tuple[str, ...] | None = None,
-                 privacy_marks=None, checks_reader=None, holder_reader=None, store=None,
-                 domain: DomainServe | None = None):
+                 privacy_marks=None, checks_reader=None, holder_reader=None, store=None):
     config = config or AdapterConfig()
     # The opt-in view scope (GR #1323): the desk names a
     # viewer may scope its view to, as the deployment
@@ -1386,11 +1391,6 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 except (ValueError, TypeError):
                     self._send(400, {"error": "the body must be a JSON object with an ids list"})
                     return
-                if domain is not None:
-                    # The acknowledgement on the domain
-                    # deliveries table (GR #1769).
-                    self._send(200, {"marked": domain.ack_deliveries(ids)})
-                    return
                 if store is None:
                     self._send(404, {"error": "no typed store stands bound to this serve"})
                     return
@@ -1436,23 +1436,6 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 # event carrying a desk keeps its own.
                 if data.get("worker") and not data.get("sub_contact"):
                     data["sub_contact"] = agent
-                if domain is not None:
-                    # The domain layer's publications
-                    # (GR #1769): routed to the domain writers
-                    # by type (see DomainServe) — the answer
-                    # names the writes performed and any type
-                    # that stands with no domain home. The
-                    # journal is not appended on this serve.
-                    try:
-                        writes, unmapped = domain.route_event(data)
-                    except Exception as exc:
-                        self._send(503, {
-                            "error": f"the domain write refused the "
-                                     f"publication: {exc}"})
-                        return
-                    self._send(202, {"writes": writes,
-                                     "unmapped": unmapped})
-                    return
                 alias_specs = _canonicalize_event(data, agent)
                 try:
                     event = Event.from_dict(data)
@@ -1496,22 +1479,14 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                             detail += (f"; {suppressed} more refused "
                                        "inside the latch's hour")
                         try:
-                            if domain is not None:
-                                # The domain layer's receipt
-                                # (GR #1769): the refusal stands
-                                # as a trigger fire, not a
-                                # journal event — the journal is
-                                # not written on this serve.
-                                domain.write_refusal("webhook", detail)
-                            else:
-                                append_and_signal(webhook_receipt(
-                                    outcome="refused", detail=detail,
-                                    summary=("GitHub webhook: a delivery "
-                                             "was refused — its signature "
-                                             "did not verify."),
-                                    source_key=("trigger:webhook:refused:"
-                                                f"signature:{int(now // 3600)}"),
-                                    now=now))
+                            append_and_signal(webhook_receipt(
+                                outcome="refused", detail=detail,
+                                summary=("GitHub webhook: a delivery "
+                                         "was refused — its signature "
+                                         "did not verify."),
+                                source_key=("trigger:webhook:refused:"
+                                            f"signature:{int(now // 3600)}"),
+                                now=now))
                         except Exception:
                             pass
                     self._send(401, {"error": "webhook signature does not verify"})
@@ -1541,36 +1516,6 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     self._send(400, {"error": f"unparseable payload: {exc}"})
                     return
                 event_name = self.headers.get("X-GitHub-Event", "")
-                if domain is not None:
-                    # The domain layer's intake (GR #1769): the
-                    # delivery writes through the domain write
-                    # side and stands on its rows alone — no
-                    # conversion, no journal append, no typed
-                    # tabling, no journal-derived wake. A write
-                    # the layer refuses is answered as a
-                    # refusal, and its receipt lands as a
-                    # trigger fire in the receipts rule's form.
-                    if event_name == "ping":
-                        self._send(200, {"ok": True,
-                                         "zen": payload.get("zen")})
-                        return
-                    try:
-                        writes = domain.write_webhook(
-                            event_name, payload, config)
-                    except Exception as exc:
-                        try:
-                            domain.write_refusal(
-                                "webhook",
-                                f"the domain write refused the "
-                                f"{event_name} delivery: {exc}")
-                        except Exception:
-                            pass
-                        self._send(503, {
-                            "error": f"the domain write refused the "
-                                     f"delivery: {exc}"})
-                        return
-                    self._send(200, {"writes": writes})
-                    return
                 # Conversion is the boundary registry's act
                 # (GR #1565): the serve invokes the one
                 # registered converter for the delivery kind,
@@ -1936,47 +1881,6 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 self._send_page()
                 return
             if self.path == "/state" or self.path.startswith("/state?"):
-                if domain is not None:
-                    # The prepared document (GR #1769): the
-                    # read layer's standing state, served as
-                    # it stands — the panels hold the document
-                    # whole and discriminate by its shape (the
-                    # GR #1732 page form). The sample lands in
-                    # the domain samples table; the journal is
-                    # not written on this serve. A repo under
-                    # the deployment's privacy marks has its
-                    # rows' titles withheld, as the journal
-                    # form's censorship withheld them.
-                    served_at = time.time()
-                    watching = note_viewers(
-                        self._viewer_identity(), served_at)
-                    document = domain.read_state()
-                    presentation = dict(document["presentation"])
-                    refreshed_at = presentation.get("refreshed_at")
-                    if refreshed_at is not None and not isinstance(
-                            refreshed_at, str):
-                        presentation["refreshed_at"] = (
-                            refreshed_at.isoformat())
-                    marks = current_marks()
-                    for panel in ("issues", "pull_requests"):
-                        for row in document["state"].get(panel) or []:
-                            repo = (f"{row.get('repo_owner')}/"
-                                    f"{row.get('repo_name')}")
-                            if marks.marks_repo(repo):
-                                row["title"] = ""
-                    payload = {
-                        "envelope": statefold.STATE_ENVELOPE,
-                        "served_at": served_at,
-                        "latest": None,
-                        "state": document["state"],
-                        "presentation": presentation,
-                        "viewers": watching,
-                        "view_scope": (
-                            list(view_scope) if view_scope else None),
-                    }
-                    domain.note_sample(served_at, watching, document)
-                    self._send(200, payload, cors_origin=FEED_ORIGIN)
-                    return
                 served_at = time.time()
                 watching = note_read(self._viewer_identity(), served_at)
                 query = urllib.parse.parse_qs(
@@ -1990,19 +1894,6 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 self._send(200, payload, cors_origin=FEED_ORIGIN)
                 return
             if self.path == "/feed" or self.path.startswith("/feed?"):
-                if domain is not None:
-                    # The feed is the retired journal layer's
-                    # read (GR #1769): this deployment stands
-                    # on the domain layer, whose reads are
-                    # /state and /pr-verdict. The refusal
-                    # names the retirement rather than serving
-                    # a stale fold.
-                    self._send(410, {
-                        "error": "the feed reads the retired journal "
-                                 "layer — this deployment stands on "
-                                 "the domain layer, whose reads are "
-                                 "/state and /pr-verdict (GR #1769)"})
-                    return
                 served_at = time.time()
                 watching = note_read(self._viewer_identity(), served_at)
                 query = urllib.parse.parse_qs(
@@ -2034,12 +1925,6 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 query = urllib.parse.parse_qs(
                     urllib.parse.urlparse(self.path).query)
                 desk = (query.get("desk") or [""])[0]
-                if domain is not None:
-                    # The outbox read on the domain deliveries
-                    # table (GR #1769).
-                    self._send(200, {
-                        "deliveries": domain.deliveries(desk or None)})
-                    return
                 if store is None:
                     self._send(404, {"error": "no typed store stands bound to this serve"})
                     return
@@ -2058,23 +1943,6 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 # repo's movements are not served in any form.
                 if self._agent() is None:
                     self._send(401, {"error": "a valid per-agent publish token is required"})
-                    return
-                if domain is not None:
-                    # The claims read on the settled tables
-                    # (GR #1769): the read layer's issue
-                    # standing, composed at the serve — the
-                    # same derivation, on its new home.
-                    claims = domain.claims()
-                    marks = current_marks()
-                    claims = [
-                        claim for claim in claims
-                        if not marks.marks_repo(claim["repo"])
-                    ]
-                    self._send(200, {
-                        "claims": claims,
-                        "span": {"standing_claims": len(claims)},
-                        "latest": None,
-                    })
                     return
                 try:
                     claims, span = _claims_answer(journal)
@@ -2098,15 +1966,6 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             if self.path.startswith("/tail"):
                 if self._agent() is None:
                     self._send(401, {"error": "a valid per-agent publish token is required"})
-                    return
-                if domain is not None:
-                    # The tail is the retired journal layer's
-                    # read (GR #1769) — see the feed's refusal.
-                    self._send(410, {
-                        "error": "the tail reads the retired journal "
-                                 "layer — this deployment stands on "
-                                 "the domain layer, whose reads are "
-                                 "/state and /pr-verdict (GR #1769)"})
                     return
                 # A lower seq and a limit. The SQL stops at the
                 # limit. The default call is the head's page,
@@ -2178,16 +2037,6 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                                  "privacy marks — its verdict is not served"
                     })
                     return
-                if domain is not None:
-                    # The verdict from the read layer
-                    # (GR #1769): composed from the pull
-                    # request row's checks, in the same
-                    # standing output form.
-                    answer = domain.pr_verdict(
-                        parts[0], parts[1], pr_number)
-                    answer["served_at"] = served_at
-                    self._send(200, answer, cors_origin=FEED_ORIGIN)
-                    return
                 answer = prverdict.verdict_for(
                     journal, repo, pr_number, issue_number)
                 answer["served_at"] = served_at
@@ -2215,15 +2064,6 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                     "store": health.store_state,
                     "store_detail": health.store_detail,
                 }
-                if domain is not None:
-                    # The domain layer's standing rides the
-                    # health answer (GR #1769): the journal
-                    # fields above state the archived store's
-                    # standing; this states the live layer's.
-                    try:
-                        payload["domain"] = domain.health()
-                    except Exception as exc:
-                        payload["domain"] = {"error": str(exc)}
                 if store is not None:
                     # The evaluations' health (GR #1562's
                     # carried need): the last evaluation of
@@ -2309,17 +2149,16 @@ def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, p
           config: AdapterConfig | None = None,
           view_scope: tuple[str, ...] | None = None,
           privacy_marks_path: str | None = None, checks_reader=None,
-          holder_reader=None, store=None,
-          domain_dsn: str | None = None) -> None:
+          holder_reader=None, store=None) -> None:
+    """The journal serve: the old system's own process,
+    whole. A deployment that has not cut over runs this —
+    it opens its journal, stands its projection, runs its
+    pumps and its watch, and serves the journal form. The
+    domain serve is a separate composition
+    (:func:`serve_domain`); no parameter of this function
+    stands it up, and no branch in it reaches it."""
     journal = open_journal(journal_path)
-    # The domain layer's standing (GR #1769): a deployment
-    # that declares it serves on the settled tables (see
-    # DomainServe); the journal stands opened beside it —
-    # the archived store's health and verification pumps
-    # keep their standing — and the typed store does not
-    # bind, its routes standing on the domain tables.
-    domain = DomainServe(domain_dsn) if domain_dsn else None
-    if store is None and domain is None:
+    if store is None:
         # The typed store stands in the journal's own
         # database (GR #1565): the serve binds it by default,
         # so the deliveries routes and the boundary's tabling
@@ -2338,11 +2177,8 @@ def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, p
         (host, port),
         make_handler(journal, tokens, webhook_secret, config, view_scope,
                      privacy_marks=marks, checks_reader=checks_reader,
-                     holder_reader=holder_reader, store=store,
-                     domain=domain))
+                     holder_reader=holder_reader, store=store))
     stop = threading.Event()
-    if domain is not None:
-        domain.start_refresher(stop)
     pump = threading.Thread(
         target=_verification_pump, args=(journal, stop),
         daemon=True, name="signal-chain-verifier",
@@ -2364,8 +2200,6 @@ def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, p
         server.serve_forever()
     finally:
         stop.set()
-        if domain is not None:
-            domain.close()
         journal.close()
     if hasattr(journal, "connection_fatal") and journal.connection_fatal():
         # The store's word is final (GR #1535): the serve ends,
@@ -2377,6 +2211,433 @@ def serve(journal_path: str, tokens_path: str, webhook_secret: str, host: str, p
             "the journal's connection could not be re-established "
             "inside its bound; the serve ends so its supervision "
             "restarts it (GR #1535)")
+
+
+def make_domain_handler(domain: DomainServe, tokens: TokenStore, webhook_secret: str,
+                        config: AdapterConfig | None = None,
+                        view_scope: tuple[str, ...] | None = None,
+                        privacy_marks=None):
+    """The domain serve's handler (GR #1769; the separate
+    composition is GR #1813's cure): the domain routes
+    alone, over a :class:`DomainServe`. No journal stands
+    in this factory's closure and no route in it reaches
+    one — the feed and tail routes answer with the
+    retirement named, as a signpost, not a store. The
+    privacy censorship stands as it does on the journal
+    serve: a marked repo's content strings never leave
+    this process."""
+    config = config or AdapterConfig()
+    view_scope = tuple(view_scope) if view_scope else None
+
+    def current_marks() -> privacy.PrivacyMarks:
+        if privacy_marks is None:
+            return privacy.EMPTY_MARKS
+        return privacy_marks()
+
+    viewers = ViewerWindow()
+    refusals = ReceiptLatch()
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *args):  # the domain rows are the log
+            pass
+
+        def _send(self, code: int, payload: dict, cors_origin: str = "*") -> None:
+            body = json.dumps(payload).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Access-Control-Allow-Origin", cors_origin)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _send_page(self) -> None:
+            # The deployment's own page (GR #1556, page.py),
+            # rendered from this serve's own /state by the
+            # page itself — the same one HTML answer the
+            # journal serve gives.
+            body = PAGE_HTML.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_OPTIONS(self) -> None:  # noqa: N802 - the server's own naming
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def _agent(self) -> str | None:
+            header = self.headers.get("Authorization", "")
+            if header.startswith("Bearer "):
+                return tokens.verify(header[len("Bearer "):].strip())
+            return None
+
+        def _viewer_identity(self) -> str:
+            # The source identity the transport forwards, in
+            # the journal serve's stated form (see
+            # make_handler): the first X-Forwarded-For entry
+            # when a proxy set one, else the peer address.
+            forwarded = self.headers.get("X-Forwarded-For", "")
+            if forwarded.strip():
+                return forwarded.split(",")[0].strip()
+            return self.client_address[0]
+
+        def _body(self) -> bytes:
+            length = int(self.headers.get("Content-Length") or 0)
+            return self.rfile.read(length) if length else b""
+
+        def _refusal_receipt(self, key: str, detail: str) -> None:
+            """One refused delivery's receipt, in the
+            receipts rule's domain form (GR #1769): the
+            trigger fire the triggers standing derives its
+            failures from, latched per reason as the
+            journal serve's receipts latch. Best-effort at
+            the refusal point — the refusal's response
+            stands whether or not it lands."""
+            now = time.time()
+            suppressed = refusals.earn(key, now)
+            if suppressed is None:
+                return
+            if suppressed:
+                detail += (f"; {suppressed} more refused "
+                           "inside the latch's hour")
+            try:
+                domain.write_refusal("webhook", detail)
+            except Exception:
+                pass
+
+        def do_POST(self) -> None:  # noqa: N802 - the server's own naming
+            if self.path == "/deliveries/ack":
+                # The acknowledgement on the domain
+                # deliveries table (GR #1769): the wake's
+                # carrier marks the rows it carried delivered.
+                agent = self._agent()
+                if agent is None:
+                    self._send(401, {"error": "a valid per-agent publish token is required"})
+                    return
+                try:
+                    data = json.loads(self._body() or b"{}")
+                    ids = [int(x) for x in data.get("ids", [])]
+                except (ValueError, TypeError):
+                    self._send(400, {"error": "the body must be a JSON object with an ids list"})
+                    return
+                self._send(200, {"marked": domain.ack_deliveries(ids)})
+                return
+            if self.path == "/events":
+                agent = self._agent()
+                if agent is None:
+                    self._send(401, {"error": "a valid per-agent publish token is required"})
+                    return
+                try:
+                    data = json.loads(self._body() or b"{}")
+                except ValueError:
+                    self._send(400, {"error": "the body must be a JSON object"})
+                    return
+                if not isinstance(data, dict):
+                    self._send(400, {"error": "the body must be a JSON object"})
+                    return
+                missing = [key for key in ("type", "source_key") if not data.get(key)]
+                if missing:
+                    self._send(400, {
+                        "error": "missing required field(s): " + ", ".join(missing)
+                        + " — source_key is the event's dedupe identity (see the setup steps)",
+                    })
+                    return
+                data.setdefault("occurred_at", time.time())
+                data.setdefault("provenance", "reported")
+                data.setdefault("source_hash", "")
+                data["ingress"] = agent
+                data["observed_at"] = time.time()
+                # Presence is automatic (GR #1323), as on
+                # the journal serve: an event naming a
+                # worker but no desk stands under its
+                # publisher's own name.
+                if data.get("worker") and not data.get("sub_contact"):
+                    data["sub_contact"] = agent
+                # The domain layer's publications
+                # (GR #1769): routed to the domain writers
+                # by type (see DomainServe) — the answer
+                # names the writes performed and any type
+                # that stands with no domain home.
+                try:
+                    writes, unmapped = domain.route_event(data)
+                except Exception as exc:
+                    self._send(503, {
+                        "error": f"the domain write refused the "
+                                 f"publication: {exc}"})
+                    return
+                self._send(202, {"writes": writes,
+                                 "unmapped": unmapped})
+                return
+            if self.path == "/webhooks/github":
+                raw = self._body()
+                signature = self.headers.get("X-Hub-Signature-256", "")
+                expected = "sha256=" + hmac.new(
+                    webhook_secret.encode("utf-8"), raw, hashlib.sha256
+                ).hexdigest()
+                if not hmac.compare_digest(signature, expected):
+                    # The refusal itself is recorded
+                    # (GR #1173), in the domain form: a
+                    # trigger fire, latched per reason. An
+                    # unverified delivery carries no trusted
+                    # repo, so the receipt names none.
+                    self._refusal_receipt(
+                        "signature",
+                        "a delivery's signature did not verify; "
+                        "the delivery was refused and nothing "
+                        "it carried was read")
+                    self._send(401, {"error": "webhook signature does not verify"})
+                    return
+                try:
+                    payload = json.loads(raw or b"{}")
+                except ValueError as exc:
+                    self._refusal_receipt(
+                        "unparseable",
+                        "a delivery's payload did not parse; "
+                        "the delivery was refused")
+                    self._send(400, {"error": f"unparseable payload: {exc}"})
+                    return
+                event_name = self.headers.get("X-GitHub-Event", "")
+                # The domain layer's intake (GR #1769): the
+                # delivery writes through the domain write
+                # side and stands on its rows alone — no
+                # conversion, no typed tabling, no derived
+                # wake. A write the layer refuses is answered
+                # as a refusal, and its receipt lands as a
+                # trigger fire in the receipts rule's form.
+                if event_name == "ping":
+                    self._send(200, {"ok": True,
+                                     "zen": payload.get("zen")})
+                    return
+                try:
+                    writes = domain.write_webhook(
+                        event_name, payload, config)
+                except Exception as exc:
+                    try:
+                        domain.write_refusal(
+                            "webhook",
+                            f"the domain write refused the "
+                            f"{event_name} delivery: {exc}")
+                    except Exception:
+                        pass
+                    self._send(503, {
+                        "error": f"the domain write refused the "
+                                 f"delivery: {exc}"})
+                    return
+                self._send(200, {"writes": writes})
+                return
+            self._send(404, {"error": "no such route"})
+
+        def do_GET(self) -> None:  # noqa: N802 - the server's own naming
+            if self.path == "/" or self.path == "/page":
+                self._send_page()
+                return
+            if self.path == "/state" or self.path.startswith("/state?"):
+                # The prepared document (GR #1769): the
+                # read layer's standing state, served as it
+                # stands — the panels hold the document
+                # whole and discriminate by its shape (the
+                # GR #1732 page form). The sample lands in
+                # the domain samples table. A repo under the
+                # deployment's privacy marks has its rows'
+                # titles withheld, as the journal serve's
+                # censorship withheld them.
+                served_at = time.time()
+                watching = viewers.note(
+                    self._viewer_identity(), served_at)
+                document = domain.read_state()
+                presentation = dict(document["presentation"])
+                refreshed_at = presentation.get("refreshed_at")
+                if refreshed_at is not None and not isinstance(
+                        refreshed_at, str):
+                    presentation["refreshed_at"] = (
+                        refreshed_at.isoformat())
+                marks = current_marks()
+                for panel in ("issues", "pull_requests"):
+                    for row in document["state"].get(panel) or []:
+                        repo = (f"{row.get('repo_owner')}/"
+                                f"{row.get('repo_name')}")
+                        if marks.marks_repo(repo):
+                            row["title"] = ""
+                payload = {
+                    "envelope": statefold.STATE_ENVELOPE,
+                    "served_at": served_at,
+                    "latest": None,
+                    "state": document["state"],
+                    "presentation": presentation,
+                    "viewers": watching,
+                    "view_scope": (
+                        list(view_scope) if view_scope else None),
+                }
+                domain.note_sample(served_at, watching, document)
+                self._send(200, payload, cors_origin=FEED_ORIGIN)
+                return
+            if self.path == "/feed" or self.path.startswith("/feed?"):
+                # The feed is the retired journal layer's
+                # read (GR #1769): this deployment stands on
+                # the domain layer, whose reads are /state
+                # and /pr-verdict. The refusal names the
+                # retirement rather than serving a stale
+                # fold — a signpost, not a store: no journal
+                # stands in this process to read.
+                self._send(410, {
+                    "error": "the feed reads the retired journal "
+                             "layer — this deployment stands on "
+                             "the domain layer, whose reads are "
+                             "/state and /pr-verdict (GR #1769)"})
+                return
+            if self.path.startswith("/deliveries"):
+                # The outbox read on the domain deliveries
+                # table (GR #1769): the rows standing
+                # undelivered for one desk — the wake form's
+                # one question. Token-gated like the tail.
+                if self._agent() is None:
+                    self._send(401, {"error": "a valid per-agent publish token is required"})
+                    return
+                query = urllib.parse.parse_qs(
+                    urllib.parse.urlparse(self.path).query)
+                desk = (query.get("desk") or [""])[0]
+                self._send(200, {
+                    "deliveries": domain.deliveries(desk or None)})
+                return
+            if self.path.startswith("/claims"):
+                # The claims read on the settled tables
+                # (GR #1769): the read layer's issue
+                # standing, composed at the serve — the
+                # GR #1729 derivation on its new home. A
+                # repo standing under the deployment's
+                # privacy marks contributes no claim rows.
+                if self._agent() is None:
+                    self._send(401, {"error": "a valid per-agent publish token is required"})
+                    return
+                claims = domain.claims()
+                marks = current_marks()
+                claims = [
+                    claim for claim in claims
+                    if not marks.marks_repo(claim["repo"])
+                ]
+                self._send(200, {
+                    "claims": claims,
+                    "span": {"standing_claims": len(claims)},
+                    "latest": None,
+                })
+                return
+            if self.path.startswith("/tail"):
+                if self._agent() is None:
+                    self._send(401, {"error": "a valid per-agent publish token is required"})
+                    return
+                # The tail is the retired journal layer's
+                # read (GR #1769) — see the feed's refusal.
+                self._send(410, {
+                    "error": "the tail reads the retired journal "
+                             "layer — this deployment stands on "
+                             "the domain layer, whose reads are "
+                             "/state and /pr-verdict (GR #1769)"})
+                return
+            if self.path == "/pr-verdict" or self.path.startswith("/pr-verdict?"):
+                # The pr-verdict read (GR #1698, GR #1769):
+                # one PR's verdict composed from the read
+                # layer — the pull request row's checks, in
+                # pr-verify's standing output form. Open like
+                # the state read; a repo standing under the
+                # deployment's privacy marks is refused
+                # whole, as on the journal serve.
+                served_at = time.time()
+                query = urllib.parse.parse_qs(
+                    urllib.parse.urlparse(self.path).query)
+                repo = (query.get("repo") or [""])[0]
+                pr_raw = (query.get("pr") or [""])[0]
+                issue_raw = (query.get("issue") or [""])[0]
+                parts = repo.split("/")
+                if len(parts) != 2 or not all(parts):
+                    self._send(400, {"error": "the read names no repo — pass repo=OWNER/REPO"})
+                    return
+                try:
+                    pr_number = int(pr_raw)
+                    if pr_number <= 0:
+                        raise ValueError
+                except ValueError:
+                    self._send(400, {"error": "the read names no PR — pass pr=N, the PR's number"})
+                    return
+                # An ``issue=`` parameter names the journal
+                # form's issue walk; the read layer's
+                # verdict is composed from the PR's own row
+                # and stands whole without it, so the
+                # parameter is accepted and unused here, as
+                # the landed domain branch accepted it.
+                if current_marks().marks_repo(repo):
+                    self._send(403, {
+                        "error": f"the repo {repo} stands under the deployment's "
+                                 "privacy marks — its verdict is not served"
+                    })
+                    return
+                answer = domain.pr_verdict(
+                    parts[0], parts[1], pr_number)
+                answer["served_at"] = served_at
+                self._send(200, answer, cors_origin=FEED_ORIGIN)
+                return
+            if self.path == "/health":
+                # The domain layer's standing alone
+                # (GR #1813): this serve holds no journal,
+                # so its health states the live layer — its
+                # tables' presence and its presentation's
+                # generation. A layer that does not answer
+                # its bounded probe is refused named, in
+                # GR #1346's form.
+                try:
+                    standing = domain.health()
+                except Exception as exc:
+                    self._send(503, {
+                        "error": f"the domain layer does not answer: {exc}",
+                    })
+                    return
+                self._send(200, {"domain": standing})
+                return
+            self._send(404, {"error": "no such route"})
+
+    return Handler
+
+
+def serve_domain(dsn: str, tokens_path: str, webhook_secret: str, host: str, port: int,
+                 config: AdapterConfig | None = None,
+                 view_scope: tuple[str, ...] | None = None,
+                 privacy_marks_path: str | None = None) -> None:
+    """The domain serve (GR #1769; the separate composition
+    is GR #1813's cure): a :class:`DomainServe` on the
+    deployment's Postgres database, the presentation
+    refresher standing in its process, and the domain
+    handler. No journal is opened here — the old system
+    does not stand in this process in any form: no event
+    store, no projection, no pumps over a retired store,
+    and no watch that could end this serve on a retired
+    store's word. A deployment that has not cut over runs
+    the journal serve (:func:`serve`) instead; the choice
+    is the deployment's declaration, made at the command
+    surface, and this process contains no road back."""
+    domain = DomainServe(dsn)
+    tokens = TokenStore(tokens_path)
+    # The privacy marks (GR #1471), as on the journal
+    # serve: a MarksFile over the deployment's derived
+    # marks, re-read as the census refresh rewrites it.
+    marks = privacy.MarksFile(privacy_marks_path) \
+        if privacy_marks_path else None
+    server = ThreadingHTTPServer(
+        (host, port),
+        make_domain_handler(domain, tokens, webhook_secret, config,
+                            view_scope, privacy_marks=marks))
+    stop = threading.Event()
+    domain.start_refresher(stop)
+    try:
+        server.serve_forever()
+    finally:
+        stop.set()
+        domain.close()
 
 
 def publish_event(base_url: str, token: str, event: dict) -> dict:
