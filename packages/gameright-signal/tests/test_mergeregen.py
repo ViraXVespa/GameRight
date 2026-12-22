@@ -385,7 +385,10 @@ class RunRegenTests(unittest.TestCase):
                         pr_reader=reader, actuate_fn=fake_act)
         self.assertEqual(run.found.status, "PASS")
         self.assertIn(CURRENT, self.types())
-        self.assertIn("trigger.fired", self.types())
+        # GR #1728, the receipts rule: the run writes no
+        # receipt for itself — the fire's outcome event is
+        # the run's whole journal trace.
+        self.assertNotIn("trigger.fired", self.types())
         self.assertGreater(run.next_state["last_seq"], 0)
 
     def test_a_second_run_finds_no_fire_due(self):

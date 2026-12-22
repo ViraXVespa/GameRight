@@ -211,7 +211,7 @@
   },
   {
     "path": "ROADMAP.md",
-    "bytes": 45087,
+    "bytes": 44933,
     "raises": [
       {
         "from": null,
@@ -1181,7 +1181,7 @@
   },
   {
     "path": "docs/signal.md",
-    "bytes": 102649,
+    "bytes": 103364,
     "raises": [
       {
         "from": null,
@@ -1596,6 +1596,12 @@
         "to": 102649,
         "reason": "docs-size",
         "issue": "#1742"
+      },
+      {
+        "from": 102649,
+        "to": 103364,
+        "reason": "GR #1728 receipts rule: docs/signal.md states the rule, retires the quiet-receipt passages, and renames the standing firing evidence in the census and state passages",
+        "issue": "#1728"
       }
     ]
   },
@@ -2159,7 +2165,7 @@
   },
   {
     "component": "doors",
-    "bytes": 74053,
+    "bytes": 73899,
     "raises": [
       {
         "from": null,
@@ -2279,7 +2285,7 @@
   },
   {
     "component": "guides",
-    "bytes": 917584,
+    "bytes": 918299,
     "raises": [
       {
         "from": null,
@@ -3216,6 +3222,12 @@
         "to": 917584,
         "reason": "docs-size",
         "issue": "#1742"
+      },
+      {
+        "from": 917584,
+        "to": 918299,
+        "reason": "GR #1728 receipts rule: docs/signal.md states the rule, retires the quiet-receipt passages, and renames the standing firing evidence in the census and state passages",
+        "issue": "#1728"
       }
     ]
   },

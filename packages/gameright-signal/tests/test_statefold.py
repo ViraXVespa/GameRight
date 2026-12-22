@@ -89,24 +89,46 @@ class JournalEvidenceTests(unittest.TestCase):
 
 
 class WebhookEvidenceTests(unittest.TestCase):
-    def test_a_quiet_receipt_is_not_a_delivery(self):
+    def test_a_refusal_receipt_is_not_a_delivery(self):
         # GR #1514: the intake's own receipts carry the
         # webhook ingress; read as payload evidence, a
-        # no-movement delivery stood in the fold as the
-        # repo's latest delivery — a movement. The receipt
-        # stands in the fired evidence as what it is, and
-        # the delivery evidence does not move.
+        # refused delivery stood in the fold as the repo's
+        # latest delivery — a movement. The receipt stands
+        # in the fired evidence as what it is (a tracked
+        # failure, GR #1728), and the delivery evidence does
+        # not move.
+        rec = record([
+            ev("trigger.fired", NOW - 60, ingress="github-webhook",
+               repo="ViraXVespa/GameRight",
+               refs={"trigger": "webhook", "outcome": "refused",
+                     "detail": "a delivery's signature did not "
+                               "verify; the delivery was refused"}),
+        ])
+        trig = rec["triggers"]
+        self.assertEqual(trig["webhooks"], {})
+        self.assertEqual(len(trig["fired"]), 1)
+        self.assertEqual(trig["fired"][0]["outcome"], "refused")
+
+    def test_a_successful_receipt_folds_into_no_evidence(self):
+        # GR #1728, the receipts rule, at the fold: a
+        # successful firing's receipt standing in the
+        # journal (the standing population the rule leaves
+        # as history) folds into no standing evidence — the
+        # tracked population is the failures.
         rec = record([
             ev("trigger.fired", NOW - 60, ingress="github-webhook",
                repo="ViraXVespa/GameRight",
                refs={"trigger": "webhook", "outcome": "quiet",
                      "detail": "a check_run delivery carried no "
                                "movement the journal records"}),
+            ev("trigger.fired", NOW - 50, ingress="github-webhook",
+               repo="ViraXVespa/GameRight",
+               refs={"trigger": "webhook", "outcome": "delivered",
+                     "detail": "fired and its work landed"}),
         ])
         trig = rec["triggers"]
+        self.assertEqual(trig["fired"], [])
         self.assertEqual(trig["webhooks"], {})
-        self.assertEqual(len(trig["fired"]), 1)
-        self.assertEqual(trig["fired"][0]["outcome"], "quiet")
 
     def test_a_derived_event_is_the_repos_latest_delivery(self):
         # The delivery evidence stands at the derived event's
@@ -354,29 +376,30 @@ class PatchTests(unittest.TestCase):
 
     def test_a_patch_bounds_the_triggers_evidence_to_the_latest(self):
         # GR #1497: the patch's triggers leg carries the
-        # latest firing per trigger and repo — the only
-        # firing the page's fold reads — never the window's
-        # firing history. A delta of one firing over a
-        # history of hundreds patches the bounded set, so
+        # latest tracked firing per trigger and repo — the
+        # only firing the page's fold reads — never the
+        # window's firing history. A delta of one firing over
+        # a history of hundreds patches the bounded set, so
         # the answer's size is the movement's, not the
-        # window's.
+        # window's. The history stands in failed firings —
+        # the tracked population (GR #1728).
         history = [
             ev("trigger.fired", NOW - 5000 + i * 10,
                repo="ViraXVespa/GameRight",
                refs={"trigger": "wiring-consumer",
-                     "outcome": "delivered", "detail": ""})
+                     "outcome": "failed", "detail": ""})
             for i in range(200)
         ] + [
             ev("trigger.fired", NOW - 4000 + i * 10,
                repo="ViraXVespa/DepthDriver",
                refs={"trigger": "wiring-consumer",
-                     "outcome": "delivered", "detail": ""})
+                     "outcome": "failed", "detail": ""})
             for i in range(50)
         ] + [
             ev("trigger.fired", NOW - 3000 + i * 10,
                repo="ViraXVespa/GameRight",
                refs={"trigger": "router-listen",
-                     "outcome": "quiet", "detail": ""})
+                     "outcome": "refused", "detail": ""})
             for i in range(50)
         ]
         old = record(history)
@@ -385,7 +408,7 @@ class PatchTests(unittest.TestCase):
             ev("trigger.fired", NOW - 100,
                repo="ViraXVespa/GameRight",
                refs={"trigger": "wiring-consumer",
-                     "outcome": "delivered", "detail": "the delta"}),
+                     "outcome": "failed", "detail": "the delta"}),
         ])
         subjects, removals = statefold.diff_records(old, new)
         self.assertEqual(removals, {})
@@ -430,9 +453,9 @@ class BoundedRecordTests(unittest.TestCase):
            refs={"issue": 77},
            summary="Issue #77 opened — A desk-level thing"),
         ev("trigger.fired", NOW - 400,
-           refs={"trigger": "warden", "outcome": "delivered"}),
+           refs={"trigger": "warden", "outcome": "failed"}),
         ev("trigger.fired", NOW - 200,
-           refs={"trigger": "warden", "outcome": "delivered"}),
+           refs={"trigger": "warden", "outcome": "failed"}),
     ]
 
     def test_the_bounded_record_carries_the_open_set_whole(self):
@@ -462,8 +485,8 @@ class BoundedRecordTests(unittest.TestCase):
         self.assertIn("GameRight#1260", bounded["items"])
         self.assertNotIn("GameRight#1261", bounded["items"])
         self.assertIn("GameRight#77", bounded["items"])
-        # The triggers' evidence is the latest firing per
-        # trigger: the page's fold reads no other.
+        # The triggers' evidence is the latest tracked
+        # firing per trigger: the page's fold reads no other.
         self.assertEqual(len(bounded["triggers"]["fired"]), 1)
         self.assertEqual(
             bounded["triggers"]["fired"][0]["at"],
