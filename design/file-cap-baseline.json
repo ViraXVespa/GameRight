@@ -395,7 +395,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusclaimjournal.py",
-    "bytes": 13192,
+    "bytes": 12092,
     "raises": [
       {
         "from": null,
@@ -407,7 +407,7 @@
   },
   {
     "path": "packages/gameright-core/src/gameright/core/statusclaims.py",
-    "bytes": 67434,
+    "bytes": 67498,
     "raises": [
       {
         "from": 44233,
@@ -420,6 +420,12 @@
         "to": 67434,
         "reason": "The claims manual states that the door slot binds to design/routes.yaml and that claims-check reads an Address line beside the Row line the claim act posts",
         "issue": "#1200"
+      },
+      {
+        "from": 67434,
+        "to": 67498,
+        "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
+        "issue": "#1691"
       }
     ]
   },
@@ -1927,7 +1933,7 @@
   },
   {
     "path": "packages/gameright-signal/src/gameright/signal/publish.py",
-    "bytes": 85941,
+    "bytes": 89837,
     "raises": [
       {
         "from": 58431,
@@ -2000,6 +2006,12 @@
         "to": 85941,
         "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
         "issue": "#1698"
+      },
+      {
+        "from": 85941,
+        "to": 89837,
+        "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
+        "issue": "#1691"
       }
     ]
   },
@@ -2749,7 +2761,7 @@
   },
   {
     "component": "core",
-    "bytes": 5424112,
+    "bytes": 5424500,
     "raises": [
       {
         "from": 5250151,
@@ -2852,6 +2864,12 @@
         "to": 5424112,
         "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
         "issue": "#1698"
+      },
+      {
+        "from": 5424112,
+        "to": 5424500,
+        "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
+        "issue": "#1691"
       }
     ]
   },
@@ -2921,7 +2939,7 @@
   },
   {
     "component": "signal",
-    "bytes": 2087080,
+    "bytes": 2096103,
     "raises": [
       {
         "from": 1430600,
@@ -3125,6 +3143,18 @@
         "from": 2037796,
         "to": 2087080,
         "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
+      },
+      {
+        "from": 2037796,
+        "to": 2046819,
+        "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
+        "issue": "#1691"
+      },
+      {
+        "from": 2087080,
+        "to": 2096103,
+        "reason": "Merge-up of PR #1713 with main at 3ad2f39b: the combined claim carries the union of GR #1693's recorded raise and the landed growth of GR #1691 (PR #1714) and GR #1709 (PR #1711); no growth beyond the two sides' recorded claims.",
         "issue": "#1693"
       }
     ]
