@@ -460,6 +460,19 @@ def serve_initialization(config: dict, adapter_config: AdapterConfig) -> list[st
             manifest = initialize(db, str(repo), GhCorpusFetcher(),
                                   config=adapter_config)
             lines.extend(render_manifest(manifest))
+        # The read layer stands before the endpoint serves
+        # (GR #1769): the prepared presentation state is
+        # part of the initialization, not a later act — a
+        # serve standing on this layer answers /state from
+        # the prepared views from its first read. Applying
+        # it is idempotent in domainread's own form (views
+        # replaced, materialized views created once and
+        # refreshed, the refresh recorded).
+        from . import domainread
+
+        domainread.apply_read_layer(db)
+        lines.append("read layer: standing views and prepared "
+                     "presentation state applied")
     finally:
         db.close()
     return lines

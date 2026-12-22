@@ -40,7 +40,7 @@ its realization driver, in the Adapter's landed shape
 - **the push form** — where the journal pushes (the
   Postgres store's ``subscribe``), ``follow`` drives the
   consume cycle from the appended-row notices themselves.
-  Where it cannot — the SQLite default, no cross-process
+  Where it cannot — the SQLite backend, no cross-process
   push (the bound GR #1729 named) — the standing process
   polls the consume cycle on its interval: a delta read
   past a kept cursor, never a whole-pool re-read — the

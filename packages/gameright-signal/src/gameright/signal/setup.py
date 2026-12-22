@@ -5,9 +5,10 @@ The system stands up from this package's own routes alone — no
 house knowledge, no chat context. `gameright signal setup` performs
 the whole stand-up:
 
-1. lays down a deployment directory: the journal (SQLite, the
-   settled store — or Postgres, the optional server backend of
-   GR #1091, where the deployment declares it), the token file,
+1. lays down a deployment directory: the journal (Postgres, the
+   flagship store of GR #1091, where the deployment declares
+   it — or SQLite, the afterthought store for a small
+   standalone deployment), the token file,
    the signal inbox, and a `deployment.json` carrying the
    deployment's own configuration (repos watched, endpoint
    host/port, the webhook secret, the journal's denomination);
@@ -118,8 +119,9 @@ SETUP_STEPS = [
     "   Writes the journal, the token file (hashes only), the command inbox and\n"
     "   deployment.json; prints the one publish token ONCE; and verifies the\n"
     "   journal against itself (a deployment.started event, read back, chain checked).\n"
-    "   The journal store is SQLite unless the deployment declares Postgres\n"
-    "   (--journal-backend postgres, the optional server backend of issue #1091;\n"
+    "   The journal store is Postgres where the deployment declares it\n"
+    "   (--journal-backend postgres, the flagship store of issue #1091;\n"
+    "   SQLite — the afterthought backend — stands where it declares nothing;\n"
     "   its DSN from --journal-dsn or the GAMERIGHT_JOURNAL_DSN environment\n"
     "   variable — written to deployment.json like the webhook secret, and\n"
     "   never printed; needs the package's postgres extra installed).\n"
@@ -251,11 +253,13 @@ def run_setup(
         lines.append(f"A deployment already stands at {base} — setup is not re-run over it.")
         return Found(lines=lines, status="FAIL", fields={"ok": False, "reason": "deployment exists"})
 
-    # The journal's denomination (GR #1091): SQLite stands as the
-    # default; Postgres is the deployment's declared opt-in, its
+    # The journal's denomination (GR #1091): Postgres is the
+    # flagship store, the deployment's declared form, its
     # DSN named on the command line or through the environment,
     # and carried in deployment.json like the webhook secret —
     # the deployment's own secret-keeping, never printed here.
+    # SQLite stands as the afterthought backend where a
+    # deployment declares nothing.
     backend = (journal_backend or "sqlite").strip().lower()
     if backend not in ("sqlite", "postgres"):
         lines.append(f"Unknown journal backend {journal_backend!r} — sqlite or postgres.")

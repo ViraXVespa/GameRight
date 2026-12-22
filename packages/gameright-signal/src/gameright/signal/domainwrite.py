@@ -986,6 +986,63 @@ class DomainWriter:
             return []
         return self._transact(lambda: handler(change))
 
+    # -- trigger firings: the receipts rule's home (GR #1769) --------
+
+    def trigger_firing(self, name: str, outcome: str, detail: str = "",
+                       at: float | None = None) -> list[str]:
+        """One named producer's firing, recorded in the
+        receipts rule's form (GR #1565's rule, carried onto
+        this layer): only a failed firing leaves a row — a
+        firing that completed its act stamps its trigger's
+        ``last_success_at`` and nothing else stands. This
+        is the trigfire adoption's writer (GR #1728's
+        deployment remainder, completed at GR #1769's
+        cutover): the deployment-local producers keep
+        firing through trigfire.py's drain, and a serve
+        standing on this layer lands their outcomes here.
+        A ``refused`` or ``failed`` outcome is a failed
+        firing; ``delivered``, ``quiet`` and ``latched``
+        completed theirs. An outcome outside that set is
+        itself recorded as a failure, never read as a
+        success."""
+        name = str(name or "").strip()
+        if not name:
+            return []
+
+        def act() -> list[str]:
+            stamp = _ts(float(at)) if at else datetime.now(timezone.utc)
+            row = self.db.execute(
+                "SELECT id FROM triggers WHERE name = %s", (name,),
+            ).fetchone()
+            if row is None:
+                trigger_id = int(self.db.execute(
+                    "INSERT INTO triggers (name) VALUES (%s) RETURNING id",
+                    (name,),
+                ).fetchone()[0])
+            else:
+                trigger_id = int(row[0])
+            if str(outcome) in ("delivered", "quiet", "latched"):
+                self.db.execute(
+                    "UPDATE triggers SET last_success_at = %s WHERE id = %s",
+                    (stamp, trigger_id),
+                )
+                self._note("triggers", trigger_id, name)
+                return ["trigger.stamped"]
+            if str(outcome) in ("refused", "failed"):
+                error = str(detail or outcome)
+            else:
+                error = (f"the firing's outcome {outcome!r} is not one "
+                         "the receipts rule knows — recorded as a failure")
+            fire_id = int(self.db.execute(
+                "INSERT INTO trigger_fires (trigger_id, fired_at, error)"
+                " VALUES (%s, %s, %s) RETURNING id",
+                (trigger_id, stamp, error),
+            ).fetchone()[0])
+            self._note("trigger_fires", fire_id, name)
+            return ["trigger.fire_recorded"]
+
+        return self._transact(act)
+
     def _worktree_row(self, path: str, states: tuple[str, ...]) -> int | None:
         marks = ", ".join(["%s"] * len(states))
         row = self.db.execute(
