@@ -113,6 +113,18 @@ writes on ``workers`` and ``work_records``:
   a foreign key, not a string. The started event's own
   moment is the Job's natural key with its worker and
   issue: a redelivered start opens nothing twice.
+- The desk join (GR #1817): where a started event
+  names no parent, the worker's parent is derived
+  from the event's own ``sub_contact`` — the fold's
+  derivation carried into the writer — joining a row
+  already standing under the desk's name; the
+  derivation mints no root and guesses no parent, and
+  it runs at the worker's close as well, so a seat
+  that landed parentless joins its desk when its
+  finish lands. The flat emission form carries no
+  parent field, and a desk join that depends on a
+  field one standing form cannot carry seats no
+  worker that form brings.
 - ``worker.finished`` closes the worker's standing and
   its open Job (the moment and the outcome stamped
   together, as the schema's CHECK requires; the proof
@@ -192,6 +204,7 @@ from .githubadapter import (
     AdapterConfig,
     parse_ts,
 )
+from .statefold import desk_name
 
 #: The domain layer's state-change channel: one channel
 #: for state changes, the claims movement carried on the
@@ -711,15 +724,57 @@ class DomainWriter:
         repo_id = ensure_repository(self.db, repo)
         return issue_id_for(self.db, repo_id, number)
 
+    def _parent_id(self, event, name: str) -> int | None:
+        """The worker's parent, as one event states it: the
+        refs' parent reference first — the explicit
+        statement, joined by name (and minted where it
+        stands nowhere, as the wrapper's word) — and where
+        the event names none, the desk derived from its
+        sub_contact (:meth:`_desk_parent_id`). Neither
+        stands, no parent: the worker lands as its own
+        root, as it landed before the derivation stood."""
+        refs = _field(event, "refs") or {}
+        parent = str(refs.get("parent") or "")
+        if parent and parent != name:
+            return ensure_worker(self.db, parent)
+        return self._desk_parent_id(event, name)
+
+    def _desk_parent_id(self, event, name: str) -> int | None:
+        """The worker's desk root, derived from the event's
+        own ``sub_contact`` where the event names no parent
+        of its own (GR #1817): the fold's derivation
+        (``statefold.desk_for`` — the event's sub_contact
+        first, a stamp in a retired name read as the
+        standing name through ``desk_name``) carried into
+        the writer, so one derivation judges both layers.
+        The flat emission form carries no parent field;
+        every publication carries its desk, and the desk
+        join must not depend on the field one standing
+        form cannot carry.
+
+        The join is to a row already standing under the
+        canonicalized name, and to no other: the derivation
+        mints no root and guesses no parent. A sub_contact
+        naming no standing row — a serve-stamped publisher
+        identity with no root under it, a desk with no
+        root yet — derives nothing, and the worker lands
+        parentless as it landed before this cure, the gap
+        standing named on GR #1817's face."""
+        desk = desk_name(str(_field(event, "sub_contact") or ""))
+        if not desk or desk == name:
+            return None
+        row = self.db.execute(
+            "SELECT id FROM workers WHERE name = %s ORDER BY id LIMIT 1",
+            (desk,),
+        ).fetchone()
+        return int(row[0]) if row is not None else None
+
     def _worker_started(self, event) -> list[str]:
         name = str(_field(event, "worker") or "")
         if not name:
             return []
         refs = _field(event, "refs") or {}
-        parent = str(refs.get("parent") or "")
-        parent_id = None
-        if parent and parent != name:
-            parent_id = ensure_worker(self.db, parent)
+        parent_id = self._parent_id(event, name)
         row = self.db.execute(
             "SELECT id FROM workers WHERE name = %s ORDER BY id LIMIT 1",
             (name,),
@@ -767,9 +822,9 @@ class DomainWriter:
             return []
         worker_id = ensure_worker(self.db, name)
         self.db.execute(
-            "UPDATE workers SET standing = 'finished', current_item = NULL"
-            " WHERE id = %s",
-            (worker_id,),
+            "UPDATE workers SET standing = 'finished', current_item = NULL,"
+            " parent_id = COALESCE(parent_id, %s) WHERE id = %s",
+            (self._parent_id(event, name), worker_id),
         )
         writes = ["worker.finished"]
         self._note("workers", worker_id, name)

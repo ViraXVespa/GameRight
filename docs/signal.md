@@ -2376,8 +2376,12 @@ through the assignment act.
 
 The per-surface ingress lands the Monitor's and
 Adapter's derivations as writes: a worker's start opens
-its row (the parent joined by name, the level derived
-by the row's trigger) and its Job where the event names
+its row (the parent joined by name where the event
+names one, else derived from its own `sub_contact` —
+the fold's derivation, carried into the writer by
+GR #1817, joining the desk's standing row and minting
+none, at the start and at the close — the level by
+the row's trigger) and its Job where the event names
 a tracked issue; a finish, departure, or death closes
 both; a flag stop writes its episode and a clearance
 stamps it. The Resource Monitor's ingress writes the
