@@ -1,7 +1,7 @@
 """The Postgres journal store (GR #1091): the journal's flagship
 store — the one the design stands on.
 
-The store is a setup choice, denominated where the deployment
+The store is a setup choice, named where the deployment
 declares its journal (``deployment.json``'s ``journal`` entry, or
 the ``--journal`` argument): a path names the SQLite store (or
 the JSONL store); a ``postgres://`` DSN names this one.
@@ -15,7 +15,7 @@ This backend's reason to exist is push. SQLite consumers poll
 backend); a Postgres append NOTIFYs on the journal's channel, and
 a consumer LISTENs (``subscribe``) instead of polling — the
 SqlDependency shape in Postgres's native form, adopted rather
-than emulated. The NOTIFY payload is denominated here: a compact
+than emulated. The NOTIFY payload is stated here: a compact
 JSON object naming the appended row — ``seq``, ``event_id``,
 ``type`` — so a woken consumer reads from the seq it holds.
 

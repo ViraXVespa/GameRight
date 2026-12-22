@@ -4,7 +4,7 @@ One construction for the Author's direction, shared by every
 door that records one — the publish command's journal and
 endpoint paths, and a deployment's poller carrying its desks'
 emit records — so a direction keys and reads identically
-however it arrived. The envelope (``envelope.py``) denominates
+however it arrived. The envelope (``envelope.py``) names
 and enforces the form; this module states the record's own
 shapes:
 
@@ -29,7 +29,7 @@ from .envelope import DIRECTED_TYPE, make_event
 
 def direction_reference(refs: dict, repo: str = "") -> str:
     """The work's reference in the record's own form: the
-    ``issue_ref`` the desks denominate (``GameRight#1082``),
+    ``issue_ref`` the desks name (``GameRight#1082``),
     else the repo's short name with the issue or PR number."""
     issue_ref = str(refs.get("issue_ref") or "")
     if issue_ref:
