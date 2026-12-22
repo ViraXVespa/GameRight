@@ -3367,12 +3367,6 @@
       },
       {
         "from": 2096103,
-        "to": 2125207,
-        "reason": "GR #1729: claiming at the trigger \u2014 the new claiming derivation module in the signal package, and the signal component growth it and its suite carry; the core component shrinks by the retired claim gate and journal append leg",
-        "issue": "#1729"
-      },
-      {
-        "from": 2096103,
         "to": 2130987,
         "reason": "New files over the cap: the Surface Monitor module and its test suite, landed as one build",
         "issue": "#1724"

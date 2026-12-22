@@ -3201,12 +3201,6 @@
       },
       {
         "from": 911762,
-        "to": 916394,
-        "reason": "GR #1729: claiming at the trigger \u2014 the signal manual gains the claiming design section and the typed-store and routing passages are re-homed on the derivation; the status manual states the derived form",
-        "issue": "#1729"
-      },
-      {
-        "from": 911762,
         "to": 914711,
         "reason": "the classify form and the remainder records stated in the CI manual",
         "issue": "#1734"
