@@ -112,12 +112,11 @@ the run's token (``GITHUB_TOKEN``, else
 **The assignment form (issue #1460).** On a board
 whose declared claims form is ``assignment``, the
 sweep reconciles the assignment field against the
-journal's claim events instead: the assignment stands
-exactly where a live journal hold stands (set where a
-window-standing hold lacks it, cleared where no live
-hold stands — the lapse and release residue, the
-unrecorded hand-set assignment, the closed issue's
-fossil), the retired ``claimed``/``active`` pair comes
+journal's standing claims instead: the assignment
+stands exactly where a live derived hold stands (set
+where a standing hold lacks it, cleared where no live
+hold stands — the lapse residue, the unrecorded
+hand-set assignment, the closed issue's fossil), the retired ``claimed``/``active`` pair comes
 off wherever it stands, and no comment is ever posted
 — lapse and collision naming retire on that form, and
 the ledger's lines are the record. The event handler
@@ -261,26 +260,27 @@ class ClaimsSweep:
         self._board_labels: list[str] | None = None
         # The board's declared claims form (issue #1460):
         # on an assignment-form board the sweep reconciles
-        # the assignment field against the journal's claim
-        # events, removes the retired label pair wherever
-        # they stand, and posts no comments at all — the
-        # ledger's lines are the record there. The journal
-        # reader is the statusclaimjournal seam (an object
-        # with claim_events()); a sweep on an assignment
-        # board without one never runs — _prepare refuses
-        # it by name before any pass.
+        # the assignment field against the journal's
+        # standing claims (the claim derivation,
+        # GR #1729), removes the retired label pair
+        # wherever they stand, and posts no comments at
+        # all — the ledger's lines are the record there.
+        # The journal reader is the statusclaimjournal
+        # seam (an object with standing_claims()); a sweep
+        # on an assignment board without one never runs —
+        # _prepare refuses it by name before any pass.
         self.form = form
         self.journal = journal
         self.repo = repo or getattr(gh, "repo", "")
-        self._journal_events: list[dict] | None = None
+        self._journal_claims: list[dict] | None = None
         self._account_login: str | None = None
 
     # -- the assignment form's reads
 
-    def _events(self) -> list[dict]:
-        """The journal leg's claim events, read once per
-        pass and shared by every issue in it."""
-        if self._journal_events is None:
+    def _claims(self) -> list[dict]:
+        """The journal leg's standing claims, read once
+        per pass and shared by every issue in it."""
+        if self._journal_claims is None:
             if self.journal is None:
                 raise statusclaimjournal.JournalProblem(
                     "the claims journal is not configured for "
@@ -288,9 +288,9 @@ class ClaimsSweep:
                     "cannot be reconciled — the sweep never "
                     "reconciles blind (issue #1460)"
                 )
-            events, _span = self.journal.claim_events()
-            self._journal_events = events
-        return self._journal_events
+            claims, _span = self.journal.standing_claims()
+            self._journal_claims = claims
+        return self._journal_claims
 
     def _entry_for(self, record: dict, prs: list[dict]) -> dict | None:
         """The ledger's entry for one issue, in the
@@ -301,10 +301,11 @@ class ClaimsSweep:
             comments = []
         if self.form == "assignment":
             own = [
-                event
-                for event in self._events()
-                if event["repo"] == self.repo
-                and event["issue"] == number
+                claim
+                for claim in self._claims()
+                if claim["repo"]
+                in (self.repo, self.repo.rsplit("/", 1)[-1])
+                and claim["issue"] == number
             ]
             return statusclaims.issue_ledger_assignment(
                 number,
@@ -513,13 +514,15 @@ class ClaimsSweep:
         """The sweep's acts on one open issue of an
         assignment-form board, judged by the assignment
         ledger's entry: the assignment stands exactly
-        where a live journal hold stands, the retired
+        where a live derived hold stands, the retired
         label pair comes off wherever it stands, and no
         comment is ever posted — lapse and collision
         naming retire on this form; the ledger's lines
-        are the record. A scan-bounded entry is never
-        acted over: its hold stands beyond the scan, so
-        the assignment stays as it stands."""
+        are the record. Under GR #1729 the derivation is
+        whole, so no entry stands beyond the read: an
+        assignment with no live hold is cleared, fresh
+        board activity or not — the windowed read's
+        scan-bounded stay retired with the window."""
         number = record["number"]
         labels = record.get("labels") or []
         assignees = statusclaimboard.assignee_logins(record)
@@ -533,32 +536,13 @@ class ClaimsSweep:
             if not dry_run:
                 self.gh.remove_label(number, self.active_label)
             acts.append("active-label-removed (retired form)")
-        scan_bounded = bool(entry) and any(
-            claim["state"] == "scan-bounded"
-            for claim in entry["claims"]
-        )
-        if scan_bounded:
-            acts.append("scan-bounded")
-            return "+".join(acts)
-        # A journal hold whose window still stands but
-        # whose assignment fell reads lapsed in the fold
-        # (standing requires the field) — it is not dead,
-        # it is missing its board half, and setting the
-        # assignment is the reconciliation that completes
-        # it. A hold whose window has closed is dead
-        # either way and never revives.
-        assignable = False
-        if not live and not assignees and entry:
-            for claim in entry["claims"]:
-                if claim["state"] != "lapsed":
-                    continue
-                if claim.get("released_at"):
-                    continue
-                last = statuspacket._parse_ts(claim["last_activity"])
-                if last is not None and self.now - last <= statusactive.LAPSE:
-                    assignable = True
-                    break
-        if live or assignable:
+        # A derived hold stands on the derivation alone
+        # (the field corroborates, it does not
+        # constitute), so a live hold missing its board
+        # half is completed by setting the assignment; a
+        # hold whose window has closed is dead either way
+        # and never revives.
+        if live:
             if not assignees:
                 login = self._login()
                 if login is None:
@@ -627,7 +611,7 @@ class ClaimsSweep:
             # The journal leg reads once for the whole
             # pass; a journal that cannot answer refuses
             # the pass before any act (never blind).
-            self._events()
+            self._claims()
         results: list[tuple[int, str]] = []
         seen: set[int] = set()
         for record in self.gh.open_issues():
@@ -1023,7 +1007,7 @@ def _prepare(ctx, what: str, disables: str, acting: bool = True):
     journal = None
     if form == "assignment":
         # An assignment-form board is reconciled against
-        # the journal's claim events or not at all: a
+        # the journal's claim derivation or not at all: a
         # journal that cannot open refuses the run by
         # name before any act — the sweep never
         # reconciles blind (issue #1460).
@@ -1040,7 +1024,7 @@ def _prepare(ctx, what: str, disables: str, acting: bool = True):
                 "Claims sweep refused: "
                 f"{repo}'s claims form is assignment, and no claims journal "
                 "is declared (`claims_journal:` in design/status.yaml) — "
-                "the journal's claim events are the holder record the sweep "
+                "the journal's claim derivation is the holder record the sweep "
                 "reconciles against, so nothing was swept."
             )
             return (("FAIL", {"state": "refused", "error": "no-journal"}), None, None, None, None, None)

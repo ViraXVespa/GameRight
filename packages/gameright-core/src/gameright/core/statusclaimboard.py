@@ -125,7 +125,8 @@ def assignee_logins(record: dict) -> list[str]:
     #1460): the field carries THAT an issue is held,
     never who holds it in the protocol's sense; the
     logins are the acting account's, and the holder's
-    identity stands in the journal's claim events."""
+    identity stands in the journal's claim
+    derivation (GR #1729)."""
     logins: list[str] = []
     assignees = record.get("assignees")
     if isinstance(assignees, list):
