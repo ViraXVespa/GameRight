@@ -1314,7 +1314,7 @@ by repo and issue number in the journal's own repo form.
 journal store's own notification mechanism, per backend,
 and the bounds are the backends' own:
 
-- **Postgres** (the house deployment's journal): the
+- **PostgreSQL** (the flagship store — the one the design stands on; the house deployment's journal): the
   append issues `pg_notify` on the channel
   `gameright_claims` inside the append transaction — a
   change announces exactly when it commits, never
@@ -1322,7 +1322,7 @@ and the bounds are the backends' own:
   the LISTEN side. This is SQL notifications in the
   full sense: any process connected to the store hears
   a claim the moment it stands or falls.
-- **SQLite** (the default for adopters): the store
+- **SQLite** (an afterthought backend, for small standalone deployments): the store
   offers no cross-process notification, and the design
   names that bound rather than papering it — the
   derivation is identical and in-transaction, listeners
@@ -2062,7 +2062,7 @@ permanently. Where the journal pushes — the Postgres
 store's `subscribe`, an append NOTIFYing as its
 transaction commits — `follow` drives the consume cycle
 from the appended-row notices themselves. Where it cannot
-— the SQLite default, which carries no cross-process push
+— the SQLite backend, which carries no cross-process push
 — the standing process polls the consume cycle on its
 interval: a delta read past a kept cursor, never a
 whole-pool re-read, the backend's own stated corresponding

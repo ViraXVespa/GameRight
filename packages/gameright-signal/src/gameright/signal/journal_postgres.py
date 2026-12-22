@@ -1,11 +1,14 @@
-"""The Postgres journal store (GR #1091): the journal's optional
-server backend.
+"""The Postgres journal store (GR #1091): the journal's flagship
+store — the one the design stands on.
 
 The store is a setup choice, denominated where the deployment
 declares its journal (``deployment.json``'s ``journal`` entry, or
-the ``--journal`` argument): a path names the settled SQLite
-store (or the JSONL store); a ``postgres://`` DSN names this one.
-**SQLite stands as the default.**
+the ``--journal`` argument): a path names the SQLite store (or
+the JSONL store); a ``postgres://`` DSN names this one.
+**PostgreSQL stands as the flagship.** The SQLite and JSONL
+stores are afterthought backends for small standalone
+deployments, and nothing in this system is bounded by their
+forms.
 
 This backend's reason to exist is push. SQLite consumers poll
 (the tailer, the pollers, the page's reads — unchanged under that
