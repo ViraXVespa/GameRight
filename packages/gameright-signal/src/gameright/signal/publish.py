@@ -36,23 +36,24 @@ One small HTTP service, standard library only:
   router's pull and any deployment tooling's read. The response
   carries ``latest`` (the journal's head seq) so a reader polls
   incrementally from its cursor.
-- ``GET /claims?scan=N`` — **the claims read, composed**
-  (GR #1691): the claims ledger's one question to the journal —
-  the claim events inside the newest ``scan`` events — answered
-  by the serve in a single response. The serve walks its own
-  window in-process, filters to the claim kinds, and returns
-  the events with their ``span``: the seq floor, the journal's
-  head as read, how many events the walk read, and how many
-  claim events it found — the composition carries its span and
-  count so a short read names itself. Token-gated like the
-  tail. The form this replaces walked the tail in pages from
-  the client (GR #1680's paged cure): fifty requests re-folding
-  the window at the client, and fifty chances for the transport
-  to cut one — the Author's ruling on that cure ("The whole
-  span should be one request...") puts the derivation here,
-  where the store stands. A journal that cannot answer the
-  walk refuses named, in the health answer's form (a 503),
-  never a partial composition.
+- ``GET /claims`` — **the claims read, composed**
+  (GR #1729): the claims ledger's one question to the journal —
+  who holds what — answered by the serve in a single response
+  from the journal's claim derivation: the standing claims
+  the appends effected (claiming.py), with their ``span``:
+  the seq the derivation stands through, and how many claims
+  stand — the composition carries its span and count so a
+  short read names itself. Token-gated like the tail. The
+  form this replaces (GR #1691) composed a window of the
+  log's claim events in one request — itself the cure for a
+  client that walked the tail in pages (GR #1680) under the
+  Author's ruling ("The whole span should be one request...");
+  the derivation retires the window with the ledger it
+  served: there is no scan, so no claim stands beyond the
+  read's span, and the answer is the standing state, not a
+  history a consumer re-folds. A journal that cannot answer
+  the derivation refuses named, in the health answer's form
+  (a 503), never a partial composition.
 - ``GET /pr-verdict?repo=OWNER/REPO&pr=N[&issue=M]`` — one PR's
   verdict composed from the journal at the serve (GR #1698,
   prverdict.py): the standing output form ``gameright status
@@ -216,42 +217,27 @@ from .tokens import TokenStore
 # ``seq`` where the serving read knows it.
 _served_event = statefold.served_event
 
-#: The claim kinds the composed claims read filters to
-#: (GR #1691): the journal's claim events, under the names
-#: the claims ledger's own seam speaks.
-CLAIM_KINDS = ("claim.taken", "claim.released")
-
-#: The composed claims read's window when the request
-#: names none: the claims ledger's standing scan span,
-#: in journal events.
-CLAIMS_SCAN = 50000
-
-
-def _claims_answer(journal, scan: int) -> tuple[list, dict]:
-    """The composed claims read (GR #1691): the window's
-    claim events and the span they stand in, derived at
-    the serve from its own store in one walk — the
-    derivation at the source, shipped whole. The span
-    states the seq floor, the journal's head as read,
-    how many events the walk read, and how many claim
-    events it found, so an answer can be checked against
-    its own numbers. A store that raises on the walk
-    propagates: the route answers the refusal named,
-    never a partial composition."""
-    latest = journal.count()
-    floor = max(1, latest - scan + 1)
-    read = journal.read(from_seq=floor, limit=scan)
-    events = [
-        (seq, ev) for seq, ev in read.events
-        if ev.type in CLAIM_KINDS
-    ]
+def _claims_answer(journal) -> tuple[list, dict]:
+    """The composed claims read (GR #1729): the journal's
+    standing claims, answered from the claim derivation
+    in one response — the derivation at the source,
+    shipped whole. The claims are the projection's rows
+    (the append that triggers the work effects them;
+    claiming.py), not a window of the log folded at read
+    time: there is no scan and no window, so no claim
+    stands beyond the read's span. The span states the
+    seq the derivation stands through — the journal's
+    head as read — and how many claims stand, so an
+    answer can be checked against its own numbers. A
+    store that raises on the read propagates: the route
+    answers the refusal named, never a partial
+    composition."""
+    claims = journal.standing_claims()
     span = {
-        "from_seq": floor,
-        "latest": latest,
-        "scanned": len(read.events),
-        "claim_events": len(events),
+        "derived_through": journal.count(),
+        "standing_claims": len(claims),
     }
-    return events, span
+    return claims, span
 
 
 FEED_ENVELOPE = "signaling-journal/1"
@@ -1621,36 +1607,36 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
                 self._send(200, {"deliveries": store.undelivered(desk or None)})
                 return
             if self.path.startswith("/claims"):
-                # The claims read, composed (GR #1691): one
+                # The claims read, composed (GR #1729): one
                 # request, the answer composed here from the
-                # store — see the module docstring. Token-
-                # gated like the tail; a journal that cannot
-                # answer the walk refuses named, in the
-                # health answer's form.
+                # journal's claim derivation — see the module
+                # docstring. Token-gated like the tail; a
+                # journal that cannot answer the derivation
+                # refuses named, in the health answer's form.
+                # A repo standing under the deployment's
+                # privacy marks contributes no claim rows:
+                # the claim names its holder, and a marked
+                # repo's movements are not served in any form.
                 if self._agent() is None:
                     self._send(401, {"error": "a valid per-agent publish token is required"})
                     return
-                query = urllib.parse.parse_qs(
-                    urllib.parse.urlparse(self.path).query)
-                scan = CLAIMS_SCAN
-                if query.get("scan"):
-                    try:
-                        scan = int(query["scan"][0])
-                    except ValueError:
-                        scan = CLAIMS_SCAN
-                scan = max(1, scan)
                 try:
-                    events, span = _claims_answer(journal, scan)
+                    claims, span = _claims_answer(journal)
                 except Exception as exc:
                     self._send(503, {
                         "error": f"the claims read cannot be composed: {exc}",
                     })
                     return
                 marks = current_marks()
+                claims = [
+                    claim for claim in claims
+                    if not marks.marks_repo(claim["repo"])
+                ]
+                span = {**span, "standing_claims": len(claims)}
                 self._send(200, {
-                    "events": [{"seq": seq, "event": privacy.censor_event(_served_event(ev), marks)} for seq, ev in events],
+                    "claims": claims,
                     "span": span,
-                    "latest": span["latest"],
+                    "latest": span["derived_through"],
                 })
                 return
             if self.path.startswith("/tail"):

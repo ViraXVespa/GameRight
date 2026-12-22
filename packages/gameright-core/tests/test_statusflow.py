@@ -353,8 +353,8 @@ class ComposedClaimsTests(unittest.TestCase):
         self.assertNotIn("Seat C", joined)
         self.assertNotIn("its Date: line is bad", joined)
         self.assertIn(
-            "1 lapsed, 0 released, 1 malformed, 0 unrecorded "
-            "and 0 scan-bounded", joined)
+            "1 lapsed, 0 released, 1 malformed and "
+            "0 unrecorded", joined)
         self.assertIn("claims-check", joined)
 
 

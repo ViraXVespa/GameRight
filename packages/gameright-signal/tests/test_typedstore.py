@@ -1,15 +1,19 @@
 """The typed store (GR #1565): the chain's facts in typed
-tables — issues, claims, deliveries, evaluations, and the
-desk and component registries — answered by query, in the
+tables — issues, deliveries, evaluations, and the desk
+and component registries — answered by query, in the
 journal's own database.
 
-The specimens: a board record tables whole and reads back in
-the sources' own shape with its claim standing folded in; a
-claim's take and release are the table's rows, not a re-read
-of comment text; a delivery is a row whose delivered mark is
-the acknowledgement; an evaluation's outcome stands in the
-store, refused and failed included; the drawn set derives
-from the registry, never from an enumeration taken by hand.
+The specimens: a board record tables whole and reads back
+in the sources' own shape; claim standing is NOT among
+the tables (GR #1729) — it is the journal's derivation,
+and the store's holders answer reads that derivation in
+the same database, so a board record's claim comments
+table nothing and a worker's start on the issue is what
+stands the claim; a delivery is a row whose delivered
+mark is the acknowledgement; an evaluation's outcome
+stands in the store, refused and failed included; the
+drawn set derives from the registry, never from an
+enumeration taken by hand.
 """
 
 from __future__ import annotations
@@ -23,6 +27,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from gameright.signal.envelope import make_event  # noqa: E402
+from gameright.signal.journal import SqliteJournal  # noqa: E402
 from gameright.signal.sources import CommentRecord, IssueRecord  # noqa: E402
 from gameright.signal.typedstore import StoreBoard, TypedStore, TypedStoreOpenLockTimeout  # noqa: E402
 
@@ -30,6 +36,17 @@ DSN_ENV = "GAMERIGHT_TEST_POSTGRES_DSN"
 
 R = "ViraXVespa/GameRight"
 T0 = 1_000_000.0
+
+
+def worker_event(kind: str, at: float, number: int, worker: str):
+    return make_event(
+        kind, occurred_at=at, observed_at=at, provenance="reported",
+        source_key=f"test:{kind}:{number}:{worker}:{at}",
+        ingress="test", repo="GameRight", worker=worker,
+        sub_contact="GameRight",
+        refs={"issue_ref": f"GameRight#{number}"},
+        summary=f"GameRight#{number} {kind}",
+    )
 
 
 def record(number: int, **kw) -> dict:
@@ -62,51 +79,44 @@ class TypedStoreTests(unittest.TestCase):
         ).fetchall()
         self.assertEqual([row[0] for row in label_rows], ["priority:high"])
 
-    def test_claims_fold_from_comment_grammar(self):
+    def test_board_text_tables_no_claim(self):
+        # GR #1729: a board record's claim comments are not
+        # folded into any table — claim standing is the
+        # journal's derivation, and the boundary tables the
+        # issue row alone.
         rec = record(9, comments=(
             CommentRecord(id="c1", author="ViraXVespa",
                           body="/claim\nAgent: seat-one\nRow: none — door:signal\nDate: 2026-12-20",
                           created_at=T0, updated_at=T0),
         ))
         self.store.table_issue_row(rec)
-        self.store.table_issue_claims(rec, claim_via="comment")
-        self.assertEqual(self.store.holders(R, 9), ["seat-one"])
-        # The board reads the standing claim as the claimed
-        # label — the comparison's grammar, answered by the
-        # table.
-        board = StoreBoard(self.store)
-        self.assertIn("claimed", board.issue(R, 9).labels)
-
-    def test_claim_release_ends_the_hold(self):
-        rec = record(9, comments=(
-            CommentRecord(id="c1", author="ViraXVespa",
-                          body="/claim\nAgent: seat-one\nDate: 2026-12-20",
-                          created_at=T0, updated_at=T0),
-            CommentRecord(id="c2", author="ViraXVespa",
-                          body="/release\nAgent: seat-one\nDate: 2026-12-20",
-                          created_at=T0 + 10, updated_at=T0 + 10),
-        ))
-        self.store.table_issue_row(rec)
-        self.store.table_issue_claims(rec, claim_via="comment")
         self.assertEqual(self.store.holders(R, 9), [])
-
-    def test_label_board_claim_stands_from_the_label(self):
-        rec = record(11, labels=("claimed",))
-        self.store.table_issue_row(rec)
-        self.store.table_issue_claims(rec, claim_via="label")
-        self.assertEqual(len(self.store.standing_claims()), 1)
-        rec2 = record(11, labels=())
-        self.store.table_issue_claims(rec2, claim_via="label")
         self.assertEqual(self.store.standing_claims(), [])
 
-    def test_comment_claim_tables_one_delivery_at_a_time(self):
-        self.store.table_issue_row(record(12))
-        self.store.table_comment_claim(
-            R, 12, "/claim\nAgent: seat-two\nDate: 2026-12-20", "ViraXVespa", T0)
-        self.assertEqual(self.store.holders(R, 12), ["seat-two"])
-        self.store.table_comment_claim(
-            R, 12, "an ordinary comment, no claim in it", "ViraXVespa", T0 + 1)
-        self.assertEqual(self.store.holders(R, 12), ["seat-two"])
+    def test_holders_answer_from_the_journal_derivation(self):
+        # The claim stands when the journal's triggering
+        # event lands — a worker's start on the issue,
+        # appended to the journal this store shares its
+        # database with — and the store's holders answer
+        # reads the derivation's rows, in this store's
+        # full-name repo form.
+        self.store.table_issue_row(record(9))
+        journal = SqliteJournal(Path(self._tmpdir.name) / "journal.db")
+        try:
+            journal.append(worker_event("worker.started", T0, 9, "seat-one"))
+            self.assertEqual(self.store.holders(R, 9), ["seat-one"])
+            self.assertEqual(
+                self.store.standing_claims(), [(R, 9, "seat-one")])
+            # The board reads the standing claim as the
+            # claimed label — the comparison's grammar,
+            # answered by the derivation.
+            board = StoreBoard(self.store)
+            self.assertIn("claimed", board.issue(R, 9).labels)
+            journal.append(
+                worker_event("worker.finished", T0 + 10, 9, "seat-one"))
+            self.assertEqual(self.store.holders(R, 9), [])
+        finally:
+            journal.close()
 
     def test_delivery_is_a_row_and_the_mark_is_the_ack(self):
         self.store.register_desk("GameRight", "chat-123")

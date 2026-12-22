@@ -1,12 +1,15 @@
-"""Routing as a query (GR #1565): the router's claim
-movements write through to the typed store's claims table in
-the act, and the routing question — who holds this issue —
-is one query over that table, read by any reader.
+"""Routing as a query (GR #1565, re-homed GR #1729): the
+routing question — who holds this issue — is one query
+over the journal's claim derivation, read by any reader.
+The router's own claim book is its stall machinery and
+writes no standing anywhere; the claim itself stands
+when the journal event that triggers the work lands.
 
-The specimen drives the router over a fixture board whose
-issue carries a complete §4.1 claim record: the take stands
-in the store when the router processes the claim event, the
-release clears it, and route_query reads both states.
+The specimen: a worker's start appended to the journal
+stands the claim in the derivation before any router
+runs; the router processing the board's claim events
+changes no standing; the worker's finish releases it,
+and route_query reads both states.
 """
 
 from __future__ import annotations
@@ -42,6 +45,16 @@ def claim_event(kind: str, at: float):
     )
 
 
+def worker_event(kind: str, at: float, worker: str):
+    return make_event(
+        kind, occurred_at=at, observed_at=at, provenance="reported",
+        source_key=f"test:{kind}:{worker}:{at}", ingress="test",
+        repo="GameRight", worker=worker, sub_contact="GameRight",
+        refs={"issue_ref": "GameRight#7"},
+        summary=f"GameRight#7 {kind}",
+    )
+
+
 class RouterStoreTests(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
@@ -62,15 +75,25 @@ class RouterStoreTests(unittest.TestCase):
         self.journal.close()
         self._tmpdir.cleanup()
 
-    def test_a_take_writes_through_and_a_release_clears_it(self):
-        self.journal.append(claim_event("claim.taken", T0))
-        self.router.process_available(T0)
+    def test_claim_standing_derives_from_the_journal(self):
+        # The trigger form stands the claim at append,
+        # before any router runs.
+        self.journal.append(worker_event("worker.started", T0, "seat-one"))
         self.assertEqual(self.store.holders(R, 7), ["seat-one"])
         answer = route_query(self.store, R, 7)
         self.assertTrue(answer["claimed"])
         self.assertEqual(answer["holders"], ["seat-one"])
 
-        self.journal.append(claim_event("claim.released", T0 + 60))
+        # The router processing the board's claim events
+        # writes no standing: its book is stall machinery.
+        # (The appended claim.taken names no holder, so the
+        # derivation adds its unnamed hold beside — never
+        # over — the live one.)
+        self.journal.append(claim_event("claim.taken", T0 + 30))
+        self.router.process_available(T0 + 30)
+        self.assertEqual(self.store.holders(R, 7), ["seat-one"])
+
+        self.journal.append(worker_event("worker.finished", T0 + 60, "seat-one"))
         self.router.process_available(T0 + 60)
         self.assertEqual(self.store.holders(R, 7), [])
         self.assertFalse(route_query(self.store, R, 7)["claimed"])
