@@ -1,0 +1,14 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/roadmapcheck.py"
+  },
+  "after": [
+    "4d879d7c95a4ca08c452a9c09e24ffa908d70c7f448b34207c23efc900c39ed1"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/roadmapcheck.py",
+    "bytes": 10664
+  }
+}
