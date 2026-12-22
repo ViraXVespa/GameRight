@@ -225,6 +225,7 @@ def run_setup(
     journal_backend: str = "sqlite",
     journal_dsn: str = "",
     guided: bool = False,
+    domain_init: bool = False,
 ) -> Found:
     # One publish token per deployment (GR #1659). Naming more
     # than one agent is the per-surface issue path: refuse it
@@ -316,6 +317,15 @@ def run_setup(
         # holders in the journal's claim events, and derives
         # no claim events in the adapter.
         "claim_boards": {},
+        # Corpus population at initialization (issue #1772):
+        # where a deployment declares this, its serve stands
+        # the domain schema on its Postgres database and
+        # populates each watched repo that stands
+        # unpopulated, before the endpoint serves — the
+        # boundary law's population case as the server's
+        # first act. Undeclared (the default), the serve
+        # behaves exactly as it did before the domain layer.
+        "domain_init": bool(domain_init),
         # The deployment's own declarations (the house-ism sweep's
         # cure, #951): the display timezone signal times render in
         # (UTC until a deployment declares its own), and the

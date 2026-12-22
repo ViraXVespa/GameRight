@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domaininit.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domaininit.py",
+    "bytes": 21359,
+    "raises": [
+      {
+        "from": null,
+        "to": 21359,
+        "reason": "GR #1772: the corpus-population build \u2014 domaininit.py and its suite are the build's new substance, and the signal component's forked heads (GR #1765's and GR #1766's concurrent raises) stand resolved in this act",
+        "issue": "#1772"
+      }
+    ]
+  }
+}

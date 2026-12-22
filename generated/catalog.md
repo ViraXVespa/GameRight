@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 217 commands · sha256: 22ae23873527df67fd67e192402ca30e93e875f2284440eb2b8c730975868288
+Producer: gameright 0.3.9 · registry: 218 commands · sha256: 23fa09db69b18b50f9129bf759fbf893f09457eb5f9e7a767106182e16a71360
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2389,6 +2389,18 @@ Arguments:
 - `--inbox` (option, str) — Signal inbox JSONL (default: the deployment's).
 - `--repos` (option, str) — Comma-separated repos — when given, the lost-waits census joins the measures.
 
+### `gameright signal populate`
+
+Corpus population at signal server initialization (issue #1772): the GitHub ingress's initialization act — one pass over the repository's two paginated endpoints (issues in all states, pull requests among them; issue comments whole), landing the corpus on the domain tables through the write side's own forms, with a manifest stating the measured cost. The boundary law's two cases are its whole charter: populate a new server (the default act, where the repo stands unpopulated), or catch up after an outage (--catch-up, the operator's explicit act). No per-question queries stand anywhere on the path, and no schedule repeats the pull.
+
+Arguments:
+
+- `--repo` (option, str) — The repo to populate, owner/name (without --deployment: the one repo; with --deployment and none named: every watched repo that stands unpopulated).
+- `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed.
+- `--deployment` (option, str) — Deployment directory: the domain home is its journal's Postgres database, and its claim boards judge the population's claim movements.
+- `--catch-up` (flag) — Pull even where the repo already stands populated — the outage case, the operator's explicit act. The pull is idempotent on the write side's natural keys, so a catch-up re-lands current state whole.
+- `--out` (option, str) — Write the manifest as JSON to this path (the lines print either way).
+
 ### `gameright signal privacy`
 
 Derive the per-repo privacy marks from GitHub (issue #1471): read each repo's own visibility and write the marks file the serve layer censors private repos by — the census rhythm's refresh act, never a hand-kept list.
@@ -2520,6 +2532,7 @@ Arguments:
 - `--flag-receiver` (option, str) — The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk).
 - `--journal-backend` (option, str) — Journal store: sqlite (the default) or postgres, the optional server backend (issue #1091).
 - `--journal-dsn` (option, str) — The Postgres DSN (with --journal-backend postgres); may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Written to deployment.json; never printed.
+- `--domain-init` (flag) — Declare corpus population at initialization (issue #1772): the deployment's serve stands the domain schema on its Postgres database and populates each watched repo that stands unpopulated, before the endpoint serves. Recorded as deployment.json's domain_init; a deployment on a non-Postgres journal cannot honour it and its serve refuses in plain words.
 
 ### `gameright signal staffing`
 

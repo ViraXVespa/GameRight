@@ -82,6 +82,7 @@ def setup_cmd(ctx) -> tuple[str, dict]:
         journal_backend=getattr(ctx.args, "journal_backend", None) or "sqlite",
         journal_dsn=getattr(ctx.args, "journal_dsn", None) or "",
         guided=guided,
+        domain_init=bool(getattr(ctx.args, "domain_init", False)),
     )
     return _emit(ctx, found)
 
@@ -166,6 +167,24 @@ def serve_cmd(ctx) -> tuple[str, dict]:
         # wake.
         from .github_live import GhCliSource
 
+        if config.get("domain_init"):
+            # Corpus population at initialization (GR #1772):
+            # the deployment declared it, so the domain
+            # schema stands and its watched repos stand
+            # populated before the endpoint serves — the
+            # boundary law's population case as the server's
+            # first act. A refusal stops the serve in plain
+            # words: a serve that believes itself initialized
+            # is never one that is not.
+            from .domaininit import DomainInitError, serve_initialization
+
+            try:
+                init_lines = serve_initialization(config, adapter_config)
+            except DomainInitError as refusal:
+                return _emit(ctx, Found(
+                    lines=[str(refusal)], status="FAIL",
+                    fields={"ok": False, "reason": "initialization refused"}))
+            ctx.out.extend(init_lines)
         live = GhCliSource()
         serve(config["journal"], config["tokens"], config["webhook_secret"], config["host"],
               int(config["port"]), adapter_config,
@@ -181,6 +200,96 @@ def serve_cmd(ctx) -> tuple[str, dict]:
             int(getattr(ctx.args, "port", 8790) or 8790),
         )
     return _emit(ctx, Found(lines=["server stopped"], status="INFO", fields={}))
+
+
+def populate_cmd(ctx) -> tuple[str, dict]:
+    """Corpus population at initialization (GR #1772):
+    the ingress's initialization act as an operator's
+    command — initialize the named repos on the domain
+    layer's Postgres database, or, under --catch-up, pull
+    a standing repo whole: the outage case, the
+    operator's explicit act. The DSN comes from --dsn,
+    from a deployment's Postgres journal, or from the
+    journal DSN's environment variable; it is never
+    printed."""
+    import os
+
+    from .domaininit import (
+        DomainInitError, GhCorpusFetcher, initialize, render_manifest,
+    )
+    from .journal import journal_backend_for
+    from .setup import DSN_ENV, mask_dsn
+
+    deployment = getattr(ctx.args, "deployment", None)
+    config: dict = {}
+    adapter_config = AdapterConfig()
+    dsn = getattr(ctx.args, "dsn", None) or ""
+    repos = _split(getattr(ctx.args, "repo", None) or "")
+    if deployment:
+        config = load_deployment(deployment)
+        adapter_config = AdapterConfig(
+            repos=tuple(config.get("repos", [])),
+            principal_login=config.get("principal_login", ""),
+            claim_boards=dict(config.get("claim_boards", {})),
+        )
+        if not repos:
+            repos = [str(repo) for repo in config.get("repos", [])]
+        journal_ref = str(config.get("journal", ""))
+        if not dsn and journal_backend_for(journal_ref) == "postgres":
+            dsn = journal_ref
+    if not dsn:
+        dsn = os.environ.get(DSN_ENV, "")
+    if not repos:
+        return _emit(ctx, Found(
+            lines=["name the repo to populate (--repo owner/name), "
+                   "or a deployment (--deployment DIR) whose watched "
+                   "repos populate"],
+            status="FAIL", fields={"ok": False}))
+    if not dsn or journal_backend_for(dsn) != "postgres":
+        return _emit(ctx, Found(
+            lines=["the domain layer stands on PostgreSQL: name its "
+                   "DSN (--dsn, a deployment on a Postgres journal, or "
+                   f"the {DSN_ENV} environment variable)"],
+            status="FAIL", fields={"ok": False}))
+    try:
+        import psycopg
+    except ImportError:
+        return _emit(ctx, Found(
+            lines=["psycopg is not installed — the postgres extra "
+                   "is the cure (gameright-signal[postgres])"],
+            status="FAIL", fields={"ok": False}))
+    catch_up = bool(getattr(ctx.args, "catch_up", False))
+    lines: list[str] = []
+    manifests: list[dict] = []
+    db = psycopg.connect(dsn)
+    try:
+        for repo in repos:
+            try:
+                manifest = initialize(
+                    db, repo, GhCorpusFetcher(), config=adapter_config,
+                    catch_up=catch_up)
+            except DomainInitError as refusal:
+                return _emit(ctx, Found(
+                    lines=[str(refusal)], status="FAIL",
+                    fields={"ok": False, "repo": repo}))
+            manifests.append(manifest)
+            lines.extend(render_manifest(manifest))
+    finally:
+        db.close()
+    out = getattr(ctx.args, "out", None)
+    if out:
+        Path(out).write_text(
+            json.dumps(manifests, indent=2) + "\n", encoding="utf-8")
+        lines.append(f"manifest written to {out}")
+    fields = {
+        "repos": len(manifests),
+        "acts": [m["act"] for m in manifests],
+        "requests_issued": sum(
+            m["cost"]["requests_issued"] for m in manifests
+            if m["act"] != "already-populated"),
+        "dsn": mask_dsn(dsn),
+    }
+    return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))
 
 
 def publish_cmd(ctx) -> tuple[str, dict]:

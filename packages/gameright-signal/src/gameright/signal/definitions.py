@@ -37,6 +37,19 @@ def register(registry: Registry) -> None:
             Arg("flag-receiver", help="The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk)."),
             Arg("journal-backend", help="Journal store: sqlite (the default) or postgres, the optional server backend (issue #1091)."),
             Arg("journal-dsn", help="The Postgres DSN (with --journal-backend postgres); may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Written to deployment.json; never printed."),
+            Arg("domain-init", kind="flag", help="Declare corpus population at initialization (issue #1772): the deployment's serve stands the domain schema on its Postgres database and populates each watched repo that stands unpopulated, before the endpoint serves. Recorded as deployment.json's domain_init; a deployment on a non-Postgres journal cannot honour it and its serve refuses in plain words."),
+        ),
+    ))
+    registry.register(_cmd(
+        "populate",
+        "Corpus population at signal server initialization (issue #1772): the GitHub ingress's initialization act — one pass over the repository's two paginated endpoints (issues in all states, pull requests among them; issue comments whole), landing the corpus on the domain tables through the write side's own forms, with a manifest stating the measured cost. The boundary law's two cases are its whole charter: populate a new server (the default act, where the repo stands unpopulated), or catch up after an outage (--catch-up, the operator's explicit act). No per-question queries stand anywhere on the path, and no schedule repeats the pull.",
+        "populate_cmd",
+        args=(
+            Arg("repo", help="The repo to populate, owner/name (without --deployment: the one repo; with --deployment and none named: every watched repo that stands unpopulated)."),
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: the domain home is its journal's Postgres database, and its claim boards judge the population's claim movements."),
+            Arg("catch-up", kind="flag", help="Pull even where the repo already stands populated — the outage case, the operator's explicit act. The pull is idempotent on the write side's natural keys, so a catch-up re-lands current state whole."),
+            Arg("out", help="Write the manifest as JSON to this path (the lines print either way)."),
         ),
     ))
     registry.register(_cmd(
