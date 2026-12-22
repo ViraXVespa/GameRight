@@ -1,0 +1,40 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/cisetup.py"
+  },
+  "after": [
+    "65c11ec9d7266388b3f0fffed1e262b18b217371389f7944b702e3be0ae5a98e"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/cisetup.py",
+    "bytes": 109133,
+    "raises": [
+      {
+        "from": 102783,
+        "to": 104975,
+        "reason": "the classify form in the CI generator and the deviation register's remainder records",
+        "issue": "#1734"
+      },
+      {
+        "from": 104975,
+        "to": 106496,
+        "reason": "GR #1747's own growth: the records module and its wiring, the verify read's materialization judgement, and the docs passages stating the new form",
+        "issue": "#1747"
+      },
+      {
+        "from": 104975,
+        "to": 107612,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
+      },
+      {
+        "from": 107612,
+        "to": 109133,
+        "reason": "Landing derivation for the merge-up over the resource-monitor and size-gates landings: main's file-form claims fold into the records",
+        "issue": "#1747"
+      }
+    ]
+  }
+}

@@ -69,6 +69,33 @@
 #                    published judge's reader refusing a
 #                    setting it does not know, ended with the
 #                    home-form landing (issue #902)
+#   gate: on|off     docs-size / file-cap / script-cap only:
+#                    the check's gate state (issue #1751) —
+#                    off leaves the check measuring and
+#                    reporting in full and takes only its
+#                    power to fail a run, on every surface
+#                    the declaration reaches (the umbrella's
+#                    tally, the standalone commands, the
+#                    baselines read, and the CI jobs
+#                    `gameright setup ci` generates for the
+#                    plain checks). on (the default) is the
+#                    standing blocking form. This tree
+#                    declares off for all three checks, for
+#                    the design recreation's window (the
+#                    Author's direction, 2026-12-21, issue
+#                    #1751): the recreation moves sizes
+#                    deliberately, and the gates stand down
+#                    while it runs so no landing pays a
+#                    re-bank tax for growth the recreation
+#                    intends — the judges keep measuring
+#                    throughout, and the size-sweep trigger
+#                    keeps its thresholds and keeps
+#                    recording crossings. The window ends
+#                    on the Author's word that the recreation
+#                    is finished; the re-enable is this
+#                    declaration's flip (gate: on, or the
+#                    keys removed) and a regeneration
+#                    (`gameright setup ci --force`).
 #   limit: N         docs-size only: its byte limit for this tree
 #   tiers:           docs-size only: named budgets by kind of
 #                    doc — each tier a limit and the path
@@ -151,11 +178,17 @@ checks:
     # #912): judged against the docs baseline as it stands at
     # origin/main, the working file read only as claims.
     change-base: origin/main
+    # The gate stands down for the design recreation's
+    # window (issue #1751, the header's note): measured,
+    # not blocking, until the Author's word ends it.
+    gate: off
   file-cap:
     change-base: origin/main
+    gate: off
   floor-check:
   script-cap:
     change-base: origin/main
+    gate: off
   gd-load:
   diff-drift:
     classes: [drift]

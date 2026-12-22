@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from gameright.core.found import _subset_scan_problem, parse_routes
+from gameright.core.found import Found, _subset_scan_problem, parse_routes
 
 from .docssize import DOCS_SIZE_BYTES
 
@@ -136,9 +136,13 @@ CHECK_JOBS = {
 # limit, declare docs-size tiers (issue #279), state a
 # check always-run (issue #747: the tree's always-run set — the
 # check runs on every change set, its trigger no longer deciding),
-# and declare docs-size components for the size checks'
+# declare docs-size components for the size checks'
 # component tier (issue #748; file-cap's components live in
-# design/routes.yaml, beside its file types).
+# design/routes.yaml, beside its file types), and stand a
+# size check's gate down (issue #1751: `gate: off` on
+# docs-size, file-cap or script-cap — the check measures and
+# reports in full, and its failure fails no run, on every
+# surface the declaration reaches).
 DEFAULT_PROVE_RULES: dict[str, dict] = {
     "script-cap": {"classes": ()},
     "gd-load": {"classes": ()},
@@ -170,6 +174,7 @@ _RULE_ENTRY_KEYS = (
     "components",
     "baseline-base",
     "change-base",
+    "gate",
 )
 
 # The checks whose ruleset entry may carry a `baseline-base`
@@ -180,7 +185,16 @@ _RULE_ENTRY_KEYS = (
 # on any other check is refused, in the allow/tiers shape.
 # The same three checks carry a `change-base` declaration
 # (issue #873): the ref their change judgement anchors on,
-# the pull-request form's anchor.
+# the pull-request form's anchor. And the same three carry
+# a `gate` declaration (issue #1751): the size checks are
+# the checks a tree can stand down as gates — `gate: off`
+# leaves the check measuring and reporting in full, and
+# takes only its power to fail a run, everywhere the check
+# gates (the umbrella's tally, the standalone command's
+# verdict, the baselines read's member verdicts, and the
+# generated CI jobs the generator wires from the same
+# declaration). No other check carries a gate declaration:
+# a general failure-silencer is not the setting's shape.
 _BASELINE_BASE_CHECKS = ("docs-size", "file-cap", "script-cap")
 
 # The checks whose ruleset entry may carry an `allow` list
@@ -221,6 +235,7 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
         "components": tuple(DEFAULT_PROVE_RULES[name].get("components", ())),
         "baseline_base": None,
         "change_base": None,
+        "gate": "on",
     }
     if not isinstance(spec, dict):
         return None, (
@@ -228,7 +243,7 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
             f"{spec!r}, not a mapping of settings — write it as a "
             "mapping (enabled / when / classes / limit / tiers / "
             "allow / always / components / baseline-base / "
-            "change-base), or as "
+            "change-base / gate), or as "
             "an empty entry to keep the defaults"
         )
     for key in spec:
@@ -237,7 +252,8 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
                 f"{PROVE_RULES_FILE}: check {name!r} declares "
                 f"{key!r}, which is not a prove-rules setting (the "
                 "settings are enabled, when, classes, limit, tiers, "
-                "allow, always, components, baseline-base, change-base)"
+                "allow, always, components, baseline-base, change-base, "
+                "gate)"
             )
     if "enabled" in spec:
         raw = str(spec["enabled"]).strip().lower()
@@ -384,6 +400,25 @@ def _rules_entry(name: str, spec: object) -> tuple[dict | None, str]:
                 "whose baselines the change is judged against"
             )
         entry["change_base"] = raw.strip()
+    if "gate" in spec:
+        if name not in _BASELINE_BASE_CHECKS:
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} declares a "
+                "gate, but only docs-size, file-cap and "
+                "script-cap carry a gate the configuration can "
+                "stand down — their size verdicts are the ones "
+                "a tree can declare measured-not-blocking; move "
+                "the declaration to one of those checks"
+            )
+        raw = str(spec["gate"]).strip().lower()
+        if raw not in ("on", "off"):
+            return None, (
+                f"{PROVE_RULES_FILE}: check {name!r} sets gate "
+                f"to {spec['gate']!r} — write on or off (off: "
+                "the check still measures and reports in full, "
+                "and its failure no longer fails a run)"
+            )
+        entry["gate"] = raw
     return entry, ""
 
 
@@ -524,15 +559,68 @@ def _rules_tiers(spec: object) -> tuple[tuple | None, str]:
     return tuple(tiers), ""
 
 
+def gate_off(root: Path, name: str) -> bool:
+    """Whether the tree's ruleset stands check ``name``'s gate
+    down (issue #1751): the entry's declared `gate: off`, read
+    through the one ruleset reader. A tree with no ruleset
+    stands no gate down, and a ruleset that cannot be read
+    stands none down either — the declaration must read clean
+    to take a gate off, so a broken declaration fails toward
+    blocking, never toward silence (the umbrella refuses over
+    an unreadable ruleset outright; the standalone surfaces
+    that consult this helper keep their standing verdicts
+    and simply never stand a gate down they cannot read)."""
+    rules, problem = prove_ruleset(root)
+    if problem or rules is None:
+        return False
+    entry = rules.get(name)
+    return bool(entry and entry.get("gate") == "off")
+
+
+def measured_not_blocking(found: Found, name: str) -> Found:
+    """``found`` with check ``name``'s gate stood down (issue
+    #1751): the check's lines stand whole — the measurement
+    is the record — and a closing line names the
+    configuration that stands the gate down, so the green
+    reads as off-by-configuration, never as a pass the check
+    earned or a failure skipped by hand. The status becomes
+    PASS and the fields carry the measured verdict beside
+    the gate's state. A found that did not fail stands as it
+    is: there is no failure for the gate to stand down. A
+    refusal stands as it is too: an ``error`` field means
+    the instrument never judged, and the setting stands
+    down size verdicts, not the instrument — a check that
+    cannot judge at all still fails."""
+    if found.status != "FAIL" or "error" in found.fields:
+        return found
+    return Found(
+        lines=[
+            *found.lines,
+            f"{name}: the failure above is measured, not "
+            f"blocking — the tree's prove ruleset declares "
+            f"gate: off for {name} ({PROVE_RULES_FILE}), so "
+            "the check stands off by configuration, not "
+            "skipped by hand; its measurements stand as "
+            "reported.",
+        ],
+        status="PASS",
+        fields={**found.fields, "gate": "off", "measured_status": "FAIL"},
+    )
+
+
 def prove_ruleset(root: Path) -> tuple[dict | None, str]:
     """(ruleset, problem) for a tree's design/prove_rules.yaml.
 
     The ruleset is the default ruleset with the file's per-check
     overrides merged over it, keyed by check name; each entry is
     {enabled, when, classes, limit, tiers, allow, always,
-    components, baseline_base, change_base} (when/limit/
+    components, baseline_base, change_base, gate} (when/limit/
     baseline_base/change_base
-    None when the check or the file does not set them; tiers is
+    None when the check or the file does not set them; gate is
+    the check's gate state, "on" unless a size check (docs-size
+    / file-cap / script-cap) declares `gate: off` (issue
+    #1751) — off leaves the check measuring and reporting in
+    full and takes only its power to fail a run; tiers is
     docs-size's declared tier tuple, empty when undeclared;
     allow is diff-drift's confessed file|symbol pairs, empty
     when undeclared; always is the check's always-run

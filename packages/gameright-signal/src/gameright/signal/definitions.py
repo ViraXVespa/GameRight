@@ -278,3 +278,73 @@ def register(registry: Registry) -> None:
             Arg("deployment", help="Deployment directory (reads its token file)."),
         ),
     ))
+    registry.register(_cmd(
+        "queue-resources",
+        "List the resource queue system's config entries (issue #1726): each resource, its cap, its setting, and the classes it accepts.",
+        "queue_resources_cmd",
+        args=(
+            Arg("config", help="Queue config JSON (default: the packaged entries — the GPU and heavy-CPU resources)."),
+        ),
+    ))
+    registry.register(_cmd(
+        "queue-submit",
+        "Submit one job to a resource's queue (issue #1726). The payload stands complete at entry or the submit refuses, naming the bad value; --wait waits on the job and reports its outcome.",
+        "queue_submit_cmd",
+        args=(
+            Arg("config", help="Queue config JSON (default: the packaged entries)."),
+            Arg("resource", required=True, help="The resource entry's name, e.g. gpu or heavy-cpu."),
+            Arg("title", required=True, help="The job's title — the work the queue is holding."),
+            Arg("by", required=True, help="The submitter the record names."),
+            Arg("job-class", required=True, help="The job's declared class; the entry's config names the classes it accepts."),
+            Arg("job-command", help="The job's command, run through the platform shell. (Named job-command: the CLI's own grammar holds the bare word.)"),
+            Arg("cwd", help="The job's working directory; it must stand at submit."),
+            Arg("issue", help="The issue the job serves, e.g. DepthDriver#2340."),
+            Arg("door", help="The door the job serves — the job's address is its door.job."),
+            Arg("priority", type="int", default=0, help="A higher number admits ahead of lower ones (default 0: strict submission order)."),
+            Arg("wait", kind="flag", help="Admit and wait on the job, reporting its outcome and exit code."),
+            Arg("timeout", type="float", help="The wait's bound in seconds (default: no bound)."),
+        ),
+    ))
+    registry.register(_cmd(
+        "queue-status",
+        "A resource queue's face (issue #1726): its setting stated, its tenant and waiting named — or, with --job, one job's record.",
+        "queue_status_cmd",
+        args=(
+            Arg("config", help="Queue config JSON (default: the packaged entries)."),
+            Arg("resource", required=True, help="The resource entry's name."),
+            Arg("job", help="One job id: read its record instead of the queue's face."),
+        ),
+    ))
+    registry.register(_cmd(
+        "queue-wait",
+        "Wait on one job in a resource's queue (issue #1726) and report its outcome; the fields carry the wait's exit code in the laptop queue's discipline (0 succeeded, the job's own code on failure, 3 refused, 2 timeout or unknown).",
+        "queue_wait_cmd",
+        args=(
+            Arg("config", help="Queue config JSON (default: the packaged entries)."),
+            Arg("resource", required=True, help="The resource entry's name."),
+            Arg("job", required=True, help="The job id to wait on."),
+            Arg("timeout", type="float", help="The wait's bound in seconds (default: no bound)."),
+            Arg("tail", type="int", default=0, help="Lines of the job's log to print at the end (default 0)."),
+        ),
+    ))
+    registry.register(_cmd(
+        "queue-run",
+        "One runner pass over a resource's queue (issue #1726): admit queued jobs while the entry's cap leaves room. --serve keeps the runner standing, passing on its interval.",
+        "queue_run_cmd",
+        args=(
+            Arg("config", help="Queue config JSON (default: the packaged entries)."),
+            Arg("resource", required=True, help="The resource entry's name."),
+            Arg("serve", kind="flag", help="Keep passing until interrupted."),
+            Arg("interval", type="float", default=2.0, help="Seconds between passes under --serve (default 2)."),
+        ),
+    ))
+    registry.register(_cmd(
+        "queue-monitor",
+        "The Resource Monitor's read (issue #1726): the fold over the journal's resource.* events — each resource's tenant, waiting, and last outcome, as a prepared view.",
+        "queue_monitor_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory (for the journal)."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("resource", help="One resource to read (default: every resource the fold holds)."),
+        ),
+    ))

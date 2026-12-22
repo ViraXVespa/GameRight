@@ -1,0 +1,52 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "5782c236792d236ed59395a2264e5d6a8d973cf3502d11b59798247c5d924cb7"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1412302,
+    "raises": [
+      {
+        "from": 1319315,
+        "to": 1352639,
+        "reason": "prove",
+        "issue": "#1563"
+      },
+      {
+        "from": 1352639,
+        "to": 1353790,
+        "reason": "tests for the prove readers: trailing-comment scalars grow test_found.py, test_diffsemantics.py, and the core and prove totals (GR #1254); the .coupling exclusion grows test_prove.py and the godot total (GR #1289); module-form always_run grows the rest of the prove total (GR #1316)",
+        "issue": "#1254"
+      },
+      {
+        "from": 1353790,
+        "to": 1393990,
+        "reason": "GR #1747's own growth: the records module and its wiring, the verify read's materialization judgement, and the docs passages stating the new form",
+        "issue": "#1747"
+      },
+      {
+        "from": 1393990,
+        "to": 1396821,
+        "reason": "CI cures for the derived-files landing: the registry surface's earning follows the unversioned MCP catalogue, the registry comment's scoping line stands whole, and diff-drift exempts a declared generated output's untracking from removal",
+        "issue": "#1747"
+      },
+      {
+        "from": 1353790,
+        "to": 1369271,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
+      },
+      {
+        "from": 1396821,
+        "to": 1412302,
+        "reason": "Landing derivation for the merge-up over the resource-monitor and size-gates landings: main's file-form claims fold into the records",
+        "issue": "#1747"
+      }
+    ]
+  }
+}

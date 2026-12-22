@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-godot/src/gameright/godot/prove.py"
+  },
+  "after": [
+    "4b6de0a62b81af9f462ae301afbb7d1c2ca5f09e5ead0162552a0ed7d6047a74"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/src/gameright/godot/prove.py",
+    "bytes": 50014,
+    "raises": [
+      {
+        "from": 49759,
+        "to": 50014,
+        "reason": "the size-gate setting's own build: generator, ruleset, prove surfaces, docs and tests (issue #1751)",
+        "issue": "#1751"
+      }
+    ]
+  }
+}

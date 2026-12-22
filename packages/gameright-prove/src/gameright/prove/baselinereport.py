@@ -31,6 +31,19 @@ adjudications, as a read), and --assemble-ledger REF
 performs the landing assembly against the ref (the
 records appended, or the refusal). A tree carrying no
 ledger is told nothing was owed, in an INFO.
+
+A member whose owning check's gate the tree's prove
+ruleset stands down (issue #1751: `gate: off` on the
+check's entry) keeps its verdict in the read — bankable
+and raise stand named in full, and the fields' tallies
+stay the measurement's own — and its non-currency does
+not fail the read: the line after its verdict names the
+configuration, and the run's fields carry the members
+under gate_off. A defect or an unjudged member still
+fails the read under a stood-down gate: those are the
+instrument failing to measure, not a size verdict, and
+measurement is what stays on. The save forms are acts,
+not gates, and stand exactly as they stood.
 """
 from __future__ import annotations
 
@@ -47,6 +60,7 @@ from .baselines import (
     assemble_ledger as _assemble_ledger,
     ledger_base_problems,
 )
+from .ruleset import PROVE_RULES_FILE, prove_ruleset
 
 _HEADS = {
     "current": (
@@ -218,6 +232,19 @@ def baselines_report(
     fields: dict = {"baselines": len(standing)}
     if landing_with is not None:
         fields["landing_with"] = landing_with
+    # The members whose owning check's gate the tree's
+    # ruleset stands down (issue #1751): their bankable /
+    # raise verdicts are measured, not blocking, in the
+    # read form. An unreadable ruleset stands no gate
+    # down — the docs member's own judge refuses over it
+    # as a defect in that case, in its own words.
+    rules, _rules_problem = prove_ruleset(root)
+    gate_offs = {
+        check
+        for check, _rel in standing
+        if rules is not None and rules.get(check, {}).get("gate") == "off"
+    }
+    gate_off_members: list[str] = []
     tally = {"current": 0, "bankable": 0, "raise": 0, "defect": 0, "unjudged": 0}
     saved = refused = 0
     clean = True
@@ -229,7 +256,17 @@ def baselines_report(
         fields[key] = verdict
         lines += _member_lines(check, rel, judged, verdict, counts)
         if not save:
-            clean = clean and verdict == "current"
+            if verdict in ("bankable", "raise") and check in gate_offs:
+                gate_off_members.append(check)
+                lines.append(
+                    f"{check}: gate off by configuration "
+                    f"({PROVE_RULES_FILE}) — the verdict above "
+                    "is measured, not blocking; this "
+                    "baseline's non-currency does not fail "
+                    "the read."
+                )
+            else:
+                clean = clean and verdict == "current"
             continue
         if landing_with is None and verdict == "current":
             lines.append(f"{check}: nothing to bank; no save run.")
@@ -307,6 +344,8 @@ def baselines_report(
                     "fixed point before writing."
                 )
     fields.update(tally)
+    if gate_off_members:
+        fields["gate_off"] = ",".join(gate_off_members)
     if save:
         fields.update({"saved": saved, "refused": refused})
     return Found(lines=lines, status="PASS" if clean else "FAIL", fields=fields)

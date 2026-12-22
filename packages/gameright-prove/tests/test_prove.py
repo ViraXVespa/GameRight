@@ -35,6 +35,7 @@ from gameright.prove.prove import (
     prove_ruleset,
     selftests_run,
 )
+from gameright.prove.ruleset import gate_off, measured_not_blocking
 
 
 def _full_surface() -> bool:
@@ -3028,6 +3029,133 @@ class ProveRulesetTests(unittest.TestCase):
                 rules, problem = prove_ruleset(self.root)
                 self.assertIsNone(rules)
                 self.assertIn(needle, problem)
+
+    def test_gate_declared_per_size_check(self):
+        # Issue #1751: the gate state — a per-check `gate`
+        # on exactly the size checks, standing at "on"
+        # unless a size check declares it off.
+        self._rules(
+            "checks:\n"
+            "  file-cap:\n"
+            "    gate: off\n"
+            "  docs-size:\n"
+            "    gate: off\n"
+        )
+        rules, problem = prove_ruleset(self.root)
+        self.assertEqual(problem, "")
+        self.assertEqual(rules["file-cap"]["gate"], "off")
+        self.assertEqual(rules["docs-size"]["gate"], "off")
+        self.assertEqual(rules["script-cap"]["gate"], "on")
+        self.assertEqual(rules["contracts"]["gate"], "on")
+
+    def test_gate_refused_where_no_check_takes_it(self):
+        for text, needle in (
+            (
+                "checks:\n  contracts:\n    gate: off\n",
+                "only docs-size, file-cap and script-cap carry a gate",
+            ),
+            (
+                "checks:\n  file-cap:\n    gate: maybe\n",
+                "write on or off",
+            ),
+        ):
+            with self.subTest(needle=needle):
+                self._rules(text)
+                rules, problem = prove_ruleset(self.root)
+                self.assertIsNone(rules)
+                self.assertIn(needle, problem)
+
+    def test_gate_off_reads_the_declaration(self):
+        self.assertFalse(gate_off(self.root, "file-cap"))
+        self._rules("checks:\n  file-cap:\n    gate: off\n")
+        self.assertTrue(gate_off(self.root, "file-cap"))
+        self.assertFalse(gate_off(self.root, "docs-size"))
+
+    def test_measured_not_blocking_wraps_a_measured_failure(self):
+        found = Found(
+            lines=["OVER\tsrc/big.py\t200 over the cap"],
+            status="FAIL",
+            fields={"checked": 3},
+        )
+        wrapped = measured_not_blocking(found, "file-cap")
+        self.assertEqual(wrapped.status, "PASS")
+        self.assertEqual(wrapped.fields["gate"], "off")
+        self.assertEqual(wrapped.fields["measured_status"], "FAIL")
+        self.assertEqual(wrapped.fields["checked"], 3)
+        self.assertEqual(wrapped.lines[0], found.lines[0])
+        self.assertIn("measured, not blocking", wrapped.lines[-1])
+        self.assertIn("off by configuration", wrapped.lines[-1])
+
+    def test_measured_not_blocking_stands_a_refusal_down(self):
+        # A refusal is the instrument never judging: the
+        # gate stands down size verdicts, not the
+        # instrument, so an errored found stays a FAIL.
+        found = Found(
+            lines=["nothing was judged"],
+            status="FAIL",
+            fields={"error": "change-base-without-tiers"},
+        )
+        self.assertIs(measured_not_blocking(found, "docs-size"), found)
+        passing = Found(lines=["fine"], status="PASS", fields={})
+        self.assertIs(measured_not_blocking(passing, "docs-size"), passing)
+
+    def test_gate_off_umbrella_carries_the_failure_apart(self):
+        # Issue #1751 under the umbrella: docs-size fails
+        # its door tier, its gate stands down by
+        # configuration, and the run's verdict carries the
+        # failure apart — measured, not blocking — while
+        # the one standing failure (catalogs, its gate on)
+        # still fails the run and keeps its class.
+        self._rules(
+            "checks:\n"
+            "  docs-size:\n"
+            "    gate: off\n"
+            "    tiers:\n"
+            "      door:\n"
+            "        limit: 10\n"
+            '        when: ["README.md"]\n'
+        )
+        found = prove_diff(self.root, timeout=60)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertIn(
+            "check docs-size: FAIL (gate off by configuration"
+            " — measured, not blocking)",
+            found.lines,
+        )
+        self.assertEqual(found.fields["gate_off"], "docs-size")
+        self.assertEqual(found.fields["failed"], 1)
+        self.assertIn("check catalogs: FAIL (drift)", found.lines)
+        self.assertTrue(
+            any(
+                line.startswith("gate off by configuration: docs-size")
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_gate_off_umbrella_green_when_nothing_standing_fails(self):
+        # The same tree with the one standing failure
+        # disabled: the gate-off failure alone leaves the
+        # run green, its measurement printed in full.
+        self._rules(
+            "checks:\n"
+            "  catalogs:\n"
+            "    enabled: false\n"
+            "  docs-size:\n"
+            "    gate: off\n"
+            "    tiers:\n"
+            "      door:\n"
+            "        limit: 10\n"
+            '        when: ["README.md"]\n'
+        )
+        found = prove_diff(self.root, timeout=60)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["failed"], 0)
+        self.assertEqual(found.fields["gate_off"], "docs-size")
+        self.assertTrue(
+            any("(tier door, budget 10)" in line for line in found.lines),
+            found.lines,
+        )
 
     def test_umbrella_carries_declared_baseline_base(self):
         # The declared ref reaches the selected check: this

@@ -693,6 +693,26 @@ check, or an empty entry, keeps its default. Each entry takes:
   (issue #912), so no branch banks a baseline here: a change's
   growth stands as a claim under its issue, and the landing
   derivation writes the landed baseline.
+- `gate: off` — docs-size / file-cap / script-cap only: the
+  check's gate stood down by configuration (issue #1751).
+  The check still runs everywhere it ran and reports in
+  full — measurement stays on — and its failure fails no
+  run: the umbrella carries it apart from its tally and
+  names it on the verdict line, the standalone commands
+  report it as measured-not-blocking, the baselines read
+  carries a stood-down member's non-currency the same way,
+  and `gameright setup ci` wires the check's plain job as
+  continue-on-error under a comment naming the
+  declaration. It is the temporary form, declared for a
+  window the tree names (a design recreation, say):
+  standing the gate back up is the flip to `gate: on` (or
+  removing the key) and a regeneration. A defect — the
+  check unable to judge at all — still fails: the setting
+  stands down size verdicts, not the instrument. This tree
+  declares `gate: off` for all three checks for the design
+  recreation's window (the Author's direction, 2026-12-21);
+  its own ruleset header carries the window's terms and
+  the re-enable.
 
 ```yaml
 checks:

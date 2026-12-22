@@ -154,6 +154,26 @@ never do — because gated jobs answer run for every
 non-PR event the trigger admits, and the workflow's
 shape around them is part of the form.
 
+A tree may stand a size check's gate down in the same
+ruleset (issue #1751: `gate: off` on the same three
+entries). The declaration is the tree's configuration,
+not a workflow edit: the generator reads it (cisetup's
+read_gate_offs, on the baseline bases' subset-parse
+terms) and wires the non-blocking form — a plain job
+whose check stands down carries its check step as
+continue-on-error under a comment naming the
+declaration, so the check runs and its measurement
+prints while its failure fails no run; the prove job
+carries a comment naming the stood-down checks, the
+umbrella itself reading the declaration at run time
+and carrying a stood-down check's failure apart from
+its tally. The checks' own verdicts read the same
+declaration on every other surface (the standalone
+commands, the baselines read), so the generated form
+and the local form are one configuration read two ways,
+and standing a gate back up is the declaration's flip:
+the next regeneration wires the blocking form again.
+
 A tree may declare a baseline base per baseline check in
 its prove ruleset (issue #828: `baseline-base` on the
 docs-size / file-cap / script-cap entries — the checks
@@ -439,6 +459,49 @@ NO_JOB_COMMENTS = {
 }
 
 
+def _gate_off_comment(check: str) -> list[str]:
+    """The comment a gate-off job carries (issue #1751):
+    the scoping named in place, in the no-job comments'
+    shape — the tree's declaration stands the check's
+    gate down, the check still runs and reports, and the
+    step's continue-on-error is the wiring of that
+    declaration, so a reader of the workflow sees the
+    configuration, not a job that mysteriously passes."""
+    return [
+        f"  # The {check} gate stands down by configuration (issue",
+        "  # #1751): the tree's prove ruleset declares gate: off for",
+        f"  # {check} (design/prove_rules.yaml), so the check below",
+        "  # runs and reports in full — its measurement is the",
+        "  # record — and its step is continue-on-error: its failure",
+        "  # fails no run while the declaration stands. The check's",
+        "  # own verdict reads the same declaration. Standing the",
+        "  # gate back up is the declaration's flip (gate: on, or",
+        "  # the entry removed); the next regeneration then wires",
+        "  # the blocking form again.",
+    ]
+
+
+def _prove_gate_off_comment(checks: list[str]) -> list[str]:
+    """The comment the prove job carries when the tree
+    stands size gates down (issue #1751): the umbrella
+    reads the declaration itself at run time — no flag
+    rides its command — so the comment is the wiring's
+    record in the workflow: which checks stand down, and
+    what their failures mean while they do."""
+    named = ", ".join(checks)
+    return [
+        "  # Size gates stood down by configuration (issue #1751):",
+        "  # the tree's prove ruleset declares gate: off for",
+        f"  # {named} (design/prove_rules.yaml). The umbrella",
+        "  # below reads the declaration itself: a stood-down",
+        "  # check still runs and reports in full, and its failure",
+        "  # is carried apart from the run's tally — measured, not",
+        "  # blocking — while the declaration stands. Standing a",
+        "  # gate back up is the declaration's flip; the next",
+        "  # regeneration then drops this comment.",
+    ]
+
+
 def _plain_job(
     job: str,
     step_name: str,
@@ -449,6 +512,7 @@ def _plain_job(
     board_read: bool = False,
     full_history: bool = False,
     platform: str | None = None,
+    gate_off: bool = False,
 ) -> list[str]:
     # A plain tree check: it runs on every event the trigger
     # admits — pull requests, pushes to the default branch,
@@ -462,9 +526,12 @@ def _plain_job(
         return _gated_job(
             job, step_name, command, form,
             board_read=board_read, full_history=full_history,
-            platform=platform,
+            platform=platform, gate_off=gate_off,
         )
-    lines = [
+    lines = []
+    if gate_off:
+        lines += _gate_off_comment(job)
+    lines += [
         f"  {job}:",
         *_job_setup_steps(form, full_history=full_history, platform=platform),
     ]
@@ -480,6 +547,8 @@ def _plain_job(
     lines.append(f"      - name: {step_name}")
     if subcommand is not None:
         lines.append(_carried_if(subcommand))
+    if gate_off:
+        lines.append("        continue-on-error: true")
     lines += _run_lines(command)
     return lines
 
@@ -563,6 +632,7 @@ def _gated_job(
     board_read: bool = False,
     full_history: bool = False,
     platform: str | None = None,
+    gate_off: bool = False,
 ) -> list[str]:
     """A plain job under the tree's guard gate (issue #806).
 
@@ -580,7 +650,10 @@ def _gated_job(
     """
     guard = guard_name(job)
     display = step_name.removeprefix("Check the ").removeprefix("Check ")
-    lines = [
+    lines = []
+    if gate_off:
+        lines += _gate_off_comment(job)
+    lines += [
         f"  {job}:",
         *_runner_lines(platform),
     ]
@@ -654,6 +727,8 @@ def _gated_job(
         )
     else:
         lines.append(GATE_IF)
+    if gate_off:
+        lines.append("        continue-on-error: true")
     if board_read:
         lines += [
             "        env:",
@@ -1677,6 +1752,7 @@ def render_workflow(
     platform: str | None = None,
     default_branch: str = "main",
     verify: bool = False,
+    gate_offs: frozenset[str] | None = None,
 ) -> str:
     """The workflow text for a surface set, as `version` generates it.
 
@@ -1703,7 +1779,16 @@ def render_workflow(
     caller's word that the tree carries a surface with a
     render (issue #1307): the generated-surfaces job, the
     one verify-only read over every declared surface,
-    stands after the per-surface jobs.
+    stands after the per-surface jobs. ``gate_offs`` is
+    the caller's read of the tree's gate declarations
+    (issue #1751, cisetup's read_gate_offs): the size
+    checks the tree's prove ruleset stands down as gates.
+    A stood-down check's plain job carries its step as
+    continue-on-error under the declaration's comment,
+    and the prove job carries a comment naming the
+    stood-down checks the umbrella will carry apart —
+    the umbrella reads the declaration itself at run
+    time, so no flag rides its command.
     """
     gated = gated_surfaces(surfaces, guards, form)
     unwired = unwired_surfaces(surfaces, form)
@@ -1781,6 +1866,13 @@ def render_workflow(
         elif key == "changelog":
             lines += _changelog_job(form, platform)
         elif key == "prove":
+            off_here = [
+                check
+                for check in BASELINE_BASE_CHECKS
+                if check in (gate_offs or frozenset())
+            ]
+            if off_here:
+                lines += _prove_gate_off_comment(off_here)
             lines += _prove_job(
                 form,
                 _common_baseline_base(baseline_bases, surfaces),
@@ -1814,6 +1906,7 @@ def render_workflow(
                 board_read=board_read,
                 full_history=bool(base or change),
                 platform=platform,
+                gate_off=key in (gate_offs or frozenset()),
             )
         lines.append("")
     if verify:
