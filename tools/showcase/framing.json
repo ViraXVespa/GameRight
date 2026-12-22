@@ -540,6 +540,9 @@
     "signal publish": {
       "produces": "One movement event, published: to a deployment's endpoint with the deployment's one publish token (the server stamps the ingress from the token it accepted; the surface names itself with --desk and --worker), or straight into a journal file."
     },
+    "signal populate": {
+      "produces": "A repository's corpus landed on a fresh signal server: the pull's manifest — what was pulled, over how many pages, at what measured cost, and its counts reconciled — with the corpus standing in the domain tables through the write side's own forms."
+    },
     "signal serve": {
       "produces": "The deployment's publish endpoint, running: token-authenticated event intake, the GitHub webhook receiver, the journal's live tail read, and the health route."
     },

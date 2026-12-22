@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_surfacemonitor.py"
+  },
+  "after": [
+    "74952f42f08ea718babfd8b1417f741d03df761af2a25c6c79ad35978a77e16a"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_surfacemonitor.py",
+    "bytes": 17629,
+    "raises": [
+      {
+        "from": null,
+        "to": 12351,
+        "reason": "New files over the cap: the Surface Monitor module and its test suite, landed as one build",
+        "issue": "#1724"
+      },
+      {
+        "from": 12351,
+        "to": 17629,
+        "reason": "GR #1772 merge-up: GR #1732's landed growth in the Surface Monitor module and its suite, composed on the merged tree and recorded record by record under the current pair",
+        "issue": "#1772"
+      }
+    ]
+  }
+}

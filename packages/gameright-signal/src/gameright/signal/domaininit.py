@@ -1,0 +1,495 @@
+"""Corpus population at initialization (GR #1772): the
+GitHub ingress's initialization act.
+
+The Author's direction, verbatim (2026-12-22): "Should
+probably be incorporated into GameRight for signal
+server initialization." The thing she means is the
+one-pass corpus pull the house ran that night on her
+approval — a repository's full issue corpus in a single
+pass over two paginated endpoints, held locally with a
+manifest — and this module is that pull as a shipped
+capability: at a signal server's initialization, the
+corpus populates the domain tables once, and from that
+act on the signals keep them current.
+
+**The charter is the boundary law's two cases.** The
+GitHub boundary (GR #1722, the write side's statement of
+it) holds outbound querying to exactly two cases —
+populating a new server, and catching up after an
+outage — and this module is those two cases given a
+standing form, and nothing else: no writer here answers
+a question, no schedule repeats the pull, and after
+initialization currency is the signals' alone. The
+per-question query is the anti-pattern the ruling
+names; the pull's whole shape is its opposite — two
+endpoints, paginated whole, one pass.
+
+**The pull.** Two endpoints, as the specimen pulled
+them: the repository's issues in all states (pull
+requests among them, as that endpoint carries them) and
+the repository's issue comments whole. The fetcher is a
+seam (:class:`CorpusFetcher`): the shipped form
+(:class:`GhCorpusFetcher`) reads through the house's
+standing ``gh`` access, page by page; a test's fetcher
+serves a recorded corpus and records the requests it
+was handed, so the pull's request shape — the two
+endpoints' pages and nothing else — is a provable fact,
+not a reading of the code. One change from the specimen
+stands deliberate: the specimen pulled with
+``gh api --paginate``, whose output merges the pages
+into a single array per endpoint, so the page count —
+the pull's cost in requests — is unobservable in its
+own output (the specimen's ~53 pages were arithmetic
+from the totals, and its ~10-call counter delta was
+never checked against them). The shipped fetcher
+requests each page explicitly, so every request it
+issues is a counted fact of the act itself.
+
+**The landing is the write side's own forms.** Nothing
+here writes a domain row by a path of its own: each
+corpus record lands as the delivery the ingress would
+have received for it, judged by
+``domainwrite.DomainWriter`` — a plain issue as an
+``issues`` delivery, a pull request as a
+``pull_request`` delivery, and every comment, in the
+order it was made, as an ``issue_comment`` delivery
+against its issue's corpus record. So the population
+stands in the tables exactly as the signals would have
+stood it: issues and pull_requests on their natural
+keys, labels as the records state them, and the
+relations the payloads carry — the claim movements the
+comments carry, taken and released in their own order
+under the one derivation that judges both layers. A
+comment whose issue stands outside the pulled corpus
+lands nothing and is counted, never guessed at. The
+notices the writer fires at each commit are the
+design's own: at a fresh server's initialization no
+listener stands yet, and a catch-up's notices wake the
+standing consumers to re-read, which is what a notice
+is for.
+
+**The manifest states the measured cost.** The
+specimen's manifest recorded a rate-counter delta of
+~10 calls against ~53 pages actually fetched, and that
+figure stood unverified — a shared pool's counter moves
+for every consumer drawing on it, and its delta over a
+window is not any one pull's cost. The shipped manifest
+therefore counts what the pull itself does: every
+request it issues, by endpoint and page, is recorded as
+it is made, and that count is the pull's cost, stated
+as ``requests_issued``. The rate counter is still read
+before and after — two measurement calls, named as the
+measurement's own in the manifest — and its readings
+stand in the manifest as the observation they are,
+beside the count they do not replace. The specimen's
+figure is named in the manifest as superseded by this
+measurement, so no number ships unmeasured.
+
+**Initialization, and the catch-up.** :func:`initialize`
+is the server's first act: it stands the schema
+(``domainschema.apply_schema``, the schema's own
+one-act form) and populates each repo that stands
+unpopulated — the new-server case, decided from the
+tables' own state. A repo already populated is named
+and left alone: re-pulling a standing server on every
+start would make the pull a schedule, which the
+charter forbids. The outage case is the operator's
+explicit act — :func:`populate` itself, or the
+command's ``--catch-up`` — because only the operator
+knows a gap stands; the pull is idempotent by the write
+side's natural keys, so a catch-up re-lands current
+state whole and double-records nothing. The serve's
+startup honours a deployment's ``domain_init``
+declaration in this form (see ``commands.serve_cmd``):
+declared, with a Postgres journal — the domain layer's
+home is the flagship's database — initialization runs
+before the endpoint serves; undeclared, the serve
+behaves exactly as it did before this build. Standing
+the capability up on the live deployment is the
+cutover's act (GR #1769), not this build's.
+
+The draft's four open questions stand open: the corpus
+is processed into domain rows and not retained as a raw
+intake (the first question), and none of the other
+three is touched.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import time
+from datetime import datetime, timezone
+from typing import Protocol
+
+from . import domainschema
+from .domainwrite import DomainWriter
+from .githubadapter import AdapterConfig, parse_ts
+from .journal import journal_backend_for
+
+#: The pull's two endpoints, in pull order: the
+#: repository's issues in all states (pull requests
+#: among them), then its issue comments whole. These
+#: two, paginated, are the pull's whole request shape.
+ISSUES_ENDPOINT = "repos/{repo}/issues?state=all&per_page=100"
+COMMENTS_ENDPOINT = "repos/{repo}/issues/comments?per_page=100"
+ENDPOINTS = (ISSUES_ENDPOINT, COMMENTS_ENDPOINT)
+
+#: What the specimen's manifest recorded and this
+#: measurement supersedes, named so the supersession
+#: stands in every manifest the shipped form writes.
+SPECIMEN_FIGURE = (
+    "the specimen manifest's core_calls_approx (~10 calls "
+    "against ~53 pages), unverified — superseded by direct "
+    "request counting: the counter is the shared pool's and "
+    "its delta is not the pull's cost"
+)
+
+
+class DomainInitError(ValueError):
+    """An initialization refusal in plain words: the act
+    names what it cannot do rather than half-doing it."""
+
+
+class CorpusFetcher(Protocol):
+    """The pull's read seam: pages in, and the rate
+    counter's reading. A fetcher hands back each
+    endpoint's pages in order, one list per page; the
+    pull records every page it is handed as one request
+    issued, so a fetcher that invents a request shape
+    the pull did not ask for has nowhere to hide it."""
+
+    def fetch_pages(self, endpoint: str) -> list[list[dict]]:
+        ...
+
+    def rate_remaining(self) -> int | None:
+        ...
+
+
+class GhCorpusFetcher:
+    """The shipped fetcher: the specimen's own route —
+    ``gh api`` over the house's standing access — with
+    each page requested explicitly (``&page=N``), so a
+    page is one request and the count is the act's own
+    record, not a counter's inference or arithmetic from
+    the totals. (The specimen's ``--paginate`` merges
+    the pages into one array per endpoint; nothing in
+    its output states how many requests it made, which
+    is how its cost figure stood unverified.) A page
+    short of the endpoint's ``per_page`` ends the walk;
+    a total standing exactly on a page boundary costs
+    one further, empty page — a real request, counted
+    like the rest. A refused or failed read raises
+    :class:`DomainInitError` naming the endpoint; the
+    pull does not work around a refusal."""
+
+    def fetch_pages(self, endpoint: str) -> list[list[dict]]:
+        per_page = 100
+        for part in endpoint.partition("?")[2].split("&"):
+            if part.startswith("per_page="):
+                try:
+                    per_page = int(part.partition("=")[2])
+                except ValueError:
+                    per_page = 100
+        pages: list[list[dict]] = []
+        number = 1
+        while True:
+            result = subprocess.run(
+                ["gh", "api", f"{endpoint}&page={number}"],
+                capture_output=True, text=True)
+            if result.returncode != 0:
+                raise DomainInitError(
+                    f"the pull's read of {endpoint} page {number} "
+                    f"was refused or failed: "
+                    f"{result.stderr.strip()[:300]}")
+            try:
+                page = json.loads(result.stdout)
+            except ValueError:
+                raise DomainInitError(
+                    f"the pull's read of {endpoint} page {number} "
+                    "answered in a form the pull cannot read")
+            if not isinstance(page, list):
+                page = [page]
+            pages.append(page)
+            if len(page) < per_page:
+                return pages
+            number += 1
+
+    def rate_remaining(self) -> int | None:
+        result = subprocess.run(
+            ["gh", "api", "rate_limit", "--jq",
+             ".resources.core.remaining"],
+            capture_output=True, text=True)
+        if result.returncode != 0:
+            return None
+        try:
+            return int(result.stdout.strip())
+        except ValueError:
+            return None
+
+
+def pull_corpus(repo: str, fetcher: CorpusFetcher) -> dict:
+    """One pass over the two endpoints for one repo: the
+    corpus whole, with the pull's own record — every
+    request issued, by endpoint and page, and the rate
+    counter's readings taken around it. The counter is
+    read twice (before the first page, after the last);
+    those two reads are the measurement's, named in the
+    manifest as such, never counted among the pull's
+    requests."""
+    requests: list[dict] = []
+    pages_by_endpoint: dict[str, list[list[dict]]] = {}
+    rate_before = fetcher.rate_remaining()
+    started = time.monotonic()
+    for template in ENDPOINTS:
+        endpoint = template.format(repo=repo)
+        pages = fetcher.fetch_pages(endpoint)
+        pages_by_endpoint[template] = pages
+        for number, page in enumerate(pages, start=1):
+            requests.append({"endpoint": endpoint, "page": number,
+                             "items": len(page)})
+    seconds = time.monotonic() - started
+    rate_after = fetcher.rate_remaining()
+    issues = [item for page in pages_by_endpoint[ISSUES_ENDPOINT]
+              for item in page]
+    comments = [item for page in pages_by_endpoint[COMMENTS_ENDPOINT]
+                for item in page]
+    return {
+        "repo": repo,
+        "issues": issues,
+        "comments": comments,
+        "requests": requests,
+        "rate_before": rate_before,
+        "rate_after": rate_after,
+        "seconds": seconds,
+    }
+
+
+def _issue_number(comment: dict) -> int | None:
+    url = str(comment.get("issue_url") or "")
+    tail = url.rsplit("/", 1)[-1]
+    return int(tail) if tail.isdigit() else None
+
+
+def populate(db, repo: str, pull: dict, *,
+             config: AdapterConfig | None = None) -> dict:
+    """Land one pulled corpus on the domain tables,
+    through the write side's own forms and nothing else:
+    each issue record as its delivery, each pull request
+    as its, each comment — in the order it was made — as
+    an ``issue_comment`` delivery against its issue's
+    corpus record. Returns the landing's counts, read
+    from the corpus and the tables together, so the
+    manifest's reconciliation is stated, not asserted."""
+    config = config or AdapterConfig()
+    writer = DomainWriter(db)
+    repository = {"full_name": repo}
+    by_number = {int(item["number"]): item for item in pull["issues"]}
+    writes: dict[str, int] = {}
+
+    def land(writes_made: list[str]) -> None:
+        for name in writes_made:
+            writes[name] = writes.get(name, 0) + 1
+
+    for item in pull["issues"]:
+        if "pull_request" in item:
+            land(writer.github_webhook(
+                "pull_request",
+                {"action": "opened" if item.get("state") == "open"
+                 else "closed",
+                 "repository": repository, "pull_request": item},
+                config=config))
+        else:
+            land(writer.github_webhook(
+                "issues",
+                {"action": "opened" if item.get("state") == "open"
+                 else "closed",
+                 "repository": repository, "issue": item},
+                config=config))
+    without_issue = 0
+    for comment in sorted(pull["comments"],
+                          key=lambda c: int(c.get("id") or 0)):
+        number = _issue_number(comment)
+        issue = by_number.get(number) if number is not None else None
+        if issue is None:
+            without_issue += 1
+            continue
+        land(writer.github_webhook(
+            "issue_comment",
+            {"action": "created", "repository": repository,
+             "issue": issue, "comment": comment},
+            config=config,
+            observed_at=parse_ts(str(comment.get("created_at") or ""))))
+    repo_row = db.execute(
+        "SELECT id FROM repositories WHERE owner = %s AND name = %s",
+        tuple(repo.split("/", 1))).fetchone()
+    counts = {"comments_without_issue": without_issue, "writes": writes}
+    if repo_row is not None:
+        repo_id = int(repo_row[0])
+        for table, key in (("issues", "issues_rows"),
+                           ("pull_requests", "pull_requests_rows")):
+            counts[key] = int(db.execute(
+                f"SELECT count(*) FROM {table} WHERE repository_id = %s",
+                (repo_id,)).fetchone()[0])
+        counts["label_rows"] = int(db.execute(
+            "SELECT count(*) FROM issue_labels WHERE issue_id IN"
+            " (SELECT id FROM issues WHERE repository_id = %s)",
+            (repo_id,)).fetchone()[0])
+        counts["claims_standing"] = int(db.execute(
+            "SELECT count(*) FROM issues WHERE repository_id = %s"
+            " AND claimed_by IS NOT NULL", (repo_id,)).fetchone()[0])
+    return counts
+
+
+def manifest_for(repo: str, pull: dict, counts: dict, *,
+                 act: str) -> dict:
+    """The manifest: what was pulled, when, over how many
+    pages, at what measured cost — and what landed,
+    reconciled against the corpus's own totals. The
+    reconciliation's rule, stated: the issues endpoint's
+    plain issues stand as issues rows; its pull requests
+    stand as pull_requests rows, and a pull request also
+    stands in issues where a comment delivery upserted
+    it, exactly as the live path stands it — so the
+    issues-row count is the plain issues plus the
+    distinct commented pull requests, both counted from
+    the corpus itself."""
+    issues = pull["issues"]
+    pr_numbers = {int(i["number"]) for i in issues if "pull_request" in i}
+    commented_prs = {
+        n for n in (_issue_number(c) for c in pull["comments"])
+        if n in pr_numbers}
+    expected_issue_rows = (len(issues) - len(pr_numbers)) + len(commented_prs)
+    return {
+        "repo": repo,
+        "act": act,
+        "pulled_at_utc": datetime.now(timezone.utc).isoformat(),
+        "issues_total": len(issues),
+        "pull_requests_among_them": len(pr_numbers),
+        "issues_open": sum(1 for i in issues
+                           if i.get("state") == "open"),
+        "comments_total": len(pull["comments"]),
+        "requests": pull["requests"],
+        "cost": {
+            "requests_issued": len(pull["requests"]),
+            "pages": len(pull["requests"]),
+            "seconds": round(pull["seconds"], 3),
+            "rate_counter_before": pull["rate_before"],
+            "rate_counter_after": pull["rate_after"],
+            "rate_counter_delta": (
+                None if pull["rate_before"] is None
+                or pull["rate_after"] is None
+                else pull["rate_before"] - pull["rate_after"]),
+            "measurement_calls": 2,
+            "supersedes": SPECIMEN_FIGURE,
+        },
+        "landed": counts,
+        "reconciliation": {
+            "issues_rows_expected": expected_issue_rows,
+            "issues_rows": counts.get("issues_rows"),
+            "pull_requests_rows_expected": len(pr_numbers),
+            "pull_requests_rows": counts.get("pull_requests_rows"),
+            "reconciled": (
+                counts.get("issues_rows") == expected_issue_rows
+                and counts.get("pull_requests_rows") == len(pr_numbers)),
+        },
+        "scope": ("issues (all states) + repo-wide issue comments; "
+                  "no reactions, no review comments, no events"),
+    }
+
+
+def initialize(db, repo: str, fetcher: CorpusFetcher, *,
+               config: AdapterConfig | None = None,
+               catch_up: bool = False) -> dict:
+    """The initialization act for one repo: stand the
+    schema, then populate — unless the repo already
+    stands populated and no catch-up was directed, in
+    which case name the standing state and pull nothing.
+    Returns the manifest (``act``: ``initialized``,
+    ``caught-up``, or ``already-populated``)."""
+    domainschema.apply_schema(db)
+    owner, _, name = repo.partition("/")
+    row = db.execute(
+        "SELECT (SELECT count(*) FROM issues i JOIN repositories r"
+        " ON r.id = i.repository_id WHERE r.owner = %s AND r.name = %s)",
+        (owner, name)).fetchone()
+    standing = int(row[0]) if row else 0
+    if standing and not catch_up:
+        return {
+            "repo": repo, "act": "already-populated",
+            "issues_rows": standing,
+            "note": ("the repo already stands populated; no pull "
+                     "was made — a start does not re-pull a "
+                     "standing server. The catch-up form (signal "
+                     "populate --catch-up) pulls on the operator's "
+                     "word when an outage gap stands."),
+        }
+    pull = pull_corpus(repo, fetcher)
+    counts = populate(db, repo, pull, config=config)
+    return manifest_for(repo, pull, counts,
+                        act="caught-up" if standing else "initialized")
+
+
+def serve_initialization(config: dict, adapter_config: AdapterConfig) -> list[str]:
+    """The serve's startup act where a deployment
+    declares ``domain_init``: initialize every watched
+    repo on the deployment's Postgres database — the
+    domain layer's home is the journal's own flagship
+    database — before the endpoint serves. A deployment
+    whose journal is not Postgres is refused in plain
+    words: the domain layer stands on Postgres, and the
+    declaration names a home this deployment does not
+    have. Returns the initialization's lines, one per
+    repo; raises :class:`DomainInitError` on any
+    refusal, so a serve that believes itself initialized
+    is never one that is not."""
+    journal_ref = str(config.get("journal", ""))
+    if journal_backend_for(journal_ref) != "postgres":
+        raise DomainInitError(
+            "domain_init is declared but the deployment's journal "
+            "is not Postgres — the domain layer stands on "
+            "PostgreSQL, and this deployment has no such home; "
+            "the serve does not start on a declaration it "
+            "cannot honour")
+    import psycopg
+
+    lines: list[str] = []
+    db = psycopg.connect(journal_ref)
+    try:
+        for repo in config.get("repos", []):
+            manifest = initialize(db, str(repo), GhCorpusFetcher(),
+                                  config=adapter_config)
+            lines.extend(render_manifest(manifest))
+    finally:
+        db.close()
+    return lines
+
+
+def render_manifest(manifest: dict) -> list[str]:
+    """The manifest as the command surface's lines: the
+    act, the corpus's totals, the measured cost, and the
+    reconciliation's verdict — the whole story in the
+    few lines a startup prints."""
+    repo = manifest["repo"]
+    if manifest["act"] == "already-populated":
+        return [f"{repo}: already populated "
+                f"({manifest['issues_rows']} issue rows standing); "
+                f"no pull made"]
+    cost = manifest["cost"]
+    landed = manifest["landed"]
+    rec = manifest["reconciliation"]
+    return [
+        f"{repo}: {manifest['act']} — {manifest['issues_total']} issues "
+        f"({manifest['pull_requests_among_them']} pull requests among "
+        f"them), {manifest['comments_total']} comments pulled in one "
+        f"pass over {cost['pages']} pages",
+        f"cost: {cost['requests_issued']} requests issued "
+        f"({cost['seconds']}s; rate counter "
+        f"{cost['rate_counter_before']} -> {cost['rate_counter_after']}, "
+        f"its delta the shared pool's, not the pull's)",
+        f"landed: {landed.get('issues_rows')} issue rows, "
+        f"{landed.get('pull_requests_rows')} pull request rows, "
+        f"{landed.get('label_rows')} label rows, "
+        f"{landed.get('claims_standing')} claims standing; "
+        f"reconciled: {'yes' if rec['reconciled'] else 'NO'}",
+    ]
