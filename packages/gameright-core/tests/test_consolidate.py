@@ -211,6 +211,31 @@ class ConsolidateTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "commit-over-dirty-tree")
 
+    def test_the_command_dispatches_through_the_cli(self):
+        # The registration itself, driven as a caller drives
+        # it: `gameright setup consolidate` over the fixture
+        # tree, with the render dispatch fixtured as above.
+        import io
+
+        from gameright.core import cli
+
+        fake = FakeRender()
+        stream = io.StringIO()
+        with mock.patch.object(
+            commitrender, "_render_surface", fake
+        ), mock.patch.object(
+            mergeregen, "surface_generated",
+            return_value=(dict(DECLARED), []),
+        ):
+            code = cli.main(
+                ["setup", "consolidate", "--root", str(self.root)],
+                stream=stream,
+                log_root=self.root,
+            )
+        self.assertEqual(code, 0, stream.getvalue())
+        self.assertIn("RESULT PASS", stream.getvalue())
+        self.assertTrue((self.root / "generated/alpha.txt").is_file())
+
     def test_a_failed_verify_after_commit_fails_the_act(self):
         with mock.patch.object(
             commitrender, "verify_generated",
