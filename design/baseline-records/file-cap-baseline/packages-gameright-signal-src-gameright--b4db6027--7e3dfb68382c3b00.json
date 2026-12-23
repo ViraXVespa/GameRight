@@ -1,0 +1,52 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainschema.py"
+  },
+  "after": [
+    "ba0d8f30d5d23a82ed15012efbb6c7808fe4948c2c155a5c8b858a134d6e70b7"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainschema.py",
+    "bytes": 37606,
+    "raises": [
+      {
+        "from": null,
+        "to": 23412,
+        "reason": "the domain schema build's two new files stand at their built size",
+        "issue": "#1764"
+      },
+      {
+        "from": 23412,
+        "to": 25149,
+        "reason": "GR #1765: the write side of the settled SQL design \u2014 domainwrite.py new, the domainschema parentage completion, its tests, and the signal manual's write-side section; the feature's own substance, no slack to cut",
+        "issue": "#1765"
+      },
+      {
+        "from": 25149,
+        "to": 29764,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      },
+      {
+        "from": 29764,
+        "to": 33036,
+        "reason": "the reconciler noticing and the launcher (GR #1822): the conditions and corrections in the read layer, the died standing and its write, the launcher, and their proofs grow the signal package and its manual",
+        "issue": "#1822"
+      },
+      {
+        "from": 33036,
+        "to": 34614,
+        "reason": "GR #1802 merge-up resolve, the third pair: the union of the landed GR #1822 noticing and GR #1812 chains with this branch's resolves, composed on the merged tree \u2014 the entry's standing form is the merged tree's own measurement, no side taken whole",
+        "issue": "#1802"
+      },
+      {
+        "from": 34614,
+        "to": 37606,
+        "reason": "the composed domain modules carry both builds whole: GR #1802's catch-up columns and upserts beside GR #1845's window moments in domainschema.py and domainwrite.py, measuring above either side's banked claim",
+        "issue": "#1845"
+      }
+    ]
+  }
+}
