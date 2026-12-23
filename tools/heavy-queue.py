@@ -112,7 +112,11 @@ mistaken for it: the stamp is read from /proc on Linux and
 from the process's creation time on Windows; on a platform
 offering neither read, liveness falls back to existence
 alone — that platform's weaker form, named here rather
-than hidden. Detachment is a new session on POSIX and a
+than hidden. The stamp proves identity, not life, so the
+liveness read also reads the process's state — the state
+letter in /proc on Linux, the exit code on Windows — and a
+process read as dead (a zombie on Linux, an exited process
+on Windows) is not alive whatever its stamp says. Detachment is a new session on POSIX and a
 detached process group on Windows.
 
 USAGE:
@@ -354,6 +358,14 @@ def write_settings(settings):
 # on Windows; a platform offering neither read gets
 # existence-only liveness (its weaker form, stated in
 # the docstring).
+#
+# Identity is not life: the stamp proves the pid is the
+# same process, and a dead process can keep its stamp —
+# a zombie retains its /proc entry whole, stamp and all
+# (issue #1410). Liveness therefore also reads the
+# process's state: state Z (or X) on Linux, an exited
+# process on Windows, is not alive whatever its stamp
+# says.
 # ---------------------------------------------------------------------------
 
 
@@ -373,6 +385,19 @@ def _proc_stamp(pid):
     if os.name == "nt":
         return _win_creation_stamp(pid)
     return None
+
+
+def _proc_state(pid):
+    """The process state letter from /proc (Linux), or None
+    when the process is not there or this platform offers
+    no state read."""
+    if not sys.platform.startswith("linux"):
+        return None
+    try:
+        with open(f"/proc/{pid}/stat") as f:
+            return f.read().rsplit(")", 1)[1].split()[0]
+    except (OSError, IndexError, ValueError):
+        return None
 
 
 def _win_creation_stamp(pid):  # pragma: no cover - Windows only
@@ -405,6 +430,47 @@ def _win_creation_stamp(pid):  # pragma: no cover - Windows only
         return None
 
 
+def _win_exited(pid):  # pragma: no cover - Windows only
+    """True when the process has exited. Windows holds no
+    zombie state: an exited process's creation stamp still
+    reads back while a handle to it stands open, so the
+    exit code is the state read there — STILL_ACTIVE (259)
+    is the only answer that means alive. An unreadable
+    process answers False: absence is the stamp read's
+    call, never this one's."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.OpenProcess(0x1000, False, pid)
+        if not handle:
+            return False
+        try:
+            code = wintypes.DWORD()
+            if not kernel32.GetExitCodeProcess(
+                    handle, ctypes.byref(code)):
+                return False
+            return code.value != 259
+        finally:
+            kernel32.CloseHandle(handle)
+    except Exception:
+        return False
+
+
+def _stands_dead(pid):
+    """A positive read that the process is dead though its
+    identity still reads back: state Z (or X) on Linux —
+    the zombie, whose /proc entry outlives it — or an
+    exited process on Windows. Anything else answers
+    False; only a positive dead read condemns."""
+    if sys.platform.startswith("linux"):
+        return _proc_state(pid) in ("Z", "X")
+    if os.name == "nt":
+        return _win_exited(pid)
+    return False
+
+
 def pid_alive(pid, stamp=None):
     if pid is None:
         return False
@@ -412,7 +478,11 @@ def pid_alive(pid, stamp=None):
         current = _proc_stamp(pid)
         if current is None:
             return False
-        return stamp is None or current == stamp
+        if stamp is not None and current != stamp:
+            return False
+        # The stamp proves this pid is the same process;
+        # it does not prove the process lives (issue #1410).
+        return not _stands_dead(pid)
     try:
         os.kill(pid, 0)
     except OSError:

@@ -96,6 +96,7 @@ WORK_STEP_CLASSES = {
     "$ImageVersion": 5,  # the affected-tests job's apt-cache key step (issue #907): names the runner image the cache key reads
     "godotengine/godot/releases": 60,  # the affected-tests job's Godot provisioning (issue #907): the pinned release fetch, checksum-verified
     "apt-get install": 120,  # the affected-tests job's declared-deps provisioning (issue #907): apt update plus the derived package set
+    "pip install -r requirements.txt": 120,  # the affected-tests job's requirements provisioning (issue #1435): one pip install of the tree's declared file — a cold install of a suite's real requirements, the apt set's order
     "gameright prove affected-tests --root": 600,  # selects from the diff, then runs the selected tests themselves
     "Classify the changed paths": 10,  # the changes job's classification step (issue #1734): a diff read and a path walk
     "stands down on the classification": 600,  # the gated job's stood-down report step (issue #1734): stands in the run's place at the job's end, so it carries the run's class
