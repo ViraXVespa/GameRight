@@ -162,8 +162,13 @@ class BundledSkillsTests(unittest.TestCase):
         # reduced to that contract — it names the command
         # that runs the step and the one judgement in its
         # loop, and carries no procedure of its own.
+        # Issue #1443: version 4 serves the text in the
+        # declaration's prove binding's form — the
+        # binding's passage stands in the stored text
+        # under the flow_prove_binding setting's markers,
+        # and every serve renders one binding's form.
         skill = next(s for s in load_skills() if s.name == "flow-prove")
-        self.assertEqual(skill.version, 3)
+        self.assertEqual(skill.version, 4)
         self.assertIn("gameright flow prove", skill.text)
         self.assertIn("corrective edit", skill.text)
 
@@ -651,6 +656,96 @@ class FlowToggleRenderTests(unittest.TestCase):
             fields["settings"],
             "understand_web_search off (default); "
             "flow_gather off (recorded)")
+
+
+class FlowBindingRenderTests(unittest.TestCase):
+    """Issue #1443: the prove step's language prints in
+    the one unconditional form the tree's prove binding
+    shapes — under prove-cases the selection text with
+    no umbrella branch standing in it, under the
+    interim prove-umbrella the composed verdict stated
+    as the text's own form — read from the prove step's
+    impl in the tree's own design/flow.yaml, so a
+    binding change serves the new form with no edit to
+    the skill's source."""
+
+    def _ctx_at(self, root, name):
+        registry = load_registry()
+        command = registry.get("doc", "skills")
+        out = Reporter(io.StringIO())
+        args = SimpleNamespace(
+            name=name, route=None, pack=None, root=str(root))
+        return Context(command, args, out, registry), out
+
+    def _declaration(self, impl):
+        return FLOW_DECLARATION.format(
+            gather="true", understand="true").replace(
+            "impl: prove-cases", f"impl: {impl}")
+
+    def _tree(self, impl="prove-cases"):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        folder = root / "design"
+        folder.mkdir()
+        (folder / "flow.yaml").write_text(
+            self._declaration(impl), encoding="utf-8")
+        return root
+
+    def test_cases_binding_serves_the_selection_form(self):
+        ctx, out = self._ctx_at(self._tree(), "flow-prove")
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn("2. Selection is the command's", body)
+        self.assertIn("baseline capture over every live case", body)
+        self.assertIn("3. Read the verdicts artefact whole", body)
+        self.assertNotIn("prove umbrella", body)
+        self.assertNotIn("landing check", body)
+        self.assertNotIn("gameright-setting", body)
+        self.assertEqual(
+            fields["settings"],
+            "flow_prove_binding prove_cases (recorded)")
+
+    def test_umbrella_binding_serves_the_composed_verdict_form(self):
+        ctx, out = self._ctx_at(
+            self._tree("prove-umbrella"), "flow-prove")
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn(
+            "2. The command runs the prove umbrella "
+            "over the working tree", body)
+        self.assertIn(
+            "composes its verdict with the landing check", body)
+        self.assertIn("3. Read the verdicts artefact whole", body)
+        self.assertNotIn("Selection is the command's", body)
+        self.assertNotIn("baseline capture", body)
+        self.assertNotIn(
+            "Under the interim prove-umbrella binding", body)
+        self.assertNotIn("gameright-setting", body)
+        self.assertEqual(
+            fields["settings"],
+            "flow_prove_binding prove_umbrella (recorded)")
+
+    def test_a_binding_change_serves_the_new_form(self):
+        root = self._tree()
+        ctx, out = self._ctx_at(root, "flow-prove")
+        status, _fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        self.assertIn(
+            "Selection is the command's", "\n".join(out.buffered))
+        (root / "design" / "flow.yaml").write_text(
+            self._declaration("prove-umbrella"), encoding="utf-8")
+        ctx, out = self._ctx_at(root, "flow-prove")
+        status, fields = skills_mod.skills(ctx)
+        self.assertEqual(status, "PASS")
+        body = "\n".join(out.buffered)
+        self.assertIn("runs the prove umbrella", body)
+        self.assertNotIn("Selection is the command's", body)
+        self.assertEqual(
+            fields["settings"],
+            "flow_prove_binding prove_umbrella (recorded)")
 
 
 class OptionalPositionalTests(unittest.TestCase):

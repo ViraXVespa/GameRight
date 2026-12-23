@@ -526,6 +526,72 @@ class RecordTests(unittest.TestCase):
             skillsettings.flow_toggle_values([]),
             {"flow_gather": "off", "flow_understand": "off"})
 
+    def test_the_prove_binding_is_read_from_the_declaration(self):
+        import tempfile
+
+        declaration = (
+            "steps:\n"
+            "  gather:\n"
+            "    kind: harness\n"
+            "    impl: assembly\n"
+            "  prove:\n"
+            "    kind: harness\n"
+            "    impl: prove-umbrella\n"
+            "    language: flow-prove\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._flow_tree(tmp, declaration)
+            values, problem = skillsettings.setting_values(root)
+            self.assertIsNone(problem)
+            self.assertEqual(
+                values["flow_prove_binding"], "prove_umbrella")
+            record = skillsettings.render_record(
+                root, [("flow_prove_binding", "prove_umbrella")])
+            self.assertEqual(
+                record,
+                "flow_prove_binding prove_umbrella (recorded)")
+
+    def test_an_undeclared_flow_stands_at_the_cases_binding(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._flow_tree(tmp, None)
+            values, problem = skillsettings.setting_values(root)
+            self.assertIsNone(problem)
+            self.assertEqual(
+                values["flow_prove_binding"], "prove_cases")
+            record = skillsettings.render_record(
+                root, [("flow_prove_binding", "prove_cases")])
+            self.assertEqual(
+                record,
+                "flow_prove_binding prove_cases (default)")
+
+    def test_flow_binding_values_read_parsed_steps(self):
+        from gameright.core.flowcheck import parse_declaration
+
+        steps, problems, _seeds = parse_declaration(
+            "steps:\n"
+            "  prove:\n"
+            "    kind: harness\n"
+            "    impl: prove-umbrella\n"
+            "    language: flow-prove\n")
+        self.assertEqual(problems, [])
+        self.assertEqual(
+            skillsettings.flow_binding_values(steps),
+            {"flow_prove_binding": "prove_umbrella"})
+        steps, problems, _seeds = parse_declaration(
+            "steps:\n"
+            "  prove:\n"
+            "    kind: harness\n"
+            "    impl: prove-cases\n"
+            "    language: flow-prove\n")
+        self.assertEqual(problems, [])
+        self.assertEqual(
+            skillsettings.flow_binding_values(steps),
+            {"flow_prove_binding": "prove_cases"})
+        self.assertEqual(
+            skillsettings.flow_binding_values([]),
+            {"flow_prove_binding": "prove_cases"})
+
 
 if __name__ == "__main__":
     unittest.main()

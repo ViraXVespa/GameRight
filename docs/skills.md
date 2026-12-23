@@ -414,6 +414,31 @@ declaration that cannot be read, or that stands
 defective, refuses a governed serve, its problem
 named, as an unreadable mode file does.
 
+The fifth setting is the prove binding,
+`flow_prove_binding` (issue #1443), governing
+`flow-prove`. Its values are the prove step's
+bindings — `prove_cases` (the default) and
+`prove_umbrella` — read from the prove step's
+`impl` in the tree's flow declaration, through the
+same parser the toggles read through: a step
+binding the interim prove-umbrella stands at
+`prove_umbrella`; the cases binding named, a step
+naming no impl, and a tree with no declaration all
+stand at `prove_cases`, the shipped pipeline's
+binding. The language a prove step is served is
+the text of its binding: under prove-cases the
+selection text, with no umbrella branch standing
+in it; under prove-umbrella the composed verdict
+— the umbrella's verdict composed with the landing
+check at the finish — stated as the text's own
+form, not as the other binding's exception. Which
+binding ran stands in the run's record as data, as
+it does today; the served text carries no fork on
+it. A run under a declaration of its own serves
+the prove language under that declaration's
+binding, and `flow check`'s plan names the form
+the binding serves, as it names the toggles'.
+
 A governed text's stored form carries every form its
 settings can shape, so the size budgets judge it on
 its renders: at the store's load, every render the
