@@ -213,7 +213,9 @@ SETUP_STEPS = [
     "6. For live GitHub intake only, register a webhook on each watched repo:\n"
     "   payload URL = your endpoint's /webhooks/github, secret = the deployment's\n"
     "   webhook_secret (printed at setup), content type application/json, events:\n"
-    "   issues, issue_comment, pull_request, pull_request_review_comment, check_run.\n"
+    "   issues, issue_comment, pull_request, pull_request_review_comment, check_run,\n"
+    "   issue_dependencies, sub_issues, push (push carries the design documents'\n"
+    "   currency, GR #1883).\n"
     "   A local publish/read proof needs no webhook.",
     "7. Stand the GitHub access token up as its own component (GR #1586):\n"
     "   the chain reads out to GitHub through one access — the deployment's\n"
@@ -447,7 +449,7 @@ def run_setup(
     for agent, path in placed.items():
         lines.append(f"  {agent}'s token is placed at {path} (mode 0600), where its reader reads it.")
     lines.append(f"GitHub webhook secret (register it on each watched repo): {webhook_secret}")
-    lines.append(f"Webhook events: issues, issue_comment, pull_request, pull_request_review_comment, check_run")
+    lines.append(f"Webhook events: issues, issue_comment, pull_request, pull_request_review_comment, check_run, issue_dependencies, sub_issues, push")
     lines.append(f"Self-test: deployment.started appended at seq {seq}, read back, chain verifies: {proven}")
     if domain_init:
         # The declaration's remaining setup step, named

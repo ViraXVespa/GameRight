@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/patch.py"
+  },
+  "after": [
+    "ea5b5fee8e07c926c3939c7ac2013474179dad3e3cc75a6c9b3ffa8080d574b1"
+  ],
+  "entry": null
+}

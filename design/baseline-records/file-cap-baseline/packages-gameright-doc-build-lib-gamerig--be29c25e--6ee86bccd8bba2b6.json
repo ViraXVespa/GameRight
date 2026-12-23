@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap_rows.py"
+  },
+  "after": [
+    "6796e59aa653fc458d28da74fae69237899ef14144ebb17f53e1398bd0d69c9d"
+  ],
+  "entry": null
+}

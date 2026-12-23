@@ -2,10 +2,13 @@
 GitHub ingress's initialization act — one pass over the
 two paginated endpoints, the corpus landed on the
 domain tables through the write side's own forms, a
-manifest stating the measured cost.
+manifest stating the measured cost. The design
+documents the status read draws ride the same pass
+(GR #1883), one contents request each, counted like
+every request.
 
 The specimens: the pull's request shape is the two
-endpoints' pages and nothing else, proved by a recorded
+endpoints' pages and the documents' reads, proved by a recorded
 corpus fixture's request record; a fresh database
 initializes from the pull alone and its counts
 reconcile against the manifest and the corpus's own
@@ -104,6 +107,21 @@ def gap_corpus_v2() -> dict:
     return corpus
 
 
+#: The design documents the fixture repository stands
+#: carrying (GR #1883): the set the status read names,
+#: each in a small standing form. A fetcher serves them
+#: by path; a path outside the mapping is the platform's
+#: positive absence.
+DOCUMENTS = {
+    "design/roadmap.yaml": {
+        "body": "milestones: []\n", "sha": "roadmapsha"},
+    "design/routes.yaml": {
+        "body": "doors: {}\n", "sha": "routessha"},
+    "design/code-map.md": {
+        "body": "# Code map\n", "sha": "codemapsha"},
+}
+
+
 class FixtureFetcher:
     """A fetcher serving the recorded corpus fixture in
     pages of a standing size, recording every request it
@@ -112,9 +130,10 @@ class FixtureFetcher:
     the counter is the shared pool's, and the manifest
     must not mistake its movement for the pull's cost."""
 
-    def __init__(self, page_size=2, corpus=None):
+    def __init__(self, page_size=2, corpus=None, documents=None):
         self.page_size = page_size
         self.corpus = corpus or FIXTURE
+        self.documents = DOCUMENTS if documents is None else documents
         self.requests: list[tuple[str, int]] = []
         self._rates = iter([4900, 4850])
 
@@ -130,6 +149,10 @@ class FixtureFetcher:
         for number in range(1, len(pages) + 1):
             self.requests.append((endpoint, number))
         return pages
+
+    def fetch_document(self, repo, path):
+        self.requests.append((f"repos/{repo}/contents/{path}", 1))
+        return self.documents.get(path)
 
     def rate_remaining(self):
         return next(self._rates)
@@ -176,6 +199,10 @@ class GapFetcher:
             self.requests.append((endpoint, number))
         return pages
 
+    def fetch_document(self, repo, path):
+        self.requests.append((f"repos/{repo}/contents/{path}", 1))
+        return DOCUMENTS.get(path)
+
     def rate_remaining(self):
         return next(self._rates)
 
@@ -183,23 +210,28 @@ class GapFetcher:
 class PullShapeTests(unittest.TestCase):
     """The pull's shape and its measurement, no server:
     the request record is the two endpoints' pages in
-    order and nothing else, and the cost the manifest
-    states is the counted requests."""
+    order, then the design documents' contents reads
+    (GR #1883), and nothing else — and the cost the
+    manifest states is the counted requests."""
 
-    def test_requests_are_the_two_endpoints_pages_only(self):
+    def test_requests_are_the_pages_and_the_documents(self):
         fetcher = FixtureFetcher(page_size=2)
         pull = domaininit.pull_corpus(REPO, fetcher)
         expected = (
             [(domaininit.ISSUES_ENDPOINT.format(repo=REPO), n)
              for n in (1, 2)]
             + [(domaininit.COMMENTS_ENDPOINT.format(repo=REPO), n)
-               for n in (1, 2, 3, 4, 5)])
+               for n in (1, 2, 3, 4, 5)]
+            + [(f"repos/{REPO}/contents/{path}", 1)
+               for path in domaininit.DESIGN_DOCUMENTS])
         self.assertEqual(
             [(r["endpoint"], r["page"]) for r in pull["requests"]],
             expected)
         self.assertEqual(fetcher.requests, expected)
         self.assertEqual(len(pull["issues"]), 4)
         self.assertEqual(len(pull["comments"]), 9)
+        self.assertEqual(sorted(pull["documents"]), sorted(DOCUMENTS))
+        self.assertEqual(pull["documents_absent"], [])
 
     def test_cost_is_the_counted_requests_not_the_counter(self):
         pull = domaininit.pull_corpus(REPO, FixtureFetcher())
@@ -208,8 +240,8 @@ class PullShapeTests(unittest.TestCase):
                   "comments_without_issue": 0, "writes": {}}
         manifest = domaininit.manifest_for(
             REPO, pull, counts, act="initialized")
-        self.assertEqual(manifest["cost"]["requests_issued"], 7)
-        self.assertEqual(manifest["cost"]["pages"], 7)
+        self.assertEqual(manifest["cost"]["requests_issued"], 10)
+        self.assertEqual(manifest["cost"]["pages"], 10)
         # The canned counter moved by 50 over the same
         # window — the shared pool's movement, standing
         # as its own field beside the counted 7 it does
@@ -229,26 +261,34 @@ class PullShapeTests(unittest.TestCase):
     def test_a_gap_pull_asks_only_under_the_bound(self):
         """The catch-up's shape, proved by its request
         record (GR #1802): asked under the fixture's
-        watermark, the pull's requests are the two
-        endpoints carrying the bound and nothing else —
-        and the records it is handed are exactly the
-        bound's: the one issue standing at the watermark
-        itself (the bound is inclusive) and no comments,
-        every fixture comment standing older."""
+        watermark, the pull's corpus requests are the two
+        endpoints carrying the bound — and the records it
+        is handed are exactly the bound's: the one issue
+        standing at the watermark itself (the bound is
+        inclusive) and no comments, every fixture comment
+        standing older. The design documents ride whole
+        beside the bound (GR #1883): they carry no
+        watermark and the platform states no delta for
+        them, so the gap form re-reads the set, counted
+        like every request."""
         fetcher = GapFetcher(FIXTURE, page_size=2)
         pull = domaininit.pull_corpus(REPO, fetcher, since=WATERMARK)
         self.assertEqual(pull["since"], WATERMARK)
+        corpus_requests = [
+            endpoint for endpoint, _ in fetcher.requests
+            if "/contents/" not in endpoint]
         self.assertTrue(all(
             endpoint.endswith(f"&since={WATERMARK}")
-            for endpoint, _ in fetcher.requests))
+            for endpoint in corpus_requests))
         self.assertEqual(
             [item["number"] for item in pull["issues"]], [1760])
         self.assertEqual(pull["comments"], [])
+        self.assertEqual(sorted(pull["documents"]), sorted(DOCUMENTS))
         # One page per endpoint — the issues page
         # carrying the boundary record, the comments
-        # page the platform's empty answer — and no
-        # request outside the bound.
-        self.assertEqual(len(pull["requests"]), 2)
+        # page the platform's empty answer — the three
+        # documents' contents reads, and nothing else.
+        self.assertEqual(len(pull["requests"]), 5)
         self.assertEqual(
             [(r["endpoint"], r["page"]) for r in pull["requests"]],
             fetcher.requests)
@@ -277,6 +317,42 @@ class GhFetcherTests(unittest.TestCase):
         if next_url is not None:
             headers += f'Link: <{next_url}>; rel="next"\r\n'
         return self._run(headers + "\r\n" + json.dumps(items))
+
+    def test_a_document_read_decodes_and_names_its_sha(self):
+        """The contents read (GR #1883): one request,
+        the body decoded from the answer's base64, the
+        blob sha carried beside it."""
+        import base64
+
+        payload = {"content": base64.b64encode(
+            "doors: {}\n".encode("utf-8")).decode("ascii"),
+            "sha": "blobsha"}
+        with mock.patch.object(
+                domaininit.subprocess, "run",
+                return_value=self._run(json.dumps(payload))) as run:
+            form = domaininit.GhCorpusFetcher().fetch_document(
+                REPO, "design/routes.yaml")
+        self.assertEqual(form, {"body": "doors: {}\n", "sha": "blobsha"})
+        self.assertEqual(
+            run.call_args[0][0],
+            ["gh", "api", f"repos/{REPO}/contents/design/routes.yaml"])
+
+    def test_a_document_the_platform_states_absent_answers_none(self):
+        with mock.patch.object(
+                domaininit.subprocess, "run",
+                return_value=self._run("", returncode=1,
+                                       stderr="gh: Not Found (HTTP 404)")):
+            self.assertIsNone(domaininit.GhCorpusFetcher().fetch_document(
+                REPO, "design/routes.yaml"))
+
+    def test_a_document_read_refused_is_named_not_absent(self):
+        with mock.patch.object(
+                domaininit.subprocess, "run",
+                return_value=self._run("", returncode=1,
+                                       stderr="gh: rate limited")):
+            with self.assertRaises(domaininit.DomainInitError):
+                domaininit.GhCorpusFetcher().fetch_document(
+                    REPO, "design/routes.yaml")
 
     def test_pages_walked_by_cursor_and_counted(self):
         calls = []
@@ -576,6 +652,60 @@ class DomainInitPostgresTests(unittest.TestCase):
         self.assertEqual(
             self._one("SELECT state FROM pull_requests"
                       " WHERE number = 1718")[0], "closed")
+        # The design documents landed with the corpus
+        # (GR #1883): the set the status read names,
+        # standing in the view it draws from, bodies
+        # and shas as the pull read them.
+        self.assertEqual(landed["documents_landed"], 3)
+        self.assertEqual(landed["documents_rows"], 3)
+        self.assertEqual(landed["documents_absent"], [])
+        domaininit.apply_read_layer_or_refuse(self.db)
+        rows = self.db.execute(
+            "SELECT path, body, sha FROM standing_status_documents"
+            " WHERE repo_owner = 'ViraXVespa'"
+            " AND repo_name = 'GameRight' ORDER BY path").fetchall()
+        self.assertEqual(
+            [(r[0], r[1], r[2]) for r in rows],
+            [(path, DOCUMENTS[path]["body"], DOCUMENTS[path]["sha"])
+             for path in sorted(DOCUMENTS)])
+
+    def test_the_documents_stand_in_the_status_view(self):
+        """The population's documents, read back through
+        the view the packet's db read draws from (GR
+        #1883's acceptance form): the set whole, bodies
+        and shas as the pull read them."""
+        domaininit.initialize(self.db, REPO, FixtureFetcher())
+        domaininit.apply_read_layer_or_refuse(self.db)
+        rows = self.db.execute(
+            "SELECT path, body, sha FROM standing_status_documents"
+            " WHERE repo_owner = 'ViraXVespa'"
+            " AND repo_name = 'GameRight' ORDER BY path").fetchall()
+        self.assertEqual(
+            [(r[0], r[1], r[2]) for r in rows],
+            [(path, DOCUMENTS[path]["body"], DOCUMENTS[path]["sha"])
+             for path in sorted(DOCUMENTS)])
+
+    def test_an_absent_document_lands_no_row(self):
+        """A repository the platform positively states
+        carries no design/routes.yaml (GR #1883): the
+        pull lands the documents it read, names the
+        absent one in its counts, and the view carries
+        no row for it — the read's omission form, not
+        an empty document standing in its place."""
+        documents = {path: form for path, form in DOCUMENTS.items()
+                     if path != "design/routes.yaml"}
+        manifest = domaininit.initialize(
+            self.db, REPO, FixtureFetcher(documents=documents))
+        landed = manifest["landed"]
+        self.assertEqual(landed["documents_landed"], 2)
+        self.assertEqual(landed["documents_rows"], 2)
+        self.assertEqual(landed["documents_absent"],
+                         ["design/routes.yaml"])
+        domaininit.apply_read_layer_or_refuse(self.db)
+        paths = [r[0] for r in self.db.execute(
+            "SELECT path FROM standing_status_documents"
+            " ORDER BY path").fetchall()]
+        self.assertNotIn("design/routes.yaml", paths)
 
     def test_a_standing_server_is_not_repulled_at_a_start(self):
         domaininit.initialize(self.db, REPO, FixtureFetcher())
@@ -610,12 +740,15 @@ class DomainInitPostgresTests(unittest.TestCase):
             "since": WATERMARK})
         self.assertTrue(all(
             endpoint.endswith(f"&since={WATERMARK}")
-            for endpoint, _ in fetcher.requests))
+            for endpoint, _ in fetcher.requests
+            if "/contents/" not in endpoint))
         # Three gap records over two issue pages; one
-        # gap comment over one page. Nothing else was
-        # asked.
-        self.assertEqual(manifest["cost"]["requests_issued"], 3)
-        self.assertEqual(len(fetcher.requests), 3)
+        # gap comment over one page; the three design
+        # documents re-read whole beside the bound (GR
+        # #1883 — documents carry no delta). Nothing
+        # else was asked.
+        self.assertEqual(manifest["cost"]["requests_issued"], 6)
+        self.assertEqual(len(fetcher.requests), 6)
         self.assertEqual(manifest["issues_total"], 3)
         self.assertEqual(manifest["comments_total"], 1)
         # The gap's reconciliation: every gap record

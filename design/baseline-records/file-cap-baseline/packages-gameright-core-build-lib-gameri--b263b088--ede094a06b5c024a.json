@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/scenarioprofile.py"
+  },
+  "after": [
+    "a027eb71d080711b31708a175c4aea80af54b741b0a73dd3054b50c07dbad0de"
+  ],
+  "entry": null
+}

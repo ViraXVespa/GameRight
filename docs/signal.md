@@ -2412,9 +2412,15 @@ reserves for bulk questions: the corpus pull
 (`domaininit.py`). One pass over two paginated
 endpoints — the repository's issues in all states, pull
 requests among them, and its issue comments whole — and
-nothing else: no per-question queries stand anywhere on
-the path, and no schedule repeats the pull. After
-initialization, currency is the signals' alone.
+the repository's design documents beside them (GR
+#1883: `design/roadmap.yaml`, `design/routes.yaml`,
+`design/code-map.md`, one contents request each): the
+status packet's db read draws the roadmap and the door
+counts from those rows, and a population landing none
+would stand the new server's read unable to answer. No
+per-question queries stand anywhere on the path, and no
+schedule repeats the pull. After initialization,
+currency is the signals' alone.
 
 The landing is the write side's own forms, not a path
 of the pull's: each corpus record lands as the delivery
@@ -2452,6 +2458,28 @@ were arithmetic from the totals); the shipped fetcher
 requests each page explicitly, so every request is a
 counted fact of the act itself.
 
+The documents land through the documents writer
+(`domainwrite.upsert_repo_document`) on their
+(repository, path) key, and the manifest counts them
+landed beside the corpus's counts, with the documents
+the platform positively stated absent named as absent
+— a repository carrying no such document lands no row,
+which is the read's omission form. Their currency
+after initialization is a signal's: a push delivery to
+the repository's default branch that moves a design
+document is the standing trigger. The delivery names
+the paths it moved and carries no file body, so the
+serve reads exactly those documents through the same
+standing access, in the delivery's own handling, and
+the writer lands their new forms in the delivery's
+transaction; a removed document's row is removed with
+it, and a read that cannot answer refuses the
+delivery's write whole rather than land a sha without
+its body. A push to any other ref moves nothing. The
+watched repos' webhooks carry the `push` event for
+this; the widening is a deployment act the setup text
+names.
+
 The catch-up takes a watermark form (GR #1802). The
 outage case is bounded by the outage's length, so it
 is not a second full pull: the bound is the watermark
@@ -2469,7 +2497,11 @@ own delta parameter — walked by the same Link-header
 form and counted the same way, and lands through the
 standing landing unchanged; the manifest states the
 bound it pulled under (the watermark read, the `since`
-asked, the requests issued). The bound is inclusive
+asked, the requests issued). The documents carry no
+watermark and the platform states no delta for them,
+so the gap form re-reads the set whole beside the
+bound — three documents, three requests, counted in
+the same manifest. The bound is inclusive
 and the landing idempotent by natural key, so the
 boundary records re-land harmlessly — the overlap is
 the form's correctness margin — and the landing walks
@@ -2743,6 +2775,32 @@ reading. The two forms are not smoothed into one:
 what the house wrapped, the record knows in the act;
 what it cannot wrap, the record states as a read.
 
+The bounded form gained its prevention in GR #1882.
+The runtime's own records state a seat's end — the
+completion handoff the runtime writes into the
+parent's transcript at the seat's finish, and the
+seat's own transcript silence past the declared
+heartbeat interval for its death — and the runtime
+adapter has always derived both. The runtime intake
+(`domainruntime.py`) lands those derivations on the
+domain layer: the finish through the write side's
+event writer, the death through the launcher's own
+terminal write (`worker_exit`), its exit state
+naming the standing open flag stop's species where
+one stands — a stopped worker never ages in the
+noticing, the stop explaining its silence, so the
+flag-stopped seat's ending is this write's to land —
+and otherwise the silence itself, with the last sign
+of life it stood at. Two guards read the domain row
+first: a row already standing terminal takes no
+second write, and a seat parked on the relay (GR
+#1821) is landed nothing — its silence is the park,
+not an ending. The noticing stands unchanged behind
+the cure, the guard for whatever the runtime's
+records themselves cannot state; the census form
+re-run reads the silent-end class contributing no
+rows the mechanism's own course leaves behind.
+
 Adoption rides the standing deployment update, as
 every domain build's does: the deployment's runners
 construct the launcher as they construct the
@@ -2952,3 +3010,35 @@ merge: a run settling after it lands its fact on the
 row it belongs to, in the delivery's own transaction
 — the writes remain the triggers, no poll added, no
 outbound read on the path.
+
+## The Grok Build driver's conformance (GR #1851)
+
+The Grok Build driver (`gameright.signal.grokdriver`)
+runs nowhere in the live system — no runner, unit, or
+charge in the deployment wires it, on either
+consumption path. The conformance leg
+(`tests/test_grokdriver_conformance.py`) keeps the
+comparison against the final schemas current until
+the day the wiring is stood up: it stages the
+driver's fixture store, runs the Monitor and the
+Adapter over it with every derived event routed
+through the domain serve, and judges each output
+form against the classification the drift audit (GR
+#1742's face) established. `worker.started` and
+`worker.finished` land — their rows read back from
+the domain tables. Three forms stand in the check's
+named remainder set, no more and no fewer:
+`worker.activity` and `worker.screen`, answered
+`unmapped` by the routing — the journal-only data,
+the cut's named remainder — and `surface.record`,
+for which the routing holds no branch, its append
+target a journal the domain composition does not
+open. The leg fails, named, when a landing form
+loses its home, a remainder gains one, an unnamed
+form appears, or a classified form stops deriving;
+its teeth specimens prove each failure form against
+stub routings, so the teeth are shown, not asserted.
+The wiring itself — a Surface Monitor over the
+domain layer — is not this leg's to build; the
+leg's whole act is that the silence cannot be
+mistaken for health when it comes.
