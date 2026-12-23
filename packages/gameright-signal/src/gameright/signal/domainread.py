@@ -248,6 +248,24 @@ def _notify_trigger(table: str) -> str:
 # question. The relations a surface draws, though,
 # stand in standing_relations, read from the
 # assignments table that dictates them.
+#
+# standing_groupings is the layer's grouping view
+# (GR #1826, the Author's ruling of 2026-12-22): a
+# prepared grouping assignment is authored once, on
+# the board — an umbrella issue whose sub-issues are
+# the grouping's members, triage's standing family
+# form — and the write side already derives the
+# parentage and the labels from that record, one-way,
+# exactly as it derives the issues themselves. The
+# view composes the projection the seat-refill draw
+# reads: one row per umbrella, its members counted by
+# standing, and its readiness read off its own record
+# — the umbrella carrying triage's unready naming
+# (the label grouping:unready, domainassign's word)
+# stands unready; its absence is the prepared
+# standing. No grouping is authored in this layer;
+# the view derives, and the board remains the one
+# source of truth.
 
 _PANEL_VIEWS: tuple[tuple[str, str], ...] = (
     (
@@ -402,6 +420,30 @@ SELECT p.id, p.repository_id,
 FROM pull_requests p
 JOIN repositories r ON r.id = p.repository_id
 LEFT JOIN workers w ON w.id = p.worker_id""",
+    ),
+    (
+        "standing_groupings",
+        """CREATE OR REPLACE VIEW standing_groupings AS
+SELECT u.id, u.repository_id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       u.number, u.title, u.state, u.milestone,
+       COALESCE((
+           SELECT array_agg(l.label ORDER BY l.label)
+           FROM issue_labels l WHERE l.issue_id = u.id
+       ), '{}'::text[]) AS labels,
+       NOT EXISTS (
+           SELECT 1 FROM issue_labels l
+           WHERE l.issue_id = u.id AND l.label = 'grouping:unready'
+       ) AS ready,
+       (count(m.id))::integer AS members,
+       (count(m.id) FILTER (WHERE m.state = 'open'))::integer
+           AS open_members,
+       (count(m.id) FILTER (WHERE m.claimed_by IS NOT NULL))::integer
+           AS claimed_members
+FROM issues u
+JOIN repositories r ON r.id = u.repository_id
+JOIN issues m ON m.parent_id = u.id
+GROUP BY u.id, r.owner, r.name""",
     ),
     (
         "standing_triggers",
@@ -643,6 +685,9 @@ SELECT 'state'::text AS panel,
         'issues', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
             FROM standing_issues v), '[]'::jsonb),
+        'groupings', COALESCE((
+            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+            FROM standing_groupings v), '[]'::jsonb),
         'pull_requests', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
             FROM standing_pull_requests v), '[]'::jsonb),
@@ -707,6 +752,7 @@ PANELS: tuple[tuple[str, str, str], ...] = (
     (f"presentation_{name.removeprefix('standing_')}", name, key)
     for name, key in (
         ("standing_issues", "id"),
+        ("standing_groupings", "id"),
         ("standing_pull_requests", "id"),
         ("standing_triggers", "id"),
         ("standing_flag_stops", "id"),

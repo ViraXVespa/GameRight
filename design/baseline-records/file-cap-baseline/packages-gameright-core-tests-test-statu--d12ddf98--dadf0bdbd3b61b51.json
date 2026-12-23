@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_statusclosure.py"
+  },
+  "after": [
+    "601472c725bb51d261d88999fcfe977b2aa8451ba9f5f4e968ff524c3511c658",
+    "dc577ecdefb56b965fae03d49564832e228cdb198e112c2c0e4a42b244bd61a6"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_statusclosure.py",
+    "bytes": 10257,
+    "raises": [
+      {
+        "from": 10109,
+        "to": 10257,
+        "reason": "docs/status.md carries the derived form's account for pr-verify (issue #1812): the manual's paragraph on the enrollment-derived door, +1607 bytes on the file and its guides component",
+        "issue": "#1812"
+      }
+    ]
+  }
+}
