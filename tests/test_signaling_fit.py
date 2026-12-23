@@ -161,7 +161,12 @@ and asserting the rendered facts:
   its row's state, a trigger with no firing reading as
   never fired — and the fit holds with the Triggers
   panel open, at the Author's target as denominated
-  above;
+  above; in the domain life the view states the served
+  document's standing triggers table instead (GR
+  #1860): the counter and the panel agree with the
+  table at two staged extents, each row's state folded
+  from its own marks, and the scene's trigger points
+  are the table's rows;
 - the widgets open different panels (GR #1351): the
   Agents widget opens the Agents panel on its face
   monitor, the Work widget opens the panel carrying
@@ -5566,6 +5571,223 @@ class SignalingFitTests(unittest.TestCase):
             self.assertEqual(row[3], "signal.page")
             self.assertNotEqual(row[4], "—")
             self.assertEqual(row[5], "finished")
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+        finally:
+            page.close()
+
+    def _staged_document(self, triggers):
+        """A staged domain document in the serve's current
+        answer shape (GR #1860): the frozen prepared
+        document's state with its triggers member replaced
+        by the staged rows, and the answer's own members
+        the serve now carries — served_at, viewers, and
+        the series the truth pass bound (GR #1818). The
+        frozen document predates the series member; the
+        staged form completes it to the answer the serve
+        stands on today, so the page renders the document
+        whole."""
+        import copy
+        doc = copy.deepcopy(PREPARED_DOCUMENT)
+        doc["state"]["triggers"] = triggers
+        now = time.time()
+        doc["served_at"] = now
+        doc["viewers"] = 1
+        doc["series"] = {"t0": (now - 600) * 1000,
+                         "t1": now * 1000, "pts": []}
+        return doc
+
+    def _open_staged_document(self, holder, count):
+        """Open the page against an endpoint that answers
+        the state route with the staged domain document
+        (GR #1860): the routes stand as _open_prepared's
+        do, and the wait stands on the surface under test —
+        the Triggers widget stating the staged table's
+        extent — rather than on the Work panel's lines,
+        whose first-render binding in the domain life is a
+        separate standing matter (the prepared tests' wait
+        stands on those lines, and in this life they bind
+        only on a later render)."""
+        page = self._browser.new_page(
+            viewport={"width": 360, "height": 800},
+            device_scale_factor=2)
+        page.route("**/*", lambda r: r.abort())
+
+        def state_route(route):
+            route.fulfill(status=200,
+                          content_type="application/json",
+                          headers=CORS,
+                          body=json.dumps(holder["prepared"]))
+
+        def feed_route(route):
+            route.fulfill(status=200,
+                          content_type="application/json",
+                          headers=CORS,
+                          body=json.dumps(holder["feed"]))
+
+        page.route("**/state**", state_route)
+        page.route("**/feed**", feed_route)
+        page.route("https://api.github.com/**", lambda r: r.fulfill(
+            status=200, content_type="application/json",
+            body="{}"))
+        page.set_content(self._html)
+        page.wait_for_function(
+            """(n) => {
+              const w = document.querySelector(
+                '#monitorwidgets .mwidget'
+                + '[data-panel="triggers"] .mwcount');
+              return w && w.textContent === n;
+            }""", arg=str(count), timeout=15000)
+        return page
+
+    def test_the_triggers_bind_the_prepared_state(self):
+        # The triggers read the standing table (GR #1860):
+        # a staged document whose triggers member holds one
+        # row — size-sweep, its last firing failed, one
+        # failed firing on its record — and the page states
+        # that row: the widget's count is the table's
+        # extent, the panel carries the row with its state
+        # folded from its own marks, and no census name or
+        # census prose stands anywhere in the panel (the
+        # baked census's 31 journal-era entries stated 31
+        # against the table's rows before the cure).
+        from datetime import datetime, timezone
+
+        def iso(seconds_ago):
+            return datetime.fromtimestamp(
+                time.time() - seconds_ago,
+                timezone.utc).isoformat()
+
+        doc = self._staged_document([
+            {"config": {}, "failed_fires": 1, "id": 1,
+             "last_fire_at": iso(120), "last_success_at": None,
+             "name": "size-sweep"},
+        ])
+        holder = {"feed": live_shaped_feed(), "prepared": doc}
+        page = self._open_staged_document(holder, 1)
+        try:
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="triggers"]')
+            page.wait_for_selector("#triggerslot .trigger",
+                                   state="attached",
+                                   timeout=10000)
+            facts = page.evaluate("""() => {
+              const slot = document.getElementById('triggerslot');
+              return {
+                text: slot.textContent,
+                rows: [...slot.querySelectorAll('.trigger')]
+                  .map(sec => ({
+                    name: sec.querySelector('.tname')
+                      .textContent,
+                    state: sec.querySelector('.tstate')
+                      .textContent,
+                    last: sec.querySelector('.tlast')
+                      .textContent,
+                    detail: sec.querySelector('.tdetail')
+                      ? sec.querySelector('.tdetail')
+                          .textContent
+                      : ''
+                  }))
+              };
+            }""")
+            self.assertEqual(len(facts["rows"]), 1)
+            row = facts["rows"][0]
+            self.assertEqual(row["name"], "size-sweep")
+            self.assertEqual(row["state"], "failed")
+            self.assertIn("last firing", row["last"])
+            self.assertEqual(row["detail"], "1 failed firing")
+            self.assertNotIn("Queue poller", facts["text"])
+            self.assertNotIn("reads the journal", facts["text"])
+            fit = self._fit_facts(page)
+            self.assertLessEqual(fit["scrollW"], fit["clientW"])
+            self.assertLessEqual(fit["scrollH"], fit["clientH"])
+        finally:
+            page.close()
+
+    def test_the_triggers_follow_the_tables_extent(self):
+        # The second count (GR #1860's acceptance form): a
+        # staged document whose table holds three rows — a
+        # failed trigger, a standing one (a success after
+        # its last failed firing), and one that has never
+        # fired — renders the counter and the panel agreeing
+        # with the table at three, each row's state folded
+        # from its own marks, and the scene's trigger
+        # points are the table's rows, no census point
+        # standing beside them.
+        from datetime import datetime, timezone
+
+        def iso(seconds_ago):
+            return datetime.fromtimestamp(
+                time.time() - seconds_ago,
+                timezone.utc).isoformat()
+
+        doc = self._staged_document([
+            {"config": {}, "failed_fires": 2, "id": 1,
+             "last_fire_at": iso(120), "last_success_at": None,
+             "name": "size-sweep"},
+            {"config": {}, "failed_fires": 1, "id": 2,
+             "last_fire_at": iso(600),
+             "last_success_at": iso(300),
+             "name": "board-reconciler"},
+            {"config": {}, "failed_fires": 0, "id": 3,
+             "last_fire_at": None, "last_success_at": None,
+             "name": "wake-delivery"},
+        ])
+        holder = {"feed": live_shaped_feed(), "prepared": doc}
+        page = self._open_staged_document(holder, 3)
+        try:
+            page.click(
+              '#monitorwidgets .mwidget[data-panel="triggers"]')
+            page.wait_for_selector("#triggerslot .trigger",
+                                   state="attached",
+                                   timeout=10000)
+            rows = page.evaluate("""() => {
+              return [...document.querySelectorAll(
+                  '#triggerslot .trigger')].map(sec => ({
+                name: sec.querySelector('.tname').textContent,
+                state: sec.querySelector('.tstate').textContent,
+                last: sec.querySelector('.tlast').textContent,
+                detail: sec.querySelector('.tdetail')
+                  ? sec.querySelector('.tdetail').textContent
+                  : ''
+              }));
+            }""")
+            self.assertEqual(
+                [r["name"] for r in rows],
+                ["size-sweep", "board-reconciler",
+                 "wake-delivery"])
+            self.assertEqual(rows[0]["state"], "failed")
+            self.assertEqual(rows[0]["detail"],
+                             "2 failed firings")
+            self.assertEqual(rows[1]["state"], "standing")
+            self.assertIn("last firing", rows[1]["last"])
+            self.assertEqual(rows[1]["detail"],
+                             "1 failed firing")
+            self.assertEqual(rows[2]["state"], "never fired")
+            self.assertEqual(rows[2]["last"],
+                             "no firing recorded")
+            self._stand_full_set(page)
+            points = page.evaluate("""() => {
+              const out = {};
+              for (const g of document.querySelectorAll(
+                  '#tree [data-node^="trigger:"]')) {
+                out[g.getAttribute('data-node')] =
+                  g.getAttribute('aria-label');
+              }
+              return out;
+            }""")
+            # A point's aria is its name and its state, in
+            # the scene's word; a point with no firing
+            # stands quiet by the scene's standing rule, and
+            # its aria says so.
+            self.assertEqual(points, {
+                "trigger:size-sweep": "size-sweep — failed",
+                "trigger:board-reconciler":
+                    "board-reconciler — firing",
+                "trigger:wake-delivery":
+                    "wake-delivery — never fired — quiet",
+            })
             fit = self._fit_facts(page)
             self.assertLessEqual(fit["scrollW"], fit["clientW"])
             self.assertLessEqual(fit["scrollH"], fit["clientH"])

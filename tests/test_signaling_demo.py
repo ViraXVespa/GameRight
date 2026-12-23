@@ -10,11 +10,15 @@ an export. These tests pin the promises the page now makes:
 - the shell is generated, and no feed is: the generator renders
   the page and nothing beside it — the export apparatus that fed
   #953's page is retired, not left standing as a lagging path;
-- the page binds the live contract in its own text: it fetches
-  the journal's serving endpoint (the JOURNAL_URL constant the
-  §13 settlement fills), reads the feed's age from the journal's
-  own served_at, and its stale banner fires at one minute — the
-  lag the Author named as not helpful;
+- the page binds the live contract in its own text: in the
+  journal life it fetches the journal's serving endpoint (the
+  JOURNAL_URL constant the §13 settlement fills), reads the
+  feed's age from the journal's own served_at, and its stale
+  banner fires at one minute — the lag the Author named as
+  not helpful; the domain life's contract — the served
+  document's standing tables, its triggers among them (GR
+  #1860) — is stated in the fit suite
+  (tests/test_signaling_fit.py);
 - the envelope is the contract: ENVELOPE_FIELDS in the
   generator states the §3.6 fields the endpoint serves and
   the page folds;
@@ -1188,10 +1192,13 @@ class SignalingPageTests(unittest.TestCase):
         # #1233; the Author's form, 2026-12-18: "Like...
         # More points in the graph."): the graph carries
         # the triggers in the GPU lane's form — one point
-        # per censused trigger — built from the same census
-        # table the panel's view reads, its states folded
-        # by the one state function both surfaces share,
-        # and its forms spoken in the scene's language.
+        # per trigger row — built from the one row source
+        # both surfaces read through triggerRows(): the
+        # served document's standing triggers table in the
+        # domain life, the census in the journal lives (GR
+        # #1860) — its states folded by the one state
+        # function both surfaces share, and its forms
+        # spoken in the scene's language.
         # Batch B (#1270) placed them by function as two
         # family branches; GR #1343 scattered them through
         # the flow on the Author's correction: the branches
@@ -1221,7 +1228,7 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('kind: "trigger"', page)
         self.assertIn("const TRIG_CHAINS = [", page)
         self.assertIn("const TRIG_DESK_KEYS = {", page)
-        self.assertIn("for (const row of TRIGGERS)", page)
+        self.assertIn("for (const row of triggerRows())", page)
         self.assertIn('"trigger:" + row.key', page)
         # The scene's state forms, in its own colours.
         self.assertIn('form: "firing"', page)

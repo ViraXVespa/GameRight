@@ -351,7 +351,16 @@ def upsert_issue(db, repository_id: int, issue: dict, *,
     ``closed_at`` follows the delivery: an open issue
     clears it. ``body`` is written when the delivery
     carries the key, and left standing when it does not,
-    so a bare ensure does not erase a body already read."""
+    so a bare ensure does not erase a body already read.
+
+    The record's own ``updated_at`` lands with it
+    (GR #1802), held monotonically — the greatest the
+    write side has seen for the record — so a delivery
+    carrying none, or an older one arriving after a
+    newer, never moves the row's stamp backwards: the
+    catch-up's watermark is read off these stamps, and
+    a stamp that could retreat would unbound the gap
+    it measures."""
     milestone = (issue.get("milestone") or {}).get("title", "")
     state = str(issue.get("state", "open"))
     opened_at = _timestamptz(issue.get("created_at"))
@@ -362,18 +371,20 @@ def upsert_issue(db, repository_id: int, issue: dict, *,
     keep_body = "body" not in issue
     row = db.execute(
         "INSERT INTO issues (repository_id, number, title, state,"
-        " milestone, opened_at, closed_at, body)"
-        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+        " milestone, opened_at, closed_at, body, updated_at)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"
         " ON CONFLICT (repository_id, number) DO UPDATE SET"
         " title = EXCLUDED.title, state = EXCLUDED.state,"
         " milestone = EXCLUDED.milestone,"
         " opened_at = COALESCE(issues.opened_at, EXCLUDED.opened_at),"
         " closed_at = EXCLUDED.closed_at,"
-        " body = CASE WHEN %s THEN issues.body ELSE EXCLUDED.body END"
+        " body = CASE WHEN %s THEN issues.body ELSE EXCLUDED.body END,"
+        " updated_at = GREATEST(issues.updated_at, EXCLUDED.updated_at)"
         " RETURNING id",
         (repository_id, int(issue["number"]),
          str(issue.get("title", "")), state,
-         str(milestone), opened_at, closed_at, body, keep_body),
+         str(milestone), opened_at, closed_at, body,
+         _stamp(issue.get("updated_at")), keep_body),
     ).fetchone()
     issue_id = int(row[0])
     if with_labels and isinstance(issue.get("labels"), list):
@@ -424,7 +435,11 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
     object, or a ``merged`` flag — and is left standing
     when the delivery says nothing about it. An open
     pull request clears the merge moment. A delivery
-    that carries ``files`` replaces the path list."""
+    that carries ``files`` replaces the path list.
+
+    The record's own ``updated_at`` lands with it, held
+    monotonically, on the issue upsert's form
+    (GR #1802)."""
     nested = pr.get("pull_request")
     nested = nested if isinstance(nested, dict) else {}
     merged_at = _timestamptz(pr.get("merged_at")) or _timestamptz(
@@ -441,17 +456,20 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
     head = str((pr.get("head") or {}).get("sha", "") or pr.get("head_sha", ""))
     row = db.execute(
         "INSERT INTO pull_requests (repository_id, number, title, state,"
-        " head, opened_at, merged_at)"
-        " VALUES (%s, %s, %s, %s, %s, %s, %s)"
+        " head, opened_at, merged_at, updated_at)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
         " ON CONFLICT (repository_id, number) DO UPDATE SET"
         " title = EXCLUDED.title, state = EXCLUDED.state,"
         " head = EXCLUDED.head,"
         " opened_at = COALESCE(pull_requests.opened_at, EXCLUDED.opened_at),"
         " merged_at = CASE WHEN %s THEN EXCLUDED.merged_at"
-        " ELSE pull_requests.merged_at END"
+        " ELSE pull_requests.merged_at END,"
+        " updated_at = GREATEST(pull_requests.updated_at,"
+        " EXCLUDED.updated_at)"
         " RETURNING id",
         (repository_id, int(pr["number"]), str(pr.get("title", "")),
-         state, head, opened_at, merged_at, speaks_merge or state == "open"),
+         state, head, opened_at, merged_at,
+         _stamp(pr.get("updated_at")), speaks_merge or state == "open"),
     ).fetchone()
     pull_request_id = int(row[0])
     if isinstance(pr.get("files"), list):

@@ -229,6 +229,14 @@ TABLES: tuple[TableSpec, ...] = (
             ("opened_at", "TIMESTAMPTZ"),
             ("closed_at", "TIMESTAMPTZ"),
             ("body", "TEXT NOT NULL DEFAULT ''"),
+            # The record's own updated_at, as the
+            # platform states it (GR #1802): the
+            # watermark a catch-up reads is the newest
+            # of these the landed corpus stands at, so
+            # the corpus rows carry the fact — written
+            # by the write side's upserts, monotonically,
+            # from the records themselves.
+            ("updated_at", "TIMESTAMPTZ"),
             ("sys_period", _PERIOD),
         ),
         "constraints": (
@@ -265,6 +273,13 @@ TABLES: tuple[TableSpec, ...] = (
             ("checks", "JSONB NOT NULL DEFAULT '{}'::jsonb"),
             ("opened_at", "TIMESTAMPTZ"),
             ("merged_at", "TIMESTAMPTZ"),
+            # The record's own updated_at, as the
+            # platform states it (GR #1802) — the
+            # issues table's twin fact; the catch-up's
+            # watermark reads the issues table's
+            # maximum, and this column keeps the pull
+            # request rows' record whole beside it.
+            ("updated_at", "TIMESTAMPTZ"),
             ("sys_period", _PERIOD),
         ),
         "constraints": ("UNIQUE (repository_id, number)",),
@@ -689,6 +704,23 @@ EXCEPTION
 END;
 $$"""
 
+#: The updated_at column's standing-table form
+#: (GR #1802): a table stood before the column stood
+#: in its spec gains the column by this statement —
+#: CREATE TABLE IF NOT EXISTS alone would leave a
+#: standing table without the fact the catch-up's
+#: watermark reads. Idempotent like every statement
+#: here: on a fresh table the spec already carries
+#: the column and the statement changes nothing.
+_COLUMN_ADDITIONS: tuple[str, ...] = tuple(
+    f"ALTER TABLE {name} ADD COLUMN IF NOT EXISTS"
+    " updated_at TIMESTAMPTZ"
+    for name in ("issues", "pull_requests"))
+_TWIN_COLUMN_ADDITIONS: tuple[str, ...] = tuple(
+    f"ALTER TABLE {name}_history ADD COLUMN IF NOT EXISTS"
+    " updated_at TIMESTAMPTZ"
+    for name in ("issues", "pull_requests"))
+
 #: The relay flag's reference, joined after both tables
 #: stand, in the same form: the worker row names the
 #: entry it stands parked on, the entry names the worker
@@ -855,8 +887,10 @@ SCHEMA_STATEMENTS: tuple[str, ...] = (
     tuple(_create_table(spec) for spec in TABLES)
     + _LIVE_COLUMN_ENSURES
     + (_WORKTREE_JOB_FK,)
+    + _COLUMN_ADDITIONS
     + _INDEXES
     + tuple(_create_twin(spec) for spec in TABLES if spec["twin"])
+    + _TWIN_COLUMN_ADDITIONS
     + _HISTORY_INDEXES
     + _TWIN_COLUMN_ENSURES
     + (_DIRECTION_RELAY_FK,)

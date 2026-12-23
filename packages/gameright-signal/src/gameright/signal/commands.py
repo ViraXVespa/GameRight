@@ -221,12 +221,13 @@ def populate_cmd(ctx) -> tuple[str, dict]:
     """Corpus population at initialization (GR #1772):
     the ingress's initialization act as an operator's
     command — initialize the named repos on the domain
-    layer's Postgres database, or, under --catch-up, pull
-    a standing repo whole: the outage case, the
-    operator's explicit act. The DSN comes from --dsn,
-    from a deployment's Postgres journal, or from the
-    journal DSN's environment variable; it is never
-    printed."""
+    layer's Postgres database; under --catch-up, close a
+    standing repo's outage gap in the watermark form
+    (GR #1802); under --full, re-pull a standing repo
+    whole, the reconciliation of last resort. The DSN
+    comes from --dsn, from a deployment's Postgres
+    journal, or from the journal DSN's environment
+    variable; it is never printed."""
     import os
 
     from .domaininit import (
@@ -274,6 +275,15 @@ def populate_cmd(ctx) -> tuple[str, dict]:
                    "is the cure (gameright-signal[postgres])"],
             status="FAIL", fields={"ok": False}))
     catch_up = bool(getattr(ctx.args, "catch_up", False))
+    full = bool(getattr(ctx.args, "full", False))
+    if catch_up and full:
+        return _emit(ctx, Found(
+            lines=["name one act, not both: --catch-up is the "
+                   "watermark form (the outage gap, bounded by "
+                   "the standing corpus's newest updated_at) and "
+                   "--full the re-pull of last resort (the corpus "
+                   "whole)"],
+            status="FAIL", fields={"ok": False}))
     lines: list[str] = []
     manifests: list[dict] = []
     db = psycopg.connect(dsn)
@@ -282,7 +292,7 @@ def populate_cmd(ctx) -> tuple[str, dict]:
             try:
                 manifest = initialize(
                     db, repo, GhCorpusFetcher(), config=adapter_config,
-                    catch_up=catch_up)
+                    catch_up=catch_up, full=full)
             except DomainInitError as refusal:
                 return _emit(ctx, Found(
                     lines=[str(refusal)], status="FAIL",
@@ -467,6 +477,43 @@ def relay_answer_cmd(ctx) -> tuple[str, dict]:
                 "answered_by": entry.answered_by_name}))
 
 
+def _remote_publish_found(result: dict):
+    """The report of one endpoint answer (issue #1853).
+
+    A journal serve answers with a seq and an inserted flag.
+    A domain serve answers with the writes it performed and
+    any type that has no domain home, and that answer carries
+    no seq. An answer in neither shape is named and refused.
+    The client used to read ``seq`` unconditionally and die
+    after the serve had already accepted the write."""
+    if isinstance(result, dict) and "seq" in result:
+        return Found(
+            lines=[f"published at seq {result['seq']} "
+                   f"(inserted: {result['inserted']})"],
+            status="PASS",
+            fields={"seq": result["seq"], "inserted": result["inserted"]},
+        )
+    if isinstance(result, dict) and "writes" in result:
+        writes = [str(item) for item in result.get("writes") or []]
+        unmapped = [str(item) for item in result.get("unmapped") or []]
+        line = ("published: " + ", ".join(writes)) if writes \
+            else "published: no domain write"
+        if unmapped:
+            line += "; unmapped: " + ", ".join(unmapped)
+        fields = {"writes": ", ".join(writes)}
+        if unmapped:
+            fields["unmapped"] = ", ".join(unmapped)
+        return Found(lines=[line], status="PASS", fields=fields)
+    keys = ", ".join(sorted(result)) if isinstance(result, dict) \
+        else type(result).__name__
+    return Found(
+        lines=["refused: the publish answer is neither a journal seq "
+               f"nor a domain write ({keys})"],
+        status="FAIL",
+        fields={"ok": False, "reason": "unreadable publish answer"},
+    )
+
+
 def publish_cmd(ctx) -> tuple[str, dict]:
     event_type = str(getattr(ctx.args, "type", "") or "")
     refs: dict = {}
@@ -505,10 +552,7 @@ def publish_cmd(ctx) -> tuple[str, dict]:
         if url:
             result = publish_event(url, getattr(ctx.args, "token") or "",
                                    event.to_dict())
-            return _emit(ctx, Found(
-                lines=[f"published at seq {result['seq']} (inserted: {result['inserted']})"],
-                status="PASS", fields={"seq": result["seq"], "inserted": result["inserted"]},
-            ))
+            return _emit(ctx, _remote_publish_found(result))
         journal, _config = _journal_for(ctx)
         result = journal.append(event)
         journal.close()
@@ -525,10 +569,7 @@ def publish_cmd(ctx) -> tuple[str, dict]:
             "refs": refs, "summary": getattr(ctx.args, "summary", "") or "",
             "line": getattr(ctx.args, "line", "") or "",
         })
-        return _emit(ctx, Found(
-            lines=[f"published at seq {result['seq']} (inserted: {result['inserted']})"],
-            status="PASS", fields={"seq": result["seq"], "inserted": result["inserted"]},
-        ))
+        return _emit(ctx, _remote_publish_found(result))
     journal, _config = _journal_for(ctx)
     event = make_event(
         event_type, occurred_at=now, observed_at=now, provenance="reported",
