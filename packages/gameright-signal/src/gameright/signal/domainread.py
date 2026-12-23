@@ -176,6 +176,32 @@ the scene — the issue's own member carries instead:
 ``standing_issues`` states the holder's desk beside
 its name (``claimed_by_desk_name``), read off the
 same by-id composition.
+
+The stamp and the refresh's survival (GR #1891):
+the worker row carries its last movement on every
+row — ``last_movement``, the newest trace the
+movements view reads — not only under the stale
+mark, so the flag's basis stands on the row beside
+the flag and a consumer prices the quiet as the
+duration it is, from the stamp, never as a verdict
+standing alone. And the refresh that recomposes
+this state is built to survive its own occasions:
+a panel the database refuses because it does not
+stand at that moment — the read layer's own
+re-application drops and recreates panels as a
+standing, lawful act — defers, its cycle's record
+naming the deferral, and the keys that drove the
+cycle stand pending until a refresh completes
+whole; the serve's refresher loop re-stands its
+ear after any failure of the cycle, and refreshes
+on the stand, because notices fired while no ear
+stood are lost by the channel's nature. The census
+defect this cured stood in the open on the card:
+the prepared state froze at one re-application
+while the tables and the plain views read
+truthfully on, and one document priced the house
+wrong in both directions at once — living seats
+absent, a finished seat standing.
 """
 
 from __future__ import annotations
@@ -358,7 +384,8 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        (w.direction_relay_id IS NOT NULL) AS direction_requested,
        w.exit_state,
        mv.stale,
-       CASE WHEN mv.stale THEN mv.last_movement END AS stale_since
+       CASE WHEN mv.stale THEN mv.last_movement END AS stale_since,
+       mv.last_movement
 FROM workers w
 JOIN roots r ON r.worker_id = w.id
 JOIN workers d ON d.id = r.desk_id
@@ -971,7 +998,10 @@ def refresh_presentation(db, keys=()) -> dict:
     first and the composed state last, then the
     refresh's record standing in
     ``presentation_refreshes`` with the keys that drove
-    it. Returns the record as it stands.
+    it. Returns the record as it stands, with the
+    panels this cycle deferred named in its
+    ``deferred`` — empty when the refresh completed
+    whole.
 
     The connection must stand in autocommit: a
     concurrent refresh runs outside any transaction,
@@ -980,17 +1010,38 @@ def refresh_presentation(db, keys=()) -> dict:
     disturbed) falls back to the plain form, and the
     record names the fallback — the prepared state
     still stands current, and the record says how it
-    got there."""
+    got there. A view that does not stand at this
+    moment (undefined-table: the read layer's own
+    re-application drops and recreates the panels it
+    reshapes, and a cycle in flight across the drop
+    meets the gap) defers instead of failing the
+    cycle: the remaining panels refresh, the record's
+    form names the deferral, and the caller's pending
+    keys stand for the retry that recomposes the
+    panel when it stands again (GR #1891 — the frozen
+    census stood on a cycle this class ended)."""
     keys = sorted({str(key) for key in keys})
     form = "concurrent"
+    deferred: list[str] = []
     for name, _, _ in PANELS:
         try:
             db.execute(f"REFRESH MATERIALIZED VIEW CONCURRENTLY {name}")
         except Exception as exc:
-            if getattr(exc, "sqlstate", None) != "55000":
+            state = getattr(exc, "sqlstate", None)
+            if state == "42P01":
+                deferred.append(name)
+                continue
+            if state != "55000":
                 raise
             form = "plain"
-            db.execute(f"REFRESH MATERIALIZED VIEW {name}")
+            try:
+                db.execute(f"REFRESH MATERIALIZED VIEW {name}")
+            except Exception as exc2:
+                if getattr(exc2, "sqlstate", None) != "42P01":
+                    raise
+                deferred.append(name)
+    if deferred:
+        form = "deferred"
     row = db.execute(
         "INSERT INTO presentation_refreshes (keys, form)"
         " VALUES (%s, %s)"
@@ -1002,6 +1053,7 @@ def refresh_presentation(db, keys=()) -> dict:
         "refreshed_at": row[1],
         "keys": list(row[2]),
         "form": row[3],
+        "deferred": deferred,
     }
 
 
@@ -1018,7 +1070,15 @@ class PresentationRefresher:
     wake is one refresh, its record naming every table
     the burst touched. The cycle is the caller's to
     drive (the serve's loop, a test, a command): poll
-    for notices, then refresh what stands pending."""
+    for notices, then refresh what stands pending.
+
+    The pending keys stand until a refresh completes
+    whole (GR #1891): a cycle the database defers —
+    a panel not standing at that moment — leaves its
+    keys standing for the next cycle's retry, and a
+    cycle that fails outright leaves them standing
+    too, its error the caller's to survive. Nothing a
+    failed or deferred cycle carried is cleared."""
 
     def __init__(self, db):
         db.autocommit = True
@@ -1028,6 +1088,18 @@ class PresentationRefresher:
     def listen(self) -> None:
         """Stand the listener on the channel."""
         self.db.execute(f"LISTEN {CHANNEL}")
+
+    def mark(self, *keys: str) -> None:
+        """Stand keys pending without a notice: a
+        (re)stand of the ear (the serve's loop, on its
+        first stand and every recovery) marks its
+        stand, so the state recomposes whole — notices
+        fired while no ear stood are lost by the
+        channel's nature, and the stand's refresh is
+        what closes that window. The refresh's record
+        carries the mark among its keys, naming why it
+        ran."""
+        self._pending.update(str(key) for key in keys)
 
     def poll(self, timeout: float = 0.0) -> list[str]:
         """Collect the notices standing on the channel,
@@ -1049,11 +1121,14 @@ class PresentationRefresher:
         """Refresh the prepared state for the keys
         standing pending, if any stand: the refresh's
         record, or None when no notice has landed since
-        the last refresh."""
+        the last refresh. The keys clear only when the
+        refresh completes whole — a deferred cycle
+        keeps them standing for the retry."""
         if not self._pending:
             return None
         record = refresh_presentation(self.db, self._pending)
-        self._pending.clear()
+        if not record["deferred"]:
+            self._pending.clear()
         return record
 
 
