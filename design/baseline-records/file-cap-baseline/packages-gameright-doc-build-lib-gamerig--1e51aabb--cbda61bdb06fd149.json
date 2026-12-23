@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/tunables.py"
+  },
+  "after": [
+    "4fe40cbe5fb3e85474110b476e39d19515466d144841f19b43c11d48c6abc6e8"
+  ],
+  "entry": null
+}

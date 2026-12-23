@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/botstatus.py"
+  },
+  "after": [
+    "712023e87bf49b02ccbd4972e2c9ae040747c93d0f46c2f93d0a1caefba2bf7b"
+  ],
+  "entry": null
+}

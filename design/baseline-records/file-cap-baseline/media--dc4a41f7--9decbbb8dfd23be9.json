@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "media"
+  },
+  "after": [
+    "508c8d440ca49bd8dd48e24ec2393f76a0ceb53a09c5525cc09abd4918bf9c5b"
+  ],
+  "entry": {
+    "component": "media",
+    "bytes": 502789,
+    "raises": [
+      {
+        "from": null,
+        "to": 502789,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 502789,
+        "to": 836166,
+        "reason": "The writers slice's three builds carry their manual accounts in docs/signal.md \u2014 the documents' ingestion, the silent-end cure, and the grokdriver conformance sections are the builds' own documentation, landed with the code they document.",
+        "issue": "#1887"
+      }
+    ]
+  }
+}

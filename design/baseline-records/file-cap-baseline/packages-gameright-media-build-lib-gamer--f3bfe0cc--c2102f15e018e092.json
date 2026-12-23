@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-media/build/lib/gameright/media/compose.py"
+  },
+  "after": [
+    "eb690fc54ba5d9c46b27ac5325ad1078c4f4954689f3ab9ca93beaf7ce9afcd4"
+  ],
+  "entry": null
+}

@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/gpuaccount.py"
+  },
+  "after": [
+    "10c48f93fe49cabb3712d70262df69c0ca8ab5417162046e7f7f917708ae9412"
+  ],
+  "entry": null
+}

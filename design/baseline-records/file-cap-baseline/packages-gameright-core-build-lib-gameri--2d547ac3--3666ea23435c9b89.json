@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/statuslanding.py"
+  },
+  "after": [
+    "8e45be40815efe84033d169bb44da248db07ea8c939a62a9da839e8fa580772d"
+  ],
+  "entry": null
+}
