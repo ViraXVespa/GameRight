@@ -192,10 +192,14 @@ class BundledSkillsTests(unittest.TestCase):
         # clear run prints no fix text, so a finish whose
         # only run follows its remedies never surfaces the
         # declaration's text its report must carry.
+        # Issue #1266: version 5 names the job the map now
+        # carries for the gate — status.landing-check —
+        # where the address line stood at the door alone.
         skill = next(
             s for s in load_skills() if s.name == "run-landing-check"
         )
-        self.assertEqual(skill.version, 4)
+        self.assertEqual(skill.version, 5)
+        self.assertIn("status.landing-check", skill.text)
         self.assertIn("gameright status landing-check", skill.text)
         self.assertIn("requester", skill.text)
         self.assertIn("the gate runs twice", skill.text)

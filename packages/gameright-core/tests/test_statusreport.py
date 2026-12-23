@@ -389,6 +389,10 @@ Roadmap Progress - 10%
 - Shipped the thing
 - Fixed the other thing
 
+By Door:
+-- widgets --
+Unaddressed - Open 3 - New 1 - Closed 1 - PRs Merged 1 - PRs Open 0
+
 Progress:
 widgets - 50% - 1 of 2 items complete.
 """
@@ -611,6 +615,93 @@ class DocsWiringExampleTests(unittest.TestCase):
         )
         self.assertTrue(hub.checkpoint.endswith("driver-checkpoint.md"))
         self.assertTrue(hub.bullets.endswith("status-bullets.md"))
+
+
+def _counts(new=0, closed=0, open_=0, merged=0, open_prs=0):
+    return {
+        "new_issues": new, "closed_issues": closed,
+        "open_issues": open_, "merged_prs": merged,
+        "open_prs": open_prs,
+    }
+
+
+def _section(repo, doors=None):
+    section = {
+        "repo": repo, "read": "ok",
+        "roadmap": {"percent": 50, "done": 1, "total": 2},
+        "window": {},
+        "issues": {"new_count": 4, "closed_count": 2,
+                   "remaining_open": 9},
+        "prs": {"merged_count": 3, "open_count": 1},
+    }
+    if doors is not None:
+        section["doors"] = doors
+    return section
+
+
+class ByDoorRenderTests(unittest.TestCase):
+    """The By Door section (issue #1331): the packet's door
+    axis rendered in the template's fields — one line per
+    door in the packet's order, then the unaddressed line;
+    a section carrying no axis prints its Unaddressed line
+    alone, from its own totals."""
+
+    def render(self, sections):
+        packet = {
+            "clocks": {
+                "deadline": {"state": "live", "remaining": "01:00:00"},
+                "since_last_report": {
+                    "state": "measured", "elapsed": "02:00:00",
+                },
+            },
+            "repos": sections,
+        }
+        prior = {
+            section["repo"]: {"percent": 40} for section in sections
+        }
+        lines, problem = statusreport._render(
+            packet, [("widgets", "Wiring the status report")], {}, prior
+        )
+        self.assertEqual(problem, "")
+        return lines
+
+    def test_axis_renders_in_packet_order_then_unaddressed(self):
+        axis = {
+            "counts": {
+                "status": _counts(new=1, open_=5, merged=2),
+                "prove": _counts(closed=2, open_=1, open_prs=1),
+            },
+            "unaddressed": _counts(new=3, closed=0, open_=3,
+                                   merged=1, open_prs=0),
+        }
+        lines = self.render([_section("acme/widgets", doors=axis)])
+        start = lines.index("By Door:")
+        self.assertEqual(
+            lines[start:start + 5],
+            [
+                "By Door:",
+                "-- widgets --",
+                "status - Open 5 - New 1 - Closed 0 "
+                "- PRs Merged 2 - PRs Open 0",
+                "prove - Open 1 - New 0 - Closed 2 "
+                "- PRs Merged 0 - PRs Open 1",
+                "Unaddressed - Open 3 - New 3 - Closed 0 "
+                "- PRs Merged 1 - PRs Open 0",
+            ],
+        )
+
+    def test_no_axis_prints_unaddressed_alone_from_the_totals(self):
+        lines = self.render([_section("acme/widgets")])
+        start = lines.index("By Door:")
+        self.assertEqual(
+            lines[start:start + 3],
+            [
+                "By Door:",
+                "-- widgets --",
+                "Unaddressed - Open 9 - New 4 - Closed 2 "
+                "- PRs Merged 3 - PRs Open 1",
+            ],
+        )
 
 
 if __name__ == "__main__":

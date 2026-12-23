@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/ciprovision.py"
+  },
+  "after": [
+    "4a3c4bf1321d2b3cf57e706395350ed887b22fb4839444ca4514481ffab07b06",
+    "dc09aba4ee62585e68e57423313dde1732beed0b4f84acfa301c7fae9e8582f2"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/ciprovision.py",
+    "bytes": 22729,
+    "raises": [
+      {
+        "from": null,
+        "to": 18514,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 18514,
+        "to": 22729,
+        "reason": "the slice's own growth: statusreport.py and its test grow by the wired report's By Door render; test_skills.py grows by the skills' job-address pinning test",
+        "issue": "#1906"
+      },
+      {
+        "from": 18514,
+        "to": 22729,
+        "reason": "Grouping #1905 slice: boardstate declarations pass and the signal.md conventions record (GR #1517, #1564, #1559)",
+        "issue": "#1905"
+      }
+    ]
+  }
+}
