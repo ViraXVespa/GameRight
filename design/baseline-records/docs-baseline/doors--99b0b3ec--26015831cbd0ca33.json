@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "doors"
+  },
+  "after": [
+    "ca71ac928e8209f968e42e4dc1e1836df7e2c80fc2289e97b1ae67ae77ed4c9d"
+  ],
+  "entry": {
+    "component": "doors",
+    "bytes": 73899,
+    "raises": [
+      {
+        "from": null,
+        "to": 73899,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

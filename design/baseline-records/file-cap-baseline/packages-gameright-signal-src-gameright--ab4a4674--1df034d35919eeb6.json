@@ -1,0 +1,58 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainread.py"
+  },
+  "after": [
+    "a6801555d65e0bcd29fc0a7df6bbd81c818a8ebe952e23796974b7c93147e255"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainread.py",
+    "bytes": 45753,
+    "raises": [
+      {
+        "from": null,
+        "to": 25751,
+        "reason": "the read layer build: the domainread module and its tests (GR #1767)",
+        "issue": "#1767"
+      },
+      {
+        "from": 25751,
+        "to": 27604,
+        "reason": "the work_records panel (GR #1786) grows domainread and its suite; the save also banks the read-edges growth standing unbanked from GR #1732's landing in the same component",
+        "issue": "#1786"
+      },
+      {
+        "from": 27604,
+        "to": 29500,
+        "reason": "GR #1817 merge-up resolve: the union banks the growth of the landed GR #1823 claim-clear and GR #1818 truth pass standing unbanked from their landings, with this cure's own growth in domainwrite and its suite",
+        "issue": "#1817"
+      },
+      {
+        "from": 27604,
+        "to": 30598,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      },
+      {
+        "from": 32494,
+        "to": 44432,
+        "reason": "the reconciler noticing and the launcher (GR #1822): the conditions and corrections in the read layer, the died standing and its write, the launcher, and their proofs grow the signal package and its manual",
+        "issue": "#1822"
+      },
+      {
+        "from": 27604,
+        "to": 29500,
+        "reason": "the signal component's growth from the page-truth landing (PR #1839, GR #1818) stands unbanked on main: publish.py, domainread.py, setup.py and the domain tests grew, 6498 bytes on the component; banked at GR #1812's merge-up so the merged tree's baselines judge whole",
+        "issue": "#1818"
+      },
+      {
+        "from": 44432,
+        "to": 45753,
+        "reason": "the status packet's db read (GR #1845): the packet's db read mode and its proofs, the read mode's command definition, and the domain read layer's prepared-view reads across domainread, domainschema and domainwrite with their proofs",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

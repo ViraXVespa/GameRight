@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/prove.md"
+  },
+  "after": [
+    "d5e66a64133fc00c1171b4fbe42b1f17eb7690829bf0493bc7eac80c73b3f98c"
+  ],
+  "entry": {
+    "path": "docs/prove.md",
+    "bytes": 76588,
+    "raises": [
+      {
+        "from": null,
+        "to": 76588,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

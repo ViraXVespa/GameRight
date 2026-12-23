@@ -314,6 +314,26 @@ def ensure_worker(db, name: str, *, kind: str = "") -> int:
     return int(row[0])
 
 
+def _timestamptz(value: object) -> str | None:
+    """A delivery's moment as text PostgreSQL accepts, or
+    None when the delivery carries none. A zero epoch and
+    an empty string are absent — the column stays null,
+    and a later read that needs the moment fails named
+    rather than inventing one."""
+    if value is None or value is False:
+        return None
+    if isinstance(value, (int, float)):
+        if value <= 0:
+            return None
+        return datetime.fromtimestamp(
+            float(value), timezone.utc
+        ).strftime("%Y-%m-%dT%H:%M:%SZ")
+    text = str(value).strip()
+    if not text or text in {"0", "0.0"}:
+        return None
+    return text
+
+
 def upsert_issue(db, repository_id: int, issue: dict, *,
                  with_labels: bool = True) -> int:
     """The issue row for one issue record, on its
@@ -323,27 +343,48 @@ def upsert_issue(db, repository_id: int, issue: dict, *,
     are their own writes' acts and are never clobbered
     by a state write. Labels, where carried, replace the
     row's set whole — a delivery states the issue's
-    labels as they stand, not a delta. The record's own
-    ``updated_at`` lands with it (GR #1802), held
-    monotonically — the greatest the write side has seen
-    for the record — so a delivery carrying none, or an
-    older one arriving after a newer, never moves the
-    row's stamp backwards: the catch-up's watermark is
-    read off these stamps, and a stamp that could retreat
-    would unbound the gap it measures."""
+    labels as they stand, not a delta.
+
+    The window moments (GR #1845) land with the state.
+    ``opened_at`` is kept once it stands — a later
+    delivery that omits ``created_at`` does not wipe it.
+    ``closed_at`` follows the delivery: an open issue
+    clears it. ``body`` is written when the delivery
+    carries the key, and left standing when it does not,
+    so a bare ensure does not erase a body already read.
+
+    The record's own ``updated_at`` lands with it
+    (GR #1802), held monotonically — the greatest the
+    write side has seen for the record — so a delivery
+    carrying none, or an older one arriving after a
+    newer, never moves the row's stamp backwards: the
+    catch-up's watermark is read off these stamps, and
+    a stamp that could retreat would unbound the gap
+    it measures."""
     milestone = (issue.get("milestone") or {}).get("title", "")
+    state = str(issue.get("state", "open"))
+    opened_at = _timestamptz(issue.get("created_at"))
+    closed_at = (
+        None if state == "open" else _timestamptz(issue.get("closed_at"))
+    )
+    body = str(issue.get("body") or "")
+    keep_body = "body" not in issue
     row = db.execute(
-        "INSERT INTO issues (repository_id, number, title, state, milestone,"
-        " updated_at)"
-        " VALUES (%s, %s, %s, %s, %s, %s)"
+        "INSERT INTO issues (repository_id, number, title, state,"
+        " milestone, opened_at, closed_at, body, updated_at)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"
         " ON CONFLICT (repository_id, number) DO UPDATE SET"
         " title = EXCLUDED.title, state = EXCLUDED.state,"
         " milestone = EXCLUDED.milestone,"
+        " opened_at = COALESCE(issues.opened_at, EXCLUDED.opened_at),"
+        " closed_at = EXCLUDED.closed_at,"
+        " body = CASE WHEN %s THEN issues.body ELSE EXCLUDED.body END,"
         " updated_at = GREATEST(issues.updated_at, EXCLUDED.updated_at)"
         " RETURNING id",
         (repository_id, int(issue["number"]),
-         str(issue.get("title", "")), str(issue.get("state", "open")),
-         str(milestone), _stamp(issue.get("updated_at"))),
+         str(issue.get("title", "")), state,
+         str(milestone), opened_at, closed_at, body,
+         _stamp(issue.get("updated_at")), keep_body),
     ).fetchone()
     issue_id = int(row[0])
     if with_labels and isinstance(issue.get("labels"), list):
@@ -359,29 +400,98 @@ def upsert_issue(db, repository_id: int, issue: dict, *,
     return issue_id
 
 
+def _replace_pr_files(db, pull_request_id: int, files: list) -> None:
+    """The pull request's file list, replaced whole. A
+    delivery states the paths as they stand. Each entry
+    is a path string or a mapping carrying ``path`` or
+    ``filename``."""
+    db.execute(
+        "DELETE FROM pull_request_files WHERE pull_request_id = %s",
+        (pull_request_id,),
+    )
+    for item in files:
+        if isinstance(item, dict):
+            path = item.get("path") or item.get("filename")
+        else:
+            path = item
+        if path:
+            db.execute(
+                "INSERT INTO pull_request_files (pull_request_id, path)"
+                " VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                (pull_request_id, str(path)),
+            )
+
+
 def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
     """The pull request row for one PR record, on its
     (repository, number) natural key: title, state, and
     head updated in place; the checks jsonb is the check
-    write's own act and is never clobbered here. The
-    record's own ``updated_at`` lands with it, held
+    write's own act and is never clobbered here.
+
+    The window moments (GR #1845) land with the state.
+    ``opened_at`` is kept once it stands. ``merged_at``
+    follows a delivery that speaks about the merge — a
+    carried ``merged_at``, a nested ``pull_request``
+    object, or a ``merged`` flag — and is left standing
+    when the delivery says nothing about it. An open
+    pull request clears the merge moment. A delivery
+    that carries ``files`` replaces the path list.
+
+    The record's own ``updated_at`` lands with it, held
     monotonically, on the issue upsert's form
     (GR #1802)."""
-    merged = bool(pr.get("merged"))
+    nested = pr.get("pull_request")
+    nested = nested if isinstance(nested, dict) else {}
+    merged_at = _timestamptz(pr.get("merged_at")) or _timestamptz(
+        nested.get("merged_at")
+    )
+    speaks_merge = (
+        "merged" in pr or "merged_at" in pr or "merged_at" in nested
+    )
+    merged = bool(pr.get("merged")) or merged_at is not None
     state = "merged" if merged else str(pr.get("state", "open"))
+    if state == "open":
+        merged_at = None
+    opened_at = _timestamptz(pr.get("created_at"))
     head = str((pr.get("head") or {}).get("sha", "") or pr.get("head_sha", ""))
     row = db.execute(
-        "INSERT INTO pull_requests (repository_id, number, title, state, head,"
-        " updated_at)"
-        " VALUES (%s, %s, %s, %s, %s, %s)"
+        "INSERT INTO pull_requests (repository_id, number, title, state,"
+        " head, opened_at, merged_at, updated_at)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
         " ON CONFLICT (repository_id, number) DO UPDATE SET"
         " title = EXCLUDED.title, state = EXCLUDED.state,"
         " head = EXCLUDED.head,"
+        " opened_at = COALESCE(pull_requests.opened_at, EXCLUDED.opened_at),"
+        " merged_at = CASE WHEN %s THEN EXCLUDED.merged_at"
+        " ELSE pull_requests.merged_at END,"
         " updated_at = GREATEST(pull_requests.updated_at,"
         " EXCLUDED.updated_at)"
         " RETURNING id",
         (repository_id, int(pr["number"]), str(pr.get("title", "")),
-         state, head, _stamp(pr.get("updated_at"))),
+         state, head, opened_at, merged_at,
+         _stamp(pr.get("updated_at")), speaks_merge or state == "open"),
+    ).fetchone()
+    pull_request_id = int(row[0])
+    if isinstance(pr.get("files"), list):
+        _replace_pr_files(db, pull_request_id, pr["files"])
+    return pull_request_id
+
+
+def upsert_repo_document(db, repository_id: int, path: str, body: str, *,
+                         sha: str = "") -> int:
+    """One design document for a repository, on its
+    (repository, path) natural key (GR #1845). The body
+    replaces the standing text, and ``read_at`` moves to
+    the write. The status packet's db read draws the
+    roadmap and the door map from the view over these
+    rows."""
+    row = db.execute(
+        "INSERT INTO repo_documents (repository_id, path, body, sha)"
+        " VALUES (%s, %s, %s, %s)"
+        " ON CONFLICT (repository_id, path) DO UPDATE SET"
+        " body = EXCLUDED.body, sha = EXCLUDED.sha, read_at = now()"
+        " RETURNING id",
+        (repository_id, str(path), str(body), str(sha or "")),
     ).fetchone()
     return int(row[0])
 
@@ -1341,4 +1451,5 @@ __all__ = [
     "issue_id_for",
     "upsert_issue",
     "upsert_pull_request",
+    "upsert_repo_document",
 ]

@@ -1,0 +1,40 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statuspacket.py"
+  },
+  "after": [
+    "d2056f133535d18a481004dc203e8877e9609aeef0f1093d0247f26c5c19bea0"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
+    "bytes": 186999,
+    "raises": [
+      {
+        "from": 162376,
+        "to": 170409,
+        "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
+        "issue": "#1460"
+      },
+      {
+        "from": 170409,
+        "to": 170483,
+        "reason": "GR #1729: claiming at the trigger \u2014 the new claiming derivation module in the signal package, and the signal component growth it and its suite carry; the core component shrinks by the retired claim gate and journal append leg",
+        "issue": "#1729"
+      },
+      {
+        "from": 170483,
+        "to": 171107,
+        "reason": "docs/status.md carries the derived form's account for pr-verify (issue #1812): the manual's paragraph on the enrollment-derived door, +1607 bytes on the file and its guides component",
+        "issue": "#1812"
+      },
+      {
+        "from": 171107,
+        "to": 186999,
+        "reason": "the status packet's db read (GR #1845): the packet's db read mode and its proofs, the read mode's command definition, and the domain read layer's prepared-view reads across domainread, domainschema and domainwrite with their proofs",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

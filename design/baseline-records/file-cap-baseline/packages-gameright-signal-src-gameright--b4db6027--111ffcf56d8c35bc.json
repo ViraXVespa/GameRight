@@ -1,0 +1,46 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainschema.py"
+  },
+  "after": [
+    "27e9adf84937c46996929f7215b06d330b908e1763e60625307e3ba6363283cf"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainschema.py",
+    "bytes": 36028,
+    "raises": [
+      {
+        "from": null,
+        "to": 23412,
+        "reason": "the domain schema build's two new files stand at their built size",
+        "issue": "#1764"
+      },
+      {
+        "from": 23412,
+        "to": 25149,
+        "reason": "GR #1765: the write side of the settled SQL design \u2014 domainwrite.py new, the domainschema parentage completion, its tests, and the signal manual's write-side section; the feature's own substance, no slack to cut",
+        "issue": "#1765"
+      },
+      {
+        "from": 25149,
+        "to": 29764,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      },
+      {
+        "from": 29764,
+        "to": 33036,
+        "reason": "the reconciler noticing and the launcher (GR #1822): the conditions and corrections in the read layer, the died standing and its write, the launcher, and their proofs grow the signal package and its manual",
+        "issue": "#1822"
+      },
+      {
+        "from": 33036,
+        "to": 36028,
+        "reason": "the status packet's db read (GR #1845): the packet's db read mode and its proofs, the read mode's command definition, and the domain read layer's prepared-view reads across domainread, domainschema and domainwrite with their proofs",
+        "issue": "#1845"
+      }
+    ]
+  }
+}
