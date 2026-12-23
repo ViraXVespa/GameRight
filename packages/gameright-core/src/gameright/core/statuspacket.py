@@ -485,9 +485,9 @@ def _read_setting(
 def _db_setting(raw: object, where: str, problems: list[str]) -> str:
     """The ``db:`` setting (issue #1845): a mapping whose
     one key, ``deployment``, names the signal deployment
-    directory. The packet reads that deployment's
-    PostgreSQL journal. The connection string never stands
-    in the config."""
+    directory. The packet reads the domain database that
+    deployment declares. The connection string never
+    stands in the config."""
     if raw is None:
         return ""
     if not isinstance(raw, dict):
@@ -3056,29 +3056,34 @@ class DbReadError(Exception):
 _db_reader = None
 
 
-def _deployment_journal(deployment: str) -> tuple[str, str]:
+def _deployment_domain(deployment: str) -> tuple[str, str]:
     """(connection string, problem) for one signal deployment.
 
-    The problem never includes the connection string. A
-    deployment whose journal is not PostgreSQL is refused:
-    the domain record stands on PostgreSQL."""
+    The problem never includes the connection string. The
+    pointer is the deployment's declared domain database
+    (deployment.json's ``domain`` key, GR #1837): a
+    deployment declaring no domain database names no home
+    for this read, and a declared database that is not
+    PostgreSQL is refused — the domain record stands on
+    PostgreSQL."""
     path = Path(deployment).expanduser() / "deployment.json"
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return "", f"{path} cannot be read as a signal deployment"
-    journal = data.get("journal") if isinstance(data, dict) else None
-    if not isinstance(journal, str) or not journal.strip():
-        return "", f"the deployment at {deployment} names no journal"
+    domain = data.get("domain") if isinstance(data, dict) else None
+    if not isinstance(domain, str) or not domain.strip():
+        return "", (f"the deployment at {deployment} names no "
+                    "domain database")
     try:
         from gameright.signal.journal import journal_backend_for
     except ImportError:
         return "", "the domain read layer is not installed"
-    if journal_backend_for(journal.strip()) != "postgres":
+    if journal_backend_for(domain.strip()) != "postgres":
         return "", (
             f"the deployment at {deployment} is not on PostgreSQL"
         )
-    return journal.strip(), ""
+    return domain.strip(), ""
 
 
 def _load_db_records(watch: Watch, repo: str) -> dict:
@@ -3104,11 +3109,11 @@ def _load_db_records(watch: Watch, repo: str) -> dict:
         return loaded
     dsn = ""
     if deployment:
-        dsn, problem = _deployment_journal(deployment)
+        dsn, problem = _deployment_domain(deployment)
         if problem:
             raise DbReadError(f"db read for {repo}: {problem}")
     else:
-        dsn = os.environ.get("GAMERIGHT_JOURNAL_DSN", "")
+        dsn = os.environ.get("GAMERIGHT_DOMAIN_DSN", "")
     if not dsn:
         raise DbReadError(
             f"db read for {repo}: no signal deployment is "
