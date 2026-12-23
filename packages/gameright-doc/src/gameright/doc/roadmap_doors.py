@@ -30,16 +30,24 @@ This axis covers the rest of the territory:
   carry a `systems:` list naming the code-map systems its
   doc governs, and a top-level `doorless_systems:` list
   records the deliberate no-door decision for the rows no
-  door governs. The join is checked like the code-map once a
-  tree declares it: a declaration naming a system the
-  code-map does not declare is a problem, a row claimed by
-  both a door and the doorless list is a problem, and a row
-  with NO join decision is a problem wherever the join is
-  consulted whole (`check`, once declared) and a loud
-  refusal in a batch context (the batch packet). A tree
-  that declares no join at all has simply not taken the
-  decision yet: renders name that plainly instead of
-  implying doors, and `check` holds its peace.
+  door governs. A door may also govern a COUPLED system's
+  row — a system whose code-map row stands in another
+  tree's map by design: a top-level `external_systems:`
+  declaration names the system and the tree whose code map
+  carries its row, and a door's join to a system so
+  declared is honoured; a join to a system neither in this
+  tree's map nor so declared is refused, so the exception
+  stays a deliberate act, not a hole (issue #1376). The
+  join is checked like the code-map once a tree declares
+  it: a declaration naming a system the code-map does not
+  declare is a problem, a row claimed by both a door and
+  the doorless list is a problem, and a row with NO join
+  decision is a problem wherever the join is consulted
+  whole (`check`, once declared) and a loud refusal in a
+  batch context (the batch packet). A tree that declares
+  no join at all has simply not taken the decision yet:
+  renders name that plainly instead of implying doors, and
+  `check` holds its peace.
 
 This module is the pure half — parsing the routes data,
 door math, the join, its problem lines; the reads (the
@@ -131,6 +139,85 @@ def parse_doorless(data: dict | None) -> tuple[tuple[str, ...], list[str]]:
         "list of system names — declare the rows no door "
         "governs as a list, or drop the key"
     ]
+
+
+@dataclass
+class ExternalSystem:
+    """One coupled system's row, declared in routes data's
+    top-level `external_systems:`: the system's name as
+    written, and the tree whose code map carries its row.
+    The declaration is the data the join judge reads — a
+    tree states as data what it could otherwise only state
+    in prose on the routes file's face (issue #1376)."""
+
+    system: str
+    tree: str = ""
+
+
+def parse_external(
+    data: dict | None,
+) -> tuple[tuple[ExternalSystem, ...], list[str]]:
+    """(external systems, declaration problems) from the
+    routes data's top-level `external_systems:` declaration.
+    Two written forms stand: a mapping of system name to
+    the tree whose code map carries its row
+    (`gameright-prove: GameRight`), or a list of mappings
+    each carrying `system:` and `tree:`. An entry naming
+    no tree, a system declared twice, or any other shape
+    is a declaration problem in plain words — the join
+    never guesses past a shape it cannot read."""
+    if not isinstance(data, dict) or "external_systems" not in data:
+        return (), []
+    declared = data["external_systems"]
+    pairs: list[tuple[object, object]] = []
+    if isinstance(declared, dict):
+        pairs = list(declared.items())
+    elif isinstance(declared, list):
+        for item in declared:
+            if isinstance(item, dict):
+                pairs.append((item.get("system"), item.get("tree")))
+            else:
+                pairs.append((item, None))
+    else:
+        return (), [
+            "`external_systems:` in design/routes.yaml is not "
+            "a mapping of system names to the tree whose code "
+            "map carries each row, nor a list of `system:` / "
+            "`tree:` entries — declare each coupled system "
+            "with the tree that carries its row, or drop the key"
+        ]
+    out: list[ExternalSystem] = []
+    problems: list[str] = []
+    seen: dict[str, str] = {}
+    for system, tree in pairs:
+        if not (isinstance(system, str) and system.strip()):
+            problems.append(
+                "`external_systems:` in design/routes.yaml "
+                f"carries an entry naming no system: {system!r} "
+                "— name the coupled system, with the tree "
+                "whose code map carries its row"
+            )
+            continue
+        name = system.strip()
+        if not (isinstance(tree, str) and tree.strip()):
+            problems.append(
+                "`external_systems:` in design/routes.yaml "
+                f"declares {name!r} with no tree — name the "
+                "tree whose code map carries its row"
+            )
+            continue
+        slug = slugify(name)
+        if slug in seen:
+            problems.append(
+                "`external_systems:` in design/routes.yaml "
+                f"declares {name!r} twice (trees {seen[slug]!r} "
+                f"and {tree.strip()!r}) — a coupled system's "
+                "row stands in one tree's map: keep one entry"
+            )
+            continue
+        seen[slug] = tree.strip()
+        out.append(ExternalSystem(system=name, tree=tree.strip()))
+    return tuple(out), problems
 
 
 def predicted_door(reason: str) -> str | None:
@@ -243,20 +330,30 @@ class Join:
     """The declared row→door join: per code-map row slug, the
     doors that govern it (declaration order); the row slugs
     declared doorless; the row slugs with no join decision;
-    whether the tree declares a join at all; and the
-    declaration's problems (a named system the code-map does
-    not declare, a row both governed and doorless)."""
+    whether the tree declares a join at all; the coupled
+    systems' joins (per external slug, the doors that govern
+    it, and the tree whose code map carries its row); and
+    the declaration's problems (a named system the code-map
+    does not declare and no `external_systems:` entry
+    covers, a row both governed and doorless)."""
 
     by_row: dict[str, tuple[str, ...]] = dc_field(default_factory=dict)
     doorless: frozenset[str] = frozenset()
     undecided: tuple[str, ...] = ()
     declared: bool = False
     problems: list[str] = dc_field(default_factory=list)
+    external: dict[str, tuple[str, ...]] = dc_field(default_factory=dict)
+    external_trees: dict[str, str] = dc_field(default_factory=dict)
 
     def doors_for(self, slug: str | None) -> tuple[str, ...]:
         if not slug:
             return ()
         return self.by_row.get(slug, ())
+
+    def external_doors_for(self, slug: str | None) -> tuple[str, ...]:
+        if not slug:
+            return ()
+        return self.external.get(slug, ())
 
 
 def build_join(
@@ -264,43 +361,82 @@ def build_join(
     doorless: tuple[str, ...],
     rows: list[codemap.Row],
     declaration_problems: list[str] | None = None,
+    external: tuple[ExternalSystem, ...] = (),
 ) -> Join:
     """The join the routes data declares, judged against the
     code-map's rows. Declared when any door carries a
     `systems:` list or the `doorless_systems:` key stands —
     an undeclared join is no join, and none of its rows are
-    'undecided': the tree has not taken the decision yet."""
+    'undecided': the tree has not taken the decision yet.
+    A door's system the code-map does not declare is
+    honoured when `external_systems:` declares it (issue
+    #1376): the join records it as an external join, naming
+    the tree whose map carries the row."""
     join = Join()
     join.problems.extend(declaration_problems or [])
     declared = bool(doorless) or any(d.systems for d in doors)
     join.declared = declared
     valid = {slugify(r.system) for r in rows}
+    external_by_slug = {slugify(e.system): e for e in external}
+    join.external_trees = {
+        slug: e.tree for slug, e in external_by_slug.items()
+    }
     by_row: dict[str, list[str]] = {}
+    external_rows: dict[str, list[str]] = {}
     for door in doors:
         for system in door.systems:
             slug = slugify(system)
-            if slug not in valid:
+            if slug in valid:
+                by_row.setdefault(slug, [])
+                if door.name not in by_row[slug]:
+                    by_row[slug].append(door.name)
+            elif slug in external_by_slug:
+                external_rows.setdefault(slug, [])
+                if door.name not in external_rows[slug]:
+                    external_rows[slug].append(door.name)
+            else:
                 join.problems.append(
                     f"door {door.name}'s `systems:` in "
                     "design/routes.yaml names "
                     f"{system!r}, which design/code-map.md does "
-                    "not declare — correct the name, or add the "
-                    "system to the map"
+                    "not declare — correct the name, add the "
+                    "system to the map, or declare it in "
+                    "`external_systems:` with the tree whose "
+                    "code map carries its row"
                 )
                 continue
-            by_row.setdefault(slug, [])
-            if door.name not in by_row[slug]:
-                by_row[slug].append(door.name)
+    join.external = {
+        slug: tuple(names) for slug, names in external_rows.items()
+    }
+    for slug in sorted(set(external_by_slug) & valid):
+        join.problems.append(
+            f"system {external_by_slug[slug].system!r} is "
+            "declared in `external_systems:` (tree "
+            f"{external_by_slug[slug].tree!r}) and stands in "
+            "this tree's own design/code-map.md — the two "
+            "declarations contradict: keep one"
+        )
     doorless_slugs: set[str] = set()
     for system in doorless:
         slug = slugify(system)
         if slug not in valid:
-            join.problems.append(
-                "`doorless_systems:` in design/routes.yaml "
-                f"names {system!r}, which design/code-map.md "
-                "does not declare — correct the name, or add "
-                "the system to the map"
-            )
+            if slug in external_by_slug:
+                join.problems.append(
+                    "`doorless_systems:` in design/routes.yaml "
+                    f"names {system!r}, declared in "
+                    "`external_systems:` as a row of tree "
+                    f"{external_by_slug[slug].tree!r} — the "
+                    "doorless list records this tree's own "
+                    "rows; a coupled system's row needs no "
+                    "doorless decision here"
+                )
+            else:
+                join.problems.append(
+                    "`doorless_systems:` in design/routes.yaml "
+                    f"names {system!r}, which design/code-map.md "
+                    "does not declare — correct the name, or add "
+                    "the system to the map"
+                )
             continue
         doorless_slugs.add(slug)
     for slug in sorted(doorless_slugs & set(by_row)):
