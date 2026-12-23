@@ -129,6 +129,10 @@ class QueueReadingTests(unittest.TestCase):
         self.assertEqual(bar_for(issue(1, held_by="A")), "held by A")
         self.assertIn("open worker", bar_for(issue(1, staffed=True)))
         self.assertIn("wait label", bar_for(issue(1, labels=("blocked",))))
+        self.assertIn("posture label 'audit'",
+                      bar_for(issue(1, labels=("audit",))))
+        self.assertIn("posture label 'blind'",
+                      bar_for(issue(1, labels=("blind",))))
         self.assertIn("#7", bar_for(issue(1, blockers=(7,))))
         self.assertEqual(bar_for(issue(1)), "")
 

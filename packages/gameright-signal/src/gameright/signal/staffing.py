@@ -56,8 +56,12 @@ module states no pool, order, or board of its own:
 - **The buildable set** is read from the pool's boards in the
   boards' own staging terms: an issue that is open, carries
   none of the wait labels (``WAIT_LABELS`` — blocked,
-  needs-design-decision, awaiting-verdict, waiting-external),
-  and stands unclaimed. Claimed is the board's own grammar: the
+  needs-design-decision, awaiting-verdict, waiting-external)
+  and none of the posture labels (``POSTURE_LABELS`` —
+  audit, blind: commissioned-form work, an Audit
+  investigation or a quarantined run, whose seats are
+  commissioned by their own acts and never drawn from a
+  pool), and stands unclaimed. Claimed is the board's own grammar: the
   ``claimed`` label standing, or a live §3 claim in the
   comments — a comment opening ``/claim`` carrying its
   ``Agent:`` line, not ended by a later ``/release`` from the
@@ -103,7 +107,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .conventions import WAIT_LABELS
+from .conventions import POSTURE_LABELS, WAIT_LABELS
 from .envelope import Event, make_event
 from .router import ORCHESTRATOR, Signal
 from .sources import IssueRecord
@@ -271,8 +275,8 @@ def buildable_heads(
     claim_boards: dict | None = None,
 ) -> list[IssueRecord]:
     """The pool's buildable heads standing unstaffed, in board
-    order: open, no wait label, unclaimed, and not stated
-    by an open worker's ref. Each repo's claimed read follows
+    order: open, no wait label, no posture label, unclaimed,
+    and not stated by an open worker's ref. Each repo's claimed read follows
     the deployment's declared claim form for that board
     (issue #1460): an assignment-form board reads its
     assignment fields; any other board reads the standing
@@ -284,6 +288,8 @@ def buildable_heads(
             if issue.state != "open":
                 continue
             if any(label in WAIT_LABELS for label in issue.labels):
+                continue
+            if any(label in POSTURE_LABELS for label in issue.labels):
                 continue
             if _issue_key(issue.repo, issue.number) in staffed:
                 continue

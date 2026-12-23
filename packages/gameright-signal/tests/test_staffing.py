@@ -180,6 +180,19 @@ class BuildableSetTests(unittest.TestCase):
         heads = buildable_heads(gh, POOLS[0], set())
         self.assertEqual([h.number for h in heads], [5])
 
+    def test_posture_labels_are_not_buildable(self):
+        # The posture family (issues #1603, #1607):
+        # commissioned-form work — an Audit investigation
+        # draws no pool seat, and a blind run's seat is
+        # commissioned by its own act — so neither ever
+        # stands as a pool's buildable head.
+        gh = FixtureGitHub(now=T0)
+        gh.add_issue(self._issue(1, labels=("audit",)))
+        gh.add_issue(self._issue(2, labels=("blind",)))
+        gh.add_issue(self._issue(3))
+        heads = buildable_heads(gh, POOLS[0], set())
+        self.assertEqual([h.number for h in heads], [3])
+
     def test_claimed_label_and_live_claim_are_not_buildable(self):
         gh = FixtureGitHub(now=T0)
         gh.add_issue(self._issue(1, labels=("claimed",)))
