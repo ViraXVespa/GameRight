@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "21be1d42648d0cf72a0227ff447ef57ef709b6009a51198a9f5859100af4eb1a",
+    "2ddad5443a4b7d8f26811fa07d5342408ba1ceb7ba22d58933bbb71e682519b8"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1420240,
+    "raises": [
+      {
+        "from": null,
+        "to": 1420240,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_doors.py"
+  },
+  "after": [
+    "bf577d137f76dcfa27b49501c6f9e44ee4993bc17996a2d7cd5acacb86846602",
+    "cab45dfb5ff018b5056781c5cc35d5bcb7eacffbe72a8445c689c04096777dbf"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_doors.py",
+    "bytes": 13563,
+    "raises": [
+      {
+        "from": null,
+        "to": 13563,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      }
+    ]
+  }
+}
