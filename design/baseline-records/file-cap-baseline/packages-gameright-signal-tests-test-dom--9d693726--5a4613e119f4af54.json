@@ -1,0 +1,41 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainserve.py"
+  },
+  "after": [
+    "01cde885f5b7958c55f139f8ce4a269ff68176e60b9ca87ff9ce35f9dcfadcc2",
+    "613005b930765aae30f6506f844ff2cf10ea92b09001936705d900cbbb9fe8bf"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainserve.py",
+    "bytes": 28764,
+    "raises": [
+      {
+        "from": null,
+        "to": 14786,
+        "reason": "The GR #1769 cutover batch: the serve's domain mode grows the signal package (publish, domainwrite, domaininit, commands, the new domainserve suite; the signal component total follows), and GR #1758's denomination cure, carried in the same batch, lengthens docs/signal.md and the stated surfaces it touches (journal, journal_postgres, setup, definitions; the guides total follows the doc)",
+        "issue": "#1769"
+      },
+      {
+        "from": 14786,
+        "to": 26856,
+        "reason": "GR #1813: the domain serve stands as its own composition in publish.py (serve_domain and its handler beside the journal serve's), its composed specimens stand in test_domainserve.py, and commands.py dispatches on the declaration",
+        "issue": "#1813"
+      },
+      {
+        "from": 26856,
+        "to": 28764,
+        "reason": "GR #1817 merge-up resolve: the union banks the growth of the landed GR #1823 claim-clear and GR #1818 truth pass standing unbanked from their landings, with this cure's own growth in domainwrite and its suite",
+        "issue": "#1817"
+      },
+      {
+        "from": 26856,
+        "to": 28764,
+        "reason": "the signal component's growth from the page-truth landing (PR #1839, GR #1818) stands unbanked on main: publish.py, domainread.py, setup.py and the domain tests grew, 6498 bytes on the component; banked at GR #1812's merge-up so the merged tree's baselines judge whole",
+        "issue": "#1818"
+      }
+    ]
+  }
+}
