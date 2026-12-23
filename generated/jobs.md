@@ -5,7 +5,7 @@ Do not edit by hand; change the definition and regenerate.
 
 One row per command: the command, the first sentence of its help, and its group.
 
-Producer: gameright 0.3.9 · registry: 191 commands · sha256: 5a290aa02872ed72cc9d82b731392d860d95a217c12d19772c78ae34105d4b73
+Producer: gameright 0.3.9 · registry: 221 commands · sha256: e27a94a0a9eeb984dde13a2225f11fdcd7228b937975a89cab5ce3576305ddb5
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -256,6 +256,41 @@ Producer: gameright 0.3.9 · registry: 191 commands · sha256: 5a290aa02872ed72c
 | `gameright sweep retire-verify` | Verify worktrees and working directories for retirement (issue #1047): for each named directory, gather the full evidence set — git state (clean/dirty, branch, HEAD), whether its commits stand in the repo's main (--main, default main), unpushed commits, open PRs on its branch (through gh), live-process references, and consumer references across the config surfaces --consumer-root names — and render a disposition from the fixed table: safe-to-remove, holds-unmerged-work, or disqualified, with the reason. | sweep |
 | `gameright sweep stale` | Sweep named surfaces for retired terms (issue #1044): the retired-terms list (--terms FILE — one term per line, verbatim; blank lines declare nothing and a term listed twice is one term; matching is literal and case-sensitive, the list carrying its variants explicitly, in the pattern corpus's discipline) against every named surface (--surface FILE or URL, repeatable — repo files, wiki pages, fetched public pages). | sweep |
 | `gameright sweep surface` | Sweep one repo's public surfaces for a banned text class named by a pattern corpus (--patterns FILE: one literal pattern per line, each tagged by class — `grant` for an invocation of the class, `record` for a ruling record or provenance recital). | sweep |
+
+## signal — Movement signaling: the append-only journal over the systems of record, its adapters, router, reconciler and measures. An excludable module — adopted per repo, never required by core.
+
+| Command | Job | Group |
+| --- | --- | --- |
+| `gameright signal about` | Describe the signal phase group and list its commands. | signal |
+| `gameright signal adapter` | One cycle of a surface's Surface Adapter process (issue #1723): poll the surface's input into the journal through its drivers, and print the notices its realization derives from the cycle's own events. | signal |
+| `gameright signal board-reconcile` | The board-state reconciler (issue #1140): one run over the named repos' boards — the reconcile set (blocked labels whose bars have discharged) and the flag set (judgment cases), reported; under --apply, acted and posted. | signal |
+| `gameright signal capture-review` | Capture the signaling page's review set: its named views — the scene at its three depths, a worker's flyout, the panel standing, every trigger's card, the panel expanded — photographed in one run at the Author's screen target (720x1600 device px), stamped with the build they are of, filed as one set with its manifest (issue #1238). | signal |
+| `gameright signal census` | The lost-waits census over the named repos' live boards. | signal |
+| `gameright signal emit` | The dispatch/finish wrapper: append one worker emission record to a deployment's emissions file, for the runtime adapter's intake. | signal |
+| `gameright signal figcheck` | The standing figure reconciliation pass (issues #1539-#1542): one run comparing the served record's figures against their primaries — the runtime's live seats, the queue's own snapshot, the journal's own count — reported; under --apply, the cycle's emission lands in the journal (the queue figures' corrections, one reconcile.diverged per standing divergence, and the queue read's standing; the pass writes no receipt for its own cycle). | signal |
+| `gameright signal gh-access` | The GitHub access token's standing read (issue #1586): the token component's verification act — the host's access classified from gh auth status plus one bounded read per watched repo: standing (account named, watched repos read back), absent (no gh, or no authentication standing), rejected (GitHub refuses the read), or cannot-read naming the repo. | signal |
+| `gameright signal gpu-account` | The GPU lane's productive account over a stated window (issue #1330): the fold over the journal's gpu.* events — who held the card and for how long, what completed, the productive/background split, and waiting with its causes. | signal |
+| `gameright signal handover` | Generate a seat's handover brief from the records alone. | signal |
+| `gameright signal merge-regen` | The merge-event regeneration trigger (issue #1591): one run over the journal's new pr.merged events — each merge into a configured target branch fires the standing render act (gameright setup generate's remake) on the target's managed checkout, so generated surfaces regenerate because the merge happened, not because a seat paid a merge-up. | signal |
+| `gameright signal metrics` | The four measures over a deployment's journal and signal record (latency, lost waits, coverage, cost per landing). | signal |
+| `gameright signal populate` | Corpus population at signal server initialization (issue #1772): the GitHub ingress's initialization act — one pass over the repository's two paginated endpoints (issues in all states, pull requests among them; issue comments whole), landing the corpus on the domain tables through the write side's own forms, with a manifest stating the measured cost. | signal |
+| `gameright signal privacy` | Derive the per-repo privacy marks from GitHub (issue #1471): read each repo's own visibility and write the marks file the serve layer censors private repos by — the census rhythm's refresh act, never a hand-kept list. | signal |
+| `gameright signal publish` | Publish one movement event — to a deployment endpoint (--url + --token) or straight into a journal. | signal |
+| `gameright signal queue-monitor` | The Resource Monitor's read (issue #1726): the fold over the journal's resource.* events — each resource's tenant, waiting, and last outcome, as a prepared view. | signal |
+| `gameright signal queue-resources` | List the resource queue system's config entries (issue #1726): each resource, its cap, its setting, and the classes it accepts. | signal |
+| `gameright signal queue-run` | One runner pass over a resource's queue (issue #1726): admit queued jobs while the entry's cap leaves room. | signal |
+| `gameright signal queue-status` | A resource queue's face (issue #1726): its setting stated, its tenant and waiting named — or, with --job, one job's record. | signal |
+| `gameright signal queue-submit` | Submit one job to a resource's queue (issue #1726). | signal |
+| `gameright signal queue-wait` | Wait on one job in a resource's queue (issue #1726) and report its outcome; the fields carry the wait's exit code in the laptop queue's discipline (0 succeeded, the job's own code on failure, 3 refused, 2 timeout or unknown). | signal |
+| `gameright signal relay-answer` | The relay's desk side (issue #1821): write the answer to a standing entry's own row — the answer, the answerer, and the moment in one act, its notice the write the waiter hangs on. | signal |
+| `gameright signal relay-ask` | The relay (issue #1821): a worker that hits something it cannot understand to continue asks instead of despawning. | signal |
+| `gameright signal serve` | Run a deployment's publish endpoint and GitHub webhook receiver. | signal |
+| `gameright signal setup` | Stand up a signaling deployment from the package's own routes (with no --root and no --guided: print the steps). | signal |
+| `gameright signal staffing` | The pool-staffing signal (issue #1056): one evaluation — fire when a pool's open worker set stands below its standing order with buildable work unstaffed. | signal |
+| `gameright signal tail` | Read the journal: events in order, dead letters named, the chain verified. | signal |
+| `gameright signal token` | List or revoke the deployment's one publish token. | signal |
+| `gameright signal wake-script` | Print the generic event-to-chat wake hook for one desk (issue #1565): the platform hook's script and worker instruction, generated from the desk's registry entry — the script asks the serve for the desk's undelivered delivery rows and wakes with them; delivery state stands in the store, never in a cursor file. | signal |
+| `gameright signal worktrees` | The worktree assignment pool (issue #1731, staged against #1506): prepared worktrees assigned to seats as the system's own act, the assignment standing in the journal — prepare the pool to its configured size, assign a tree to a seating worker on its own branch under a lease, release it by the reset act, run one cycle (reap the expired leases, stand the pool back up), or list the pool's standing state read off the journal's derivation, never git's registry. | signal |
 
 ## slice — The worker protocol: a slice's session-plan card seeded from the carried map, its tool-maintained context index, and the packet built from the index.
 
