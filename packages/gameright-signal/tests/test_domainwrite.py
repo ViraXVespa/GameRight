@@ -324,7 +324,7 @@ class DomainWritePostgresTests(unittest.TestCase):
             blocked_issue_id=111, blocking_issue_id=222,
             blocking_issue_repo={"full_name": REPO})
         writes = self.writer.github_webhook("issue_dependencies", payload)
-        self.assertEqual(writes, ["issue.blocked_by"])
+        self.assertEqual(writes, ["issue.blocked_by", "wake.blocker-card"])
         blocker = self._one(
             "SELECT b.number FROM issues i JOIN issues b"
             " ON b.id = i.blocked_by WHERE i.number = 1765")
@@ -552,7 +552,7 @@ class DomainWritePostgresTests(unittest.TestCase):
             "gr-seat-a", died=True, exit_state="exit code 3", at=3000.0)
         self.assertEqual(
             writes, ["worker.died_unexpectedly", "work_record.closed",
-                     "claim.released"])
+                     "wake.worker-stopped", "claim.released"])
         self.assertEqual(
             self._one("SELECT standing, exit_state FROM workers"
                       " WHERE name = 'gr-seat-a'"),
@@ -739,9 +739,10 @@ class DomainWritePostgresTests(unittest.TestCase):
             refs={"issue_ref": "", "parent": "", "species": "approval",
                   "act_blocked": "the push", "tree": "seat/tree"})
         writes = self.writer.worker_event(stopped)
-        self.assertEqual(writes, ["flag_stop.written"])
+        self.assertEqual(writes, ["flag_stop.written", "wake.worker-stopped"])
         self.writer.worker_event(stopped)  # redelivery: no second row
         self.assertEqual(self._count("flag_stops"), 1)
+        self.assertEqual(self._count("wake_entries"), 1)
         cleared = self._worker_event(
             "worker.flag_cleared", 1600.0, worker="gr-seat-a",
             sub_contact="GameRight",

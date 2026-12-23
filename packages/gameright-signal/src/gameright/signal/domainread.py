@@ -138,6 +138,18 @@ the flag is a column on the row the panel already
 composes, and the entry is a row in the panel beside
 it. No second surface carries the wait.
 
+The wake surface (GR #1855) stands in the
+composition in the same form: the wake panel carries
+the orchestrator's wake rows as they stand — class,
+subject, the named row's ref, the refs the
+occasioning write carried, the disposition the row
+ended in or its standing open — and the composed
+document carries the panel as its ``wake_entries``
+member. The wake itself stands nowhere here: it is
+the notice on the wake channel, and this layer
+carries only the record it ends in, as the card's
+correction states.
+
 The current set (GR #1843): the composed document's
 workers member and the workers panel carry the
 current set alone — ``standing_current_workers``, the
@@ -200,6 +212,7 @@ NOTIFIED_TABLES: tuple[str, ...] = (
     "deliveries",
     "reconciler_corrections",
     "relay_entries",
+    "wake_entries",
 )
 
 #: The stale age (GR #1365's weighing, carried into
@@ -383,6 +396,39 @@ FROM relay_entries e
 JOIN workers f ON f.id = e.from_worker_id
 JOIN workers t ON t.id = e.target_worker_id
 LEFT JOIN workers a ON a.id = e.answered_by""",
+    ),
+    (
+        # The orchestrator's wake surface (GR #1855):
+        # the wake rows as they stand — each entry's
+        # class, its subject in plain words, the row it
+        # names stated as its natural ref beside its
+        # key, the refs the occasioning write carried,
+        # and its disposition, with the standing rows
+        # (no disposition yet) marked open. The panel
+        # is the record main's retriage cites; the wake
+        # itself is the channel's notice, and stands
+        # nowhere in this layer.
+        "standing_wake_entries",
+        """CREATE OR REPLACE VIEW standing_wake_entries AS
+SELECT e.id, e.kind, e.subject,
+       e.issue_id,
+       CASE WHEN i.id IS NOT NULL THEN
+           ir.owner || '/' || ir.name || '#' || i.number END
+           AS issue_ref,
+       e.pull_request_id,
+       CASE WHEN p.id IS NOT NULL THEN
+           pr.owner || '/' || pr.name || '#' || p.number END
+           AS pull_request_ref,
+       e.worker_id, w.name AS worker_name,
+       e.relay_id, e.refs, e.entered_at,
+       e.disposition, e.disposition_reason, e.disposed_at,
+       (e.disposition IS NULL) AS open
+FROM wake_entries e
+LEFT JOIN issues i ON i.id = e.issue_id
+LEFT JOIN repositories ir ON ir.id = i.repository_id
+LEFT JOIN pull_requests p ON p.id = e.pull_request_id
+LEFT JOIN repositories pr ON pr.id = p.repository_id
+LEFT JOIN workers w ON w.id = e.worker_id""",
     ),
     (
         # The holder's desk stands on the issue's own
@@ -762,7 +808,10 @@ SELECT 'state'::text AS panel,
             FROM standing_corrections v), '[]'::jsonb),
         'relay_entries', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM standing_relay_entries v), '[]'::jsonb)
+            FROM standing_relay_entries v), '[]'::jsonb),
+        'wake_entries', COALESCE((
+            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+            FROM standing_wake_entries v), '[]'::jsonb)
     ) AS state"""
 
 # ----------------------------------------------------------------
@@ -802,6 +851,7 @@ PANELS: tuple[tuple[str, str, str], ...] = (
         ("standing_conditions", 'condition, "table", row_id'),
         ("standing_corrections", "id"),
         ("standing_relay_entries", "id"),
+        ("standing_wake_entries", "id"),
     )
 ) + (("presentation_state", "standing_state", "panel"),)
 

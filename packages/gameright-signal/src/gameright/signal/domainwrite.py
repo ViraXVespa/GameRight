@@ -29,6 +29,12 @@ the row's natural name — a woken consumer re-reads
 current state, exactly as the design states the notice's
 terms. A write that changes nothing fires nothing: the
 notice is for a change, not for a signal that arrived.
+The wake surface's writes (GR #1855, ``domainwake``)
+ride the same discipline on their own channel: this
+side's occasioning writes — a blocker-class card's
+entry, an outside opening, a death, a flag stop — land
+their wake rows in the write's own transaction and fire
+the wake notice with them.
 
 **The GitHub ingress** is the boundary (GR #1722): state
 arrives inbound as webhook deliveries, and no writer in
@@ -69,8 +75,17 @@ carries:
 - ``check_run`` — the run's fact merged onto each
   standing pull request's ``checks`` jsonb, keyed by the
   run's name: check name -> state, conclusion,
-  updated_at, updated in place by the delivery. (The
-  settlement derivation — a head's whole check set
+  updated_at, updated in place by the delivery. Its
+  targets are derived from the delivery's own facts in
+  two forms (GR #1852): the delivery's named targets,
+  and the standing rows in its repository whose head
+  is the run's ``head_sha`` — the named form is
+  GitHub's association, computed against the PRs
+  standing open, so it ends at a PR's close and a
+  carriage keyed on it alone froze at the merge
+  instant; the head form survives the merge, and a run
+  settling after it lands on the row it belongs to.
+  (The settlement derivation — a head's whole check set
   judged — is the journal path's; the domain row carries
   the per-run facts the verdict composition reads, and
   judging them is the read layer's act, GR #1767.)
@@ -210,7 +225,7 @@ import json
 import time
 from datetime import datetime, timezone
 
-from . import claiming
+from . import claiming, domainwake
 from .conventions import parse_claim
 from .github_webhook import events_from_webhook
 from .githubadapter import (
@@ -569,6 +584,17 @@ class DomainWriter:
             (claiming.CLAIMS_CHANNEL,
              claim_payload(repo, number, worker, action, at)))
 
+    def _note_wake(self, wake_id: int, key: str) -> None:
+        """A wake row's notice, on the wake surface's
+        own channel (GR #1855): the row is the record,
+        this notice is the wake — fired here, inside
+        the occasioning write's transaction, delivered
+        at its commit like every notice this side
+        fires."""
+        self._notices.append(
+            (domainwake.WAKE_CHANNEL,
+             domainwake.wake_payload(wake_id, key)))
+
     # -- the GitHub ingress --
 
     def github_webhook(self, event_name: str, payload: dict, *,
@@ -606,12 +632,62 @@ class DomainWriter:
             # an issue; the delivery states none here
         repo, repo_id = self._gh_repo_id(payload)
         issue = payload["issue"]
+        prior_labels: set[str] = set()
+        if action in ("opened", "labeled"):
+            standing = issue_id_for(self.db, repo_id,
+                                    int(issue["number"]))
+            if standing is not None:
+                prior_labels = {
+                    str(row[0]) for row in self.db.execute(
+                        "SELECT label FROM issue_labels"
+                        " WHERE issue_id = %s", (standing,)
+                    ).fetchall()
+                }
         issue_id = upsert_issue(self.db, repo_id, issue)
         writes = ["issue.upsert"]
         self._note("issues", issue_id, f"{repo}#{issue['number']}")
         writes.extend(self._gh_claims(config, "issues", payload, repo,
                                       repo_id, issue_id, observed_at))
+        writes.extend(self._wake_blocker_card(
+            action, issue, prior_labels, repo, issue_id))
         return writes
+
+    def _wake_blocker_card(self, action, issue, prior_labels,
+                           repo, issue_id) -> list[str]:
+        """The wake surface's blocker class, at the
+        card's entry (GR #1855): a card entered carrying
+        the board's priority vocabulary — at its
+        opening, or at the labeling that adds the label
+        to a card not already carrying it — lands its
+        wake row in this write's transaction. A card
+        already standing in the class enters nothing
+        twice: the entry is the crossing, judged
+        against the labels the row stood under before
+        this delivery."""
+        if action not in ("opened", "labeled"):
+            return []
+        labels_now = {
+            str(label.get("name"))
+            for label in issue.get("labels") or []
+            if isinstance(label, dict) and label.get("name")
+        }
+        entered = [label for label in domainwake.PRIORITY_LABELS
+                   if label in labels_now
+                   and label not in prior_labels]
+        if not entered:
+            return []
+        number = int(issue["number"])
+        wake_id = domainwake.record_wake(
+            self.db, domainwake.KIND_BLOCKER_CARD,
+            f"{repo}#{number} entered carrying {entered[0]}",
+            issue_id=issue_id,
+            refs={"repo": repo, "number": number,
+                  "title": str(issue.get("title", "")),
+                  "labels": sorted(labels_now),
+                  "entered_by": entered,
+                  "surface": f"github issues {action}"})
+        self._note_wake(wake_id, f"{repo}#{number}")
+        return ["wake.blocker-card"]
 
     def _gh_issue_comment(self, config, payload, observed_at) -> list[str]:
         if str(payload.get("action", "")) not in ("created", "edited"):
@@ -751,6 +827,40 @@ class DomainWriter:
             writes.append("pull_request.checks")
         return writes
 
+    def _wake_outside_pr(self, pr, repo, pr_id) -> list[str]:
+        """The wake surface's outside class (GR #1855):
+        a pull request opened by an out-of-house
+        worker lands its wake row in the opening's
+        transaction. The judgment is the delivery's
+        own facts: the house's seats open from
+        ``seat/`` branches in the base repository, and
+        an opening standing outside that form — another
+        branch, another repository — is an outside
+        surface's work, whose observation starts at
+        its entry. The row's refs carry the author,
+        the branch, and the head repository the
+        delivery stated, for main's read."""
+        head = pr.get("head") or {}
+        branch = str(head.get("ref") or "")
+        head_repo = str((head.get("repo") or {}).get("full_name") or "")
+        if branch.startswith("seat/") and head_repo == repo:
+            return []
+        author = str((pr.get("user") or {}).get("login") or "")
+        number = int(pr["number"])
+        wake_id = domainwake.record_wake(
+            self.db, domainwake.KIND_OUTSIDE_PR,
+            f"{repo}#{number} opened by {author or 'an unnamed author'}"
+            f" from {branch or 'an unnamed branch'}"
+            " — outside the house's seats",
+            pull_request_id=pr_id,
+            refs={"repo": repo, "number": number,
+                  "title": str(pr.get("title", "")),
+                  "author": author, "branch": branch,
+                  "head_repo": head_repo,
+                  "surface": "github pull_request opened"})
+        self._note_wake(wake_id, f"{repo}#{number}")
+        return ["wake.outside-pr"]
+
     def _gh_issue_dependencies(self, config, payload,
                                observed_at) -> list[str]:
         action = str(payload.get("action", ""))
@@ -775,6 +885,26 @@ class DomainWriter:
                 (blocking_id, blocked_id),
             )
             writes = ["issue.blocked_by"]
+            # The wake surface's blocker class, in the
+            # native form (GR #1855): a blocked-by
+            # entered against standing work is the
+            # filing's naming of the wait, and it lands
+            # its wake row in this write's transaction.
+            blocked_ref = f"{repo}#{blocked['number']}"
+            blocking_ref = f"{blocking_full}#{blocking['number']}"
+            wake_id = domainwake.record_wake(
+                self.db, domainwake.KIND_BLOCKER_CARD,
+                f"{blocked_ref} stands blocked by {blocking_ref}"
+                " — entered",
+                issue_id=blocked_id,
+                refs={"repo": repo,
+                      "number": int(blocked["number"]),
+                      "blocked_by_repo": blocking_full,
+                      "blocked_by_number": int(blocking["number"]),
+                      "surface": "github issue_dependencies"
+                                 " blocked_by_added"})
+            self._note_wake(wake_id, blocked_ref)
+            writes.append("wake.blocker-card")
         else:
             self.db.execute(
                 "UPDATE issues SET blocked_by = NULL"
@@ -978,6 +1108,19 @@ class DomainWriter:
             worker_id, name, self._worker_issue(event), outcome, at,
             str(refs.get("proof_ref") or "")))
         writes.extend(self._claims_cleared_at_close(worker_id, name, at))
+        if kind == "worker.died":
+            # The wake surface's stopped class (GR
+            # #1855): a reported death lands the died
+            # standing here, and its wake row lands in
+            # the same transaction.
+            wake_id = domainwake.record_wake(
+                self.db, domainwake.KIND_WORKER_STOPPED,
+                f"{name} stands died",
+                worker_id=worker_id,
+                refs={"form": "reported",
+                      "door": str(_field(event, "door") or "")})
+            self._note_wake(wake_id, name)
+            writes.append("wake.worker-stopped")
         return writes
 
     def _close_job(self, worker_id, name, issue_id, outcome, at,
@@ -1063,6 +1206,17 @@ class DomainWriter:
                 writes.extend(self._close_job(
                     worker_id, name, None, "died", stamp,
                     str(exit_state)))
+                # The wake surface's stopped class (GR
+                # #1855): the death's wake row lands in
+                # the death write's own transaction.
+                wake_id = domainwake.record_wake(
+                    self.db, domainwake.KIND_WORKER_STOPPED,
+                    f"{name} stands died ({exit_state})",
+                    worker_id=worker_id,
+                    refs={"form": "launcher",
+                          "exit_state": str(exit_state)})
+                self._note_wake(wake_id, name)
+                writes.append("wake.worker-stopped")
             writes.extend(
                 self._claims_cleared_at_close(worker_id, name, stamp))
             return writes
@@ -1126,7 +1280,22 @@ class DomainWriter:
              str(refs.get("tree") or ""), stopped),
         ).fetchone()[0])
         self._note("flag_stops", stop_id, name)
-        return ["flag_stop.written"]
+        # The wake surface's stopped class (GR #1855):
+        # the stop's wake row lands in the stop's own
+        # transaction — a seat stopped on a flag never
+        # waits in silence.
+        wake_id = domainwake.record_wake(
+            self.db, domainwake.KIND_WORKER_STOPPED,
+            f"{name} stands stopped on a flag"
+            f" ({refs['species']})",
+            worker_id=worker_id,
+            refs={"form": "flag-stop",
+                  "species": str(refs["species"]),
+                  "act": str(refs.get("act_blocked") or ""),
+                  "tree": str(refs.get("tree") or ""),
+                  "flag_stop_id": stop_id})
+        self._note_wake(wake_id, name)
+        return ["flag_stop.written", "wake.worker-stopped"]
 
     def _worker_flag_cleared(self, event) -> list[str]:
         name = str(_field(event, "worker") or "")
