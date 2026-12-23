@@ -57,6 +57,44 @@ class DomainRelayShapeTests(unittest.TestCase):
     def test_channel_is_its_own(self):
         self.assertEqual(domainrelay.RELAY_CHANNEL, "gameright_relay")
 
+    def test_the_relay_reads_its_home_from_the_domain_declaration(self):
+        # GR #1837: the relay's DSN resolution reads a
+        # deployment's declared domain database under
+        # "domain" — never the journal key, in either
+        # direction: a domain declaration names its home,
+        # and a journal-keyed config names none here.
+        import json
+        import tempfile
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from gameright.signal import commands
+        from gameright.signal.setup import DSN_ENV
+
+        def ctx_for(config):
+            root = tempfile.mkdtemp()
+            (Path(root) / "deployment.json").write_text(
+                json.dumps(config), encoding="utf-8")
+            return SimpleNamespace(
+                args=SimpleNamespace(deployment=root, dsn=None))
+
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop(DSN_ENV, None)
+            self.assertEqual(
+                commands._relay_dsn(ctx_for(
+                    {"domain_init": True,
+                     "domain": "postgres://example/domain"})),
+                "postgres://example/domain")
+            self.assertEqual(
+                commands._relay_dsn(ctx_for(
+                    {"journal": "postgres://example/journal"})),
+                "")
+            self.assertEqual(
+                commands._relay_dsn(ctx_for(
+                    {"domain_init": True,
+                     "journal": "postgres://example/journal"})),
+                "")
+
     def test_no_polling_and_no_outbound_reader(self):
         source = Path(domainrelay.__file__).read_text(encoding="utf-8")
         for forbidden in ("time.sleep", "subprocess", "urllib",

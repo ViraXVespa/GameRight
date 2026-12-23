@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainserve.py"
+  },
+  "after": [
+    "f942ca5820a226b3e79891d08f13987aaecaad6b2f9e1df6d1b07af11d5e9322"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainserve.py",
+    "bytes": 29864,
+    "raises": [
+      {
+        "from": null,
+        "to": 28764,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 28764,
+        "to": 29864,
+        "reason": "GR #1837's scrub: the declaration's successor form and the composition's specimens (signal); the status packet's domain pointer (core)",
+        "issue": "#1837"
+      }
+    ]
+  }
+}

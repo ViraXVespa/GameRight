@@ -54,7 +54,17 @@ def _journal_for(ctx) -> tuple[object, dict]:
     config: dict = {}
     if deployment:
         config = load_deployment(deployment)
-        return open_journal(config["journal"]), config
+        journal_ref = config.get("journal")
+        if not journal_ref:
+            # A domain-declared deployment declares no
+            # journal (GR #1837): the journal commands
+            # refuse it in plain words rather than reach
+            # for a key that does not stand.
+            raise ValueError(
+                "this deployment declares no journal — it stands "
+                "on the domain layer; its database is read by "
+                "the domain commands")
+        return open_journal(journal_ref), config
     journal_path = getattr(ctx.args, "journal", None)
     if not journal_path:
         raise ValueError("name a deployment (--deployment DIR) or a journal (--journal PATH)")
@@ -184,7 +194,7 @@ def serve_cmd(ctx) -> tuple[str, dict]:
             # step beyond the state poll the serve
             # answers from. The declaration chooses the
             # composition; it commissions no work here.
-            serve_domain(config["journal"], config["tokens"],
+            serve_domain(config["domain"], config["tokens"],
                          config["webhook_secret"], config["host"],
                          int(config["port"]), adapter_config,
                          view_scope=tuple(config.get("view_scope") or ()) or None,
@@ -249,7 +259,7 @@ def populate_cmd(ctx) -> tuple[str, dict]:
         # deployment names no domain home here, whatever
         # store its own layer stands on.
         if not dsn and config.get("domain_init"):
-            dsn = str(config.get("journal", ""))
+            dsn = str(config.get("domain", ""))
     if not dsn:
         dsn = os.environ.get(DSN_ENV, "")
     if not repos:
@@ -332,21 +342,20 @@ def populate_cmd(ctx) -> tuple[str, dict]:
 
 def _relay_dsn(ctx) -> str:
     """The relay commands' DSN resolution, in populate's
-    form: a deployment's Postgres journal first, then
-    --dsn, then the journal DSN's environment variable.
-    The value is never printed."""
+    form: a deployment declaring the domain layer names
+    its declared database first, then --dsn, then the
+    domain DSN's environment variable. The value is
+    never printed."""
     import os
 
-    from .journal import journal_backend_for
     from .setup import DSN_ENV
 
     deployment = getattr(ctx.args, "deployment", None)
     dsn = getattr(ctx.args, "dsn", None) or ""
     if deployment and not dsn:
         config = load_deployment(deployment)
-        journal_ref = str(config.get("journal", ""))
-        if journal_backend_for(journal_ref) == "postgres":
-            dsn = journal_ref
+        if config.get("domain_init"):
+            dsn = str(config.get("domain", ""))
     if not dsn:
         dsn = os.environ.get(DSN_ENV, "")
     return dsn
@@ -356,15 +365,15 @@ def _relay_connect(ctx):
     """Open the relay's acting connection, or the
     plain-words refusal the command answers with:
     (connection, None) or (None, Found)."""
-    from .journal import journal_backend_for
+    from .domaininit import names_domain_database
     from .setup import DSN_ENV
 
     dsn = _relay_dsn(ctx)
-    if not dsn or journal_backend_for(dsn) != "postgres":
+    if not dsn or not names_domain_database(dsn):
         return None, Found(
             lines=["the relay stands on the domain layer's "
                    "PostgreSQL: name its DSN (--dsn, a deployment "
-                   "on a Postgres journal, or the "
+                   "declaring the domain layer, or the "
                    f"{DSN_ENV} environment variable)"],
             status="FAIL", fields={"ok": False})
     try:

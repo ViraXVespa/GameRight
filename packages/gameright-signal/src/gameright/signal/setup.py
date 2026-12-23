@@ -70,8 +70,13 @@ from .tokens import TokenStore
 
 #: The environment variable a deployment may name its Postgres
 #: DSN through, so the value need not ride a command line
-#: (GR #1091). Setup reads it only when no --journal-dsn is given.
-DSN_ENV = "GAMERIGHT_JOURNAL_DSN"
+#: (GR #1091). The DSN names the deployment's database — on a
+#: domain-declared deployment, the domain layer's home — so
+#: the variable carries the domain name (GR #1837); it carried
+#: the journal's name while the domain layer's database stood
+#: declared as a journal. Setup reads it only when no
+#: --journal-dsn is given.
+DSN_ENV = "GAMERIGHT_DOMAIN_DSN"
 
 #: The guided form's standing defaults (GR #1556), stated in
 #: the guide the form is walked by: the directory a guided
@@ -135,7 +140,7 @@ SETUP_STEPS = [
     "   The journal store is Postgres where the deployment declares it\n"
     "   (--journal-backend postgres, the flagship store of issue #1091;\n"
     "   SQLite — the afterthought backend — stands where it declares nothing;\n"
-    "   its DSN from --journal-dsn or the GAMERIGHT_JOURNAL_DSN environment\n"
+    "   its DSN from --journal-dsn or the GAMERIGHT_DOMAIN_DSN environment\n"
     "   variable — written to deployment.json like the webhook secret, and\n"
     "   never printed; needs the package's postgres extra installed).\n"
     "   deployment.json also carries the deployment's own declarations: display_tz\n"
@@ -341,7 +346,18 @@ def run_setup(
 
     webhook_secret = secrets.token_urlsafe(32)
     config = {
-        "journal": journal_ref,
+        # The deployment's declared store, under its own
+        # layer's name (GR #1837): a journal deployment's
+        # journal reference under "journal" (a path, or a
+        # DSN where its journal stands on Postgres); a
+        # domain-declared deployment's database under
+        # "domain" — the domain layer's home named as the
+        # domain's, and no journal declared beside it: on
+        # such a deployment there is no journal for a key
+        # to name, and the domain serve reads its home
+        # from "domain" alone.
+        **({"domain": journal_ref} if domain_init
+           else {"journal": journal_ref}),
         "tokens": str(tokens_path),
         "inbox": str(inbox_path),
         "repos": repos,
@@ -409,7 +425,13 @@ def run_setup(
     proven = len(read.events) == 1 and read.events[0][1].event_id == event.event_id and verdict.ok
 
     lines.append(f"Deployment laid down at {base}:")
-    if backend == "postgres":
+    if backend == "postgres" and domain_init:
+        # A domain-declared deployment's database is the
+        # domain layer's home, and the report names it as
+        # the domain's (GR #1837) — not as the journal it
+        # does not stand as on such a deployment.
+        lines.append(f"  domain:   {mask_dsn(dsn)} (PostgreSQL — the domain layer's database, the record itself)")
+    elif backend == "postgres":
         lines.append(f"  journal:  {mask_dsn(dsn)} (Postgres, append-only, hash-chained, NOTIFY on append)")
     else:
         lines.append(f"  journal:  {journal_path} (SQLite, append-only, hash-chained)")
