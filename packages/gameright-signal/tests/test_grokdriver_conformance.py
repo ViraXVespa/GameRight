@@ -56,7 +56,7 @@ from gameright.signal.grokdriver import GrokBuildDriver
 from gameright.signal.surfaceadapter import adapter_for
 from gameright.signal.surfacemonitor import SurfaceMonitor
 
-from tests.test_grokdriver import (
+from test_grokdriver import (  # noqa: E402
     CHILD, PARENT, T0, grok_iso, tool_call, write_meta, write_session,
 )
 

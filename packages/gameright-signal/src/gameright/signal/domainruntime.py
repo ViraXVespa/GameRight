@@ -3,7 +3,7 @@ own mechanism — a runtime seat's end lands its
 terminal write without depending on the seat's own
 emission.
 
-The launcher (``domainlaunch``, GR #1822) covers the
+The launcher (GR #1822) covers the
 processes the house calls: it holds the process, so
 its observed exit is a write in the act. A runtime
 seat is not a process the house calls — the runtime
@@ -14,9 +14,9 @@ own writing, is the bounded form's signal:
 - **The finish stands in the parent's record.** The
   runtime writes a completion handoff into the
   parent's transcript at the child's true finish; the
-  runtime source (``runtime_source``) reads the
+  runtime's session-files source reads the
   header's fields and nothing else, and the runtime
-  adapter (``runtimeadapter``) derives the seat's
+  adapter derives the seat's
   ``worker.finished`` from it, at the finish's own
   moment.
 - **The death stands in the seat's own silence.** A
