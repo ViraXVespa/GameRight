@@ -123,8 +123,10 @@ Verify, all of these:
 - `deployment.json` has no new entry under
   `ingress_modes`.
 - `~/.grok/sessions` is a directory.
-- Each publish answers with a `seq`, the started's lower
-  than the finished's.
+- Each publish answers. A journal serve names a `seq`,
+  the started's lower than the finished's. A domain
+  serve names the writes it performed and any unmapped
+  type. That answer is the proof the publish landed.
 - `gameright signal tail --deployment ~/signal-deployment`
   shows the pair. The ingress is the token's agent name.
   The summary is this desk's line.
@@ -212,7 +214,8 @@ one is needed. The publish token and the GitHub token are
 different things. The publish does not use the GitHub
 token.
 
-Verify: each publish returns a `seq`.
+Verify: each publish answers — a `seq` from a journal
+serve, or the writes from a domain serve.
 `GET <endpoint>/state?initial=1` (no token; the route is
 public) shows desk Grok Build and worker
 `grok-build-enroll`. On the host, if you installed the
@@ -238,7 +241,8 @@ Do not copy the owner's `gh` login onto your machine, and
 do not copy yours onto their host. Their GitHub access
 stays on their host. Your publish does not need it.
 
-Verify: the publish returns a `seq`.
+Verify: the publish answers — a `seq` from a journal
+serve, or the writes from a domain serve.
 `GET <endpoint>/state?initial=1` shows your desk and your
 worker. You have no copy of their login, and no file from
 their deployment directory except the token they handed

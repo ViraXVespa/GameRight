@@ -196,7 +196,8 @@ The journal serve above is the old system's own process: a
 deployment that has not cut over runs it whole, exactly as
 described. A deployment that declares the settled domain
 layer (``domain_init`` in its declaration, the initialization
-run at startup by domaininit) runs the domain serve instead —
+run by the setup act through domaininit — never at a serve
+start, GR #1834) runs the domain serve instead —
 :func:`serve_domain` and :func:`make_domain_handler`, a
 separate composition carrying no journal form at all: no
 journal is opened in its process, no projection is stood, no
@@ -472,9 +473,11 @@ class DomainServe:
     (GR #1769 — the cutover build of the GR #1763 series).
 
     Where a deployment declares the domain layer (its
-    ``domain_init`` declaration, initialized at startup by
-    :func:`domaininit.serve_initialization`), this class
-    carries the domain serve's standing (see
+    ``domain_init`` declaration, initialized by the setup
+    act — the operator's populate command at stand-up or
+    since; the serve's startup initializes nothing,
+    GR #1834), this class carries the domain serve's
+    standing (see
     :func:`serve_domain`): the GitHub webhook intake writes
     through ``domainwrite``'s webhook writer, the token
     publications route to the domain writers by type,

@@ -1,0 +1,131 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/definitions.py"
+  },
+  "after": [
+    "26a769baef819d800255e0aa1ae81de71fd261e41006f9f78f203adf2f24833a",
+    "7edffd748a1a115938a2f7d78b9a34d4cc1223cee0229feaa099021f6dc284d7"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
+    "bytes": 35351,
+    "raises": [
+      {
+        "from": 15116,
+        "to": 15826,
+        "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
+        "issue": "#1471"
+      },
+      {
+        "from": 15359,
+        "to": 16902,
+        "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
+        "issue": "#1539"
+      },
+      {
+        "from": 16902,
+        "to": 18118,
+        "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+        "issue": "#1565"
+      },
+      {
+        "from": 18118,
+        "to": 19577,
+        "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+        "issue": "#1591"
+      },
+      {
+        "from": 19577,
+        "to": 20352,
+        "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+        "issue": "#1586"
+      },
+      {
+        "from": 20352,
+        "to": 20798,
+        "reason": "Merge-up union with PR #1651 (GR #1556) under the words rework: the combined tree's file-cap growth re-banked record by record under the current pair",
+        "issue": "#1596"
+      },
+      {
+        "from": 20798,
+        "to": 21086,
+        "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table",
+        "issue": "#1659"
+      },
+      {
+        "from": 21086,
+        "to": 21683,
+        "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+        "issue": "#1693"
+      },
+      {
+        "from": 21683,
+        "to": 21702,
+        "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+        "issue": "#1728"
+      },
+      {
+        "from": 21702,
+        "to": 22526,
+        "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+        "issue": "#1723"
+      },
+      {
+        "from": 21683,
+        "to": 26116,
+        "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+        "issue": "#1726"
+      },
+      {
+        "from": 26116,
+        "to": 26135,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 26135,
+        "to": 26959,
+        "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+        "issue": "#1726"
+      },
+      {
+        "from": 26959,
+        "to": 29114,
+        "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, the core classifications, and the manual's section",
+        "issue": "#1731"
+      },
+      {
+        "from": 29114,
+        "to": 31152,
+        "reason": "GR #1772: the corpus-population build \u2014 domaininit.py and its suite are the build's new substance, and the signal component's forked heads (GR #1765's and GR #1766's concurrent raises) stand resolved in this act",
+        "issue": "#1772"
+      },
+      {
+        "from": 31152,
+        "to": 31190,
+        "reason": "The GR #1769 cutover batch: the serve's domain mode grows the signal package (publish, domainwrite, domaininit, commands, the new domainserve suite; the signal component total follows), and GR #1758's denomination cure, carried in the same batch, lengthens docs/signal.md and the stated surfaces it touches (journal, journal_postgres, setup, definitions; the guides total follows the doc)",
+        "issue": "#1769"
+      },
+      {
+        "from": 31190,
+        "to": 34609,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      },
+      {
+        "from": 34609,
+        "to": 34736,
+        "reason": "GR #1834: the serve-startup correction's own growth \u2014 setup's initialization step, the populate act's read-layer step, the setup-act specimens, and the manual's rewritten initialization passage",
+        "issue": "#1834"
+      },
+      {
+        "from": 34609,
+        "to": 35351,
+        "reason": "GR #1802 merge-up resolve, the second pair: the merged definitions.py carries the populate command's re-stated definitions composed with the relay's command definitions over the shared base \u2014 the union's size is the merged file's own",
+        "issue": "#1802"
+      }
+    ]
+  }
+}
