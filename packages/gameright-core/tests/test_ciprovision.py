@@ -32,7 +32,13 @@ from gameright.core.ciprovision import (
     provisioning_steps,
     read_provisioning,
 )
-from gameright.core.cisetup import WORKFLOW_REL, build_ci, render_workflow
+from gameright.core.cideviations import DECLARATIONS_REL
+from gameright.core.cisetup import (
+    WORKFLOW_REL,
+    build_ci,
+    regenerate_workflows,
+    render_workflow,
+)
 from test_cisetup import ALL_SURFACES, make_tree
 from test_cisetup_home import home_step_kind
 from test_cisetup_steps import WORK_STEP_CLASSES, job_steps, step_kind
@@ -162,6 +168,33 @@ class DerivationTests(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertEqual(spec, EMPTY_PROVISIONING)
 
+    def test_a_tree_carrying_requirements_derives_their_install(self):
+        # Issue #1435: the requirements file's standing
+        # at the root is the declaration — a tree with
+        # no deps manifest at all still derives the
+        # install, because the gap is the file's, not
+        # the aggregate's.
+        with make_tree({"requirements.txt": "PyYAML>=6\n"}) as root:
+            spec, problems = read_provisioning(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(spec.requirements, "requirements.txt")
+        self.assertTrue(spec.steps_stand)
+        self.assertEqual(spec.apt_packages, ())
+        self.assertIsNone(spec.godot_version)
+
+    def test_requirements_derive_beside_the_aggregate(self):
+        files = {
+            "deps.toml": manifest(
+                ("ffmpeg", "program", True, '"ffmpeg"'),
+            ),
+            "requirements.txt": "PyYAML>=6\nPillow>=10\n",
+        }
+        with make_tree(files) as root:
+            spec, problems = read_provisioning(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(spec.apt_packages, ("ffmpeg",))
+        self.assertEqual(spec.requirements, "requirements.txt")
+
     def test_a_required_program_without_a_recipe_refuses(self):
         files = {
             "deps.toml": manifest(
@@ -260,6 +293,31 @@ class WindowsProvisioningTests(unittest.TestCase):
         self.assertIn("viewer", note)
         self.assertIsNone(provisioning_note(EMPTY_PROVISIONING))
         self.assertEqual(provisioning_field(EMPTY_PROVISIONING), "")
+
+    def test_the_field_and_note_name_the_requirements(self):
+        # Issue #1435: the requirements install stands
+        # in the spec's field in its own part, and the
+        # note names it — alone, and beside the programs.
+        req_only = Provisioning((), None, (), requirements="requirements.txt")
+        self.assertEqual(
+            provisioning_field(req_only), "requirements=requirements.txt"
+        )
+        note = provisioning_note(req_only)
+        self.assertIsNotNone(note)
+        self.assertIn("requirements.txt", note)
+        full = Provisioning(
+            ("ffmpeg",), GODOT_VERSION, ("viewer",),
+            requirements="requirements.txt",
+        )
+        self.assertEqual(
+            provisioning_field(full),
+            f"apt=ffmpeg;godot={GODOT_VERSION};"
+            "requirements=requirements.txt;unprovisioned=viewer",
+        )
+        note = provisioning_note(full)
+        self.assertIn("ffmpeg", note)
+        self.assertIn("requirements.txt", note)
+        self.assertIn("viewer", note)
 
 
 class PlatformGenerationTests(unittest.TestCase):
@@ -428,6 +486,65 @@ class RenderTests(unittest.TestCase):
         self.assertIn("apt-get install", text)
         self.assertNotIn("Install Godot (deps.toml)", text)
 
+    # Issue #1435: the requirements step in the full
+    # spec's home job — its place in the pinned name
+    # order, last among the provisioning steps,
+    # immediately before the run, and the ordering pin
+    # over the job with the step standing.
+    REQ_SPEC = Provisioning(
+        SPEC.apt_packages, SPEC.godot_version, SPEC.unprovisioned,
+        requirements="requirements.txt",
+    )
+
+    def test_the_home_job_installs_requirements_before_the_run(self):
+        steps = self.affected_steps(HomeForm(), self.REQ_SPEC)
+        names = self.names(steps)
+        self.assertEqual(
+            names,
+            [
+                "- uses: actions/checkout@v4",
+                "- uses: actions/setup-python@v5",
+                "Restore the pip download cache",
+                "Install gameright (this checkout)",
+                "Report the installed gameright version",
+                "Name the runner image (for the apt cache key)",
+                "Fetch the base ref for the diff",
+                "Restore the Godot archive cache",
+                "Install Godot (deps.toml)",
+                "Restore the apt package archive cache",
+                "Install the declared external deps (deps.toml)",
+                "Install the tree's declared Python requirements "
+                "(requirements.txt)",
+                "Run the affected tests",
+                "Report the stood-down selection",
+            ],
+        )
+        step = next(s for s in steps if "pip install -r" in s)
+        self.assertIn(CLASSIFY_IF, step)
+        self.assertIn(
+            "python3 -m pip install -r requirements.txt", step
+        )
+        classes = work_classes(steps, home_step_kind)
+        self.assertEqual(classes, sorted(classes))
+
+    def test_the_requirements_step_carries_each_forms_condition(self):
+        # The published form stands the step down on the
+        # carry probe with the fetch and the run; the
+        # coupled form conditions it on the classification
+        # alone, like every step of that job.
+        req_only = Provisioning((), None, (), requirements="requirements.txt")
+        published = self.affected_steps(None, req_only)
+        step = next(s for s in published if "pip install -r" in s)
+        self.assertIn(CLASSIFY_CARRIED_IF, step)
+        run = next(s for s in published if "Run the affected" in s)
+        self.assertLess(published.index(step), published.index(run))
+        coupled = self.affected_steps(COUPLED_FORM, req_only)
+        step = next(s for s in coupled if "pip install -r" in s)
+        self.assertIn(CLASSIFY_IF, step)
+        self.assertNotIn("outputs.carried", step)
+        run = next(s for s in coupled if "Run the affected" in s)
+        self.assertLess(coupled.index(step), coupled.index(run))
+
 
 class EmittedScriptTests(unittest.TestCase):
     """The behavioural witnesses: the emitted provisioning
@@ -564,6 +681,31 @@ class EmittedScriptTests(unittest.TestCase):
         )
 
 
+    def test_the_requirements_step_installs_the_declared_file(self):
+        # Issue #1435's behavioural witness: the emitted
+        # step, run under bash against a stub python3,
+        # makes the one call its face names — the pip
+        # install of the tree's declared file.
+        req_only = Provisioning((), None, (), requirements="requirements.txt")
+        text = render_workflow(
+            SURFACES, "9.9.9", HomeForm(), provisioning=req_only
+        )
+        steps = job_steps(text)["affected-tests"]
+        step = next(s for s in steps if "pip install -r" in s)
+        log = "calls.log"
+        stubs = {
+            "python3": "#!/bin/sh\n"
+                       f'echo "python3 $@" >> "$HOME/{log}"\n',
+        }
+        tmp = Path(tempfile.mkdtemp())
+        proc = self.run_script(step_script(step), stubs, tmp, {})
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        calls = (tmp / log).read_text(encoding="utf-8")
+        self.assertIn(
+            "python3 -m pip install -r requirements.txt", calls
+        )
+
+
 class BuildCiTests(unittest.TestCase):
     def test_build_ci_wires_the_provisioning_and_names_it(self):
         files = {
@@ -593,6 +735,117 @@ class BuildCiTests(unittest.TestCase):
                 "affected-tests: the job provisions" in line
                 for line in found.lines
             ),
+            found.lines,
+        )
+
+    # Issue #1435's consumer shape, DepthDriver's: a
+    # suite that imports its declared requirements, the
+    # requirements file at the root, and no deps
+    # manifest at all — the tree the generated job
+    # could not run at the adoption (DD #2478).
+    CONSUMER_FILES = {
+        "CHANGELOG.md": "# Changelog\n",
+        "changelog/unreleased/.gitkeep": "",
+        "design/roadmap.yaml": "milestones: []\n",
+        "design/code-map.md": "# Code map\n",
+        "tests/test_sample.py": "import unittest\n",
+        "requirements.txt": "PyYAML>=6\nPillow>=10\n",
+    }
+
+    # The declaration DepthDriver carries under GR
+    # #846, in its shape: the job removed, its reason
+    # the missing requirements install.
+    CONSUMER_DECLARATION = (
+        "[[deviation]]\n"
+        'job = "affected-tests"\n'
+        'action = "removed"\n'
+        'reason = "the generated job runs the tree\'s affected '
+        "unit tests but never installs the tree's declared "
+        'Python requirements (requirements.txt)"\n'
+    )
+
+    def test_build_ci_installs_a_consumers_declared_requirements(self):
+        with make_tree(self.CONSUMER_FILES) as root:
+            found = build_ci(Path(root))
+            text = (Path(root) / WORKFLOW_REL).read_text(
+                encoding="utf-8"
+            )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(
+            found.fields["provisioning"], "requirements=requirements.txt"
+        )
+        self.assertIn(
+            "Install the tree's declared Python requirements "
+            "(requirements.txt)",
+            text,
+        )
+        self.assertIn("python3 -m pip install -r requirements.txt", text)
+        self.assertTrue(
+            any(
+                "requirements.txt" in line
+                and "affected-tests: the job provisions" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_the_cured_job_reads_clean_under_the_check(self):
+        # The check judges the result: the generated
+        # file carrying the step is what the tree and
+        # the generator agree on.
+        with make_tree(self.CONSUMER_FILES) as root:
+            self.assertEqual(build_ci(Path(root)).status, "PASS")
+            found = build_ci(Path(root), check=True)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_a_standing_removal_over_the_cured_job_reads_stale(self):
+        # The acceptance's retirement: the consumer
+        # takes the cured job back — it stands in the
+        # installed file, carrying the requirements
+        # install — and the declaration that removed it
+        # reads as the stale declaration it then is, in
+        # the mechanism's own named form (GR #846).
+        files = {
+            **self.CONSUMER_FILES,
+            DECLARATIONS_REL: self.CONSUMER_DECLARATION,
+        }
+        with make_tree(files) as root:
+            self.assertEqual(build_ci(Path(root)).status, "PASS")
+            found = build_ci(Path(root), check=True)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields.get("error"), "deviation-stale")
+        self.assertTrue(
+            any(
+                "not in effect" in line and "affected-tests" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_the_same_declaration_with_the_job_removed_reads_clean(self):
+        # The state before the retirement: the job
+        # stands removed under its declaration — the
+        # regeneration's deviated render (issue #1412)
+        # is the act that removes it — and the read
+        # names the declaration in effect: the cure
+        # does not break a standing consumer's read
+        # before they retire the declaration.
+        with make_tree(self.CONSUMER_FILES) as root:
+            self.assertEqual(build_ci(Path(root)).status, "PASS")
+            (Path(root) / DECLARATIONS_REL).write_text(
+                self.CONSUMER_DECLARATION, encoding="utf-8"
+            )
+            self.assertEqual(
+                regenerate_workflows(Path(root)).status, "PASS"
+            )
+            text = (Path(root) / WORKFLOW_REL).read_text(
+                encoding="utf-8"
+            )
+            self.assertNotIn("\n  affected-tests:", text)
+            found = build_ci(Path(root), check=True)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertTrue(
+            any("declared:" in line for line in found.lines),
             found.lines,
         )
 
