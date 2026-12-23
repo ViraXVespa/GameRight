@@ -1,0 +1,58 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domaininit.py"
+  },
+  "after": [
+    "81caacbbb27f67a52f45c131d4fb05e1e16c9663a030d61aa26826fa6819ac96"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domaininit.py",
+    "bytes": 45591,
+    "raises": [
+      {
+        "from": null,
+        "to": 13183,
+        "reason": "GR #1772: the corpus-population build \u2014 domaininit.py and its suite are the build's new substance, and the signal component's forked heads (GR #1765's and GR #1766's concurrent raises) stand resolved in this act",
+        "issue": "#1772"
+      },
+      {
+        "from": 13183,
+        "to": 13908,
+        "reason": "GR #1772: the coverage cure \u2014 test_domaininit.py gains the CLI dispatch test the command-coverage map requires",
+        "issue": "#1772"
+      },
+      {
+        "from": 13908,
+        "to": 19052,
+        "reason": "GR #1801: the corpus fetcher's cursor walk \u2014 the Link-header following, its plain-words refusals, and the boundary specimen's statement in domaininit.py and its suite",
+        "issue": "#1801"
+      },
+      {
+        "from": 19052,
+        "to": 21770,
+        "reason": "file-cap",
+        "issue": "#1805"
+      },
+      {
+        "from": 21770,
+        "to": 31268,
+        "reason": "GR #1834: the serve-startup correction's own growth \u2014 setup's initialization step, the populate act's read-layer step, the setup-act specimens, and the manual's rewritten initialization passage",
+        "issue": "#1834"
+      },
+      {
+        "from": 21770,
+        "to": 36093,
+        "reason": "The watermark catch-up's documentation grows docs/signal.md: the form's statement, its bound and its residue belong in the signal doc, and the guides total rises with it. Deliberate growth for GR #1802's landed form, recorded as the baselines law requires.",
+        "issue": "#1802"
+      },
+      {
+        "from": 36093,
+        "to": 45591,
+        "reason": "GR #1834: this file's standing form on the merged tree \u2014 the serve-startup correction composed with GR #1802's landed watermark form at the merge-up",
+        "issue": "#1834"
+      }
+    ]
+  }
+}
