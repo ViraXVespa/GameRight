@@ -52,6 +52,7 @@ from gameright.signal import (  # noqa: E402
     domainassign,
     domainconsume,
     domainread,
+    domainrelay,
     domainschema,
     domainwrite,
 )
@@ -970,10 +971,8 @@ class DomainRefillPostgresTests(unittest.TestCase):
         parked = self._seat("gr-parked")
         worked = self._issue(1841, state="closed")
         self._claimless_job(parked, worked)
-        self.db.execute(
-            "UPDATE workers SET direction_relay_id = 4242 WHERE id = %s",
-            (parked,))
-        self.db.commit()
+        domainrelay.RelayWriter(self.db).ask(
+            "gr-parked", "GameRight", "which door is mine?")
         self._seat("gr-waiting")
         _umbrella, members = self._grouping(1905, [1842])
         head = members[0]
@@ -995,10 +994,8 @@ class DomainRefillPostgresTests(unittest.TestCase):
         done = self._issue(1843, state="closed")
         self._claimless_job(worker, done)
         parked = self._seat("gr-parked-waiting")
-        self.db.execute(
-            "UPDATE workers SET direction_relay_id = 4242 WHERE id = %s",
-            (parked,))
-        self.db.commit()
+        domainrelay.RelayWriter(self.db).ask(
+            "gr-parked-waiting", "GameRight", "which door is mine?")
         younger = self._seat("gr-younger")
         _umbrella, members = self._grouping(1906, [1844])
         head = members[0]
