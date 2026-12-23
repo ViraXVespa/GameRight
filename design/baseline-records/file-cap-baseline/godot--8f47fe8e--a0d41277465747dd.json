@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "godot"
+  },
+  "after": [
+    "21ccaa733d220ce7dae3f6f73fe48213fef227c5e345806bdafc4f8d2e2a5e61",
+    "d89a6b80ba1733fe490510ed6dc90ff051a1d68264d88fbdbca55f3e49275d8e"
+  ],
+  "entry": {
+    "component": "godot",
+    "bytes": 652738,
+    "raises": [
+      {
+        "from": null,
+        "to": 652738,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

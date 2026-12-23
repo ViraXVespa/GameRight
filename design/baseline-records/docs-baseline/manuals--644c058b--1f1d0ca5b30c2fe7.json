@@ -1,0 +1,23 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "manuals"
+  },
+  "after": [
+    "713f04f85b4342ebb342694bef66f0cf755f8e307e147c7b581aa60b27edc3ce",
+    "c761b368167974f0a999a0b521450a70ff612b74fcdf3724f09d051bb0dca457"
+  ],
+  "entry": {
+    "component": "manuals",
+    "bytes": 110339,
+    "raises": [
+      {
+        "from": null,
+        "to": 110339,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "8f0c0d7e4f8b0be86dca217c3b4c8eab3b580df5ea7d443bd094dd3258a3d1cc",
+    "bf030c0b5bcf4acaa9556cf908798311100518f7012eadde6fca940cf9969fa2",
+    "f226a343331ed32f7fdb9e357ce862af3a5b8204a7184bdf4b4bd9168fb40211"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 968452,
+    "raises": [
+      {
+        "from": null,
+        "to": 968452,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      }
+    ]
+  }
+}

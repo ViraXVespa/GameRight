@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainconsume.py"
+  },
+  "after": [
+    "472559918c6f976d8b7d971db4f0923a51d67001411b8d254808de293a17ae62"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainconsume.py",
+    "bytes": 35432,
+    "raises": [
+      {
+        "from": null,
+        "to": 35432,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      }
+    ]
+  }
+}

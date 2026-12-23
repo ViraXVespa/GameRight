@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_skillplace.py"
+  },
+  "after": [
+    "1e105da40b53700f115f268d6fabea5fbbd5288beb12d65b583a389ff6b3bbd7",
+    "293c9233ee767eafac3780e3143390c6f758629ac2194ccfe2c7a0c7929e92b7"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_skillplace.py",
+    "bytes": 13328,
+    "raises": [
+      {
+        "from": null,
+        "to": 13328,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

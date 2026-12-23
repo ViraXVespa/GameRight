@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-doc/tests/test_drift.py"
+  },
+  "after": [
+    "d9ad22e151e46235eb8c874518743a36f2056478c9294e2501eac0467e40b099"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/tests/test_drift.py",
+    "bytes": 10404,
+    "raises": [
+      {
+        "from": null,
+        "to": 10404,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/prove.md"
+  },
+  "after": [
+    "0b55ec0e8a7d835695df6bde83f1e2276a8a5c97b1f44d0cd8dd7a6306b427bf",
+    "dfa92843682ff4fde29f9ed16671f6a5ce3447642818ca5be798e37bb718d222"
+  ],
+  "entry": {
+    "path": "docs/prove.md",
+    "bytes": 76588,
+    "raises": [
+      {
+        "from": null,
+        "to": 76588,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

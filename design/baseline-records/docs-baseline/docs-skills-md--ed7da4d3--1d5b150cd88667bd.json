@@ -1,0 +1,23 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/skills.md"
+  },
+  "after": [
+    "ad60ab55696307542c38d2ed03483f1ba74f4e262052478642096a85533362a9",
+    "f95d045c1e671284382d3bdf63b086c66e7a1e83b1de333bf8d3db7ef981d818"
+  ],
+  "entry": {
+    "path": "docs/skills.md",
+    "bytes": 50694,
+    "raises": [
+      {
+        "from": null,
+        "to": 50694,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      }
+    ]
+  }
+}
