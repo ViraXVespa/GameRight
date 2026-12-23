@@ -446,12 +446,43 @@ class DefaultRederiveTests(unittest.TestCase):
             self.assertNotIn("--landing-with", command)
 
     def test_a_refusing_save_comes_back_as_the_refusal(self):
+        # The refusal carries the save's reason, not its
+        # verdict line (issue #1874): the RESULT line is
+        # the verdict, and a flag wearing it names nothing.
         _derived, _skipped, refusal = self._run(
             stdout="docs-size grew beyond every recorded claim\nRESULT FAIL\n"
         )
         self.assertIsNotNone(refusal)
         self.assertIn("docs-size", refusal)
-        self.assertIn("RESULT FAIL", refusal)
+        self.assertIn("grew beyond every recorded claim", refusal)
+        self.assertNotIn("RESULT FAIL", refusal)
+
+    def test_a_refusal_escaping_to_stderr_comes_back_with_its_words(self):
+        # Issue #1874's specimen: a save whose refusal
+        # escapes as an exception writes nothing to stdout;
+        # the seam reads the refusal whole — stderr's last
+        # line is the exception's own words — so the flag
+        # carries the reason instead of "no output".
+        def fake_run(command, **kwargs):
+            self.commands.append(list(command))
+            return SimpleNamespace(
+                returncode=1,
+                stdout="",
+                stderr=(
+                    "Traceback (most recent call last):\n"
+                    "ValueError: design/docs-baseline.json: the "
+                    "records for path CHANGELOG.md cannot be "
+                    "resolved by recording\n"
+                ),
+            )
+
+        with mock.patch.object(watchact.subprocess, "run", fake_run):
+            _derived, _skipped, refusal = watchact.default_rederive(
+                self.tmp, "origin/main"
+            )
+        self.assertIsNotNone(refusal)
+        self.assertIn("cannot be resolved by recording", refusal)
+        self.assertNotIn("no output", refusal)
 
 
 class DefaultRegenerateTests(unittest.TestCase):
