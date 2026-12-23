@@ -270,12 +270,14 @@ gameright signal setup --root <dir> --journal-backend postgres \
     --journal-dsn postgres://user:pass@host:5432/dbname
 ```
 
-The DSN may instead come from the `GAMERIGHT_JOURNAL_DSN`
+The DSN may instead come from the `GAMERIGHT_DOMAIN_DSN`
 environment variable, so it need not ride a command line. It is
 written to `deployment.json` — the deployment's own private
-configuration, where its webhook secret already stands — and is
-never printed: setup's output shows the DSN with its password
-masked. The driver is psycopg 3, an optional extra
+configuration, where its webhook secret already stands — under
+the key of the layer it homes: `journal` for a journal
+deployment, `domain` for a deployment declaring the domain
+layer (GR #1837). It is never printed: setup's output shows
+the DSN with its password masked. The driver is psycopg 3, an optional extra
 (`pip install 'gameright-signal[postgres]'`); the package imports
 and runs without it, and opening a DSN without the driver names
 the cure.
