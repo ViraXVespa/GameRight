@@ -466,6 +466,20 @@ new row only when it starts a job no existing row owns; a
 file stands in exactly one row, which the check's DUPLICATE
 finding enforces.
 
+A game tree may instead carry its map as
+`design/codemap.md` in the CM- grammar (issue #1473): one
+table, `| ID | Area | Design doc | Code | Status |`, rows
+keyed by a stable `CM-<area>-<name>` ID that design docs
+cite in place of code paths, the Code column prose, Status
+one of planned / active / retired. When that file stands
+and `design/code-map.md` does not, `check` judges the CM
+table in its own grammar — row shape, the ID form, the
+status vocabulary, no ID twice — and a malformed row is a
+named refusal, not silence; `gameright prove coverage`
+reads the same table's IDs as its areas. The mutation
+half (`patch`, `sync`, `sweep`) stays the carried
+grammar's: a CM map is authored in its own tree.
+
 ```
 gameright doc code-map check --root ~/path/to/game-repo
 gameright doc code-map row --path scripts/foo/bar.gd --root ~/path/to/game-repo

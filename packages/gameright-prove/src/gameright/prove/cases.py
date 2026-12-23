@@ -29,6 +29,8 @@ from .ruleset import FAILURE_CLASSES, PROVE_CHECK_NAMES
 
 PROVE_CASES_FILE = "design/prove_cases.yaml"
 CODE_MAP_FILE = "design/code-map.md"
+CM_MAP_FILE = "design/codemap.md"
+_CM_ID_RE = re.compile(r"^CM-[a-z0-9]+(-[a-z0-9]+)*$")
 
 # The judge kinds a case can declare — a closed, harness-
 # implemented vocabulary (design §1a): exit (the exit code is
@@ -488,16 +490,62 @@ def _slugify(system: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name).strip("-")
 
 
+def _cm_vocabulary(root: Path) -> tuple[list[str] | None, bool]:
+    """(slugs, map_present): the CM- codemap's vocabulary —
+    the row IDs of design/codemap.md's table (header
+    ``| ID | Area | ...``), in the map's own order, slug
+    form being the IDs' own form. The second declared form
+    of the code map (issue #1473): a game tree carries its
+    map in the CM- grammar, and the coverage read consumes
+    it — the rows design docs cite by ID are the areas a
+    case can stand for. Read in this module's light form,
+    like the carried grammar's read below: rows whose
+    first cell is no CM- ID are not rows of the map."""
+    path = root / CM_MAP_FILE
+    if not path.is_file():
+        return None, False
+    try:
+        text = path.read_bytes().decode("utf-8-sig", errors="replace")
+    except OSError:
+        return None, True
+    slugs: list[str] = []
+    seen_header = False
+    for line in text.splitlines():
+        if not line.lstrip().startswith("|"):
+            if seen_header:
+                break
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 2:
+            continue
+        if (
+            not seen_header
+            and cells[0].lower() == "id"
+            and cells[1].lower() == "area"
+        ):
+            seen_header = True
+            continue
+        if not seen_header:
+            continue
+        slug = _slugify(cells[0])
+        if _CM_ID_RE.match(cells[0]) and slug not in slugs:
+            slugs.append(slug)
+    return (slugs or None), True
+
+
 def code_map_vocabulary(root: Path) -> tuple[list[str] | None, bool]:
     """(slugs, map_present): the code-map areas a tree
     declares, in the map's own order — the systems table's
     first cells, in slug form. slugs is None when no
     vocabulary can be read: no design/code-map.md
     (map_present False), or a map carrying no systems table
-    a vocabulary can be read from (map_present True)."""
+    a vocabulary can be read from (map_present True). A
+    tree carrying its map in the CM- grammar instead
+    (design/codemap.md, issue #1473) reads its vocabulary
+    from that table's row IDs."""
     path = root / CODE_MAP_FILE
     if not path.is_file():
-        return None, False
+        return _cm_vocabulary(root)
     try:
         text = path.read_bytes().decode("utf-8-sig", errors="replace")
     except OSError:
