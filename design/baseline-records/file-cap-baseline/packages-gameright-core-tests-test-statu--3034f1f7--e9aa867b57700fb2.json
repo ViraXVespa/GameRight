@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/tests/test_statuspacket.py"
+  },
+  "after": [
+    "2c06a94256457b3f129e04665880d4df24150d18c218ff76cf8739a3dc692cfb"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_statuspacket.py",
+    "bytes": 106557,
+    "raises": [
+      {
+        "from": 98562,
+        "to": 106557,
+        "reason": "the status packet's db read (GR #1845): the packet's db read mode and its proofs, the read mode's command definition, and the domain read layer's prepared-view reads across domainread, domainschema and domainwrite with their proofs",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

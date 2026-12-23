@@ -1,0 +1,70 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite.py"
+  },
+  "after": [
+    "3530ee5c5579f00274bfe0172cdca6e1a89d21cdd391ae104c633312f492e5d5"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite.py",
+    "bytes": 63001,
+    "raises": [
+      {
+        "from": null,
+        "to": 46229,
+        "reason": "GR #1765: the write side of the settled SQL design \u2014 domainwrite.py new, the domainschema parentage completion, its tests, and the signal manual's write-side section; the feature's own substance, no slack to cut",
+        "issue": "#1765"
+      },
+      {
+        "from": 46229,
+        "to": 48826,
+        "reason": "The GR #1769 cutover batch: the serve's domain mode grows the signal package (publish, domainwrite, domaininit, commands, the new domainserve suite; the signal component total follows), and GR #1758's denomination cure, carried in the same batch, lengthens docs/signal.md and the stated surfaces it touches (journal, journal_postgres, setup, definitions; the guides total follows the doc)",
+        "issue": "#1769"
+      },
+      {
+        "from": 48826,
+        "to": 51551,
+        "reason": "the flat-form parentage cure (GR #1817) grows domainwrite and its suite, and the write-side manual's statement of the derivation",
+        "issue": "#1817"
+      },
+      {
+        "from": 51551,
+        "to": 51580,
+        "reason": "the flat-form parentage cure (GR #1817) grows domainwrite and its suite, and the write-side manual's statement of the derivation",
+        "issue": "#1817"
+      },
+      {
+        "from": 51580,
+        "to": 53850,
+        "reason": "GR #1817 merge-up resolve: the union banks the growth of the landed GR #1823 claim-clear and GR #1818 truth pass standing unbanked from their landings, with this cure's own growth in domainwrite and its suite",
+        "issue": "#1817"
+      },
+      {
+        "from": 48826,
+        "to": 51096,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      },
+      {
+        "from": 53850,
+        "to": 57753,
+        "reason": "the reconciler noticing and the launcher (GR #1822): the conditions and corrections in the read layer, the died standing and its write, the launcher, and their proofs grow the signal package and its manual",
+        "issue": "#1822"
+      },
+      {
+        "from": 57753,
+        "to": 58544,
+        "reason": "GR #1802 merge-up resolve, the third pair: the union of the landed GR #1822 noticing and GR #1812 chains with this branch's resolves, composed on the merged tree \u2014 the entry's standing form is the merged tree's own measurement, no side taken whole",
+        "issue": "#1802"
+      },
+      {
+        "from": 58544,
+        "to": 63001,
+        "reason": "the composed domain modules carry both builds whole: GR #1802's catch-up columns and upserts beside GR #1845's window moments in domainschema.py and domainwrite.py, measuring above either side's banked claim",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

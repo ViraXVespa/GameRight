@@ -566,8 +566,8 @@ def register(registry: Registry) -> None:
                 ),
                 Arg(
                     "read",
-                    choices=("checkout", "github"),
-                    help="Roadmap read source for this run, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub, so a stale or missing local checkout cannot freeze the numbers.",
+                    choices=("checkout", "github", "db"),
+                    help="Roadmap read source for this run, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub, so a stale or missing local checkout cannot freeze the numbers; db reads the signal domain's prepared views on PostgreSQL (issue #1845) — a db read that cannot answer fails named and never falls back to a stamp.",
                 ),
                 Arg(
                     "dry-run",
@@ -604,8 +604,8 @@ def register(registry: Registry) -> None:
                 ),
                 Arg(
                     "read",
-                    choices=("checkout", "github"),
-                    help="Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub.",
+                    choices=("checkout", "github", "db"),
+                    help="Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub; db reads the signal domain's prepared views on PostgreSQL (issue #1845) — a db read that cannot answer fails named and never falls back to a stamp.",
                 ),
             ),
         )
@@ -637,8 +637,8 @@ def register(registry: Registry) -> None:
                 ),
                 Arg(
                     "read",
-                    choices=("checkout", "github"),
-                    help="Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub.",
+                    choices=("checkout", "github", "db"),
+                    help="Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub; db reads the signal domain's prepared views on PostgreSQL (issue #1845) — a db read that cannot answer fails named and never falls back to a stamp.",
                 ),
                 Arg(
                     "dry-run",
