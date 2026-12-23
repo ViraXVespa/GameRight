@@ -177,7 +177,11 @@ def reconcile(ctx) -> tuple[str, dict]:
     way: a settled red failing only the
     generated-surfaces check, with the base moved under
     its head, fires the named generated-stale
-    transition here too."""
+    transition here too. The PR read's mergeable fact
+    also completes the waiting-conflicted condition
+    (issue #1576) for its head: a conflicting PR whose
+    checks have not settled fires that transition here,
+    where no verdict could speak for it."""
     repo, pr, problem = _repo_pr(ctx)
     if problem:
         return _refusal(ctx, [f"watch reconcile: {problem} Nothing was written."], "bad-registration")
@@ -245,6 +249,8 @@ def reconcile(ctx) -> tuple[str, dict]:
         fields["transition"] = watchverdict.UNMERGEABLE
     elif any(event.get("transition") == watchverdict.GENERATED_STALE for event in events):
         fields["transition"] = watchverdict.GENERATED_STALE
+    elif any(event.get("transition") == watchverdict.WAITING_CONFLICTED for event in events):
+        fields["transition"] = watchverdict.WAITING_CONFLICTED
     flags = [event["flag"] for event in events if event.get("transition") == watchverdict.FLAG_TRANSITION]
     if flags:
         fields["flag"] = flags[-1]
