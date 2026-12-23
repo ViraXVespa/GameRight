@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_grokdriver.py"
+  },
+  "after": [
+    "0c195a60d89b77c854c8a3c93cda74b990220662f80e46a56973f575c5c8aa83"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_grokdriver.py",
+    "bytes": 16808,
+    "raises": [
+      {
+        "from": null,
+        "to": 16808,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

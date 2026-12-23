@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/mergeregen.py"
+  },
+  "after": [
+    "f0d176ec7afb05032c2a1bc834a227cc246c813c6e91c56a74bcc6dc8d60d1e4"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/build/lib/gameright/core/mergeregen.py",
+    "bytes": 31514,
+    "raises": [
+      {
+        "from": null,
+        "to": 31514,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py"
+  },
+  "after": [
+    "ad51a21a2c9db9ece3e0773899fbe4f6e7ff01213548deef1d193cbff6fe1988"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/src/gameright/godot/definitions/prove.py",
+    "bytes": 13815,
+    "raises": [
+      {
+        "from": null,
+        "to": 13815,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

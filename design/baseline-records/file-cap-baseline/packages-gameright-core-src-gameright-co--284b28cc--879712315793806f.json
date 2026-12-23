@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/skillpacks.py"
+  },
+  "after": [
+    "fed6fb7d0c8dc36711a2c6b2b087d7040ded150d96d5cf267cb2648078866707"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/skillpacks.py",
+    "bytes": 21671,
+    "raises": [
+      {
+        "from": null,
+        "to": 21671,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

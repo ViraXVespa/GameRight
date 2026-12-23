@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/tests/test_roadmap_doors.py"
+  },
+  "after": [
+    "406204081e6db567dbc20dd81b3aba2216b94cc36d0bb7f4400be7b32d0a9d5d"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/tests/test_roadmap_doors.py",
+    "bytes": 16499,
+    "raises": [
+      {
+        "from": null,
+        "to": 16499,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

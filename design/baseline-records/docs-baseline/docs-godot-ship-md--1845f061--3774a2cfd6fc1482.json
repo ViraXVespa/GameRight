@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/godot-ship.md"
+  },
+  "after": [
+    "6102091a1948e78841368ca1a8f9312fdaefa6ba9ea685e04f752abee2f0272e"
+  ],
+  "entry": {
+    "path": "docs/godot-ship.md",
+    "bytes": 13323,
+    "raises": [
+      {
+        "from": null,
+        "to": 13323,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "godot"
+  },
+  "after": [
+    "b0c3c614227566e109f27019e3215b36364979f73783985dbe00196a414a5aa7"
+  ],
+  "entry": {
+    "component": "godot",
+    "bytes": 1096477,
+    "raises": [
+      {
+        "from": null,
+        "to": 1096477,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

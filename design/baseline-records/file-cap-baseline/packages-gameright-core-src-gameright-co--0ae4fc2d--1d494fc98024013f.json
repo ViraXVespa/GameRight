@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/watchact.py"
+  },
+  "after": [
+    "894cc0bdae8417d7dbb84c2ca21a8ae26a9f0041b4eadc78ef870f36aeaf3e3e"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/watchact.py",
+    "bytes": 80712,
+    "raises": [
+      {
+        "from": null,
+        "to": 80712,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

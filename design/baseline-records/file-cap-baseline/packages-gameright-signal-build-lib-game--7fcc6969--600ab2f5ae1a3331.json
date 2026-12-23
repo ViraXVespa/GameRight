@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/surfacemonitor.py"
+  },
+  "after": [
+    "177fa5bcacce01736d788730782b771b3af5ccfa314ac205c5de6658165da0ad"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/surfacemonitor.py",
+    "bytes": 26432,
+    "raises": [
+      {
+        "from": null,
+        "to": 26432,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

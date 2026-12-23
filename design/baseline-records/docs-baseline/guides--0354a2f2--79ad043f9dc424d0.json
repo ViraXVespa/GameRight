@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "bd811f54c66a80f403643b3acb9a018d5a5875f1caa21a271c7fbfa6d19c27e7"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 992545,
+    "raises": [
+      {
+        "from": null,
+        "to": 992545,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

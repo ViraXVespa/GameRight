@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "ROADMAP.md"
+  },
+  "after": [
+    "1c188bb25fa6bb69ca02071d4cb97d61a6a8c5e380942dfc86e8c6f855cc4c1a"
+  ],
+  "entry": {
+    "path": "ROADMAP.md",
+    "bytes": 44933,
+    "raises": [
+      {
+        "from": null,
+        "to": 44933,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

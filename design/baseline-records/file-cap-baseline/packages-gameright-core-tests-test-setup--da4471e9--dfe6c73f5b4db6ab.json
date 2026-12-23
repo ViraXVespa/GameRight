@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_setuproof.py"
+  },
+  "after": [
+    "6cdb41037c9af450e155e5ba11f5255ee4037d7ae3c768fe29d324907ad013c2"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_setuproof.py",
+    "bytes": 24489,
+    "raises": [
+      {
+        "from": null,
+        "to": 24489,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

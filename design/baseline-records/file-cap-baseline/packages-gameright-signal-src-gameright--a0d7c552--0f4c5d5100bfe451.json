@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/privacy.py"
+  },
+  "after": [
+    "334f7e6adae9a5775d13536634f02dadab3372c1502e57728b50f90257d50d51"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/privacy.py",
+    "bytes": 20118,
+    "raises": [
+      {
+        "from": null,
+        "to": 20118,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

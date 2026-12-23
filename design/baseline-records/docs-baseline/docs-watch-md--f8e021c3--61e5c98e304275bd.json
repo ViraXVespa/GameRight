@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/watch.md"
+  },
+  "after": [
+    "660d61cec4f84fa312f704e0fe0067bd815ae52a2b156f41eb340dee84f63fb1"
+  ],
+  "entry": {
+    "path": "docs/watch.md",
+    "bytes": 28948,
+    "raises": [
+      {
+        "from": null,
+        "to": 28948,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

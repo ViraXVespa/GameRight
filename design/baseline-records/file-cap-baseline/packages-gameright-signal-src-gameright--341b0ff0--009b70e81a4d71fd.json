@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py"
+  },
+  "after": [
+    "7f5a4cb068e696d93f49cdf6ca55d0a27faf02bf967b4a81fcb797bb3beaa1c7"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/runtimeadapter.py",
+    "bytes": 31623,
+    "raises": [
+      {
+        "from": null,
+        "to": 31623,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

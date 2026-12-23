@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-godot/tests/test_lint.py"
+  },
+  "after": [
+    "abafcc922f0faa320b3ec8d74e918233e066efbd574a83c8fb0b085cca4e048d"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/tests/test_lint.py",
+    "bytes": 29032,
+    "raises": [
+      {
+        "from": null,
+        "to": 29032,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

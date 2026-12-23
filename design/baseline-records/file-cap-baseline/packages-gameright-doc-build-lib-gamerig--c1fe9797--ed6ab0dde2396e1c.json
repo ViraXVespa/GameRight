@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/definitions.py"
+  },
+  "after": [
+    "083d6e188515c0b2a22cd7fc1c81861e0580110837766ae19d77f3f20564892d"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/definitions.py",
+    "bytes": 19412,
+    "raises": [
+      {
+        "from": null,
+        "to": 19412,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

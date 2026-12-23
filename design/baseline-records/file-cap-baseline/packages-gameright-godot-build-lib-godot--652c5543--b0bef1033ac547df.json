@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-godot/build/lib/godot_qa/unused.py"
+  },
+  "after": [
+    "f42c108971e3ef4ae336f09649ba4bac18db952e5e9cb2bab224b8be425f9180"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/build/lib/godot_qa/unused.py",
+    "bytes": 25625,
+    "raises": [
+      {
+        "from": null,
+        "to": 25625,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

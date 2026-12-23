@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_emission_derive.py"
+  },
+  "after": [
+    "c7db3524c594910980b4d3de6ba1de718aeb8a7458c04ecc927b3971b69202f0"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_emission_derive.py",
+    "bytes": 13108,
+    "raises": [
+      {
+        "from": null,
+        "to": 13108,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

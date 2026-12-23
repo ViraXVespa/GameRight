@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/worktreepool.py"
+  },
+  "after": [
+    "f2e263953af47058bdf4c26168b5705a0dc5e41ab0e80182d264cdcb206447ba"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/worktreepool.py",
+    "bytes": 30738,
+    "raises": [
+      {
+        "from": null,
+        "to": 30738,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

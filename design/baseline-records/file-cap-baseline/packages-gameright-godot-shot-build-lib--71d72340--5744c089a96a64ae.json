@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/record.py"
+  },
+  "after": [
+    "c98348a903d1b83e82567b092c28e9e5cf8f8247f004e3f45a8e2ea74ee0120c"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot-shot/build/lib/gameright/godot_shot/record.py",
+    "bytes": 55387,
+    "raises": [
+      {
+        "from": null,
+        "to": 55387,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

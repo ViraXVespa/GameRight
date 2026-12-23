@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/queue_adapter.py"
+  },
+  "after": [
+    "2e043edd47b1863c54df6b428767d06450c03267a9a2330aa2f276144df71d9b"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/queue_adapter.py",
+    "bytes": 36269,
+    "raises": [
+      {
+        "from": null,
+        "to": 36269,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

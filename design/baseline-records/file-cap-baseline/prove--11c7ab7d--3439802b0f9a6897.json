@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "9e8f6d5bbf8422d0caa0a9360c6e80e756f8e1959ebb56d705524bceb8398dd6"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 2320859,
+    "raises": [
+      {
+        "from": null,
+        "to": 2320859,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

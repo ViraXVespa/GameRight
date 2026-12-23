@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_statusclaimassign.py"
+  },
+  "after": [
+    "8b7263d60664200970396f88e72a7a90f241226f740663348515278f0651d485"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_statusclaimassign.py",
+    "bytes": 14001,
+    "raises": [
+      {
+        "from": null,
+        "to": 14001,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap.py"
+  },
+  "after": [
+    "c1277c5981b9093060187778e7e114e5aa577340e0c6e230abbf9179cdbc9a8e"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap.py",
+    "bytes": 249452,
+    "raises": [
+      {
+        "from": null,
+        "to": 249452,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

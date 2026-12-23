@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/domainwrite.py"
+  },
+  "after": [
+    "f8c3c3394fae50dc24ded4d6ec303cf4f76d77402c30327eb256123083e7c68c"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/domainwrite.py",
+    "bytes": 77831,
+    "raises": [
+      {
+        "from": null,
+        "to": 77831,
+        "reason": "PR #1863 (GR #1811) lands on a main that split the docs baseline into guides and manuals components after this branch diverged; the landing records the two components' composed standing totals as their baseline.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}
