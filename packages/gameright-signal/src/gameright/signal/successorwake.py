@@ -76,7 +76,7 @@ def plan_successor_wake(event: dict, *, face_texts=None,
                if summary else
                f"Worker finished; the declared next item is {carried}")
     if not attributed:
-        summary += " (unattributed — no desk denominates the finish; routed to main)"
+        summary += " (unattributed — the finish names no desk; routed to main)"
     refs = {
         "source_type": "worker.finished",
         "source_event": event.get("event_id") or "",
