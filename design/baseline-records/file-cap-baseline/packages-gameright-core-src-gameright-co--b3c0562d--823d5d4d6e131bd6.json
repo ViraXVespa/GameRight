@@ -1,0 +1,41 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statuspacket.py"
+  },
+  "after": [
+    "3d7fc46ed9aa5f22f387d58a1e74fb84db5410b4c10ae5b18882b1799677e6a4",
+    "bc7f14c5ae1abbac74795f9b1bac70ff4a1d1cc3ad583d1b520f2ebdc47871ee"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/statuspacket.py",
+    "bytes": 186999,
+    "raises": [
+      {
+        "from": 162376,
+        "to": 170409,
+        "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
+        "issue": "#1460"
+      },
+      {
+        "from": 170409,
+        "to": 170483,
+        "reason": "GR #1729: claiming at the trigger \u2014 the new claiming derivation module in the signal package, and the signal component growth it and its suite carry; the core component shrinks by the retired claim gate and journal append leg",
+        "issue": "#1729"
+      },
+      {
+        "from": 170483,
+        "to": 171107,
+        "reason": "docs/status.md carries the derived form's account for pr-verify (issue #1812): the manual's paragraph on the enrollment-derived door, +1607 bytes on the file and its guides component",
+        "issue": "#1812"
+      },
+      {
+        "from": 171107,
+        "to": 186999,
+        "reason": "the composed domain modules carry both builds whole: GR #1802's catch-up columns and upserts beside GR #1845's window moments in domainschema.py and domainwrite.py, measuring above either side's banked claim",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

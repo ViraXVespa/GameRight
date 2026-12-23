@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/roadmaps.md"
+  },
+  "after": [
+    "4cc31a42bdbc43d6340b658156b4fd47cc74327df7ac5bace20c2c5a43bb615e"
+  ],
+  "entry": {
+    "path": "docs/roadmaps.md",
+    "bytes": 29009,
+    "raises": [
+      {
+        "from": null,
+        "to": 29009,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      }
+    ]
+  }
+}
