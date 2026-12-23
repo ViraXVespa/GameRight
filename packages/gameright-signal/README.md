@@ -257,13 +257,13 @@ host that already runs it — the Author's direction (2026-12-17):
 "we can make the postgres an optional setup and leave our SQLite
 implementation as an option."
 
-**The denomination is the journal reference itself.** Wherever a
+**The naming is the journal reference itself.** Wherever a
 deployment names its journal — `deployment.json`'s `journal`
 entry, or `--journal` — a filesystem path names the file stores
 (SQLite by suffix, JSONL otherwise) and a Postgres DSN — a
 `postgres://` URI, or a keyword conninfo (`host=… dbname=…`) —
 names the Postgres store (`gameright.signal.journal_postgres`).
-Setup denominates it directly:
+Setup names it directly:
 
 ```
 gameright signal setup --root <dir> --journal-backend postgres \
