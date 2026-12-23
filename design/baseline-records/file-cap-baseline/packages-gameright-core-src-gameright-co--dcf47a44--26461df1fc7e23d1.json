@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/mcp.py"
+  },
+  "after": [
+    "eae7cd6e8798d000c88e402ffd280357513a2fbf93d6bef92855afcc135dd864"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/mcp.py",
+    "bytes": 45990,
+    "raises": [
+      {
+        "from": null,
+        "to": 45885,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      },
+      {
+        "from": 45885,
+        "to": 45990,
+        "reason": "GR #1924: the mcp-parity check \u2014 its new module, its wiring in prove.py, caseexec.py and ruleset.py, its ACCESS line in mcp.py, and its manual section in docs/prove.md",
+        "issue": "#1924"
+      }
+    ]
+  }
+}
