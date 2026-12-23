@@ -2485,21 +2485,30 @@ watermark stands — a corpus landed before the tables
 carried `updated_at` — the catch-up refuses in plain
 words and names it as the cure.
 
-Initialization is the server's first act in two forms.
-`signal populate` is the operator's: it initializes
-the named repos where they stand unpopulated, and
-under `--catch-up` closes a standing repo's outage
-gap in the watermark form above — the operator's
-explicit act — with `--full` beside it as the
-re-pull of last resort. A
-deployment declaring `domain_init` in its
-deployment.json has its serve run the same act at
-startup — the schema stood, each watched repo populated
-where it stands unpopulated — before the endpoint
-serves, on the deployment's Postgres database, the
-domain layer's home; a start never re-pulls a standing
-server, and a declaration on a non-Postgres journal is
-refused in plain words rather than honoured in part.
+Initialization is the setup act's (GR #1834). Where
+a deployment declares `domain_init` in its
+deployment.json, its stand-up names the act as the
+remaining setup step, and the operator's
+`signal populate` command performs it — the schema
+stood on the deployment's Postgres database, the
+domain layer's home, each watched repo populated
+where it stands unpopulated, the read layer applied
+— at stand-up and after. A declaration on a
+deployment whose database is not Postgres is refused
+by setup in plain words, before anything is laid
+down, rather than honoured in part. Under
+`--catch-up` the same command closes a standing
+repo's outage gap in the watermark form above — the
+operator's explicit act — with `--full` beside it as
+the re-pull of last resort. The serve's startup runs
+no part of the act: the Author's sentence defines it
+whole — the serve polls the state, its steps are
+done, the page is ready — and it carries no repo
+considerations beyond the deployment's exclusions.
+An earlier form ran the initialization as the
+serve's first act, before the endpoint served;
+population is the one-time setup of a new server's
+data, not a step of serving, and GR #1834 struck it.
 Standing the capability up on the live deployment is
 the cutover's act (GR #1769), not this build's.
 ## Consumption: wake-and-reread (GR #1768)
@@ -2684,6 +2693,60 @@ construct the launcher as they construct the
 consumers, and the read layer's new panels and
 columns stand on the live deployment when its read
 layer is re-stood. This build made no live write.
+
+## The current set (GR #1843)
+
+The Author's direction — make sure the system is
+properly clearing finished workers from the signal
+page and the database — found the composed current
+state carrying every worker row the tables held:
+at the finding's read, 1,131 rows of which 1,095
+stood finished, in a 2.1 MB document. The finishes
+were written and labelled correctly; they simply
+never dissolved out of the composition.
+
+The cure is a composition act in the read layer.
+The composed document's `workers` member and the
+workers panel now prepare `standing_current_workers`
+— the standing workers whose standing is not
+finished — so the current set is the open set: the
+open, the parked (an open worker standing under a
+relay flag), and the died, who stand beside the open
+until their own disposition, because the death is
+its own standing and its consumers (the noticing,
+the revival rule) read it where it stands. A
+finished worker dissolves at its finish's refresh,
+and nothing is deleted: the record stands whole in
+the workers table, its versions in the history
+twin.
+
+`standing_workers` itself stands unfiltered beneath
+the current set, as the by-id composition. Its
+readers name finished rows for standing facts, not
+for the current set: the consumers' holder join (a
+stale claim's holder is finished by definition), the
+merged-PR routing (a PR's worker, ordinarily
+finished by merge time), the `/claims` composition,
+and the relay desk's membership read. Filtering the
+view would have silently rerouted or blanked each
+of them; the dissolve stands at the composition
+points instead. What the page's fold needs of a
+finished holder — its desk, for a claimed item whose
+holder no longer stands in the scene — the issue's
+own member carries: `standing_issues` states
+`claimed_by_desk_name` beside `claimed_by_name`,
+read off the same by-id composition, and the fold
+falls back to it. The census is untouched: it counts
+the tables whole (total, open, finished, died), as a
+census should.
+
+Adoption rides the standing deployment update: the
+workers panel's source change and the issues view's
+new column stand in the read layer's restated panels,
+rebuilt when the deployment's read layer is
+re-stood, and the first post-adoption `/state` read
+stands on the card in the finding's own terms. This
+build made no live write.
 
 ## The domain serve (GR #1769, GR #1813)
 
