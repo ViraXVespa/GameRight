@@ -137,6 +137,33 @@ exactly as long as its wait stands, by construction:
 the flag is a column on the row the panel already
 composes, and the entry is a row in the panel beside
 it. No second surface carries the wait.
+
+The current set (GR #1843): the composed document's
+workers member and the workers panel carry the
+current set alone — ``standing_current_workers``, the
+standing workers whose standing is not finished. A
+finished worker dissolves out of the composition at
+its finish's refresh; the current set is the open
+set, with the died standing beside the open (the
+launcher's death is its own standing, consumed where
+it stands by the noticing and the revival rule — it
+dissolves on its own disposition, never on the
+finish's key). The dissolution is a composition act,
+not a deletion: the finished record stands whole in
+the workers table and its versions in the history
+twin, and ``standing_workers`` stands unfiltered
+beneath the current set as the by-id composition —
+the holder joins, the merged-PR routing, the claims
+read and the relay's desk membership read a finished
+row's desk and name off it, for claims and routings
+whose holder has finished are standing facts of the
+record, not members of the current set. What the
+page's fold needs of a finished holder — its desk,
+for a claimed item whose holder no longer stands in
+the scene — the issue's own member carries instead:
+``standing_issues`` states the holder's desk beside
+its name (``claimed_by_desk_name``), read off the
+same by-id composition.
 """
 
 from __future__ import annotations
@@ -221,6 +248,24 @@ def _notify_trigger(table: str) -> str:
 # question. The relations a surface draws, though,
 # stand in standing_relations, read from the
 # assignments table that dictates them.
+#
+# standing_groupings is the layer's grouping view
+# (GR #1826, the Author's ruling of 2026-12-22): a
+# prepared grouping assignment is authored once, on
+# the board — an umbrella issue whose sub-issues are
+# the grouping's members, triage's standing family
+# form — and the write side already derives the
+# parentage and the labels from that record, one-way,
+# exactly as it derives the issues themselves. The
+# view composes the projection the seat-refill draw
+# reads: one row per umbrella, its members counted by
+# standing, and its readiness read off its own record
+# — the umbrella carrying triage's unready naming
+# (the label grouping:unready, domainassign's word)
+# stands unready; its absence is the prepared
+# standing. No grouping is authored in this layer;
+# the view derives, and the board remains the one
+# source of truth.
 
 _PANEL_VIEWS: tuple[tuple[str, str], ...] = (
     (
@@ -307,6 +352,24 @@ JOIN workers d ON d.id = r.desk_id
 JOIN standing_worker_movements mv ON mv.worker_id = w.id""",
     ),
     (
+        # The current set (GR #1843): the standing
+        # workers the composed current state carries —
+        # every standing but the finished. A finished
+        # worker dissolves out of the composition; the
+        # died stand beside the open until their own
+        # disposition. standing_workers stands whole
+        # beneath this view as the by-id composition
+        # the joins read (the holder's desk, a merged
+        # PR's worker, the relay's desk membership):
+        # those derivations name finished rows for
+        # standing facts, and are not the current set.
+        "standing_current_workers",
+        """CREATE OR REPLACE VIEW standing_current_workers AS
+SELECT *
+FROM standing_workers
+WHERE standing <> 'finished'""",
+    ),
+    (
         "standing_relay_entries",
         """CREATE OR REPLACE VIEW standing_relay_entries AS
 SELECT e.id,
@@ -322,6 +385,12 @@ JOIN workers t ON t.id = e.target_worker_id
 LEFT JOIN workers a ON a.id = e.answered_by""",
     ),
     (
+        # The holder's desk stands on the issue's own
+        # member beside its name (GR #1843): read off
+        # the by-id composition, so a claimed item
+        # whose holder has finished — and so stands
+        # outside the current set the document carries
+        # — still states the desk it was claimed under.
         "standing_issues",
         """CREATE OR REPLACE VIEW standing_issues AS
 SELECT i.id, i.repository_id,
@@ -332,10 +401,12 @@ SELECT i.id, i.repository_id,
        COALESCE((
            SELECT array_agg(l.label ORDER BY l.label)
            FROM issue_labels l WHERE l.issue_id = i.id
-       ), '{}'::text[]) AS labels
+       ), '{}'::text[]) AS labels,
+       hw.desk_name AS claimed_by_desk_name
 FROM issues i
 JOIN repositories r ON r.id = i.repository_id
 LEFT JOIN workers h ON h.id = i.claimed_by
+LEFT JOIN standing_workers hw ON hw.id = i.claimed_by
 JOIN issue_claim c ON c.issue_id = i.id""",
     ),
     (
@@ -349,6 +420,30 @@ SELECT p.id, p.repository_id,
 FROM pull_requests p
 JOIN repositories r ON r.id = p.repository_id
 LEFT JOIN workers w ON w.id = p.worker_id""",
+    ),
+    (
+        "standing_groupings",
+        """CREATE OR REPLACE VIEW standing_groupings AS
+SELECT u.id, u.repository_id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       u.number, u.title, u.state, u.milestone,
+       COALESCE((
+           SELECT array_agg(l.label ORDER BY l.label)
+           FROM issue_labels l WHERE l.issue_id = u.id
+       ), '{}'::text[]) AS labels,
+       NOT EXISTS (
+           SELECT 1 FROM issue_labels l
+           WHERE l.issue_id = u.id AND l.label = 'grouping:unready'
+       ) AS ready,
+       (count(m.id))::integer AS members,
+       (count(m.id) FILTER (WHERE m.state = 'open'))::integer
+           AS open_members,
+       (count(m.id) FILTER (WHERE m.claimed_by IS NOT NULL))::integer
+           AS claimed_members
+FROM issues u
+JOIN repositories r ON r.id = u.repository_id
+JOIN issues m ON m.parent_id = u.id
+GROUP BY u.id, r.owner, r.name""",
     ),
     (
         "standing_triggers",
@@ -624,10 +719,13 @@ SELECT 'state'::text AS panel,
     jsonb_build_object(
         'workers', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM standing_workers v), '[]'::jsonb),
+            FROM standing_current_workers v), '[]'::jsonb),
         'issues', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
             FROM standing_issues v), '[]'::jsonb),
+        'groupings', COALESCE((
+            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+            FROM standing_groupings v), '[]'::jsonb),
         'pull_requests', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
             FROM standing_pull_requests v), '[]'::jsonb),
@@ -682,11 +780,17 @@ _REFRESH_TABLE = """CREATE TABLE IF NOT EXISTS presentation_refreshes (
 #: view's name, the view it prepares, and the column
 #: its unique index stands on — the index a concurrent
 #: refresh requires, on a real column of the view.
-PANELS: tuple[tuple[str, str, str], ...] = tuple(
+PANELS: tuple[tuple[str, str, str], ...] = (
+    # The workers panel prepares the current set
+    # (GR #1843), not the whole by-id composition:
+    # its name stands in the standing form while its
+    # source is the current-set view above.
+    ("presentation_workers", "standing_current_workers", "id"),
+) + tuple(
     (f"presentation_{name.removeprefix('standing_')}", name, key)
     for name, key in (
-        ("standing_workers", "id"),
         ("standing_issues", "id"),
+        ("standing_groupings", "id"),
         ("standing_pull_requests", "id"),
         ("standing_triggers", "id"),
         ("standing_flag_stops", "id"),
@@ -731,19 +835,24 @@ def _matview(name: str, source: str, key: str) -> str:
 #: the workers panel gains the relay flag's columns,
 #: appended at its view's end as a standing view's
 #: replacement requires, and the composed document
-#: gains the relay member. A materialized view stands
-#: as first built — it has no OR REPLACE form, and a
-#: refresh recomputes its own stored query — so a
-#: build that changes a panel view's shape re-states
-#: that panel's prepared form in the same act, by
-#: name: the drop stands here in the statements, the
-#: create in :data:`PANELS` below. On a fresh database
-#: the drops are no-ops; on a standing one they are
-#: the shape change's whole adoption act, and the
-#: refresh that follows any write rebuilds the data
-#: the drop let go.
+#: gains the relay member. GR #1843 changes two more:
+#: the workers panel's source becomes the current-set
+#: view, and the issues view gains the holder's desk
+#: column at its end, so the issues panel re-states
+#: with it. A materialized view stands as first built
+#: — it has no OR REPLACE form, and a refresh
+#: recomputes its own stored query — so a build that
+#: changes a panel view's shape re-states that
+#: panel's prepared form in the same act, by name:
+#: the drop stands here in the statements, the create
+#: in :data:`PANELS`. On a fresh database the drops
+#: are no-ops; on a standing one they are the shape
+#: change's whole adoption act, and the refresh that
+#: follows any write rebuilds the data the drop let
+#: go.
 _RESTATE_PANELS: tuple[str, ...] = (
     "presentation_workers",
+    "presentation_issues",
     "presentation_state",
 )
 

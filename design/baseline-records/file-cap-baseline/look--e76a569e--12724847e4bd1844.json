@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "look"
+  },
+  "after": [
+    "22d618dd0c35e411757bb6acea8dcdf5b1601d3c8595da3f1441d7ad8e192cac",
+    "7b25289740b3107ea45b2bed303c11aba0fe07947f49e97b32a2dba11702a789"
+  ],
+  "entry": {
+    "component": "look",
+    "bytes": 93946,
+    "raises": [
+      {
+        "from": 93866,
+        "to": 93946,
+        "reason": "docs/status.md carries the derived form's account for pr-verify (issue #1812): the manual's paragraph on the enrollment-derived door, +1607 bytes on the file and its guides component",
+        "issue": "#1812"
+      }
+    ]
+  }
+}

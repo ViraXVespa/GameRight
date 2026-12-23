@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/commitrender.py"
+  },
+  "after": [
+    "6c27dc21f57b200e9be742983c89e61c9195b8f3424b07a0109b45f9293db70a"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/commitrender.py",
+    "bytes": 58217,
+    "raises": [
+      {
+        "from": 56047,
+        "to": 56099,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
+      },
+      {
+        "from": 56099,
+        "to": 57761,
+        "reason": "GR #1747's own growth: the records module and its wiring, the verify read's materialization judgement, and the docs passages stating the new form",
+        "issue": "#1747"
+      },
+      {
+        "from": 57761,
+        "to": 58217,
+        "reason": "GR #1800's staging landing (PR #1844, c690cd71): the setup-generate staging set's growth in the core module and its suite, landed unbanked; banked here at the next landing derivation that met it",
+        "issue": "#1800"
+      }
+    ]
+  }
+}

@@ -1,0 +1,490 @@
+{
+ "baseline": "design/file-cap-baseline.json",
+ "kind": "raise",
+ "key": {
+  "component": "signal"
+ },
+ "after": [
+  "069807bbec181feaa354c693d6c98c7dfcbb82b51d00b1cd47e0ff9b7fb18fd6"
+ ],
+ "entry": {
+  "component": "signal",
+  "bytes": 2922210,
+  "raises": [
+   {
+    "from": 1430600,
+    "to": 1451628,
+    "reason": "docs/signal.md",
+    "issue": "#1535"
+   },
+   {
+    "from": 1451628,
+    "to": 1451852,
+    "reason": "packages/gameright-signal/tests/test_cli_dispatch.py",
+    "issue": "#1535"
+   },
+   {
+    "from": 1451852,
+    "to": 1467049,
+    "reason": "docs/signal.md",
+    "issue": "#1577"
+   },
+   {
+    "from": 1467049,
+    "to": 1506626,
+    "reason": "the serve-layer censorship module and its wiring grow the signal package (GR #1471)",
+    "issue": "#1471"
+   },
+   {
+    "from": 1492488,
+    "to": 1554813,
+    "reason": "Third merge-up union: the facepalm retirement (PR #1585, GR #1566) and the privacy build (PR #1476, GR #1471) re-anchored the baselines on main; this branch's reconciliation growth composes on the merged tree, main's raise records carried whole and the union's growth appended under GR #1539",
+    "issue": "#1539"
+   },
+   {
+    "from": 1554813,
+    "to": 1562997,
+    "reason": "GR #1455: docs/signal.md states the read-only worker path; re-banked over the GR #1539 merge-up, whose reset restored main's baselines",
+    "issue": "#1455"
+   },
+   {
+    "from": 1562997,
+    "to": 1647542,
+    "reason": "GR #1565's re-derived chain growth, declared against current main's records: the signal publish and definitions files and the signal and core totals, and docs/signal.md with the guides total",
+    "issue": "#1565"
+   },
+   {
+    "from": 1647542,
+    "to": 1651893,
+    "reason": "GR #1460 merge-up: GR #1565's rewire landing re-derived on the merged tree under this issue's standing raise pair",
+    "issue": "#1460"
+   },
+   {
+    "from": 1651893,
+    "to": 1662412,
+    "reason": "README.md",
+    "issue": "#1436"
+   },
+   {
+    "from": 1662412,
+    "to": 1717257,
+    "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+    "issue": "#1591"
+   },
+   {
+    "from": 1662412,
+    "to": 1687827,
+    "reason": "GR #1598's build, composed on the merged tree: the signal component gains boardroute.py and its specimen suite (file-cap), and docs/signal.md gains the derivation's standing statement (docs-size)",
+    "issue": "#1598"
+   },
+   {
+    "from": 1717257,
+    "to": 1742672,
+    "reason": "docs/signal.md grows by the merge-event regeneration section \u2014 the trigger's own manual entry, the growth the build exists to document",
+    "issue": "#1591"
+   },
+   {
+    "from": 1742672,
+    "to": 1764285,
+    "reason": "the settled-green wake's growth (GR #1538) composed with current main at the merge-up: each raise chains from current main's recorded size to the merged tree's standing size",
+    "issue": "#1538"
+   },
+   {
+    "from": 1764285,
+    "to": 2855469,
+    "reason": "GR #1586: the token component's module, tests, doc section, and setup step \u2014 the component's own growth, banked under its issue",
+    "issue": "#1586"
+   },
+   {
+    "from": 1786952,
+    "to": 1803869,
+    "reason": "Merge-up union with PR #1651 (GR #1556) under the words rework: the combined tree's file-cap growth re-banked record by record under the current pair",
+    "issue": "#1596"
+   },
+   {
+    "from": 1803869,
+    "to": 1813758,
+    "reason": "The capture engine answers the page's staged feed forms from its captured feed (GR #1278); the page census tests stand against the component registry (GR #1560, GR #1561) \u2014 the signal component's growth is this change's own files",
+    "issue": "#1278"
+   },
+   {
+    "from": 1813758,
+    "to": 1851628,
+    "reason": "the signal package gains the router defect cures: a scoped dependents read, the successor wake, a delivery read-back retry, claim release on landing, a partial-landing declaration, and act-successor delivery \u2014 composed over PR #1662's landing (main bf933ed2) by merge-up re-bank, record by record under the current pair",
+    "issue": "#1259"
+   },
+   {
+    "from": 1851628,
+    "to": 1858929,
+    "reason": "one publish token per deployment: setup refuses a token per surface, the token command issue path refuses, and a unit test holds the serve loaded token table \u2014 GR #1659's signal growth (7,301 bytes), banked on this branch at 1,813,758 -> 1,821,059 and re-chained here over the router-signal landing's banked total (GR #1666's raise to 1,851,628) at PR #1674's landing",
+    "issue": "#1659"
+   },
+   {
+    "from": 1858929,
+    "to": 1889854,
+    "reason": "design/file-cap-baseline.json",
+    "issue": "#1656"
+   },
+   {
+    "from": 1887947,
+    "to": 1888381,
+    "reason": "GR #1682: test_stateview.py's docstring brought to the retired form its gate now proves - the growth is the retirement's account in the suite's own head",
+    "issue": "#1682"
+   },
+   {
+    "from": 1889854,
+    "to": 1902832,
+    "reason": "the standing rows carry the GPU section (GR #1663): the gpustanding projection and its corpus tests, the statefold derivation extraction, the publish seq patch, and standing.read_record carrying the derived section \u2014 composed at landing over PR #1660's merge (main ca570325), with GR #1609's departure-close rider growth in standing.py and test_standing banked in the same act, record by record under the current pair",
+    "issue": "#1663"
+   },
+   {
+    "from": 1901656,
+    "to": 1915052,
+    "reason": "journal open lock cure: schema-form guard, bounded lock retry, read-transaction close, and the gated specimen tests",
+    "issue": "#1685"
+   },
+   {
+    "from": 1915052,
+    "to": 1915597,
+    "reason": "the Postgres journal test reset drops the census counter with the counted table, and its naming comment",
+    "issue": "#1684"
+   },
+   {
+    "from": 1915597,
+    "to": 1935624,
+    "reason": "the departure supervisor and its journal-equality tests (GR #1609, GR #1584)",
+    "issue": "#1609"
+   },
+   {
+    "from": 1935624,
+    "to": 1936715,
+    "reason": "the page fold closes a worker on worker.departed",
+    "issue": "#1609"
+   },
+   {
+    "from": 1936715,
+    "to": 1940245,
+    "reason": "the departure supervisor and its journal-equality tests, completed at the resumed landing: the cure commit growth the frozen merge-up had not yet banked",
+    "issue": "#1609"
+   },
+   {
+    "from": 1940245,
+    "to": 1940421,
+    "reason": "the pidfd poll test hermeticity fix grows the signal component by its added lines",
+    "issue": "#1609"
+   },
+   {
+    "from": 1940421,
+    "to": 1964272,
+    "reason": "GR #1690: the standing prime, its panel derivations and the series bound, with their tests",
+    "issue": "#1690"
+   },
+   {
+    "from": 1964272,
+    "to": 1964764,
+    "reason": "GR #1690: the series leaves the state composition, its route tests repointed",
+    "issue": "#1690"
+   },
+   {
+    "from": 1964764,
+    "to": 1979238,
+    "reason": "the signal manual's patch paragraph gains the standing path's other side: the bounded record the serve stands at the reader's cursor (GR #1696)",
+    "issue": "#1696"
+   },
+   {
+    "from": 1979238,
+    "to": 2028014,
+    "reason": "GR #1698: the pr-verdict build's docs (the signal manual's pr-verdict read and the status manual's serve form) and its new composition module grow the recorded claims deliberately",
+    "issue": "#1698"
+   },
+   {
+    "from": 1979238,
+    "to": 1989020,
+    "reason": "GR #1706: the queue read's wire-encoding cure \u2014 the encoding form and decode ladder in queue_source.py, and the WireEncoding specimen tests carrying the defect's real byte values in test_queue_adapter.py",
+    "issue": "#1706"
+   },
+   {
+    "from": 2028014,
+    "to": 2037796,
+    "reason": "GR #1698 merge-up: the landing derivation under the current pair, on a clean tree \u2014 both seats' growth (the pr-verdict build, GR #1706's queue cure) recorded record by record",
+    "issue": "#1698"
+   },
+   {
+    "from": 2037796,
+    "to": 2087080,
+    "reason": "The flag-signal machinery (GR #1693): the signal family's vocabulary, emit acts, adapter derivation, standing projection and fold grow the baselined signal files and docs/signal.md by the build's own substance",
+    "issue": "#1693"
+   },
+   {
+    "from": 2037796,
+    "to": 2046819,
+    "reason": "docs/status.md grows by the composed claims read's own paragraph: the manual states the one-request form where it stated the windowed scan (GR #1691)",
+    "issue": "#1691"
+   },
+   {
+    "from": 2087080,
+    "to": 2096103,
+    "reason": "Merge-up of PR #1713 with main at 3ad2f39b: the combined claim carries the union of GR #1693's recorded raise and the landed growth of GR #1691 (PR #1714) and GR #1709 (PR #1711); no growth beyond the two sides' recorded claims.",
+    "issue": "#1693"
+   },
+   {
+    "from": 2096103,
+    "to": 2130987,
+    "reason": "New files over the cap: the Surface Monitor module and its test suite, landed as one build",
+    "issue": "#1724"
+   },
+   {
+    "from": 2130987,
+    "to": 2157170,
+    "reason": "docs-size",
+    "issue": "#1742"
+   },
+   {
+    "from": 2130987,
+    "to": 2160091,
+    "reason": "GR #1729 merge-up: the claiming build composed over current main (GR #1734 and GR #1724 landed since the branch base); the union of both sides raise records carried whole and the composed growth recorded under this pair",
+    "issue": "#1729"
+   },
+   {
+    "from": 2160091,
+    "to": 2186274,
+    "reason": "GR #1729 second merge-up: the claiming build composed over current main (GR #1742 landed since the last merge-up); the union of both sides raise records carried whole and the composed growth recorded under this pair",
+    "issue": "#1729"
+   },
+   {
+    "from": 2157170,
+    "to": 2158883,
+    "reason": "GR #1728 receipts rule: the failure-only filter and its proofs land in the fold, the view, the standing projection and their tests; the writers shrink by more in the same act",
+    "issue": "#1728"
+   },
+   {
+    "from": 2186274,
+    "to": 2187987,
+    "reason": "GR #1729 third merge-up: the claiming build composed over current main (GR #1728 landed since the last merge-up); the union of both sides raise records carried whole and the composed growth recorded under this pair",
+    "issue": "#1729"
+   },
+   {
+    "from": 2187987,
+    "to": 2213951,
+    "reason": "GR #1723: the Surface Adapter build \u2014 surfaceadapter.py and musedriver.py join the signal component, its suite gains test_surfaceadapter.py and the adapter dispatch test, docs/signal.md gains the Adapter section, and the core classification tables gain the adapter command",
+    "issue": "#1723"
+   },
+   {
+    "from": 2213951,
+    "to": 2225666,
+    "reason": "GR #1687: the typed store's transaction cure in GR #1685's proven form and its DSN-gated proof tests \u2014 the module's growth banked with its tests",
+    "issue": "#1687"
+   },
+   {
+    "from": 2225666,
+    "to": 2247639,
+    "reason": "GR #1725 merge-up: the Surface Realizer build composed over current main (GR #1687 landed since the branch point); the union of both sides' raise records carried whole and the composed growth recorded under this pair \u2014 surfaceadapter.py grows by the notice form's accompanying-fields carriage, and docs/signal.md by the Realizer's manual section",
+    "issue": "#1725"
+   },
+   {
+    "from": 2247639,
+    "to": 2256461,
+    "reason": "GR #1749: the Grok Build driver gains the Adapter app half \u2014 make_ingestible, its registered factory, and its proofs",
+    "issue": "#1749"
+   },
+   {
+    "from": 2096103,
+    "to": 2149348,
+    "reason": "GR #1726: the resource queue system \u2014 new signal modules, six queue commands, the docs section and their suites",
+    "issue": "#1726"
+   },
+   {
+    "from": 2149348,
+    "to": 2151649,
+    "reason": "GR #1726: the queue commands' classification entries in core's MCP access and readonly tables",
+    "issue": "#1726"
+   },
+   {
+    "from": 2151649,
+    "to": 2186533,
+    "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+    "issue": "#1726"
+   },
+   {
+    "from": 2186533,
+    "to": 2214429,
+    "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+    "issue": "#1726"
+   },
+   {
+    "from": 2214429,
+    "to": 2243533,
+    "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+    "issue": "#1726"
+   },
+   {
+    "from": 2243533,
+    "to": 2269497,
+    "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+    "issue": "#1726"
+   },
+   {
+    "from": 2269497,
+    "to": 2281212,
+    "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+    "issue": "#1726"
+   },
+   {
+    "from": 2281212,
+    "to": 2303185,
+    "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+    "issue": "#1726"
+   },
+   {
+    "from": 2303185,
+    "to": 2312007,
+    "reason": "GR #1726 landing derivation: the resource queue system's growth, re-derived on the merged tree",
+    "issue": "#1726"
+   },
+   {
+    "from": 2312007,
+    "to": 2367926,
+    "reason": "the worktree assignment pool (GR #1731): the new module and its tests, the command and derivation wiring in the standing signal files, the core classifications, and the manual's section",
+    "issue": "#1731"
+   },
+   {
+    "from": 2367926,
+    "to": 2408469,
+    "reason": "the domain schema build's two new files stand at their built size, composed over the worktree assignment pool landing's recorded total at the merge-up (GR #1731)",
+    "issue": "#1764"
+   },
+   {
+    "from": 2408469,
+    "to": 2441458,
+    "reason": "the assignment act build: the new module, its tests, and the signal component's growth",
+    "issue": "#1766"
+   },
+   {
+    "from": 2441458,
+    "to": 2514228,
+    "reason": "GR #1765: the write side of the settled SQL design \u2014 domainwrite.py new, the domainschema parentage completion, its tests, and the signal manual's write-side section; the feature's own substance, no slack to cut",
+    "issue": "#1765"
+   },
+   {
+    "from": 2514228,
+    "to": 2555790,
+    "reason": "the read layer build: the domainread module and its tests (GR #1767)",
+    "issue": "#1767"
+   },
+   {
+    "from": 2555790,
+    "to": 2610930,
+    "reason": "the consumption build: the domainconsume module and its tests, and the signal manual's consumption section (GR #1768)",
+    "issue": "#1768"
+   },
+   {
+    "from": 2610930,
+    "to": 2652666,
+    "reason": "GR #1772: the corpus-population build \u2014 domaininit.py and its suite are the build's new substance, and the signal component's forked heads (GR #1765's and GR #1766's concurrent raises) stand resolved in this act, composed over the read layer landing's recorded total at the merge-up (GR #1767)",
+    "issue": "#1772"
+   },
+   {
+    "from": 2652666,
+    "to": 2653391,
+    "reason": "GR #1772: the coverage cure \u2014 test_domaininit.py gains the CLI dispatch test the command-coverage map requires",
+    "issue": "#1772"
+   },
+   {
+    "from": 2653391,
+    "to": 2662568,
+    "reason": "GR #1772 merge-up: GR #1732's landed growth in the Surface Monitor module and its suite, composed on the merged tree and recorded record by record under the current pair",
+    "issue": "#1772"
+   },
+   {
+    "from": 2662568,
+    "to": 2669415,
+    "issue": "#1786",
+    "reason": "GR #1786 merge-up resolve: the work_records panel's growth in domainread.py and its suite (GR #1786), composed over GR #1772's landed chain on the merged tree; the read-edges growth in the Surface Monitor pair that this branch's earlier bank also recorded stands carried in GR #1772's merge-up raise above and is counted once in the resolved total."
+   },
+   {
+    "from": 2669415,
+    "to": 2711162,
+    "reason": "The GR #1769 cutover batch: the serve's domain mode grows the signal package (publish, domainwrite, domaininit, commands, the new domainserve suite; the signal component total follows), and GR #1758's denomination cure, carried in the same batch, lengthens docs/signal.md and the stated surfaces it touches (journal, journal_postgres, setup, definitions; the guides total follows the doc)",
+    "issue": "#1769"
+   },
+   {
+    "from": 2711162,
+    "to": 2720020,
+    "reason": "GR #1801: the corpus fetcher's cursor walk \u2014 the Link-header following, its plain-words refusals, and the boundary specimen's statement in domaininit.py and its suite",
+    "issue": "#1801"
+   },
+   {
+    "from": 2720020,
+    "to": 2723415,
+    "reason": "file-cap",
+    "issue": "#1805"
+   },
+   {
+    "from": 2723415,
+    "to": 2747846,
+    "reason": "GR #1813: the domain serve stands as its own composition in publish.py (serve_domain and its handler beside the journal serve's), its composed specimens stand in test_domainserve.py, and commands.py dispatches on the declaration",
+    "issue": "#1813"
+   },
+   {
+    "from": 2747846,
+    "to": 2758051,
+    "reason": "the flat-form parentage cure (GR #1817) grows domainwrite and its suite, and the write-side manual's statement of the derivation",
+    "issue": "#1817"
+   },
+   {
+    "from": 2758051,
+    "to": 2758080,
+    "reason": "the flat-form parentage cure (GR #1817) grows domainwrite and its suite, and the write-side manual's statement of the derivation",
+    "issue": "#1817"
+   },
+   {
+    "from": 2758080,
+    "to": 2771652,
+    "reason": "GR #1817 merge-up resolve: the union banks the growth of the landed GR #1823 claim-clear and GR #1818 truth pass standing unbanked from their landings, with this cure's own growth in domainwrite and its suite",
+    "issue": "#1817"
+   },
+   {
+    "from": 2747846,
+    "to": 2815443,
+    "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+    "issue": "#1821"
+   },
+   {
+    "from": 2832367,
+    "to": 2881039,
+    "reason": "the reconciler noticing and the launcher (GR #1822): the conditions and corrections in the read layer, the died standing and its write, the launcher, and their proofs grow the signal package and its manual",
+    "issue": "#1822"
+   },
+   {
+    "from": 2881039,
+    "to": 2907341,
+    "reason": "GR #1802 merge-up resolve, the third pair: the union of the landed GR #1822 noticing and GR #1812 chains with this branch's resolves, composed on the merged tree \u2014 the entry's standing form is the merged tree's own measurement, no side taken whole",
+    "issue": "#1802"
+   },
+   {
+    "from": 2747846,
+    "to": 2754920,
+    "reason": "docs/status.md carries the derived form's account for pr-verify (issue #1812): the manual's paragraph on the enrollment-derived door, +1607 bytes on the file and its guides component",
+    "issue": "#1812"
+   },
+   {
+    "from": 2754920,
+    "to": 2761418,
+    "reason": "the signal component's growth from the page-truth landing (PR #1839, GR #1818) stands unbanked on main: publish.py, domainread.py, setup.py and the domain tests grew, 6498 bytes on the component; banked at GR #1812's merge-up so the merged tree's baselines judge whole",
+    "issue": "#1818"
+   },
+   {
+    "from": 2881039,
+    "to": 2895752,
+    "reason": "GR #1834: the serve-startup correction grows the signal package \u2014 setup's initialization step and refusal, the populate act's read-layer step and domain-term eligibility, and the setup-act specimens in test_domaininit.py",
+    "issue": "#1834"
+   },
+   {
+    "from": 2907341,
+    "to": 2922210,
+    "reason": "GR #1834: the component's standing form on the merged tree \u2014 the serve-startup correction composed with GR #1802's landed watermark form at the merge-up",
+    "issue": "#1834"
+   }
+  ]
+ }
+}

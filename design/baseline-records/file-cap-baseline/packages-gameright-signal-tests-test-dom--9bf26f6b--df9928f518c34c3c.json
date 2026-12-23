@@ -1,0 +1,65 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainread.py"
+  },
+  "after": [
+    "04cb7824944b47409eb7745b8191cb5d94c5d4a32d42eb05fdd4836b71658aa2",
+    "eef51eb78f48f0982026e46396d04537afaf49b00c5634c8be9479ea73435e07"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainread.py",
+    "bytes": 35301,
+    "raises": [
+      {
+        "from": null,
+        "to": 15811,
+        "reason": "the read layer build: the domainread module and its tests (GR #1767)",
+        "issue": "#1767"
+      },
+      {
+        "from": 15811,
+        "to": 20805,
+        "reason": "the work_records panel (GR #1786) grows domainread and its suite; the save also banks the read-edges growth standing unbanked from GR #1732's landing in the same component",
+        "issue": "#1786"
+      },
+      {
+        "from": 20805,
+        "to": 21982,
+        "reason": "the signal component's growth from the page-truth landing (PR #1839, GR #1818) stands unbanked on main: publish.py, domainread.py, setup.py and the domain tests grew, 6498 bytes on the component; banked at GR #1812's merge-up so the merged tree's baselines judge whole",
+        "issue": "#1818"
+      },
+      {
+        "from": 20805,
+        "to": 21982,
+        "reason": "GR #1817 merge-up resolve: the union banks the growth of the landed GR #1823 claim-clear and GR #1818 truth pass standing unbanked from their landings, with this cure's own growth in domainwrite and its suite",
+        "issue": "#1817"
+      },
+      {
+        "from": 20805,
+        "to": 20872,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      },
+      {
+        "from": 22049,
+        "to": 30048,
+        "reason": "the reconciler noticing and the launcher (GR #1822): the conditions and corrections in the read layer, the died standing and its write, the launcher, and their proofs grow the signal package and its manual",
+        "issue": "#1822"
+      },
+      {
+        "from": 30048,
+        "to": 35301,
+        "reason": "the fork's resolution (GR #1846): the chain stood forked between the relay landing's records (GR #1821) and the noticing landing's raise (GR #1822), each chained from the same head; this record chains both heads together with every claim of both sides standing; the step from the noticing landing's banked total banks this build's own growth of the read suite \u2014 the dissolve specimen (GR #1843)",
+        "issue": "#1843"
+      },
+      {
+        "from": 30048,
+        "to": 30048,
+        "reason": "GR #1802 merge-up resolve, the third pair: the union of the landed GR #1822 noticing and GR #1812 chains with this branch's resolves, composed on the merged tree \u2014 the entry's standing form is the merged tree's own measurement, no side taken whole",
+        "issue": "#1802"
+      }
+    ]
+  }
+}

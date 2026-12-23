@@ -167,34 +167,23 @@ def serve_cmd(ctx) -> tuple[str, dict]:
         # wake.
         from .github_live import GhCliSource
 
-        if config.get("domain_init"):
-            # Corpus population at initialization (GR #1772):
-            # the deployment declared it, so the domain
-            # schema stands and its watched repos stand
-            # populated before the endpoint serves — the
-            # boundary law's population case as the server's
-            # first act. A refusal stops the serve in plain
-            # words: a serve that believes itself initialized
-            # is never one that is not.
-            from .domaininit import DomainInitError, serve_initialization
-
-            try:
-                init_lines = serve_initialization(config, adapter_config)
-            except DomainInitError as refusal:
-                return _emit(ctx, Found(
-                    lines=[str(refusal)], status="FAIL",
-                    fields={"ok": False, "reason": "initialization refused"}))
-            ctx.out.extend(init_lines)
         live = GhCliSource()
         if config.get("domain_init"):
             # The domain serve (GR #1769; the separate
             # composition is GR #1813's cure): the
-            # declaration that ran the initialization above
-            # stands this deployment on the settled tables,
-            # in a process that opens no journal — the
-            # domain layer's home is the deployment's own
-            # Postgres database, and the journal form is
-            # not a mode inside it.
+            # declaration stands this deployment on the
+            # settled tables, in a process that opens no
+            # journal — the domain layer's home is the
+            # deployment's own Postgres database, and the
+            # journal form is not a mode inside it.
+            # Initialization is not a step of this start
+            # (GR #1834): the schema and the corpus are
+            # the setup act's — stood at the deployment's
+            # stand-up or by the operator's populate
+            # command since — and this start takes no
+            # step beyond the state poll the serve
+            # answers from. The declaration chooses the
+            # composition; it commissions no work here.
             serve_domain(config["journal"], config["tokens"],
                          config["webhook_secret"], config["host"],
                          int(config["port"]), adapter_config,
@@ -218,22 +207,24 @@ def serve_cmd(ctx) -> tuple[str, dict]:
 
 
 def populate_cmd(ctx) -> tuple[str, dict]:
-    """Corpus population at initialization (GR #1772):
-    the ingress's initialization act as an operator's
-    command — initialize the named repos on the domain
-    layer's Postgres database; under --catch-up, close a
-    standing repo's outage gap in the watermark form
-    (GR #1802); under --full, re-pull a standing repo
-    whole, the reconciliation of last resort. The DSN
-    comes from --dsn, from a deployment's Postgres
-    journal, or from the journal DSN's environment
-    variable; it is never printed."""
+    """Corpus population (GR #1772): the setup act's
+    initialization as an operator's command — the form
+    that completes a new server's setup after stand-up,
+    and the catch-up's home. Initialize the named repos
+    on the domain layer's Postgres database; under
+    --catch-up, close a standing repo's outage gap in
+    the watermark form (GR #1802); under --full, re-pull
+    a standing repo whole, the reconciliation of last
+    resort. The DSN comes from --dsn, from a deployment
+    that declares the domain layer (its declared
+    database is the domain layer's home), or from the
+    DSN environment variable; it is never printed."""
     import os
 
     from .domaininit import (
-        DomainInitError, GhCorpusFetcher, initialize, render_manifest,
+        DomainInitError, GhCorpusFetcher, initialize,
+        names_domain_database, render_manifest,
     )
-    from .journal import journal_backend_for
     from .setup import DSN_ENV, mask_dsn
 
     deployment = getattr(ctx.args, "deployment", None)
@@ -250,9 +241,15 @@ def populate_cmd(ctx) -> tuple[str, dict]:
         )
         if not repos:
             repos = [str(repo) for repo in config.get("repos", [])]
-        journal_ref = str(config.get("journal", ""))
-        if not dsn and journal_backend_for(journal_ref) == "postgres":
-            dsn = journal_ref
+        # The deployment's declared database is the
+        # domain layer's home where the deployment
+        # declares the domain layer (GR #1834): the
+        # declaration is the eligibility, stated in the
+        # domain layer's own terms — an undeclared
+        # deployment names no domain home here, whatever
+        # store its own layer stands on.
+        if not dsn and config.get("domain_init"):
+            dsn = str(config.get("journal", ""))
     if not dsn:
         dsn = os.environ.get(DSN_ENV, "")
     if not repos:
@@ -261,18 +258,18 @@ def populate_cmd(ctx) -> tuple[str, dict]:
                    "or a deployment (--deployment DIR) whose watched "
                    "repos populate"],
             status="FAIL", fields={"ok": False}))
-    if not dsn or journal_backend_for(dsn) != "postgres":
-        return _emit(ctx, Found(
-            lines=["the domain layer stands on PostgreSQL: name its "
-                   "DSN (--dsn, a deployment on a Postgres journal, or "
-                   f"the {DSN_ENV} environment variable)"],
-            status="FAIL", fields={"ok": False}))
     try:
         import psycopg
     except ImportError:
         return _emit(ctx, Found(
             lines=["psycopg is not installed — the postgres extra "
                    "is the cure (gameright-signal[postgres])"],
+            status="FAIL", fields={"ok": False}))
+    if not dsn or not names_domain_database(dsn):
+        return _emit(ctx, Found(
+            lines=["the domain layer stands on PostgreSQL: name its "
+                   "DSN (--dsn, a deployment declaring the domain "
+                   f"layer, or the {DSN_ENV} environment variable)"],
             status="FAIL", fields={"ok": False}))
     catch_up = bool(getattr(ctx.args, "catch_up", False))
     full = bool(getattr(ctx.args, "full", False))
@@ -299,6 +296,22 @@ def populate_cmd(ctx) -> tuple[str, dict]:
                     fields={"ok": False, "repo": repo}))
             manifests.append(manifest)
             lines.extend(render_manifest(manifest))
+        # The read layer stands as the act's last step
+        # (domaininit.apply_read_layer_or_refuse): the
+        # prepared presentation state is what the
+        # serve's state poll answers from, and an act
+        # that populates without standing it leaves the
+        # server half-initialized.
+        from .domaininit import apply_read_layer_or_refuse
+
+        try:
+            apply_read_layer_or_refuse(db)
+        except DomainInitError as refusal:
+            return _emit(ctx, Found(
+                lines=[*lines, str(refusal)], status="FAIL",
+                fields={"ok": False, "reason": "read layer refused"}))
+        lines.append("read layer: standing views and prepared "
+                     "presentation state applied")
     finally:
         db.close()
     out = getattr(ctx.args, "out", None)

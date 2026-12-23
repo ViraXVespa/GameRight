@@ -19,6 +19,19 @@ the whole stand-up:
    `deployment.started` event, reads it back, and verifies the
    journal's chain — a setup that cannot do this has not stood up.
 
+Where the deployment declares the domain layer (`--domain-init`,
+GR #1772), the stand-up names one more setup step (GR #1834):
+the initialization — the domain schema stood on the deployment's
+Postgres database, each watched repo populated where it stands
+unpopulated, the read layer applied — performed by the
+operator's `signal populate` command at stand-up, in the form
+the new-server case takes. Population is the one-time setup of
+a new server's data and stands in the setup act, on the
+operator's side of the line; no serve start performs any part
+of it, and a declaration this act cannot honour (a deployment
+whose database is not Postgres) is refused here in plain
+words, before anything is laid down.
+
 What setup does not do: choose your transport (the endpoint is
 transport-agnostic; the house reaches it through a Tailscale
 Funnel, a hosted deployment fronts it its own way), or register the
@@ -273,6 +286,26 @@ def run_setup(
         return Found(lines=lines, status="FAIL", fields={"ok": False, "reason": "postgres backend without a DSN"})
     journal_ref: str = dsn if backend == "postgres" else str(journal_path)
 
+    # The domain declaration's eligibility, stated at
+    # the act that would carry it out (GR #1834): the
+    # domain layer's home is the deployment's Postgres
+    # database, and a deployment on another store has
+    # no such home. Setup refuses the declaration in
+    # plain words before anything is laid down — the
+    # refusal stands here, in the setup act, never at
+    # a serve start: the serve's startup takes no step
+    # the declaration could be refused over.
+    if domain_init and backend != "postgres":
+        lines.append(
+            "domain_init is declared but this deployment's database "
+            "is not Postgres — the domain layer stands on "
+            "PostgreSQL, and this deployment has no such home; "
+            "setup does not lay down a declaration it cannot "
+            "honour. Declare --journal-backend postgres with its "
+            "DSN, or drop --domain-init."
+        )
+        return Found(lines=lines, status="FAIL", fields={"ok": False, "reason": "domain_init on a non-Postgres deployment"})
+
     # A Postgres deployment proves its journal opens before
     # anything is laid down: an unreachable server is a named
     # refusal with nothing written, never a half-laid deployment
@@ -321,14 +354,17 @@ def run_setup(
         # holders in the journal's claim events, and derives
         # no claim events in the adapter.
         "claim_boards": {},
-        # Corpus population at initialization (issue #1772):
-        # where a deployment declares this, its serve stands
-        # the domain schema on its Postgres database and
-        # populates each watched repo that stands
-        # unpopulated, before the endpoint serves — the
-        # boundary law's population case as the server's
-        # first act. Undeclared (the default), the serve
-        # behaves exactly as it did before the domain layer.
+        # The domain layer's declaration (issue #1772):
+        # where a deployment declares this, it serves on
+        # the domain layer. Its data stands by the setup
+        # act's initialization — the operator's populate
+        # command at stand-up, named in this act's output
+        # below — and the serve's startup carries none of
+        # it (GR #1834): the serve polls the state the
+        # initialization stood, and the page is ready.
+        # Undeclared (the default), the deployment serves
+        # on the journal layer exactly as it did before
+        # the domain layer.
         "domain_init": bool(domain_init),
         # The deployment's own declarations (the house-ism sweep's
         # cure, #951): the display timezone signal times render in
@@ -391,6 +427,27 @@ def run_setup(
     lines.append(f"GitHub webhook secret (register it on each watched repo): {webhook_secret}")
     lines.append(f"Webhook events: issues, issue_comment, pull_request, pull_request_review_comment, check_run")
     lines.append(f"Self-test: deployment.started appended at seq {seq}, read back, chain verifies: {proven}")
+    if domain_init:
+        # The declaration's remaining setup step, named
+        # in the act (GR #1834): the initialization —
+        # the domain schema stood on the deployment's
+        # Postgres database, each watched repo populated
+        # where it stands unpopulated, the read layer
+        # applied — is the setup act's, performed by
+        # the operator's populate command at stand-up,
+        # in the form the new-server case takes. No
+        # serve start performs any part of it: the serve
+        # that follows polls the state the initialization
+        # stood, and a database it has not reached is the
+        # setup act's unfinished business, met by the
+        # populate command's own refusal or readiness —
+        # never by the serve quietly populating it.
+        lines.append("")
+        lines.append("Domain layer: this deployment serves on the domain layer.")
+        lines.append("Its data stands by the setup act's initialization, not by")
+        lines.append("any serve start — run it once, at stand-up:")
+        lines.append(f"  gameright signal populate --deployment {base}")
+        lines.append("The serve then polls the state the initialization stood.")
     if guided:
         first = GUIDED_LOCAL_AGENT if GUIDED_LOCAL_AGENT in issued else sorted(issued)[0]
         lines.append("")
@@ -421,7 +478,8 @@ def run_setup(
         lines=lines,
         status="PASS" if proven else "FAIL",
         fields={"ok": proven, "seq": seq, "agents": sorted(issued), "root": str(base),
-                "journal_backend": backend, "guided": guided},
+                "journal_backend": backend, "guided": guided,
+                "domain_init": bool(domain_init)},
     )
 
 
