@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/found.py"
+  },
+  "after": [
+    "3ed98840fb2608eb5b81d570256546d09c24fb14a154b63ef1968608a7e6cd67"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/found.py",
+    "bytes": 72643,
+    "raises": [
+      {
+        "from": 71536,
+        "to": 72643,
+        "reason": "the merge-up re-bank: GR #1800's setup-generate staging change (landed in PR #1844) grew core's generate surfaces \u2014 found.py, commitrender.py, generateall.py and its test \u2014 recorded here under its own issue, as the merge-up pair carries it",
+        "issue": "#1800"
+      },
+      {
+        "from": 71536,
+        "to": 72643,
+        "reason": "GR #1800's staging-set growth (PR #1844) stands unbanked on main: found.py, commitrender.py, generateall.py and test_generateall.py grew, 5513 bytes on the core component; banked at GR #1812's merge-up so the merged tree's baselines judge whole",
+        "issue": "#1800"
+      }
+    ]
+  }
+}

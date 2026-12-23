@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainassign.py"
+  },
+  "after": [
+    "073363396ebf71eed2a8d7aae83d2dea7a2e459ee6cf7eb6a718ab1a65ec6845"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainassign.py",
+    "bytes": 29623,
+    "raises": [
+      {
+        "from": null,
+        "to": 17209,
+        "reason": "the assignment act build: the new module, its tests, and the signal component's growth",
+        "issue": "#1766"
+      },
+      {
+        "from": 17209,
+        "to": 23633,
+        "reason": "the seat-refill loop (GR #1826): the refill consumer and the assignment act's in-transaction form, their suites, and the signal manual's consumption section",
+        "issue": "#1826"
+      },
+      {
+        "from": 23633,
+        "to": 29623,
+        "reason": "#1826",
+        "issue": "#1826"
+      }
+    ]
+  }
+}
