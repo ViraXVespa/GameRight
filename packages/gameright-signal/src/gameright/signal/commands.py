@@ -211,13 +211,14 @@ def populate_cmd(ctx) -> tuple[str, dict]:
     initialization as an operator's command — the form
     that completes a new server's setup after stand-up,
     and the catch-up's home. Initialize the named repos
-    on the domain layer's Postgres database, or, under
-    --catch-up, pull a standing repo whole: the outage
-    case, the operator's explicit act. The DSN comes
-    from --dsn, from a deployment that declares the
-    domain layer (its declared database is the domain
-    layer's home), or from the DSN environment
-    variable; it is never printed."""
+    on the domain layer's Postgres database; under
+    --catch-up, close a standing repo's outage gap in
+    the watermark form (GR #1802); under --full, re-pull
+    a standing repo whole, the reconciliation of last
+    resort. The DSN comes from --dsn, from a deployment
+    that declares the domain layer (its declared
+    database is the domain layer's home), or from the
+    DSN environment variable; it is never printed."""
     import os
 
     from .domaininit import (
@@ -271,6 +272,15 @@ def populate_cmd(ctx) -> tuple[str, dict]:
                    f"layer, or the {DSN_ENV} environment variable)"],
             status="FAIL", fields={"ok": False}))
     catch_up = bool(getattr(ctx.args, "catch_up", False))
+    full = bool(getattr(ctx.args, "full", False))
+    if catch_up and full:
+        return _emit(ctx, Found(
+            lines=["name one act, not both: --catch-up is the "
+                   "watermark form (the outage gap, bounded by "
+                   "the standing corpus's newest updated_at) and "
+                   "--full the re-pull of last resort (the corpus "
+                   "whole)"],
+            status="FAIL", fields={"ok": False}))
     lines: list[str] = []
     manifests: list[dict] = []
     db = psycopg.connect(dsn)
@@ -279,7 +289,7 @@ def populate_cmd(ctx) -> tuple[str, dict]:
             try:
                 manifest = initialize(
                     db, repo, GhCorpusFetcher(), config=adapter_config,
-                    catch_up=catch_up)
+                    catch_up=catch_up, full=full)
             except DomainInitError as refusal:
                 return _emit(ctx, Found(
                     lines=[str(refusal)], status="FAIL",

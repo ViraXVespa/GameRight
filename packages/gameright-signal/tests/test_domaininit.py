@@ -14,8 +14,16 @@ derivation judges it — the claim record's take stands,
 the marker-form takes against its live hold change
 nothing, and releases naming another holder release
 nothing; a standing server is not
-re-pulled at a start, and a catch-up re-lands the same
-state whole. The manifest's cost is the pull's counted
+re-pulled at a start. The catch-up stands in its
+watermark form (GR #1802): a gap pull asks only under
+the bound the standing corpus states, lands exactly
+the gap's records, and states its bound in its
+manifest; an interrupted gap pull leaves the watermark
+unmoved and the re-pull covers the same gap whole; a
+corpus carrying no watermark refuses the catch-up in
+plain words, and the full re-pull — the reconciliation
+of last resort — cures it and is not the catch-up's
+shape. The manifest's cost is the pull's counted
 requests, with the rate counter's delta standing as the
 observation it is — the specimen's unverified figure,
 superseded and named.
@@ -23,6 +31,7 @@ superseded and named.
 
 from __future__ import annotations
 
+import copy
 import io
 import json
 import locale
@@ -50,6 +59,50 @@ CLAIMANT = (
     "GameRight desk worker (Muse subagent, seat held "
     "for GR #952)")
 
+#: The fixture corpus's watermark: the newest
+#: updated_at its issues carry — issue #1760's stamp,
+#: the bound a catch-up over the fixture reads.
+WATERMARK = "2026-12-22T08:38:09Z"
+
+
+def gap_corpus_v2() -> dict:
+    """The platform's corpus as it stands after an
+    outage over the fixture: issue #1765 retitled and
+    re-stamped inside the gap, a new issue #1901 opened
+    inside it, one plain comment made on #1765 inside
+    it — and everything else exactly as the fixture
+    stands, the boundary record #1760 still carrying
+    the watermark itself."""
+    corpus = copy.deepcopy(FIXTURE)
+    for item in corpus["issues"]:
+        if item["number"] == 1765:
+            item["title"] = "the gap retitle"
+            item["updated_at"] = "2026-12-22T09:15:00Z"
+    new_issue = copy.deepcopy(corpus["issues"][2])
+    new_issue.update({
+        "number": 1901, "id": 999001,
+        "title": "the gap's new issue",
+        "created_at": "2026-12-22T09:20:00Z",
+        "updated_at": "2026-12-22T09:20:00Z",
+        "labels": [], "milestone": None,
+        "url": ("https://api.github.com/repos/"
+                "ViraXVespa/GameRight/issues/1901"),
+        "html_url": ("https://github.com/ViraXVespa/"
+                     "GameRight/issues/1901"),
+    })
+    corpus["issues"].append(new_issue)
+    comment = copy.deepcopy(corpus["comments"][0])
+    comment.update({
+        "id": 999000001,
+        "body": "a plain gap comment; no record stands in it",
+        "created_at": "2026-12-22T09:16:00Z",
+        "updated_at": "2026-12-22T09:16:00Z",
+        "issue_url": ("https://api.github.com/repos/"
+                      "ViraXVespa/GameRight/issues/1765"),
+    })
+    corpus["comments"].append(comment)
+    return corpus
+
 
 class FixtureFetcher:
     """A fetcher serving the recorded corpus fixture in
@@ -74,6 +127,51 @@ class FixtureFetcher:
             raise AssertionError(f"unexpected endpoint: {endpoint}")
         pages = [items[i:i + self.page_size]
                  for i in range(0, len(items), self.page_size)]
+        for number in range(1, len(pages) + 1):
+            self.requests.append((endpoint, number))
+        return pages
+
+    def rate_remaining(self):
+        return next(self._rates)
+
+
+class GapFetcher:
+    """A fetcher standing in the platform's place for a
+    gap pull: it holds a corpus as the platform stands
+    after an outage, and answers an endpoint by the
+    bound the endpoint states — the records whose
+    updated_at stands at or after the stated ``since``,
+    paged — so the requests the pull makes and the
+    records it is handed are the bound's own
+    consequence, not the test's selection. An unbound
+    endpoint is answered whole, as the platform answers
+    it. Every request is recorded, as the fixture
+    fetcher records them."""
+
+    def __init__(self, corpus, page_size=2):
+        self.corpus = corpus
+        self.page_size = page_size
+        self.requests: list[tuple[str, int]] = []
+        self._rates = iter([4900, 4850])
+
+    def fetch_pages(self, endpoint):
+        if "/issues/comments" in endpoint:
+            items = self.corpus["comments"]
+        elif "/issues?" in endpoint:
+            items = self.corpus["issues"]
+        else:  # a request shape the pull never makes
+            raise AssertionError(f"unexpected endpoint: {endpoint}")
+        if "&since=" in endpoint:
+            since = endpoint.rsplit("&since=", 1)[1]
+            items = [item for item in items
+                     if str(item.get("updated_at") or "") >= since]
+        pages = [items[i:i + self.page_size]
+                 for i in range(0, len(items), self.page_size)]
+        if not pages:
+            # The platform answers the first request even
+            # for an empty bound: one page, no records,
+            # and the walk ends there.
+            pages = [[]]
         for number in range(1, len(pages) + 1):
             self.requests.append((endpoint, number))
         return pages
@@ -127,6 +225,33 @@ class PullShapeTests(unittest.TestCase):
         self.assertEqual(manifest["issues_total"], 4)
         self.assertEqual(manifest["pull_requests_among_them"], 1)
         self.assertEqual(manifest["comments_total"], 9)
+
+    def test_a_gap_pull_asks_only_under_the_bound(self):
+        """The catch-up's shape, proved by its request
+        record (GR #1802): asked under the fixture's
+        watermark, the pull's requests are the two
+        endpoints carrying the bound and nothing else —
+        and the records it is handed are exactly the
+        bound's: the one issue standing at the watermark
+        itself (the bound is inclusive) and no comments,
+        every fixture comment standing older."""
+        fetcher = GapFetcher(FIXTURE, page_size=2)
+        pull = domaininit.pull_corpus(REPO, fetcher, since=WATERMARK)
+        self.assertEqual(pull["since"], WATERMARK)
+        self.assertTrue(all(
+            endpoint.endswith(f"&since={WATERMARK}")
+            for endpoint, _ in fetcher.requests))
+        self.assertEqual(
+            [item["number"] for item in pull["issues"]], [1760])
+        self.assertEqual(pull["comments"], [])
+        # One page per endpoint — the issues page
+        # carrying the boundary record, the comments
+        # page the platform's empty answer — and no
+        # request outside the bound.
+        self.assertEqual(len(pull["requests"]), 2)
+        self.assertEqual(
+            [(r["endpoint"], r["page"]) for r in pull["requests"]],
+            fetcher.requests)
 
 
 class GhFetcherTests(unittest.TestCase):
@@ -460,14 +585,160 @@ class DomainInitPostgresTests(unittest.TestCase):
         self.assertEqual(manifest["issues_rows"], 4)
         self.assertEqual(fetcher.requests, [])
 
-    def test_catch_up_relands_the_same_state_whole(self):
+    def test_catch_up_pulls_only_the_gap(self):
+        """The watermark form's landing proof (GR #1802):
+        against a standing corpus, the catch-up's
+        requests are the since-bounded pages and nothing
+        else, and the records it lands are exactly the
+        gap's — the retitled issue standing as the write
+        side judges it, the new issue standing, the
+        boundary record re-landed harmlessly at the
+        watermark itself, and every record outside the
+        bound untouched where it stood."""
         domaininit.initialize(self.db, REPO, FixtureFetcher())
+        fetcher = GapFetcher(gap_corpus_v2(), page_size=2)
         manifest = domaininit.initialize(
-            self.db, REPO, FixtureFetcher(), catch_up=True)
+            self.db, REPO, fetcher, catch_up=True)
         self.assertEqual(manifest["act"], "caught-up")
+        # The bound, stated in the manifest as the card
+        # requires: the watermark read off the standing
+        # corpus, the since asked under, the requests
+        # issued — and every request the fetcher was
+        # handed carried the bound.
+        self.assertEqual(manifest["bound"], {
+            "form": "watermark", "watermark": WATERMARK,
+            "since": WATERMARK})
+        self.assertTrue(all(
+            endpoint.endswith(f"&since={WATERMARK}")
+            for endpoint, _ in fetcher.requests))
+        # Three gap records over two issue pages; one
+        # gap comment over one page. Nothing else was
+        # asked.
+        self.assertEqual(manifest["cost"]["requests_issued"], 3)
+        self.assertEqual(len(fetcher.requests), 3)
+        self.assertEqual(manifest["issues_total"], 3)
+        self.assertEqual(manifest["comments_total"], 1)
+        # The gap's reconciliation: every gap record
+        # standing by natural key, and the watermark
+        # advanced to the gap's newest stamp — the new
+        # issue's, landed last in updated_at order.
+        rec = manifest["reconciliation"]
+        self.assertEqual(rec["form"], "gap")
+        self.assertEqual(rec["gap_records"], 3)
+        self.assertEqual(rec["standing_by_natural_key"], 3)
+        self.assertTrue(rec["reconciled"])
+        self.assertEqual(rec["watermark_after"],
+                         "2026-12-22T09:20:00Z")
+        # Exactly the gap landed: the retitle stands,
+        # the new issue stands, the boundary record
+        # stands as it stood, and the corpus outside the
+        # bound is untouched — the pull request's row
+        # still carries the stamp it landed with, and
+        # the standing claim the fixture's sequence
+        # judged still stands.
+        landed = manifest["landed"]
+        self.assertEqual(landed["issues_rows"], 5)
+        self.assertEqual(landed["pull_requests_rows"], 1)
+        self.assertEqual(landed["claims_standing"], 1)
+        self.assertEqual(
+            self._one("SELECT title FROM issues"
+                      " WHERE number = 1765")[0],
+            "the gap retitle")
+        self.assertEqual(
+            self._one("SELECT updated_at FROM issues"
+                      " WHERE number = 1765")[0]
+            .strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "2026-12-22T09:15:00Z")
+        self.assertEqual(
+            self._one("SELECT title FROM issues"
+                      " WHERE number = 1901")[0],
+            "the gap's new issue")
+        self.assertEqual(
+            self._one("SELECT updated_at FROM issues"
+                      " WHERE number = 1760")[0]
+            .strftime("%Y-%m-%dT%H:%M:%SZ"), WATERMARK)
+        self.assertEqual(
+            self._one("SELECT updated_at FROM pull_requests"
+                      " WHERE number = 1718")[0]
+            .strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "2026-12-22T02:08:42Z")
+
+    def test_an_interrupted_gap_pull_leaves_the_watermark_unmoved(self):
+        """The interruption proof (GR #1802): the pull
+        refused at its second endpoint lands nothing —
+        the watermark stands where it stood, the gap's
+        records stand unlanded — and the re-pull under
+        the same bound covers the same gap whole, its
+        landing the uninterrupted run's own."""
+
+        class RefusingGapFetcher(GapFetcher):
+            def fetch_pages(self, endpoint):
+                if "/issues/comments" in endpoint:
+                    raise domaininit.DomainInitError(
+                        "the pull's read of the comments "
+                        "endpoint was refused (the specimen's "
+                        "refusal)")
+                return super().fetch_pages(endpoint)
+
+        domaininit.initialize(self.db, REPO, FixtureFetcher())
+        with self.assertRaises(domaininit.DomainInitError):
+            domaininit.initialize(
+                self.db, REPO,
+                RefusingGapFetcher(gap_corpus_v2()),
+                catch_up=True)
+        self.assertEqual(
+            domaininit._iso(domaininit.read_watermark(self.db, REPO)),
+            WATERMARK)
+        self.assertNotEqual(
+            self._one("SELECT title FROM issues"
+                      " WHERE number = 1765")[0],
+            "the gap retitle")
+        self.assertEqual(
+            self._one("SELECT count(*) FROM issues")[0], 4)
+        manifest = domaininit.initialize(
+            self.db, REPO, GapFetcher(gap_corpus_v2()),
+            catch_up=True)
+        self.assertTrue(manifest["reconciliation"]["reconciled"])
+        self.assertEqual(manifest["landed"]["issues_rows"], 5)
+        self.assertEqual(
+            self._one("SELECT title FROM issues"
+                      " WHERE number = 1765")[0],
+            "the gap retitle")
+
+    def test_no_watermark_refuses_and_the_full_repull_cures(self):
+        """A corpus landed before the tables carried
+        updated_at states no watermark (GR #1802): the
+        catch-up refuses in plain words rather than
+        guessing a bound, and the full re-pull — named
+        as what it is, not the catch-up's shape — lands
+        the corpus whole, its stamps with it, after
+        which the watermark stands and the catch-up
+        takes its form."""
+        stampless = copy.deepcopy(FIXTURE)
+        for item in stampless["issues"]:
+            item.pop("updated_at", None)
+        domaininit.initialize(
+            self.db, REPO, FixtureFetcher(corpus=stampless))
+        self.assertIsNone(domaininit.read_watermark(self.db, REPO))
+        with self.assertRaises(domaininit.DomainInitError) as ctx:
+            domaininit.initialize(
+                self.db, REPO, FixtureFetcher(), catch_up=True)
+        self.assertIn("no watermark stands", str(ctx.exception))
+        self.assertIn("--full", str(ctx.exception))
+        manifest = domaininit.initialize(
+            self.db, REPO, FixtureFetcher(), full=True)
+        self.assertEqual(manifest["act"], "full-repull")
         self.assertTrue(manifest["reconciliation"]["reconciled"])
         self.assertEqual(manifest["landed"]["issues_rows"], 4)
-        self.assertEqual(manifest["landed"]["claims_standing"], 1)
+        self.assertEqual(
+            domaininit._iso(domaininit.read_watermark(self.db, REPO)),
+            WATERMARK)
+        manifest = domaininit.initialize(
+            self.db, REPO, GapFetcher(FIXTURE), catch_up=True)
+        self.assertEqual(manifest["act"], "caught-up")
+        self.assertEqual(
+            manifest["reconciliation"]["gap_records"], 1)
+        self.assertTrue(manifest["reconciliation"]["reconciled"])
 
     def test_populate_dispatches_through_the_cli(self):
         from gameright.core import cli
@@ -486,6 +757,60 @@ class DomainInitPostgresTests(unittest.TestCase):
         self.assertIn("RESULT PASS", text)
         self.assertEqual(
             self._one("SELECT count(*) FROM issues")[0], 4)
+
+    def test_populate_catch_up_dispatches_through_the_cli(self):
+        from gameright.core import cli
+
+        domaininit.initialize(self.db, REPO, FixtureFetcher())
+        # The command is its own process on its own
+        # connection: close this connection's read
+        # transaction, or the schema act on the other
+        # connection waits on its locks forever.
+        self.db.commit()
+        fetcher = GapFetcher(gap_corpus_v2(), page_size=2)
+        with mock.patch.object(
+            domaininit, "GhCorpusFetcher", lambda: fetcher
+        ):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = cli.main(["signal", "populate", "--repo", REPO,
+                                 "--dsn", self.dsn, "--catch-up"])
+        self.assertEqual(code, 0)
+        text = out.getvalue()
+        self.assertIn("caught-up", text)
+        self.assertIn(f"bound: since {WATERMARK}", text)
+        self.assertIn("RESULT PASS", text)
+
+    def test_populate_full_dispatches_through_the_cli(self):
+        from gameright.core import cli
+
+        domaininit.initialize(self.db, REPO, FixtureFetcher())
+        self.db.commit()  # the command's own connection, as above
+        fetcher = FixtureFetcher(page_size=2)
+        with mock.patch.object(
+            domaininit, "GhCorpusFetcher", lambda: fetcher
+        ):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = cli.main(["signal", "populate", "--repo", REPO,
+                                 "--dsn", self.dsn, "--full"])
+        self.assertEqual(code, 0)
+        text = out.getvalue()
+        self.assertIn("full-repull", text)
+        self.assertIn("RESULT PASS", text)
+        self.assertEqual(
+            self._one("SELECT count(*) FROM issues")[0], 4)
+
+    def test_populate_names_one_act_not_both(self):
+        from gameright.core import cli
+
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = cli.main(["signal", "populate", "--repo", REPO,
+                             "--dsn", self.dsn,
+                             "--catch-up", "--full"])
+        self.assertNotEqual(code, 0)
+        self.assertIn("not both", out.getvalue())
 
     def test_populate_stands_the_read_layer(self):
         from gameright.core import cli
