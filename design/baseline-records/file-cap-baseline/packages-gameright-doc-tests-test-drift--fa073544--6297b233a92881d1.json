@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/tests/test_drift.py"
+  },
+  "after": [
+    "ece614d5a685e57b2ab6e248a479a676e786d714b2a4faf63d1c384871039c17"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/tests/test_drift.py",
+    "bytes": 10404,
+    "raises": [
+      {
+        "from": null,
+        "to": 10404,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      }
+    ]
+  }
+}

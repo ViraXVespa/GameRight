@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/godot-ship.md"
+  },
+  "after": [
+    "6102091a1948e78841368ca1a8f9312fdaefa6ba9ea685e04f752abee2f0272e"
+  ],
+  "entry": {
+    "path": "docs/godot-ship.md",
+    "bytes": 13323,
+    "raises": [
+      {
+        "from": null,
+        "to": 13323,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      }
+    ]
+  }
+}

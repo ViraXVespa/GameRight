@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/signal.md"
+  },
+  "after": [
+    "bcbead62606c253178c31249fbad093747b1ec3d6caaba256d8f14b2caf77dad"
+  ],
+  "entry": {
+    "path": "docs/signal.md",
+    "bytes": 154532,
+    "raises": [
+      {
+        "from": null,
+        "to": 154532,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "doc"
+  },
+  "after": [
+    "f32623ab84f3a50de5430266e82fcee6d84e8c234785f7943053198ebfca6828"
+  ],
+  "entry": {
+    "component": "doc",
+    "bytes": 910084,
+    "raises": [
+      {
+        "from": null,
+        "to": 910084,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      }
+    ]
+  }
+}

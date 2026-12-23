@@ -292,6 +292,9 @@ doors:
       receipts: docs/status.md
       gates: docs/status.md
       cross-checks: docs/status.md
+      landing-check: docs/status.md
+      orient: docs/status.md
+      pr-verify: docs/status.md
   filing:
     file: docs/filing.md
     read_when: filing an issue — the board's filing form: families, waits, grouping, and the Acceptance head

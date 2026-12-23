@@ -1,0 +1,47 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domaininit.py"
+  },
+  "after": [
+    "6188f86a0b6597f98b71fc593eef2fab1cd6758499ba7bf544379d5a4152b5bd",
+    "b7c25304cd1dbcbeeffdf8b0a5bd057ee8b7fe1fec1d57538bd88dda93039ed1"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domaininit.py",
+    "bytes": 63669,
+    "raises": [
+      {
+        "from": null,
+        "to": 45591,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 45591,
+        "to": 46384,
+        "reason": "GR #1837's scrub: the declaration's successor form and the composition's specimens (signal); the status packet's domain pointer (core)",
+        "issue": "#1837"
+      },
+      {
+        "from": 46384,
+        "to": 52707,
+        "reason": "The writers slice's three builds carry their manual accounts in docs/signal.md \u2014 the documents' ingestion, the silent-end cure, and the grokdriver conformance sections are the builds' own documentation, landed with the code they document.",
+        "issue": "#1887"
+      },
+      {
+        "from": 52707,
+        "to": 63669,
+        "reason": "Grouping #1905 slice: boardstate declarations pass and the signal.md conventions record (GR #1517, #1564, #1559)",
+        "issue": "#1905"
+      },
+      {
+        "from": 52707,
+        "to": 63669,
+        "reason": "the slice's own growth: statusreport.py and its test grow by the wired report's By Door render; test_skills.py grows by the skills' job-address pinning test",
+        "issue": "#1906"
+      }
+    ]
+  }
+}
