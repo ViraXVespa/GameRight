@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/skills.md"
+  },
+  "after": [
+    "1d5b150cd88667bd17b7787422d43e076bed4895cbf67c4192d87e4c4c157a06"
+  ],
+  "entry": {
+    "path": "docs/skills.md",
+    "bytes": 52350,
+    "raises": [
+      {
+        "from": null,
+        "to": 50694,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 50694,
+        "to": 52350,
+        "reason": "Grouping #1908 documents the scenario and status settings in docs/skills.md and states the filing form's investigation clause and Dependents field in docs/filing.md; the growth is the slice's own documentation, recorded as a deliberate raise.",
+        "issue": "#1908"
+      }
+    ]
+  }
+}
