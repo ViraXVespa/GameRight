@@ -1635,9 +1635,10 @@ class GeneratedActFixture(unittest.TestCase):
         self.regen_calls.append(checkout)
         _write(checkout, "generated/catalog.md",
                "catalog\nsrc: one two\nmiddle\ndocs: a b\nend\ncomposed\n")
-        # The tree's generator materializes both registry
-        # surfaces; the act stages them by name.
+        # The tree's generator materializes every registry
+        # surface; the act stages them by name.
         _write(checkout, "generated/mcp_tools.json", "{}\n")
+        _write(checkout, "generated/jobs.md", "jobs\n")
         return sorted(watchact.REGISTRY_SURFACES), None
 
     def _verify_ok(self, checkout):
