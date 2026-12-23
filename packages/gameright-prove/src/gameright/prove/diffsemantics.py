@@ -41,6 +41,13 @@ record: files under a ``changelog`` or ``archives`` directory
 are not scanned for surviving names — a changelog entry naming
 a removed thing is the record doing its job, not drift (the
 demo's skip list, generalized from its two paths to the shape).
+The baselines' machinery record stands outside the judged
+text by the same shape (issue #1873): files under a
+``baseline-records`` directory are the ratchet's own record —
+their raise reasons quote the tokens of the growth they bank,
+by design — judged by the baselines judge's own currency,
+never prose standing for a reader, so a token they quote is
+not a dependent repeating it.
 A drift hit the tree knows is deliberate — a test fixture that
 must name the old form to reject it — is confessed per tree in
 the ruleset: the diff-drift entry's ``allow`` list carries
@@ -84,7 +91,7 @@ _TEXT_EXTS = (
     ".md", ".py", ".gd", ".json", ".yaml", ".yml", ".toml",
     ".txt", ".sh", ".cfg", ".html", ".tscn", ".tres", ".gdshader",
 )
-_SKIP_PARTS = ("changelog", "archives")
+_SKIP_PARTS = ("changelog", "archives", "baseline-records")
 
 
 def _in_scope(path: str) -> bool:

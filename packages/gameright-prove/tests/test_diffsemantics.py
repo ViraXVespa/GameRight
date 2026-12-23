@@ -333,6 +333,82 @@ class DiffStaleTests(DiffRepoTests):
         )
         self.assertEqual(diff_stale(self.root).status, "PASS")
 
+    def test_a_baseline_record_quoting_the_token_is_not_a_dependent(self):
+        # Issue #1873's specimen, in GR #1802's shape: the
+        # owner's docstring gains a token; a standing
+        # baseline resolve record quotes that token in its
+        # raise reason — the ratchet's own record, not
+        # prose standing for a reader. The leg runs clean.
+        write(
+            self.root,
+            "domainwrite.py",
+            '"""Writes the domain rows."""\n\nVALUE = 1\n',
+        )
+        write(
+            self.root,
+            "design/baseline-records/docs-baseline/"
+            "domainwrite.py--aaaa.json",
+            '{\n  "baseline": "design/docs-baseline.json",\n'
+            '  "kind": "resolve",\n'
+            '  "entry": {"path": "domainwrite.py", "raises": '
+            '[{"reason": "the updated_at stamp column"}]}\n}\n',
+        )
+        self.commit()
+        write(
+            self.root,
+            "domainwrite.py",
+            '"""Writes the domain rows, updated_at stamped."""\n'
+            "\nVALUE = 1\n",
+        )
+        found = diff_stale(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_a_prose_dependent_repeating_the_token_still_fails(self):
+        # The boundary exempts the machinery record, not
+        # prose: a guide repeating the token the owner's
+        # docstring gained still fires (issue #1873's
+        # second acceptance leg).
+        write(
+            self.root,
+            "domainwrite.py",
+            '"""Writes the domain rows."""\n\nVALUE = 1\n',
+        )
+        write(
+            self.root,
+            "design/baseline-records/docs-baseline/"
+            "domainwrite.py--aaaa.json",
+            '{\n  "baseline": "design/docs-baseline.json",\n'
+            '  "kind": "resolve",\n'
+            '  "entry": {"path": "domainwrite.py", "raises": '
+            '[{"reason": "the updated_at stamp column"}]}\n}\n',
+        )
+        write(
+            self.root,
+            "guide.md",
+            "domainwrite.py writes the rows.\n"
+            "Its updated_at stamp is carried on every row.\n",
+        )
+        self.commit()
+        write(
+            self.root,
+            "domainwrite.py",
+            '"""Writes the domain rows, updated_at stamped."""\n'
+            "\nVALUE = 1\n",
+        )
+        found = diff_stale(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any(
+                line.startswith("STALE") and "guide.md" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+        self.assertFalse(
+            any("baseline-records" in line for line in found.lines),
+            found.lines,
+        )
+
 
 class DiffUmbrellaTests(DiffRepoTests):
     def _drift_repo(self, ruleset: str | None) -> None:

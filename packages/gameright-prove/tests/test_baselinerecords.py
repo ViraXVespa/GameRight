@@ -195,6 +195,332 @@ class FoldTests(unittest.TestCase):
         self.assertEqual((written, problem), ([], ""))
 
 
+def forked_raise(root: Path, rel: str, head: str, to: int, reason: str) -> dict:
+    """One raise record chaining from `head` — half of a
+    fork when two are written against the same head."""
+    rec = {
+        "baseline": rel,
+        "kind": "raise",
+        "key": {"path": "src/a.py"},
+        "after": [head],
+        "entry": {
+            "path": "src/a.py",
+            "bytes": to,
+            "raises": [{"from": 100, "to": to, "reason": reason, "issue": "#1"}],
+        },
+    }
+    record(root, rel, rec)
+    return rec
+
+
+class CureForksTests(unittest.TestCase):
+    """Issue #1874: the derivation composes the resolve
+    record itself — the union of the heads' claims, no
+    side taken whole — and a union that cannot be stated
+    refuses in words."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name) / "tree"
+        self.root.mkdir()
+
+    def _fork(self, left=150, right=170):
+        first = bank(
+            self.root, CAP, {"path": "src/a.py", "bytes": 100}, {"path": "src/a.py"}
+        )
+        head = baselinerecords.record_digest(first)
+        forked_raise(self.root, CAP, head, left, "left growth")
+        forked_raise(self.root, CAP, head, right, "right growth")
+        return head
+
+    def test_the_cure_composes_the_union_and_the_fold_stands(self):
+        self._fork()
+        written, problem = baselinerecords.cure_forks(self.root, CAP)
+        self.assertEqual(problem, "")
+        self.assertEqual(len(written), 1)
+        payload, heads, problem = baselinerecords.fold_baseline(self.root, CAP)
+        self.assertEqual(problem, "")
+        self.assertEqual(payload[0]["bytes"], 170)
+        reasons = [r["reason"] for r in payload[0]["raises"]]
+        self.assertEqual(reasons, ["left growth", "right growth"])
+        # The written record is a resolve chaining both heads.
+        folder = self.root / RECORDS
+        resolve = [
+            json.loads(p.read_text())
+            for p in folder.glob("*.json")
+            if json.loads(p.read_text())["kind"] == "resolve"
+        ]
+        self.assertEqual(len(resolve), 1)
+        self.assertEqual(len(resolve[0]["after"]), 2)
+        self.assertEqual(
+            heads[("path", "src/a.py")],
+            baselinerecords.record_digest(resolve[0]),
+        )
+
+    def test_an_append_over_a_forked_tree_cures_then_chains(self):
+        self._fork()
+        written, problem = baselinerecords.append_records(
+            self.root, CAP, [{"path": "src/a.py", "bytes": 170,
+                              "raises": [
+                                  {"from": 100, "to": 150, "reason": "left growth", "issue": "#1"},
+                                  {"from": 100, "to": 170, "reason": "right growth", "issue": "#1"},
+                              ]}]
+        )
+        self.assertEqual(problem, "")
+        # The append's own payload equals the resolved form,
+        # so the one record the call stands behind is the
+        # cure's resolve.
+        self.assertEqual(len(written), 1)
+        written_rec = json.loads((self.root / written[0]).read_text())
+        self.assertEqual(written_rec["kind"], "resolve")
+        payload, _heads, problem = baselinerecords.fold_baseline(self.root, CAP)
+        self.assertEqual(problem, "")
+        self.assertEqual(payload[0]["bytes"], 170)
+
+    def test_a_discharge_against_a_standing_form_refuses_in_words(self):
+        first = bank(
+            self.root, CAP, {"path": "src/a.py", "bytes": 100}, {"path": "src/a.py"}
+        )
+        head = baselinerecords.record_digest(first)
+        forked_raise(self.root, CAP, head, 150, "growth")
+        record(
+            self.root,
+            CAP,
+            {
+                "baseline": CAP,
+                "kind": "remove",
+                "key": {"path": "src/a.py"},
+                "after": [head],
+                "entry": None,
+            },
+        )
+        written, problem = baselinerecords.cure_forks(self.root, CAP)
+        self.assertEqual(written, [])
+        self.assertIn("genuine conflict", problem)
+        self.assertIn("src/a.py", problem)
+        # And the append refuses with the same words, not
+        # the fold's fork text.
+        _w, append_problem = baselinerecords.append_records(
+            self.root, CAP, [{"path": "src/a.py", "bytes": 150}]
+        )
+        self.assertIn("genuine conflict", append_problem)
+
+    def test_two_discharges_resolve_as_a_remove_chaining_both(self):
+        first = bank(
+            self.root, CAP, {"path": "src/a.py", "bytes": 100}, {"path": "src/a.py"}
+        )
+        head = baselinerecords.record_digest(first)
+        record(
+            self.root,
+            CAP,
+            {
+                "baseline": CAP,
+                "kind": "remove",
+                "key": {"path": "src/a.py"},
+                "after": [head],
+                "entry": None,
+            },
+        )
+        # The second discharge reaches the discharge by a
+        # different chain (a restate first), so two distinct
+        # remove heads stand forked over the entry.
+        restate = {
+            "baseline": CAP,
+            "kind": "restate",
+            "key": {"path": "src/a.py"},
+            "after": [head],
+            "entry": {"path": "src/a.py", "bytes": 100},
+        }
+        record(self.root, CAP, restate)
+        record(
+            self.root,
+            CAP,
+            {
+                "baseline": CAP,
+                "kind": "remove",
+                "key": {"path": "src/a.py"},
+                "after": [baselinerecords.record_digest(restate)],
+                "entry": None,
+            },
+        )
+        _payload, _heads, problem = baselinerecords.fold_baseline(self.root, CAP)
+        self.assertIn("fork", problem)
+        written, problem = baselinerecords.cure_forks(self.root, CAP)
+        self.assertEqual(problem, "")
+        self.assertEqual(len(written), 1)
+        cure = json.loads((self.root / written[0]).read_text())
+        self.assertEqual(cure["kind"], "remove")
+        self.assertEqual(len(cure["after"]), 2)
+        self.assertIsNone(cure["entry"])
+        payload, _heads, problem = baselinerecords.fold_baseline(self.root, CAP)
+        self.assertEqual(problem, "")
+        self.assertEqual(payload, [])
+
+    def test_a_dupe_fork_unions_the_path_sets(self):
+        first = bank(
+            self.root, CAP,
+            {"dupe": "x.py", "paths": ["src/x.py"]},
+            {"dupe": "x.py"},
+        )
+        head = baselinerecords.record_digest(first)
+        for paths in (["src/x.py", "lib/x.py"], ["src/x.py", "app/x.py"]):
+            record(
+                self.root,
+                CAP,
+                {
+                    "baseline": CAP,
+                    "kind": "raise",
+                    "key": {"dupe": "x.py"},
+                    "after": [head],
+                    "entry": {"dupe": "x.py", "paths": paths},
+                },
+            )
+        written, problem = baselinerecords.cure_forks(self.root, CAP)
+        self.assertEqual(problem, "")
+        self.assertEqual(len(written), 1)
+        payload, _heads, problem = baselinerecords.fold_baseline(self.root, CAP)
+        self.assertEqual(problem, "")
+        self.assertEqual(
+            payload[0]["paths"], ["app/x.py", "lib/x.py", "src/x.py"]
+        )
+
+    def test_a_three_head_fork_chains_every_head(self):
+        # Two raises over the banked head, and a third whose
+        # chain names a head this tree never carried (a
+        # branch merged from a tree that had already cured
+        # its own copy): three standing heads, one resolve.
+        head = self._fork()
+        record(
+            self.root,
+            CAP,
+            {
+                "baseline": CAP,
+                "kind": "raise",
+                "key": {"path": "src/a.py"},
+                "after": ["0" * 64],
+                "entry": {
+                    "path": "src/a.py",
+                    "bytes": 160,
+                    "raises": [
+                        {"from": 100, "to": 160, "reason": "stray growth", "issue": "#1"}
+                    ],
+                },
+            },
+        )
+        written, problem = baselinerecords.cure_forks(self.root, CAP)
+        self.assertEqual(problem, "")
+        self.assertEqual(len(written), 1)
+        cure = json.loads((self.root / written[0]).read_text())
+        self.assertEqual(len(cure["after"]), 3)
+        payload, _heads, problem = baselinerecords.fold_baseline(self.root, CAP)
+        self.assertEqual(problem, "")
+        self.assertEqual(payload[0]["bytes"], 170)
+        self.assertEqual(len(payload[0]["raises"]), 3)
+
+    def test_a_whole_tree_records_nothing(self):
+        bank(self.root, CAP, {"path": "src/a.py", "bytes": 100}, {"path": "src/a.py"})
+        written, problem = baselinerecords.cure_forks(self.root, CAP)
+        self.assertEqual((written, problem), ([], ""))
+
+
+class SavePathTests(unittest.TestCase):
+    """Issue #1874 at the check's own save: a forked tree's
+    save cures through the derivation (a curable fork) or
+    refuses as a stated refusal on the result's lines (a
+    genuine conflict) — never an exception escaping."""
+
+    ROUTES = (
+        "code_roots: [src]\n"
+        "file_types:\n"
+        "  python:\n"
+        "    extensions: [.py]\n"
+        "    limit: 100\n"
+    )
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name) / "tree"
+        self.root.mkdir()
+        write(self.root, "design/routes.yaml", self.ROUTES)
+        write(self.root, "src/big.py", "x" * 5000)
+        first = bank(
+            self.root, CAP, {"path": "src/big.py", "bytes": 5000},
+            {"path": "src/big.py"},
+        )
+        self.head = baselinerecords.record_digest(first)
+
+    def test_a_save_over_a_curable_fork_cures_and_banks(self):
+        from gameright.prove.prove import file_cap
+
+        for to in (5100, 5200):
+            record(
+                self.root,
+                CAP,
+                {
+                    "baseline": CAP,
+                    "kind": "raise",
+                    "key": {"path": "src/big.py"},
+                    "after": [self.head],
+                    "entry": {
+                        "path": "src/big.py",
+                        "bytes": to,
+                        "raises": [
+                            {"from": 5000, "to": to, "reason": "g", "issue": "#1"}
+                        ],
+                    },
+                },
+            )
+        found = file_cap(self.root, save_baseline=CAP)
+        self.assertEqual(found.status, "PASS", found.lines)
+        payload, _heads, problem = baselinerecords.fold_baseline(
+            self.root, CAP
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(
+            {e["path"]: e["bytes"] for e in payload}["src/big.py"], 5000
+        )
+
+    def test_a_save_over_a_genuine_conflict_refuses_in_its_lines(self):
+        from gameright.prove.prove import file_cap
+
+        record(
+            self.root,
+            CAP,
+            {
+                "baseline": CAP,
+                "kind": "raise",
+                "key": {"path": "src/big.py"},
+                "after": [self.head],
+                "entry": {
+                    "path": "src/big.py",
+                    "bytes": 5100,
+                    "raises": [
+                        {"from": 5000, "to": 5100, "reason": "g", "issue": "#1"}
+                    ],
+                },
+            },
+        )
+        record(
+            self.root,
+            CAP,
+            {
+                "baseline": CAP,
+                "kind": "remove",
+                "key": {"path": "src/big.py"},
+                "after": [self.head],
+                "entry": None,
+            },
+        )
+        found = file_cap(self.root, save_baseline=CAP)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any("genuine conflict" in line for line in found.lines),
+            found.lines,
+        )
+
+
 class RecordsBackedReadTests(unittest.TestCase):
     """The baselines module reads and writes the fold
     wherever records stand — the JSON file need not stand
