@@ -3104,6 +3104,7 @@ row is that entry's record, and reprocessing is not a
 route act.
 
 What this build does not carry: the live stream and
-the live deployment — standing the new layer up live
-is the cutover's act (GR #1769), and the livestream
-work's own machinery beyond this route is untouched.
+the live deployment — the cutover (GR #1769) stood the
+new layer up live, and wiring this route into the
+livestream work's own machinery is beyond this build,
+untouched.
