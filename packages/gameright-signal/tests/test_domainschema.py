@@ -454,6 +454,19 @@ class DomainSchemaPostgresTests(unittest.TestCase):
         self.assertEqual(
             self.db.execute(claim, (other,)).fetchone(), (False, False)
         )
+        # Posture-labelled, it stands outside the draw
+        # (issues #1603/#1607): commissioned-form work
+        # the assignment act never seats, however the
+        # relation names its repository.
+        for number, label in ((1603, "audit"), (1607, "blind")):
+            posture = self._issue(repo, number=number)
+            self.db.execute(
+                "INSERT INTO issue_labels (issue_id, label) VALUES (%s, %s)",
+                (posture, label),
+            )
+            self.assertEqual(
+                self.db.execute(claim, (posture,)).fetchone(), (False, False)
+            )
 
     def test_queue_checks_carry_the_rules(self):
         import psycopg
