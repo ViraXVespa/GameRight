@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwake.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwake.py",
+    "bytes": 11459,
+    "raises": [
+      {
+        "from": null,
+        "to": 11459,
+        "reason": "Grouping A slice growth: the wake surface's module, suite and manual sections, and the checks-carriage cure",
+        "issue": "#1855"
+      }
+    ]
+  }
+}
