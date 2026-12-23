@@ -107,15 +107,6 @@ is fixture-testable end to end over local git trees
 with no live GitHub — #616's testing shape, extended
 to the act the amendment adds.
 
-This module also carries the label-staleness read
-(issue #669): ``watch label-check`` reads a waiting
-PR's claimed changelog labels against the live chain
-— through the same landing plan the act corrects by —
-and fires the named "entry label stale" transition
-into the sink. The read is the trigger and the whole
-of the watcher's part: the correction stays the
-landing step's and the act's.
-
 The act also serves the generated-stale transition
 (issue #1846): a settled-red PR failing only the
 generated-surfaces check, with the base moved under
