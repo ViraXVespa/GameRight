@@ -1781,7 +1781,16 @@ config names the journal its queues are carried into.
   whose head stands empty, draws `filing-no-acceptance`,
   journal-carried on the grouping forms' precedent (#1368),
   clearing on the run that reads the head standing in the
-  body. The label vocabulary the axis first grouped by (the
+  body. The axis reads two declared records beside the head
+  (issues #1517, #1564): a filing's `Dependents:`
+  declaration, whose declared dependent stands open with
+  native blocked-by links — read on the run — that do not
+  name the filing, draws `dependents-unwired`; and an audit
+  finding's `Disposition:` record, absent past the grace
+  window or naming none of its kinds (acted, deferred,
+  dead), draws `finding-no-disposition` — both
+  journal-carried on the same precedent, each clearing on
+  the run that reads its record standing. The label vocabulary the axis first grouped by (the
   `task:` and `row:` families) is retired as evidence, and
   with it the `grouping-no-task` form. The umbrella itself
   stands exempt from the no-door form (it is the family);
@@ -2098,7 +2107,24 @@ deadline — a default applies and is recorded; a reserved packet
 only escalates). Waits are carried on an item's face with the
 standing labels — `blocked`, `needs-design-decision`,
 `awaiting-verdict`, `waiting-external` — which is what makes the
-census a measurement instead of an opinion.
+census a measurement instead of an opinion. Two more declared
+records stand in the same grammar, read by the board-state
+reconciler's filing axis: a filing's **dependents declaration**
+(the work that depends on it, named by reference; the reconciler
+flags a declared dependent whose native blocked-by links do not
+name the filing — issue #1517) and an audit finding's
+**disposition record** (what the finding became — acted,
+deferred, or dead — whose absence the reconciler flags — issue
+#1564).
+
+The read-only investigation scenario's name in this system's
+vocabulary is **Audit** (issue #1559; the Author's word,
+2026-12-20): the audit seats are the read-only class whose
+standing the staffing derivation carries, an audit's packet is
+its findings' record, and no surface names the scenario
+"Gather" — that word names GUIP's first stage, a build's own
+collection on its way to Understand, and keeps that name
+everywhere it names the stage.
 
 ## Setup is a shipped surface
 
