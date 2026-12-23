@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 220 commands · sha256: a39dff89b68fe44ff35d528b42fbc552c0df11bbee1fc3f8b445d1bacff7426f
+Producer: gameright 0.3.9 · registry: 220 commands · sha256: bf49682479f3a25d2ef88ca557dbb7b7f96a3abd3df2f27eef21987f4322d3bb
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2397,7 +2397,7 @@ Arguments:
 
 - `--repo` (option, str) — The repo to populate, owner/name (without --deployment: the one repo; with --deployment and none named: every watched repo that stands unpopulated).
 - `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed.
-- `--deployment` (option, str) — Deployment directory: the domain home is its journal's Postgres database, and its claim boards judge the population's claim movements.
+- `--deployment` (option, str) — Deployment directory: where it declares the domain layer, its declared database is the domain layer's home, and its claim boards judge the population's claim movements.
 - `--catch-up` (flag) — Catch up after an outage — the watermark form (issue #1802): pull only the records updated at or after the standing corpus's newest updated_at (the gap), landing them through the write side's own forms; the manifest states the bound it pulled under. The operator's explicit act. Where no watermark stands (a corpus landed before the tables carried updated_at), the act refuses in plain words and names the full re-pull as the cure.
 - `--full` (flag) — Pull the corpus whole even where the repo stands populated — the full re-pull, the reconciliation of last resort: the only form that sees a hard deletion, and the cure where no watermark stands. The operator's explicit act; not the catch-up's shape.
 - `--out` (option, str) — Write the manifest as JSON to this path (the lines print either way).
@@ -2561,7 +2561,7 @@ Arguments:
 - `--flag-receiver` (option, str) — The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk).
 - `--journal-backend` (option, str) — Journal store: postgres, the flagship store (issue #1091), or sqlite, the afterthought backend for a small standalone deployment.
 - `--journal-dsn` (option, str) — The Postgres DSN (with --journal-backend postgres); may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Written to deployment.json; never printed.
-- `--domain-init` (flag) — Declare corpus population at initialization (issue #1772): the deployment's serve stands the domain schema on its Postgres database and populates each watched repo that stands unpopulated, before the endpoint serves. Recorded as deployment.json's domain_init; a deployment on a non-Postgres journal cannot honour it and its serve refuses in plain words.
+- `--domain-init` (flag) — Declare the domain layer (issue #1772): the deployment serves on the domain layer, its data stood by the setup act's initialization — the operator's populate command at stand-up, which setup's output names; the serve's startup takes no part in it — it polls the state and the page is ready (issue #1834). Recorded as deployment.json's domain_init; a deployment whose database is not Postgres cannot honour it and setup refuses in plain words.
 
 ### `gameright signal staffing`
 

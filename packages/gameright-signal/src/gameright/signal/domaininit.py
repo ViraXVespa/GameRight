@@ -134,15 +134,21 @@ the gap is counted and lands nothing, under the
 standing rule — the full re-pull reconciles both.
 
 **Initialization, and the catch-up.** :func:`initialize`
-is the server's first act: it stands the schema
+is the setup act's per-repo step: it stands the schema
 (``domainschema.apply_schema``, the schema's own
-one-act form) and populates each repo that stands
+one-act form) and populates the repo where it stands
 unpopulated — the new-server case, decided from the
 tables' own state. A repo already populated is named
-and left alone: re-pulling a standing server on every
-start would make the pull a schedule, which the
-charter forbids. The outage case is the operator's
-explicit act — the command's ``--catch-up`` — because
+and left alone: re-pulling a standing server would
+make the pull a schedule, which the charter forbids.
+The whole act — schema, population, read layer — is
+the setup act's: a deployment's stand-up names it
+(``setup.run_setup``, where the deployment declares
+the domain layer by its ``domain_init`` declaration),
+and the operator's ``signal populate`` command
+performs it, at stand-up and after. The outage case
+is the operator's explicit act — :func:`populate`
+itself, or the command's ``--catch-up`` — because
 only the operator knows a gap stands; it takes the
 watermark form above. Where no watermark stands — a
 corpus landed before the tables carried ``updated_at``
@@ -151,15 +157,24 @@ guessing a bound, and names its cure: the full
 re-pull, the command's ``--full``, the reconciliation
 of last resort, which lands the corpus whole (its
 ``updated_at`` with it) and is not the catch-up's
-shape. The serve's
-startup honours a deployment's ``domain_init``
-declaration in this form (see ``commands.serve_cmd``):
-declared, with a Postgres journal — the domain layer's
-home is the flagship's database — initialization runs
-before the endpoint serves; undeclared, the serve
-behaves exactly as it did before this build. Standing
-the capability up on the live deployment is the
-cutover's act (GR #1769), not this build's.
+shape. The pull is idempotent by the write side's
+natural keys, so a catch-up re-lands current state
+whole and double-records nothing.
+
+**The serve's startup takes no part (GR #1834).** The
+Author's sentence defines the serve's startup whole:
+"You poll the state and then your steps are done.
+Page ready." An earlier form ran the initialization
+as the serve's first act, before the endpoint served;
+that made population a step of serving, and it is
+struck: starting the serve stands no schema, fills no
+repo, and enumerates none — the state the serve polls
+is the setup act's product, and a database the setup
+act has not initialized is met by the setup act's own
+refusal or readiness, never by the serve quietly
+populating it. Standing the capability up on the live
+deployment is the cutover's act (GR #1769), not this
+build's.
 
 The draft's four open questions stand open: the corpus
 is processed into domain rows and not retained as a raw
@@ -179,7 +194,6 @@ from typing import Protocol
 from . import domainschema
 from .domainwrite import DomainWriter
 from .githubadapter import AdapterConfig, parse_ts
-from .journal import journal_backend_for
 
 #: The pull's two endpoints, in pull order: the
 #: repository's issues in all states (pull requests
@@ -639,6 +653,30 @@ def manifest_for(repo: str, pull: dict, counts: dict, *,
     }
 
 
+def names_domain_database(ref: str) -> bool:
+    """Whether a reference names the domain layer's
+    database: a PostgreSQL DSN in either of psycopg's
+    forms — a ``postgres://``/``postgresql://`` URI, or
+    a keyword conninfo — read by the driver's own
+    parser. A file path, the form another store's
+    reference takes, is refused by that parser and
+    names nothing here. The eligibility is stated in
+    the domain layer's own terms: the question is what
+    the reference names to the driver that would open
+    it, not which store some other layer would choose
+    for it."""
+    if not ref or not str(ref).strip():
+        return False
+    try:
+        from psycopg import conninfo
+    except ImportError:
+        return False
+    try:
+        return bool(conninfo.conninfo_to_dict(str(ref)))
+    except Exception:
+        return False
+
+
 def initialize(db, repo: str, fetcher: CorpusFetcher, *,
                config: AdapterConfig | None = None,
                catch_up: bool = False, full: bool = False) -> dict:
@@ -672,7 +710,7 @@ def initialize(db, repo: str, fetcher: CorpusFetcher, *,
             "repo": repo, "act": "already-populated",
             "issues_rows": standing,
             "note": ("the repo already stands populated; no pull "
-                     "was made — a start does not re-pull a "
+                     "was made — this act does not re-pull a "
                      "standing server. The catch-up form (signal "
                      "populate --catch-up) pulls on the operator's "
                      "word when an outage gap stands."),
@@ -703,52 +741,48 @@ def initialize(db, repo: str, fetcher: CorpusFetcher, *,
                         act="full-repull" if standing else "initialized")
 
 
-def serve_initialization(config: dict, adapter_config: AdapterConfig) -> list[str]:
-    """The serve's startup act where a deployment
-    declares ``domain_init``: initialize every watched
-    repo on the deployment's Postgres database — the
-    domain layer's home is the journal's own flagship
-    database — before the endpoint serves. A deployment
-    whose journal is not Postgres is refused in plain
-    words: the domain layer stands on Postgres, and the
-    declaration names a home this deployment does not
-    have. Returns the initialization's lines, one per
-    repo; raises :class:`DomainInitError` on any
-    refusal, so a serve that believes itself initialized
-    is never one that is not."""
-    journal_ref = str(config.get("journal", ""))
-    if journal_backend_for(journal_ref) != "postgres":
-        raise DomainInitError(
-            "domain_init is declared but the deployment's journal "
-            "is not Postgres — the domain layer stands on "
-            "PostgreSQL, and this deployment has no such home; "
-            "the serve does not start on a declaration it "
-            "cannot honour")
-    import psycopg
+def apply_read_layer_or_refuse(db) -> None:
+    """The initialization's read-layer step, with its
+    one named refusal. The read layer is part of the
+    initialization, not a later act (GR #1769): the
+    prepared presentation state is what the serve's
+    state poll answers from, so the setup act stands it
+    before any serve starts; applying it is idempotent
+    in domainread's own form (views replaced,
+    materialized views created once and refreshed, the
+    refresh recorded).
 
-    lines: list[str] = []
-    db = psycopg.connect(journal_ref)
+    The refusal: a database a journal has opened
+    carries the journal's projection standing as tables
+    under the read layer's own view names — the two
+    layers claim the same names in one schema, the
+    collision GR #1769's cutover found — and the read
+    layer cannot stand over them. That state is met in
+    plain words, never as the driver's raw error: the
+    domain layer's home is a database the journal does
+    not stand in, as the cutover left the live
+    deployment's. The schema and any population already
+    landed stand landed; the act completes on the
+    domain layer's own database."""
+    from . import domainread
+
     try:
-        for repo in config.get("repos", []):
-            manifest = initialize(db, str(repo), GhCorpusFetcher(),
-                                  config=adapter_config)
-            lines.extend(render_manifest(manifest))
-        # The read layer stands before the endpoint serves
-        # (GR #1769): the prepared presentation state is
-        # part of the initialization, not a later act — a
-        # serve standing on this layer answers /state from
-        # the prepared views from its first read. Applying
-        # it is idempotent in domainread's own form (views
-        # replaced, materialized views created once and
-        # refreshed, the refresh recorded).
-        from . import domainread
-
         domainread.apply_read_layer(db)
-        lines.append("read layer: standing views and prepared "
-                     "presentation state applied")
-    finally:
-        db.close()
-    return lines
+    except Exception as exc:
+        import psycopg
+
+        if isinstance(exc, psycopg.errors.WrongObjectType):
+            raise DomainInitError(
+                "the read layer cannot stand on this database: "
+                f"{exc} — a journal has opened this database and "
+                "its projection stands under the read layer's "
+                "names (the two layers claim the same names in "
+                "one schema, GR #1769). The domain layer's home "
+                "is a database the journal does not stand in; "
+                "the schema and any population above stand "
+                "landed, and this act completes on the domain "
+                "layer's own database.") from exc
+        raise
 
 
 def render_manifest(manifest: dict) -> list[str]:
