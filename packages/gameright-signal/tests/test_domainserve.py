@@ -287,6 +287,124 @@ class DomainServePostgresTests(unittest.TestCase):
                          ["GameRight", "seat-1"])
         self.assertIn("generation", answer["presentation"])
 
+    def test_the_refresher_thread_survives_a_dropped_panel_and_a_dead_ear(self):
+        # GR #1891: the serve's refresher loop survives
+        # its cycles. A panel dropped under the standing
+        # ear (the read layer's re-application window)
+        # defers a cycle and the retry recomposes whole
+        # when the panel stands again; the ear's own
+        # connection killed under it, the loop re-stands
+        # and its stand's refresh closes the window —
+        # a write whose notice no ear heard still lands
+        # in the composed state. The frozen census stood
+        # on this thread dying silently at its first
+        # error while the serve answered on.
+        import threading
+        import time
+
+        import psycopg
+
+        from gameright.signal import domainread
+
+        # The watching connection stands in autocommit:
+        # each poll reads the record as it stands now,
+        # never a snapshot the first poll froze.
+        watch = psycopg.connect(self.dsn, autocommit=True)
+        self.addCleanup(watch.close)
+
+        def await_state(names, deadline=20.0):
+            end = time.monotonic() + deadline
+            while time.monotonic() < end:
+                drawn = domainread.read_state(watch)
+                standing = [w["name"]
+                            for w in drawn["state"]["workers"]]
+                if all(name in standing for name in names):
+                    return drawn
+                time.sleep(0.25)
+            self.fail(f"the composed state never carried {names}")
+
+        def await_record(predicate, deadline=20.0):
+            end = time.monotonic() + deadline
+            while time.monotonic() < end:
+                rows = watch.execute(
+                    "SELECT keys, form FROM presentation_refreshes"
+                    " ORDER BY generation DESC LIMIT 5").fetchall()
+                if any(predicate(keys, form) for keys, form in rows):
+                    return
+                time.sleep(0.25)
+            self.fail("the refresh record never stood as awaited")
+
+        desk = self.db.execute(
+            "INSERT INTO workers (name, kind)"
+            " VALUES ('GameRight', 'desk') RETURNING id").fetchone()[0]
+        self.db.commit()
+        stop = threading.Event()
+        self.domain.start_refresher(stop)
+        try:
+            # The stand's own refresh: its record names
+            # the stand among its keys.
+            await_record(lambda keys, form: "restand" in keys)
+            self.db.execute(
+                "INSERT INTO workers (name, kind, parent_id)"
+                " VALUES ('gr-loop-seat', 'seat', %s)", (desk,))
+            self.db.commit()
+            await_state(["gr-loop-seat"])
+            # The panel drops under the standing ear:
+            # a cycle defers, its record naming the form.
+            self.db.execute(
+                "DROP MATERIALIZED VIEW presentation_workers")
+            self.db.commit()
+            self.db.execute(
+                "INSERT INTO workers (name, kind, parent_id)"
+                " VALUES ('gr-loop-seat-2', 'seat', %s)", (desk,))
+            self.db.commit()
+            await_record(lambda keys, form: form == "deferred")
+            # The re-application stands the panel again;
+            # the standing keys' retry recomposes whole.
+            domainread.apply_read_layer(self.db)
+            await_state(["gr-loop-seat-2"])
+            # The ear's connection dies under the loop:
+            # it re-stands, and the write that lands in
+            # the window still reaches the composed state.
+            gen0 = watch.execute(
+                "SELECT max(generation) FROM presentation_refreshes"
+            ).fetchone()[0]
+            # Every backend on this database but the
+            # test's own two: the ear's among them, and
+            # the serve's write connection beside it —
+            # no serve write stands past this point, and
+            # the ear is the death under proof.
+            own = [
+                self.db.execute(
+                    "SELECT pg_backend_pid()").fetchone()[0],
+                watch.execute(
+                    "SELECT pg_backend_pid()").fetchone()[0],
+            ]
+            victims = watch.execute(
+                "SELECT pid FROM pg_stat_activity"
+                " WHERE datname = current_database()"
+                " AND pid <> ALL(%s)", (own,)).fetchall()
+            self.assertTrue(victims)
+            for (victim,) in victims:
+                watch.execute("SELECT pg_terminate_backend(%s)",
+                              (victim,))
+            self.db.execute(
+                "INSERT INTO workers (name, kind, parent_id)"
+                " VALUES ('gr-loop-seat-3', 'seat', %s)", (desk,))
+            self.db.commit()
+            await_state(["gr-loop-seat-3"])
+            # The re-stand's own refresh stands in the
+            # record past the generation the kill left.
+            rows = watch.execute(
+                "SELECT generation, keys FROM presentation_refreshes"
+                " WHERE generation > %s ORDER BY generation",
+                (gen0,)).fetchall()
+            self.assertTrue(
+                any("restand" in keys for _gen, keys in rows),
+                "no re-stand refresh followed the ear's death")
+        finally:
+            stop.set()
+
     def test_the_domain_answers_carry_no_journal_head_field(self):
         # GR #1837 (census D3): "latest" is the journal
         # envelope's head-seq field; the domain answers
