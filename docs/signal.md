@@ -2098,7 +2098,14 @@ deadline — a default applies and is recorded; a reserved packet
 only escalates). Waits are carried on an item's face with the
 standing labels — `blocked`, `needs-design-decision`,
 `awaiting-verdict`, `waiting-external` — which is what makes the
-census a measurement instead of an opinion.
+census a measurement instead of an opinion. Beside the waits
+stands the posture family — `audit`, the read-only
+investigation worked by Audit workers drawing no seat, and
+`blind`, the input-quarantined run whose face is output until
+the run ends — commissioned-form work the chain's derivations
+read as its own state, never as build work awaiting a seat;
+their canonical spec stands in `conventions.POSTURE_LABELS`
+and their board discipline in filing.md.
 
 ## Setup is a shipped surface
 
