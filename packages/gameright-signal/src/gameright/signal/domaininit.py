@@ -27,7 +27,12 @@ endpoints, paginated whole, one pass.
 **The pull.** Two endpoints, as the specimen pulled
 them: the repository's issues in all states (pull
 requests among them, as that endpoint carries them) and
-the repository's issue comments whole. The fetcher is a
+the repository's issue comments whole — and, since GR
+#1883, the repository's design documents beside them,
+one contents request each: the status packet's db read
+draws the roadmap and the door counts from those rows,
+and a population that landed no documents would stand
+the new server's read unable to answer. The fetcher is a
 seam (:class:`CorpusFetcher`): the shipped form
 (:class:`GhCorpusFetcher`) reads through the house's
 standing ``gh`` access, page by page; a test's fetcher
@@ -184,6 +189,7 @@ three is touched.
 
 from __future__ import annotations
 
+import base64
 import json
 import re
 import subprocess
@@ -192,7 +198,9 @@ from datetime import datetime, timezone
 from typing import Protocol
 
 from . import domainschema
-from .domainwrite import DomainWriter
+from .domainwrite import (
+    DESIGN_DOCUMENTS, DomainWriter, upsert_repo_document,
+)
 from .githubadapter import AdapterConfig, parse_ts
 
 #: The pull's two endpoints, in pull order: the
@@ -228,6 +236,13 @@ class CorpusFetcher(Protocol):
     the pull did not ask for has nowhere to hide it."""
 
     def fetch_pages(self, endpoint: str) -> list[list[dict]]:
+        ...
+
+    def fetch_document(self, repo: str, path: str) -> dict | None:
+        """One design document's standing form — its
+        body and its blob sha — or None where the
+        platform positively states the repository
+        carries no such document (GR #1883)."""
         ...
 
     def rate_remaining(self) -> int | None:
@@ -368,6 +383,44 @@ class GhCorpusFetcher:
             url = following
             number += 1
 
+    def fetch_document(self, repo: str, path: str) -> dict | None:
+        """One design document through the contents
+        read (GR #1883): the file's text and its blob
+        sha in one request, decoded as UTF-8 as the
+        corpus reads are. A refusal the platform states
+        as a missing file (HTTP 404) is the positive
+        absence the read modes state as omission, and
+        answers None; any other refusal or failure
+        raises, named — an unread document is never
+        silently a missing one. This read is also the
+        push trigger's (GR #1883): the serve occasions
+        it by a delivery that moved a document, and
+        lands what it answers through the documents
+        writer — the delivery is the trigger, this is
+        its read, and no cadence calls it."""
+        endpoint = f"repos/{repo}/contents/{path}"
+        result = subprocess.run(
+            ["gh", "api", endpoint],
+            capture_output=True, text=True,
+            encoding="utf-8")
+        if result.returncode != 0:
+            if "404" in result.stderr:
+                return None
+            raise DomainInitError(
+                f"the read of {repo}'s document {path} was "
+                f"refused or failed: "
+                f"{result.stderr.strip()[:300]}")
+        try:
+            blob = json.loads(result.stdout)
+            body = base64.b64decode(
+                str(blob["content"])).decode("utf-8-sig")
+        except (ValueError, KeyError, TypeError) as exc:
+            raise DomainInitError(
+                f"the read of {repo}'s document {path} "
+                "answered in a form the read cannot use"
+            ) from exc
+        return {"body": body, "sha": str(blob.get("sha") or "")}
+
     def rate_remaining(self) -> int | None:
         result = subprocess.run(
             ["gh", "api", "rate_limit", "--jq",
@@ -424,7 +477,17 @@ def pull_corpus(repo: str, fetcher: CorpusFetcher, *,
     and counted the same way — the pull with a bound,
     not a second pull. The requests the record states
     are the bound endpoints actually asked, so the
-    pull's shape stands proved by its own record."""
+    pull's shape stands proved by its own record.
+
+    The design documents ride the same pass (GR #1883):
+    the set the status read names, one contents request
+    per document, counted in the record like every
+    request the pull issues. Documents carry no
+    watermark and the platform states no delta for
+    them, so the gap form re-reads the set whole —
+    the pull with a bound on its corpus endpoints and
+    the documents whole beside it, each form stated
+    as its own."""
     requests: list[dict] = []
     pages_by_endpoint: dict[str, list[list[dict]]] = {}
     rate_before = fetcher.rate_remaining()
@@ -438,6 +501,17 @@ def pull_corpus(repo: str, fetcher: CorpusFetcher, *,
         for number, page in enumerate(pages, start=1):
             requests.append({"endpoint": endpoint, "page": number,
                              "items": len(page)})
+    documents: dict[str, dict] = {}
+    documents_absent: list[str] = []
+    for path in DESIGN_DOCUMENTS:
+        form = fetcher.fetch_document(repo, path)
+        requests.append({
+            "endpoint": f"repos/{repo}/contents/{path}",
+            "page": 1, "items": 1 if form is not None else 0})
+        if form is None:
+            documents_absent.append(path)
+        else:
+            documents[path] = form
     seconds = time.monotonic() - started
     rate_after = fetcher.rate_remaining()
     issues = [item for page in pages_by_endpoint[ISSUES_ENDPOINT]
@@ -448,6 +522,8 @@ def pull_corpus(repo: str, fetcher: CorpusFetcher, *,
         "repo": repo,
         "issues": issues,
         "comments": comments,
+        "documents": documents,
+        "documents_absent": documents_absent,
         "requests": requests,
         "rate_before": rate_before,
         "rate_after": rate_after,
@@ -522,10 +598,25 @@ def populate(db, repo: str, pull: dict, *,
              "issue": issue, "comment": comment},
             config=config,
             observed_at=parse_ts(str(comment.get("created_at") or ""))))
+    # The documents land after the corpus walk (GR
+    # #1883), through the documents writer on the
+    # repository row the walk stands: each form the
+    # pull read, on its (repository, path) key. A
+    # document the platform positively stated absent
+    # lands no row — the read's omission form.
     repo_row = db.execute(
         "SELECT id FROM repositories WHERE owner = %s AND name = %s",
         tuple(repo.split("/", 1))).fetchone()
-    counts = {"comments_without_issue": without_issue, "writes": writes}
+    documents_landed = 0
+    if repo_row is not None:
+        for path, form in (pull.get("documents") or {}).items():
+            upsert_repo_document(
+                db, int(repo_row[0]), path, str(form["body"]),
+                sha=str(form.get("sha") or ""))
+            documents_landed += 1
+    counts = {"comments_without_issue": without_issue, "writes": writes,
+              "documents_landed": documents_landed,
+              "documents_absent": list(pull.get("documents_absent") or [])}
     if repo_row is not None:
         repo_id = int(repo_row[0])
         for table, key in (("issues", "issues_rows"),
@@ -536,6 +627,10 @@ def populate(db, repo: str, pull: dict, *,
         counts["label_rows"] = int(db.execute(
             "SELECT count(*) FROM issue_labels WHERE issue_id IN"
             " (SELECT id FROM issues WHERE repository_id = %s)",
+            (repo_id,)).fetchone()[0])
+        counts["documents_rows"] = int(db.execute(
+            "SELECT count(*) FROM repo_documents"
+            " WHERE repository_id = %s",
             (repo_id,)).fetchone()[0])
         counts["claims_standing"] = int(db.execute(
             "SELECT count(*) FROM issues WHERE repository_id = %s"
@@ -648,8 +743,11 @@ def manifest_for(repo: str, pull: dict, counts: dict, *,
         },
         "landed": counts,
         "reconciliation": reconciliation,
-        "scope": ("issues (all states) + repo-wide issue comments; "
-                  "no reactions, no review comments, no events"),
+        "scope": ("issues (all states) + repo-wide issue comments "
+                  "+ the design documents the status read draws "
+                  "(design/roadmap.yaml, design/routes.yaml, "
+                  "design/code-map.md); no reactions, no review "
+                  "comments, no events"),
     }
 
 

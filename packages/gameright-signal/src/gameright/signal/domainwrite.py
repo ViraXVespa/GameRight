@@ -492,6 +492,20 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
     return pull_request_id
 
 
+#: The design documents the status packet's db read
+#: draws on (GR #1883): the roadmap text, the routes the
+#: door counts derive from, and the code map the axis
+#: reads beside them — the set the read names, stated
+#: once here, where the writer that lands them stands.
+#: The population leg lands the set whole; the push
+#: trigger lands the members a delivery moves.
+DESIGN_DOCUMENTS = (
+    "design/roadmap.yaml",
+    "design/routes.yaml",
+    "design/code-map.md",
+)
+
+
 def upsert_repo_document(db, repository_id: int, path: str, body: str, *,
                          sha: str = "") -> int:
     """One design document for a repository, on its
@@ -509,6 +523,50 @@ def upsert_repo_document(db, repository_id: int, path: str, body: str, *,
         (repository_id, str(path), str(body), str(sha or "")),
     ).fetchone()
     return int(row[0])
+
+
+def remove_repo_document(db, repository_id: int, path: str) -> int | None:
+    """A design document's removal (GR #1883): the row
+    leaves the table, so the read over the view states
+    the document absent — the form the read modes give a
+    repository carrying no such document. Returns the
+    removed row's id, or None where no row stood."""
+    row = db.execute(
+        "DELETE FROM repo_documents"
+        " WHERE repository_id = %s AND path = %s RETURNING id",
+        (repository_id, str(path)),
+    ).fetchone()
+    return int(row[0]) if row is not None else None
+
+
+def design_paths_changed(payload: dict) -> tuple[list[str], list[str]]:
+    """The design documents one push delivery moves, as
+    (landed, removed) path lists (GR #1883): the union
+    over the delivery's commits of their added and
+    modified files, against its removed — a path both
+    moved and removed in one push stands removed, the
+    push's final word on it. Only a push to the
+    repository's default branch carries the documents'
+    standing form (the read modes read the default
+    branch); a push to any other ref moves nothing here.
+    A delivery naming no default branch states nothing
+    this function can judge, and moves nothing."""
+    repo = payload.get("repository") or {}
+    default = str(repo.get("default_branch") or "")
+    if not default or str(payload.get("ref") or "") != f"refs/heads/{default}":
+        return [], []
+    landed: set[str] = set()
+    removed: set[str] = set()
+    for commit in payload.get("commits") or []:
+        if not isinstance(commit, dict):
+            continue
+        for key, acc in (("added", landed), ("modified", landed),
+                         ("removed", removed)):
+            for path in commit.get(key) or []:
+                if str(path) in DESIGN_DOCUMENTS:
+                    acc.add(str(path))
+    landed -= removed
+    return sorted(landed), sorted(removed)
 
 
 def ensure_pull_request(db, repository_id: int, number: int) -> int:
@@ -616,6 +674,7 @@ class DomainWriter:
             "check_run": self._gh_check_run,
             "issue_dependencies": self._gh_issue_dependencies,
             "sub_issues": self._gh_sub_issues,
+            "push": self._gh_push,
         }.get(event_name)
         if handler is None:
             return []
@@ -976,6 +1035,59 @@ class DomainWriter:
             )
             writes = ["issue.parent_cleared"]
         self._note("issues", sub_id, f"{repo}#{sub['number']}")
+        return writes
+
+    def _gh_push(self, config, payload, observed_at) -> list[str]:
+        """A push delivery's design documents (GR #1883):
+        the standing trigger for the documents' currency.
+        The delivery names the documents it moved (the
+        paths and the head — a push payload carries no
+        file body, for any file); their new forms ride
+        the payload under ``documents``, read by the
+        serve through the house's standing GitHub access
+        in the delivery's own handling, and land here
+        through the documents writer in this delivery's
+        transaction. A moved document handed no form is a
+        refusal in plain words — a sha never lands
+        without the body it names — and the transaction
+        rolls the whole delivery back with it. A removed
+        document's row leaves the table, the read's
+        absent form. A push moving no design document,
+        or to a ref other than the default branch, writes
+        nothing."""
+        landed, removed = design_paths_changed(payload)
+        if not landed and not removed:
+            return []
+        repo, repo_id = self._gh_repo_id(payload)
+        handed = payload.get("documents") or {}
+        writes: list[str] = []
+        for path in landed:
+            form = handed.get(path)
+            if isinstance(form, dict) and form.get("removed"):
+                # The serve's read answered the platform's
+                # positive absence for a path the delivery
+                # named as moved — the document does not
+                # stand at the pushed head, so its row's
+                # removal is the write this path carries.
+                removed = [*removed, path]
+                continue
+            if not isinstance(form, dict) or "body" not in form:
+                raise ValueError(
+                    f"the push to {repo} moved {path} but handed "
+                    "no form for it — the document's new text is "
+                    "the write's whole content, and a sha never "
+                    "lands without the body it names")
+            doc_id = upsert_repo_document(
+                self.db, repo_id, path, str(form["body"]),
+                sha=str(form.get("sha") or ""))
+            self._note("repo_documents", doc_id, f"{repo}:{path}")
+            writes.append("document.upsert")
+        for path in removed:
+            removed_id = remove_repo_document(self.db, repo_id, path)
+            if removed_id is not None:
+                self._note("repo_documents", removed_id,
+                           f"{repo}:{path}")
+                writes.append("document.removed")
         return writes
 
     # -- the per-surface writers --
@@ -1639,15 +1751,18 @@ def _field(event, name: str):
 
 
 __all__ = [
+    "DESIGN_DOCUMENTS",
     "DOMAIN_CHANNEL",
     "RESOURCE_QUEUES",
     "DomainWriter",
     "claim_payload",
+    "design_paths_changed",
     "domain_payload",
     "ensure_pull_request",
     "ensure_repository",
     "ensure_worker",
     "issue_id_for",
+    "remove_repo_document",
     "upsert_issue",
     "upsert_pull_request",
     "upsert_repo_document",

@@ -483,7 +483,9 @@ class DomainServe:
     GR #1834), this class carries the domain serve's
     standing (see
     :func:`serve_domain`): the GitHub webhook intake writes
-    through ``domainwrite``'s webhook writer, the token
+    through ``domainwrite``'s webhook writer (a push
+    delivery's design documents enriched by the intake's
+    own read before the write, GR #1883), the token
     publications route to the domain writers by type,
     ``/state`` answers ``domainread``'s prepared document,
     ``/pr-verdict`` composes from the read layer, and the
@@ -542,10 +544,54 @@ class DomainServe:
                       config) -> list[str]:
         """One GitHub delivery, written through the domain
         write side. No journal append, no typed tabling:
-        the delivery's whole standing is its domain rows."""
+        the delivery's whole standing is its domain rows.
+
+        A push delivery is enriched before the write (GR
+        #1883): the delivery names the design documents
+        it moved and carries no file body, so the serve
+        reads exactly those documents through the house's
+        standing GitHub access — occasioned by the
+        delivery, in its handling, never on a cadence —
+        and hands their forms to the writer under the
+        payload's ``documents``, to land in the
+        delivery's own transaction. A read that cannot
+        answer raises here, and the delivery's write is
+        refused in the caller's standing form rather
+        than half-landed."""
+        if event_name == "push":
+            payload = self._push_with_documents(payload)
         with self._write_lock:
             return self._writer.github_webhook(
                 event_name, payload, config=config)
+
+    #: The push trigger's document read seam (GR #1883):
+    #: the shipped fetcher rides the house's standing
+    #: ``gh`` access; a test's serve carries its own.
+    document_fetcher = None
+
+    def _push_with_documents(self, payload: dict) -> dict:
+        from .domaininit import GhCorpusFetcher
+        from .domainwrite import design_paths_changed
+
+        landed, _removed = design_paths_changed(payload)
+        if not landed:
+            return payload
+        repo = str((payload.get("repository") or {}).get(
+            "full_name") or "")
+        fetcher = self.document_fetcher or GhCorpusFetcher()
+        documents = {}
+        for path in landed:
+            form = fetcher.fetch_document(repo, path)
+            if form is None:
+                # The delivery states the document moved;
+                # the platform positively states it absent
+                # at the pushed head. The writer lands
+                # that as the row's removal, handed in
+                # this form.
+                documents[path] = {"removed": True}
+            else:
+                documents[path] = form
+        return {**payload, "documents": documents}
 
     def write_refusal(self, name: str, detail: str) -> list[str]:
         """A refused delivery's receipt, in the receipts
