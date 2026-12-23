@@ -259,6 +259,7 @@ def docs_size(
     # tiers judged — a doc in several components counts toward
     # each, as components are independent totals.
     component_totals: dict[str, int] = {}
+    component_members: dict[str, list[str]] = {}
     for name, patterns in components:
         matched = [
             (size, rel)
@@ -266,6 +267,7 @@ def docs_size(
             if any(fnmatch.fnmatchcase(rel, pattern) for pattern in patterns)
         ]
         component_totals[name] = sum(size for size, _rel_path in matched)
+        component_members[name] = [rel for _size, rel in matched]
         lines.append(
             f"COMPONENT\t{component_totals[name]}\t{name} "
             f"({len(matched)} doc(s))"
@@ -348,6 +350,7 @@ def docs_size(
                 allowance=allow_raise,
                 components=component_totals,
                 measured=measured,
+                component_members=component_members,
             )
         else:
             refused = _write_size_baseline(

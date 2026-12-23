@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/tests/test_cisetup_steps.py"
+  },
+  "after": [
+    "abb11a03cc047bfcb1bc33ca1f12548ae03ea1566ceabaedba5fa58c7a3712cb"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_cisetup_steps.py",
+    "bytes": 10568,
+    "raises": [
+      {
+        "from": null,
+        "to": 10340,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 10340,
+        "to": 10568,
+        "reason": "Grouping #1905 slice: boardstate declarations pass and the signal.md conventions record (GR #1517, #1564, #1559)",
+        "issue": "#1905"
+      }
+    ]
+  }
+}

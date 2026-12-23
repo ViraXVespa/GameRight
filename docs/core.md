@@ -560,7 +560,12 @@ conflicted generated file from the merged tree through its
 surface's render — the baselines under their own flow, the
 derivation naming the merge's incoming ref — verifies the
 regeneration convergent (the render runs twice; the file
-must settle), and stages the result. Its refusals are named
+must settle), and stages the result — staging what stands:
+a declared path absent from the tree and the index (a
+baseline this tree never carried, as a baseline exists only
+where its check runs) has nothing to stage and is skipped,
+never a pathspec the whole staging fails on (issue #1567).
+Its refusals are named
 and leave the file conflicted: a file one side deleted while
 the other changed it (existence is a person's decision), a
 file whose sources are themselves still conflicted, a render
