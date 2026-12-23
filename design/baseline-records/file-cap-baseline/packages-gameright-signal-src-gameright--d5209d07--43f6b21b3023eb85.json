@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainshadow.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainshadow.py",
+    "bytes": 20510,
+    "raises": [
+      {
+        "from": null,
+        "to": 20510,
+        "reason": "GR #1926's slice adds the shadow machinery module and its suite, each standing over the cap as the domain modules stand",
+        "issue": "#1926"
+      }
+    ]
+  }
+}
