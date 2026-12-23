@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/tests/test_watch.py"
+  },
+  "after": [
+    "22da1a02be790bd311e49b668d517a365b2fd8b32f4c8e0e6933f0221e2df2b4"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_watch.py",
+    "bytes": 29342,
+    "raises": [
+      {
+        "from": null,
+        "to": 17097,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 17097,
+        "to": 20965,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      },
+      {
+        "from": 20965,
+        "to": 29342,
+        "reason": "docs/watch.md gains the waiting-conflicted section GR #1576's build carries; the watch verdict and act modules grow by the transition and its serving form",
+        "issue": "#1576"
+      }
+    ]
+  }
+}

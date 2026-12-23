@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py"
+  },
+  "after": [
+    "949ec43b9d68a9e11d296314b00196c8407105eb8bd04cfb64093a42df1bf929"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
+    "bytes": 21111,
+    "raises": [
+      {
+        "from": null,
+        "to": 18061,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 18061,
+        "to": 21111,
+        "reason": "docs/watch.md gains the waiting-conflicted section GR #1576's build carries; the watch verdict and act modules grow by the transition and its serving form",
+        "issue": "#1576"
+      }
+    ]
+  }
+}

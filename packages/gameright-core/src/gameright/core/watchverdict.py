@@ -83,6 +83,26 @@ red-on-reconciled, and the act never answers its own
 product. Surface and trigger only, here as everywhere
 in the watcher: the cure is the reconcile act's, never
 the watcher's.
+
+Beside the verdict also rides the waiting-conflicted
+condition (issue #1576): a PR still waiting on its
+checks — no verdict stands fired for its head — whose
+mergeable fact reads conflicting. Neither settled
+condition can speak for it: the green-unmergeable pair
+needs the green, and the settled events wake the holder
+only when the checks settle, which a conflict can hold
+off indefinitely (the specimen stood with its required
+checks pending behind the conflict, and the state was
+first learned from the Author's screenshot). Like the
+label-staleness condition, a mergeable read completes
+this one on its own — no verdict is required and none
+is implied — and once a verdict does fire for the head,
+the verdict family owns it. The transition is the
+reconciler's trigger in its waiting form: the
+mechanical classes are corrected in place by the same
+hands, and a conflict that is not mechanical flags to
+the holder through the act, so the holder is woken with
+the conflict named either way.
 """
 from __future__ import annotations
 
@@ -123,6 +143,15 @@ GENERATED_STALE_REMEDY = (
 # generated-staleness condition reads the failing set
 # for exactly this name.
 GENERATED_CHECK_NAME = "generated"
+WAITING_CONFLICTED = "waiting-conflicted"
+WAITING_CONFLICTED_TITLE = "waiting, conflicted: main moved"
+WAITING_CONFLICTED_REMEDY = (
+    "the reconciler merges the base branch in, regenerates "
+    "the generated surfaces over the merged tree, re-derives "
+    "the baselines at landing, reads the composed tree with "
+    "the verify read, pushes, and lets a fresh CI round "
+    "settle on the reconciled head"
+)
 # The flag — reserved for valid issues (the Author's
 # amendment, 2026-12-14): the routine main-moved case is
 # reconciled by the system and never flagged; a flag
@@ -541,6 +570,82 @@ def _generated_stale_transition(state, entry, sha, verdict, source, now) -> list
     ]
 
 
+def _waiting_conflicted_transition(state, entry, sha, source, now, active=None) -> list[dict]:
+    """The named transition — "waiting, conflicted: main
+    moved" — as its own event record, or nothing (issue
+    #1576). It fires when a mergeable read stands
+    recorded for a head as ``conflicting``, check
+    activity stands for the head, and no verdict stands
+    fired for it: the PR is still waiting on its checks,
+    so the green-unmergeable pair (which needs the
+    green) cannot fire and no settled event wakes the
+    holder — until this condition, the state derived
+    nothing at all. The judgement stands at the
+    watcher's read doors — a mergeable fact delivered
+    or read for a head found waiting — never on the
+    per-delivery settle path: a head mid-settle is
+    spoken for by its verdict alone, and a fact that
+    arrives ahead of the head's checks (the recorded
+    sequences' own order) fires nothing until a read
+    finds the head waiting. The activity requirement is
+    the waiting itself: a head with no check activity
+    standing is not yet waiting (its checks may have
+    settled outside the watcher's record, where the
+    verdict family speaks when its read arrives).
+    ``active`` is the caller's word for activity the
+    state cannot see — the reconcile read's own runs;
+    None derives it from the state's recorded runs and
+    suites. No verdict is required and none is implied,
+    and once a verdict fires for the head the verdict
+    family owns it (a green landing while the head
+    still stands conflicting fires green-unmergeable as
+    it always has). Dedup is per (repo, pr, head,
+    condition): a re-read at the same head fires
+    nothing; a new head is a new condition. The
+    transition is the reconciler's trigger (``watch
+    reconcile-act``) in its waiting form: the routine
+    mechanical case is repaired by the system, and a
+    conflict that is not mechanical flags to the holder
+    through the act."""
+    repo, pr = entry["repo"], int(entry["pr"])
+    if not sha:
+        return []
+    if mergeable_for(state, repo, pr, sha) != "conflicting":
+        return []
+    if active is None:
+        active = any(
+            fact.get("repo") == repo and fact.get("sha") == sha
+            for fact in list(state["runs"].values()) + list(state["suites"].values())
+        )
+    if not active:
+        return []
+    if f"{repo}|{pr}|{sha}|green" in state["fired"]:
+        return []
+    if f"{repo}|{pr}|{sha}|red" in state["fired"]:
+        return []
+    key = f"{repo}|{pr}|{sha}|{WAITING_CONFLICTED}"
+    if key in state["fired"]:
+        return []
+    state["fired"].append(key)
+    return [
+        {
+            "kind": EVENT_KIND,
+            "version": EVENT_VERSION,
+            "repo": repo,
+            "pr": pr,
+            "head_sha": sha,
+            "verdict": "",
+            "mergeable": "conflicting",
+            "transition": WAITING_CONFLICTED,
+            "title": WAITING_CONFLICTED_TITLE,
+            "remedy": WAITING_CONFLICTED_REMEDY,
+            "destination": entry["destination"],
+            "source": source,
+            "fired_at": _iso(now),
+        }
+    ]
+
+
 def note_reconciled(state: dict, repo: str, pr: int, sha: str) -> None:
     """Record a head the reconciler produced for a PR,
     so a red settle on that head is judged as what it
@@ -693,8 +798,10 @@ def apply_event(state: dict, event_type: str, payload: dict, now: datetime | Non
     fact, which is noted against its head sha — and when
     that fact completes the green-but-conflicting pair
     for a head whose green already fired, the delivery
-    fires the named transition. Other types change
-    nothing."""
+    fires the named transition; a conflicting fact for a
+    head no verdict stands fired for fires the
+    waiting-conflicted transition instead (issue #1576).
+    Other types change nothing."""
     repo = ((payload.get("repository") or {}).get("full_name")) or ""
     if not repo:
         return []
@@ -708,7 +815,9 @@ def apply_event(state: dict, event_type: str, payload: dict, now: datetime | Non
         entry = find_registration(state, repo, int(number))
         if entry is None:
             return []
-        return _unmergeable_transition(state, entry, sha, "webhook", now)
+        events = _unmergeable_transition(state, entry, sha, "webhook", now)
+        events.extend(_waiting_conflicted_transition(state, entry, sha, "webhook", now))
+        return events
     if event_type == "check_run":
         run = payload.get("check_run") or {}
         suite = run.get("check_suite") or {}
@@ -781,7 +890,10 @@ def apply_check_runs(
     is noted before the groups judge, so the
     generated-staleness condition can complete on this
     path; no fact stands on the webhook path, where the
-    condition therefore never fires."""
+    condition therefore never fires. The PR read's
+    mergeable fact also completes the waiting-conflicted
+    condition (issue #1576) for its own head, judged
+    after the groups whether they settled or not."""
     entry = find_registration(state, repo, pr)
     if entry is None:
         return []
@@ -828,4 +940,18 @@ def apply_check_runs(
             events.extend(_red_on_reconciled(state, entry, sha, verdict, "reconcile", now))
         events.extend(_unmergeable_transition(state, entry, sha, "reconcile", now))
         events.extend(_generated_stale_transition(state, entry, sha, verdict, "reconcile", now))
+    if beside_sha:
+        # The waiting-conflicted condition (issue #1576)
+        # judges the PR read's own head after the groups,
+        # settled or not: a head whose checks never
+        # settled is exactly the head the loop above
+        # cannot speak for, and its mergeable fact stands
+        # noted from the same read. The read's own runs
+        # for the head are its standing check activity. A
+        # head a group just settled is excluded by the
+        # condition itself — its verdict stands fired.
+        events.extend(_waiting_conflicted_transition(
+            state, entry, beside_sha, "reconcile", now,
+            active=bool(groups.get(beside_sha)),
+        ))
     return events

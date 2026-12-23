@@ -132,6 +132,19 @@ flags what the read names; and the record names the
 transition and the landing that caused it — the base
 head the merge brought in, against the merge-base
 the head stood at.
+
+The act also serves the waiting-conflicted
+transition (issue #1576): a PR still waiting on its
+checks — no verdict stands fired for its head —
+standing conflicting. The same hands serve it in the
+generated form's course (regeneration on every act,
+the verify read before the push), since its conflict
+classes are the same family; a content conflict the
+merge cannot take cleanly flags to the holder
+through the act, so the holder is woken with the
+conflict named either way. The record names the
+transition and the landing that caused it, as the
+generated form's does.
 """
 
 from __future__ import annotations
@@ -1014,12 +1027,18 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     """Perform the reconciliation for one registered
     PR a named transition stands fired for: the
     green-unmergeable transition (a settled-green head
-    standing conflicting), or the generated-stale
+    standing conflicting), the generated-stale
     transition (a settled-red head failing only the
     generated-surfaces check, the base moved under it —
     served on a clean or a conflicting PR, with the
     registry regeneration on every act and the verify
-    read over the composed tree before the push).
+    read over the composed tree before the push), or
+    the waiting-conflicted transition (issue #1576: a
+    head no verdict stands fired for, standing
+    conflicting — served in the generated form's course,
+    regeneration on every act and the verify read
+    before the push, since its conflict classes are
+    the same family).
     Returns (events, outcome): the events the act fires
     (the transition it completes, its own reconciled
     record, or a flag), and the outcome the command
@@ -1037,19 +1056,36 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     if value == "conflicting":
         watchverdict.note_mergeable(state, repo, pr, value, sha)
         events.extend(watchverdict._unmergeable_transition(state, entry, sha, "reconcile-act", now))
+        # The waiting-conflicted transition is not fired
+        # here: the act serves a transition that stands
+        # fired by a door (a mergeable delivery or the
+        # reconcile read, which judge the head's waiting
+        # from its check activity) — a bare PR read in
+        # the act's hand is not that judgement, and an
+        # act that created its own trigger would act on
+        # PRs no door ever named.
     unmergeable = f"{repo}|{pr}|{sha}|{watchverdict.UNMERGEABLE}" in state["fired"]
     generated = f"{repo}|{pr}|{sha}|{watchverdict.GENERATED_STALE}" in state["fired"]
-    if not unmergeable and not generated:
+    waiting = f"{repo}|{pr}|{sha}|{watchverdict.WAITING_CONFLICTED}" in state["fired"]
+    if not unmergeable and not generated and not waiting:
         if value != "conflicting":
             return events, {"acted": False, "reason": "not-conflicting", "mergeable": value}
         return events, {"acted": False, "reason": "not-triggered"}
-    if unmergeable and value != "conflicting":
-        # The green-unmergeable road keeps its live gate:
+    if waiting and not unmergeable and value == "unknown":
+        # The waiting form's fact was conflicting when
+        # it fired; an unreadable re-read judges nothing.
+        # The act stands down without counting a failure
+        # — the fact is transient by the host's own
+        # computation, and the next evaluation reads it
+        # again.
+        return events, {"acted": False, "reason": "mergeable-unknown", "mergeable": value}
+    if (unmergeable or waiting) and value != "conflicting":
+        # The conflict-keyed roads keep their live gate:
         # the act re-reads the mergeable fact, and a PR
         # no longer conflicting — reconciled already, by
         # this system or another hand — is a plain no-op.
         return events, {"acted": False, "reason": "not-conflicting", "mergeable": value}
-    if not unmergeable and value == "unknown":
+    if not unmergeable and not waiting and value == "unknown":
         # The generated form serves a clean or a
         # conflicting PR; an unreadable mergeable fact
         # judges neither. The act stands down without
@@ -1058,7 +1094,13 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         # evaluation reads it again.
         return events, {"acted": False, "reason": "mergeable-unknown", "mergeable": value}
     generated_mode = generated and not unmergeable
-    trigger = watchverdict.UNMERGEABLE if unmergeable else watchverdict.GENERATED_STALE
+    waiting_mode = waiting and not unmergeable and not generated
+    verified_mode = generated_mode or waiting_mode
+    trigger = (
+        watchverdict.UNMERGEABLE if unmergeable
+        else watchverdict.GENERATED_STALE if generated
+        else watchverdict.WAITING_CONFLICTED
+    )
     failures = watchverdict.reconcile_failure_count(state, repo, pr)
     if failures >= watchverdict.MAX_RECONCILE_FAILURES:
         last = (state.get("reconcile_failures") or {}).get(f"{repo}|{pr}", {})
@@ -1414,15 +1456,17 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         )
         return events, outcome
 
-    if generated_mode and not registry_conflicted:
+    if verified_mode and not registry_conflicted:
         # The registry regeneration runs on every
         # generated-stale act, not only when the merge
         # conflicted on a surface (issue #1846): a clean
         # merge can compose a catalog that stands stale
         # against the merged sources, and its freshness
-        # is the act's office either way. Its writes ride
-        # the corrections commit below, like the
-        # re-derivation's.
+        # is the act's office either way. The
+        # waiting-conflicted act (issue #1576) runs the
+        # same course: its conflict classes are the same
+        # family. Its writes ride the corrections commit
+        # below, like the re-derivation's.
         regenerated_surfaces, refusal = regenerate(git.root)
         if refusal is not None:
             outcome = _flag_failure(
@@ -1446,7 +1490,7 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             watchverdict.note_reconcile_failure(state, repo, pr, "act-failed", now)
             return events, {"acted": False, "reason": "commit-failed"}
 
-    if generated_mode:
+    if verified_mode:
         # The composed tree is read by the verify read
         # itself before anything pushes (issue #1846):
         # the act's cure is proved by the same read the
@@ -1487,6 +1531,16 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             f"its merge-base stood at {landing_base}, the base now stands "
             f"at {git.rev_parse(base_ref)}",
         ]
+    elif waiting_mode:
+        lines = [
+            "Reconciliation act — the watcher system, on the waiting-conflicted transition.",
+            "",
+            f"- merged {base_ref} ({git.rev_parse(base_ref)}) into {head_ref} at {sha}",
+            "- the PR stood waiting on its checks when the base moved "
+            "under this head — its merge-base stood at "
+            f"{landing_base}, the base now stands "
+            f"at {git.rev_parse(base_ref)}",
+        ]
     else:
         lines = [
             "Reconciliation act — the watcher system, on the green-unmergeable transition.",
@@ -1507,7 +1561,7 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                ", regenerated over the merged tree): ")
             + ", ".join(regenerated_surfaces)
         )
-    if generated_mode:
+    if verified_mode:
         lines.append(
             "- the composed tree read clean by the verify read "
             "(setup verify) before the push"

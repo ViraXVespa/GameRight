@@ -97,27 +97,36 @@ class DoorKeyingTests(unittest.TestCase):
     def test_keyed_data_file_selects_its_doors_suite_not_the_corpus(self):
         found = self.select(["design/banks.json"])
         self.assertFalse(found.fields["full_suite"])
-        self.assertEqual(
-            found.fields["selected"], ["packages.gameright-beta.tests.test_gameright_beta"]
+        # The RESULT field carries the count (issue #1554);
+        # the module and its derivation stand in the body
+        # listing.
+        self.assertEqual(found.fields["selected"], 1)
+        listing = next(
+            line for line in found.lines
+            if line.strip().startswith("packages.gameright-beta.tests.test_gameright_beta")
         )
-        self.assertIn("door keying", found.fields["derivations"]["packages.gameright-beta.tests.test_gameright_beta"])
+        self.assertIn("door keying", listing)
 
     def test_job_grained_address_keys_its_door(self):
         decl = DECLARATION.replace("[beta-door]", "[beta-door.work]")
         root = make_tree(Path(self._tmp.name) / "jobgrain", decl)
         found = affected(root, files_arg="design/banks.json")
         self.assertFalse(found.fields["full_suite"])
-        self.assertEqual(
-            found.fields["selected"], ["packages.gameright-beta.tests.test_gameright_beta"]
-        )
+        self.assertEqual(found.fields["selected"], 1)
+        self.assertTrue(any(
+            line.strip().startswith("packages.gameright-beta.tests.test_gameright_beta")
+            for line in found.lines
+        ))
 
     def test_unimported_module_keys_to_its_packages_suite(self):
         write(self.root, "packages/gameright-alpha/src/gameright_alpha/newmod.py", "NEW = 3\n")
         found = self.select(["packages/gameright-alpha/src/gameright_alpha/newmod.py"])
         self.assertFalse(found.fields["full_suite"])
-        self.assertEqual(
-            found.fields["selected"], ["packages.gameright-alpha.tests.test_gameright_alpha"]
-        )
+        self.assertEqual(found.fields["selected"], 1)
+        self.assertTrue(any(
+            line.strip().startswith("packages.gameright-alpha.tests.test_gameright_alpha")
+            for line in found.lines
+        ))
 
     def test_unkeyed_file_keeps_the_safe_default(self):
         found = self.select(["mystery.bin"])
