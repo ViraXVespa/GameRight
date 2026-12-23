@@ -46,7 +46,16 @@ standing heads, and the fold refuses in plain words naming
 both — the cure is a further record (kind ``resolve``)
 whose ``after`` names both heads and whose entry form is
 the resolved standing form, never a side taken whole in
-silence.
+silence. Since issue #1874 the derivation composes that
+record itself, in its append act (:func:`cure_forks`):
+the resolved form is the least form under which every
+head's claim still stands — the greatest judged value,
+every head's raise records carried — and only a union
+that cannot be stated (a discharge standing against a
+standing form; a cycle with no head) still refuses, in
+the cure's own words. The fold itself never cures: a
+read judges the records as they stand, and the cure is
+a write, recorded like every other decision.
 
 A tree declares the form by carrying the records: a
 baseline whose records stand is judged, saved and read at
@@ -479,6 +488,195 @@ def _decision_kind(old: dict | None, new: dict | None) -> str:
     return "restate"
 
 
+def _resolved_entry(
+    key: tuple[str, str], entries: list[dict]
+) -> dict:
+    """The standing form a fork's resolution carries: the
+    least form under which every head's claim still stands
+    (issue #1874). The judged value is the greatest any
+    head claims — a size entry's recorded bytes, a
+    component's total, a dupe's path set grown to the union
+    of every head's paths — the fullest claim's record is
+    the operative one for the keys beyond the judged ones
+    (the landing derivation's carry rule, _landing_carry in
+    baselines.py, applied within one tree), and the raise
+    records are every head's, in head-digest order, deduped
+    by their canonical form: every claim of every side
+    stands, once."""
+    kind, name = key
+    if kind == "dupe":
+        judged: dict = {
+            "paths": sorted(
+                {path for entry in entries for path in entry.get("paths") or []}
+            )
+        }
+        weight = lambda entry: len(entry.get("paths") or [])  # noqa: E731
+    else:
+        weight = lambda entry: (  # noqa: E731
+            entry.get("bytes") if isinstance(entry.get("bytes"), int) else -1
+        )
+        judged = {}
+    primary = max(entries, key=weight)
+    if kind != "dupe":
+        judged = {"bytes": primary.get("bytes")}
+    resolved: dict = {kind: name}
+    resolved.update(judged)
+    extras: dict = {}
+    for entry in entries:
+        for field, value in entry.items():
+            if field not in (kind, "bytes", "paths", "raises"):
+                extras.setdefault(field, value)
+    for field, value in primary.items():
+        if field not in (kind, "bytes", "paths", "raises"):
+            extras[field] = value
+    resolved.update(extras)
+    raises: list = []
+    seen: set[str] = set()
+    for entry in entries:
+        for raise_record in entry.get("raises") or []:
+            digest = record_digest(raise_record)
+            if digest not in seen:
+                seen.add(digest)
+                raises.append(raise_record)
+    if raises:
+        resolved["raises"] = raises
+    return resolved
+
+
+def cure_forks(root: Path, rel: str) -> tuple[list[str], str]:
+    """(written, problem) — the derivation's own fork cure
+    (issue #1874): for every entry whose standing records
+    fork — two or more standing heads, or a chain standing
+    detached from the head — compose and write the resolve
+    record the fold's own words prescribe, chaining from
+    every head and carrying the union of their claims (see
+    _resolved_entry), so the fold stands whole again with
+    no side taken whole and no seat's hand. An entry every
+    head discharges is resolved by a remove record chaining
+    every head: the entry stands discharged, both
+    discharges recorded as succeeded.
+
+    A chain whose union cannot be stated is a problem in
+    plain words and no record is written for that entry:
+    a discharge standing against a standing form (one head
+    removes the entry, another carries it) is a genuine
+    conflict — a person's decision, not a composition —
+    and a chain with no standing head at all (a cycle) has
+    nothing for a resolution to succeed. A record that
+    cannot be read, or fails the records' grammar, is the
+    fold's own problem, returned as it stands: a malformed
+    record is not a fork, and this cure does not touch it.
+    Entries already whole record nothing."""
+    files = _record_files_in(root, rel)
+    if not files:
+        return [], ""
+    texts: list[tuple[str, str]] = []
+    for path in files:
+        try:
+            texts.append((path.name, path.read_text(encoding="utf-8-sig")))
+        except OSError as exc:
+            return [], f"{rel}: the record {path.name} could not be read: {exc}"
+    records, problem = _parse_record_texts(texts, source=rel)
+    if problem:
+        return [], problem
+    assert records is not None
+    for filename, record in records:
+        problem = _record_problem(record, f"{rel}: {filename}")
+        if problem:
+            return [], problem
+    by_key: dict[tuple[str, str], dict[str, tuple[str, dict]]] = {}
+    for filename, record in records:
+        digest = record_digest(record)
+        by_key.setdefault(_entry_key_of(record["key"]), {})[digest] = (
+            filename,
+            record,
+        )
+    folder = root / records_dir_rel(rel)
+    written: list[str] = []
+    for (kind, name), chain in sorted(by_key.items()):
+        named = {
+            digest: record.get("after") or []
+            for digest, (_, record) in chain.items()
+        }
+        chained_into = {parent for afters in named.values() for parent in afters}
+        sinks = sorted(digest for digest in chain if digest not in chained_into)
+        label = f"{kind} {name}"
+        if not sinks:
+            return written, (
+                f"{rel}: the records for {label} form a "
+                "cycle — every record succeeds another, so no "
+                "standing head stands for a resolution to "
+                "succeed. The cycle is a person's to break, "
+                "by hand; the derivation does not compose "
+                "over it."
+            )
+        seen: set[str] = set()
+        stack = list(sinks)
+        while stack:
+            digest = stack.pop()
+            if digest in seen:
+                continue
+            seen.add(digest)
+            stack.extend(named.get(digest, []))
+        stray = sorted(digest for digest in chain if digest not in seen)
+        if len(sinks) == 1 and not stray:
+            continue
+        heads = sorted(sinks + stray)
+        entries = [chain[digest][1].get("entry") for digest in heads]
+        standing = [entry for entry in entries if entry is not None]
+        if standing and kind != "dupe" and any(
+            not isinstance(entry.get("bytes"), int) for entry in standing
+        ):
+            return written, (
+                f"{rel}: the records for {label} cannot be "
+                "resolved by recording: a standing head "
+                "carries no recorded size for the entry, so "
+                "the union of the heads' claims cannot be "
+                "stated. The head's own record is a person's "
+                "to settle; nothing was written for this "
+                "entry."
+            )
+        if standing and len(standing) != len(entries):
+            return written, (
+                f"{rel}: the records for {label} cannot be "
+                "resolved by recording: one standing head "
+                "discharges the entry while another carries "
+                "it standing, so no union of their claims "
+                "can be stated. A discharge against a "
+                "standing form is a genuine conflict — a "
+                "person's decision, recorded by hand; "
+                "nothing was written for this entry."
+            )
+        if not standing:
+            record = {
+                "baseline": rel,
+                "kind": "remove",
+                "key": {kind: name},
+                "after": heads,
+                "entry": None,
+            }
+        else:
+            ordered = [
+                chain[digest][1].get("entry") for digest in heads
+            ]
+            record = {
+                "baseline": rel,
+                "kind": "resolve",
+                "key": {kind: name},
+                "after": heads,
+                "entry": _resolved_entry((kind, name), ordered),
+            }
+        filename = record_filename(record)
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / filename
+        if not target.is_file():
+            target.write_text(
+                json.dumps(record, indent=2) + "\n", encoding="utf-8"
+            )
+            written.append(f"{records_dir_rel(rel)}/{filename}")
+    return written, ""
+
+
 def append_records(
     root: Path, rel: str, new_payload: list
 ) -> tuple[list[str], str]:
@@ -489,10 +687,24 @@ def append_records(
     unchanged record nothing. The records are the write;
     the caller materializes the file from the new fold
     afterwards, so what stands on disk is always the fold
-    of what stands in the records."""
+    of what stands in the records.
+
+    A fold standing forked is cured first, by the
+    derivation's own act (issue #1874; see cure_forks):
+    the resolve records are composed and written, the
+    fold re-read, and this append chains from the resolved
+    heads — so a save over a merged tree whose two sides
+    banked independently proceeds, and only a genuine
+    conflict (cure_forks' own words) refuses it."""
+    cured: list[str] = []
     old_payload, heads, problem = fold_baseline(root, rel)
     if problem:
-        return [], problem
+        cured, cure_problem = cure_forks(root, rel)
+        if cure_problem:
+            return [], cure_problem
+        old_payload, heads, problem = fold_baseline(root, rel)
+        if problem:
+            return [], problem
     old_by_key: dict[tuple[str, str], dict] = {}
     for entry in old_payload or []:
         if isinstance(entry, dict):
@@ -530,4 +742,4 @@ def append_records(
                 json.dumps(record, indent=2) + "\n", encoding="utf-8"
             )
             written.append(f"{records_dir_rel(rel)}/{filename}")
-    return written, ""
+    return cured + written, ""

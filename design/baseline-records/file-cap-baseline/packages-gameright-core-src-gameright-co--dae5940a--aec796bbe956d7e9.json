@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/definitions.py"
+  },
+  "after": [
+    "6da06168fb94a04337ad731d49122af4cf30bc702a72a721d894aaa55c306f1d"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/definitions.py",
+    "bytes": 166085,
+    "raises": [
+      {
+        "from": null,
+        "to": 162223,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 162223,
+        "to": 163360,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      },
+      {
+        "from": 163360,
+        "to": 166085,
+        "reason": "Grouping C slice: the consolidation command, the derivation fork cure, and their tests and docs",
+        "issue": "#1876"
+      }
+    ]
+  }
+}

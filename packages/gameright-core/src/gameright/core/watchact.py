@@ -651,6 +651,30 @@ def label_staleness(git: Git, base_ref: str, branch_entries: list[str]) -> list[
     return stale
 
 
+def _refusal_tail(stdout: str, stderr: str = "") -> str:
+    """A refused seam's reason, read whole (issue #1874):
+    the last line of the child's stdout that states
+    something — the RESULT line is the verdict, not the
+    reason, so it never stands as the tail — else the
+    last line of its stderr, which is where a refusal
+    escaping as an exception leaves its words (an
+    exception's own line is its traceback's last).
+    "no output" only when neither stream carries a
+    line: a flag that fires carries the refusal's
+    reason, never a guess at it — a genuine conflict
+    and a curable defect must not arrive wearing the
+    same empty reason."""
+    for stream in (stdout, stderr):
+        lines = [
+            line.strip()
+            for line in stream.splitlines()
+            if line.strip() and not line.startswith("RESULT ")
+        ]
+        if lines:
+            return lines[-1]
+    return "no output"
+
+
 def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[str], list[str], str | None]:
     """#661's seam, re-pointed at the landed landing
     derivation: run each baseline's owning check's own
@@ -704,8 +728,7 @@ def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[st
             cwd=root, capture_output=True, text=True,
         )
         if proc.returncode != 0 or "RESULT FAIL" in proc.stdout:
-            lines = [line for line in proc.stdout.splitlines() if line.strip()]
-            tail = lines[-1] if lines else "no output"
+            tail = _refusal_tail(proc.stdout, proc.stderr)
             return derived, skipped, (
                 f"the {check} baseline re-derivation at landing refused: {tail}"
             )
@@ -726,7 +749,7 @@ def default_regenerate(checkout) -> tuple[list[str], str | None]:
     is a valid issue, named in the flag."""
     ok, lines = generate.run_tree_generate(Path(checkout).expanduser())
     if not ok:
-        tail = lines[-1] if lines else "no output"
+        tail = _refusal_tail("\n".join(lines))
         return [], (
             "the registry regeneration at landing refused: " + tail
         )
@@ -762,8 +785,7 @@ def default_verify(checkout) -> tuple[bool, list[str], str | None]:
         return True, [], None
     if stale:
         return False, stale, None
-    lines = [line for line in proc.stdout.splitlines() if line.strip()]
-    tail = lines[-1] if lines else "no output"
+    tail = _refusal_tail(proc.stdout, proc.stderr)
     return False, [], f"the verify read over the composed tree refused: {tail}"
 
 
@@ -787,8 +809,7 @@ def default_sync_map(checkout) -> tuple[int, str | None]:
         cwd=root, capture_output=True, text=True,
     )
     if proc.returncode != 0 or "RESULT FAIL" in proc.stdout:
-        lines = [line for line in proc.stdout.splitlines() if line.strip()]
-        tail = lines[-1] if lines else "no output"
+        tail = _refusal_tail(proc.stdout, proc.stderr)
         return 0, f"the code-map sync at landing refused: {tail}"
     standing = 0
     for line in proc.stdout.splitlines():
@@ -830,29 +851,28 @@ def default_reemit_shot(checkout) -> tuple[bool, str | None]:
     env["PYTHONPATH"] = os.pathsep.join(pythonpath)
     module = [sys.executable, "-m", "gameright.godot_shot.protocolgen"]
 
-    def run(*args: str) -> tuple[int, str]:
+    def run(*args: str) -> tuple[int, str, str]:
         proc = subprocess.run(
             [*module, *args],
             cwd=root, env=env, capture_output=True, text=True,
         )
-        return proc.returncode, proc.stdout
+        return proc.returncode, proc.stdout, proc.stderr
 
-    def tail(out: str) -> str:
-        lines = [line for line in out.splitlines() if line.strip()]
-        return lines[-1] if lines else "no output"
+    def tail(out: str, err: str = "") -> str:
+        return _refusal_tail(out, err)
 
-    code, out = run("--emit", str(artifact))
+    code, out, err = run("--emit", str(artifact))
     if code != 0:
         return False, (
             "the shot protocol re-emission at landing refused: "
-            f"the merged tree's generator failed to emit ({tail(out)})"
+            f"the merged tree's generator failed to emit ({tail(out, err)})"
         )
     first = artifact.read_bytes()
-    code, out = run("--emit", str(artifact))
+    code, out, err = run("--emit", str(artifact))
     if code != 0:
         return False, (
             "the shot protocol re-emission at landing refused: "
-            f"the merged tree's generator failed to re-emit ({tail(out)})"
+            f"the merged tree's generator failed to re-emit ({tail(out, err)})"
         )
     if artifact.read_bytes() != first:
         return False, (
@@ -860,12 +880,12 @@ def default_reemit_shot(checkout) -> tuple[bool, str | None]:
             "the emission is not idempotent over the merged tree — "
             "a second emission changed bytes the first had settled"
         )
-    code, out = run("--check")
+    code, out, err = run("--check")
     if code != 0 or "RESULT PASS" not in out or "regeneration note" in out:
         return False, (
             "the shot protocol re-emission at landing refused: "
             "the tree's own check does not read the re-emitted "
-            f"artifact clean ({tail(out)})"
+            f"artifact clean ({tail(out, err)})"
         )
     return True, None
 
@@ -894,7 +914,7 @@ def default_regenerate_workflows(checkout) -> tuple[bool, str | None]:
         return False, None
     ok, lines = cisetup.run_tree_workflows(root)
     if not ok:
-        tail = lines[-1] if lines else "no output"
+        tail = _refusal_tail("\n".join(lines))
         return False, (
             "the CI workflow regeneration at landing refused: " + tail
         )
@@ -942,7 +962,11 @@ def default_assemble_ledger(checkout, landing_base: str) -> tuple[list[str], str
             and not line.startswith("growth ledger: the assembly")
             and not line.startswith("RESULT")
         ]
-        tail = "; ".join(problems) if problems else "no output"
+        tail = (
+            "; ".join(problems)
+            if problems
+            else _refusal_tail(proc.stdout, proc.stderr)
+        )
         return appended, (
             f"the growth ledger assembly at landing refused: {tail}"
         )

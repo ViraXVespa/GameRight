@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "0c64e2f402779a9cbd346e2a1631c5ca5f28f2fef7aaa26c55dc756ab4b971bb"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1445465,
+    "raises": [
+      {
+        "from": null,
+        "to": 1420240,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 1420240,
+        "to": 1445465,
+        "reason": "Grouping C slice: the consolidation command, the derivation fork cure, and their tests and docs",
+        "issue": "#1876"
+      }
+    ]
+  }
+}

@@ -563,7 +563,17 @@ def _write_size_baseline(
     payload += _component_payload(
         prior_components, components, moved_components, allowance
     )
-    _store_baseline(root, rel, payload)
+    try:
+        _store_baseline(root, rel, payload)
+    except ValueError as exc:
+        # The store's refusal (a baseline fold that cannot
+        # stand — a genuine conflict among its records
+        # among them) is a stated refusal of this save, in
+        # the fold's own words on this command's stdout —
+        # never an exception escaping to stderr, where a
+        # caller reading the refusal whole cannot see it
+        # (issue #1874).
+        return [str(exc)]
     return []
 
 
@@ -943,7 +953,13 @@ def _write_cap_baseline(
     payload += _component_payload(
         prior_components, components, moved_components, allowance
     )
-    _store_baseline(root, rel, payload)
+    try:
+        _store_baseline(root, rel, payload)
+    except ValueError as exc:
+        # As in the size writer: the store's refusal is
+        # this save's stated refusal, in its own words
+        # (issue #1874).
+        return [str(exc)]
     return []
 
 
@@ -3162,7 +3178,13 @@ def _write_size_baseline_at_landing(
     )
     if payload is None:
         return refusal, defect
-    _store_baseline(root, rel, payload)
+    try:
+        _store_baseline(root, rel, payload)
+    except ValueError as exc:
+        # As in the plain writers: the store's refusal is
+        # this save's stated refusal, in its own words
+        # (issue #1874).
+        return [str(exc)], []
     return [], []
 
 
@@ -3289,7 +3311,13 @@ def _write_cap_baseline_at_landing(
     )
     if payload is None:
         return refusal, defect
-    _store_baseline(root, rel, payload)
+    try:
+        _store_baseline(root, rel, payload)
+    except ValueError as exc:
+        # As in the plain writers: the store's refusal is
+        # this save's stated refusal, in its own words
+        # (issue #1874).
+        return [str(exc)], []
     return [], []
 
 

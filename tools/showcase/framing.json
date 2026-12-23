@@ -396,6 +396,9 @@
     "setup generate": {
       "produces": "The pull and the remake of the generated files as one programmatic step before a pull request opens (issue #1505): the remote's default branch is fetched and merged into the current branch, then every declared generated surface is regenerated over the pulled tree through the standing render dispatch — each surface twice, and it must settle, the baselines as the landing derivation naming the pulled ref — and what the renders changed is staged, so the PR opens composed and its first board round reads the work, not the drift. A stopped merge, a detached head, a failed or unsettled render each refuse in plain words; the act never pushes and never opens the PR."
     },
+    "setup consolidate": {
+      "produces": "Generated-file consolidation as one script call after a landing moves a generated source (issue #1403): every version stamp is aligned to the changelog's newest recorded version — a stamp no entry records stops the act in plain words — then every declared surface renders ungated through the commit-time dispatch, each judged settled, the baselines banking their raises through the derivation, which itself composes resolve records over a standing fork (issue #1874); --commit commits exactly the act's outputs under the tool identity and verifies the committed tree. The act never pushes and never moves a branch."
+    },
     "setup hooks": {
       "produces": "Installs this clone's pre-commit hook (a generated shim naming the installing interpreter): a commit touching a generated surface's inputs regenerates the surface through the standing render dispatch and stages what changes into the same commit, so no bot authors generated files after the fact; --check reads the installed hook's drift and --uninstall removes only the hook this tool wrote — a hook it did not write is refused, never overwritten."
     },

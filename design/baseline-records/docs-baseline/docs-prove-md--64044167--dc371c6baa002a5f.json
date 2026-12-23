@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/prove.md"
+  },
+  "after": [
+    "07acd06784aae6686c7e0f211f4fdd1810b8d8dde6c67e8a7d3d3e8ccbaea849"
+  ],
+  "entry": {
+    "path": "docs/prove.md",
+    "bytes": 77769,
+    "raises": [
+      {
+        "from": null,
+        "to": 76588,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 76588,
+        "to": 77769,
+        "reason": "Grouping C slice: the consolidation command, the derivation fork cure, and their tests and docs",
+        "issue": "#1876"
+      }
+    ]
+  }
+}

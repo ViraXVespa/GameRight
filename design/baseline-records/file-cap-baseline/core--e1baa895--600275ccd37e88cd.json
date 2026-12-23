@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "cf15453de0e0879838e53aa08abccb2e1a12029ef711d0c4ba2048a3875702ff"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5609224,
+    "raises": [
+      {
+        "from": null,
+        "to": 5548950,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 5548950,
+        "to": 5581237,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      },
+      {
+        "from": 5581237,
+        "to": 5609224,
+        "reason": "Grouping C slice: the consolidation command, the derivation fork cure, and their tests and docs",
+        "issue": "#1876"
+      }
+    ]
+  }
+}
