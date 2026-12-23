@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/found.py"
+  },
+  "after": [
+    "4518c2126712b068f2e36a798c54713e9fe1be13e4c196c58975932c460dd961"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/found.py",
+    "bytes": 72643,
+    "raises": [
+      {
+        "from": 71536,
+        "to": 72643,
+        "reason": "GR #1800's staging landing (PR #1844, c690cd71): the setup-generate staging set's growth in the core module and its suite, landed unbanked; banked here at the next landing derivation that met it",
+        "issue": "#1800"
+      }
+    ]
+  }
+}

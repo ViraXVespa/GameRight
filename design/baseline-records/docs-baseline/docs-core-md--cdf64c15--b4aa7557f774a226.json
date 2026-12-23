@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/core.md"
+  },
+  "after": [
+    "5241a1aac9e061b81d4c2de13521bab9f34d0af10c8b24aedfa03710d6d13ae0"
+  ],
+  "entry": {
+    "path": "docs/core.md",
+    "bytes": 46619,
+    "raises": [
+      {
+        "from": null,
+        "to": 44602,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 44602,
+        "to": 46619,
+        "reason": "Grouping C slice: the consolidation command, the derivation fork cure, and their tests and docs",
+        "issue": "#1876"
+      }
+    ]
+  }
+}

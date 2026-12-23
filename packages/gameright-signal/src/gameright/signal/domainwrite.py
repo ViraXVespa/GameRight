@@ -29,6 +29,12 @@ the row's natural name — a woken consumer re-reads
 current state, exactly as the design states the notice's
 terms. A write that changes nothing fires nothing: the
 notice is for a change, not for a signal that arrived.
+The wake surface's writes (GR #1855, ``domainwake``)
+ride the same discipline on their own channel: this
+side's occasioning writes — a blocker-class card's
+entry, an outside opening, a death, a flag stop — land
+their wake rows in the write's own transaction and fire
+the wake notice with them.
 
 **The GitHub ingress** is the boundary (GR #1722): state
 arrives inbound as webhook deliveries, and no writer in
@@ -69,8 +75,17 @@ carries:
 - ``check_run`` — the run's fact merged onto each
   standing pull request's ``checks`` jsonb, keyed by the
   run's name: check name -> state, conclusion,
-  updated_at, updated in place by the delivery. (The
-  settlement derivation — a head's whole check set
+  updated_at, updated in place by the delivery. Its
+  targets are derived from the delivery's own facts in
+  two forms (GR #1852): the delivery's named targets,
+  and the standing rows in its repository whose head
+  is the run's ``head_sha`` — the named form is
+  GitHub's association, computed against the PRs
+  standing open, so it ends at a PR's close and a
+  carriage keyed on it alone froze at the merge
+  instant; the head form survives the merge, and a run
+  settling after it lands on the row it belongs to.
+  (The settlement derivation — a head's whole check set
   judged — is the journal path's; the domain row carries
   the per-run facts the verdict composition reads, and
   judging them is the read layer's act, GR #1767.)
@@ -210,7 +225,7 @@ import json
 import time
 from datetime import datetime, timezone
 
-from . import claiming
+from . import claiming, domainwake
 from .conventions import parse_claim
 from .github_webhook import events_from_webhook
 from .githubadapter import (
@@ -314,6 +329,26 @@ def ensure_worker(db, name: str, *, kind: str = "") -> int:
     return int(row[0])
 
 
+def _timestamptz(value: object) -> str | None:
+    """A delivery's moment as text PostgreSQL accepts, or
+    None when the delivery carries none. A zero epoch and
+    an empty string are absent — the column stays null,
+    and a later read that needs the moment fails named
+    rather than inventing one."""
+    if value is None or value is False:
+        return None
+    if isinstance(value, (int, float)):
+        if value <= 0:
+            return None
+        return datetime.fromtimestamp(
+            float(value), timezone.utc
+        ).strftime("%Y-%m-%dT%H:%M:%SZ")
+    text = str(value).strip()
+    if not text or text in {"0", "0.0"}:
+        return None
+    return text
+
+
 def upsert_issue(db, repository_id: int, issue: dict, *,
                  with_labels: bool = True) -> int:
     """The issue row for one issue record, on its
@@ -323,18 +358,48 @@ def upsert_issue(db, repository_id: int, issue: dict, *,
     are their own writes' acts and are never clobbered
     by a state write. Labels, where carried, replace the
     row's set whole — a delivery states the issue's
-    labels as they stand, not a delta."""
+    labels as they stand, not a delta.
+
+    The window moments (GR #1845) land with the state.
+    ``opened_at`` is kept once it stands — a later
+    delivery that omits ``created_at`` does not wipe it.
+    ``closed_at`` follows the delivery: an open issue
+    clears it. ``body`` is written when the delivery
+    carries the key, and left standing when it does not,
+    so a bare ensure does not erase a body already read.
+
+    The record's own ``updated_at`` lands with it
+    (GR #1802), held monotonically — the greatest the
+    write side has seen for the record — so a delivery
+    carrying none, or an older one arriving after a
+    newer, never moves the row's stamp backwards: the
+    catch-up's watermark is read off these stamps, and
+    a stamp that could retreat would unbound the gap
+    it measures."""
     milestone = (issue.get("milestone") or {}).get("title", "")
+    state = str(issue.get("state", "open"))
+    opened_at = _timestamptz(issue.get("created_at"))
+    closed_at = (
+        None if state == "open" else _timestamptz(issue.get("closed_at"))
+    )
+    body = str(issue.get("body") or "")
+    keep_body = "body" not in issue
     row = db.execute(
-        "INSERT INTO issues (repository_id, number, title, state, milestone)"
-        " VALUES (%s, %s, %s, %s, %s)"
+        "INSERT INTO issues (repository_id, number, title, state,"
+        " milestone, opened_at, closed_at, body, updated_at)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"
         " ON CONFLICT (repository_id, number) DO UPDATE SET"
         " title = EXCLUDED.title, state = EXCLUDED.state,"
-        " milestone = EXCLUDED.milestone"
+        " milestone = EXCLUDED.milestone,"
+        " opened_at = COALESCE(issues.opened_at, EXCLUDED.opened_at),"
+        " closed_at = EXCLUDED.closed_at,"
+        " body = CASE WHEN %s THEN issues.body ELSE EXCLUDED.body END,"
+        " updated_at = GREATEST(issues.updated_at, EXCLUDED.updated_at)"
         " RETURNING id",
         (repository_id, int(issue["number"]),
-         str(issue.get("title", "")), str(issue.get("state", "open")),
-         str(milestone)),
+         str(issue.get("title", "")), state,
+         str(milestone), opened_at, closed_at, body,
+         _stamp(issue.get("updated_at")), keep_body),
     ).fetchone()
     issue_id = int(row[0])
     if with_labels and isinstance(issue.get("labels"), list):
@@ -350,25 +415,158 @@ def upsert_issue(db, repository_id: int, issue: dict, *,
     return issue_id
 
 
+def _replace_pr_files(db, pull_request_id: int, files: list) -> None:
+    """The pull request's file list, replaced whole. A
+    delivery states the paths as they stand. Each entry
+    is a path string or a mapping carrying ``path`` or
+    ``filename``."""
+    db.execute(
+        "DELETE FROM pull_request_files WHERE pull_request_id = %s",
+        (pull_request_id,),
+    )
+    for item in files:
+        if isinstance(item, dict):
+            path = item.get("path") or item.get("filename")
+        else:
+            path = item
+        if path:
+            db.execute(
+                "INSERT INTO pull_request_files (pull_request_id, path)"
+                " VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                (pull_request_id, str(path)),
+            )
+
+
 def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
     """The pull request row for one PR record, on its
     (repository, number) natural key: title, state, and
     head updated in place; the checks jsonb is the check
-    write's own act and is never clobbered here."""
-    merged = bool(pr.get("merged"))
+    write's own act and is never clobbered here.
+
+    The window moments (GR #1845) land with the state.
+    ``opened_at`` is kept once it stands. ``merged_at``
+    follows a delivery that speaks about the merge — a
+    carried ``merged_at``, a nested ``pull_request``
+    object, or a ``merged`` flag — and is left standing
+    when the delivery says nothing about it. An open
+    pull request clears the merge moment. A delivery
+    that carries ``files`` replaces the path list.
+
+    The record's own ``updated_at`` lands with it, held
+    monotonically, on the issue upsert's form
+    (GR #1802)."""
+    nested = pr.get("pull_request")
+    nested = nested if isinstance(nested, dict) else {}
+    merged_at = _timestamptz(pr.get("merged_at")) or _timestamptz(
+        nested.get("merged_at")
+    )
+    speaks_merge = (
+        "merged" in pr or "merged_at" in pr or "merged_at" in nested
+    )
+    merged = bool(pr.get("merged")) or merged_at is not None
     state = "merged" if merged else str(pr.get("state", "open"))
+    if state == "open":
+        merged_at = None
+    opened_at = _timestamptz(pr.get("created_at"))
     head = str((pr.get("head") or {}).get("sha", "") or pr.get("head_sha", ""))
     row = db.execute(
-        "INSERT INTO pull_requests (repository_id, number, title, state, head)"
-        " VALUES (%s, %s, %s, %s, %s)"
+        "INSERT INTO pull_requests (repository_id, number, title, state,"
+        " head, opened_at, merged_at, updated_at)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
         " ON CONFLICT (repository_id, number) DO UPDATE SET"
         " title = EXCLUDED.title, state = EXCLUDED.state,"
-        " head = EXCLUDED.head"
+        " head = EXCLUDED.head,"
+        " opened_at = COALESCE(pull_requests.opened_at, EXCLUDED.opened_at),"
+        " merged_at = CASE WHEN %s THEN EXCLUDED.merged_at"
+        " ELSE pull_requests.merged_at END,"
+        " updated_at = GREATEST(pull_requests.updated_at,"
+        " EXCLUDED.updated_at)"
         " RETURNING id",
         (repository_id, int(pr["number"]), str(pr.get("title", "")),
-         state, head),
+         state, head, opened_at, merged_at,
+         _stamp(pr.get("updated_at")), speaks_merge or state == "open"),
+    ).fetchone()
+    pull_request_id = int(row[0])
+    if isinstance(pr.get("files"), list):
+        _replace_pr_files(db, pull_request_id, pr["files"])
+    return pull_request_id
+
+
+#: The design documents the status packet's db read
+#: draws on (GR #1883): the roadmap text, the routes the
+#: door counts derive from, and the code map the axis
+#: reads beside them — the set the read names, stated
+#: once here, where the writer that lands them stands.
+#: The population leg lands the set whole; the push
+#: trigger lands the members a delivery moves.
+DESIGN_DOCUMENTS = (
+    "design/roadmap.yaml",
+    "design/routes.yaml",
+    "design/code-map.md",
+)
+
+
+def upsert_repo_document(db, repository_id: int, path: str, body: str, *,
+                         sha: str = "") -> int:
+    """One design document for a repository, on its
+    (repository, path) natural key (GR #1845). The body
+    replaces the standing text, and ``read_at`` moves to
+    the write. The status packet's db read draws the
+    roadmap and the door map from the view over these
+    rows."""
+    row = db.execute(
+        "INSERT INTO repo_documents (repository_id, path, body, sha)"
+        " VALUES (%s, %s, %s, %s)"
+        " ON CONFLICT (repository_id, path) DO UPDATE SET"
+        " body = EXCLUDED.body, sha = EXCLUDED.sha, read_at = now()"
+        " RETURNING id",
+        (repository_id, str(path), str(body), str(sha or "")),
     ).fetchone()
     return int(row[0])
+
+
+def remove_repo_document(db, repository_id: int, path: str) -> int | None:
+    """A design document's removal (GR #1883): the row
+    leaves the table, so the read over the view states
+    the document absent — the form the read modes give a
+    repository carrying no such document. Returns the
+    removed row's id, or None where no row stood."""
+    row = db.execute(
+        "DELETE FROM repo_documents"
+        " WHERE repository_id = %s AND path = %s RETURNING id",
+        (repository_id, str(path)),
+    ).fetchone()
+    return int(row[0]) if row is not None else None
+
+
+def design_paths_changed(payload: dict) -> tuple[list[str], list[str]]:
+    """The design documents one push delivery moves, as
+    (landed, removed) path lists (GR #1883): the union
+    over the delivery's commits of their added and
+    modified files, against its removed — a path both
+    moved and removed in one push stands removed, the
+    push's final word on it. Only a push to the
+    repository's default branch carries the documents'
+    standing form (the read modes read the default
+    branch); a push to any other ref moves nothing here.
+    A delivery naming no default branch states nothing
+    this function can judge, and moves nothing."""
+    repo = payload.get("repository") or {}
+    default = str(repo.get("default_branch") or "")
+    if not default or str(payload.get("ref") or "") != f"refs/heads/{default}":
+        return [], []
+    landed: set[str] = set()
+    removed: set[str] = set()
+    for commit in payload.get("commits") or []:
+        if not isinstance(commit, dict):
+            continue
+        for key, acc in (("added", landed), ("modified", landed),
+                         ("removed", removed)):
+            for path in commit.get(key) or []:
+                if str(path) in DESIGN_DOCUMENTS:
+                    acc.add(str(path))
+    landed -= removed
+    return sorted(landed), sorted(removed)
 
 
 def ensure_pull_request(db, repository_id: int, number: int) -> int:
@@ -444,6 +642,17 @@ class DomainWriter:
             (claiming.CLAIMS_CHANNEL,
              claim_payload(repo, number, worker, action, at)))
 
+    def _note_wake(self, wake_id: int, key: str) -> None:
+        """A wake row's notice, on the wake surface's
+        own channel (GR #1855): the row is the record,
+        this notice is the wake — fired here, inside
+        the occasioning write's transaction, delivered
+        at its commit like every notice this side
+        fires."""
+        self._notices.append(
+            (domainwake.WAKE_CHANNEL,
+             domainwake.wake_payload(wake_id, key)))
+
     # -- the GitHub ingress --
 
     def github_webhook(self, event_name: str, payload: dict, *,
@@ -465,6 +674,7 @@ class DomainWriter:
             "check_run": self._gh_check_run,
             "issue_dependencies": self._gh_issue_dependencies,
             "sub_issues": self._gh_sub_issues,
+            "push": self._gh_push,
         }.get(event_name)
         if handler is None:
             return []
@@ -481,12 +691,62 @@ class DomainWriter:
             # an issue; the delivery states none here
         repo, repo_id = self._gh_repo_id(payload)
         issue = payload["issue"]
+        prior_labels: set[str] = set()
+        if action in ("opened", "labeled"):
+            standing = issue_id_for(self.db, repo_id,
+                                    int(issue["number"]))
+            if standing is not None:
+                prior_labels = {
+                    str(row[0]) for row in self.db.execute(
+                        "SELECT label FROM issue_labels"
+                        " WHERE issue_id = %s", (standing,)
+                    ).fetchall()
+                }
         issue_id = upsert_issue(self.db, repo_id, issue)
         writes = ["issue.upsert"]
         self._note("issues", issue_id, f"{repo}#{issue['number']}")
         writes.extend(self._gh_claims(config, "issues", payload, repo,
                                       repo_id, issue_id, observed_at))
+        writes.extend(self._wake_blocker_card(
+            action, issue, prior_labels, repo, issue_id))
         return writes
+
+    def _wake_blocker_card(self, action, issue, prior_labels,
+                           repo, issue_id) -> list[str]:
+        """The wake surface's blocker class, at the
+        card's entry (GR #1855): a card entered carrying
+        the board's priority vocabulary — at its
+        opening, or at the labeling that adds the label
+        to a card not already carrying it — lands its
+        wake row in this write's transaction. A card
+        already standing in the class enters nothing
+        twice: the entry is the crossing, judged
+        against the labels the row stood under before
+        this delivery."""
+        if action not in ("opened", "labeled"):
+            return []
+        labels_now = {
+            str(label.get("name"))
+            for label in issue.get("labels") or []
+            if isinstance(label, dict) and label.get("name")
+        }
+        entered = [label for label in domainwake.PRIORITY_LABELS
+                   if label in labels_now
+                   and label not in prior_labels]
+        if not entered:
+            return []
+        number = int(issue["number"])
+        wake_id = domainwake.record_wake(
+            self.db, domainwake.KIND_BLOCKER_CARD,
+            f"{repo}#{number} entered carrying {entered[0]}",
+            issue_id=issue_id,
+            refs={"repo": repo, "number": number,
+                  "title": str(issue.get("title", "")),
+                  "labels": sorted(labels_now),
+                  "entered_by": entered,
+                  "surface": f"github issues {action}"})
+        self._note_wake(wake_id, f"{repo}#{number}")
+        return ["wake.blocker-card"]
 
     def _gh_issue_comment(self, config, payload, observed_at) -> list[str]:
         if str(payload.get("action", "")) not in ("created", "edited"):
@@ -596,13 +856,15 @@ class DomainWriter:
         pr = payload["pull_request"]
         pr_id = upsert_pull_request(self.db, repo_id, pr)
         self._note("pull_requests", pr_id, f"{repo}#{pr['number']}")
-        return ["pull_request.upsert"]
+        writes = ["pull_request.upsert"]
+        if str(payload.get("action", "")) == "opened":
+            writes.extend(self._wake_outside_pr(pr, repo, pr_id))
+        return writes
 
     def _gh_check_run(self, config, payload, observed_at) -> list[str]:
         run = payload.get("check_run") or {}
         name = str(run.get("name", ""))
-        targets = run.get("pull_requests") or []
-        if not name or not targets:
+        if not name:
             return []
         repo, repo_id = self._gh_repo_id(payload)
         fact = {name: {
@@ -611,12 +873,40 @@ class DomainWriter:
             "updated_at": str(run.get("completed_at")
                               or run.get("started_at") or ""),
         }}
-        writes = []
-        for target in targets:
+        # The targets are derived from the delivery's
+        # own facts, in two forms (GR #1852): the
+        # delivery's named targets, and the standing
+        # rows in this repository whose head is the
+        # run's own head_sha. The named form is
+        # GitHub's association, computed against the
+        # PRs standing open — it ends at a PR's close,
+        # so a carriage keyed on it alone freezes at
+        # the merge instant (PR #1824's row: eight runs
+        # standing queued forever, their completions
+        # arriving named to no one). The head form
+        # survives the merge: the run's head_sha is the
+        # fact every delivery carries, and the row
+        # carries its head — so a run settling after
+        # its PR merged lands its fact on the row it
+        # belongs to, in the delivery's own transaction,
+        # with no outbound read and no poll. A delivery
+        # deriving no target writes nothing, as before.
+        targets: dict[int, int] = {}
+        for target in run.get("pull_requests") or []:
             number = target.get("number")
-            if number is None:
-                continue
-            pr_id = ensure_pull_request(self.db, repo_id, int(number))
+            if number is not None:
+                targets[int(number)] = ensure_pull_request(
+                    self.db, repo_id, int(number))
+        head_sha = str(run.get("head_sha") or "")
+        if head_sha:
+            for pr_id, number in self.db.execute(
+                    "SELECT id, number FROM pull_requests"
+                    " WHERE repository_id = %s AND head = %s",
+                    (repo_id, head_sha)).fetchall():
+                targets.setdefault(int(number), int(pr_id))
+        writes = []
+        for number in sorted(targets):
+            pr_id = targets[number]
             self.db.execute(
                 "UPDATE pull_requests SET checks = checks || %s::jsonb"
                 " WHERE id = %s",
@@ -625,6 +915,40 @@ class DomainWriter:
             self._note("pull_requests", pr_id, f"{repo}#{number}")
             writes.append("pull_request.checks")
         return writes
+
+    def _wake_outside_pr(self, pr, repo, pr_id) -> list[str]:
+        """The wake surface's outside class (GR #1855):
+        a pull request opened by an out-of-house
+        worker lands its wake row in the opening's
+        transaction. The judgment is the delivery's
+        own facts: the house's seats open from
+        ``seat/`` branches in the base repository, and
+        an opening standing outside that form — another
+        branch, another repository — is an outside
+        surface's work, whose observation starts at
+        its entry. The row's refs carry the author,
+        the branch, and the head repository the
+        delivery stated, for main's read."""
+        head = pr.get("head") or {}
+        branch = str(head.get("ref") or "")
+        head_repo = str((head.get("repo") or {}).get("full_name") or "")
+        if branch.startswith("seat/") and head_repo == repo:
+            return []
+        author = str((pr.get("user") or {}).get("login") or "")
+        number = int(pr["number"])
+        wake_id = domainwake.record_wake(
+            self.db, domainwake.KIND_OUTSIDE_PR,
+            f"{repo}#{number} opened by {author or 'an unnamed author'}"
+            f" from {branch or 'an unnamed branch'}"
+            " — outside the house's seats",
+            pull_request_id=pr_id,
+            refs={"repo": repo, "number": number,
+                  "title": str(pr.get("title", "")),
+                  "author": author, "branch": branch,
+                  "head_repo": head_repo,
+                  "surface": "github pull_request opened"})
+        self._note_wake(wake_id, f"{repo}#{number}")
+        return ["wake.outside-pr"]
 
     def _gh_issue_dependencies(self, config, payload,
                                observed_at) -> list[str]:
@@ -650,6 +974,26 @@ class DomainWriter:
                 (blocking_id, blocked_id),
             )
             writes = ["issue.blocked_by"]
+            # The wake surface's blocker class, in the
+            # native form (GR #1855): a blocked-by
+            # entered against standing work is the
+            # filing's naming of the wait, and it lands
+            # its wake row in this write's transaction.
+            blocked_ref = f"{repo}#{blocked['number']}"
+            blocking_ref = f"{blocking_full}#{blocking['number']}"
+            wake_id = domainwake.record_wake(
+                self.db, domainwake.KIND_BLOCKER_CARD,
+                f"{blocked_ref} stands blocked by {blocking_ref}"
+                " — entered",
+                issue_id=blocked_id,
+                refs={"repo": repo,
+                      "number": int(blocked["number"]),
+                      "blocked_by_repo": blocking_full,
+                      "blocked_by_number": int(blocking["number"]),
+                      "surface": "github issue_dependencies"
+                                 " blocked_by_added"})
+            self._note_wake(wake_id, blocked_ref)
+            writes.append("wake.blocker-card")
         else:
             self.db.execute(
                 "UPDATE issues SET blocked_by = NULL"
@@ -691,6 +1035,59 @@ class DomainWriter:
             )
             writes = ["issue.parent_cleared"]
         self._note("issues", sub_id, f"{repo}#{sub['number']}")
+        return writes
+
+    def _gh_push(self, config, payload, observed_at) -> list[str]:
+        """A push delivery's design documents (GR #1883):
+        the standing trigger for the documents' currency.
+        The delivery names the documents it moved (the
+        paths and the head — a push payload carries no
+        file body, for any file); their new forms ride
+        the payload under ``documents``, read by the
+        serve through the house's standing GitHub access
+        in the delivery's own handling, and land here
+        through the documents writer in this delivery's
+        transaction. A moved document handed no form is a
+        refusal in plain words — a sha never lands
+        without the body it names — and the transaction
+        rolls the whole delivery back with it. A removed
+        document's row leaves the table, the read's
+        absent form. A push moving no design document,
+        or to a ref other than the default branch, writes
+        nothing."""
+        landed, removed = design_paths_changed(payload)
+        if not landed and not removed:
+            return []
+        repo, repo_id = self._gh_repo_id(payload)
+        handed = payload.get("documents") or {}
+        writes: list[str] = []
+        for path in landed:
+            form = handed.get(path)
+            if isinstance(form, dict) and form.get("removed"):
+                # The serve's read answered the platform's
+                # positive absence for a path the delivery
+                # named as moved — the document does not
+                # stand at the pushed head, so its row's
+                # removal is the write this path carries.
+                removed = [*removed, path]
+                continue
+            if not isinstance(form, dict) or "body" not in form:
+                raise ValueError(
+                    f"the push to {repo} moved {path} but handed "
+                    "no form for it — the document's new text is "
+                    "the write's whole content, and a sha never "
+                    "lands without the body it names")
+            doc_id = upsert_repo_document(
+                self.db, repo_id, path, str(form["body"]),
+                sha=str(form.get("sha") or ""))
+            self._note("repo_documents", doc_id, f"{repo}:{path}")
+            writes.append("document.upsert")
+        for path in removed:
+            removed_id = remove_repo_document(self.db, repo_id, path)
+            if removed_id is not None:
+                self._note("repo_documents", removed_id,
+                           f"{repo}:{path}")
+                writes.append("document.removed")
         return writes
 
     # -- the per-surface writers --
@@ -853,6 +1250,19 @@ class DomainWriter:
             worker_id, name, self._worker_issue(event), outcome, at,
             str(refs.get("proof_ref") or "")))
         writes.extend(self._claims_cleared_at_close(worker_id, name, at))
+        if kind == "worker.died":
+            # The wake surface's stopped class (GR
+            # #1855): a reported death lands the died
+            # standing here, and its wake row lands in
+            # the same transaction.
+            wake_id = domainwake.record_wake(
+                self.db, domainwake.KIND_WORKER_STOPPED,
+                f"{name} stands died",
+                worker_id=worker_id,
+                refs={"form": "reported",
+                      "door": str(_field(event, "door") or "")})
+            self._note_wake(wake_id, name)
+            writes.append("wake.worker-stopped")
         return writes
 
     def _close_job(self, worker_id, name, issue_id, outcome, at,
@@ -938,6 +1348,17 @@ class DomainWriter:
                 writes.extend(self._close_job(
                     worker_id, name, None, "died", stamp,
                     str(exit_state)))
+                # The wake surface's stopped class (GR
+                # #1855): the death's wake row lands in
+                # the death write's own transaction.
+                wake_id = domainwake.record_wake(
+                    self.db, domainwake.KIND_WORKER_STOPPED,
+                    f"{name} stands died ({exit_state})",
+                    worker_id=worker_id,
+                    refs={"form": "launcher",
+                          "exit_state": str(exit_state)})
+                self._note_wake(wake_id, name)
+                writes.append("wake.worker-stopped")
             writes.extend(
                 self._claims_cleared_at_close(worker_id, name, stamp))
             return writes
@@ -1001,7 +1422,22 @@ class DomainWriter:
              str(refs.get("tree") or ""), stopped),
         ).fetchone()[0])
         self._note("flag_stops", stop_id, name)
-        return ["flag_stop.written"]
+        # The wake surface's stopped class (GR #1855):
+        # the stop's wake row lands in the stop's own
+        # transaction — a seat stopped on a flag never
+        # waits in silence.
+        wake_id = domainwake.record_wake(
+            self.db, domainwake.KIND_WORKER_STOPPED,
+            f"{name} stands stopped on a flag"
+            f" ({refs['species']})",
+            worker_id=worker_id,
+            refs={"form": "flag-stop",
+                  "species": str(refs["species"]),
+                  "act": str(refs.get("act_blocked") or ""),
+                  "tree": str(refs.get("tree") or ""),
+                  "flag_stop_id": stop_id})
+        self._note_wake(wake_id, name)
+        return ["flag_stop.written", "wake.worker-stopped"]
 
     def _worker_flag_cleared(self, event) -> list[str]:
         name = str(_field(event, "worker") or "")
@@ -1315,15 +1751,19 @@ def _field(event, name: str):
 
 
 __all__ = [
+    "DESIGN_DOCUMENTS",
     "DOMAIN_CHANNEL",
     "RESOURCE_QUEUES",
     "DomainWriter",
     "claim_payload",
+    "design_paths_changed",
     "domain_payload",
     "ensure_pull_request",
     "ensure_repository",
     "ensure_worker",
     "issue_id_for",
+    "remove_repo_document",
     "upsert_issue",
     "upsert_pull_request",
+    "upsert_repo_document",
 ]

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "CHANGELOG.md"
+  },
+  "after": [
+    "6fd583d40bb7e1b20065f7662314f1f9c6b390992fe7e9154f3078f219fd27af"
+  ],
+  "entry": {
+    "path": "CHANGELOG.md",
+    "bytes": 915854,
+    "raises": [
+      {
+        "from": null,
+        "to": 915854,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      }
+    ]
+  }
+}

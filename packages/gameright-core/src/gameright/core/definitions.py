@@ -1,4 +1,4 @@
-"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-fresh``, ``doc mcp-verify``, ``doc mcp-providers``, ``setup ci``, ``setup merge-driver``, ``setup generate``, ``setup starter``, ``status packet``, ``status report``, ``status populate``, ``status generate``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status gate-check``, ``status figures-check``, ``status source-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status landing-receipt``, ``status record-append``, ``status seat-span``, ``status seat-table``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``, ``sweep retire-verify``, ``sweep retire-act``, ``sweep retire-restore``, ``sweep read-back``, ``sweep stale``.
+"""Core's own command definitions: ``doc changelog``, ``prove deps``, ``doc mcp``, ``doc mcp-fresh``, ``doc mcp-verify``, ``doc mcp-providers``, ``setup ci``, ``setup merge-driver``, ``setup generate``, ``setup consolidate``, ``setup starter``, ``status packet``, ``status report``, ``status populate``, ``status generate``, ``status bullets-gather``, ``status active-check``, ``status mechanism-check``, ``status claims-check``, ``status claim``, ``status claims-sweep``, ``status claims-event``, ``status issue-sort``, ``status issue-event``, ``status issue-route``, ``status closure-sweep``, ``status gauges-check``, ``status receipts-check``, ``status receipts-draft``, ``status gates-check``, ``status gate-check``, ``status figures-check``, ``status source-check``, ``status rows-check``, ``status dispatch``, ``status dispatch-check``, ``status signal``, ``status verify-check``, ``status pr-verify``, ``status landing-receipt``, ``status record-append``, ``status seat-span``, ``status seat-table``, ``status pr-sweep``, ``status decisions-check``, ``status scripture-check``, ``status lag-check``, ``status landing-check``, ``status orient``, ``status friction-scrape``, ``flow check``, ``flow steps``, ``flow gather``, ``flow understand``, ``flow implement``, ``flow prove``, ``flow review``, ``watch register``, ``watch unregister``, ``watch list``, ``watch verdict``, ``watch reconcile``, ``watch reconcile-act``, ``watch label-check``, ``watch queue``, ``watch serve``, ``sweep surface``, ``sweep retire-verify``, ``sweep retire-act``, ``sweep retire-restore``, ``sweep read-back``, ``sweep stale``.
 
 The registry is federated (see ``registry.load_registry``): toolsets
 register through the ``gameright.commands`` entry point, but these
@@ -187,6 +187,25 @@ def register(registry: Registry) -> None:
                     "full",
                     kind="flag",
                     help="Run the remake ungated: render every declared surface in the standing form, whether or not its inputs moved. Without it, the remake is gated (issue #1717): a surface whose declared sources and own outputs stand exactly as its last settled render left them — priced from the tree's own state, never a clock — is left untouched and named gated in the report, and the roadmap's board read is taken once, in one scoped request, to price its board input; a gated run and a full run over the same tree state produce identical surfaces, byte for byte.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="consolidate",
+            group="setup",
+            help="Generated-file consolidation as one script call (issue #1403): the post-merge sibling of setup generate. The act aligns every declared version stamp to the newest version the changelog records — a stamp no changelog entry records is the named inconsistency and stops the act in plain words — then renders every surface the merge driver declares, ungated, through the same dispatch the commit-time hook, the merge resolver, the verify read and setup generate run, each surface judged settled by rendering twice and comparing every output byte for byte. The baselines render is the standing derivation: it banks the raises the renders measure, and the derivation itself composes resolve records over a standing fork (issue #1874), so a forked chain is the act's course, not its refusal; a raise beyond every recorded claim refuses the act in the derivation's own words and nothing commits. With --commit the act stages exactly its own outputs — the renders' outputs and the stamp leg's moved files, nothing else the tree carries — commits them under the tool identity (the setup ci identity: a consolidation commit is machinery's, never a person's), and runs the verify read over the committed tree, reporting its verdict as the act's own; without it the outputs stand in the working tree and the report names the read that judges them once committed. The act never pushes and never moves a branch (issue #1676): its landing route is the caller's. No seat judgment stands inside the act — the stamps, the renders, the banking and the commit are the tree's own machinery, sequenced; it is the call the generated-stale loop's course drives after a landing moves a generated source, and the call a seat runs by hand in the same place, instead of re-deriving surfaces by hand.",
+            handler="gameright.core.consolidate:consolidate",
+            args=(
+                Arg(
+                    "root",
+                    help="Repo tree to consolidate (default: the project tree the working directory is in).",
+                ),
+                Arg(
+                    "commit",
+                    kind="flag",
+                    help="Commit the act's outputs under the tool identity and verify the committed tree. The tree must stand clean before the act and on a branch: the commit carries exactly the act's outputs, so standing changes are refused in plain words rather than swept in, and a detached head is refused rather than committed onto. Without the flag the outputs stand in the working tree, uncommitted.",
                 ),
             ),
         )
@@ -566,8 +585,8 @@ def register(registry: Registry) -> None:
                 ),
                 Arg(
                     "read",
-                    choices=("checkout", "github"),
-                    help="Roadmap read source for this run, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub, so a stale or missing local checkout cannot freeze the numbers.",
+                    choices=("checkout", "github", "db"),
+                    help="Roadmap read source for this run, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub, so a stale or missing local checkout cannot freeze the numbers; db reads the signal domain's prepared views on PostgreSQL (issue #1845) — a db read that cannot answer fails named and never falls back to a stamp.",
                 ),
                 Arg(
                     "dry-run",
@@ -604,8 +623,8 @@ def register(registry: Registry) -> None:
                 ),
                 Arg(
                     "read",
-                    choices=("checkout", "github"),
-                    help="Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub.",
+                    choices=("checkout", "github", "db"),
+                    help="Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub; db reads the signal domain's prepared views on PostgreSQL (issue #1845) — a db read that cannot answer fails named and never falls back to a stamp.",
                 ),
             ),
         )
@@ -637,8 +656,8 @@ def register(registry: Registry) -> None:
                 ),
                 Arg(
                     "read",
-                    choices=("checkout", "github"),
-                    help="Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub.",
+                    choices=("checkout", "github", "db"),
+                    help="Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub; db reads the signal domain's prepared views on PostgreSQL (issue #1845) — a db read that cannot answer fails named and never falls back to a stamp.",
                 ),
                 Arg(
                     "dry-run",
@@ -1945,13 +1964,14 @@ def register(registry: Registry) -> None:
         Command(
             name="reconcile",
             group="watch",
-            help="The watcher's fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk's own slow cadence — no part of the watcher polls. With --pr-read FILE (a saved pull-request read for the same PR), the read's mergeable state rides the event record beside the verdict, and a settled-green PR standing conflicting fires its own named transition — 'green, unmergeable: main moved' — the reconciler's trigger (watch reconcile-act), with the remedy on the event. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.",
+            help="The watcher's fallback: judge one saved check-runs read (--check-runs FILE, the canonical get_check_runs output) for one registered PR (--repo, --pr) through the same verdict core the webhook path uses, and append any settled event to the sink (--sink). For a missed delivery or a down endpoint, on the desk's own slow cadence — no part of the watcher polls. With --pr-read FILE (a saved pull-request read for the same PR), the read's mergeable state rides the event record beside the verdict, and a settled-green PR standing conflicting fires its own named transition — 'green, unmergeable: main moved' — the reconciler's trigger (watch reconcile-act), with the remedy on the event. With --base-fact FILE (a saved base fact for the same PR: {head_sha, base_head, merge_base}, the host's compare read in the watcher's own shape), a settled red whose only failing check is the generated-surfaces job fires its own named transition — 'red, generated stale: main moved' — when the fact shows the base moved under the head, the same trigger in its generated form. The PR read's mergeable state also completes the waiting-conflicted condition for its head: a conflicting PR whose checks have not settled fires its own named transition — 'waiting, conflicted: main moved' — the same trigger in its waiting form, judged whether the read settles or not. A read that settles nothing new (unsettled, or its verdict already fired) fires nothing and says so. Writes the watch state (--state) and the sink.",
             handler="gameright.core.watch:reconcile",
             args=(
                 Arg("repo", help="The repo, as OWNER/REPO."),
                 Arg("pr", type="int", help="The registered PR the read belongs to."),
                 Arg("check-runs", help="A file holding the check-runs read (JSON, the get_check_runs shape: a check_runs list)."),
                 Arg("pr-read", help="A file holding the pull-request read (JSON, the pull_request_read shape) whose mergeable_state judges the event's mergeable field; without it the field stands unknown."),
+                Arg("base-fact", help="A file holding the base fact (JSON: {head_sha, base_head, merge_base} — the head's standing sha, the base branch's standing head, and the head's merge-base with the base, from the host's compare read); without it the generated-stale condition cannot complete."),
                 Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
                 Arg("sink", help="The event sink file to append settled events to (JSON lines)."),
             ),
@@ -1961,7 +1981,7 @@ def register(registry: Registry) -> None:
         Command(
             name="reconcile-act",
             group="watch",
-            help="The watcher's hands: perform the reconciliation the green-unmergeable transition triggers, for one registered PR (--repo, --pr) from a saved pull-request read (--pr-read FILE) over a checkout of its branch (--checkout DIR). On a settled-green PR standing conflicting because the base moved: merge the base branch in, re-derive the baselines at landing through the checks' own saves with --landing-with naming the incoming side, correct a claimed changelog label the chain has taken (the corrections read from the landing step's own plan), push, and record the act on the PR with its evidence — the routine case never reaches a human. A flag fires only for a valid issue: a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, or repeated reconciliation failure on the same PR; checks red on the reconciled tree flag where they settle. Writes the watch state (--state) and the sink (--sink); pushes the PR's branch.",
+            help="The watcher's hands: perform the reconciliation a named transition triggers, for one registered PR (--repo, --pr) from a saved pull-request read (--pr-read FILE) over a checkout of its branch (--checkout DIR). On a settled-green PR standing conflicting because the base moved: merge the base branch in, re-derive the baselines at landing through the checks' own saves with --landing-with naming the incoming side, correct a claimed changelog label the chain has taken (the corrections read from the landing step's own plan), push, and record the act on the PR with its evidence — the routine case never reaches a human. On a settled-red PR failing only the generated-surfaces check with the base moved under it (the generated-stale transition), the same hands serve a clean or conflicting PR: the registry surfaces are regenerated over the merged tree on every such act, and the composed tree is read by the verify read (setup verify) before anything pushes — a tree that still stands stale pushes nothing and flags what the read names. On a PR still waiting on its checks standing conflicting (the waiting-conflicted transition), the same hands serve the conflicting PR in the same course — merge in, regenerate, re-derive, verify, push — and a content conflict the merge cannot take cleanly flags to the holder, so the holder is woken with the conflict named either way. A flag fires only for a valid issue: a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, a composed tree still stale after regeneration, or repeated reconciliation failure on the same PR; checks red on the reconciled tree flag where they settle. Writes the watch state (--state) and the sink (--sink); pushes the PR's branch.",
             handler="gameright.core.watchact:reconcile_act_command",
             args=(
                 Arg("repo", help="The repo, as OWNER/REPO."),
@@ -2009,7 +2029,7 @@ def register(registry: Registry) -> None:
         Command(
             name="serve",
             group="watch",
-            help="Run the PR watcher's webhook endpoint until stopped: a stdlib HTTP service (--host, --port) that verifies each delivery's signature against the watch secret ($GAMERIGHT_WATCH_SECRET, or --secret-file outside the repo — never the state file, never printed, and the service refuses to start without one), folds check_run/check_suite payloads into the watch state (--state) — pull_request payloads fold their mergeable fact beside the verdict, and a settled-green PR standing conflicting fires its own named transition — and appends each settled transition's event record to the sink (--sink, default watch-events.jsonl beside the state). Expose it through a public HTTPS front door (Tailscale Funnel in the documented setup, docs/watch.md) and point the repo's GitHub webhook at it. Local only: it executes a server and writes state and sink, and MCP refuses it.",
+            help="Run the PR watcher's webhook endpoint until stopped: a stdlib HTTP service (--host, --port) that verifies each delivery's signature against the watch secret ($GAMERIGHT_WATCH_SECRET, or --secret-file outside the repo — never the state file, never printed, and the service refuses to start without one), folds check_run/check_suite payloads into the watch state (--state) — pull_request payloads fold their mergeable fact beside the verdict, and a settled-green PR standing conflicting fires its own named transition, as does a conflicting PR no verdict stands fired for (the waiting-conflicted transition) — and appends each settled transition's event record to the sink (--sink, default watch-events.jsonl beside the state). Expose it through a public HTTPS front door (Tailscale Funnel in the documented setup, docs/watch.md) and point the repo's GitHub webhook at it. Local only: it executes a server and writes state and sink, and MCP refuses it.",
             handler="gameright.core.watchserve:serve",
             args=(
                 Arg("host", help="Interface to bind (default: 127.0.0.1 — the front door is the public face)."),

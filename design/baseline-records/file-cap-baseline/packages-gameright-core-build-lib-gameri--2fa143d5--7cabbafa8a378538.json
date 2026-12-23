@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciform.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciform.py",
+    "bytes": 15307,
+    "raises": [
+      {
+        "from": null,
+        "to": 15307,
+        "reason": "The writers slice's three builds carry their manual accounts in docs/signal.md \u2014 the documents' ingestion, the silent-end cure, and the grokdriver conformance sections are the builds' own documentation, landed with the code they document.",
+        "issue": "#1887"
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 {
   "producer": {
-    "gameright": "0.3.2",
+    "gameright": "0.3.9",
     "surface": "shot-protocol",
     "body_sha256": "a3f530b796be4b02be223e34d5a8d94b0fbfe6dfe23be63c641ead60180a8f75"
   },

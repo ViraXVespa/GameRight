@@ -1,0 +1,70 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite.py"
+  },
+  "after": [
+    "4181d6c4dbcc0ee7769ac984ccd40545c82ccecef61b11f2a76b90b4c82c3924"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite.py",
+    "bytes": 62208,
+    "raises": [
+      {
+        "from": null,
+        "to": 46229,
+        "reason": "GR #1765: the write side of the settled SQL design \u2014 domainwrite.py new, the domainschema parentage completion, its tests, and the signal manual's write-side section; the feature's own substance, no slack to cut",
+        "issue": "#1765"
+      },
+      {
+        "from": 46229,
+        "to": 48826,
+        "reason": "The GR #1769 cutover batch: the serve's domain mode grows the signal package (publish, domainwrite, domaininit, commands, the new domainserve suite; the signal component total follows), and GR #1758's denomination cure, carried in the same batch, lengthens docs/signal.md and the stated surfaces it touches (journal, journal_postgres, setup, definitions; the guides total follows the doc)",
+        "issue": "#1769"
+      },
+      {
+        "from": 48826,
+        "to": 51551,
+        "reason": "the flat-form parentage cure (GR #1817) grows domainwrite and its suite, and the write-side manual's statement of the derivation",
+        "issue": "#1817"
+      },
+      {
+        "from": 51551,
+        "to": 51580,
+        "reason": "the flat-form parentage cure (GR #1817) grows domainwrite and its suite, and the write-side manual's statement of the derivation",
+        "issue": "#1817"
+      },
+      {
+        "from": 51580,
+        "to": 53850,
+        "reason": "GR #1817 merge-up resolve: the union banks the growth of the landed GR #1823 claim-clear and GR #1818 truth pass standing unbanked from their landings, with this cure's own growth in domainwrite and its suite",
+        "issue": "#1817"
+      },
+      {
+        "from": 48826,
+        "to": 51096,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      },
+      {
+        "from": 53850,
+        "to": 57753,
+        "reason": "the reconciler noticing and the launcher (GR #1822): the conditions and corrections in the read layer, the died standing and its write, the launcher, and their proofs grow the signal package and its manual",
+        "issue": "#1822"
+      },
+      {
+        "from": 48826,
+        "to": 51106,
+        "reason": "docs/status.md carries the derived form's account for pr-verify (issue #1812): the manual's paragraph on the enrollment-derived door, +1607 bytes on the file and its guides component",
+        "issue": "#1812"
+      },
+      {
+        "from": 57753,
+        "to": 62208,
+        "reason": "the status packet's db read (GR #1845): the packet's db read mode and its proofs, the read mode's command definition, and the domain read layer's prepared-view reads across domainread, domainschema and domainwrite with their proofs",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

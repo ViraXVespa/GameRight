@@ -36,19 +36,20 @@ def register(registry: Registry) -> None:
             Arg("tz", help="The deployment's display timezone, an IANA name (default: UTC; signal times render in it)."),
             Arg("flag-receiver", help="The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk)."),
             Arg("journal-backend", help="Journal store: postgres, the flagship store (issue #1091), or sqlite, the afterthought backend for a small standalone deployment."),
-            Arg("journal-dsn", help="The Postgres DSN (with --journal-backend postgres); may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Written to deployment.json; never printed."),
-            Arg("domain-init", kind="flag", help="Declare corpus population at initialization (issue #1772): the deployment's serve stands the domain schema on its Postgres database and populates each watched repo that stands unpopulated, before the endpoint serves. Recorded as deployment.json's domain_init; a deployment on a non-Postgres journal cannot honour it and its serve refuses in plain words."),
+            Arg("journal-dsn", help="The Postgres DSN (with --journal-backend postgres); may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Written to deployment.json; never printed."),
+            Arg("domain-init", kind="flag", help="Declare the domain layer (issue #1772): the deployment serves on the domain layer, its data stood by the setup act's initialization — the operator's populate command at stand-up, which setup's output names; the serve's startup takes no part in it — it polls the state and the page is ready (issue #1834). Recorded as deployment.json's domain_init; a deployment whose database is not Postgres cannot honour it and setup refuses in plain words."),
         ),
     ))
     registry.register(_cmd(
         "populate",
-        "Corpus population at signal server initialization (issue #1772): the GitHub ingress's initialization act — one pass over the repository's two paginated endpoints (issues in all states, pull requests among them; issue comments whole), landing the corpus on the domain tables through the write side's own forms, with a manifest stating the measured cost. The boundary law's two cases are its whole charter: populate a new server (the default act, where the repo stands unpopulated), or catch up after an outage (--catch-up, the operator's explicit act). No per-question queries stand anywhere on the path, and no schedule repeats the pull.",
+        "Corpus population at signal server initialization (issue #1772): the GitHub ingress's initialization act — one pass over the repository's two paginated endpoints (issues in all states, pull requests among them; issue comments whole), landing the corpus on the domain tables through the write side's own forms, with a manifest stating the measured cost. The boundary law's two cases are its whole charter: populate a new server (the default act, where the repo stands unpopulated), or catch up after an outage (--catch-up, the watermark form: only the records updated since the standing corpus's newest updated_at, GR #1802). The full re-pull (--full) stands inside the outage case as its reconciliation of last resort — the only form that sees a hard deletion. No per-question queries stand anywhere on the path, and no schedule repeats the pull.",
         "populate_cmd",
         args=(
             Arg("repo", help="The repo to populate, owner/name (without --deployment: the one repo; with --deployment and none named: every watched repo that stands unpopulated)."),
-            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed."),
-            Arg("deployment", help="Deployment directory: the domain home is its journal's Postgres database, and its claim boards judge the population's claim movements."),
-            Arg("catch-up", kind="flag", help="Pull even where the repo already stands populated — the outage case, the operator's explicit act. The pull is idempotent on the write side's natural keys, so a catch-up re-lands current state whole."),
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home, and its claim boards judge the population's claim movements."),
+            Arg("catch-up", kind="flag", help="Catch up after an outage — the watermark form (issue #1802): pull only the records updated at or after the standing corpus's newest updated_at (the gap), landing them through the write side's own forms; the manifest states the bound it pulled under. The operator's explicit act. Where no watermark stands (a corpus landed before the tables carried updated_at), the act refuses in plain words and names the full re-pull as the cure."),
+            Arg("full", kind="flag", help="Pull the corpus whole even where the repo stands populated — the full re-pull, the reconciliation of last resort: the only form that sees a hard deletion, and the cure where no watermark stands. The operator's explicit act; not the catch-up's shape."),
             Arg("out", help="Write the manifest as JSON to this path (the lines print either way)."),
         ),
     ))
@@ -63,8 +64,8 @@ def register(registry: Registry) -> None:
             Arg("relay-id", type="int", help="Re-attach to a standing entry by its id: the entry returns as it stands, answered or waiting."),
             Arg("no-wait", kind="flag", help="Write the ask and return with the entry standing — the wait re-enters by re-firing the ask."),
             Arg("timeout", type="float", help="The wait's bound in seconds (default: no bound). Reaching it cuts the call, never the wait: the entry and the flag stand."),
-            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed."),
-            Arg("deployment", help="Deployment directory: the domain home is its journal's Postgres database."),
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
         ),
     ))
     registry.register(_cmd(
@@ -76,8 +77,8 @@ def register(registry: Registry) -> None:
             Arg("entry", type="int", required=True, help="The relay entry's id."),
             Arg("answer", help="The answer, stated (with --close: the closing words the waiter reads as its answer)."),
             Arg("close", kind="flag", help="Close the entry by hand instead of answering it: an answer-shaped write, never a silent end."),
-            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed."),
-            Arg("deployment", help="Deployment directory: the domain home is its journal's Postgres database."),
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
         ),
     ))
     registry.register(_cmd(

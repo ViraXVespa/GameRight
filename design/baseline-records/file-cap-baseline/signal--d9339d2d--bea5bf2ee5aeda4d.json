@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "86e89201f5d394ad615845b9a7d1714ffd2eac6ab01b5840c63e2db3417ae73a"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3089687,
+    "raises": [
+      {
+        "from": null,
+        "to": 3041226,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 3041226,
+        "to": 3089687,
+        "reason": "Grouping A slice growth: the wake surface's module, suite and manual sections, and the checks-carriage cure",
+        "issue": "#1855"
+      }
+    ]
+  }
+}

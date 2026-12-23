@@ -54,7 +54,17 @@ def _journal_for(ctx) -> tuple[object, dict]:
     config: dict = {}
     if deployment:
         config = load_deployment(deployment)
-        return open_journal(config["journal"]), config
+        journal_ref = config.get("journal")
+        if not journal_ref:
+            # A domain-declared deployment declares no
+            # journal (GR #1837): the journal commands
+            # refuse it in plain words rather than reach
+            # for a key that does not stand.
+            raise ValueError(
+                "this deployment declares no journal — it stands "
+                "on the domain layer; its database is read by "
+                "the domain commands")
+        return open_journal(journal_ref), config
     journal_path = getattr(ctx.args, "journal", None)
     if not journal_path:
         raise ValueError("name a deployment (--deployment DIR) or a journal (--journal PATH)")
@@ -167,35 +177,24 @@ def serve_cmd(ctx) -> tuple[str, dict]:
         # wake.
         from .github_live import GhCliSource
 
-        if config.get("domain_init"):
-            # Corpus population at initialization (GR #1772):
-            # the deployment declared it, so the domain
-            # schema stands and its watched repos stand
-            # populated before the endpoint serves — the
-            # boundary law's population case as the server's
-            # first act. A refusal stops the serve in plain
-            # words: a serve that believes itself initialized
-            # is never one that is not.
-            from .domaininit import DomainInitError, serve_initialization
-
-            try:
-                init_lines = serve_initialization(config, adapter_config)
-            except DomainInitError as refusal:
-                return _emit(ctx, Found(
-                    lines=[str(refusal)], status="FAIL",
-                    fields={"ok": False, "reason": "initialization refused"}))
-            ctx.out.extend(init_lines)
         live = GhCliSource()
         if config.get("domain_init"):
             # The domain serve (GR #1769; the separate
             # composition is GR #1813's cure): the
-            # declaration that ran the initialization above
-            # stands this deployment on the settled tables,
-            # in a process that opens no journal — the
-            # domain layer's home is the deployment's own
-            # Postgres database, and the journal form is
-            # not a mode inside it.
-            serve_domain(config["journal"], config["tokens"],
+            # declaration stands this deployment on the
+            # settled tables, in a process that opens no
+            # journal — the domain layer's home is the
+            # deployment's own Postgres database, and the
+            # journal form is not a mode inside it.
+            # Initialization is not a step of this start
+            # (GR #1834): the schema and the corpus are
+            # the setup act's — stood at the deployment's
+            # stand-up or by the operator's populate
+            # command since — and this start takes no
+            # step beyond the state poll the serve
+            # answers from. The declaration chooses the
+            # composition; it commissions no work here.
+            serve_domain(config["domain"], config["tokens"],
                          config["webhook_secret"], config["host"],
                          int(config["port"]), adapter_config,
                          view_scope=tuple(config.get("view_scope") or ()) or None,
@@ -218,21 +217,24 @@ def serve_cmd(ctx) -> tuple[str, dict]:
 
 
 def populate_cmd(ctx) -> tuple[str, dict]:
-    """Corpus population at initialization (GR #1772):
-    the ingress's initialization act as an operator's
-    command — initialize the named repos on the domain
-    layer's Postgres database, or, under --catch-up, pull
-    a standing repo whole: the outage case, the
-    operator's explicit act. The DSN comes from --dsn,
-    from a deployment's Postgres journal, or from the
-    journal DSN's environment variable; it is never
-    printed."""
+    """Corpus population (GR #1772): the setup act's
+    initialization as an operator's command — the form
+    that completes a new server's setup after stand-up,
+    and the catch-up's home. Initialize the named repos
+    on the domain layer's Postgres database; under
+    --catch-up, close a standing repo's outage gap in
+    the watermark form (GR #1802); under --full, re-pull
+    a standing repo whole, the reconciliation of last
+    resort. The DSN comes from --dsn, from a deployment
+    that declares the domain layer (its declared
+    database is the domain layer's home), or from the
+    DSN environment variable; it is never printed."""
     import os
 
     from .domaininit import (
-        DomainInitError, GhCorpusFetcher, initialize, render_manifest,
+        DomainInitError, GhCorpusFetcher, initialize,
+        names_domain_database, render_manifest,
     )
-    from .journal import journal_backend_for
     from .setup import DSN_ENV, mask_dsn
 
     deployment = getattr(ctx.args, "deployment", None)
@@ -249,9 +251,15 @@ def populate_cmd(ctx) -> tuple[str, dict]:
         )
         if not repos:
             repos = [str(repo) for repo in config.get("repos", [])]
-        journal_ref = str(config.get("journal", ""))
-        if not dsn and journal_backend_for(journal_ref) == "postgres":
-            dsn = journal_ref
+        # The deployment's declared database is the
+        # domain layer's home where the deployment
+        # declares the domain layer (GR #1834): the
+        # declaration is the eligibility, stated in the
+        # domain layer's own terms — an undeclared
+        # deployment names no domain home here, whatever
+        # store its own layer stands on.
+        if not dsn and config.get("domain_init"):
+            dsn = str(config.get("domain", ""))
     if not dsn:
         dsn = os.environ.get(DSN_ENV, "")
     if not repos:
@@ -260,12 +268,6 @@ def populate_cmd(ctx) -> tuple[str, dict]:
                    "or a deployment (--deployment DIR) whose watched "
                    "repos populate"],
             status="FAIL", fields={"ok": False}))
-    if not dsn or journal_backend_for(dsn) != "postgres":
-        return _emit(ctx, Found(
-            lines=["the domain layer stands on PostgreSQL: name its "
-                   "DSN (--dsn, a deployment on a Postgres journal, or "
-                   f"the {DSN_ENV} environment variable)"],
-            status="FAIL", fields={"ok": False}))
     try:
         import psycopg
     except ImportError:
@@ -273,7 +275,22 @@ def populate_cmd(ctx) -> tuple[str, dict]:
             lines=["psycopg is not installed — the postgres extra "
                    "is the cure (gameright-signal[postgres])"],
             status="FAIL", fields={"ok": False}))
+    if not dsn or not names_domain_database(dsn):
+        return _emit(ctx, Found(
+            lines=["the domain layer stands on PostgreSQL: name its "
+                   "DSN (--dsn, a deployment declaring the domain "
+                   f"layer, or the {DSN_ENV} environment variable)"],
+            status="FAIL", fields={"ok": False}))
     catch_up = bool(getattr(ctx.args, "catch_up", False))
+    full = bool(getattr(ctx.args, "full", False))
+    if catch_up and full:
+        return _emit(ctx, Found(
+            lines=["name one act, not both: --catch-up is the "
+                   "watermark form (the outage gap, bounded by "
+                   "the standing corpus's newest updated_at) and "
+                   "--full the re-pull of last resort (the corpus "
+                   "whole)"],
+            status="FAIL", fields={"ok": False}))
     lines: list[str] = []
     manifests: list[dict] = []
     db = psycopg.connect(dsn)
@@ -282,13 +299,29 @@ def populate_cmd(ctx) -> tuple[str, dict]:
             try:
                 manifest = initialize(
                     db, repo, GhCorpusFetcher(), config=adapter_config,
-                    catch_up=catch_up)
+                    catch_up=catch_up, full=full)
             except DomainInitError as refusal:
                 return _emit(ctx, Found(
                     lines=[str(refusal)], status="FAIL",
                     fields={"ok": False, "repo": repo}))
             manifests.append(manifest)
             lines.extend(render_manifest(manifest))
+        # The read layer stands as the act's last step
+        # (domaininit.apply_read_layer_or_refuse): the
+        # prepared presentation state is what the
+        # serve's state poll answers from, and an act
+        # that populates without standing it leaves the
+        # server half-initialized.
+        from .domaininit import apply_read_layer_or_refuse
+
+        try:
+            apply_read_layer_or_refuse(db)
+        except DomainInitError as refusal:
+            return _emit(ctx, Found(
+                lines=[*lines, str(refusal)], status="FAIL",
+                fields={"ok": False, "reason": "read layer refused"}))
+        lines.append("read layer: standing views and prepared "
+                     "presentation state applied")
     finally:
         db.close()
     out = getattr(ctx.args, "out", None)
@@ -309,21 +342,20 @@ def populate_cmd(ctx) -> tuple[str, dict]:
 
 def _relay_dsn(ctx) -> str:
     """The relay commands' DSN resolution, in populate's
-    form: a deployment's Postgres journal first, then
-    --dsn, then the journal DSN's environment variable.
-    The value is never printed."""
+    form: a deployment declaring the domain layer names
+    its declared database first, then --dsn, then the
+    domain DSN's environment variable. The value is
+    never printed."""
     import os
 
-    from .journal import journal_backend_for
     from .setup import DSN_ENV
 
     deployment = getattr(ctx.args, "deployment", None)
     dsn = getattr(ctx.args, "dsn", None) or ""
     if deployment and not dsn:
         config = load_deployment(deployment)
-        journal_ref = str(config.get("journal", ""))
-        if journal_backend_for(journal_ref) == "postgres":
-            dsn = journal_ref
+        if config.get("domain_init"):
+            dsn = str(config.get("domain", ""))
     if not dsn:
         dsn = os.environ.get(DSN_ENV, "")
     return dsn
@@ -333,15 +365,15 @@ def _relay_connect(ctx):
     """Open the relay's acting connection, or the
     plain-words refusal the command answers with:
     (connection, None) or (None, Found)."""
-    from .journal import journal_backend_for
+    from .domaininit import names_domain_database
     from .setup import DSN_ENV
 
     dsn = _relay_dsn(ctx)
-    if not dsn or journal_backend_for(dsn) != "postgres":
+    if not dsn or not names_domain_database(dsn):
         return None, Found(
             lines=["the relay stands on the domain layer's "
                    "PostgreSQL: name its DSN (--dsn, a deployment "
-                   "on a Postgres journal, or the "
+                   "declaring the domain layer, or the "
                    f"{DSN_ENV} environment variable)"],
             status="FAIL", fields={"ok": False})
     try:
@@ -467,6 +499,43 @@ def relay_answer_cmd(ctx) -> tuple[str, dict]:
                 "answered_by": entry.answered_by_name}))
 
 
+def _remote_publish_found(result: dict):
+    """The report of one endpoint answer (issue #1853).
+
+    A journal serve answers with a seq and an inserted flag.
+    A domain serve answers with the writes it performed and
+    any type that has no domain home, and that answer carries
+    no seq. An answer in neither shape is named and refused.
+    The client used to read ``seq`` unconditionally and die
+    after the serve had already accepted the write."""
+    if isinstance(result, dict) and "seq" in result:
+        return Found(
+            lines=[f"published at seq {result['seq']} "
+                   f"(inserted: {result['inserted']})"],
+            status="PASS",
+            fields={"seq": result["seq"], "inserted": result["inserted"]},
+        )
+    if isinstance(result, dict) and "writes" in result:
+        writes = [str(item) for item in result.get("writes") or []]
+        unmapped = [str(item) for item in result.get("unmapped") or []]
+        line = ("published: " + ", ".join(writes)) if writes \
+            else "published: no domain write"
+        if unmapped:
+            line += "; unmapped: " + ", ".join(unmapped)
+        fields = {"writes": ", ".join(writes)}
+        if unmapped:
+            fields["unmapped"] = ", ".join(unmapped)
+        return Found(lines=[line], status="PASS", fields=fields)
+    keys = ", ".join(sorted(result)) if isinstance(result, dict) \
+        else type(result).__name__
+    return Found(
+        lines=["refused: the publish answer is neither a journal seq "
+               f"nor a domain write ({keys})"],
+        status="FAIL",
+        fields={"ok": False, "reason": "unreadable publish answer"},
+    )
+
+
 def publish_cmd(ctx) -> tuple[str, dict]:
     event_type = str(getattr(ctx.args, "type", "") or "")
     refs: dict = {}
@@ -505,10 +574,7 @@ def publish_cmd(ctx) -> tuple[str, dict]:
         if url:
             result = publish_event(url, getattr(ctx.args, "token") or "",
                                    event.to_dict())
-            return _emit(ctx, Found(
-                lines=[f"published at seq {result['seq']} (inserted: {result['inserted']})"],
-                status="PASS", fields={"seq": result["seq"], "inserted": result["inserted"]},
-            ))
+            return _emit(ctx, _remote_publish_found(result))
         journal, _config = _journal_for(ctx)
         result = journal.append(event)
         journal.close()
@@ -525,10 +591,7 @@ def publish_cmd(ctx) -> tuple[str, dict]:
             "refs": refs, "summary": getattr(ctx.args, "summary", "") or "",
             "line": getattr(ctx.args, "line", "") or "",
         })
-        return _emit(ctx, Found(
-            lines=[f"published at seq {result['seq']} (inserted: {result['inserted']})"],
-            status="PASS", fields={"seq": result["seq"], "inserted": result["inserted"]},
-        ))
+        return _emit(ctx, _remote_publish_found(result))
     journal, _config = _journal_for(ctx)
     event = make_event(
         event_type, occurred_at=now, observed_at=now, provenance="reported",
@@ -772,7 +835,8 @@ def board_reconcile_cmd(ctx) -> tuple[str, dict]:
     act of the apply run, so a report run raises nothing
     anywhere. With a journal named, the grouping axis's flags
     are journal-carried and not posted (issue #1368), and the
-    filing axis's flag rides the same carriage (issue #1413);
+    filing axis's flags ride the same carriage (issue #1413;
+    the declarations forms, issues #1517 and #1564);
     a journal-carried flag named under --face-exception posts
     once as the human exception. Without a journal the faces
     carry every flag, as they did before the move."""

@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainconsume.py"
+  },
+  "after": [
+    "3340815184ebe2d97d8a305fe4579b67b52f5fd5731b9992fb032e9b6eb57e11"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainconsume.py",
+    "bytes": 56005,
+    "raises": [
+      {
+        "from": null,
+        "to": 20828,
+        "reason": "the consumption build: the domainconsume module and its tests, and the signal manual's consumption section (GR #1768)",
+        "issue": "#1768"
+      },
+      {
+        "from": 20828,
+        "to": 21609,
+        "reason": "the reconciler noticing and the launcher (GR #1822): the conditions and corrections in the read layer, the died standing and its write, the launcher, and their proofs grow the signal package and its manual",
+        "issue": "#1822"
+      },
+      {
+        "from": 21609,
+        "to": 56005,
+        "reason": "#1826",
+        "issue": "#1826"
+      }
+    ]
+  }
+}

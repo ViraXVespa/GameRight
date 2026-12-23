@@ -53,10 +53,11 @@ class DomainReadShapeTests(unittest.TestCase):
         self.assertEqual(
             set(domainread.PANEL_NAMES),
             {
-                "workers", "issues", "pull_requests", "triggers",
-                "flag_stops", "work_records", "resource_entries",
-                "worktree_entries", "figures", "relations", "state",
-                "conditions", "corrections", "relay_entries",
+                "workers", "issues", "groupings", "pull_requests",
+                "triggers", "flag_stops", "work_records",
+                "resource_entries", "worktree_entries", "figures",
+                "relations", "state", "conditions", "corrections",
+                "relay_entries", "wake_entries",
             },
         )
 
@@ -81,7 +82,7 @@ class DomainReadShapeTests(unittest.TestCase):
                 "worktree_queue", "work_records", "triggers",
                 "trigger_fires", "flag_stops", "sanitized_texts",
                 "deliveries", "reconciler_corrections",
-                "relay_entries",
+                "relay_entries", "wake_entries",
             },
         )
 
@@ -178,6 +179,21 @@ class DomainReadPostgresTests(unittest.TestCase):
             " VALUES (%s, 'task:signal'), (%s, 'priority:high')",
             (self.issue, self.issue),
         )
+        # A grouping as the board authors it: an
+        # umbrella and its member standing under it by
+        # parentage — the derived grouping view carries
+        # it, ready, its member counted.
+        self.umbrella = db.execute(
+            "INSERT INTO issues (repository_id, number, title, milestone)"
+            " VALUES (%s, 1950, 'A prepared grouping', 'Signaling')"
+            " RETURNING id",
+            (self.repo,),
+        ).fetchone()[0]
+        db.execute(
+            "INSERT INTO issues (repository_id, number, title, parent_id)"
+            " VALUES (%s, 1951, 'Its member', %s)",
+            (self.repo, self.umbrella),
+        )
         self.pr = db.execute(
             "INSERT INTO pull_requests (repository_id, number, title, head,"
             " worker_id, checks) VALUES (%s, 1771, 'The read layer',"
@@ -268,11 +284,17 @@ class DomainReadPostgresTests(unittest.TestCase):
         state = rows[0][1]
         self.assertEqual(
             set(state),
-            {"workers", "issues", "pull_requests", "triggers",
+            {"workers", "issues", "groupings", "pull_requests", "triggers",
              "flag_stops", "work_records", "resources", "figures",
              "relations", "conditions", "corrections",
-             "relay_entries"},
+             "relay_entries", "wake_entries"},
         )
+        grouping = state["groupings"][0]
+        self.assertEqual(grouping["number"], 1950)
+        self.assertTrue(grouping["ready"])
+        self.assertEqual(grouping["members"], 1)
+        self.assertEqual(grouping["open_members"], 1)
+        self.assertEqual(grouping["claimed_members"], 0)
         worker = next(w for w in state["workers"] if w["id"] == self.seat)
         self.assertEqual(worker["desk_name"], "GameRight")
         self.assertEqual(worker["desk_id"], self.desk)
@@ -539,6 +561,96 @@ class DomainReadPostgresTests(unittest.TestCase):
         # No notice stands: no refresh stands to run.
         self.assertIsNone(refresher.refresh_pending())
 
+    def test_worker_rows_carry_the_last_movement_stamp(self):
+        # GR #1891: the seat's last movement stands on
+        # its row beside the stale flag, on every row —
+        # the flag's basis, stated, so a consumer prices
+        # the quiet as a duration from the stamp and
+        # never as a verdict standing alone. The aged
+        # seat's stamp is its Job's start (its newest
+        # trace); its stale_since is that same stamp,
+        # named as the flag's moment; a live seat's
+        # stamp stands recent beside its unaged flag.
+        db = self.db
+        refresher = self._refresher()
+        aged = "tstzrange(now() - interval '3 hours', NULL, '[)')"
+        quiet = db.execute(
+            "INSERT INTO workers (name, kind, parent_id, sys_period)"
+            " VALUES ('gr-quiet-seat', 'seat', %s, " + aged + ")"
+            " RETURNING id",
+            (self.desk,),
+        ).fetchone()[0]
+        job_start = db.execute(
+            "INSERT INTO work_records (worker_id, issue_id, desk,"
+            " started_at) VALUES (%s, %s, 'GameRight',"
+            " now() - interval '3 hours') RETURNING started_at",
+            (quiet, self.issue),
+        ).fetchone()[0]
+        db.commit()
+        rows = {
+            w[0]: w for w in db.execute(
+                "SELECT name, stale, stale_since, last_movement"
+                " FROM standing_workers").fetchall()
+        }
+        self.assertTrue(rows["gr-quiet-seat"][1])
+        self.assertEqual(rows["gr-quiet-seat"][3], job_start)
+        self.assertEqual(rows["gr-quiet-seat"][2],
+                         rows["gr-quiet-seat"][3])
+        self.assertFalse(rows["gr-1767-read-seat"][1])
+        self.assertIsNotNone(rows["gr-1767-read-seat"][3])
+        # The prepared state carries the stamp through:
+        # the panel's row and the composed document's
+        # member state it under the same name.
+        self._await_refresh(refresher)
+        panel = {w["name"]: w for w in
+                 domainread.read_panel(self.db, "workers")}
+        self.assertEqual(panel["gr-quiet-seat"]["last_movement"],
+                         job_start)
+        drawn = domainread.read_state(self.db)
+        member = {w["name"]: w for w in drawn["state"]["workers"]}
+        self.assertIn("last_movement", member["gr-quiet-seat"])
+        self.assertIsNotNone(member["gr-quiet-seat"]["last_movement"])
+
+    def test_a_deferred_refresh_keeps_its_keys_and_retries_whole(self):
+        # GR #1891: a refresh cycle in flight across the
+        # read layer's own re-application meets a panel
+        # that does not stand at that moment. The cycle
+        # defers — its record names the deferral and the
+        # panel — the keys stand pending, and the retry
+        # after the panel stands again recomposes whole.
+        # The frozen census stood on this class ending
+        # the serve's refresher thread instead.
+        refresher = self._refresher()
+        self.db.execute(
+            "INSERT INTO workers (name, kind, parent_id)"
+            " VALUES ('gr-deferred-seat', 'seat', %s)",
+            (self.desk,),
+        )
+        self.db.commit()
+        self.db.execute("DROP MATERIALIZED VIEW presentation_workers")
+        self.db.commit()
+        record = None
+        for _ in range(50):
+            refresher.poll(timeout=0.2)
+            record = refresher.refresh_pending()
+            if record is not None:
+                break
+        self.assertIsNotNone(record)
+        self.assertEqual(record["form"], "deferred")
+        self.assertIn("presentation_workers", record["deferred"])
+        self.assertIn("workers", refresher.pending)
+        # The panel stands again (the re-application's
+        # own act), and the standing keys' retry
+        # recomposes the state whole.
+        domainread.apply_read_layer(self.db)
+        record = refresher.refresh_pending()
+        self.assertIsNotNone(record)
+        self.assertEqual(record["deferred"], [])
+        self.assertEqual(refresher.pending, [])
+        names = [w["name"] for w in
+                 domainread.read_state(self.db)["state"]["workers"]]
+        self.assertIn("gr-deferred-seat", names)
+
     def test_a_draw_binds_the_prepared_state_until_refresh(self):
         refresher = self._refresher()
         self.db.execute(
@@ -554,6 +666,125 @@ class DomainReadPostgresTests(unittest.TestCase):
         drawn = domainread.read_state(self.db)
         names = [w["name"] for w in drawn["state"]["workers"]]
         self.assertIn("gr-unrefreshed", names)
+
+    def test_finished_workers_dissolve_out_of_the_current_set(self):
+        # GR #1843: the composed current state carries
+        # the current set alone. The fixtures stand a
+        # desk and an open seat; this specimen adds a
+        # seat that finishes, a seat that dies under the
+        # launcher, and a seat parked on the relay, and
+        # claims the fixture issue under the finished
+        # seat — the stale-claim form, whose holder's
+        # desk the issue's own member states.
+        refresher = self._refresher()
+        db = self.db
+        done = db.execute(
+            "INSERT INTO workers (name, kind, parent_id)"
+            " VALUES ('gr-done-seat', 'seat', %s) RETURNING id",
+            (self.desk,),
+        ).fetchone()[0]
+        db.execute(
+            "UPDATE workers SET standing = 'finished' WHERE id = %s",
+            (done,))
+        db.execute(
+            "INSERT INTO workers (name, kind, parent_id, standing,"
+            " exit_state) VALUES ('gr-died-seat', 'seat', %s, 'died',"
+            " 'exit code 3')",
+            (self.desk,))
+        parked = db.execute(
+            "INSERT INTO workers (name, kind, parent_id)"
+            " VALUES ('gr-parked-seat', 'seat', %s) RETURNING id",
+            (self.desk,),
+        ).fetchone()[0]
+        entry = db.execute(
+            "INSERT INTO relay_entries (from_worker_id,"
+            " target_worker_id, message) VALUES (%s, %s, 'which way?')"
+            " RETURNING id",
+            (parked, self.desk),
+        ).fetchone()[0]
+        db.execute(
+            "UPDATE workers SET direction_relay_id = %s WHERE id = %s",
+            (entry, parked))
+        db.execute(
+            "UPDATE issues SET claimed_by = %s,"
+            " claimed_at = clock_timestamp() WHERE id = %s",
+            (done, self.issue))
+        db.commit()
+
+        # The by-id composition stands whole: every
+        # worker stands in standing_workers, the
+        # finished holder among them.
+        whole = {r[0] for r in db.execute(
+            "SELECT name FROM standing_workers").fetchall()}
+        self.assertEqual(
+            whole,
+            {"GameRight", "gr-1767-read-seat", "gr-done-seat",
+             "gr-died-seat", "gr-parked-seat"})
+        # The current set dissolves exactly the
+        # finished: the open, the died and the parked
+        # stand; the finished stands nowhere in it.
+        current = {r[0] for r in db.execute(
+            "SELECT name FROM standing_current_workers").fetchall()}
+        self.assertEqual(
+            current,
+            {"GameRight", "gr-1767-read-seat", "gr-died-seat",
+             "gr-parked-seat"})
+
+        record = self._await_refresh(refresher)
+        self.assertIn("workers", record["keys"])
+        drawn = domainread.read_state(db)
+        self.assertEqual(
+            {w["name"] for w in drawn["state"]["workers"]}, current)
+        by_name = {w["name"]: w for w in drawn["state"]["workers"]}
+        self.assertEqual(by_name["gr-died-seat"]["exit_state"],
+                         "exit code 3")
+        self.assertTrue(by_name["gr-parked-seat"]["direction_requested"])
+        panel = domainread.read_panel(db, "workers")
+        self.assertEqual({w["name"] for w in panel}, current)
+
+        # The claimed item states its finished holder's
+        # desk on its own member, in the plain view and
+        # in the document alike.
+        issue = db.execute(
+            "SELECT claimed_by_name, claimed_by_desk_name"
+            " FROM standing_issues WHERE id = %s",
+            (self.issue,)).fetchone()
+        self.assertEqual(issue, ("gr-done-seat", "GameRight"))
+        drawn_issue = drawn["state"]["issues"][0]
+        self.assertEqual(drawn_issue["claimed_by_desk_name"], "GameRight")
+
+        # The dissolve is a composition act, not a
+        # deletion: the finished record stands whole in
+        # the workers table, and its open version
+        # stands in the history twin.
+        row = db.execute(
+            "SELECT name, standing FROM workers WHERE id = %s",
+            (done,)).fetchone()
+        self.assertEqual(row, ("gr-done-seat", "finished"))
+        versions = db.execute(
+            "SELECT standing FROM workers_history WHERE id = %s",
+            (done,)).fetchall()
+        self.assertEqual(versions, [("open",)])
+
+        # The census still counts the tables whole —
+        # it is a count over tables, not the current set.
+        census = domainread.read_census(db)
+        self.assertEqual(census["workers"]["total"], 5)
+        self.assertEqual(census["workers"]["finished"], 1)
+        self.assertEqual(census["workers"]["died"], 1)
+
+        # Adoption's form: the read layer re-stood over
+        # the standing prepared state (its restated
+        # panels dropped and rebuilt by the apply), and
+        # the document still draws the current set.
+        domainread.apply_read_layer(db)
+        refresher2 = self._refresher()
+        domainread.refresh_presentation(refresher2.db, ["workers"])
+        drawn = domainread.read_state(db)
+        self.assertEqual(
+            {w["name"] for w in drawn["state"]["workers"]}, current)
+        panel = domainread.read_panel(db, "workers")
+        self.assertEqual({w["name"] for w in panel}, current)
 
     def test_read_panel_reads_the_prepared_state(self):
         # The panel binds the prepared state as it stands:

@@ -2641,5 +2641,240 @@ class RoadmapItemStatesTests(unittest.TestCase):
         self.assertIn("top-level", problem)
 
 
+# The door map the db read's document view supplies. A copy of
+# the statusdoors fixture, kept here so this file does not
+# import another test module.
+_DB_ROUTES = """\
+version: 1
+doors:
+  status:
+    file: docs/status.md
+    read_when: status work
+    jobs:
+      packet: docs/status.md
+"""
+
+_DB_CODEMAP = """\
+# Code map
+
+| System | Live files |
+| --- | --- |
+| status — the status packet | `packages/gameright-core/src/gameright/core/statuspacket.py` |
+"""
+
+_DB_ROADMAP = """\
+milestones:
+  M1: Core
+
+items:
+  - id: only-piece
+    title: Only piece
+    milestone: M1
+    issue: 31
+    status: planned
+"""
+
+_DB_READ_AT = "2026-01-16T12:00:01Z"
+
+
+def _db_issue(number, state="open", opened="2026-01-01T00:00:00Z",
+              closed=None, body=""):
+    return {
+        "number": number,
+        "title": f"Issue {number}",
+        "state": state,
+        "opened_at": opened,
+        "closed_at": closed,
+        "body": body,
+    }
+
+
+def _db_pr(number, state="open", opened="2026-01-01T00:00:00Z",
+           merged=None, files=()):
+    return {
+        "number": number,
+        "title": f"PR {number}",
+        "state": state,
+        "opened_at": opened,
+        "merged_at": merged,
+        "files": list(files),
+    }
+
+
+def _db_success_records():
+    """One repo's prepared-view answer: the widget window, plus
+    a closed citation the roadmap derives, and the design
+    documents the door axis and the roadmap read."""
+    return {
+        "database": "gameright_signal",
+        "read_at": _DB_READ_AT,
+        "issues": [
+            _db_issue(1),
+            _db_issue(
+                2, opened="2026-01-12T00:00:00Z",
+                body="Row: none — door:status\n",
+            ),
+            _db_issue(
+                3, state="closed", opened="2026-01-02T00:00:00Z",
+                closed="2026-01-13T00:00:00Z",
+            ),
+            _db_issue(
+                4, state="closed", opened="2025-12-01T00:00:00Z",
+                closed="2026-01-05T00:00:00Z",
+            ),
+            _db_issue(5, opened="2025-12-20T00:00:00Z"),
+            _db_issue(
+                31, state="closed", opened="2025-11-01T00:00:00Z",
+                closed="2025-12-01T00:00:00Z",
+            ),
+        ],
+        "prs": [
+            _db_pr(
+                10, state="merged", merged="2026-01-14T00:00:00Z",
+                files=["docs/status.md"],
+            ),
+            _db_pr(11, opened="2026-01-03T00:00:00Z"),
+            _db_pr(
+                12, state="closed", opened="2025-12-01T00:00:00Z",
+            ),
+            _db_pr(13, opened="2026-01-15T00:00:00Z"),
+        ],
+        "documents": [
+            {"path": "design/roadmap.yaml", "body": _DB_ROADMAP, "sha": "abc"},
+            {"path": "design/routes.yaml", "body": _DB_ROUTES, "sha": "def"},
+            {"path": "design/code-map.md", "body": _DB_CODEMAP, "sha": "ghi"},
+        ],
+    }
+
+
+class DbReadTests(unittest.TestCase):
+    """Issue #1845: the packet's db read counts the window from
+    the prepared views. The reader is injected, so the test
+    never opens PostgreSQL and never calls gh."""
+
+    def setUp(self):
+        self.tmp, self.root = make_tree({
+            "design/status.yaml": (
+                "read: db\n"
+                "db:\n"
+                "  deployment: \"C:/not/a/deployment\"\n"
+            ),
+        })
+        self.addCleanup(self.tmp.cleanup)
+        seed_state(self.root, {"default": {"acme/widgets": T0}})
+
+    def _run(self, reader, gh=None):
+        if gh is None:
+            def gh(*_args):
+                raise AssertionError("gh was called on a db read")
+        with mock.patch.object(statuspacket, "_db_reader", reader):
+            return run_packet(
+                self.root, gh, repos_override=["acme/widgets"],
+            )
+
+    def test_window_roadmap_and_doors_come_from_the_views(self):
+        seen = []
+
+        def reader(deployment, repo):
+            seen.append((deployment, repo))
+            return _db_success_records()
+
+        found, packet = self._run(reader)
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(seen, [("C:/not/a/deployment", "acme/widgets")])
+        self.assertEqual(found.fields["stamps_reused"], 0)
+        text = "\n".join(found.lines)
+        self.assertIn(
+            "db gameright_signal@2026-01-16T12:00:01Z", text,
+        )
+        self.assertIn("by door:", text)
+        (section,) = packet["repos"]
+        self.assertEqual(section["read"], "ok")
+        self.assertEqual(section["db"]["database"], "gameright_signal")
+        self.assertEqual(section["db"]["read_at"], _DB_READ_AT)
+        issues = section["issues"]
+        self.assertEqual([e["number"] for e in issues["new"]], [2])
+        self.assertEqual([e["number"] for e in issues["closed"]], [3])
+        self.assertEqual(issues["remaining_open"], 3)
+        prs = section["prs"]
+        self.assertEqual([e["number"] for e in prs["merged"]], [10])
+        self.assertEqual([e["number"] for e in prs["open"]], [11, 13])
+        self.assertEqual(section["roadmap"]["derivation"]["state"], "live")
+        self.assertEqual(
+            section["roadmap"]["derivation"]["changed"], ["only-piece"],
+        )
+        self.assertEqual(section["doors"]["map"]["source"], "db")
+        self.assertGreaterEqual(
+            section["doors"]["counts"]["status"]["new_issues"], 1,
+        )
+        self.assertEqual(
+            read_state(self.root)["default"]["acme/widgets"], NOW_ISO,
+        )
+        self.assertEqual(read_stamps(self.root), {})
+
+    def test_a_missing_moment_fails_named_and_ignores_the_stamp(self):
+        path = self.root / "design" / "status-watermarks.json"
+        state = json.loads(path.read_text(encoding="utf-8"))
+        state["version"] = 3
+        state["roadmaps"] = {
+            "default": {
+                "acme/widgets": {"done": 999, "total": 999, "percent": 999},
+            },
+        }
+        state["stamps"] = {
+            "default": {
+                "acme/widgets": {
+                    "open_total": 999,
+                    "section": {
+                        "issues": {"remaining_open": 999},
+                        "roadmap": {"done": 999, "total": 999, "percent": 999},
+                    },
+                },
+            },
+        }
+        path.write_text(json.dumps(state), encoding="utf-8")
+
+        def reader(_deployment, _repo):
+            records = _db_success_records()
+            records["issues"][2]["closed_at"] = None
+            return records
+
+        found, packet = self._run(reader)
+        self.assertEqual(found.status, "INFO")
+        rendered = "\n".join(found.lines) + json.dumps(packet)
+        self.assertIn("no closed_at", rendered)
+        self.assertNotIn("999", rendered)
+        self.assertEqual(found.fields["stamps_reused"], 0)
+        self.assertEqual(packet["repos"][0]["read"], "failed")
+        self.assertEqual(
+            read_state(self.root)["default"]["acme/widgets"], T0,
+        )
+
+    def test_an_empty_document_listing_fails_named(self):
+        def reader(_deployment, _repo):
+            records = _db_success_records()
+            records["documents"] = []
+            return records
+
+        found, packet = self._run(reader)
+        self.assertEqual(found.status, "INFO")
+        rendered = "\n".join(found.lines)
+        self.assertIn("standing_status_documents", rendered)
+        self.assertIn("no design documents", rendered)
+        self.assertEqual(packet["repos"][0]["read"], "failed")
+        self.assertEqual(
+            read_state(self.root)["default"]["acme/widgets"], T0,
+        )
+
+    def test_the_read_choice_names_db(self):
+        registry = Registry()
+        definitions.register(registry)
+        for name in ("packet", "report", "populate"):
+            command = registry.get("status", name)
+            read = next(arg for arg in command.args if arg.name == "read")
+            self.assertIn("db", read.choices)
+            self.assertIn("never falls back to a stamp", read.help)
+
+
 if __name__ == "__main__":
     unittest.main()

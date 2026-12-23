@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/readonly.py"
+  },
+  "after": [
+    "25acc740f7ef95f004a355133ea6871e0d43d5b1ffcb6f92a55b76f3e65933a3"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/readonly.py",
+    "bytes": 23507,
+    "raises": [
+      {
+        "from": null,
+        "to": 23398,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 23398,
+        "to": 23507,
+        "reason": "Grouping C slice: the consolidate command's census entries",
+        "issue": "#1876"
+      }
+    ]
+  }
+}

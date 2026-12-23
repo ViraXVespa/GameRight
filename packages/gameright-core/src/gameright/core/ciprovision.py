@@ -46,11 +46,27 @@ The recipes, and the boundaries around them:
   CLI stand on the GitHub ubuntu image already, and the
   interpreter is the setup-python step's office: no step
   provisions them.
-- **Python modules are not provisioned** — they are
-  declared package dependencies (Pillow, numpy, OpenCV)
-  and ride the job's install step in every form. The gap
-  this issue names is the external programs pip cannot
-  provide.
+- **The harness's own Python modules are not
+  provisioned** — they are declared package dependencies
+  (Pillow, numpy, OpenCV) and ride the job's gameright
+  install step in every form. The gap this issue names
+  is the external programs pip cannot provide.
+- **The tree's own Python requirements are installed**
+  (issue #1435): the job runs the tree's suites, and
+  the suites import what the tree's declared
+  requirements file names — ``requirements.txt`` at
+  the tree's root, the file the tree's own CI and venv
+  install from. The gameright install cannot carry
+  them: they are the tree's environment, not the
+  harness's. So where the file stands, the job
+  installs it before the run, in the same step family
+  the tree's own CI uses; a tree carrying no such file
+  gets the job it has today. The failure this ends is
+  DepthDriver's first consumer run (DD #2478): the
+  whole selection unjudged, the context red, because
+  the generated job's environment never installed the
+  file its suites import — a consumer is judged on its
+  tests, not its environment.
 
 Required and optional declared programs are provisioned
 alike: an optional dep's absence degrades its commands
@@ -84,6 +100,14 @@ GODOT_VERSION = "4.7.2"
 # rather than a package install.
 GODOT_DEP = "godot"
 
+# The tree's declared Python requirements file (issue
+# #1435): the requirements.txt at the tree's root, the
+# file the tree's own CI and venv install from. Its
+# standing in the tree is the declaration; the derivation
+# reads it the way it reads the deps manifests — from
+# the tree, never from the generating machine.
+REQUIREMENTS_NAME = "requirements.txt"
+
 # Programs the GitHub ubuntu runner image already carries:
 # the job provisions around them, never for them. (The
 # interpreter is setup-python's office, and `python`-kind
@@ -114,19 +138,28 @@ class Provisioning(NamedTuple):
     windows the Godot fetch names the win64 archive and
     the apt install becomes a verification that the
     declared programs stand on the runner, there being
-    no apt on that platform to install them with."""
+    no apt on that platform to install them with. The
+    requirements file is the tree's declared Python
+    requirements (issue #1435): its root-relative path,
+    or None where the tree carries none — the job
+    installs it before the run, the suites' own
+    environment, which the gameright install cannot
+    carry."""
 
     apt_packages: tuple[str, ...]
     godot_version: str | None
     unprovisioned: tuple[str, ...]
     platform: str = "linux"
+    requirements: str | None = None
 
     @property
     def steps_stand(self) -> bool:
         """Whether any provisioning step is emitted: an
         aggregate with nothing to install emits the job
         exactly as it stood before this derivation."""
-        return bool(self.apt_packages or self.godot_version)
+        return bool(
+            self.apt_packages or self.godot_version or self.requirements
+        )
 
 
 EMPTY_PROVISIONING = Provisioning((), None, ())
@@ -165,9 +198,26 @@ def read_provisioning(
     The caller folds the problems into its own refusal, so
     a tree whose deps cannot be read generates nothing.
     """
+    # The tree's declared Python requirements (issue
+    # #1435) derive beside the aggregate, not from it:
+    # the file's standing at the tree's root is the
+    # declaration, and a tree carrying it with no deps
+    # manifest at all still provisions its install.
+    requirements = (
+        REQUIREMENTS_NAME if (root / REQUIREMENTS_NAME).is_file() else None
+    )
     sources = tree_manifest_sources(root)
     if not sources:
-        return EMPTY_PROVISIONING, []
+        return (
+            Provisioning(
+                (),
+                None,
+                (),
+                platformfact.recorded_platform(root) or "linux",
+                requirements,
+            ),
+            [],
+        )
     named = []
     problems: list[str] = []
     for owner, path in sources:
@@ -218,6 +268,7 @@ def read_provisioning(
             godot_version,
             tuple(sorted(unprovisioned)),
             platformfact.recorded_platform(root) or "linux",
+            requirements,
         ),
         [],
     )
@@ -234,6 +285,8 @@ def provisioning_field(provisioning: Provisioning | None) -> str:
         parts.append("apt=" + ",".join(provisioning.apt_packages))
     if provisioning.godot_version:
         parts.append(f"godot={provisioning.godot_version}")
+    if provisioning.requirements:
+        parts.append(f"requirements={provisioning.requirements}")
     if provisioning.unprovisioned:
         parts.append(
             "unprovisioned=" + ",".join(provisioning.unprovisioned)
@@ -264,19 +317,45 @@ def provisioning_note(provisioning: Provisioning | None) -> str | None:
         carried.append(
             f"Godot {provisioning.godot_version} by the pinned fetch"
         )
-    if not carried and not provisioning.unprovisioned:
+    if (
+        not carried
+        and not provisioning.unprovisioned
+        and not provisioning.requirements
+    ):
         return None
-    line = (
-        "affected-tests: the job provisions the external programs "
-        "this tree's deps declarations name"
-    )
+    named = []
     if carried:
-        line += " (" + "; ".join(carried) + ")"
-    line += (
-        " before the selection runs, so the run exercises the "
-        "suites' external-program tail instead of failing it on "
-        "a bare runner (issue #907)"
-    )
+        named.append(
+            "the external programs this tree's deps declarations "
+            "name (" + "; ".join(carried) + ")"
+        )
+    if provisioning.requirements:
+        named.append(
+            "the tree's declared Python requirements "
+            f"({provisioning.requirements})"
+        )
+    if named:
+        line = "affected-tests: the job provisions " + " and ".join(named)
+    else:
+        # Only unprovisioned declarations stand (an
+        # optional program no recipe covers): the lead
+        # stands as it always has, the suffix names them.
+        line = (
+            "affected-tests: the job provisions the external "
+            "programs this tree's deps declarations name"
+        )
+    if provisioning.requirements:
+        line += (
+            " before the selection runs, so the run exercises "
+            "the suites in the environment they declare instead "
+            "of failing on a bare runner (issues #907, #1435)"
+        )
+    else:
+        line += (
+            " before the selection runs, so the run exercises the "
+            "suites' external-program tail instead of failing it on "
+            "a bare runner (issue #907)"
+        )
     if provisioning.unprovisioned:
         line += (
             ". Declared without a provisioning recipe, and not "
@@ -334,7 +413,9 @@ def provisioning_steps(
     """The provisioning steps proper, in duration order
     (issue #259): the Godot fetch ahead of the apt install,
     each with its archive cache standing immediately before
-    it. The scripts mirror the repo's provisioned ``tests``
+    it, and the tree's declared Python requirements
+    (issue #1435) last, immediately before the run. The
+    scripts mirror the repo's provisioned ``tests``
     job — the archive caches keyed so a changed input
     misses outright, apt the judge of freshness, the Godot
     archive verified against the release's own checksums
@@ -459,6 +540,28 @@ def provisioning_steps(
             [
                 "      - name: Install the declared external deps (deps.toml)",
                 *_run_lines(script),
+            ],
+            condition,
+        )
+    if provisioning.requirements:
+        # The tree's own Python requirements (issue
+        # #1435): the suites' environment, installed in
+        # the step family the tree's own CI uses — the
+        # one pip install from the declared file. It
+        # stands last among the provisioning steps,
+        # immediately before the run it provisions: the
+        # environment is complete only when it lands.
+        # Its form is the platform's own on every
+        # platform — pip installs the file the same way
+        # on the windows runner as on the linux one.
+        lines += _conditioned(
+            [
+                "      - name: Install the tree's declared Python "
+                f"requirements ({provisioning.requirements})",
+                *_run_lines(
+                    "python3 -m pip install -r "
+                    + provisioning.requirements
+                ),
             ],
             condition,
         )

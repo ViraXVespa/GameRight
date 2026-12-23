@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py"
+  },
+  "after": [
+    "3f271f92020487607d43437590e83826d5046ae190b443c56c8f08976e22aca2",
+    "e84447f580489db014de151d92899161e1bce4714e85ceba899a8bc5bdd31eb6"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py",
+    "bytes": 17971,
+    "raises": [
+      {
+        "from": null,
+        "to": 17971,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

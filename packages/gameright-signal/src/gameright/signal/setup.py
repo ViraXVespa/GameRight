@@ -19,6 +19,19 @@ the whole stand-up:
    `deployment.started` event, reads it back, and verifies the
    journal's chain — a setup that cannot do this has not stood up.
 
+Where the deployment declares the domain layer (`--domain-init`,
+GR #1772), the stand-up names one more setup step (GR #1834):
+the initialization — the domain schema stood on the deployment's
+Postgres database, each watched repo populated where it stands
+unpopulated, the read layer applied — performed by the
+operator's `signal populate` command at stand-up, in the form
+the new-server case takes. Population is the one-time setup of
+a new server's data and stands in the setup act, on the
+operator's side of the line; no serve start performs any part
+of it, and a declaration this act cannot honour (a deployment
+whose database is not Postgres) is refused here in plain
+words, before anything is laid down.
+
 What setup does not do: choose your transport (the endpoint is
 transport-agnostic; the house reaches it through a Tailscale
 Funnel, a hosted deployment fronts it its own way), or register the
@@ -57,8 +70,13 @@ from .tokens import TokenStore
 
 #: The environment variable a deployment may name its Postgres
 #: DSN through, so the value need not ride a command line
-#: (GR #1091). Setup reads it only when no --journal-dsn is given.
-DSN_ENV = "GAMERIGHT_JOURNAL_DSN"
+#: (GR #1091). The DSN names the deployment's database — on a
+#: domain-declared deployment, the domain layer's home — so
+#: the variable carries the domain name (GR #1837); it carried
+#: the journal's name while the domain layer's database stood
+#: declared as a journal. Setup reads it only when no
+#: --journal-dsn is given.
+DSN_ENV = "GAMERIGHT_DOMAIN_DSN"
 
 #: The guided form's standing defaults (GR #1556), stated in
 #: the guide the form is walked by: the directory a guided
@@ -122,7 +140,7 @@ SETUP_STEPS = [
     "   The journal store is Postgres where the deployment declares it\n"
     "   (--journal-backend postgres, the flagship store of issue #1091;\n"
     "   SQLite — the afterthought backend — stands where it declares nothing;\n"
-    "   its DSN from --journal-dsn or the GAMERIGHT_JOURNAL_DSN environment\n"
+    "   its DSN from --journal-dsn or the GAMERIGHT_DOMAIN_DSN environment\n"
     "   variable — written to deployment.json like the webhook secret, and\n"
     "   never printed; needs the package's postgres extra installed).\n"
     "   deployment.json also carries the deployment's own declarations: display_tz\n"
@@ -195,7 +213,9 @@ SETUP_STEPS = [
     "6. For live GitHub intake only, register a webhook on each watched repo:\n"
     "   payload URL = your endpoint's /webhooks/github, secret = the deployment's\n"
     "   webhook_secret (printed at setup), content type application/json, events:\n"
-    "   issues, issue_comment, pull_request, pull_request_review_comment, check_run.\n"
+    "   issues, issue_comment, pull_request, pull_request_review_comment, check_run,\n"
+    "   issue_dependencies, sub_issues, push (push carries the design documents'\n"
+    "   currency, GR #1883).\n"
     "   A local publish/read proof needs no webhook.",
     "7. Stand the GitHub access token up as its own component (GR #1586):\n"
     "   the chain reads out to GitHub through one access — the deployment's\n"
@@ -273,6 +293,26 @@ def run_setup(
         return Found(lines=lines, status="FAIL", fields={"ok": False, "reason": "postgres backend without a DSN"})
     journal_ref: str = dsn if backend == "postgres" else str(journal_path)
 
+    # The domain declaration's eligibility, stated at
+    # the act that would carry it out (GR #1834): the
+    # domain layer's home is the deployment's Postgres
+    # database, and a deployment on another store has
+    # no such home. Setup refuses the declaration in
+    # plain words before anything is laid down — the
+    # refusal stands here, in the setup act, never at
+    # a serve start: the serve's startup takes no step
+    # the declaration could be refused over.
+    if domain_init and backend != "postgres":
+        lines.append(
+            "domain_init is declared but this deployment's database "
+            "is not Postgres — the domain layer stands on "
+            "PostgreSQL, and this deployment has no such home; "
+            "setup does not lay down a declaration it cannot "
+            "honour. Declare --journal-backend postgres with its "
+            "DSN, or drop --domain-init."
+        )
+        return Found(lines=lines, status="FAIL", fields={"ok": False, "reason": "domain_init on a non-Postgres deployment"})
+
     # A Postgres deployment proves its journal opens before
     # anything is laid down: an unreachable server is a named
     # refusal with nothing written, never a half-laid deployment
@@ -308,7 +348,18 @@ def run_setup(
 
     webhook_secret = secrets.token_urlsafe(32)
     config = {
-        "journal": journal_ref,
+        # The deployment's declared store, under its own
+        # layer's name (GR #1837): a journal deployment's
+        # journal reference under "journal" (a path, or a
+        # DSN where its journal stands on Postgres); a
+        # domain-declared deployment's database under
+        # "domain" — the domain layer's home named as the
+        # domain's, and no journal declared beside it: on
+        # such a deployment there is no journal for a key
+        # to name, and the domain serve reads its home
+        # from "domain" alone.
+        **({"domain": journal_ref} if domain_init
+           else {"journal": journal_ref}),
         "tokens": str(tokens_path),
         "inbox": str(inbox_path),
         "repos": repos,
@@ -321,14 +372,17 @@ def run_setup(
         # holders in the journal's claim events, and derives
         # no claim events in the adapter.
         "claim_boards": {},
-        # Corpus population at initialization (issue #1772):
-        # where a deployment declares this, its serve stands
-        # the domain schema on its Postgres database and
-        # populates each watched repo that stands
-        # unpopulated, before the endpoint serves — the
-        # boundary law's population case as the server's
-        # first act. Undeclared (the default), the serve
-        # behaves exactly as it did before the domain layer.
+        # The domain layer's declaration (issue #1772):
+        # where a deployment declares this, it serves on
+        # the domain layer. Its data stands by the setup
+        # act's initialization — the operator's populate
+        # command at stand-up, named in this act's output
+        # below — and the serve's startup carries none of
+        # it (GR #1834): the serve polls the state the
+        # initialization stood, and the page is ready.
+        # Undeclared (the default), the deployment serves
+        # on the journal layer exactly as it did before
+        # the domain layer.
         "domain_init": bool(domain_init),
         # The deployment's own declarations (the house-ism sweep's
         # cure, #951): the display timezone signal times render in
@@ -373,7 +427,13 @@ def run_setup(
     proven = len(read.events) == 1 and read.events[0][1].event_id == event.event_id and verdict.ok
 
     lines.append(f"Deployment laid down at {base}:")
-    if backend == "postgres":
+    if backend == "postgres" and domain_init:
+        # A domain-declared deployment's database is the
+        # domain layer's home, and the report names it as
+        # the domain's (GR #1837) — not as the journal it
+        # does not stand as on such a deployment.
+        lines.append(f"  domain:   {mask_dsn(dsn)} (PostgreSQL — the domain layer's database, the record itself)")
+    elif backend == "postgres":
         lines.append(f"  journal:  {mask_dsn(dsn)} (Postgres, append-only, hash-chained, NOTIFY on append)")
     else:
         lines.append(f"  journal:  {journal_path} (SQLite, append-only, hash-chained)")
@@ -389,8 +449,29 @@ def run_setup(
     for agent, path in placed.items():
         lines.append(f"  {agent}'s token is placed at {path} (mode 0600), where its reader reads it.")
     lines.append(f"GitHub webhook secret (register it on each watched repo): {webhook_secret}")
-    lines.append(f"Webhook events: issues, issue_comment, pull_request, pull_request_review_comment, check_run")
+    lines.append(f"Webhook events: issues, issue_comment, pull_request, pull_request_review_comment, check_run, issue_dependencies, sub_issues, push")
     lines.append(f"Self-test: deployment.started appended at seq {seq}, read back, chain verifies: {proven}")
+    if domain_init:
+        # The declaration's remaining setup step, named
+        # in the act (GR #1834): the initialization —
+        # the domain schema stood on the deployment's
+        # Postgres database, each watched repo populated
+        # where it stands unpopulated, the read layer
+        # applied — is the setup act's, performed by
+        # the operator's populate command at stand-up,
+        # in the form the new-server case takes. No
+        # serve start performs any part of it: the serve
+        # that follows polls the state the initialization
+        # stood, and a database it has not reached is the
+        # setup act's unfinished business, met by the
+        # populate command's own refusal or readiness —
+        # never by the serve quietly populating it.
+        lines.append("")
+        lines.append("Domain layer: this deployment serves on the domain layer.")
+        lines.append("Its data stands by the setup act's initialization, not by")
+        lines.append("any serve start — run it once, at stand-up:")
+        lines.append(f"  gameright signal populate --deployment {base}")
+        lines.append("The serve then polls the state the initialization stood.")
     if guided:
         first = GUIDED_LOCAL_AGENT if GUIDED_LOCAL_AGENT in issued else sorted(issued)[0]
         lines.append("")
@@ -421,7 +502,8 @@ def run_setup(
         lines=lines,
         status="PASS" if proven else "FAIL",
         fields={"ok": proven, "seq": seq, "agents": sorted(issued), "root": str(base),
-                "journal_backend": backend, "guided": guided},
+                "journal_backend": backend, "guided": guided,
+                "domain_init": bool(domain_init)},
     )
 
 

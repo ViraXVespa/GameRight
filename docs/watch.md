@@ -168,6 +168,128 @@ The routine main-moved case never reaches a human. The endpoint
 the act is the desk-run command the transition triggers, the same
 shape as the `reconcile` fallback.
 
+## Red, generated stale: main moved
+
+A settled-red PR whose only failing check is the generated-surfaces
+job (`generated` — the one verify-only read over every declared
+surface) has its own named transition, when a second fact stands
+beside the verdict: the base moved under the head (issue #1846).
+
+```json
+{"kind": "watch-event", "version": 1, "repo": "OWNER/REPO", "pr": 42,
+ "head_sha": "…", "verdict": "red", "mergeable": "clean",
+ "transition": "generated-stale",
+ "title": "red, generated stale: main moved",
+ "remedy": "the reconciler merges the base branch in, regenerates the generated surfaces over the merged tree, re-derives the baselines at landing, reads the composed tree with the verify read, pushes, and lets a fresh CI round settle on the reconciled head",
+ "base_head": "…", "merge_base": "…",
+ "destination": "main-desk", "source": "reconcile",
+ "fired_at": "2026-12-14T…Z"}
+```
+
+The verdict alone cannot carry the condition: a PR can stand red on
+the generated check by its own hand, with no landing anywhere near
+it, and that red is the author's to cure. So the condition is
+completed by a read, in the label-staleness pattern — the **base
+fact**: the head's merge-base with the base and the base's standing
+head, from the host's compare read, saved in the watcher's own
+shape (`{head_sha, base_head, merge_base}`) and noted through the
+reconcile path (`watch reconcile --base-fact FILE`). The transition
+fires when the triple completes — the red fired, the failing set
+exactly the generated check, and the fact showing
+`merge_base != base_head` — whichever of the settle or the read
+lands second, and at most once per head. A head the reconciler
+produced is excluded: its red flags as `red-on-reconciled`, and the
+act never answers its own product. No fact is noted on the webhook
+path, so the condition never completes there; the reconcile path —
+the Actions form's driver, which reads the compare per evaluated
+PR — is where it fires.
+
+**The transition is a trigger, not a flag** — the same act, in its
+generated form. `watch reconcile-act` serves it on a clean or a
+conflicting PR (the green-unmergeable road keeps its own live gate:
+a PR no longer conflicting is a plain no-op there), with three
+differences the transition carries:
+
+1. the registry surfaces are regenerated over the merged tree on
+   every such act, not only when the merge conflicted on them — a
+   clean merge can compose a catalog that stands stale against the
+   merged sources, and its freshness is the act's office either
+   way;
+2. the composed tree is read by the verify read itself
+   (`gameright setup verify`, the generated check's own read)
+   before anything pushes — a tree that still stands stale pushes
+   nothing and flags `generated-still-stale`, naming the surfaces
+   the read names; a verify read that cannot judge flags
+   `content-conflict` with its refusal;
+3. the act's record on the PR names the transition and the landing
+   that caused it — the base head the merge brought in, against
+   the merge-base the head stood at — and the `reconciled` event
+   carries the trigger that fired it.
+
+The rest of the act is the standing one: the merge-in with its
+derived-conflict machinery, the baselines re-derived at landing
+against the union of the two landings' claims, the label
+correction, the ledger assembly, the push, the record. The routine
+landing-moved case never reaches a human; only a genuine conflict
+— a merge that does not compose, a derivation that refuses, a tree
+the verify read still judges stale — names itself, as a flag, with
+its reason.
+
+## Waiting, conflicted: main moved
+
+A PR still waiting on its checks — no verdict stands fired for its
+head — standing conflicting has its own named transition (issue
+#1576). Until it stood, the state derived nothing at all for such a
+PR: the green-unmergeable pair needs the green, a settled red
+carries the mergeable fact as a field and wakes on the red, and the
+PR's required checks can stand pending behind the conflict
+indefinitely — the card's specimen stood with 21 required checks
+pending, its conflict visible only to a human opening the PR.
+
+```json
+{"kind": "watch-event", "version": 1, "repo": "OWNER/REPO", "pr": 42,
+ "head_sha": "…", "verdict": "", "mergeable": "conflicting",
+ "transition": "waiting-conflicted",
+ "title": "waiting, conflicted: main moved",
+ "remedy": "the reconciler merges the base branch in, regenerates the generated surfaces over the merged tree, re-derives the baselines at landing, reads the composed tree with the verify read, pushes, and lets a fresh CI round settle on the reconciled head",
+ "destination": "main-desk", "source": "reconcile",
+ "fired_at": "2026-12-14T…Z"}
+```
+
+The condition completes at the watcher's read doors, in the
+label-staleness pattern — a mergeable read that finds the head
+waiting: check activity standing for the head (its runs recorded,
+settled or not), the fact `conflicting`, and no verdict fired for
+the head. The doors are the `pull_request` delivery (its fact
+judged against the activity the state already stands), the
+reconcile read (`watch reconcile --pr-read`, its own runs the
+activity), and no other: the per-delivery settle path never judges
+it, so a head mid-settle is spoken for by its verdict alone, and a
+fact that arrives ahead of the head's checks fires nothing until a
+read finds the head waiting. Once a verdict fires for the head the
+verdict family owns it — a green landing while the head still
+stands conflicting fires green-unmergeable as it always has, and
+the waiting fire does not consume the head before it. Dedup is per
+(repo, PR, head, condition): a re-read at the same head fires
+nothing; a new head is a new condition.
+
+**The transition is a trigger, not a flag** — the same act, in its
+waiting form. `watch reconcile-act` serves it in the
+generated-stale form's course (the registry regeneration over the
+merged tree on every act, the verify read before the push), since
+its conflict classes are the same family: the routine mechanical
+case — generated surfaces, baselines, labels — is repaired in
+place and a fresh CI round settles on the reconciled head; a
+content conflict the merge cannot take cleanly flags
+`content-conflict` to the holder through the act, so the holder is
+woken with the conflict named either way. The act serves a
+transition that stands fired — a bare PR read in the act's hand
+fires nothing — and keeps the live gate: a PR no longer
+conflicting is a plain no-op, an unreadable mergeable fact stands
+the act down without counting a failure. The record names the
+transition and the landing that caused it, as the generated form's
+does.
+
 ## The landing queue: order, and whose a red is
 
 The watcher reconciles; it never stated the order
@@ -285,7 +407,10 @@ only when the landing regeneration refuses it, and a code-map
 conflict whose rows' prose outside the ticks differs lands
 here too, as does a landing sync that refuses),
 `baseline-beyond-growth` (a landing re-derivation the owning
-check's save refused), `red-on-reconciled` (checks settling red on a
+check's save refused), `generated-still-stale` (a
+generated-stale act whose composed tree the verify read still
+judges stale after the merge-in and regeneration — the
+surfaces it names stand in the issue), `red-on-reconciled` (checks settling red on a
 head the reconciler produced), and
 `repeated-reconciliation-failure` (the act has failed twice on the
 same PR; it is not retried automatically). Flags dedup per (repo,

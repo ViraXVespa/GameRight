@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/roadmapcheck.py"
+  },
+  "after": [
+    "2502a359d5add3990ea76ce2da6245e2a0996ac27d01d5c1242f89c262c43c7f"
+  ],
+  "entry": null
+}

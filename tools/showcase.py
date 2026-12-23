@@ -3962,6 +3962,19 @@ window.addEventListener("popstate", () => {
 // gap — stands recorded in docs/signal.md and on #1173's
 // face; this table is its page form, in census order.
 //
+// The census is the journal lives' row source (GR #1860):
+// their served records carry no standing triggers table,
+// and the census is the identity set those lives state.
+// The domain life's rows come from the served document's
+// standing table instead — the record states them
+// (domainToRecord) and every trigger surface reads them
+// through triggerRows() — so in the deployment's standing
+// life this array is read by no surface: the counter, the
+// panel, and the scene's points all state the table's
+// rows, and the census's 31 journal-era entries no longer
+// stand as the page's trigger count against the table's
+// own rows.
+//
 // A trigger's firing is a `trigger.fired` event in the
 // journal (the type normalized: "trigger fired") whose refs
 // carry the trigger's key and its outcome — delivered,
@@ -4213,6 +4226,20 @@ const TRIGGERS = [
 // three reads (#1260) — so a trigger's state is one fold's
 // output under either life, never two derivations.
 let currentEvidence = null;
+// The trigger rows the surfaces read (GR #1860): the
+// standing table's rows where the record carries them —
+// the domain life's record states them from the served
+// document's triggers member (domainToRecord) — and the
+// census below where it does not: the journal lives'
+// served records carry no standing table, and their rows
+// are the census, as they stood. One source per life,
+// read through this one accessor by the counter, the
+// panel, and the scene's points alike, so the three can
+// never state different trigger sets again.
+let currentTriggerRows = null;
+function triggerRows() {
+  return currentTriggerRows || TRIGGERS;
+}
 function triggerEvidence(events) {
   const webhooks = new Map();
   let reported = null;
@@ -4302,14 +4329,38 @@ function stateJournal(j, windowEvents) {
     lastHour: j.lastHour || 0,
     latest: j.latest || null, kinds: j.kinds || [] };
 }
+// A standing row's last firing, folded from the row's own
+// marks (GR #1860): the layer's trigger_fires are failed
+// firings, so the row's last firing is its later mark —
+// its last success where a success stands at or after its
+// last failed firing (the trigger stands, its latest act
+// delivered), else its last failed firing. A row carrying
+// neither mark has never fired. The adapter's evidence
+// fold reads the same marks the same way, so the panel,
+// the point, and the evidence cannot disagree.
+function standingFiring(row) {
+  if (row.lastSuccessAt && (!row.lastFireAt ||
+      row.lastSuccessAt >= row.lastFireAt)) {
+    return { at: row.lastSuccessAt, outcome: "delivered",
+      detail: "" };
+  }
+  if (row.lastFireAt) {
+    return { at: row.lastFireAt, outcome: "failed",
+      detail: "" };
+  }
+  return null;
+}
 // One trigger row's last firing, folded from the evidence:
 // the latest of its firing events and, where the census
 // names one, its payload evidence (see the table's head
 // comment). A firing's `at` stands in the envelope's own
 // terms (epoch seconds as served) — the page's time helpers
 // convert at the boundary, as they do for every event the
-// page folds.
+// page folds. A standing row folds from its own marks
+// (standingFiring): the table states its firings directly,
+// and no evidence fold stands between the row and its card.
 function triggerFiring(row, ev) {
+  if (row.standing) return standingFiring(row);
   let best = null;
   const take = (at, outcome, detail) => {
     const ms = tsMs(at);
@@ -4368,8 +4419,26 @@ function triggerSection(row, ev, now) {
   if (f && f.detail) {
     sec.appendChild(el("div", "tdetail", f.detail));
   }
-  sec.appendChild(el("div", "tcad", row.cadence));
-  sec.appendChild(el("div", "troute", row.routing));
+  // A standing row's failed firings stand on the row
+  // itself (GR #1860): the count the table carries, in
+  // the panel's plain words — the row's own failure
+  // record, stated where its state is stated.
+  if (row.standing && row.failedFires) {
+    sec.appendChild(el("div", "tdetail",
+      row.failedFires + (row.failedFires === 1
+        ? " failed firing" : " failed firings")));
+  }
+  // The census's prose lines stand only where the row
+  // carries them: a standing row carries no cadence or
+  // routing prose, and the card invents none for it —
+  // the card states what the row carries, and where the
+  // record does not state a field the card is silent.
+  if (row.cadence) {
+    sec.appendChild(el("div", "tcad", row.cadence));
+  }
+  if (row.routing) {
+    sec.appendChild(el("div", "troute", row.routing));
+  }
   if (row.note) sec.appendChild(el("div", "tnote", row.note));
   return sec;
 }
@@ -4396,7 +4465,7 @@ function renderTriggers(feed) {
   const wrap = el("div", "triggerswrap");
   wrap.appendChild(el("div", "trigtitle", "Triggers"));
   const grid = el("div", "triggers");
-  for (const row of TRIGGERS) {
+  for (const row of triggerRows()) {
     grid.appendChild(triggerSection(row, ev, now));
   }
   wrap.appendChild(grid);
@@ -4405,11 +4474,14 @@ function renderTriggers(feed) {
 // The triggers in the graph (GR #1233; the Author's form,
 // 2026-12-18: "Like... More points in the graph."): the
 // triggers stand in the scene's graph, in the GPU lane's
-// own form — one point per censused trigger, standing at
+// own form — one point per trigger row, standing at
 // the place its function belongs (GR #1343: the homes
 // are stated at TRIG_CHAINS) — integrated into the main
 // area as points of the one scene, not as a construct
-// placed in it. Each point's label carries its routing
+// placed in it. In the domain life the rows are the
+// standing table's and the points stand as its own chain
+// (GR #1860, standingTriggerPoints); the homes are the
+// journal lives' geography. Each point's label carries its routing
 // class in its own line (nodeGroup), so the geography
 // and the label state the same routing fact. A point's
 // state is the panel fold's state (triggerState) read in
@@ -4535,9 +4607,13 @@ function triggerSceneState(row, f, now) {
 // points stand in the order above — the chain's own
 // order, the story the geography tells; the panel cards
 // keep the census order, as the record's form. Each
-// point carries its census row, its last firing, and
+// point carries its row, its last firing, and
 // its scene state, so the drawing, the state read, and
-// the flyout all read one record.
+// the flyout all read one record. In the domain life the
+// rows are the standing table's and the points stand as
+// the table's own chain (standingTriggerPoints, GR
+// #1860); the homes and chains stated here are the
+// journal lives' geography.
 const TRIG_CHAINS = [
   ["router-listen", "router-timers", "board-reconciler",
     "figure-reconciler"],
@@ -4567,7 +4643,7 @@ function triggerPoint(row, ev, now) {
 }
 function censusPoints(match, ev, now) {
   const out = [];
-  for (const row of TRIGGERS) {
+  for (const row of triggerRows()) {
     if (match(row)) out.push(triggerPoint(row, ev, now));
   }
   return out;
@@ -4595,7 +4671,7 @@ function deskTriggerPoints(deskName, events, now) {
 function triggerChains(events, now) {
   const ev = currentEvidence || triggerEvidence(events || []);
   const byKey = new Map();
-  for (const row of TRIGGERS) {
+  for (const row of triggerRows()) {
     if (!byKey.has(row.key)) byKey.set(row.key, []);
     byKey.get(row.key).push(row);
   }
@@ -4637,11 +4713,35 @@ function rootTriggerPoints(events, now) {
 function laneTriggerPoints(events, now) {
   const ev = currentEvidence || triggerEvidence(events || []);
   const out = [];
-  for (const row of TRIGGERS) {
+  for (const row of triggerRows()) {
     if (!LANE_TRIGGER_KEYS.includes(row.key)) continue;
     out.push(triggerPoint(row, ev, now));
   }
   return out;
+}
+// The standing table's points (GR #1860): in the domain
+// life the scene's trigger points derive from the served
+// document's rows, as the counter and the panel do — the
+// census's homes and chains are journal-era geography (a
+// desk's webhook, the lane's poller, the chains' stated
+// order) with no standing-table counterpart, and no
+// geography is invented for the rows here. The rows stand
+// as one chain of the chain's own off the root, in the
+// table's order — the form the journal point stands down
+// from in this life (GR #1818): the chain terminates at
+// the layer's own rows. Each point's state is its row's
+// own fold (standingFiring, through triggerPoint), so a
+// point and its panel card state the same standing.
+function standingTriggerPoints(events, now) {
+  const ev = currentEvidence || triggerEvidence(events || []);
+  let head = null, tail = null;
+  for (const row of triggerRows()) {
+    const n = triggerPoint(row, ev, now);
+    if (!head) head = n;
+    if (tail) tail.children.push(n);
+    tail = n;
+  }
+  return head ? [head] : [];
 }
 // The board views' derivations (GR #1351, restored from
 // the page's own history — the interim page's sections
@@ -4811,7 +4911,7 @@ function boardTap(key) {
 // flat when there is nothing to monitor); the others
 // carry their name and their panel's headline count —
 // the work in hand's workers, the open issues standing,
-// the trigger census. A widget's tap is the panel act
+// the standing triggers. A widget's tap is the panel act
 // (widgetTap): it opens its panel, and while its panel
 // stands the tap is Back.
 function renderWidgets(values, series, folded, now) {
@@ -4843,7 +4943,13 @@ function renderWidgets(values, series, folded, now) {
       count = prep ? prep.open : views.open.length;
       b.dataset.identity = "board";
     } else {
-      count = TRIGGERS.length;
+      // The triggers' number is the standing rows' count
+      // (GR #1860): the table's own extent in the domain
+      // life, the census's in the journal lives — the
+      // same rows the panel states, read through the one
+      // accessor, so the number and the panel agree by
+      // construction.
+      count = triggerRows().length;
       b.dataset.identity = "triggers";
     }
     b.style.setProperty("--mc", hue);
@@ -5104,6 +5210,8 @@ function render(feed) {
   currentEvidence = feed.state
     ? stateEvidence(feed.state.triggers)
     : triggerEvidence(events);
+  currentTriggerRows = (feed.state && feed.state.triggers &&
+    feed.state.triggers.rows) || null;
   currentJournal = feed.state
     ? stateJournal(feed.state.journal, feed.state.windowEvents)
     : journalEvidence(events, feed.journalTotal);
@@ -5629,8 +5737,13 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       // poller stands in the lane's (the homes and their
       // reasons are stated at TRIG_CHAINS). The triggers
       // layer switch governs them as a class (GR #1344):
-      // switched off, no point stands in any home.
-      if (depthLevel >= 3 && layerOn.triggers) {
+      // switched off, no point stands in any home. The
+      // homes are the census's geography: where the
+      // record carries the standing table's rows (GR
+      // #1860), no census point homes in a desk — the
+      // rows stand as the chain's own, below.
+      if (depthLevel >= 3 && layerOn.triggers &&
+          !currentTriggerRows) {
         for (const p of deskTriggerPoints(d.name,
             events || [], now || Date.now())) {
           // The point's home, for its drawn link: the
@@ -5700,8 +5813,11 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       // triggers switch governs it (GR #1344): triggers
       // off leaves the lane standing without its point;
       // lanes off — or the GPU chain's own switch off
-      // (GR #1464) — takes the point with its home.
-      if (layerOn.triggers) {
+      // (GR #1464) — takes the point with its home. The
+      // poller's home is census geography likewise (GR
+      // #1860): where the record carries the standing
+      // rows, the lane stands without a census point.
+      if (layerOn.triggers && !currentTriggerRows) {
         for (const p of laneTriggerPoints(events || [], now)) {
           byId.set(p.id, p);
           gn.children.push(p);
@@ -5747,15 +5863,30 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       byId.set(n.id, n);
       for (const c of n.children) register(c);
     };
-    for (const head of triggerChains(events || [], at)) {
-      register(head);
-      head.chainOwn = true;
-      root.children.push(head);
-    }
-    for (const p of rootTriggerPoints(events || [], at)) {
-      byId.set(p.id, p);
-      p.chainOwn = true;
-      root.children.push(p);
+    // Where the record carries the standing table's rows
+    // (GR #1860), the rows stand as the chain's own in
+    // the census chains' place — one chain in the table's
+    // order, stated at standingTriggerPoints — and no
+    // census chain or root point stands beside them: one
+    // generation of the scene's triggers, never two.
+    if (currentTriggerRows) {
+      for (const head of standingTriggerPoints(
+          events || [], at)) {
+        register(head);
+        head.chainOwn = true;
+        root.children.push(head);
+      }
+    } else {
+      for (const head of triggerChains(events || [], at)) {
+        register(head);
+        head.chainOwn = true;
+        root.children.push(head);
+      }
+      for (const p of rootTriggerPoints(events || [], at)) {
+        byId.set(p.id, p);
+        p.chainOwn = true;
+        root.children.push(p);
+      }
     }
     // The journal's own point (GR #1515) stands with
     // the Author's point as the chain's own (GR #1461):
@@ -6790,6 +6921,26 @@ function ciMark(n) {
   g.appendChild(svgEl("circle", { "class": "bangdot", cy: 2.7, r: 1.05 }));
   return g;
 }
+// The quiet duration a stale flag states (GR #1891):
+// the span from the seat's last-movement stamp to the
+// drawing's moment, in the viewer's units — minutes
+// under the hour, hours and minutes under the day,
+// days and hours past it — so the flag reads as the
+// measure it is, its basis attached. No stamp, no
+// suffix: the bare flag stands as it stood, the page
+// stating what the layer states and no more.
+function quietSuffix(staleSince) {
+  const since = tsMs(staleSince);
+  if (!since) return "";
+  const mins = Math.max(0, Math.floor((Date.now() - since) / 60000));
+  if (mins < 1) return ", quiet under a minute";
+  if (mins < 60) return ", quiet " + mins + "m";
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return ", quiet " + hours + "h " + (mins % 60) + "m";
+  return ", quiet " + Math.floor(hours / 24) + "d " +
+    (hours % 24) + "h";
+}
+
 function nodeGroup(n) {
   const st = nodeState(n);
   // The working state (#951, the Author's direction of
@@ -6826,8 +6977,12 @@ function nodeGroup(n) {
   // #1270): the point names where its firing goes in its
   // own label — the route line under its name, drawn
   // below — as it names its state there.
+  // A standing row carries no route word (GR #1860):
+  // its aria states its name and its state alone, as
+  // its panel card does — no route is invented for it.
   const aria = n.kind === "trigger"
-    ? n.label + " — " + n.trig.row.route + " — " + st.word
+    ? n.label + (n.trig.row.route
+        ? " — " + n.trig.row.route : "") + " — " + st.word
     : n.label + " — " + st.word;
   const g = svgEl("g", {
     "class": "tnode" + (st.cls === "blocked" ? " blocked" : "") +
@@ -6860,9 +7015,13 @@ function nodeGroup(n) {
   if (staleW) {
     // The aged standing (GR #1365): the node stands in the
     // graph dimmed under a dashed halo — present, visibly
-    // not running — and names its state to the reader.
+    // not running — and names its state to the reader,
+    // with the quiet duration from its stamp standing
+    // beside the name (GR #1891): the flag states its
+    // basis, a duration, never a verdict standing alone.
     g.setAttribute("data-stale", "1");
-    g.setAttribute("aria-label", aria + " — stale");
+    g.setAttribute("aria-label",
+      aria + " — stale" + quietSuffix(n.w.staleSince));
   }
   if (flagW) {
     // The flag stop (GR #1693): the node stands in the
@@ -7134,7 +7293,7 @@ function nodeGroup(n) {
         g.appendChild(rt);
       });
     }
-    if (n.kind === "trigger") {
+    if (n.kind === "trigger" && n.trig.row.route) {
       // The point's routing, on the graph itself (#1270;
       // the Author's question of 2026-12-18 18:42 CST:
       // "What good does it do me to state their routing
@@ -7147,6 +7306,9 @@ function nodeGroup(n) {
       // class's carrier, not prose: it stands at every
       // scale the fit deals (the name's second line, the
       // prose-like line, thins before it ever would).
+      // A standing row carries no route (GR #1860), and
+      // no line stands for it: the point's label is its
+      // name and its state, as its card's is.
       const rt = svgEl("text", { "class": "tlabel route",
         x: n.x, y: n.y + 27 + nameLines.length * 14 + 2 });
       rt.textContent = n.trig.row.route;
@@ -7829,7 +7991,11 @@ function flowRowFor(e) {
   const key = e.refs && e.refs.trigger;
   if (!key) return null;
   let match = null;
-  for (const row of TRIGGERS) {
+  // The flow's row match reads the surfaces' one source
+  // (GR #1860): a firing names its trigger against the
+  // rows the page stands — the standing table's rows in
+  // the domain life, the census in the journal lives.
+  for (const row of triggerRows()) {
     if (row.key !== key) continue;
     if (!row.repo) { match = row; break; }
     if (e.repo && shortRepo(e.repo) === row.repo) {
@@ -9105,14 +9271,18 @@ function domainToRecord(state, data) {
   // A claim is the item's standing tie to its holder: the
   // item stands with the holder's name and desk whether or
   // not the holder still stands — desk-level work in hand,
-  // in the fold's own terms.
+  // in the fold's own terms. A finished holder stands
+  // outside the current set the document carries (GR
+  // #1843), so its desk rides the issue row itself, stated
+  // there beside its name.
   for (const i of state.issues || []) {
     if (!i.is_claimed || i.claimed_by == null) continue;
     const it = addItem(i, "issue");
     const holder = byId.get(i.claimed_by);
     it.worker = holder ? holder.name
       : (i.claimed_by_name || null);
-    it.desk = holder ? holder.desk_name : null;
+    it.desk = holder ? holder.desk_name
+      : (i.claimed_by_desk_name || null);
   }
   const stops = new Map();
   for (const f of state.flag_stops || []) {
@@ -9162,7 +9332,13 @@ function domainToRecord(state, data) {
         }
       }
     }
-    let last = null;
+    // The seat's last movement is the row's own stamp
+    // (GR #1891): the layer states it on every row, and
+    // the record takes it from there — the held items'
+    // latest stands as the fallback for a document
+    // whose layer does not carry the stamp, and as the
+    // later of the two where both stand.
+    let last = w.last_movement || null;
     for (const k of held) {
       const t = items[k] && items[k].latest;
       if (t && (!last || t > last)) last = t;
@@ -9269,12 +9445,33 @@ function domainToRecord(state, data) {
     fired.push({ key: t.name, at: t.last_fire_at,
       outcome: ok ? "delivered" : "failed" });
   }
+  // The standing rows themselves, stated beside their
+  // evidence (GR #1860): the counter, the Triggers panel,
+  // and the scene's trigger points read the table's rows
+  // in this life — never the page's baked census, whose
+  // count stood at 31 against the table's 8 while the
+  // page stated it as the triggers' number. A row states
+  // what the table carries: its name, its last failed
+  // firing and its count of them (the layer's
+  // trigger_fires are failed firings, each carrying its
+  // error), and its last success. The trigger's config
+  // is its machinery's, not its standing, and the record
+  // does not carry it into the panel's terms.
+  const standingRows = [];
+  for (const t of state.triggers || []) {
+    standingRows.push({ key: t.name, name: t.name,
+      standing: true,
+      lastFireAt: t.last_fire_at || null,
+      lastSuccessAt: t.last_success_at || null,
+      failedFires: t.failed_fires || 0 });
+  }
   let openWorkers = 0;
   for (const k of Object.keys(workers)) openWorkers += 1;
   return { items, workers, desks, gpu,
     counts: { workers: openWorkers,
       desks: Object.keys(desks).length },
-    triggers: { fired, webhooks: {}, reported: null },
+    triggers: { fired, webhooks: {}, reported: null,
+      rows: standingRows },
     figures: state.figures || {},
     // The monitors' series, as the serve states it
     // (GR #1818, the truth pass): the answer carries
@@ -10138,9 +10335,17 @@ function renderBoardPrepared(now) {
   const children = [tabs, filters];
   const rows = boardRowsPrepared();
   if (rows === null) {
+    // The state this page was served carries no
+    // completed-work member (GR #1827): the empty line
+    // states that state's shape — the member the tab
+    // reads (GR #1786's work_records) stands landed,
+    // and a state without it is an older or partial
+    // serving, stated as such rather than as a panel
+    // still to land.
     children.push(el("div", "bempty",
-      "The read layer carries no completed-work panel yet — " +
-      "the tab reads it when it lands (GR #1786)."));
+      "This state carries no completed-work member — " +
+      "the tab reads the completed work from the state " +
+      "where it stands."));
     slot.replaceChildren(...children);
     return;
   }

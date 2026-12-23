@@ -74,7 +74,10 @@ class JobFailedFeed(unittest.TestCase):
         self.assertEqual(wake.desk, FALLBACK_DESK)
         self.assertFalse(wake.attributed)
         self.assertEqual(wake.receiver, "orchestrator")
-        self.assertIn("unattributed", wake.summary)
+        self.assertEqual(
+            wake.summary,
+            "GPU job failed: the pilot render (failed: boom) "
+            "(unattributed — the job names no desk; routed to main)")
 
     def test_finished_job_plans_no_wake(self):
         self.assertIsNone(plan_wake(job_failed(type="gpu.job_finished")))
@@ -143,6 +146,25 @@ class SuccessorFeed(unittest.TestCase):
         self.assertIn("GR #1400", wake.refs["successor"])
         self.assertEqual(wake.refs["successor_owner"], "GameRight")
         self.assertTrue(wake.attributed)
+
+    def test_an_unattributed_finish_names_no_desk(self):
+        event = {
+            "type": "worker.finished",
+            "event_id": "ev-fin-5",
+            "source_key": "runtime:w-2:finished:11",
+            "summary": "Worker w-2 finished GameRight#1309",
+            "refs": {},
+        }
+        face = ["Successor declaration (§4.2): GR #1400, on-finish"]
+        wake = plan_wake(event, face_texts=face)
+        self.assertIsNotNone(wake)
+        self.assertEqual(wake.desk, FALLBACK_DESK)
+        self.assertFalse(wake.attributed)
+        self.assertEqual(
+            wake.summary,
+            "Worker w-2 finished GameRight#1309; "
+            "the declared next item is GR #1400, on-finish "
+            "(unattributed — the finish names no desk; routed to main)")
 
     def test_a_standing_order_declaration_carries_the_head(self):
         event = {

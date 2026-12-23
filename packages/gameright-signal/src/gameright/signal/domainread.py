@@ -137,6 +137,71 @@ exactly as long as its wait stands, by construction:
 the flag is a column on the row the panel already
 composes, and the entry is a row in the panel beside
 it. No second surface carries the wait.
+
+The wake surface (GR #1855) stands in the
+composition in the same form: the wake panel carries
+the orchestrator's wake rows as they stand — class,
+subject, the named row's ref, the refs the
+occasioning write carried, the disposition the row
+ended in or its standing open — and the composed
+document carries the panel as its ``wake_entries``
+member. The wake itself stands nowhere here: it is
+the notice on the wake channel, and this layer
+carries only the record it ends in, as the card's
+correction states.
+
+The current set (GR #1843): the composed document's
+workers member and the workers panel carry the
+current set alone — ``standing_current_workers``, the
+standing workers whose standing is not finished. A
+finished worker dissolves out of the composition at
+its finish's refresh; the current set is the open
+set, with the died standing beside the open (the
+launcher's death is its own standing, consumed where
+it stands by the noticing and the revival rule — it
+dissolves on its own disposition, never on the
+finish's key). The dissolution is a composition act,
+not a deletion: the finished record stands whole in
+the workers table and its versions in the history
+twin, and ``standing_workers`` stands unfiltered
+beneath the current set as the by-id composition —
+the holder joins, the merged-PR routing, the claims
+read and the relay's desk membership read a finished
+row's desk and name off it, for claims and routings
+whose holder has finished are standing facts of the
+record, not members of the current set. What the
+page's fold needs of a finished holder — its desk,
+for a claimed item whose holder no longer stands in
+the scene — the issue's own member carries instead:
+``standing_issues`` states the holder's desk beside
+its name (``claimed_by_desk_name``), read off the
+same by-id composition.
+
+The stamp and the refresh's survival (GR #1891):
+the worker row carries its last movement on every
+row — ``last_movement``, the newest trace the
+movements view reads — not only under the stale
+mark, so the flag's basis stands on the row beside
+the flag and a consumer prices the quiet as the
+duration it is, from the stamp, never as a verdict
+standing alone. And the refresh that recomposes
+this state is built to survive its own occasions:
+a panel the database refuses because it does not
+stand at that moment — the read layer's own
+re-application drops and recreates panels as a
+standing, lawful act — defers, its cycle's record
+naming the deferral, and the keys that drove the
+cycle stand pending until a refresh completes
+whole; the serve's refresher loop re-stands its
+ear after any failure of the cycle, and refreshes
+on the stand, because notices fired while no ear
+stood are lost by the channel's nature. The census
+defect this cured stood in the open on the card:
+the prepared state froze at one re-application
+while the tables and the plain views read
+truthfully on, and one document priced the house
+wrong in both directions at once — living seats
+absent, a finished seat standing.
 """
 
 from __future__ import annotations
@@ -173,6 +238,7 @@ NOTIFIED_TABLES: tuple[str, ...] = (
     "deliveries",
     "reconciler_corrections",
     "relay_entries",
+    "wake_entries",
 )
 
 #: The stale age (GR #1365's weighing, carried into
@@ -221,6 +287,24 @@ def _notify_trigger(table: str) -> str:
 # question. The relations a surface draws, though,
 # stand in standing_relations, read from the
 # assignments table that dictates them.
+#
+# standing_groupings is the layer's grouping view
+# (GR #1826, the Author's ruling of 2026-12-22): a
+# prepared grouping assignment is authored once, on
+# the board — an umbrella issue whose sub-issues are
+# the grouping's members, triage's standing family
+# form — and the write side already derives the
+# parentage and the labels from that record, one-way,
+# exactly as it derives the issues themselves. The
+# view composes the projection the seat-refill draw
+# reads: one row per umbrella, its members counted by
+# standing, and its readiness read off its own record
+# — the umbrella carrying triage's unready naming
+# (the label grouping:unready, domainassign's word)
+# stands unready; its absence is the prepared
+# standing. No grouping is authored in this layer;
+# the view derives, and the board remains the one
+# source of truth.
 
 _PANEL_VIEWS: tuple[tuple[str, str], ...] = (
     (
@@ -300,11 +384,30 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        (w.direction_relay_id IS NOT NULL) AS direction_requested,
        w.exit_state,
        mv.stale,
-       CASE WHEN mv.stale THEN mv.last_movement END AS stale_since
+       CASE WHEN mv.stale THEN mv.last_movement END AS stale_since,
+       mv.last_movement
 FROM workers w
 JOIN roots r ON r.worker_id = w.id
 JOIN workers d ON d.id = r.desk_id
 JOIN standing_worker_movements mv ON mv.worker_id = w.id""",
+    ),
+    (
+        # The current set (GR #1843): the standing
+        # workers the composed current state carries —
+        # every standing but the finished. A finished
+        # worker dissolves out of the composition; the
+        # died stand beside the open until their own
+        # disposition. standing_workers stands whole
+        # beneath this view as the by-id composition
+        # the joins read (the holder's desk, a merged
+        # PR's worker, the relay's desk membership):
+        # those derivations name finished rows for
+        # standing facts, and are not the current set.
+        "standing_current_workers",
+        """CREATE OR REPLACE VIEW standing_current_workers AS
+SELECT *
+FROM standing_workers
+WHERE standing <> 'finished'""",
     ),
     (
         "standing_relay_entries",
@@ -322,6 +425,45 @@ JOIN workers t ON t.id = e.target_worker_id
 LEFT JOIN workers a ON a.id = e.answered_by""",
     ),
     (
+        # The orchestrator's wake surface (GR #1855):
+        # the wake rows as they stand — each entry's
+        # class, its subject in plain words, the row it
+        # names stated as its natural ref beside its
+        # key, the refs the occasioning write carried,
+        # and its disposition, with the standing rows
+        # (no disposition yet) marked open. The panel
+        # is the record main's retriage cites; the wake
+        # itself is the channel's notice, and stands
+        # nowhere in this layer.
+        "standing_wake_entries",
+        """CREATE OR REPLACE VIEW standing_wake_entries AS
+SELECT e.id, e.kind, e.subject,
+       e.issue_id,
+       CASE WHEN i.id IS NOT NULL THEN
+           ir.owner || '/' || ir.name || '#' || i.number END
+           AS issue_ref,
+       e.pull_request_id,
+       CASE WHEN p.id IS NOT NULL THEN
+           pr.owner || '/' || pr.name || '#' || p.number END
+           AS pull_request_ref,
+       e.worker_id, w.name AS worker_name,
+       e.relay_id, e.refs, e.entered_at,
+       e.disposition, e.disposition_reason, e.disposed_at,
+       (e.disposition IS NULL) AS open
+FROM wake_entries e
+LEFT JOIN issues i ON i.id = e.issue_id
+LEFT JOIN repositories ir ON ir.id = i.repository_id
+LEFT JOIN pull_requests p ON p.id = e.pull_request_id
+LEFT JOIN repositories pr ON pr.id = p.repository_id
+LEFT JOIN workers w ON w.id = e.worker_id""",
+    ),
+    (
+        # The holder's desk stands on the issue's own
+        # member beside its name (GR #1843): read off
+        # the by-id composition, so a claimed item
+        # whose holder has finished — and so stands
+        # outside the current set the document carries
+        # — still states the desk it was claimed under.
         "standing_issues",
         """CREATE OR REPLACE VIEW standing_issues AS
 SELECT i.id, i.repository_id,
@@ -332,10 +474,12 @@ SELECT i.id, i.repository_id,
        COALESCE((
            SELECT array_agg(l.label ORDER BY l.label)
            FROM issue_labels l WHERE l.issue_id = i.id
-       ), '{}'::text[]) AS labels
+       ), '{}'::text[]) AS labels,
+       hw.desk_name AS claimed_by_desk_name
 FROM issues i
 JOIN repositories r ON r.id = i.repository_id
 LEFT JOIN workers h ON h.id = i.claimed_by
+LEFT JOIN standing_workers hw ON hw.id = i.claimed_by
 JOIN issue_claim c ON c.issue_id = i.id""",
     ),
     (
@@ -349,6 +493,30 @@ SELECT p.id, p.repository_id,
 FROM pull_requests p
 JOIN repositories r ON r.id = p.repository_id
 LEFT JOIN workers w ON w.id = p.worker_id""",
+    ),
+    (
+        "standing_groupings",
+        """CREATE OR REPLACE VIEW standing_groupings AS
+SELECT u.id, u.repository_id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       u.number, u.title, u.state, u.milestone,
+       COALESCE((
+           SELECT array_agg(l.label ORDER BY l.label)
+           FROM issue_labels l WHERE l.issue_id = u.id
+       ), '{}'::text[]) AS labels,
+       NOT EXISTS (
+           SELECT 1 FROM issue_labels l
+           WHERE l.issue_id = u.id AND l.label = 'grouping:unready'
+       ) AS ready,
+       (count(m.id))::integer AS members,
+       (count(m.id) FILTER (WHERE m.state = 'open'))::integer
+           AS open_members,
+       (count(m.id) FILTER (WHERE m.claimed_by IS NOT NULL))::integer
+           AS claimed_members
+FROM issues u
+JOIN repositories r ON r.id = u.repository_id
+JOIN issues m ON m.parent_id = u.id
+GROUP BY u.id, r.owner, r.name""",
     ),
     (
         "standing_triggers",
@@ -573,6 +741,44 @@ SELECT c.id, c.kind, c.table_name AS "table", c.row_id,
 FROM reconciler_corrections c
 ORDER BY c.corrected_at DESC, c.id DESC""",
     ),
+    (
+        # The status packet's issue window (GR #1845).
+        # These rows are not folded into standing_state:
+        # a body does not belong on the diagnostic page.
+        # The packet reads this view directly.
+        "standing_status_issues",
+        """CREATE OR REPLACE VIEW standing_status_issues AS
+SELECT i.id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       i.number, i.title, i.state,
+       i.opened_at, i.closed_at, i.body
+FROM issues i
+JOIN repositories r ON r.id = i.repository_id""",
+    ),
+    (
+        "standing_status_pull_requests",
+        """CREATE OR REPLACE VIEW standing_status_pull_requests AS
+SELECT p.id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       p.number, p.title, p.state,
+       p.opened_at, p.merged_at,
+       COALESCE((
+           SELECT array_agg(f.path ORDER BY f.path)
+           FROM pull_request_files f
+           WHERE f.pull_request_id = p.id
+       ), '{}'::text[]) AS files
+FROM pull_requests p
+JOIN repositories r ON r.id = p.repository_id""",
+    ),
+    (
+        "standing_status_documents",
+        """CREATE OR REPLACE VIEW standing_status_documents AS
+SELECT d.id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       d.path, d.body, d.sha, d.read_at
+FROM repo_documents d
+JOIN repositories r ON r.id = d.repository_id""",
+    ),
 )
 
 #: The one-read composition: the whole standing state
@@ -586,10 +792,13 @@ SELECT 'state'::text AS panel,
     jsonb_build_object(
         'workers', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM standing_workers v), '[]'::jsonb),
+            FROM standing_current_workers v), '[]'::jsonb),
         'issues', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
             FROM standing_issues v), '[]'::jsonb),
+        'groupings', COALESCE((
+            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+            FROM standing_groupings v), '[]'::jsonb),
         'pull_requests', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
             FROM standing_pull_requests v), '[]'::jsonb),
@@ -626,7 +835,10 @@ SELECT 'state'::text AS panel,
             FROM standing_corrections v), '[]'::jsonb),
         'relay_entries', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM standing_relay_entries v), '[]'::jsonb)
+            FROM standing_relay_entries v), '[]'::jsonb),
+        'wake_entries', COALESCE((
+            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+            FROM standing_wake_entries v), '[]'::jsonb)
     ) AS state"""
 
 # ----------------------------------------------------------------
@@ -644,11 +856,17 @@ _REFRESH_TABLE = """CREATE TABLE IF NOT EXISTS presentation_refreshes (
 #: view's name, the view it prepares, and the column
 #: its unique index stands on — the index a concurrent
 #: refresh requires, on a real column of the view.
-PANELS: tuple[tuple[str, str, str], ...] = tuple(
+PANELS: tuple[tuple[str, str, str], ...] = (
+    # The workers panel prepares the current set
+    # (GR #1843), not the whole by-id composition:
+    # its name stands in the standing form while its
+    # source is the current-set view above.
+    ("presentation_workers", "standing_current_workers", "id"),
+) + tuple(
     (f"presentation_{name.removeprefix('standing_')}", name, key)
     for name, key in (
-        ("standing_workers", "id"),
         ("standing_issues", "id"),
+        ("standing_groupings", "id"),
         ("standing_pull_requests", "id"),
         ("standing_triggers", "id"),
         ("standing_flag_stops", "id"),
@@ -660,6 +878,7 @@ PANELS: tuple[tuple[str, str, str], ...] = tuple(
         ("standing_conditions", 'condition, "table", row_id'),
         ("standing_corrections", "id"),
         ("standing_relay_entries", "id"),
+        ("standing_wake_entries", "id"),
     )
 ) + (("presentation_state", "standing_state", "panel"),)
 
@@ -693,60 +912,111 @@ def _matview(name: str, source: str, key: str) -> str:
 #: the workers panel gains the relay flag's columns,
 #: appended at its view's end as a standing view's
 #: replacement requires, and the composed document
-#: gains the relay member. A materialized view stands
-#: as first built — it has no OR REPLACE form, and a
-#: refresh recomputes its own stored query — so a
-#: build that changes a panel view's shape re-states
-#: that panel's prepared form in the same act, by
-#: name: the drop stands here in the statements, the
-#: create in :data:`PANELS` below. On a fresh database
-#: the drops are no-ops; on a standing one they are
-#: the shape change's whole adoption act, and the
-#: refresh that follows any write rebuilds the data
-#: the drop let go.
+#: gains the relay member. GR #1843 changes two more:
+#: the workers panel's source becomes the current-set
+#: view, and the issues view gains the holder's desk
+#: column at its end, so the issues panel re-states
+#: with it. A materialized view stands as first built
+#: — it has no OR REPLACE form, and a refresh
+#: recomputes its own stored query — so a build that
+#: changes a panel view's shape re-states that
+#: panel's prepared form in the same act, by name:
+#: in the read layer's acts the drop and the create
+#: stand together in the panel's own act, so the
+#: panel is never absent to a reader while it
+#: rebuilds. On a fresh database the drops are
+#: no-ops; on a standing one they are the shape
+#: change's whole adoption act, and the refresh that
+#: follows any write rebuilds the data the drop let
+#: go.
 _RESTATE_PANELS: tuple[str, ...] = (
     "presentation_workers",
+    "presentation_issues",
     "presentation_state",
 )
 
 
-#: The read layer's statements, in standing order: the
+#: The read layer's acts, in standing order: the
 #: notification machinery, the panel views, the
-#: one-read composition, the refresh's record, the
-#: shape-changed panels' re-statement drops
-#: (:data:`_RESTATE_PANELS`), and the prepared state
-#: built over the composition. The statements are
-#: idempotent re-statements, as the schema's own are
-#: — a materialized view stands as first built (it
-#: has no OR REPLACE form), its definition the view
-#: it prepares, which re-states; a panel a build
-#: reshapes is dropped and rebuilt by name, above.
-READ_STATEMENTS: tuple[str, ...] = (
-    (_NOTIFY_FUNCTION,)
-    + tuple(_notify_trigger(table) for table in NOTIFIED_TABLES)
-    + tuple(sql for _, sql in _PANEL_VIEWS)
-    + (STANDING_STATE_VIEW, _REFRESH_TABLE)
+#: one-read composition, the refresh's record — each
+#: statement its own act — and the prepared state
+#: built over the composition, one panel per act, a
+#: shape-changed panel's drop standing in its own
+#: act beside its rebuild (:data:`_RESTATE_PANELS`).
+#: The statements are idempotent re-statements, as
+#: the schema's own are — a materialized view stands
+#: as first built (it has no OR REPLACE form), its
+#: definition the view it prepares, which re-states;
+#: a panel a build reshapes is dropped and rebuilt
+#: by name, in its act.
+#:
+#: The acts are the lock shape (GR #1889): the
+#: application commits each act before the next
+#: begins, so no transaction holds one statement's
+#: locks while asking for the next's. The form this
+#: replaces — every statement in one transaction,
+#: committed once at the end — held an exclusive
+#: lock on every relation it touched across the
+#: prepared panels' builds, which on a populated
+#: corpus are the minutes; the serve's standing
+#: refresher, refreshing one panel, holds that
+#: panel's source in share while its next panel's
+#: refresh waits on a view the application already
+#: replaced inside its uncommitted transaction, and
+#: the two lock orders crossed — the database chose
+#: the application, twice, on the full re-pull's
+#: runs against the live database (GR #1889's
+#: specimens). In the acts' form a reader waiting on
+#: the act in flight holds nothing the act waits on,
+#: and the crossing has no second order to form.
+READ_ACTS: tuple[tuple[str, ...], ...] = (
+    ((_NOTIFY_FUNCTION,),)
+    + tuple((_notify_trigger(table),) for table in NOTIFIED_TABLES)
+    + tuple((sql,) for _, sql in _PANEL_VIEWS)
+    + ((STANDING_STATE_VIEW,), (_REFRESH_TABLE,))
     + tuple(
-        f"DROP MATERIALIZED VIEW IF EXISTS {name}"
-        for name in _RESTATE_PANELS
+        (
+            (
+                f"DROP MATERIALIZED VIEW IF EXISTS {name}",
+                _matview(name, source, key),
+            )
+            if name in _RESTATE_PANELS
+            else (_matview(name, source, key),)
+        )
+        for name, source, key in PANELS
     )
-    + tuple(_matview(name, source, key) for name, source, key in PANELS)
+)
+
+#: The read layer's statements, flattened from its
+#: acts in standing order — the set a reader counts;
+#: the application executes the acts, not this list.
+READ_STATEMENTS: tuple[str, ...] = tuple(
+    statement for act in READ_ACTS for statement in act
 )
 
 
 def apply_read_layer(db) -> None:
     """Stand the read layer on a Postgres connection
-    holding the domain schema: every statement in
-    :data:`READ_STATEMENTS`, in order, committed as one
-    act — a failure rolls the whole standing back. The
-    prepared state is built WITH DATA as it stands, and
-    its first refresh record stands with it, so a record
-    underlies every prepared state a surface draws. The
-    connection is the caller's; this build stands no
-    store of its own over it."""
+    holding the domain schema: the acts of
+    :data:`READ_ACTS`, in order, each committed before
+    the next begins (GR #1889) — a failure rolls its
+    own act back and leaves the acts before it
+    standing, where the one-transaction form this
+    replaces rolled the whole standing back; the
+    statements are idempotent re-statements, so a
+    re-run completes the layer, and the refresh
+    record stands only with the completed standing,
+    as it did. The prepared state is built WITH DATA
+    as it stands, and its first refresh record stands
+    with it, so a record underlies every prepared
+    state a surface draws. The connection is the
+    caller's; this build stands no store of its own
+    over it."""
     try:
-        for statement in READ_STATEMENTS:
-            db.execute(statement)
+        for act in READ_ACTS:
+            for statement in act:
+                db.execute(statement)
+            db.commit()
         db.execute(
             "INSERT INTO presentation_refreshes (keys, form)"
             " VALUES (%s, 'build')",
@@ -774,7 +1044,10 @@ def refresh_presentation(db, keys=()) -> dict:
     first and the composed state last, then the
     refresh's record standing in
     ``presentation_refreshes`` with the keys that drove
-    it. Returns the record as it stands.
+    it. Returns the record as it stands, with the
+    panels this cycle deferred named in its
+    ``deferred`` — empty when the refresh completed
+    whole.
 
     The connection must stand in autocommit: a
     concurrent refresh runs outside any transaction,
@@ -783,17 +1056,38 @@ def refresh_presentation(db, keys=()) -> dict:
     disturbed) falls back to the plain form, and the
     record names the fallback — the prepared state
     still stands current, and the record says how it
-    got there."""
+    got there. A view that does not stand at this
+    moment (undefined-table: the read layer's own
+    re-application drops and recreates the panels it
+    reshapes, and a cycle in flight across the drop
+    meets the gap) defers instead of failing the
+    cycle: the remaining panels refresh, the record's
+    form names the deferral, and the caller's pending
+    keys stand for the retry that recomposes the
+    panel when it stands again (GR #1891 — the frozen
+    census stood on a cycle this class ended)."""
     keys = sorted({str(key) for key in keys})
     form = "concurrent"
+    deferred: list[str] = []
     for name, _, _ in PANELS:
         try:
             db.execute(f"REFRESH MATERIALIZED VIEW CONCURRENTLY {name}")
         except Exception as exc:
-            if getattr(exc, "sqlstate", None) != "55000":
+            state = getattr(exc, "sqlstate", None)
+            if state == "42P01":
+                deferred.append(name)
+                continue
+            if state != "55000":
                 raise
             form = "plain"
-            db.execute(f"REFRESH MATERIALIZED VIEW {name}")
+            try:
+                db.execute(f"REFRESH MATERIALIZED VIEW {name}")
+            except Exception as exc2:
+                if getattr(exc2, "sqlstate", None) != "42P01":
+                    raise
+                deferred.append(name)
+    if deferred:
+        form = "deferred"
     row = db.execute(
         "INSERT INTO presentation_refreshes (keys, form)"
         " VALUES (%s, %s)"
@@ -805,6 +1099,7 @@ def refresh_presentation(db, keys=()) -> dict:
         "refreshed_at": row[1],
         "keys": list(row[2]),
         "form": row[3],
+        "deferred": deferred,
     }
 
 
@@ -821,7 +1116,15 @@ class PresentationRefresher:
     wake is one refresh, its record naming every table
     the burst touched. The cycle is the caller's to
     drive (the serve's loop, a test, a command): poll
-    for notices, then refresh what stands pending."""
+    for notices, then refresh what stands pending.
+
+    The pending keys stand until a refresh completes
+    whole (GR #1891): a cycle the database defers —
+    a panel not standing at that moment — leaves its
+    keys standing for the next cycle's retry, and a
+    cycle that fails outright leaves them standing
+    too, its error the caller's to survive. Nothing a
+    failed or deferred cycle carried is cleared."""
 
     def __init__(self, db):
         db.autocommit = True
@@ -831,6 +1134,18 @@ class PresentationRefresher:
     def listen(self) -> None:
         """Stand the listener on the channel."""
         self.db.execute(f"LISTEN {CHANNEL}")
+
+    def mark(self, *keys: str) -> None:
+        """Stand keys pending without a notice: a
+        (re)stand of the ear (the serve's loop, on its
+        first stand and every recovery) marks its
+        stand, so the state recomposes whole — notices
+        fired while no ear stood are lost by the
+        channel's nature, and the stand's refresh is
+        what closes that window. The refresh's record
+        carries the mark among its keys, naming why it
+        ran."""
+        self._pending.update(str(key) for key in keys)
 
     def poll(self, timeout: float = 0.0) -> list[str]:
         """Collect the notices standing on the channel,
@@ -852,11 +1167,14 @@ class PresentationRefresher:
         """Refresh the prepared state for the keys
         standing pending, if any stand: the refresh's
         record, or None when no notice has landed since
-        the last refresh."""
+        the last refresh. The keys clear only when the
+        refresh completes whole — a deferred cycle
+        keeps them standing for the retry."""
         if not self._pending:
             return None
         record = refresh_presentation(self.db, self._pending)
-        self._pending.clear()
+        if not record["deferred"]:
+            self._pending.clear()
         return record
 
 

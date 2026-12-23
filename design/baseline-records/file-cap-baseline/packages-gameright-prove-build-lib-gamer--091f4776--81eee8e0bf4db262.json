@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/loadgraph.py"
+  },
+  "after": [
+    "9742a3c806f4bdf9297506226b336c821d7669fe94591becea55c57c553a82d4"
+  ],
+  "entry": null
+}

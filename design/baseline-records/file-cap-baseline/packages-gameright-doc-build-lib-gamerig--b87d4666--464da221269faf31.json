@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/prune.py"
+  },
+  "after": [
+    "92bd727aed2be5e8d6baba105dae86d509b9d3a9ffd7a4dcf94fc660e17981f5"
+  ],
+  "entry": null
+}

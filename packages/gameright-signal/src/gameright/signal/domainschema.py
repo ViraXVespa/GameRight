@@ -104,6 +104,16 @@ is carried by idempotent ensures in the statements'
 standing order below — ``CREATE TABLE IF NOT EXISTS``
 cannot add it — so applying the schema to a standing
 database and to a fresh one lands the same shape.
+
+The wake amendment (GR #1855) joins in the same
+forms: ``wake_entries``, one row per event of the
+classes the orchestrator's job turns on, written by
+the occasioning write in its own transaction — the
+relay entries' append shape, a disposition pair
+standing or falling together as the claim pair does.
+The wake itself is no row: it is the NOTIFY the
+occasioning write fires on the wake channel, and the
+row is the record the wake ends in.
 """
 
 from __future__ import annotations
@@ -222,6 +232,21 @@ TABLES: tuple[TableSpec, ...] = (
             ("milestone", "TEXT NOT NULL DEFAULT ''"),
             ("claimed_by", "BIGINT REFERENCES workers(id)"),
             ("claimed_at", "TIMESTAMPTZ"),
+            # The status window's moments (GR #1845). A row
+            # written before a delivery carried them stands
+            # with both null, and a db read that needs the
+            # moment fails named rather than guessing it.
+            ("opened_at", "TIMESTAMPTZ"),
+            ("closed_at", "TIMESTAMPTZ"),
+            ("body", "TEXT NOT NULL DEFAULT ''"),
+            # The record's own updated_at, as the
+            # platform states it (GR #1802): the
+            # watermark a catch-up reads is the newest
+            # of these the landed corpus stands at, so
+            # the corpus rows carry the fact — written
+            # by the write side's upserts, monotonically,
+            # from the records themselves.
+            ("updated_at", "TIMESTAMPTZ"),
             ("sys_period", _PERIOD),
         ),
         "constraints": (
@@ -256,10 +281,54 @@ TABLES: tuple[TableSpec, ...] = (
             ("head", "TEXT NOT NULL DEFAULT ''"),
             ("worker_id", "BIGINT REFERENCES workers(id)"),
             ("checks", "JSONB NOT NULL DEFAULT '{}'::jsonb"),
+            ("opened_at", "TIMESTAMPTZ"),
+            ("merged_at", "TIMESTAMPTZ"),
+            # The record's own updated_at, as the
+            # platform states it (GR #1802) — the
+            # issues table's twin fact; the catch-up's
+            # watermark reads the issues table's
+            # maximum, and this column keeps the pull
+            # request rows' record whole beside it.
+            ("updated_at", "TIMESTAMPTZ"),
             ("sys_period", _PERIOD),
         ),
         "constraints": ("UNIQUE (repository_id, number)",),
         "twin": True,
+    },
+    {
+        # A pull request's changed paths, as a delivery
+        # stated them (GR #1845). The status door axis
+        # reads them from the prepared view; a delivery
+        # that carries no file list writes none, and the
+        # view then answers an empty list.
+        "name": "pull_request_files",
+        "columns": (
+            ("pull_request_id", "BIGINT NOT NULL REFERENCES pull_requests(id) ON DELETE CASCADE"),
+            ("path", "TEXT NOT NULL"),
+        ),
+        "constraints": ("PRIMARY KEY (pull_request_id, path)",),
+        "twin": False,
+    },
+    {
+        # A repo's design documents as the domain holds
+        # them (GR #1845): the roadmap text and the door
+        # map, keyed by repository and path. The status
+        # packet's db read draws the roadmap derivation
+        # and the door counts from the view over this
+        # table. A path is the repo-relative path
+        # (design/roadmap.yaml, design/routes.yaml,
+        # design/code-map.md).
+        "name": "repo_documents",
+        "columns": (
+            ("id", _IDENTITY),
+            ("repository_id", "BIGINT NOT NULL REFERENCES repositories(id)"),
+            ("path", "TEXT NOT NULL"),
+            ("body", "TEXT NOT NULL"),
+            ("sha", "TEXT NOT NULL DEFAULT ''"),
+            ("read_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+        ),
+        "constraints": ("UNIQUE (repository_id, path)",),
+        "twin": False,
     },
     {
         # The assignment relation and its limits: which
@@ -482,6 +551,53 @@ TABLES: tuple[TableSpec, ...] = (
         "constraints": (),
         "twin": False,
     },
+    {
+        # The orchestrator's wake surface (GR #1855):
+        # one row per event of the classes main's job
+        # turns on, written by the occasioning write in
+        # its own transaction — the rows are the record
+        # each wake ends in, and the wake itself is the
+        # NOTIFY the write fires on the wake channel
+        # (domainwake). Append-shaped in the relay
+        # entries' form, no twin: a row closes on itself,
+        # by its disposition — acted, or no-act with its
+        # reason — the disposition triple standing or
+        # falling together as the claim pair does, and a
+        # no-act without its reason refused here. The
+        # row names its subject by the foreign key its
+        # class carries, exactly one: a card event its
+        # issue, an outside opening its pull request, a
+        # stop its worker (a relay stop its entry
+        # beside the worker), an unrefilled seat the
+        # worker whose finish freed it.
+        "name": "wake_entries",
+        "columns": (
+            ("id", _IDENTITY),
+            ("kind", "TEXT NOT NULL"),
+            ("subject", "TEXT NOT NULL DEFAULT ''"),
+            ("issue_id", "BIGINT REFERENCES issues(id)"),
+            ("pull_request_id", "BIGINT REFERENCES pull_requests(id)"),
+            ("worker_id", "BIGINT REFERENCES workers(id)"),
+            ("relay_id", "BIGINT REFERENCES relay_entries(id)"),
+            ("refs", "JSONB NOT NULL DEFAULT '{}'::jsonb"),
+            ("entered_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("disposition", "TEXT"),
+            ("disposition_reason", "TEXT NOT NULL DEFAULT ''"),
+            ("disposed_at", "TIMESTAMPTZ"),
+        ),
+        "constraints": (
+            "CHECK (kind IN ('blocker-card', 'outside-pr',"
+            " 'worker-stopped', 'seat-unrefilled'))",
+            "CHECK (num_nonnulls(issue_id, pull_request_id,"
+            " worker_id) = 1)",
+            "CHECK (disposition IS NULL OR"
+            " disposition IN ('acted', 'no-act'))",
+            "CHECK ((disposition IS NULL) = (disposed_at IS NULL))",
+            "CHECK (disposition <> 'no-act'"
+            " OR length(disposition_reason) > 0)",
+        ),
+        "twin": False,
+    },
 )
 
 #: Every live table's name, in standing order.
@@ -645,6 +761,23 @@ EXCEPTION
 END;
 $$"""
 
+#: The updated_at column's standing-table form
+#: (GR #1802): a table stood before the column stood
+#: in its spec gains the column by this statement —
+#: CREATE TABLE IF NOT EXISTS alone would leave a
+#: standing table without the fact the catch-up's
+#: watermark reads. Idempotent like every statement
+#: here: on a fresh table the spec already carries
+#: the column and the statement changes nothing.
+_COLUMN_ADDITIONS: tuple[str, ...] = tuple(
+    f"ALTER TABLE {name} ADD COLUMN IF NOT EXISTS"
+    " updated_at TIMESTAMPTZ"
+    for name in ("issues", "pull_requests"))
+_TWIN_COLUMN_ADDITIONS: tuple[str, ...] = tuple(
+    f"ALTER TABLE {name}_history ADD COLUMN IF NOT EXISTS"
+    " updated_at TIMESTAMPTZ"
+    for name in ("issues", "pull_requests"))
+
 #: The relay flag's reference, joined after both tables
 #: stand, in the same form: the worker row names the
 #: entry it stands parked on, the entry names the worker
@@ -674,10 +807,28 @@ $$"""
 _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
     "ALTER TABLE workers"
     " ADD COLUMN IF NOT EXISTS direction_relay_id BIGINT",
+    # The status window's moments on a database that
+    # already stands (GR #1845). CREATE TABLE IF NOT
+    # EXISTS does not add a column to a table that
+    # stands, so the ensure carries them. On a fresh
+    # database the spec already stated them.
+    "ALTER TABLE issues ADD COLUMN IF NOT EXISTS opened_at TIMESTAMPTZ",
+    "ALTER TABLE issues ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ",
+    "ALTER TABLE issues ADD COLUMN IF NOT EXISTS body TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE pull_requests ADD COLUMN IF NOT EXISTS opened_at TIMESTAMPTZ",
+    "ALTER TABLE pull_requests ADD COLUMN IF NOT EXISTS merged_at TIMESTAMPTZ",
 )
 _TWIN_COLUMN_ENSURES: tuple[str, ...] = (
     "ALTER TABLE workers_history"
     " ADD COLUMN IF NOT EXISTS direction_relay_id BIGINT",
+    "ALTER TABLE issues_history ADD COLUMN IF NOT EXISTS opened_at TIMESTAMPTZ",
+    "ALTER TABLE issues_history ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ",
+    "ALTER TABLE issues_history"
+    " ADD COLUMN IF NOT EXISTS body TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE pull_requests_history"
+    " ADD COLUMN IF NOT EXISTS opened_at TIMESTAMPTZ",
+    "ALTER TABLE pull_requests_history"
+    " ADD COLUMN IF NOT EXISTS merged_at TIMESTAMPTZ",
 )
 
 _INDEXES: tuple[str, ...] = (
@@ -793,8 +944,10 @@ SCHEMA_STATEMENTS: tuple[str, ...] = (
     tuple(_create_table(spec) for spec in TABLES)
     + _LIVE_COLUMN_ENSURES
     + (_WORKTREE_JOB_FK,)
+    + _COLUMN_ADDITIONS
     + _INDEXES
     + tuple(_create_twin(spec) for spec in TABLES if spec["twin"])
+    + _TWIN_COLUMN_ADDITIONS
     + _HISTORY_INDEXES
     + _TWIN_COLUMN_ENSURES
     + (_DIRECTION_RELAY_FK,)

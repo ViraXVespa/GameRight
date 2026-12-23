@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/baselinerecords.py"
+  },
+  "after": [
+    "43928c28d64b48cab603950828e3ed3536d16373d0f4d8f9f10494434f8870ec"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/baselinerecords.py",
+    "bytes": 29327,
+    "raises": [
+      {
+        "from": null,
+        "to": 20399,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 20399,
+        "to": 29327,
+        "reason": "Grouping C slice: the consolidation command, the derivation fork cure, and their tests and docs",
+        "issue": "#1876"
+      }
+    ]
+  }
+}

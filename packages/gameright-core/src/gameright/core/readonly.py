@@ -242,6 +242,9 @@ CLASS: dict[str, Entry] = {
     # classify and check forms read, a posture-naming run is
     # the change act, any other lay-down stands down.
     "setup ci": _form((("check", True),), "the drift check"),
+    "setup consolidate": _down(
+        "The consolidation surface", "its stamps, renders and commit"
+    ),
     "setup generate": _down(
         "The pre-PR generation surface", "its pull, remake and staging"
     ),

@@ -1,0 +1,79 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainread.py"
+  },
+  "after": [
+    "11d3be428508df9f779f30a2435ef399e01cc25cfe95165e587c155890f51150",
+    "1a8b82c0d77070f5893ca67a941bf4476fe6728dea8c8bbd67e1802a29e3f6e3",
+    "6867fb9f45bc7b2c2602534b6d5b604be761dc39dbeb39895a9f5aebef9fb117",
+    "bbcb1aa1c38e99f859fc9bed584de5306e52afd251ed86d025570bfbf57c98d4"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainread.py",
+    "bytes": 47391,
+    "raises": [
+      {
+        "from": null,
+        "to": 25751,
+        "reason": "the read layer build: the domainread module and its tests (GR #1767)",
+        "issue": "#1767"
+      },
+      {
+        "from": 25751,
+        "to": 27604,
+        "reason": "the work_records panel (GR #1786) grows domainread and its suite; the save also banks the read-edges growth standing unbanked from GR #1732's landing in the same component",
+        "issue": "#1786"
+      },
+      {
+        "from": 27604,
+        "to": 29500,
+        "reason": "GR #1817 merge-up resolve: the union banks the growth of the landed GR #1823 claim-clear and GR #1818 truth pass standing unbanked from their landings, with this cure's own growth in domainwrite and its suite",
+        "issue": "#1817"
+      },
+      {
+        "from": 27604,
+        "to": 30598,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      },
+      {
+        "from": 32494,
+        "to": 44432,
+        "reason": "the reconciler noticing and the launcher (GR #1822): the conditions and corrections in the read layer, the died standing and its write, the launcher, and their proofs grow the signal package and its manual",
+        "issue": "#1822"
+      },
+      {
+        "from": 44432,
+        "to": 44432,
+        "reason": "GR #1802 merge-up resolve, the third pair: the union of the landed GR #1822 noticing and GR #1812 chains with this branch's resolves, composed on the merged tree \u2014 the entry's standing form is the merged tree's own measurement, no side taken whole",
+        "issue": "#1802"
+      },
+      {
+        "from": 27604,
+        "to": 29500,
+        "reason": "the signal component's growth from the page-truth landing (PR #1839, GR #1818) stands unbanked on main: publish.py, domainread.py, setup.py and the domain tests grew, 6498 bytes on the component; banked at GR #1812's merge-up so the merged tree's baselines judge whole",
+        "issue": "#1818"
+      },
+      {
+        "from": 44432,
+        "to": 47391,
+        "reason": "the fork's resolution (GR #1846): the chain stood forked between the relay landing's records (GR #1821) and the noticing landing's raise (GR #1822), each chained from the same head; this record chains both heads together with every claim of both sides standing; the step from the noticing landing's banked total banks this build's own growth of the read layer \u2014 the current-set view and the holder's desk on the issue row (GR #1843)",
+        "issue": "#1843"
+      },
+      {
+        "from": 44432,
+        "to": 46361,
+        "reason": "#1826",
+        "issue": "#1826"
+      },
+      {
+        "from": 44432,
+        "to": 45753,
+        "reason": "the composed domain modules carry both builds whole: GR #1802's catch-up columns and upserts beside GR #1845's window moments in domainschema.py and domainwrite.py, measuring above either side's banked claim",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

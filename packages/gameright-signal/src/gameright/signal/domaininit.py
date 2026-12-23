@@ -27,7 +27,12 @@ endpoints, paginated whole, one pass.
 **The pull.** Two endpoints, as the specimen pulled
 them: the repository's issues in all states (pull
 requests among them, as that endpoint carries them) and
-the repository's issue comments whole. The fetcher is a
+the repository's issue comments whole — and, since GR
+#1883, the repository's design documents beside them,
+one contents request each: the status packet's db read
+draws the roadmap and the door counts from those rows,
+and a population that landed no documents would stand
+the new server's read unable to answer. The fetcher is a
 seam (:class:`CorpusFetcher`): the shipped form
 (:class:`GhCorpusFetcher`) reads through the house's
 standing ``gh`` access, page by page; a test's fetcher
@@ -98,28 +103,83 @@ beside the count they do not replace. The specimen's
 figure is named in the manifest as superseded by this
 measurement, so no number ships unmeasured.
 
+**The catch-up takes a watermark form (GR #1802).**
+The outage case is not a second full pull: a catch-up
+is bounded by the outage's length, and a whole-corpus
+re-pull spends the whole corpus's cost to close a gap
+that may hold a handful of records. The bound is the
+**watermark** — the newest ``updated_at`` the repo's
+landed corpus already stands at, read from the domain
+tables themselves at the catch-up's start (the issues
+table's standing maximum; the comments' landing is
+judged against the same instant). No new store: the
+tables are the record of what has landed, and the
+watermark is a fact read off them — a fact the corpus
+rows carry from this build, the write side's upserts
+landing each record's own ``updated_at`` monotonically
+beside its state. A gap pull asks the two endpoints
+with ``since=<watermark>`` — the platform's own delta
+parameter — walked by the same Link-header form and
+counted the same way, and lands through the standing
+landing unchanged: a gap pull is the pull with a
+bound, not a second landing path. The bound is
+inclusive and the landing idempotent by natural key,
+so the boundary records re-land harmlessly — the
+overlap is the form's correctness margin, deliberately
+paid (a page or two) in place of the full walk. The
+landing walks the corpus in ``updated_at`` order, so
+the tables' standing maximum is always a landed
+prefix's maximum: an act interrupted mid-landing
+leaves the watermark at a record that stands, and
+everything unlanded stands after the bound. What the
+form does not close, named: a hard deletion leaves no
+record to update and no pull short of the full walk
+sees it, and a gap comment whose issue stands outside
+the gap is counted and lands nothing, under the
+standing rule — the full re-pull reconciles both.
+
 **Initialization, and the catch-up.** :func:`initialize`
-is the server's first act: it stands the schema
+is the setup act's per-repo step: it stands the schema
 (``domainschema.apply_schema``, the schema's own
-one-act form) and populates each repo that stands
+one-act form) and populates the repo where it stands
 unpopulated — the new-server case, decided from the
 tables' own state. A repo already populated is named
-and left alone: re-pulling a standing server on every
-start would make the pull a schedule, which the
-charter forbids. The outage case is the operator's
-explicit act — :func:`populate` itself, or the
-command's ``--catch-up`` — because only the operator
-knows a gap stands; the pull is idempotent by the write
-side's natural keys, so a catch-up re-lands current
-state whole and double-records nothing. The serve's
-startup honours a deployment's ``domain_init``
-declaration in this form (see ``commands.serve_cmd``):
-declared, with a Postgres journal — the domain layer's
-home is the flagship's database — initialization runs
-before the endpoint serves; undeclared, the serve
-behaves exactly as it did before this build. Standing
-the capability up on the live deployment is the
-cutover's act (GR #1769), not this build's.
+and left alone: re-pulling a standing server would
+make the pull a schedule, which the charter forbids.
+The whole act — schema, population, read layer — is
+the setup act's: a deployment's stand-up names it
+(``setup.run_setup``, where the deployment declares
+the domain layer by its ``domain_init`` declaration),
+and the operator's ``signal populate`` command
+performs it, at stand-up and after. The outage case
+is the operator's explicit act — :func:`populate`
+itself, or the command's ``--catch-up`` — because
+only the operator knows a gap stands; it takes the
+watermark form above. Where no watermark stands — a
+corpus landed before the tables carried ``updated_at``
+— the catch-up refuses in plain words rather than
+guessing a bound, and names its cure: the full
+re-pull, the command's ``--full``, the reconciliation
+of last resort, which lands the corpus whole (its
+``updated_at`` with it) and is not the catch-up's
+shape. The pull is idempotent by the write side's
+natural keys, so a catch-up re-lands current state
+whole and double-records nothing.
+
+**The serve's startup takes no part (GR #1834).** The
+Author's sentence defines the serve's startup whole:
+"You poll the state and then your steps are done.
+Page ready." An earlier form ran the initialization
+as the serve's first act, before the endpoint served;
+that made population a step of serving, and it is
+struck: starting the serve stands no schema, fills no
+repo, and enumerates none — the state the serve polls
+is the setup act's product, and a database the setup
+act has not initialized is met by the setup act's own
+refusal or readiness, never by the serve quietly
+populating it. Standing the capability up on the live
+deployment is the cutover's act (GR #1769), not this
+build's.
 
 The draft's four open questions stand open: the corpus
 is processed into domain rows and not retained as a raw
@@ -129,6 +189,7 @@ three is touched.
 
 from __future__ import annotations
 
+import base64
 import json
 import re
 import subprocess
@@ -137,9 +198,10 @@ from datetime import datetime, timezone
 from typing import Protocol
 
 from . import domainschema
-from .domainwrite import DomainWriter
+from .domainwrite import (
+    DESIGN_DOCUMENTS, DomainWriter, upsert_repo_document,
+)
 from .githubadapter import AdapterConfig, parse_ts
-from .journal import journal_backend_for
 
 #: The pull's two endpoints, in pull order: the
 #: repository's issues in all states (pull requests
@@ -174,6 +236,13 @@ class CorpusFetcher(Protocol):
     the pull did not ask for has nowhere to hide it."""
 
     def fetch_pages(self, endpoint: str) -> list[list[dict]]:
+        ...
+
+    def fetch_document(self, repo: str, path: str) -> dict | None:
+        """One design document's standing form — its
+        body and its blob sha — or None where the
+        platform positively states the repository
+        carries no such document (GR #1883)."""
         ...
 
     def rate_remaining(self) -> int | None:
@@ -314,6 +383,44 @@ class GhCorpusFetcher:
             url = following
             number += 1
 
+    def fetch_document(self, repo: str, path: str) -> dict | None:
+        """One design document through the contents
+        read (GR #1883): the file's text and its blob
+        sha in one request, decoded as UTF-8 as the
+        corpus reads are. A refusal the platform states
+        as a missing file (HTTP 404) is the positive
+        absence the read modes state as omission, and
+        answers None; any other refusal or failure
+        raises, named — an unread document is never
+        silently a missing one. This read is also the
+        push trigger's (GR #1883): the serve occasions
+        it by a delivery that moved a document, and
+        lands what it answers through the documents
+        writer — the delivery is the trigger, this is
+        its read, and no cadence calls it."""
+        endpoint = f"repos/{repo}/contents/{path}"
+        result = subprocess.run(
+            ["gh", "api", endpoint],
+            capture_output=True, text=True,
+            encoding="utf-8")
+        if result.returncode != 0:
+            if "404" in result.stderr:
+                return None
+            raise DomainInitError(
+                f"the read of {repo}'s document {path} was "
+                f"refused or failed: "
+                f"{result.stderr.strip()[:300]}")
+        try:
+            blob = json.loads(result.stdout)
+            body = base64.b64decode(
+                str(blob["content"])).decode("utf-8-sig")
+        except (ValueError, KeyError, TypeError) as exc:
+            raise DomainInitError(
+                f"the read of {repo}'s document {path} "
+                "answered in a form the read cannot use"
+            ) from exc
+        return {"body": body, "sha": str(blob.get("sha") or "")}
+
     def rate_remaining(self) -> int | None:
         result = subprocess.run(
             ["gh", "api", "rate_limit", "--jq",
@@ -328,7 +435,33 @@ class GhCorpusFetcher:
             return None
 
 
-def pull_corpus(repo: str, fetcher: CorpusFetcher) -> dict:
+def _iso(stamp: datetime) -> str:
+    """A watermark as the platform's ``since`` states
+    it: UTC, second precision, the Zulu form — the
+    corpus's own stamps are second-precision, so the
+    bound loses nothing by the form."""
+    return stamp.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def read_watermark(db, repo: str) -> datetime | None:
+    """The watermark (GR #1802): the newest ``updated_at``
+    the repo's landed corpus already stands at — the
+    issues table's standing maximum for the repo, read
+    from the domain tables themselves. None where the
+    corpus carries no stamp: a corpus landed before the
+    tables carried ``updated_at`` states no bound, and
+    the catch-up names that rather than guessing one."""
+    owner, _, name = repo.partition("/")
+    row = db.execute(
+        "SELECT max(i.updated_at) FROM issues i"
+        " JOIN repositories r ON r.id = i.repository_id"
+        " WHERE r.owner = %s AND r.name = %s",
+        (owner, name)).fetchone()
+    return row[0] if row else None
+
+
+def pull_corpus(repo: str, fetcher: CorpusFetcher, *,
+                since: str | None = None) -> dict:
     """One pass over the two endpoints for one repo: the
     corpus whole, with the pull's own record — every
     request issued, by endpoint and page, and the rate
@@ -336,18 +469,49 @@ def pull_corpus(repo: str, fetcher: CorpusFetcher) -> dict:
     read twice (before the first page, after the last);
     those two reads are the measurement's, named in the
     manifest as such, never counted among the pull's
-    requests."""
+    requests.
+
+    Under ``since`` (GR #1802) the pass is the catch-up's
+    gap pull: the same two endpoints asked with the
+    platform's own delta parameter at the bound, walked
+    and counted the same way — the pull with a bound,
+    not a second pull. The requests the record states
+    are the bound endpoints actually asked, so the
+    pull's shape stands proved by its own record.
+
+    The design documents ride the same pass (GR #1883):
+    the set the status read names, one contents request
+    per document, counted in the record like every
+    request the pull issues. Documents carry no
+    watermark and the platform states no delta for
+    them, so the gap form re-reads the set whole —
+    the pull with a bound on its corpus endpoints and
+    the documents whole beside it, each form stated
+    as its own."""
     requests: list[dict] = []
     pages_by_endpoint: dict[str, list[list[dict]]] = {}
     rate_before = fetcher.rate_remaining()
     started = time.monotonic()
     for template in ENDPOINTS:
         endpoint = template.format(repo=repo)
+        if since is not None:
+            endpoint = f"{endpoint}&since={since}"
         pages = fetcher.fetch_pages(endpoint)
         pages_by_endpoint[template] = pages
         for number, page in enumerate(pages, start=1):
             requests.append({"endpoint": endpoint, "page": number,
                              "items": len(page)})
+    documents: dict[str, dict] = {}
+    documents_absent: list[str] = []
+    for path in DESIGN_DOCUMENTS:
+        form = fetcher.fetch_document(repo, path)
+        requests.append({
+            "endpoint": f"repos/{repo}/contents/{path}",
+            "page": 1, "items": 1 if form is not None else 0})
+        if form is None:
+            documents_absent.append(path)
+        else:
+            documents[path] = form
     seconds = time.monotonic() - started
     rate_after = fetcher.rate_remaining()
     issues = [item for page in pages_by_endpoint[ISSUES_ENDPOINT]
@@ -358,10 +522,13 @@ def pull_corpus(repo: str, fetcher: CorpusFetcher) -> dict:
         "repo": repo,
         "issues": issues,
         "comments": comments,
+        "documents": documents,
+        "documents_absent": documents_absent,
         "requests": requests,
         "rate_before": rate_before,
         "rate_after": rate_after,
         "seconds": seconds,
+        "since": since,
     }
 
 
@@ -391,7 +558,18 @@ def populate(db, repo: str, pull: dict, *,
         for name in writes_made:
             writes[name] = writes.get(name, 0) + 1
 
-    for item in pull["issues"]:
+    # The landing walks the corpus in updated_at order
+    # (GR #1802): the tables' standing maximum is then
+    # always a landed prefix's maximum, so a landing
+    # interrupted mid-way leaves the catch-up's
+    # watermark at a record that stands, and everything
+    # unlanded stands after the bound the next gap pull
+    # reads. The full pull's landed set is the same
+    # either way; the order is the gap form's soundness.
+    for item in sorted(
+            pull["issues"],
+            key=lambda i: (parse_ts(str(i.get("updated_at") or "")),
+                           int(i["number"]))):
         if "pull_request" in item:
             land(writer.github_webhook(
                 "pull_request",
@@ -420,10 +598,36 @@ def populate(db, repo: str, pull: dict, *,
              "issue": issue, "comment": comment},
             config=config,
             observed_at=parse_ts(str(comment.get("created_at") or ""))))
+    # The documents land after the corpus walk (GR
+    # #1883), through the documents writer on the
+    # repository row the walk stands: each form the
+    # pull read, on its (repository, path) key. A
+    # document the platform positively stated absent
+    # lands no row — the read's omission form.
     repo_row = db.execute(
         "SELECT id FROM repositories WHERE owner = %s AND name = %s",
         tuple(repo.split("/", 1))).fetchone()
-    counts = {"comments_without_issue": without_issue, "writes": writes}
+    documents_landed = 0
+    if repo_row is not None:
+        for path, form in (pull.get("documents") or {}).items():
+            upsert_repo_document(
+                db, int(repo_row[0]), path, str(form["body"]),
+                sha=str(form.get("sha") or ""))
+            documents_landed += 1
+    # The landing commits as it returns (GR #1889):
+    # the writer's acts committed as they landed; the
+    # documents' upserts ride the connection's open
+    # transaction, and this commit closes it — the
+    # corpus stands committed whole, the counts below
+    # read it as it stands, and any step that follows
+    # in the populate command's course (the read
+    # layer's application) opens transactions of its
+    # own, so no later act asks for its locks inside
+    # the pull's.
+    db.commit()
+    counts = {"comments_without_issue": without_issue, "writes": writes,
+              "documents_landed": documents_landed,
+              "documents_absent": list(pull.get("documents_absent") or [])}
     if repo_row is not None:
         repo_id = int(repo_row[0])
         for table, key in (("issues", "issues_rows"),
@@ -435,14 +639,57 @@ def populate(db, repo: str, pull: dict, *,
             "SELECT count(*) FROM issue_labels WHERE issue_id IN"
             " (SELECT id FROM issues WHERE repository_id = %s)",
             (repo_id,)).fetchone()[0])
+        counts["documents_rows"] = int(db.execute(
+            "SELECT count(*) FROM repo_documents"
+            " WHERE repository_id = %s",
+            (repo_id,)).fetchone()[0])
         counts["claims_standing"] = int(db.execute(
             "SELECT count(*) FROM issues WHERE repository_id = %s"
             " AND claimed_by IS NOT NULL", (repo_id,)).fetchone()[0])
     return counts
 
 
+def gap_reconciliation(db, repo: str, pull: dict) -> dict:
+    """A gap pull's reconciliation (GR #1802): the whole
+    corpus's totals are not the gap's to assert — the
+    standing corpus already stands in the tables — so
+    the gap's verdict is its own: every record the gap
+    pulled stands in the tables by its natural key (a
+    plain issue in ``issues``, a pull request in
+    ``pull_requests``), and the watermark the tables
+    stand at after the landing is stated beside the one
+    the pull read. The comments' leg reconciles in the
+    landing's counts, as the full form's does — a
+    comment is not state, and its landing is the claim
+    derivation's, counted there."""
+    owner, _, name = repo.partition("/")
+    repo_row = db.execute(
+        "SELECT id FROM repositories WHERE owner = %s AND name = %s",
+        (owner, name)).fetchone()
+    standing = 0
+    if repo_row is not None:
+        repo_id = int(repo_row[0])
+        for item in pull["issues"]:
+            table = ("pull_requests" if "pull_request" in item
+                     else "issues")
+            row = db.execute(
+                f"SELECT 1 FROM {table}"
+                " WHERE repository_id = %s AND number = %s",
+                (repo_id, int(item["number"]))).fetchone()
+            standing += 1 if row is not None else 0
+    after = read_watermark(db, repo)
+    return {
+        "form": "gap",
+        "gap_records": len(pull["issues"]),
+        "standing_by_natural_key": standing,
+        "watermark_after": _iso(after) if after is not None else None,
+        "reconciled": standing == len(pull["issues"]),
+    }
+
+
 def manifest_for(repo: str, pull: dict, counts: dict, *,
-                 act: str) -> dict:
+                 act: str, bound: dict | None = None,
+                 gap: dict | None = None) -> dict:
     """The manifest: what was pulled, when, over how many
     pages, at what measured cost — and what landed,
     reconciled against the corpus's own totals. The
@@ -453,16 +700,38 @@ def manifest_for(repo: str, pull: dict, counts: dict, *,
     it, exactly as the live path stands it — so the
     issues-row count is the plain issues plus the
     distinct commented pull requests, both counted from
-    the corpus itself."""
+    the corpus itself.
+
+    A gap pull's manifest states its bound (GR #1802):
+    the watermark it read and the ``since`` it asked
+    under, beside the requests it issued — and its
+    reconciliation is the gap's own (see
+    :func:`gap_reconciliation`), the whole corpus's
+    totals being the standing server's, not the gap's
+    to assert."""
     issues = pull["issues"]
     pr_numbers = {int(i["number"]) for i in issues if "pull_request" in i}
     commented_prs = {
         n for n in (_issue_number(c) for c in pull["comments"])
         if n in pr_numbers}
     expected_issue_rows = (len(issues) - len(pr_numbers)) + len(commented_prs)
+    if bound is None:
+        bound = {"form": "whole-corpus", "watermark": None,
+                 "since": None}
+    reconciliation = (
+        gap if gap is not None else {
+            "issues_rows_expected": expected_issue_rows,
+            "issues_rows": counts.get("issues_rows"),
+            "pull_requests_rows_expected": len(pr_numbers),
+            "pull_requests_rows": counts.get("pull_requests_rows"),
+            "reconciled": (
+                counts.get("issues_rows") == expected_issue_rows
+                and counts.get("pull_requests_rows") == len(pr_numbers)),
+        })
     return {
         "repo": repo,
         "act": act,
+        "bound": bound,
         "pulled_at_utc": datetime.now(timezone.utc).isoformat(),
         "issues_total": len(issues),
         "pull_requests_among_them": len(pr_numbers),
@@ -484,98 +753,145 @@ def manifest_for(repo: str, pull: dict, counts: dict, *,
             "supersedes": SPECIMEN_FIGURE,
         },
         "landed": counts,
-        "reconciliation": {
-            "issues_rows_expected": expected_issue_rows,
-            "issues_rows": counts.get("issues_rows"),
-            "pull_requests_rows_expected": len(pr_numbers),
-            "pull_requests_rows": counts.get("pull_requests_rows"),
-            "reconciled": (
-                counts.get("issues_rows") == expected_issue_rows
-                and counts.get("pull_requests_rows") == len(pr_numbers)),
-        },
-        "scope": ("issues (all states) + repo-wide issue comments; "
-                  "no reactions, no review comments, no events"),
+        "reconciliation": reconciliation,
+        "scope": ("issues (all states) + repo-wide issue comments "
+                  "+ the design documents the status read draws "
+                  "(design/roadmap.yaml, design/routes.yaml, "
+                  "design/code-map.md); no reactions, no review "
+                  "comments, no events"),
     }
+
+
+def names_domain_database(ref: str) -> bool:
+    """Whether a reference names the domain layer's
+    database: a PostgreSQL DSN in either of psycopg's
+    forms — a ``postgres://``/``postgresql://`` URI, or
+    a keyword conninfo — read by the driver's own
+    parser. A file path, the form another store's
+    reference takes, is refused by that parser and
+    names nothing here. The eligibility is stated in
+    the domain layer's own terms: the question is what
+    the reference names to the driver that would open
+    it, not which store some other layer would choose
+    for it."""
+    if not ref or not str(ref).strip():
+        return False
+    try:
+        from psycopg import conninfo
+    except ImportError:
+        return False
+    try:
+        return bool(conninfo.conninfo_to_dict(str(ref)))
+    except Exception:
+        return False
 
 
 def initialize(db, repo: str, fetcher: CorpusFetcher, *,
                config: AdapterConfig | None = None,
-               catch_up: bool = False) -> dict:
+               catch_up: bool = False, full: bool = False) -> dict:
     """The initialization act for one repo: stand the
     schema, then populate — unless the repo already
-    stands populated and no catch-up was directed, in
-    which case name the standing state and pull nothing.
-    Returns the manifest (``act``: ``initialized``,
-    ``caught-up``, or ``already-populated``)."""
+    stands populated and neither operator act was
+    directed, in which case name the standing state and
+    pull nothing. The operator's two acts on a standing
+    repo are distinct and name themselves: ``catch_up``
+    is the outage case in its watermark form (GR #1802)
+    — the gap pull under the standing corpus's
+    watermark — and ``full`` is the full re-pull, the
+    reconciliation of last resort, which lands the
+    corpus whole. Returns the manifest (``act``:
+    ``initialized``, ``caught-up``, ``full-repull``, or
+    ``already-populated``)."""
     domainschema.apply_schema(db)
+    if catch_up and full:
+        raise DomainInitError(
+            "the two operator acts are distinct: --catch-up is "
+            "the watermark form and --full the re-pull of last "
+            "resort — name one, not both")
     owner, _, name = repo.partition("/")
     row = db.execute(
         "SELECT (SELECT count(*) FROM issues i JOIN repositories r"
         " ON r.id = i.repository_id WHERE r.owner = %s AND r.name = %s)",
         (owner, name)).fetchone()
     standing = int(row[0]) if row else 0
-    if standing and not catch_up:
+    if standing and not catch_up and not full:
         return {
             "repo": repo, "act": "already-populated",
             "issues_rows": standing,
             "note": ("the repo already stands populated; no pull "
-                     "was made — a start does not re-pull a "
+                     "was made — this act does not re-pull a "
                      "standing server. The catch-up form (signal "
                      "populate --catch-up) pulls on the operator's "
                      "word when an outage gap stands."),
         }
+    if standing and catch_up:
+        watermark = read_watermark(db, repo)
+        if watermark is None:
+            raise DomainInitError(
+                f"no watermark stands for {repo}: the standing "
+                "corpus carries no updated_at — it landed before "
+                "the tables carried the fact (GR #1802) — so the "
+                "catch-up has no bound to pull under and does not "
+                "guess one. The cure is the full re-pull (signal "
+                "populate --full), which lands the corpus whole, "
+                "its updated_at with it; the watermark stands "
+                "from that landing.")
+        since = _iso(watermark)
+        pull = pull_corpus(repo, fetcher, since=since)
+        counts = populate(db, repo, pull, config=config)
+        return manifest_for(
+            repo, pull, counts, act="caught-up",
+            bound={"form": "watermark", "watermark": since,
+                   "since": since},
+            gap=gap_reconciliation(db, repo, pull))
     pull = pull_corpus(repo, fetcher)
     counts = populate(db, repo, pull, config=config)
     return manifest_for(repo, pull, counts,
-                        act="caught-up" if standing else "initialized")
+                        act="full-repull" if standing else "initialized")
 
 
-def serve_initialization(config: dict, adapter_config: AdapterConfig) -> list[str]:
-    """The serve's startup act where a deployment
-    declares ``domain_init``: initialize every watched
-    repo on the deployment's Postgres database — the
-    domain layer's home is the journal's own flagship
-    database — before the endpoint serves. A deployment
-    whose journal is not Postgres is refused in plain
-    words: the domain layer stands on Postgres, and the
-    declaration names a home this deployment does not
-    have. Returns the initialization's lines, one per
-    repo; raises :class:`DomainInitError` on any
-    refusal, so a serve that believes itself initialized
-    is never one that is not."""
-    journal_ref = str(config.get("journal", ""))
-    if journal_backend_for(journal_ref) != "postgres":
-        raise DomainInitError(
-            "domain_init is declared but the deployment's journal "
-            "is not Postgres — the domain layer stands on "
-            "PostgreSQL, and this deployment has no such home; "
-            "the serve does not start on a declaration it "
-            "cannot honour")
-    import psycopg
+def apply_read_layer_or_refuse(db) -> None:
+    """The initialization's read-layer step, with its
+    one named refusal. The read layer is part of the
+    initialization, not a later act (GR #1769): the
+    prepared presentation state is what the serve's
+    state poll answers from, so the setup act stands it
+    before any serve starts; applying it is idempotent
+    in domainread's own form (views replaced,
+    materialized views created once and refreshed, the
+    refresh recorded).
 
-    lines: list[str] = []
-    db = psycopg.connect(journal_ref)
+    The refusal: a database a journal has opened
+    carries the journal's projection standing as tables
+    under the read layer's own view names — the two
+    layers claim the same names in one schema, the
+    collision GR #1769's cutover found — and the read
+    layer cannot stand over them. That state is met in
+    plain words, never as the driver's raw error: the
+    domain layer's home is a database the journal does
+    not stand in, as the cutover left the live
+    deployment's. The schema and any population already
+    landed stand landed; the act completes on the
+    domain layer's own database."""
+    from . import domainread
+
     try:
-        for repo in config.get("repos", []):
-            manifest = initialize(db, str(repo), GhCorpusFetcher(),
-                                  config=adapter_config)
-            lines.extend(render_manifest(manifest))
-        # The read layer stands before the endpoint serves
-        # (GR #1769): the prepared presentation state is
-        # part of the initialization, not a later act — a
-        # serve standing on this layer answers /state from
-        # the prepared views from its first read. Applying
-        # it is idempotent in domainread's own form (views
-        # replaced, materialized views created once and
-        # refreshed, the refresh recorded).
-        from . import domainread
-
         domainread.apply_read_layer(db)
-        lines.append("read layer: standing views and prepared "
-                     "presentation state applied")
-    finally:
-        db.close()
-    return lines
+    except Exception as exc:
+        import psycopg
+
+        if isinstance(exc, psycopg.errors.WrongObjectType):
+            raise DomainInitError(
+                "the read layer cannot stand on this database: "
+                f"{exc} — a journal has opened this database and "
+                "its projection stands under the read layer's "
+                "names (the two layers claim the same names in "
+                "one schema, GR #1769). The domain layer's home "
+                "is a database the journal does not stand in; "
+                "the schema and any population above stand "
+                "landed, and this act completes on the domain "
+                "layer's own database.") from exc
+        raise
 
 
 def render_manifest(manifest: dict) -> list[str]:
@@ -591,11 +907,19 @@ def render_manifest(manifest: dict) -> list[str]:
     cost = manifest["cost"]
     landed = manifest["landed"]
     rec = manifest["reconciliation"]
-    return [
+    lines = [
         f"{repo}: {manifest['act']} — {manifest['issues_total']} issues "
         f"({manifest['pull_requests_among_them']} pull requests among "
         f"them), {manifest['comments_total']} comments pulled in one "
         f"pass over {cost['pages']} pages",
+    ]
+    bound = manifest.get("bound") or {}
+    if bound.get("form") == "watermark":
+        lines.append(
+            f"bound: since {bound['since']} — the standing "
+            f"corpus's watermark ({bound['watermark']}); the "
+            "gap pull asked under it and nothing outside it")
+    return lines + [
         f"cost: {cost['requests_issued']} requests issued "
         f"({cost['seconds']}s; rate counter "
         f"{cost['rate_counter_before']} -> {cost['rate_counter_after']}, "

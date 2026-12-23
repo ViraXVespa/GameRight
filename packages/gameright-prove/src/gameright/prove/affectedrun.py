@@ -29,6 +29,22 @@ backwards: given the suites a full run on main failed, the
 miss read names the ones the merged range's selection never
 ran — a selection defect against the keying, filed against
 the map, not against the change that landed.
+
+The output form (issue #1554): the command's RESULT fields
+carry only counts, states and per-suite exits — the selected
+set prints as a count, never as the whole list, and the
+changed set likewise — so the RESULT line's size is
+independent of the selection's size (bounded by the declared
+test roots and guards, not by what was selected). The full
+selection, each module with its derivation, stands in the
+body lines, which are the list's home. And a run's failure
+account leads the body: a bounded summary naming each
+failing suite with its first failure's lines stands directly
+under the header line, before the selection listing, so the
+contract's stdout budget — which serves the body's head and
+omits the rest to the output store — can cut narration but
+never the failure account. No verdict rests on the stored
+body: what failed stands in the printed head itself.
 """
 from __future__ import annotations
 
@@ -66,6 +82,20 @@ def _suite_of(decl: Declaration, rel: str) -> str:
         if rel.startswith(troot + "/") and len(troot) > len(best):
             best = troot
     return best or rel.rpartition("/")[0]
+
+
+# One summary line's bound: a failing test's exception line
+# can carry a whole assertion diff; the summary clips it, and
+# the full line stands in the body's detailed account below.
+_SUMMARY_LINE_MAX = 240
+
+
+def _clip_line(text: str) -> str:
+    """A failure-summary line, clipped to the summary bound."""
+    text = text.strip()
+    if len(text) <= _SUMMARY_LINE_MAX:
+        return text
+    return text[: _SUMMARY_LINE_MAX - 1] + "…"
 
 
 def _local_name(suite: str, rel: str) -> str:
@@ -279,14 +309,14 @@ def affected(
         return Found(
             lines=["true" if needed else "false"],
             status="PASS",
-            fields={"guard": guard, "needed": needed, "changed": files},
+            fields={"guard": guard, "needed": needed, "changed": len(files)},
         )
     if guards:
         needed = needed_guards(decl, files)
         return Found(
             lines=needed,
             status="PASS",
-            fields={"guards": needed, "changed": files},
+            fields={"guards": needed, "changed": len(files)},
         )
     if e2e:
         needed = e2e_needed(decl, files)
@@ -301,7 +331,7 @@ def affected(
             lines=[f"affected: no tests stand under this tree's test roots "
                    f"({', '.join(decl.test_roots)}), so there is nothing to select."],
             status="INFO",
-            fields={"selected": [], "changed": files},
+            fields={"selected": 0, "changed": len(files)},
         )
     if all_tests:
         selection = Selection({t: "--all: the whole suite" for t in every}, True, "--all", files)
@@ -327,11 +357,13 @@ def affected(
         lines.append(f"  {test_module(rel)} — {selection.selected[rel]}")
     if not modules:
         lines.append("  (no unit tests touch this change; the guards and the always-run set are its verdict)")
+    # The RESULT fields carry the selection as a count, never
+    # the list (issue #1554): the list itself, each module with
+    # its derivation, stands in the body lines above.
     fields = {
-        "selected": modules,
-        "derivations": {test_module(k): v for k, v in sorted(selection.selected.items())},
+        "selected": len(modules),
         "full_suite": selection.full_suite,
-        "changed": files,
+        "changed": len(files),
     }
     if pr and not all_tests:
         # The run plan and its precision (issue #1563),
@@ -404,16 +436,31 @@ def affected(
         results = run_selection(root, decl, sorted(selection.selected), timeout)
         worst = 0
         run_groups = []
+        summary: list[str] = []
+        failing = 0
         for suite, names, code, output in results:
-            run_groups.append({"suite": suite, "modules": names, "exit": code})
+            run_groups.append({"suite": suite, "modules": len(names), "exit": code})
             lines.append(
                 f"affected: ran {suite} ({len(names)} module(s)) — unittest exit {code}."
             )
             if code == 0:
                 continue
             worst = worst or code
+            failing += 1
             entries = parse_failure_blocks(output)
             if entries:
+                # The bounded account that will lead the body:
+                # this suite's first failure, named with its
+                # exception line, and the count of the rest.
+                kind, test, exception = entries[0]
+                summary.append(f"  {suite}: {kind}: {_clip_line(test)}")
+                if exception:
+                    summary.append(f"    {_clip_line(exception)}")
+                if len(entries) > 1:
+                    summary.append(
+                        f"  {suite}: … and {len(entries) - 1} more failing "
+                        f"test(s) in this suite — the full account stands below."
+                    )
                 # The run's output ends by naming what failed —
                 # each failing test and its assertion — not by
                 # burying it in the child's output (issue #854).
@@ -423,7 +470,25 @@ def affected(
                     )
             else:
                 tail = output.strip().splitlines()
+                last = tail[-1] if tail else ""
+                summary.append(
+                    f"  {suite}: exit {code}, no failure block parsed"
+                    + (f" — last output: {_clip_line(last)}" if last else ".")
+                )
                 lines.extend(f"  {line}" for line in tail[-5:])
+        if summary:
+            # The failure account leads the body, directly
+            # under the header line and before the selection
+            # listing (issue #1554): the stdout budget serves
+            # the head, so what failed is printed before any
+            # omission can apply — the budget may cut the
+            # narration below, never this account.
+            lines[1:1] = [
+                f"affected: {failing} failing suite(s) — the failure "
+                f"account (every failing test stands named at the "
+                f"run's end, below):",
+                *summary,
+            ]
         fields["run_exit"] = worst
         fields["run_groups"] = run_groups
         fields["state"] = "measured"

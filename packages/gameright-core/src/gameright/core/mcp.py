@@ -279,6 +279,11 @@ ACCESS: dict[str, object] = {
     # the closing set whole.
     "setup about": "read",
     "setup ci": lambda a: not _flag(a, "check"),
+    # `consolidate` aligns the stamps and renders every
+    # surface in the tree — every form writes, the
+    # uncommitted form included (the stamps and the renders
+    # stand in the working tree).
+    "setup consolidate": "write",
     # `generate` pulls, remakes the generated surfaces in the
     # tree and stages what they change — every form writes,
     # --no-pull included (the remake and the staging stand).

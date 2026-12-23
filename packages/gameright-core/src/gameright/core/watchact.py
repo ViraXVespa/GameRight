@@ -116,6 +116,36 @@ and fires the named "entry label stale" transition
 into the sink. The read is the trigger and the whole
 of the watcher's part: the correction stays the
 landing step's and the act's.
+
+The act also serves the generated-stale transition
+(issue #1846): a settled-red PR failing only the
+generated-surfaces check, with the base moved under
+its head. The same hands serve it, on a clean or a
+conflicting PR, with three differences the transition
+carries: the registry surfaces are regenerated over
+the merged tree on every such act, not only when the
+merge conflicted on them — a clean merge can compose
+a catalog that stands stale against the merged
+sources; the composed tree is read by the verify
+read (``setup verify``) before anything pushes, and
+a tree that still stands stale pushes nothing and
+flags what the read names; and the record names the
+transition and the landing that caused it — the base
+head the merge brought in, against the merge-base
+the head stood at.
+
+The act also serves the waiting-conflicted
+transition (issue #1576): a PR still waiting on its
+checks — no verdict stands fired for its head —
+standing conflicting. The same hands serve it in the
+generated form's course (regeneration on every act,
+the verify read before the push), since its conflict
+classes are the same family; a content conflict the
+merge cannot take cleanly flags to the holder
+through the act, so the holder is woken with the
+conflict named either way. The record names the
+transition and the landing that caused it, as the
+generated form's does.
 """
 
 from __future__ import annotations
@@ -643,6 +673,30 @@ def label_staleness(git: Git, base_ref: str, branch_entries: list[str]) -> list[
     return stale
 
 
+def _refusal_tail(stdout: str, stderr: str = "") -> str:
+    """A refused seam's reason, read whole (issue #1874):
+    the last line of the child's stdout that states
+    something — the RESULT line is the verdict, not the
+    reason, so it never stands as the tail — else the
+    last line of its stderr, which is where a refusal
+    escaping as an exception leaves its words (an
+    exception's own line is its traceback's last).
+    "no output" only when neither stream carries a
+    line: a flag that fires carries the refusal's
+    reason, never a guess at it — a genuine conflict
+    and a curable defect must not arrive wearing the
+    same empty reason."""
+    for stream in (stdout, stderr):
+        lines = [
+            line.strip()
+            for line in stream.splitlines()
+            if line.strip() and not line.startswith("RESULT ")
+        ]
+        if lines:
+            return lines[-1]
+    return "no output"
+
+
 def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[str], list[str], str | None]:
     """#661's seam, re-pointed at the landed landing
     derivation: run each baseline's owning check's own
@@ -696,8 +750,7 @@ def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[st
             cwd=root, capture_output=True, text=True,
         )
         if proc.returncode != 0 or "RESULT FAIL" in proc.stdout:
-            lines = [line for line in proc.stdout.splitlines() if line.strip()]
-            tail = lines[-1] if lines else "no output"
+            tail = _refusal_tail(proc.stdout, proc.stderr)
             return derived, skipped, (
                 f"the {check} baseline re-derivation at landing refused: {tail}"
             )
@@ -718,11 +771,44 @@ def default_regenerate(checkout) -> tuple[list[str], str | None]:
     is a valid issue, named in the flag."""
     ok, lines = generate.run_tree_generate(Path(checkout).expanduser())
     if not ok:
-        tail = lines[-1] if lines else "no output"
+        tail = _refusal_tail("\n".join(lines))
         return [], (
             "the registry regeneration at landing refused: " + tail
         )
     return sorted(REGISTRY_SURFACES), None
+
+
+def default_verify(checkout) -> tuple[bool, list[str], str | None]:
+    """The generated-stale act's final read (issue
+    #1846): judge the composed tree with the verify
+    read itself — ``gameright setup verify`` over the
+    checkout, the same read the generated-surfaces CI
+    job runs in its whole-tree form — through the same
+    sibling dispatch the other seams use. Returns
+    (clean, stale, refusal): the surface keys the read
+    names stale, and a refusal when the read itself
+    cannot run or fails without naming a surface —
+    the act flags either rather than pushing past a
+    read it could not take."""
+    root = Path(checkout).expanduser()
+    cli = platformfact.sibling_program("gameright")
+    program = [str(cli)] if cli.exists() else ["gameright"]
+    proc = subprocess.run(
+        [*program, "setup", "verify", "--root", str(root)],
+        cwd=root, capture_output=True, text=True,
+    )
+    stale: list[str] = []
+    for line in proc.stdout.splitlines():
+        if line.startswith("stale: the ") and " surface" in line:
+            key = line[len("stale: the "):].split(" surface", 1)[0].strip()
+            if key and key not in stale:
+                stale.append(key)
+    if proc.returncode == 0 and "RESULT FAIL" not in proc.stdout:
+        return True, [], None
+    if stale:
+        return False, stale, None
+    tail = _refusal_tail(proc.stdout, proc.stderr)
+    return False, [], f"the verify read over the composed tree refused: {tail}"
 
 
 def default_sync_map(checkout) -> tuple[int, str | None]:
@@ -745,8 +831,7 @@ def default_sync_map(checkout) -> tuple[int, str | None]:
         cwd=root, capture_output=True, text=True,
     )
     if proc.returncode != 0 or "RESULT FAIL" in proc.stdout:
-        lines = [line for line in proc.stdout.splitlines() if line.strip()]
-        tail = lines[-1] if lines else "no output"
+        tail = _refusal_tail(proc.stdout, proc.stderr)
         return 0, f"the code-map sync at landing refused: {tail}"
     standing = 0
     for line in proc.stdout.splitlines():
@@ -788,29 +873,28 @@ def default_reemit_shot(checkout) -> tuple[bool, str | None]:
     env["PYTHONPATH"] = os.pathsep.join(pythonpath)
     module = [sys.executable, "-m", "gameright.godot_shot.protocolgen"]
 
-    def run(*args: str) -> tuple[int, str]:
+    def run(*args: str) -> tuple[int, str, str]:
         proc = subprocess.run(
             [*module, *args],
             cwd=root, env=env, capture_output=True, text=True,
         )
-        return proc.returncode, proc.stdout
+        return proc.returncode, proc.stdout, proc.stderr
 
-    def tail(out: str) -> str:
-        lines = [line for line in out.splitlines() if line.strip()]
-        return lines[-1] if lines else "no output"
+    def tail(out: str, err: str = "") -> str:
+        return _refusal_tail(out, err)
 
-    code, out = run("--emit", str(artifact))
+    code, out, err = run("--emit", str(artifact))
     if code != 0:
         return False, (
             "the shot protocol re-emission at landing refused: "
-            f"the merged tree's generator failed to emit ({tail(out)})"
+            f"the merged tree's generator failed to emit ({tail(out, err)})"
         )
     first = artifact.read_bytes()
-    code, out = run("--emit", str(artifact))
+    code, out, err = run("--emit", str(artifact))
     if code != 0:
         return False, (
             "the shot protocol re-emission at landing refused: "
-            f"the merged tree's generator failed to re-emit ({tail(out)})"
+            f"the merged tree's generator failed to re-emit ({tail(out, err)})"
         )
     if artifact.read_bytes() != first:
         return False, (
@@ -818,12 +902,12 @@ def default_reemit_shot(checkout) -> tuple[bool, str | None]:
             "the emission is not idempotent over the merged tree — "
             "a second emission changed bytes the first had settled"
         )
-    code, out = run("--check")
+    code, out, err = run("--check")
     if code != 0 or "RESULT PASS" not in out or "regeneration note" in out:
         return False, (
             "the shot protocol re-emission at landing refused: "
             "the tree's own check does not read the re-emitted "
-            f"artifact clean ({tail(out)})"
+            f"artifact clean ({tail(out, err)})"
         )
     return True, None
 
@@ -852,7 +936,7 @@ def default_regenerate_workflows(checkout) -> tuple[bool, str | None]:
         return False, None
     ok, lines = cisetup.run_tree_workflows(root)
     if not ok:
-        tail = lines[-1] if lines else "no output"
+        tail = _refusal_tail("\n".join(lines))
         return False, (
             "the CI workflow regeneration at landing refused: " + tail
         )
@@ -900,7 +984,11 @@ def default_assemble_ledger(checkout, landing_base: str) -> tuple[list[str], str
             and not line.startswith("growth ledger: the assembly")
             and not line.startswith("RESULT")
         ]
-        tail = "; ".join(problems) if problems else "no output"
+        tail = (
+            "; ".join(problems)
+            if problems
+            else _refusal_tail(proc.stdout, proc.stderr)
+        )
         return appended, (
             f"the growth ledger assembly at landing refused: {tail}"
         )
@@ -934,9 +1022,23 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                   now=None, sync_map=None,
                   reemit_shot=None,
                   regenerate_workflows=None,
-                  assemble_ledger=None) -> tuple[list[dict], dict]:
+                  assemble_ledger=None,
+                  verify=None) -> tuple[list[dict], dict]:
     """Perform the reconciliation for one registered
-    PR whose settled-green head stands conflicting.
+    PR a named transition stands fired for: the
+    green-unmergeable transition (a settled-green head
+    standing conflicting), the generated-stale
+    transition (a settled-red head failing only the
+    generated-surfaces check, the base moved under it —
+    served on a clean or a conflicting PR, with the
+    registry regeneration on every act and the verify
+    read over the composed tree before the push), or
+    the waiting-conflicted transition (issue #1576: a
+    head no verdict stands fired for, standing
+    conflicting — served in the generated form's course,
+    regeneration on every act and the verify read
+    before the push, since its conflict classes are
+    the same family).
     Returns (events, outcome): the events the act fires
     (the transition it completes, its own reconciled
     record, or a flag), and the outcome the command
@@ -948,15 +1050,57 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     if not isinstance(pr_obj, dict):
         pr_obj = pr_read if isinstance(pr_read, dict) else {}
     value = watchverdict.mergeable_from_pr(pr_obj)
-    if value != "conflicting":
-        return [], {"acted": False, "reason": "not-conflicting", "mergeable": value}
     head = pr_obj.get("head") or {}
     sha = head.get("sha") or ""
     events: list[dict] = []
-    watchverdict.note_mergeable(state, repo, pr, value, sha)
-    events.extend(watchverdict._unmergeable_transition(state, entry, sha, "reconcile-act", now))
-    if f"{repo}|{pr}|{sha}|{watchverdict.UNMERGEABLE}" not in state["fired"]:
+    if value == "conflicting":
+        watchverdict.note_mergeable(state, repo, pr, value, sha)
+        events.extend(watchverdict._unmergeable_transition(state, entry, sha, "reconcile-act", now))
+        # The waiting-conflicted transition is not fired
+        # here: the act serves a transition that stands
+        # fired by a door (a mergeable delivery or the
+        # reconcile read, which judge the head's waiting
+        # from its check activity) — a bare PR read in
+        # the act's hand is not that judgement, and an
+        # act that created its own trigger would act on
+        # PRs no door ever named.
+    unmergeable = f"{repo}|{pr}|{sha}|{watchverdict.UNMERGEABLE}" in state["fired"]
+    generated = f"{repo}|{pr}|{sha}|{watchverdict.GENERATED_STALE}" in state["fired"]
+    waiting = f"{repo}|{pr}|{sha}|{watchverdict.WAITING_CONFLICTED}" in state["fired"]
+    if not unmergeable and not generated and not waiting:
+        if value != "conflicting":
+            return events, {"acted": False, "reason": "not-conflicting", "mergeable": value}
         return events, {"acted": False, "reason": "not-triggered"}
+    if waiting and not unmergeable and value == "unknown":
+        # The waiting form's fact was conflicting when
+        # it fired; an unreadable re-read judges nothing.
+        # The act stands down without counting a failure
+        # — the fact is transient by the host's own
+        # computation, and the next evaluation reads it
+        # again.
+        return events, {"acted": False, "reason": "mergeable-unknown", "mergeable": value}
+    if (unmergeable or waiting) and value != "conflicting":
+        # The conflict-keyed roads keep their live gate:
+        # the act re-reads the mergeable fact, and a PR
+        # no longer conflicting — reconciled already, by
+        # this system or another hand — is a plain no-op.
+        return events, {"acted": False, "reason": "not-conflicting", "mergeable": value}
+    if not unmergeable and not waiting and value == "unknown":
+        # The generated form serves a clean or a
+        # conflicting PR; an unreadable mergeable fact
+        # judges neither. The act stands down without
+        # counting a failure — the fact is transient by
+        # the host's own computation, and the next
+        # evaluation reads it again.
+        return events, {"acted": False, "reason": "mergeable-unknown", "mergeable": value}
+    generated_mode = generated and not unmergeable
+    waiting_mode = waiting and not unmergeable and not generated
+    verified_mode = generated_mode or waiting_mode
+    trigger = (
+        watchverdict.UNMERGEABLE if unmergeable
+        else watchverdict.GENERATED_STALE if generated
+        else watchverdict.WAITING_CONFLICTED
+    )
     failures = watchverdict.reconcile_failure_count(state, repo, pr)
     if failures >= watchverdict.MAX_RECONCILE_FAILURES:
         last = (state.get("reconcile_failures") or {}).get(f"{repo}|{pr}", {})
@@ -1003,10 +1147,13 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         regenerate_workflows = default_regenerate_workflows
     if assemble_ledger is None:
         assemble_ledger = lambda root: default_assemble_ledger(root, landing_base)  # noqa: E731
+    if verify is None:
+        verify = default_verify
     branch_entries = [p for p in git.diff_names(base_ref, "HEAD") if _is_entry(p)]
     corrections = correct_label(git, base_ref, branch_entries)
     applied: set[str] = set()
     regenerated_surfaces: list[str] = []
+    registry_conflicted = False
     map_unioned = False
     map_standing = 0
     shot_conflicted = False
@@ -1221,6 +1368,7 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                     git.add(target)
                     applied.add(path)
         if registry_conflicts:
+            registry_conflicted = True
             regenerated_surfaces, refusal = regenerate(git.root)
             if refusal is not None:
                 git.abort_merge()
@@ -1308,6 +1456,25 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         )
         return events, outcome
 
+    if verified_mode and not registry_conflicted:
+        # The registry regeneration runs on every
+        # generated-stale act, not only when the merge
+        # conflicted on a surface (issue #1846): a clean
+        # merge can compose a catalog that stands stale
+        # against the merged sources, and its freshness
+        # is the act's office either way. The
+        # waiting-conflicted act (issue #1576) runs the
+        # same course: its conflict classes are the same
+        # family. Its writes ride the corrections commit
+        # below, like the re-derivation's.
+        regenerated_surfaces, refusal = regenerate(git.root)
+        if refusal is not None:
+            outcome = _flag_failure(
+                state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
+                refusal, events, now,
+            )
+            return events, outcome
+
     renames: list[tuple[str, str]] = []
     for old, new in sorted(corrections.items()):
         if old in applied or old == new:
@@ -1323,6 +1490,31 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             watchverdict.note_reconcile_failure(state, repo, pr, "act-failed", now)
             return events, {"acted": False, "reason": "commit-failed"}
 
+    if verified_mode:
+        # The composed tree is read by the verify read
+        # itself before anything pushes (issue #1846):
+        # the act's cure is proved by the same read the
+        # generated-surfaces check runs, or the act
+        # pushes nothing and flags what the read names —
+        # a surface the regeneration cannot cure is a
+        # valid issue, named to a seat with its reason.
+        clean, stale, refusal = verify(git.root)
+        if refusal is not None:
+            outcome = _flag_failure(
+                state, entry, sha, watchverdict.FLAG_CONTENT_CONFLICT,
+                refusal, events, now,
+            )
+            return events, outcome
+        if not clean:
+            named = ", ".join(stale) if stale else "unnamed surfaces"
+            outcome = _flag_failure(
+                state, entry, sha, watchverdict.FLAG_GENERATED_STILL_STALE,
+                "the generated surfaces still stand stale after the "
+                f"merge-in and regeneration: {named}",
+                events, now,
+            )
+            return events, outcome
+
     new_head = git.rev_parse("HEAD")
     ok, err = git.push(head_ref)
     if not ok:
@@ -1330,11 +1522,31 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         return events, {"acted": False, "reason": "push-failed", "detail": err.splitlines()[-1] if err else ""}
 
     watchverdict.note_reconciled(state, repo, pr, new_head)
-    lines = [
-        "Reconciliation act — the watcher system, on the green-unmergeable transition.",
-        "",
-        f"- merged {base_ref} ({git.rev_parse(base_ref)}) into {head_ref} at {sha}",
-    ]
+    if generated_mode:
+        lines = [
+            "Reconciliation act — the watcher system, on the generated-stale transition.",
+            "",
+            f"- merged {base_ref} ({git.rev_parse(base_ref)}) into {head_ref} at {sha}",
+            "- the landing that caused it: the base moved under this head — "
+            f"its merge-base stood at {landing_base}, the base now stands "
+            f"at {git.rev_parse(base_ref)}",
+        ]
+    elif waiting_mode:
+        lines = [
+            "Reconciliation act — the watcher system, on the waiting-conflicted transition.",
+            "",
+            f"- merged {base_ref} ({git.rev_parse(base_ref)}) into {head_ref} at {sha}",
+            "- the PR stood waiting on its checks when the base moved "
+            "under this head — its merge-base stood at "
+            f"{landing_base}, the base now stands "
+            f"at {git.rev_parse(base_ref)}",
+        ]
+    else:
+        lines = [
+            "Reconciliation act — the watcher system, on the green-unmergeable transition.",
+            "",
+            f"- merged {base_ref} ({git.rev_parse(base_ref)}) into {head_ref} at {sha}",
+        ]
     if derived:
         lines.append(
             "- baselines re-derived at landing (the checks' own saves over "
@@ -1343,8 +1555,16 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     if regenerated_surfaces:
         lines.append(
             "- registry surfaces regenerated at landing (the merged "
-            "tree's own generator, the conflict resolved by "
-            "regeneration): " + ", ".join(regenerated_surfaces)
+            "tree's own generator"
+            + (", the conflict resolved by "
+               "regeneration): " if registry_conflicted else
+               ", regenerated over the merged tree): ")
+            + ", ".join(regenerated_surfaces)
+        )
+    if verified_mode:
+        lines.append(
+            "- the composed tree read clean by the verify read "
+            "(setup verify) before the push"
         )
     if map_unioned:
         lines.append(
@@ -1401,8 +1621,9 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         "pr": pr,
         "head_sha": new_head,
         "verdict": "",
-        "mergeable": "conflicting",
+        "mergeable": value,
         "transition": RECONCILED,
+        "trigger": trigger,
         "title": RECONCILED_TITLE,
         "remedy": "CI re-settles on the reconciled head",
         "from_head": sha,

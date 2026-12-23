@@ -1781,7 +1781,16 @@ config names the journal its queues are carried into.
   whose head stands empty, draws `filing-no-acceptance`,
   journal-carried on the grouping forms' precedent (#1368),
   clearing on the run that reads the head standing in the
-  body. The label vocabulary the axis first grouped by (the
+  body. The axis reads two declared records beside the head
+  (issues #1517, #1564): a filing's `Dependents:`
+  declaration, whose declared dependent stands open with
+  native blocked-by links — read on the run — that do not
+  name the filing, draws `dependents-unwired`; and an audit
+  finding's `Disposition:` record, absent past the grace
+  window or naming none of its kinds (acted, deferred,
+  dead), draws `finding-no-disposition` — both
+  journal-carried on the same precedent, each clearing on
+  the run that reads its record standing. The label vocabulary the axis first grouped by (the
   `task:` and `row:` families) is retired as evidence, and
   with it the `grouping-no-task` form. The umbrella itself
   stands exempt from the no-door form (it is the family);
@@ -2098,7 +2107,24 @@ deadline — a default applies and is recorded; a reserved packet
 only escalates). Waits are carried on an item's face with the
 standing labels — `blocked`, `needs-design-decision`,
 `awaiting-verdict`, `waiting-external` — which is what makes the
-census a measurement instead of an opinion.
+census a measurement instead of an opinion. Two more declared
+records stand in the same grammar, read by the board-state
+reconciler's filing axis: a filing's **dependents declaration**
+(the work that depends on it, named by reference; the reconciler
+flags a declared dependent whose native blocked-by links do not
+name the filing — issue #1517) and an audit finding's
+**disposition record** (what the finding became — acted,
+deferred, or dead — whose absence the reconciler flags — issue
+#1564).
+
+The read-only investigation scenario's name in this system's
+vocabulary is **Audit** (issue #1559; the Author's word,
+2026-12-20): the audit seats are the read-only class whose
+standing the staffing derivation carries, an audit's packet is
+its findings' record, and no surface names the scenario
+"Gather" — that word names GUIP's first stage, a build's own
+collection on its way to Understand, and keeps that name
+everywhere it names the stage.
 
 ## Setup is a shipped surface
 
@@ -2412,9 +2438,15 @@ reserves for bulk questions: the corpus pull
 (`domaininit.py`). One pass over two paginated
 endpoints — the repository's issues in all states, pull
 requests among them, and its issue comments whole — and
-nothing else: no per-question queries stand anywhere on
-the path, and no schedule repeats the pull. After
-initialization, currency is the signals' alone.
+the repository's design documents beside them (GR
+#1883: `design/roadmap.yaml`, `design/routes.yaml`,
+`design/code-map.md`, one contents request each): the
+status packet's db read draws the roadmap and the door
+counts from those rows, and a population landing none
+would stand the new server's read unable to answer. No
+per-question queries stand anywhere on the path, and no
+schedule repeats the pull. After initialization,
+currency is the signals' alone.
 
 The landing is the write side's own forms, not a path
 of the pull's: each corpus record lands as the delivery
@@ -2452,20 +2484,89 @@ were arithmetic from the totals); the shipped fetcher
 requests each page explicitly, so every request is a
 counted fact of the act itself.
 
-Initialization is the server's first act in two forms.
-`signal populate` is the operator's: it initializes the
-named repos where they stand unpopulated, and under
-`--catch-up` pulls a standing repo whole — the outage
-case, the operator's explicit act, safe because the
-pull is idempotent on the write side's natural keys. A
-deployment declaring `domain_init` in its
-deployment.json has its serve run the same act at
-startup — the schema stood, each watched repo populated
-where it stands unpopulated — before the endpoint
-serves, on the deployment's Postgres database, the
-domain layer's home; a start never re-pulls a standing
-server, and a declaration on a non-Postgres journal is
-refused in plain words rather than honoured in part.
+The documents land through the documents writer
+(`domainwrite.upsert_repo_document`) on their
+(repository, path) key, and the manifest counts them
+landed beside the corpus's counts, with the documents
+the platform positively stated absent named as absent
+— a repository carrying no such document lands no row,
+which is the read's omission form. Their currency
+after initialization is a signal's: a push delivery to
+the repository's default branch that moves a design
+document is the standing trigger. The delivery names
+the paths it moved and carries no file body, so the
+serve reads exactly those documents through the same
+standing access, in the delivery's own handling, and
+the writer lands their new forms in the delivery's
+transaction; a removed document's row is removed with
+it, and a read that cannot answer refuses the
+delivery's write whole rather than land a sha without
+its body. A push to any other ref moves nothing. The
+watched repos' webhooks carry the `push` event for
+this; the widening is a deployment act the setup text
+names.
+
+The catch-up takes a watermark form (GR #1802). The
+outage case is bounded by the outage's length, so it
+is not a second full pull: the bound is the watermark
+— the newest `updated_at` the repo's landed corpus
+already stands at, read from the domain tables
+themselves at the catch-up's start (the issues table's
+standing maximum; the comments' landing is judged
+against the same instant). No new store stands for
+it: the corpus rows carry each record's own
+`updated_at`, landed monotonically by the write side's
+upserts beside the record's state, and the watermark
+is a fact read off them. A gap pull asks the two
+endpoints with `since=<watermark>` — the platform's
+own delta parameter — walked by the same Link-header
+form and counted the same way, and lands through the
+standing landing unchanged; the manifest states the
+bound it pulled under (the watermark read, the `since`
+asked, the requests issued). The documents carry no
+watermark and the platform states no delta for them,
+so the gap form re-reads the set whole beside the
+bound — three documents, three requests, counted in
+the same manifest. The bound is inclusive
+and the landing idempotent by natural key, so the
+boundary records re-land harmlessly — the overlap is
+the form's correctness margin — and the landing walks
+the corpus in `updated_at` order, so an act
+interrupted mid-landing leaves the watermark at a
+record that stands. What the form does not close,
+named: a hard deletion leaves no record to update,
+and a gap comment whose issue stands outside the gap
+is counted and lands nothing, under the standing
+rule. The full re-pull (`--full`) stands as the
+reconciliation of last resort for both, and where no
+watermark stands — a corpus landed before the tables
+carried `updated_at` — the catch-up refuses in plain
+words and names it as the cure.
+
+Initialization is the setup act's (GR #1834). Where
+a deployment declares `domain_init` in its
+deployment.json, its stand-up names the act as the
+remaining setup step, and the operator's
+`signal populate` command performs it — the schema
+stood on the deployment's Postgres database, the
+domain layer's home, each watched repo populated
+where it stands unpopulated, the read layer applied
+— at stand-up and after. A declaration on a
+deployment whose database is not Postgres is refused
+by setup in plain words, before anything is laid
+down, rather than honoured in part. Under
+`--catch-up` the same command closes a standing
+repo's outage gap in the watermark form above — the
+operator's explicit act — with `--full` beside it as
+the re-pull of last resort. The serve's startup runs
+no part of the act: the Author's sentence defines it
+whole — the serve polls the state, its steps are
+done, the page is ready — and it carries no repo
+considerations beyond the deployment's exclusions.
+An earlier form ran the initialization as the
+serve's first act, before the endpoint served;
+population is the one-time setup of a new server's
+data, not a step of serving, and GR #1834 struck it.
 Standing the capability up on the live deployment is
 the cutover's act (GR #1769), not this build's.
 ## Consumption: wake-and-reread (GR #1768)
@@ -2542,6 +2643,62 @@ standing never fires twice. A failed firing is a
 `trigger_fires` row carrying its error, the success
 stamp left unwritten so a later wake retries; a pass
 that matched nothing records nothing.
+
+The seat-refill loop (GR #1826) closes the path the
+three consumers left open — from a worker's finish to
+the refill of its seat, which until this build stood
+prod-driven. The refill consumer wakes on the domain
+channel; a notice naming a workers row that stands
+finished is a freed seat, and the cycle draws the next
+prepared grouping for the freed seat's desk and for
+the line its finish closed — the door and the resource
+gate standing on the Job the finish closed. The draw
+is triage's product (the Author's settlement,
+2026-12-22: prepared grouping assignments as part of
+triage): a grouping is authored once on the board —
+an umbrella issue whose sub-issues are its members —
+and the layer derives its grouping view from that
+record in the chain's standing one-way form
+(`standing_groupings` in the read layer;
+`staged_grouping` and `assign_grouping_in` in
+`domainassign.py`). One source of truth, per her
+ruling on the revision: no grouping is authored in
+the layer, and no loose card is drawn — the draw
+takes the first grouping standing for the desk in the
+record's order, whole: every member standing open
+claimed, a tree per member, the line's gate taken
+once, a Job per member, the members' acts standing or
+falling together. Its readiness is read off its own
+record: an umbrella carrying triage's unready naming
+(the label `grouping:unready`) stands unready, and
+the refill names it and fills nothing past it —
+unreadiness is triage's unfinished work, never the
+refill's discovery. A waiting seat is a worker under
+the desk standing open, holding no open Job and no
+claim, seated in standing order, one refill per freed
+seat. The outcome stands as a delivery in the outbox,
+addressed to the desk: `seat.refilled` (the seated
+worker, the grouping, its members, their Jobs, their
+trees) or `seat.unfilled` with the reason named — no
+seat waiting; no grouping standing for the desk; the
+head grouping standing unready; the reserve held (the
+cap's last seat refills only when the grouping stands
+priority, by the board's priority vocabulary standing
+on its umbrella or any member); or the draw's own leg
+(the desk's holds at the cap, a member standing
+blocked or otherwise unclaimable in its own right, a
+member's preparation incomplete — the member named,
+and nothing filled past the grouping — no gate entry
+standing, a concurrent take). The relay's parked
+state composes by its standing form (GR #1821): a
+closing worker carrying the relay flag triggers no
+refill, and a parked worker is never a candidate. A
+re-wake of the same finish dedupes against the
+standing outcome row; a finish no desk's relation
+names writes no row and stands named in the cycle's
+result. The loop is notice-driven like its siblings:
+a finish whose notice no listener stood for leaves
+its seat to the desk's hand.
 
 What this build does not carry: the live deployment's
 cutover (GR #1769 — no live consumer is swapped and no
@@ -2644,12 +2801,92 @@ reading. The two forms are not smoothed into one:
 what the house wrapped, the record knows in the act;
 what it cannot wrap, the record states as a read.
 
+The bounded form gained its prevention in GR #1882.
+The runtime's own records state a seat's end — the
+completion handoff the runtime writes into the
+parent's transcript at the seat's finish, and the
+seat's own transcript silence past the declared
+heartbeat interval for its death — and the runtime
+adapter has always derived both. The runtime intake
+(`domainruntime.py`) lands those derivations on the
+domain layer: the finish through the write side's
+event writer, the death through the launcher's own
+terminal write (`worker_exit`), its exit state
+naming the standing open flag stop's species where
+one stands — a stopped worker never ages in the
+noticing, the stop explaining its silence, so the
+flag-stopped seat's ending is this write's to land —
+and otherwise the silence itself, with the last sign
+of life it stood at. Two guards read the domain row
+first: a row already standing terminal takes no
+second write, and a seat parked on the relay (GR
+#1821) is landed nothing — its silence is the park,
+not an ending. The noticing stands unchanged behind
+the cure, the guard for whatever the runtime's
+records themselves cannot state; the census form
+re-run reads the silent-end class contributing no
+rows the mechanism's own course leaves behind.
+
 Adoption rides the standing deployment update, as
 every domain build's does: the deployment's runners
 construct the launcher as they construct the
 consumers, and the read layer's new panels and
 columns stand on the live deployment when its read
 layer is re-stood. This build made no live write.
+
+## The current set (GR #1843)
+
+The Author's direction — make sure the system is
+properly clearing finished workers from the signal
+page and the database — found the composed current
+state carrying every worker row the tables held:
+at the finding's read, 1,131 rows of which 1,095
+stood finished, in a 2.1 MB document. The finishes
+were written and labelled correctly; they simply
+never dissolved out of the composition.
+
+The cure is a composition act in the read layer.
+The composed document's `workers` member and the
+workers panel now prepare `standing_current_workers`
+— the standing workers whose standing is not
+finished — so the current set is the open set: the
+open, the parked (an open worker standing under a
+relay flag), and the died, who stand beside the open
+until their own disposition, because the death is
+its own standing and its consumers (the noticing,
+the revival rule) read it where it stands. A
+finished worker dissolves at its finish's refresh,
+and nothing is deleted: the record stands whole in
+the workers table, its versions in the history
+twin.
+
+`standing_workers` itself stands unfiltered beneath
+the current set, as the by-id composition. Its
+readers name finished rows for standing facts, not
+for the current set: the consumers' holder join (a
+stale claim's holder is finished by definition), the
+merged-PR routing (a PR's worker, ordinarily
+finished by merge time), the `/claims` composition,
+and the relay desk's membership read. Filtering the
+view would have silently rerouted or blanked each
+of them; the dissolve stands at the composition
+points instead. What the page's fold needs of a
+finished holder — its desk, for a claimed item whose
+holder no longer stands in the scene — the issue's
+own member carries: `standing_issues` states
+`claimed_by_desk_name` beside `claimed_by_name`,
+read off the same by-id composition, and the fold
+falls back to it. The census is untouched: it counts
+the tables whole (total, open, finished, died), as a
+census should.
+
+Adoption rides the standing deployment update: the
+workers panel's source change and the issues view's
+new column stand in the read layer's restated panels,
+rebuilt when the deployment's read layer is
+re-stood, and the first post-adoption `/state` read
+stands on the card in the finding's own terms. This
+build made no live write.
 
 ## The domain serve (GR #1769, GR #1813)
 
@@ -2742,3 +2979,92 @@ leaves the parked state standing in the prepared
 document with the entry whole for its re-attach.
 Both are rehearsed cases in the build's proof, not
 surprises.
+
+## The wake surface (GR #1855)
+
+Nothing woke the orchestrator when the record
+changed, so the chain's own principle now applies to
+its orchestrator: the writes themselves wake main.
+The surface stands in `domainwake.py` —
+`wake_entries`, one row per event of the classes
+main's job turns on, written by the occasioning
+write in its own transaction: a blocker-class card
+entered (carrying the board's priority vocabulary,
+or a native blocked-by entered against standing
+work), a pull request opened by an out-of-house
+worker (judged from the delivery's facts: the
+house's seats open from `seat/` branches in the base
+repository), a worker standing stopped (a relay ask,
+a death, a flag stop), and a finish whose seat
+stands unrefilled — the refill loop's own unfilled
+outcome, announced in its transaction, no second
+detector beside the loop.
+
+The rows are the record, not the wake. The wake is
+the NOTIFY each occasioning write fires on the wake
+channel (`gameright_wake`) inside its own
+transaction, delivered at commit with a key payload,
+and main's consumption is a standing listener
+(`WakeListener`, the relay's proved shape) that
+hands each arrival's row to its caller. The last hop
+into main's chat is an arrival in the house's
+event-hook form — a hook standing on the listener,
+whose write on an event fires main's attention — and
+standing that hook is main's act, sequenced on this
+build's landing. Every row ends by its disposition,
+acted or named as no-act with its reason
+(`dispose_wake`); the read layer carries the rows as
+the `wake_entries` panel and a member of the composed
+document, standing open until their disposition
+lands.
+
+## The checks carriage (GR #1852)
+
+A pull request row's `checks` carriage is written by
+one writer — the GitHub ingress's check_run handler —
+and its targets are derived from the delivery's own
+facts in two forms: the delivery's named targets, and
+the standing rows in its repository whose head is the
+run's `head_sha`. The named form is GitHub's
+association, computed against the PRs standing open,
+so it ends at a PR's close; keyed on it alone, the
+carriage froze at the merge instant (PR #1824's row:
+eight runs standing queued, their completions
+arriving named to no one, the canonical read holding
+all thirty settled). The head form survives the
+merge: a run settling after it lands its fact on the
+row it belongs to, in the delivery's own transaction
+— the writes remain the triggers, no poll added, no
+outbound read on the path.
+
+## The Grok Build driver's conformance (GR #1851)
+
+The Grok Build driver (`gameright.signal.grokdriver`)
+runs nowhere in the live system — no runner, unit, or
+charge in the deployment wires it, on either
+consumption path. The conformance leg
+(`tests/test_grokdriver_conformance.py`) keeps the
+comparison against the final schemas current until
+the day the wiring is stood up: it stages the
+driver's fixture store, runs the Monitor and the
+Adapter over it with every derived event routed
+through the domain serve, and judges each output
+form against the classification the drift audit (GR
+#1742's face) established. `worker.started` and
+`worker.finished` land — their rows read back from
+the domain tables. Three forms stand in the check's
+named remainder set, no more and no fewer:
+`worker.activity` and `worker.screen`, answered
+`unmapped` by the routing — the journal-only data,
+the cut's named remainder — and `surface.record`,
+for which the routing holds no branch, its append
+target a journal the domain composition does not
+open. The leg fails, named, when a landing form
+loses its home, a remainder gains one, an unnamed
+form appears, or a classified form stops deriving;
+its teeth specimens prove each failure form against
+stub routings, so the teeth are shown, not asserted.
+The wiring itself — a Surface Monitor over the
+domain layer — is not this leg's to build; the
+leg's whole act is that the silence cannot be
+mistaken for health when it comes.

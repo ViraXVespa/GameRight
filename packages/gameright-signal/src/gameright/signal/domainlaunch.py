@@ -8,11 +8,16 @@ the runners, the emit-driven seats — are called by the
 house, so the house's launcher holds them. The
 runtime's own seat-spawning, which the house cannot
 wrap from inside, is covered in the bounded form: the
-record-side read of a worker row standing open with no
-sign of life (the read layer's aged standing, stated on
-the row and in the conditions — ``domainread``). That
-half notices by reading, and says so; this module is
-the wrapped half.
+runtime intake (``domainruntime``, GR #1882) lands a
+runtime seat's terminal write from the runtime's own
+records — the parent's handoff for its finish, its
+transcript's silence for its death, in this module's
+own write form (``worker_exit``) — and the record-side
+read of a worker row standing open with no sign of
+life (the read layer's aged standing, stated on the
+row and in the conditions — ``domainread``) stands
+behind it as the noticing, the guard for whatever the
+records themselves cannot state.
 
 The launcher holds the worker's identity — its name,
 and the card and door the call is for, where they are

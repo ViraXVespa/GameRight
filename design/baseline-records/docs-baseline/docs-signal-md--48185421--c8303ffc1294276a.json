@@ -1,0 +1,23 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/signal.md"
+  },
+  "after": [
+    "05ca786f3956ba43aeb480ea1d8e87c05f616ccde0c91834b3fdbc5f07bd6249",
+    "3d679997a60985e26a4ca1591e93423db72d09987373460a1d881c19abceceee"
+  ],
+  "entry": {
+    "path": "docs/signal.md",
+    "bytes": 146297,
+    "raises": [
+      {
+        "from": null,
+        "to": 146297,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

@@ -563,7 +563,17 @@ def _write_size_baseline(
     payload += _component_payload(
         prior_components, components, moved_components, allowance
     )
-    _store_baseline(root, rel, payload)
+    try:
+        _store_baseline(root, rel, payload)
+    except ValueError as exc:
+        # The store's refusal (a baseline fold that cannot
+        # stand — a genuine conflict among its records
+        # among them) is a stated refusal of this save, in
+        # the fold's own words on this command's stdout —
+        # never an exception escaping to stderr, where a
+        # caller reading the refusal whole cannot see it
+        # (issue #1874).
+        return [str(exc)]
     return []
 
 
@@ -943,7 +953,13 @@ def _write_cap_baseline(
     payload += _component_payload(
         prior_components, components, moved_components, allowance
     )
-    _store_baseline(root, rel, payload)
+    try:
+        _store_baseline(root, rel, payload)
+    except ValueError as exc:
+        # As in the size writer: the store's refusal is
+        # this save's stated refusal, in its own words
+        # (issue #1874).
+        return [str(exc)]
     return []
 
 
@@ -2822,6 +2838,73 @@ def _landing_component_moves(
     return moves
 
 
+def _component_rise_covered(
+    claims: list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]],
+    name: str,
+    frm: int,
+    to: int,
+    measured: dict[str, int] | None,
+    members: list[str] | None,
+) -> bool:
+    """Whether a component's landing rise (from the
+    greatest total any version claimed, to the merged
+    tree's measured total) is covered by the claims' own
+    records (issue #1286): every byte of it already
+    recorded as some version's claim, so the composition
+    needs no raise pair of its own.
+
+    Coverage is judged per member file the owning check
+    names. A member standing in some version's size
+    records is covered when the merged tree stands it at
+    or under the greatest size any version claimed for
+    it. The members standing in no version's records —
+    files no tier recorded, whose sizes the claims state
+    only inside the component totals themselves — are
+    covered when their merged total stands no larger
+    than the share they held in the fullest claim's
+    total: that claim's total less its recorded members'
+    greatest claims (an overstatement of the recorded
+    share, so the share left to the unrecorded members
+    is understated — every approximation errs toward
+    refusal). A rise any part of which the claims do not
+    cover is not covered, and refuses for a pair as
+    before. Unjudged where the save names no members or
+    no measurements: coverage is a claim the derivation
+    states only on evidence."""
+    if measured is None or members is None:
+        return False
+    greatest: dict[str, int] = {}
+    for sizes, _dupes, _comps in claims:
+        for path, record in sizes.items():
+            size = _recorded_size(record)
+            if size is not None:
+                greatest[path] = max(size, greatest.get(path, size))
+    recorded = [path for path in members if path in greatest]
+    for path in recorded:
+        if measured.get(path, 0) > greatest[path]:
+            return False
+    primary: dict[str, dict] | None = None
+    primary_pref = -1
+    for order, (sizes, _dupes, comps) in enumerate(claims):
+        record = comps.get(name)
+        if record is None or _recorded_size(record) != frm:
+            continue
+        pref = (0, 2, 1)[order]
+        if pref > primary_pref:
+            primary, primary_pref = sizes, pref
+    if primary is None:
+        return False
+    recorded_share = 0
+    for path in recorded:
+        record = primary.get(path)
+        size = _recorded_size(record) if record is not None else None
+        recorded_share += size if size is not None else greatest[path]
+    merged_recorded = sum(measured.get(path, 0) for path in recorded)
+    unrecorded_merged = to - merged_recorded
+    unrecorded_share = frm - recorded_share
+    return unrecorded_merged <= max(0, unrecorded_share)
+
+
 def _claims_component_totals(
     claims: list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]],
 ) -> dict[str, int]:
@@ -3047,6 +3130,7 @@ def _landing_size_payload(
     *,
     components: dict[str, int] | None = None,
     measured: dict[str, int] | None = None,
+    component_members: dict[str, list[str]] | None = None,
     verify: bool = True,
 ) -> tuple[list | None, list[str], list[str]]:
     """(payload, refusal lines, defect lines) — the landing
@@ -3057,7 +3141,11 @@ def _landing_size_payload(
     tier's records derive the same way (issue #748): the
     totals the save owns — or, when it owns none, the totals
     the claims themselves carry, carried forward at their
-    greatest claimed value. When the payload
+    greatest claimed value. A component rise the claims'
+    own records cover composes without a pair (issue
+    #1286; see _component_rise_covered), its record
+    carrying the union of the claims' raises for it and
+    no synthesized one. When the payload
     is None exactly one line list is non-empty: the refusal
     lines for an upward move beyond every claim (the standing
     never-up words, or the malformed allowance's problem), or
@@ -3087,16 +3175,33 @@ def _landing_size_payload(
     )
     moves = _landing_size_moves(claims, banked)
     component_moves = _landing_component_moves(claims, totals)
-    if moves or component_moves:
+    covered = {
+        name
+        for name, frm, to in component_moves
+        if allowance is None
+        and frm is not None
+        and _component_rise_covered(
+            claims, name, frm, to, measured,
+            (component_members or {}).get(name),
+        )
+    }
+    uncovered = [
+        move for move in component_moves if move[0] not in covered
+    ]
+    if moves or uncovered:
         if allowance is None:
             return None, _raise_refusal_lines(
                 rel, moves, []
-            ) + _component_refusal_lines(rel, component_moves), []
+            ) + _component_refusal_lines(rel, uncovered), []
         problem = _allowance_problem(allowance)
         if problem:
             return None, [problem], []
     moved = {path: (frm, to) for path, frm, to in moves}
-    moved_components = {name: (frm, to) for name, frm, to in component_moves}
+    moved_components = {
+        name: (frm, to)
+        for name, frm, to in component_moves
+        if allowance is not None or name not in covered
+    }
     payload = []
     for path in sorted(banked):
         extras, raises = _landing_carry(claims, "path", path)
@@ -3125,6 +3230,7 @@ def _landing_size_payload(
             over,
             components=components,
             measured=measured,
+            component_members=component_members,
             verify=False,
         )
         if refused or defect or second is None:
@@ -3151,6 +3257,7 @@ def _write_size_baseline_at_landing(
     *,
     components: dict[str, int] | None = None,
     measured: dict[str, int] | None = None,
+    component_members: dict[str, list[str]] | None = None,
 ) -> tuple[list[str], list[str]]:
     """Write the merged tree's measured over map as the
     baseline at rel, derived at landing: (refusal lines,
@@ -3158,11 +3265,17 @@ def _write_size_baseline_at_landing(
     the derivation verified idempotent before it wrote."""
     payload, refusal, defect = _landing_size_payload(
         rel, claims, over, allowance, components=components,
-        measured=measured,
+        measured=measured, component_members=component_members,
     )
     if payload is None:
         return refusal, defect
-    _store_baseline(root, rel, payload)
+    try:
+        _store_baseline(root, rel, payload)
+    except ValueError as exc:
+        # As in the plain writers: the store's refusal is
+        # this save's stated refusal, in its own words
+        # (issue #1874).
+        return [str(exc)], []
     return [], []
 
 
@@ -3175,6 +3288,7 @@ def _landing_cap_payload(
     *,
     components: dict[str, int] | None = None,
     measured: dict[str, int] | None = None,
+    component_members: dict[str, list[str]] | None = None,
     verify: bool = True,
 ) -> tuple[list | None, list[str], list[str]]:
     """(payload, refusal lines, defect lines) — the cap
@@ -3200,17 +3314,34 @@ def _landing_cap_payload(
     size_moves = _landing_size_moves(claims, banked)
     dupe_moves = _landing_dupe_moves(claims, dupes)
     component_moves = _landing_component_moves(claims, totals)
-    if size_moves or dupe_moves or component_moves:
+    covered = {
+        name
+        for name, frm, to in component_moves
+        if allowance is None
+        and frm is not None
+        and _component_rise_covered(
+            claims, name, frm, to, measured,
+            (component_members or {}).get(name),
+        )
+    }
+    uncovered = [
+        move for move in component_moves if move[0] not in covered
+    ]
+    if size_moves or dupe_moves or uncovered:
         if allowance is None:
             return None, _raise_refusal_lines(
                 rel, size_moves, dupe_moves
-            ) + _component_refusal_lines(rel, component_moves), []
+            ) + _component_refusal_lines(rel, uncovered), []
         problem = _allowance_problem(allowance)
         if problem:
             return None, [problem], []
     moved_sizes = {path: (frm, to) for path, frm, to in size_moves}
     moved_dupes = {base: (frm, to) for base, frm, to in dupe_moves}
-    moved_components = {name: (frm, to) for name, frm, to in component_moves}
+    moved_components = {
+        name: (frm, to)
+        for name, frm, to in component_moves
+        if allowance is not None or name not in covered
+    }
     payload = []
     for path in sorted(banked):
         extras, raises = _landing_carry(claims, "path", path)
@@ -3250,6 +3381,7 @@ def _landing_cap_payload(
             dupes,
             components=components,
             measured=measured,
+            component_members=component_members,
             verify=False,
         )
         if refused or defect or second is None:
@@ -3277,6 +3409,7 @@ def _write_cap_baseline_at_landing(
     *,
     components: dict[str, int] | None = None,
     measured: dict[str, int] | None = None,
+    component_members: dict[str, list[str]] | None = None,
 ) -> tuple[list[str], list[str]]:
     """Write the merged tree's measured over map and dupe
     map as the baseline at rel, derived at landing:
@@ -3285,11 +3418,17 @@ def _write_cap_baseline_at_landing(
     before it wrote."""
     payload, refusal, defect = _landing_cap_payload(
         rel, claims, over, dupes, allowance, components=components,
-        measured=measured,
+        measured=measured, component_members=component_members,
     )
     if payload is None:
         return refusal, defect
-    _store_baseline(root, rel, payload)
+    try:
+        _store_baseline(root, rel, payload)
+    except ValueError as exc:
+        # As in the plain writers: the store's refusal is
+        # this save's stated refusal, in its own words
+        # (issue #1874).
+        return [str(exc)], []
     return [], []
 
 

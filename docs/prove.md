@@ -307,7 +307,14 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
     changed, and an untouched dependent that describes it
     repeating a distinctive token of the new prose in a
     paragraph naming the module: the dependent's description
-    may now be stale, and the diff did not update it.
+    may now be stale, and the diff did not update it. The
+    baselines' machinery record stands outside the judged
+    text (issue #1873): files under a `baseline-records`
+    directory are the ratchet's own record — their raise
+    reasons quote the tokens of the growth they bank, by
+    design — judged by the baselines judge's own currency,
+    never prose standing for a reader, so a token they
+    quote is not a dependent repeating it.
 
 ### Size baselines: the ratchet for standing debt
 
@@ -442,7 +449,22 @@ conflict and no re-bank; two records for one entry that
 neither chains into the other leave the entry forked,
 and the fold refuses in plain words naming both heads —
 the cure is a further record (kind `resolve`) chaining
-from every head, never a side taken whole. Every read
+from every head, never a side taken whole. Since issue
+#1874 the derivation composes that record itself, in
+its append act: the resolved form is the least form
+under which every head's claim still stands — the
+greatest judged value any head claims, every head's
+raise records carried, a dupe's paths the union — so a
+landing whose merged tree carries a forked chain is
+cured by the derivation's own course, not by a seat's
+hand at the baseline files. Only a union that cannot be
+stated still refuses, in the cure's own words: a
+discharge standing against a standing form (one head
+removed the entry, another carries it) is a genuine
+conflict, and a cycle with no head has no form to
+resolve to. The fold itself never cures: a read judges
+the records as they stand, and the cure is a write,
+recorded like every other decision. Every read
 above stands on the fold wherever records stand: the
 loaders, a re-save (which appends one record per changed
 entry and materializes the fold), the base and change
@@ -505,7 +527,15 @@ under exactly the size entries' discipline, refused without
 `--allow-raise` and `--raise-issue` together and recorded on
 the entry under the pair. The landing derivation derives
 component records from the merged tree's measurements
-against the claims the same way. A component declares no
+against the claims the same way, with one composition the
+plain re-save has no occasion for: a component rise the
+claims' own per-file records cover in full — two sides'
+recorded growth over a shared ancestor, the merged total
+beyond either side's recorded total — composes at landing
+without a pair (issue #1286), the composed record carrying
+the union of the claims' raises for the component and no
+synthesized one; a rise the claims do not cover refuses
+for a pair exactly as a re-save's does. A component declares no
 limit and there is no tree cap: the banked total is the
 budget. (Atlas ADE's per-component budgets are the prior
 art — its absolute caps are its own scar tissue, the size

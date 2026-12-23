@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/claiming.py"
+  },
+  "after": [
+    "e8cb523552114f684c54a8d584775a50af57ae467e8868299c677d6be8d0c27b"
+  ],
+  "entry": null
+}

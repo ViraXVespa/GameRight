@@ -113,7 +113,11 @@ Where the roadmap text comes from is the watch's **read source**
 (issue #216): ``checkout`` (the default) reads the local checkout
 named in ``checkouts:``; ``github`` reads the file from the
 repo's default branch on GitHub, through the same `gh` seam as
-the issue/PR reads — one parser, two transports. The source is
+the issue/PR reads — one parser, two transports. ``db`` (issue
+#1845) reads the window counts, the roadmap text, and the door
+map from the signal domain's prepared views on PostgreSQL. A
+db read that cannot answer fails named and does not fall back
+to a stamp or to either of the other transports. The source is
 chosen per watch (the config's ``read:``, a requester profile's,
 or ``--read`` for one run), with a per-repo map form at the top
 level for mixed pools. A read section carries its provenance —
@@ -142,6 +146,7 @@ import copy
 import hashlib
 import json
 import math
+import os
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
@@ -169,7 +174,7 @@ ARCHIVE_DIR_REL = "status-packets"
 PACKET_KIND = "gameright-status-packet"
 PACKET_VERSION = 1
 MODES = ("rolling", "archive")
-READ_SOURCES = ("checkout", "github")
+READ_SOURCES = ("checkout", "github", "db")
 DEFAULT_READ = "checkout"
 DEFAULT_REQUESTER = "default"
 REPO_RE = re.compile(r"[^/\s]+/[^/\s]+$")
@@ -217,14 +222,14 @@ DEFAULT_CLAIMS_MODE = "read"
 CLAIMS_FORMS = ("comment", "assignment")
 DEFAULT_CLAIMS_FORM = "comment"
 _CONFIG_KEYS = (
-    "mode", "read", "repos", "requesters", "checkouts",
+    "mode", "read", "db", "repos", "requesters", "checkouts",
     "deadlines", "checkpoint", "bullets", "mechanisms", "gates",
     "dispatch", "signal", "claims", "decisions", "landing",
     "receipts", "claims_mode", "claims_form", "claims_journal",
     "seat_spans",
 )
 _PROFILE_KEYS = (
-    "mode", "repos", "read", "deadlines", "checkpoint", "bullets",
+    "mode", "repos", "read", "db", "deadlines", "checkpoint", "bullets",
     "mechanisms", "gates", "dispatch", "signal", "claims", "decisions",
     "landing", "receipts", "claims_mode", "claims_form",
     "claims_journal", "seat_spans",
@@ -319,6 +324,7 @@ class Profile:
     mode: str = ""
     repos: list[str] = field(default_factory=list)
     read: str = ""
+    db_deployment: str = ""
     deadlines: dict[str, str] = field(default_factory=dict)
     checkpoint: str = ""
     bullets: str = ""
@@ -344,6 +350,7 @@ class Config:
     checkouts: dict[str, str] = field(default_factory=dict)
     read: str = ""
     read_repos: dict[str, str] = field(default_factory=dict)
+    db_deployment: str = ""
     deadlines: dict[str, str] = field(default_factory=dict)
     checkpoint: str = ""
     bullets: str = ""
@@ -422,16 +429,17 @@ def _mode(raw: object, where: str, problems: list[str]) -> str:
 
 
 def _read_source(raw: object, where: str, problems: list[str]) -> str:
-    """One read-source value: ``checkout`` or ``github``, or a
-    plain-words problem naming both."""
+    """One read-source value: ``checkout``, ``github``, or
+    ``db``, or a plain-words problem naming them."""
     if raw is None:
         return ""
     if not isinstance(raw, str) or raw.strip() not in READ_SOURCES:
         problems.append(
             f"{where} is {raw!r}; the roadmap read sources are "
-            f"{' and '.join(READ_SOURCES)} — checkout reads the "
+            f"{', '.join(READ_SOURCES)} — checkout reads the "
             "local copy named in checkouts:, github reads the "
-            "repo's default branch on GitHub"
+            "repo's default branch on GitHub, db reads the "
+            "signal domain's prepared views on PostgreSQL"
         )
         return ""
     return raw.strip()
@@ -472,6 +480,37 @@ def _read_setting(
                 f"{CONFIG_REL} read names {key!r}; a read map's "
                 "keys are `default` or a repo (owner/name)"
             )
+
+
+def _db_setting(raw: object, where: str, problems: list[str]) -> str:
+    """The ``db:`` setting (issue #1845): a mapping whose
+    one key, ``deployment``, names the signal deployment
+    directory. The packet reads the domain database that
+    deployment declares. The connection string never
+    stands in the config."""
+    if raw is None:
+        return ""
+    if not isinstance(raw, dict):
+        problems.append(
+            f"{where} must be a mapping carrying deployment: "
+            f"(the signal deployment directory), not {raw!r}"
+        )
+        return ""
+    for key in raw:
+        if key != "deployment":
+            problems.append(
+                f"{where} names unknown key {key!r} — a db "
+                "read declares only deployment. The database "
+                "connection string does not stand in this file"
+            )
+    deployment = raw.get("deployment")
+    if not isinstance(deployment, str) or not deployment.strip():
+        problems.append(
+            f"{where} deployment is {deployment!r}; it is the "
+            "path of the signal deployment directory"
+        )
+        return ""
+    return deployment.strip()
 
 
 def _claims_mode_value(
@@ -856,6 +895,9 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
             )
     config.mode = _mode(data.get("mode"), f"{CONFIG_REL} mode", problems)
     _read_setting(data.get("read"), config, problems)
+    config.db_deployment = _db_setting(
+        data.get("db"), f"{CONFIG_REL} db", problems
+    )
     _claims_mode_setting(data.get("claims_mode"), config, problems)
     _claims_form_setting(data.get("claims_form"), config, problems)
     config.claims_journal = _claims_journal_setting(
@@ -921,6 +963,11 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                             f"{CONFIG_REL} requester {name!r} read",
                             problems,
                         )
+                    profile.db_deployment = _db_setting(
+                        raw_profile.get("db"),
+                        f"{CONFIG_REL} requester {name!r} db",
+                        problems,
+                    )
                     raw_claims_mode = raw_profile.get("claims_mode")
                     if isinstance(raw_claims_mode, dict):
                         problems.append(
@@ -1031,6 +1078,7 @@ class Watch:
     repos: list[str]
     read: str = DEFAULT_READ
     read_repos: dict[str, str] = field(default_factory=dict)
+    db_deployment: str = ""
     deadlines: dict[str, str] = field(default_factory=dict)
     checkpoint: str = ""
     bullets: str = ""
@@ -1104,6 +1152,10 @@ def resolve_watch(
     else:
         read = config.read or DEFAULT_READ
         read_repos = dict(config.read_repos)
+    db_deployment = (
+        (profile.db_deployment if profile else "")
+        or config.db_deployment
+    )
     # The claims modes layer like the read source: a
     # profile's scalar claims_mode replaces the top-level
     # map whole for the run (a profile that declares its
@@ -1192,6 +1244,7 @@ def resolve_watch(
     return Watch(
         requester=requester, mode=mode, repos=deduped,
         read=read, read_repos=read_repos,
+        db_deployment=db_deployment,
         deadlines=dict(deadlines), checkpoint=checkpoint, bullets=bullets,
         mechanisms=dict(mechanisms), gates=gates,
         dispatch=dispatch,
@@ -2980,6 +3033,327 @@ def _github_words(prov: dict) -> str:
     return "github provenance unknown"
 
 
+def _db_words(prov: dict) -> str:
+    """The database provenance in one compact clause, e.g.
+    ``db gameright_signal@2026-12-22T22:00:00Z`` — the
+    database's own name and the clock it was read at."""
+    database = prov.get("database")
+    read_at = prov.get("read_at")
+    if database and read_at:
+        return f"db {database}@{read_at}"
+    if database:
+        return f"db {database}"
+    return "db provenance unknown"
+
+
+class DbReadError(Exception):
+    """A db read that could not answer. The message is safe
+    to print: it does not carry a connection string."""
+
+
+# Tests replace this with a callable ``(deployment, repo) ->
+# records``. The default reads the prepared views.
+_db_reader = None
+
+
+def _deployment_domain(deployment: str) -> tuple[str, str]:
+    """(connection string, problem) for one signal deployment.
+
+    The problem never includes the connection string. The
+    pointer is the deployment's declared domain database
+    (deployment.json's ``domain`` key, GR #1837): a
+    deployment declaring no domain database names no home
+    for this read, and a declared database that is not
+    PostgreSQL is refused — the domain record stands on
+    PostgreSQL."""
+    path = Path(deployment).expanduser() / "deployment.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return "", f"{path} cannot be read as a signal deployment"
+    domain = data.get("domain") if isinstance(data, dict) else None
+    if not isinstance(domain, str) or not domain.strip():
+        return "", (f"the deployment at {deployment} names no "
+                    "domain database")
+    try:
+        from gameright.signal.journal import journal_backend_for
+    except ImportError:
+        return "", "the domain read layer is not installed"
+    if journal_backend_for(domain.strip()) != "postgres":
+        return "", (
+            f"the deployment at {deployment} is not on PostgreSQL"
+        )
+    return domain.strip(), ""
+
+
+def _load_db_records(watch: Watch, repo: str) -> dict:
+    """The prepared-view records for one repo. A failure
+    raises :class:`DbReadError`."""
+    deployment = watch.db_deployment or os.environ.get(
+        "GAMERIGHT_SIGNAL_DEPLOYMENT", ""
+    )
+    if _db_reader is not None:
+        try:
+            loaded = _db_reader(deployment, repo)
+        except DbReadError:
+            raise
+        except Exception:
+            raise DbReadError(
+                f"db read for {repo}: the domain read did not answer"
+            ) from None
+        if not isinstance(loaded, dict):
+            raise DbReadError(
+                f"db read for {repo}: the domain read did not "
+                "answer with records"
+            )
+        return loaded
+    dsn = ""
+    if deployment:
+        dsn, problem = _deployment_domain(deployment)
+        if problem:
+            raise DbReadError(f"db read for {repo}: {problem}")
+    else:
+        dsn = os.environ.get("GAMERIGHT_DOMAIN_DSN", "")
+    if not dsn:
+        raise DbReadError(
+            f"db read for {repo}: no signal deployment is "
+            "configured (db.deployment in design/status.yaml, "
+            "or GAMERIGHT_SIGNAL_DEPLOYMENT)"
+        )
+    try:
+        from gameright.signal.statusread import (
+            StatusReadError, read_repo,
+        )
+    except ImportError:
+        raise DbReadError(
+            f"db read for {repo}: the domain read layer is not "
+            "installed"
+        ) from None
+    try:
+        loaded = read_repo(dsn, repo)
+    except StatusReadError as exc:
+        raise DbReadError(str(exc)) from None
+    return loaded
+
+
+def _db_moment_problem(repo: str, issues: list, prs: list) -> str:
+    """A named refusal when a row the window must classify
+    carries no moment. An open count alone is not a window."""
+    for row in issues:
+        number = row.get("number")
+        if not row.get("opened_at"):
+            return (
+                f"db read for {repo}: issue {number} carries no "
+                "opened_at in standing_status_issues, so the "
+                "window cannot be counted"
+            )
+        if str(row.get("state") or "").lower() == "closed" and not row.get(
+            "closed_at"
+        ):
+            return (
+                f"db read for {repo}: issue {number} is closed and "
+                "standing_status_issues carries no closed_at, so "
+                "the window cannot be counted"
+            )
+    for row in prs:
+        number = row.get("number")
+        if not row.get("opened_at"):
+            return (
+                f"db read for {repo}: pull request {number} carries "
+                "no opened_at in standing_status_pull_requests, so "
+                "the window cannot be counted"
+            )
+        if str(row.get("state") or "").lower() == "merged" and not row.get(
+            "merged_at"
+        ):
+            return (
+                f"db read for {repo}: pull request {number} is merged "
+                "and standing_status_pull_requests carries no "
+                "merged_at, so the window cannot be counted"
+            )
+    return ""
+
+
+def _db_board_records(
+    issues: list, prs: list
+) -> tuple[list[dict], list[dict]]:
+    """View rows in the shape the window counter and the door
+    axis already read from a GitHub list."""
+    issue_records = []
+    for row in issues:
+        state = str(row.get("state") or "").lower()
+        issue_records.append({
+            "number": int(row["number"]),
+            "title": str(row.get("title") or ""),
+            "state": "OPEN" if state == "open" else "CLOSED",
+            "createdAt": row.get("opened_at") or "",
+            "closedAt": row.get("closed_at"),
+            "body": str(row.get("body") or ""),
+        })
+    pr_records = []
+    for row in prs:
+        state = str(row.get("state") or "").lower()
+        if state == "merged":
+            gh_state = "MERGED"
+        elif state == "closed":
+            gh_state = "CLOSED"
+        else:
+            gh_state = "OPEN"
+        pr_records.append({
+            "number": int(row["number"]),
+            "title": str(row.get("title") or ""),
+            "state": gh_state,
+            "createdAt": row.get("opened_at") or "",
+            "mergedAt": row.get("merged_at"),
+            "files": [
+                {"path": str(path)} for path in (row.get("files") or [])
+            ],
+        })
+    return issue_records, pr_records
+
+
+def _db_axis(repo: str, documents: list, records: dict, section: dict):
+    """(axis, problem) from the document view. No routes.yaml
+    in a listing that answered is a repo with no map. A
+    routes file that does not parse cannot answer the door
+    counts, and that is a problem."""
+    from .statusdoors import DoorMap, build_axis, parse_codemap
+
+    by_path = {str(item.get("path")): item for item in documents}
+    if "design/routes.yaml" not in by_path:
+        return None, ""
+    routes = parse_routes(str(by_path["design/routes.yaml"].get("body") or ""))
+    if not isinstance(routes, dict) or not routes:
+        return None, (
+            f"db read for {repo}: design/routes.yaml in "
+            "standing_status_documents could not be parsed, so "
+            "the door counts cannot be read"
+        )
+    codemap = by_path.get("design/code-map.md")
+    rows = (
+        parse_codemap(str(codemap.get("body") or ""))
+        if codemap is not None else None
+    )
+    axis, issue_addresses, pr_addresses = build_axis(
+        DoorMap(routes, rows),
+        {"source": "db"},
+        records.get("issues") or [],
+        records.get("prs") or [],
+        section,
+    )
+    for entry in section["issues"]["new"] + section["issues"]["closed"]:
+        entry["address"] = issue_addresses.get(entry["number"], "")
+    for entry in section["prs"]["merged"] + section["prs"]["open"]:
+        entry["address"] = pr_addresses.get(entry["number"], "")
+    return axis, ""
+
+
+def _db_roadmap(
+    repo: str, documents: list, today: date,
+    issue_states: dict[int, str], provenance: dict,
+):
+    """(section, note, read_failed) for the roadmap text in
+    the document view. A listing that answered without
+    design/roadmap.yaml omits the section. Empty text, or a
+    text outside the summary subset, is a named failure of
+    the roadmap read."""
+    by_path = {str(item.get("path")): item for item in documents}
+    if "design/roadmap.yaml" not in by_path:
+        return None, "", False
+    doc = by_path["design/roadmap.yaml"]
+    text = str(doc.get("body") or "")
+    if not text.strip():
+        return None, (
+            f"roadmap not read for {repo}: standing_status_documents "
+            "carries design/roadmap.yaml with no text"
+        ), True
+    sha = doc.get("sha")
+    head = {
+        "source": "db",
+        "database": provenance.get("database"),
+        "read_at": provenance.get("read_at"),
+        "sha": sha if isinstance(sha, str) and sha else None,
+    }
+    section, note = _summary_or_problem(
+        repo, text, today, issue_states, head=head
+    )
+    if note:
+        return None, note, True
+    assert section is not None
+    section["db"] = {
+        "database": provenance.get("database"),
+        "read_at": provenance.get("read_at"),
+        "sha": sha if isinstance(sha, str) and sha else None,
+    }
+    return section, "", False
+
+
+def _db_repo_section(
+    watch: Watch, repo: str, since: datetime | None, moment: datetime,
+):
+    """(section, problem, issue_states, notes, roadmap_failed).
+
+    The db transport never consults ``gh`` and never reuses a
+    stamp. A view that cannot answer is a problem, and the
+    caller keeps the watermark where it stands."""
+    try:
+        loaded = _load_db_records(watch, repo)
+    except DbReadError as exc:
+        return {}, str(exc), {}, [], False
+    issues = loaded.get("issues") or []
+    prs = loaded.get("prs") or []
+    documents = loaded.get("documents") or []
+    if not isinstance(issues, list) or not isinstance(prs, list) or not isinstance(documents, list):
+        return {}, (
+            f"db read for {repo}: the prepared views did not "
+            "answer with issue, pull request, and document lists"
+        ), {}, [], False
+    if not documents:
+        return {}, (
+            f"db read for {repo}: standing_status_documents carries "
+            "no design documents, so the roadmap and the door "
+            "counts cannot be read"
+        ), {}, [], False
+    problem = _db_moment_problem(repo, issues, prs)
+    if problem:
+        return {}, problem, {}, [], False
+    provenance = {
+        "database": str(loaded.get("database") or ""),
+        "read_at": str(loaded.get("read_at") or ""),
+    }
+    if not provenance["database"] or not provenance["read_at"]:
+        return {}, (
+            f"db read for {repo}: the domain database did not name "
+            "itself and the time it was read"
+        ), {}, [], False
+    issue_records, pr_records = _db_board_records(issues, prs)
+    section, issue_states = _section_from_records(
+        repo, issue_records, pr_records, since
+    )
+    records = {"issues": issue_records, "prs": pr_records}
+    axis, door_problem = _db_axis(repo, documents, records, section)
+    if door_problem:
+        return {}, door_problem, {}, [], False
+    notes: list[str] = []
+    roadmap, note, roadmap_failed = _db_roadmap(
+        repo, documents, moment.date(), issue_states, provenance
+    )
+    section["read"] = "ok"
+    section["db"] = dict(provenance)
+    section["window"] = {
+        "since": _iso(since) if since is not None else None,
+        "until": _iso(moment),
+        "baseline": since is None,
+    }
+    if axis is not None:
+        section["doors"] = axis
+    if roadmap is not None:
+        section["roadmap"] = roadmap
+    if note:
+        notes.append(note)
+    return section, "", issue_states, notes, roadmap_failed
+
+
 # ---------------------------------------------------------------------------
 # one repo's GitHub read — issues and PRs through gh.
 # ---------------------------------------------------------------------------
@@ -3097,6 +3471,23 @@ def _read_repo(
         records_out["prs"] = prs
     issue_records = _entries(issues)
     pr_records = _entries(prs)
+    section, issue_states = _section_from_records(
+        repo, issue_records, pr_records, since
+    )
+    return section, "", issue_states
+
+
+def _section_from_records(
+    repo: str,
+    issue_records: list[dict],
+    pr_records: list[dict],
+    since: datetime | None,
+) -> tuple[dict, dict[int, str]]:
+    """The window section both transports share.
+
+    The window is (since, now]: created, closed, and merged
+    strictly after the watermark. A baseline (since is None)
+    reports the snapshot with empty delta lists."""
 
     def after(rec: dict, key: str) -> bool:
         if since is None:
@@ -3115,7 +3506,9 @@ def _read_repo(
         ),
         key=lambda e: e["number"],
     )
-    open_issues = sum(1 for r in issue_records if str(r.get("state")) == "OPEN")
+    open_issues = sum(
+        1 for r in issue_records if str(r.get("state")) == "OPEN"
+    )
     merged_prs = sorted(
         (_brief(r) for r in pr_records if after(r, "mergedAt")),
         key=lambda e: e["number"],
@@ -3143,7 +3536,7 @@ def _read_repo(
     issue_states = {
         rec["number"]: str(rec.get("state")) for rec in issue_records
     }
-    return section, "", issue_states
+    return section, issue_states
 
 
 # ---------------------------------------------------------------------------
@@ -3431,8 +3824,12 @@ def _repo_summary_line(
             summary += f" — {_github_words(rm['github'])}"
         elif "checkout" in rm:
             summary += f" — {_provenance_words(rm['checkout'])}"
+        elif "db" in rm:
+            summary += f" — {_db_words(rm['db'])}"
         if "derivation" in rm:
             summary += f"; {_derivation_words(rm['derivation'])}"
+    elif section.get("db"):
+        summary += f" — {_db_words(section['db'])}"
     if "doors" in section:
         # The door axis (issue #1228): the section's counts
         # by door, in the line's compact form — absent
@@ -3791,6 +4188,42 @@ def build_packet(
             "and no watermark moves."
         )
     for repo in watch.repos:
+        if watch.read_for(repo) == "db":
+            since = _parse_ts(per_requester.get(repo, ""))
+            (
+                section, read_problem, issue_states, notes, roadmap_failed,
+            ) = _db_repo_section(watch, repo, since, moment)
+            if read_problem:
+                failed.append(repo)
+                section = {
+                    "repo": repo, "read": "failed",
+                    "problem": read_problem,
+                }
+                lines.append(
+                    f"{repo}: not read — {read_problem}; "
+                    "its watermark did not move."
+                )
+            else:
+                read_ok.append(repo)
+                states_by_repo[repo] = issue_states
+                lines.append(
+                    _repo_summary_line(repo, section, since) + "."
+                )
+                if roadmap_failed:
+                    held.append(repo)
+                    lines.append(
+                        f"{repo}: its roadmap read from the domain "
+                        "database failed, so its watermark did not "
+                        "move — the next run re-covers the window."
+                    )
+            if not read_problem:
+                finish = _read_finish(now)
+                finish_by_repo[repo] = finish
+                section["window"]["until"] = _iso(finish)
+            if notes:
+                section["notes"] = notes
+            sections.append(section)
+            continue
         posture_state, posture_naming = repo_posture(repo)
         if posture_state != "github":
             failed.append(repo)
