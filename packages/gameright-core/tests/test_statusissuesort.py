@@ -461,6 +461,20 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(sort_mod.derive_state(["claimed"]), "claimed")
         self.assertEqual(sort_mod.derive_state([]), "buildable")
 
+    def test_derive_state_posture_labels(self):
+        # The posture family (issues #1603, #1607):
+        # commissioned-form work derives as its own
+        # state, never as build work awaiting a seat;
+        # a wait or a standing claim still outranks it.
+        self.assertEqual(sort_mod.derive_state(["audit"]), "audit")
+        self.assertEqual(sort_mod.derive_state(["blind"]), "blind")
+        self.assertEqual(
+            sort_mod.derive_state(["audit", "claimed"]), "claimed"
+        )
+        self.assertEqual(
+            sort_mod.derive_state(["blind", "blocked"]), "blocked"
+        )
+
 
 class HandlerTests(unittest.TestCase):
     def run_handler(self, handler, name, args, env, gh=None):
