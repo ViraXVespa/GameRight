@@ -57,11 +57,17 @@ EXIT_USAGE = 2
 # budget stands at 14336, their bytes inside it too),
 # when status seat-span and seat-table (issue #1480)
 # landed the same way —
+# then by one entry's growth's measured remainder
+# (14336 to 14504 bytes; the line budget stands at
+# 44), when pr-verify's entry grew by its derived
+# form (issue #1812) and paid the rest of its weight
+# from its own compressed help, the manual carrying
+# the full account —
 # each raise is recorded in
 # the about_lines ledger in statuspacket.py, and the pins that copied
 # the numbers moved with it, named in their comments.
 DEFAULT_MAX_LINES = 44
-DEFAULT_MAX_BYTES = 14336
+DEFAULT_MAX_BYTES = 14504
 
 
 def exit_for(status: str) -> int:

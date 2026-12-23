@@ -2975,6 +2975,39 @@ silent green. The file form stands untouched beside
 it — the watcher's reconcile fallback hands reads
 to the same judge through it.
 
+The derived form (issue #1812) removes the seat's
+door choice itself. The Author's direction stands at
+its head: the watcher "should dynamically change how
+it reads depending on whether or not the operating
+surface is opted in to the signal chain." With no
+door named — no `--serve`, and the ask carrying the
+serve form's target (`--repo`/`--pr`) or nothing at
+all — the command derives the door from the surface's
+own standing state: a signal deployment in the
+surface's discovery place (the directory
+`$GAMERIGHT_SIGNAL_DEPLOYMENT` names, else the guided
+form's default `~/signal-deployment`) whose
+`deployment.json` declares the serve's endpoint, and
+whose serve answers its health route at the read's
+moment. Enrolled, the verdict is the chain's
+composition, asked at the derived endpoint through
+the serve form itself; not enrolled — no deployment
+stands, or its serve does not answer — the verdict
+is the file form's over the handed reads, its
+refusals unchanged. The derivation runs fresh on
+every invocation and keeps no state, so a surface
+crossing enrollment — a deployment laid down, a
+serve started or stopped — changes its next read's
+door with no restart and no configuration act; the
+verdict's fields carry the outcome as `enrollment`
+(`enrolled` / `not-enrolled`) whenever the door was
+derived. A door the caller names itself — `--serve`,
+or reads handed with no chain target named — stands
+as the caller's own act and is judged exactly as
+before, unmarked: the reconcile fallback's handed
+reads are evidence handed to the judge, not a
+selection the command second-guesses.
+
 The refused-route guard moved with the payload
 (issue #672, amended by #729): the skills store still
 refuses any bundled skill that names the legacy read

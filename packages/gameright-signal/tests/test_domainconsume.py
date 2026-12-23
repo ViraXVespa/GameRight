@@ -13,7 +13,9 @@ stand as outbox rows, a re-route of one movement
 dedupes against the standing row, and an empty
 recipient refuses by name with no row written; the
 reconciler's four named divergences stand corrected in
-one pass and the pass is idempotent; a wiring
+one pass and the pass is idempotent, its corrections
+persisting beside the noticing as they occur (GR
+#1822); a wiring
 condition fires once per standing, its failure stands
 as a trigger_fires row, and a pass that matched
 nothing records nothing. The refill loop's specimens
@@ -434,6 +436,17 @@ class DomainConsumePostgresTests(unittest.TestCase):
         kinds = {c.kind for c in result.corrections}
         self.assertEqual(kinds, {"stale-claim", "orphaned-job",
                                  "stranded-worktree", "stranded-resource"})
+        # The corrections persist beside the noticing in
+        # the same act (GR #1822): one row per correction,
+        # each with its ground — a correction that stands
+        # unrecorded cannot happen.
+        persisted = self.db.execute(
+            "SELECT kind, table_name, ground FROM reconciler_corrections"
+        ).fetchall()
+        self.assertEqual(len(persisted), 4)
+        self.assertEqual({p[0] for p in persisted}, kinds)
+        for _kind, _table, ground in persisted:
+            self.assertTrue(ground)
         self.assertEqual(
             self._one("SELECT claimed_by FROM issues WHERE id = %s",
                       (self.issue,)), (None,))
@@ -447,9 +460,13 @@ class DomainConsumePostgresTests(unittest.TestCase):
             "SELECT state, error FROM resource_queue WHERE state = 'failed'")
         self.assertIn("finished", row[1])
         # A second pass over the corrected state finds
-        # nothing and writes nothing.
+        # nothing and writes nothing — the persisted
+        # corrections stand at four, no more.
         result = self._wake_reconciler(reconciler)
         self.assertEqual(result.corrections, [])
+        self.assertEqual(
+            self._one("SELECT count(*) FROM reconciler_corrections"),
+            (4,))
 
     # -- the wiring consumer ---------------------------------
 

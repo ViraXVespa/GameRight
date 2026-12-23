@@ -90,6 +90,53 @@ finished Job, newest finish first: its plain view,
 its prepared panel, its member in the composed
 document. GR #1732's tab binds the member as it
 stands; no page change rides this build.
+
+The noticing (GR #1822) stands in this layer as two
+further panels and a mark on the worker row:
+
+- **The conditions** (``standing_conditions``): the
+  standings the reconciler exists for — the four
+  conditions its branches picture, stated in the
+  corrected audit's plain words, and the launcher's
+  death condition beside them — each standing
+  instance one row, countable and named, whether or
+  not the corresponding branch can see it. A
+  condition is a fact about the record as it stands,
+  not a count of a pass's firings: the branch-visible
+  forms (a holder standing finished in the tables)
+  and the audit's proved unseen forms (a holder gone
+  in the world, its row standing open) stand in the
+  one view, each row's ground stating which form it
+  is.
+- **The corrections** (``standing_corrections``): the
+  reconciler's own corrections, persisted by the
+  pass in its correction's transaction
+  (``reconciler_corrections``), carried newest first
+  with their grounds — the shrinkage of the
+  reconciler's reason to exist, readable at a glance.
+- **The aged standing on the worker row**: a worker
+  standing open with no sign of life carries the
+  fold's stale mark (GR #1365, carried into this
+  layer below) on its row — ``stale``, with
+  ``stale_since`` its last movement — and a died
+  worker's row carries its ``exit_state``. The page
+  consumes both from the row as the layer states
+  them and derives neither (GR #1818's boundary,
+  closed by this build).
+
+The relay (GR #1821) stands in the composition in the
+same form: the workers panel carries the flag the
+asking worker stands under — ``direction_relay_id``,
+and the parked state derived from it in the claims
+idiom under the Author's settled name,
+``direction_requested`` — and the relay panel carries
+the exchanges themselves, one row per entry, the
+unanswered standing open. A worker parked on an
+unanswered relay stands in the prepared document for
+exactly as long as its wait stands, by construction:
+the flag is a column on the row the panel already
+composes, and the entry is a row in the panel beside
+it. No second surface carries the wait.
 """
 
 from __future__ import annotations
@@ -124,7 +171,28 @@ NOTIFIED_TABLES: tuple[str, ...] = (
     "flag_stops",
     "sanitized_texts",
     "deliveries",
+    "reconciler_corrections",
+    "relay_entries",
 )
+
+#: The stale age (GR #1365's weighing, carried into
+#: this layer from the fold that derived it): an open
+#: worker whose last movement stands more than this
+#: many seconds behind the record's head moment — the
+#: latest movement the workers' record carries — shows
+#: no sign of life. The weighing stands as the fold
+#: recorded it: the longest silence a live seat showed
+#: between its own movements was some forty minutes,
+#: and the witness finding's entries stood nine to
+#: eleven hours; two hours stands three times the one
+#: and well under the other. The mark is a function of
+#: the record's contents — the head is the record's own
+#: latest movement, never the wall clock — so the
+#: prepared state changes only when the record does,
+#: and a movement landing on the worker un-ages it at
+#: the next refresh: a read of the present, never a
+#: sentence on the past.
+STALE_AGE_SECONDS = 7200.0
 
 _NOTIFY_FUNCTION = """CREATE OR REPLACE FUNCTION domainread_notify()
 RETURNS trigger AS $$
@@ -174,6 +242,62 @@ def _notify_trigger(table: str) -> str:
 
 _PANEL_VIEWS: tuple[tuple[str, str], ...] = (
     (
+        # A worker's movements, and the aged standing
+        # read off them (GR #1822): the last movement is
+        # the newest trace the worker leaves anywhere in
+        # the record — its row's own current version,
+        # its Jobs' starts and finishes, its claims'
+        # taken-ats, its flag stops' stops and clears —
+        # and the head is the record's own latest such
+        # movement. A worker shows no sign of life when
+        # it stands open, is no desk or Orchestrator root
+        # (the assignments table names the roots, and a
+        # root's silence is its standing, as the fold's
+        # job holders stood outside its aging), stands
+        # under no open flag stop (a stopped worker never
+        # ages, GR #1693: the stop explains the silence),
+        # and its last movement stands more than the
+        # stale age behind the head.
+        "standing_worker_movements",
+        f"""CREATE OR REPLACE VIEW standing_worker_movements AS
+WITH movements AS (
+    SELECT w.id AS worker_id,
+           GREATEST(
+               lower(w.sys_period),
+               COALESCE((
+                   SELECT max(GREATEST(j.started_at,
+                       COALESCE(j.finished_at, j.started_at)))
+                   FROM work_records j
+                   WHERE j.worker_id = w.id), lower(w.sys_period)),
+               COALESCE((
+                   SELECT max(i.claimed_at) FROM issues i
+                   WHERE i.claimed_by = w.id), lower(w.sys_period)),
+               COALESCE((
+                   SELECT max(GREATEST(f.stopped_at,
+                       COALESCE(f.cleared_at, f.stopped_at)))
+                   FROM flag_stops f
+                   WHERE f.worker_id = w.id), lower(w.sys_period))
+           ) AS last_movement
+    FROM workers w
+),
+head AS (
+    SELECT max(last_movement) AS head_moment FROM movements
+)
+SELECT m.worker_id, m.last_movement, h.head_moment,
+       (w.standing = 'open'
+        AND NOT EXISTS (
+            SELECT 1 FROM assignments a
+            WHERE a.root_worker_id = w.id)
+        AND NOT EXISTS (
+            SELECT 1 FROM flag_stops f
+            WHERE f.worker_id = w.id AND f.cleared_at IS NULL)
+        AND h.head_moment - m.last_movement
+            > interval '{int(STALE_AGE_SECONDS)} seconds') AS stale
+FROM movements m
+JOIN head h ON true
+JOIN workers w ON w.id = m.worker_id""",
+    ),
+    (
         "standing_workers",
         """CREATE OR REPLACE VIEW standing_workers AS
 WITH RECURSIVE chain AS (
@@ -189,10 +313,31 @@ roots AS (
 )
 SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        w.parent_id, w.level,
-       r.desk_id, d.name AS desk_name
+       r.desk_id, d.name AS desk_name,
+       w.direction_relay_id,
+       (w.direction_relay_id IS NOT NULL) AS direction_requested,
+       w.exit_state,
+       mv.stale,
+       CASE WHEN mv.stale THEN mv.last_movement END AS stale_since
 FROM workers w
 JOIN roots r ON r.worker_id = w.id
-JOIN workers d ON d.id = r.desk_id""",
+JOIN workers d ON d.id = r.desk_id
+JOIN standing_worker_movements mv ON mv.worker_id = w.id""",
+    ),
+    (
+        "standing_relay_entries",
+        """CREATE OR REPLACE VIEW standing_relay_entries AS
+SELECT e.id,
+       e.from_worker_id, f.name AS from_worker_name,
+       e.target_worker_id, t.name AS target_worker_name,
+       e.message, e.answer,
+       e.answered_by, a.name AS answered_by_name,
+       e.asked_at, e.answered_at,
+       (e.answered_at IS NULL) AS open
+FROM relay_entries e
+JOIN workers f ON f.id = e.from_worker_id
+JOIN workers t ON t.id = e.target_worker_id
+LEFT JOIN workers a ON a.id = e.answered_by""",
     ),
     (
         "standing_issues",
@@ -328,6 +473,148 @@ FROM assignments a
 JOIN workers w ON w.id = a.root_worker_id
 LEFT JOIN repositories r ON r.id = a.repository_id""",
     ),
+    (
+        # The noticing's conditions (GR #1822): one row
+        # per standing instance — the condition's name
+        # in the audit's plain words, the table and row
+        # it stands on, the row's natural key, its ground
+        # in plain words (stating which form the instance
+        # presents: the branch's pictured form, or the
+        # audit's proved unseen form), and the moment the
+        # ground dates from. The four reconciler
+        # conditions read the holder's or the worker's
+        # standing whole — finished in the tables, died
+        # under the launcher, or open with no sign of
+        # life — so an instance stands readable in this
+        # view whether or not the corresponding branch's
+        # narrower query can see it. The death condition
+        # stands in its two forms beside them: the
+        # launcher's write (a died row, its exit state in
+        # the ground), and the bounded form for the
+        # runtime's own seat-spawning, which the house
+        # cannot wrap from inside — an open row with no
+        # sign of life, noticed by reading, as the card's
+        # split states.
+        "standing_conditions",
+        """CREATE OR REPLACE VIEW standing_conditions AS
+SELECT 'stale-claim' AS condition, 'issues' AS "table",
+       i.id AS row_id,
+       r.owner || '/' || r.name || '#' || i.number AS key,
+       CASE
+           WHEN h.standing = 'finished' THEN
+               'the holder ' || h.name ||
+               ' stands finished; the claim stands'
+           WHEN h.standing = 'died' THEN
+               'the holder ' || h.name || ' stands died (' ||
+               h.exit_state || '); the claim stands'
+           ELSE
+               'the holder ' || h.name ||
+               ' stands open with no sign of life; the claim stands'
+       END AS ground,
+       CASE WHEN h.standing = 'open' THEN mv.last_movement
+            ELSE i.claimed_at END AS since
+FROM issues i
+JOIN workers h ON h.id = i.claimed_by
+JOIN repositories r ON r.id = i.repository_id
+JOIN standing_worker_movements mv ON mv.worker_id = h.id
+WHERE i.claimed_by IS NOT NULL
+  AND (h.standing IN ('finished', 'died') OR mv.stale)
+UNION ALL
+SELECT 'orphaned-job', 'work_records', j.id, w.name,
+       CASE
+           WHEN w.standing = 'finished' THEN
+               'the worker ' || w.name ||
+               ' stands finished; its Job stands open'
+           WHEN w.standing = 'died' THEN
+               'the worker ' || w.name || ' stands died (' ||
+               w.exit_state || '); its Job stands open'
+           ELSE
+               'the worker ' || w.name ||
+               ' stands open with no sign of life; its Job stands open'
+       END,
+       j.started_at
+FROM work_records j
+JOIN workers w ON w.id = j.worker_id
+JOIN standing_worker_movements mv ON mv.worker_id = w.id
+WHERE j.finished_at IS NULL
+  AND (w.standing IN ('finished', 'died') OR mv.stale)
+UNION ALL
+SELECT 'stranded-worktree', 'worktree_queue', q.id, q.name,
+       CASE
+           WHEN j.finished_at IS NOT NULL THEN
+               'the Job that took the entry stands finished; ' ||
+               'the entry stands taken'
+           WHEN w.standing = 'died' THEN
+               'the taking Job''s worker ' || w.name ||
+               ' stands died (' || w.exit_state ||
+               '); the entry stands taken'
+           WHEN w.standing = 'finished' THEN
+               'the taking Job''s worker ' || w.name ||
+               ' stands finished; the entry stands taken'
+           ELSE
+               'the taking Job''s worker ' || w.name ||
+               ' stands open with no sign of life; ' ||
+               'the entry stands taken'
+       END,
+       q.taken_at
+FROM worktree_queue q
+JOIN work_records j ON j.id = q.job_id
+JOIN workers w ON w.id = j.worker_id
+JOIN standing_worker_movements mv ON mv.worker_id = w.id
+WHERE q.state = 'taken'
+  AND (j.finished_at IS NOT NULL
+       OR w.standing IN ('finished', 'died') OR mv.stale)
+UNION ALL
+SELECT 'stranded-resource', 'resource_queue', q.id, q.queue,
+       CASE
+           WHEN w.standing = 'finished' THEN
+               'the holding worker ' || w.name ||
+               ' stands finished; the started entry stands'
+           WHEN w.standing = 'died' THEN
+               'the holding worker ' || w.name ||
+               ' stands died (' || w.exit_state ||
+               '); the started entry stands'
+           ELSE
+               'the holding worker ' || w.name ||
+               ' stands open with no sign of life; ' ||
+               'the started entry stands'
+       END,
+       q.started_at
+FROM resource_queue q
+JOIN workers w ON w.id = q.worker_id
+JOIN standing_worker_movements mv ON mv.worker_id = w.id
+WHERE q.state = 'started'
+  AND (w.standing IN ('finished', 'died') OR mv.stale)
+UNION ALL
+SELECT 'died-unexpectedly', 'workers', w.id, w.name,
+       'the worker ' || w.name ||
+       ' died unexpectedly: ' || w.exit_state,
+       lower(w.sys_period)
+FROM workers w
+WHERE w.standing = 'died'
+UNION ALL
+SELECT 'died-unexpectedly', 'workers', w.id, w.name,
+       'the worker ' || w.name ||
+       ' stands open with no sign of life — the bounded ' ||
+       'form: noticed by reading, as the card''s split states',
+       mv.last_movement
+FROM workers w
+JOIN standing_worker_movements mv ON mv.worker_id = w.id
+WHERE w.standing = 'open' AND mv.stale""",
+    ),
+    (
+        # The noticing's other half: the reconciler's
+        # corrections as they stand persisted (GR
+        # #1822), newest first, each with its ground —
+        # the pass's activity as standing state, not a
+        # firing count.
+        "standing_corrections",
+        """CREATE OR REPLACE VIEW standing_corrections AS
+SELECT c.id, c.kind, c.table_name AS "table", c.row_id,
+       c.ground, c.corrected_at
+FROM reconciler_corrections c
+ORDER BY c.corrected_at DESC, c.id DESC""",
+    ),
 )
 
 #: The one-read composition: the whole standing state
@@ -373,7 +660,18 @@ SELECT 'state'::text AS panel,
             FROM standing_figures v), '{}'::jsonb),
         'relations', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM standing_relations v), '[]'::jsonb)
+            FROM standing_relations v), '[]'::jsonb),
+        'conditions', COALESCE((
+            SELECT jsonb_agg(row_to_json(v)
+                             ORDER BY v.condition, v."table", v.row_id)
+            FROM standing_conditions v), '[]'::jsonb),
+        'corrections', COALESCE((
+            SELECT jsonb_agg(row_to_json(v)
+                             ORDER BY v.corrected_at DESC, v.id DESC)
+            FROM standing_corrections v), '[]'::jsonb),
+        'relay_entries', COALESCE((
+            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
+            FROM standing_relay_entries v), '[]'::jsonb)
     ) AS state"""
 
 # ----------------------------------------------------------------
@@ -405,6 +703,9 @@ PANELS: tuple[tuple[str, str, str], ...] = tuple(
         ("standing_worktree_entries", "id"),
         ("standing_figures", "flag"),
         ("standing_relations", "id"),
+        ("standing_conditions", 'condition, "table", row_id'),
+        ("standing_corrections", "id"),
+        ("standing_relay_entries", "id"),
     )
 ) + (("presentation_state", "standing_state", "panel"),)
 
@@ -420,6 +721,7 @@ PANEL_NAMES: tuple[str, ...] = tuple(
 #: document's member aggregates in.
 _PANEL_ORDERS: dict[str, str] = {
     "work_records": "finished_at DESC, id DESC",
+    "corrections": "corrected_at DESC, id DESC",
 }
 
 
@@ -432,19 +734,48 @@ def _matview(name: str, source: str, key: str) -> str:
     )
 
 
+#: Prepared panels whose source view's shape a build
+#: has changed since the panel first stood (GR #1821):
+#: the workers panel gains the relay flag's columns,
+#: appended at its view's end as a standing view's
+#: replacement requires, and the composed document
+#: gains the relay member. A materialized view stands
+#: as first built — it has no OR REPLACE form, and a
+#: refresh recomputes its own stored query — so a
+#: build that changes a panel view's shape re-states
+#: that panel's prepared form in the same act, by
+#: name: the drop stands here in the statements, the
+#: create in :data:`PANELS` below. On a fresh database
+#: the drops are no-ops; on a standing one they are
+#: the shape change's whole adoption act, and the
+#: refresh that follows any write rebuilds the data
+#: the drop let go.
+_RESTATE_PANELS: tuple[str, ...] = (
+    "presentation_workers",
+    "presentation_state",
+)
+
+
 #: The read layer's statements, in standing order: the
 #: notification machinery, the panel views, the
-#: one-read composition, the refresh's record, and the
-#: prepared state built over the composition. The
-#: statements are idempotent re-statements, as the
-#: schema's own are — a materialized view stands as
-#: first built (it has no OR REPLACE form), its
-#: definition the view it prepares, which re-states.
+#: one-read composition, the refresh's record, the
+#: shape-changed panels' re-statement drops
+#: (:data:`_RESTATE_PANELS`), and the prepared state
+#: built over the composition. The statements are
+#: idempotent re-statements, as the schema's own are
+#: — a materialized view stands as first built (it
+#: has no OR REPLACE form), its definition the view
+#: it prepares, which re-states; a panel a build
+#: reshapes is dropped and rebuilt by name, above.
 READ_STATEMENTS: tuple[str, ...] = (
     (_NOTIFY_FUNCTION,)
     + tuple(_notify_trigger(table) for table in NOTIFIED_TABLES)
     + tuple(sql for _, sql in _PANEL_VIEWS)
     + (STANDING_STATE_VIEW, _REFRESH_TABLE)
+    + tuple(
+        f"DROP MATERIALIZED VIEW IF EXISTS {name}"
+        for name in _RESTATE_PANELS
+    )
     + tuple(_matview(name, source, key) for name, source, key in PANELS)
 )
 
@@ -705,7 +1036,9 @@ def read_census(db) -> dict:
                 'open', (SELECT count(*) FROM workers
                          WHERE standing = 'open'),
                 'finished', (SELECT count(*) FROM workers
-                             WHERE standing = 'finished')),
+                             WHERE standing = 'finished'),
+                'died', (SELECT count(*) FROM workers
+                         WHERE standing = 'died')),
             'issues', jsonb_build_object(
                 'total', (SELECT count(*) FROM issues),
                 'open', (SELECT count(*) FROM issues
@@ -725,6 +1058,12 @@ def read_census(db) -> dict:
                 'total', (SELECT count(*) FROM flag_stops),
                 'open', (SELECT count(*) FROM flag_stops
                          WHERE cleared_at IS NULL)),
+            'relay', jsonb_build_object(
+                'total', (SELECT count(*) FROM relay_entries),
+                'open', (SELECT count(*) FROM relay_entries
+                         WHERE answered_at IS NULL),
+                'parked', (SELECT count(*) FROM workers
+                           WHERE direction_relay_id IS NOT NULL)),
             'figures', COALESCE((
                 SELECT jsonb_object_agg(v.flag, v.hits)
                 FROM standing_figures v), '{}'::jsonb),
@@ -738,7 +1077,16 @@ def read_census(db) -> dict:
                 FROM (SELECT state, count(*) AS n
                       FROM worktree_queue GROUP BY state) s),
                 '{}'::jsonb),
-            'samples', (SELECT count(*) FROM samples)
+            'samples', (SELECT count(*) FROM samples),
+            'reconciler', jsonb_build_object(
+                'corrections',
+                    (SELECT count(*) FROM reconciler_corrections),
+                'conditions', COALESCE((
+                    SELECT jsonb_object_agg(s.condition, s.n)
+                    FROM (SELECT condition, count(*) AS n
+                          FROM standing_conditions
+                          GROUP BY condition) s),
+                    '{}'::jsonb))
         ) AS census
         """,
     )

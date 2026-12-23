@@ -98,6 +98,41 @@ beside the count they do not replace. The specimen's
 figure is named in the manifest as superseded by this
 measurement, so no number ships unmeasured.
 
+**The catch-up takes a watermark form (GR #1802).**
+The outage case is not a second full pull: a catch-up
+is bounded by the outage's length, and a whole-corpus
+re-pull spends the whole corpus's cost to close a gap
+that may hold a handful of records. The bound is the
+**watermark** — the newest ``updated_at`` the repo's
+landed corpus already stands at, read from the domain
+tables themselves at the catch-up's start (the issues
+table's standing maximum; the comments' landing is
+judged against the same instant). No new store: the
+tables are the record of what has landed, and the
+watermark is a fact read off them — a fact the corpus
+rows carry from this build, the write side's upserts
+landing each record's own ``updated_at`` monotonically
+beside its state. A gap pull asks the two endpoints
+with ``since=<watermark>`` — the platform's own delta
+parameter — walked by the same Link-header form and
+counted the same way, and lands through the standing
+landing unchanged: a gap pull is the pull with a
+bound, not a second landing path. The bound is
+inclusive and the landing idempotent by natural key,
+so the boundary records re-land harmlessly — the
+overlap is the form's correctness margin, deliberately
+paid (a page or two) in place of the full walk. The
+landing walks the corpus in ``updated_at`` order, so
+the tables' standing maximum is always a landed
+prefix's maximum: an act interrupted mid-landing
+leaves the watermark at a record that stands, and
+everything unlanded stands after the bound. What the
+form does not close, named: a hard deletion leaves no
+record to update and no pull short of the full walk
+sees it, and a gap comment whose issue stands outside
+the gap is counted and lands nothing, under the
+standing rule — the full re-pull reconciles both.
+
 **Initialization, and the catch-up.** :func:`initialize`
 is the server's first act: it stands the schema
 (``domainschema.apply_schema``, the schema's own
@@ -107,11 +142,16 @@ tables' own state. A repo already populated is named
 and left alone: re-pulling a standing server on every
 start would make the pull a schedule, which the
 charter forbids. The outage case is the operator's
-explicit act — :func:`populate` itself, or the
-command's ``--catch-up`` — because only the operator
-knows a gap stands; the pull is idempotent by the write
-side's natural keys, so a catch-up re-lands current
-state whole and double-records nothing. The serve's
+explicit act — the command's ``--catch-up`` — because
+only the operator knows a gap stands; it takes the
+watermark form above. Where no watermark stands — a
+corpus landed before the tables carried ``updated_at``
+— the catch-up refuses in plain words rather than
+guessing a bound, and names its cure: the full
+re-pull, the command's ``--full``, the reconciliation
+of last resort, which lands the corpus whole (its
+``updated_at`` with it) and is not the catch-up's
+shape. The serve's
 startup honours a deployment's ``domain_init``
 declaration in this form (see ``commands.serve_cmd``):
 declared, with a Postgres journal — the domain layer's
@@ -328,7 +368,33 @@ class GhCorpusFetcher:
             return None
 
 
-def pull_corpus(repo: str, fetcher: CorpusFetcher) -> dict:
+def _iso(stamp: datetime) -> str:
+    """A watermark as the platform's ``since`` states
+    it: UTC, second precision, the Zulu form — the
+    corpus's own stamps are second-precision, so the
+    bound loses nothing by the form."""
+    return stamp.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def read_watermark(db, repo: str) -> datetime | None:
+    """The watermark (GR #1802): the newest ``updated_at``
+    the repo's landed corpus already stands at — the
+    issues table's standing maximum for the repo, read
+    from the domain tables themselves. None where the
+    corpus carries no stamp: a corpus landed before the
+    tables carried ``updated_at`` states no bound, and
+    the catch-up names that rather than guessing one."""
+    owner, _, name = repo.partition("/")
+    row = db.execute(
+        "SELECT max(i.updated_at) FROM issues i"
+        " JOIN repositories r ON r.id = i.repository_id"
+        " WHERE r.owner = %s AND r.name = %s",
+        (owner, name)).fetchone()
+    return row[0] if row else None
+
+
+def pull_corpus(repo: str, fetcher: CorpusFetcher, *,
+                since: str | None = None) -> dict:
     """One pass over the two endpoints for one repo: the
     corpus whole, with the pull's own record — every
     request issued, by endpoint and page, and the rate
@@ -336,13 +402,23 @@ def pull_corpus(repo: str, fetcher: CorpusFetcher) -> dict:
     read twice (before the first page, after the last);
     those two reads are the measurement's, named in the
     manifest as such, never counted among the pull's
-    requests."""
+    requests.
+
+    Under ``since`` (GR #1802) the pass is the catch-up's
+    gap pull: the same two endpoints asked with the
+    platform's own delta parameter at the bound, walked
+    and counted the same way — the pull with a bound,
+    not a second pull. The requests the record states
+    are the bound endpoints actually asked, so the
+    pull's shape stands proved by its own record."""
     requests: list[dict] = []
     pages_by_endpoint: dict[str, list[list[dict]]] = {}
     rate_before = fetcher.rate_remaining()
     started = time.monotonic()
     for template in ENDPOINTS:
         endpoint = template.format(repo=repo)
+        if since is not None:
+            endpoint = f"{endpoint}&since={since}"
         pages = fetcher.fetch_pages(endpoint)
         pages_by_endpoint[template] = pages
         for number, page in enumerate(pages, start=1):
@@ -362,6 +438,7 @@ def pull_corpus(repo: str, fetcher: CorpusFetcher) -> dict:
         "rate_before": rate_before,
         "rate_after": rate_after,
         "seconds": seconds,
+        "since": since,
     }
 
 
@@ -391,7 +468,18 @@ def populate(db, repo: str, pull: dict, *,
         for name in writes_made:
             writes[name] = writes.get(name, 0) + 1
 
-    for item in pull["issues"]:
+    # The landing walks the corpus in updated_at order
+    # (GR #1802): the tables' standing maximum is then
+    # always a landed prefix's maximum, so a landing
+    # interrupted mid-way leaves the catch-up's
+    # watermark at a record that stands, and everything
+    # unlanded stands after the bound the next gap pull
+    # reads. The full pull's landed set is the same
+    # either way; the order is the gap form's soundness.
+    for item in sorted(
+            pull["issues"],
+            key=lambda i: (parse_ts(str(i.get("updated_at") or "")),
+                           int(i["number"]))):
         if "pull_request" in item:
             land(writer.github_webhook(
                 "pull_request",
@@ -441,8 +529,47 @@ def populate(db, repo: str, pull: dict, *,
     return counts
 
 
+def gap_reconciliation(db, repo: str, pull: dict) -> dict:
+    """A gap pull's reconciliation (GR #1802): the whole
+    corpus's totals are not the gap's to assert — the
+    standing corpus already stands in the tables — so
+    the gap's verdict is its own: every record the gap
+    pulled stands in the tables by its natural key (a
+    plain issue in ``issues``, a pull request in
+    ``pull_requests``), and the watermark the tables
+    stand at after the landing is stated beside the one
+    the pull read. The comments' leg reconciles in the
+    landing's counts, as the full form's does — a
+    comment is not state, and its landing is the claim
+    derivation's, counted there."""
+    owner, _, name = repo.partition("/")
+    repo_row = db.execute(
+        "SELECT id FROM repositories WHERE owner = %s AND name = %s",
+        (owner, name)).fetchone()
+    standing = 0
+    if repo_row is not None:
+        repo_id = int(repo_row[0])
+        for item in pull["issues"]:
+            table = ("pull_requests" if "pull_request" in item
+                     else "issues")
+            row = db.execute(
+                f"SELECT 1 FROM {table}"
+                " WHERE repository_id = %s AND number = %s",
+                (repo_id, int(item["number"]))).fetchone()
+            standing += 1 if row is not None else 0
+    after = read_watermark(db, repo)
+    return {
+        "form": "gap",
+        "gap_records": len(pull["issues"]),
+        "standing_by_natural_key": standing,
+        "watermark_after": _iso(after) if after is not None else None,
+        "reconciled": standing == len(pull["issues"]),
+    }
+
+
 def manifest_for(repo: str, pull: dict, counts: dict, *,
-                 act: str) -> dict:
+                 act: str, bound: dict | None = None,
+                 gap: dict | None = None) -> dict:
     """The manifest: what was pulled, when, over how many
     pages, at what measured cost — and what landed,
     reconciled against the corpus's own totals. The
@@ -453,16 +580,38 @@ def manifest_for(repo: str, pull: dict, counts: dict, *,
     it, exactly as the live path stands it — so the
     issues-row count is the plain issues plus the
     distinct commented pull requests, both counted from
-    the corpus itself."""
+    the corpus itself.
+
+    A gap pull's manifest states its bound (GR #1802):
+    the watermark it read and the ``since`` it asked
+    under, beside the requests it issued — and its
+    reconciliation is the gap's own (see
+    :func:`gap_reconciliation`), the whole corpus's
+    totals being the standing server's, not the gap's
+    to assert."""
     issues = pull["issues"]
     pr_numbers = {int(i["number"]) for i in issues if "pull_request" in i}
     commented_prs = {
         n for n in (_issue_number(c) for c in pull["comments"])
         if n in pr_numbers}
     expected_issue_rows = (len(issues) - len(pr_numbers)) + len(commented_prs)
+    if bound is None:
+        bound = {"form": "whole-corpus", "watermark": None,
+                 "since": None}
+    reconciliation = (
+        gap if gap is not None else {
+            "issues_rows_expected": expected_issue_rows,
+            "issues_rows": counts.get("issues_rows"),
+            "pull_requests_rows_expected": len(pr_numbers),
+            "pull_requests_rows": counts.get("pull_requests_rows"),
+            "reconciled": (
+                counts.get("issues_rows") == expected_issue_rows
+                and counts.get("pull_requests_rows") == len(pr_numbers)),
+        })
     return {
         "repo": repo,
         "act": act,
+        "bound": bound,
         "pulled_at_utc": datetime.now(timezone.utc).isoformat(),
         "issues_total": len(issues),
         "pull_requests_among_them": len(pr_numbers),
@@ -484,15 +633,7 @@ def manifest_for(repo: str, pull: dict, counts: dict, *,
             "supersedes": SPECIMEN_FIGURE,
         },
         "landed": counts,
-        "reconciliation": {
-            "issues_rows_expected": expected_issue_rows,
-            "issues_rows": counts.get("issues_rows"),
-            "pull_requests_rows_expected": len(pr_numbers),
-            "pull_requests_rows": counts.get("pull_requests_rows"),
-            "reconciled": (
-                counts.get("issues_rows") == expected_issue_rows
-                and counts.get("pull_requests_rows") == len(pr_numbers)),
-        },
+        "reconciliation": reconciliation,
         "scope": ("issues (all states) + repo-wide issue comments; "
                   "no reactions, no review comments, no events"),
     }
@@ -500,21 +641,33 @@ def manifest_for(repo: str, pull: dict, counts: dict, *,
 
 def initialize(db, repo: str, fetcher: CorpusFetcher, *,
                config: AdapterConfig | None = None,
-               catch_up: bool = False) -> dict:
+               catch_up: bool = False, full: bool = False) -> dict:
     """The initialization act for one repo: stand the
     schema, then populate — unless the repo already
-    stands populated and no catch-up was directed, in
-    which case name the standing state and pull nothing.
-    Returns the manifest (``act``: ``initialized``,
-    ``caught-up``, or ``already-populated``)."""
+    stands populated and neither operator act was
+    directed, in which case name the standing state and
+    pull nothing. The operator's two acts on a standing
+    repo are distinct and name themselves: ``catch_up``
+    is the outage case in its watermark form (GR #1802)
+    — the gap pull under the standing corpus's
+    watermark — and ``full`` is the full re-pull, the
+    reconciliation of last resort, which lands the
+    corpus whole. Returns the manifest (``act``:
+    ``initialized``, ``caught-up``, ``full-repull``, or
+    ``already-populated``)."""
     domainschema.apply_schema(db)
+    if catch_up and full:
+        raise DomainInitError(
+            "the two operator acts are distinct: --catch-up is "
+            "the watermark form and --full the re-pull of last "
+            "resort — name one, not both")
     owner, _, name = repo.partition("/")
     row = db.execute(
         "SELECT (SELECT count(*) FROM issues i JOIN repositories r"
         " ON r.id = i.repository_id WHERE r.owner = %s AND r.name = %s)",
         (owner, name)).fetchone()
     standing = int(row[0]) if row else 0
-    if standing and not catch_up:
+    if standing and not catch_up and not full:
         return {
             "repo": repo, "act": "already-populated",
             "issues_rows": standing,
@@ -524,10 +677,30 @@ def initialize(db, repo: str, fetcher: CorpusFetcher, *,
                      "populate --catch-up) pulls on the operator's "
                      "word when an outage gap stands."),
         }
+    if standing and catch_up:
+        watermark = read_watermark(db, repo)
+        if watermark is None:
+            raise DomainInitError(
+                f"no watermark stands for {repo}: the standing "
+                "corpus carries no updated_at — it landed before "
+                "the tables carried the fact (GR #1802) — so the "
+                "catch-up has no bound to pull under and does not "
+                "guess one. The cure is the full re-pull (signal "
+                "populate --full), which lands the corpus whole, "
+                "its updated_at with it; the watermark stands "
+                "from that landing.")
+        since = _iso(watermark)
+        pull = pull_corpus(repo, fetcher, since=since)
+        counts = populate(db, repo, pull, config=config)
+        return manifest_for(
+            repo, pull, counts, act="caught-up",
+            bound={"form": "watermark", "watermark": since,
+                   "since": since},
+            gap=gap_reconciliation(db, repo, pull))
     pull = pull_corpus(repo, fetcher)
     counts = populate(db, repo, pull, config=config)
     return manifest_for(repo, pull, counts,
-                        act="caught-up" if standing else "initialized")
+                        act="full-repull" if standing else "initialized")
 
 
 def serve_initialization(config: dict, adapter_config: AdapterConfig) -> list[str]:
@@ -591,11 +764,19 @@ def render_manifest(manifest: dict) -> list[str]:
     cost = manifest["cost"]
     landed = manifest["landed"]
     rec = manifest["reconciliation"]
-    return [
+    lines = [
         f"{repo}: {manifest['act']} — {manifest['issues_total']} issues "
         f"({manifest['pull_requests_among_them']} pull requests among "
         f"them), {manifest['comments_total']} comments pulled in one "
         f"pass over {cost['pages']} pages",
+    ]
+    bound = manifest.get("bound") or {}
+    if bound.get("form") == "watermark":
+        lines.append(
+            f"bound: since {bound['since']} — the standing "
+            f"corpus's watermark ({bound['watermark']}); the "
+            "gap pull asked under it and nothing outside it")
+    return lines + [
         f"cost: {cost['requests_issued']} requests issued "
         f"({cost['seconds']}s; rate counter "
         f"{cost['rate_counter_before']} -> {cost['rate_counter_after']}, "

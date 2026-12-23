@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 218 commands · sha256: 3551bd7e2e3133779c41dc8e84e8faf86bff890b391017c9110f15a341edea51
+Producer: gameright 0.3.9 · registry: 220 commands · sha256: a39dff89b68fe44ff35d528b42fbc552c0df11bbee1fc3f8b445d1bacff7426f
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1801,14 +1801,14 @@ Arguments:
 
 ### `gameright status pr-verify`
 
-A PR's merge verdict from the connector's canonical reads: the check-runs read (--check-runs) judged — newest cluster per name per suite, failures dominating, settled runs only, an empty read is no state — and the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL the verdict is the signal serve's composition from the journal instead (--repo OWNER/REPO --pr N [--issue M]): the seat asks the serve and spends no GitHub API (issue #1698). Reads only.
+A PR's merge verdict: the connector's canonical check-runs read (--check-runs) judged by the fixed rules — settled runs only, failures dominating, an empty read is no state — with the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL, the signal serve's composition instead (--repo OWNER/REPO --pr N [--issue M]; no GitHub API spent, issue #1698). With no door named, the door is derived from the surface's enrollment in the chain (issue #1812): the chain's composition where its standing deployment's serve answers ($GAMERIGHT_SIGNAL_DEPLOYMENT, else ~/signal-deployment), the file form's over the handed reads where none stands — derived fresh at every read, the outcome in the fields as enrollment. Reads only.
 
 Arguments:
 
 - `--check-runs` (option, str) — A file holding the check-runs read (JSON, the get_check_runs shape: a check_runs list; the connector's envelope is unwrapped one level).
 - `--pr-read` (option, str) — A file holding the pull-request read (JSON, the pull_request_read shape) whose state, merge instant and mergeable_state the verdict judges from; without it mergeability stands unread and nothing certifies.
 - `--issue-read` (option, str) — A file holding the closing issue's read (JSON), judged only when the PR read stands merged: the landing's issue half. Without it that half stands unread, named on the verdict.
-- `--serve` (option, str) — The signal serve's URL: ask it for the verdict composed from the journal (issue #1698), instead of handing reads. Names its PR with --repo and --pr.
+- `--serve` (option, str) — The signal serve's URL: ask it for the verdict composed from the journal (issue #1698), instead of handing reads. Names its PR with --repo and --pr. Omit it and the door is derived from the surface's enrollment in the chain (issue #1812) whenever the ask names --repo/--pr or names nothing.
 - `--repo` (option, str) — The repo the serve form names, OWNER/REPO.
 - `--pr` (option, str) — The PR number the serve form names.
 - `--issue` (option, str) — The closing issue number the serve form names, judged only for a landing.
@@ -2391,14 +2391,15 @@ Arguments:
 
 ### `gameright signal populate`
 
-Corpus population at signal server initialization (issue #1772): the GitHub ingress's initialization act — one pass over the repository's two paginated endpoints (issues in all states, pull requests among them; issue comments whole), landing the corpus on the domain tables through the write side's own forms, with a manifest stating the measured cost. The boundary law's two cases are its whole charter: populate a new server (the default act, where the repo stands unpopulated), or catch up after an outage (--catch-up, the operator's explicit act). No per-question queries stand anywhere on the path, and no schedule repeats the pull.
+Corpus population at signal server initialization (issue #1772): the GitHub ingress's initialization act — one pass over the repository's two paginated endpoints (issues in all states, pull requests among them; issue comments whole), landing the corpus on the domain tables through the write side's own forms, with a manifest stating the measured cost. The boundary law's two cases are its whole charter: populate a new server (the default act, where the repo stands unpopulated), or catch up after an outage (--catch-up, the watermark form: only the records updated since the standing corpus's newest updated_at, GR #1802). The full re-pull (--full) stands inside the outage case as its reconciliation of last resort — the only form that sees a hard deletion. No per-question queries stand anywhere on the path, and no schedule repeats the pull.
 
 Arguments:
 
 - `--repo` (option, str) — The repo to populate, owner/name (without --deployment: the one repo; with --deployment and none named: every watched repo that stands unpopulated).
 - `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed.
 - `--deployment` (option, str) — Deployment directory: the domain home is its journal's Postgres database, and its claim boards judge the population's claim movements.
-- `--catch-up` (flag) — Pull even where the repo already stands populated — the outage case, the operator's explicit act. The pull is idempotent on the write side's natural keys, so a catch-up re-lands current state whole.
+- `--catch-up` (flag) — Catch up after an outage — the watermark form (issue #1802): pull only the records updated at or after the standing corpus's newest updated_at (the gap), landing them through the write side's own forms; the manifest states the bound it pulled under. The operator's explicit act. Where no watermark stands (a corpus landed before the tables carried updated_at), the act refuses in plain words and names the full re-pull as the cure.
+- `--full` (flag) — Pull the corpus whole even where the repo stands populated — the full re-pull, the reconciliation of last resort: the only form that sees a hard deletion, and the cure where no watermark stands. The operator's explicit act; not the catch-up's shape.
 - `--out` (option, str) — Write the manifest as JSON to this path (the lines print either way).
 
 ### `gameright signal privacy`
@@ -2502,6 +2503,34 @@ Arguments:
 - `--job` (option, str, required) — The job id to wait on.
 - `--timeout` (option, float) — The wait's bound in seconds (default: no bound).
 - `--tail` (option, int, default 0) — Lines of the job's log to print at the end (default 0).
+
+### `gameright signal relay-answer`
+
+The relay's desk side (issue #1821): write the answer to a standing entry's own row — the answer, the answerer, and the moment in one act, its notice the write the waiter hangs on. The authority is enforced by the answering worker's row: the entry's target, its target's desk root, and main; anyone else's answer is refused in plain words. --close is the desk closing an entry by hand: the same write, the closing words standing as the answer the waiter reads.
+
+Arguments:
+
+- `--worker` (option, str, required) — The answering worker's name — the row the authority reads.
+- `--entry` (option, int, required) — The relay entry's id.
+- `--answer` (option, str) — The answer, stated (with --close: the closing words the waiter reads as its answer).
+- `--close` (flag) — Close the entry by hand instead of answering it: an answer-shaped write, never a silent end.
+- `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed.
+- `--deployment` (option, str) — Deployment directory: the domain home is its journal's Postgres database.
+
+### `gameright signal relay-ask`
+
+The relay (issue #1821): a worker that hits something it cannot understand to continue asks instead of despawning. One call, one transaction — the entry written to the relay table, the worker's own row flagged with the entry's id (direction_requested in the read layer), the notice fired at commit — and then the call's second half: it LISTENs and hangs until the answer's write wakes it, prints the answer as its own return, and clears its flag in the act of resuming. No polling stands in the path. The wait is re-enterable: the state lives in the row, not the call — a cut call re-fires the ask against the same entry (--relay-id, or the standing flag itself), and an answer that landed meanwhile returns immediately. --no-wait writes the ask and returns with the entry standing; --timeout bounds the wait at the caller's bound, the platform's, never the machinery's.
+
+Arguments:
+
+- `--worker` (option, str, required) — The asking worker's name — the row the flag stands on.
+- `--target` (option, str, required) — The worker the entry targets: a desk root, or the worker the question is for.
+- `--message` (option, str) — The question, stated (a fresh ask refuses without one; a re-attach reads the standing entry's).
+- `--relay-id` (option, int) — Re-attach to a standing entry by its id: the entry returns as it stands, answered or waiting.
+- `--no-wait` (flag) — Write the ask and return with the entry standing — the wait re-enters by re-firing the ask.
+- `--timeout` (option, float) — The wait's bound in seconds (default: no bound). Reaching it cuts the call, never the wait: the entry and the flag stand.
+- `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_JOURNAL_DSN environment variable. Never printed.
+- `--deployment` (option, str) — Deployment directory: the domain home is its journal's Postgres database.
 
 ### `gameright signal serve`
 
