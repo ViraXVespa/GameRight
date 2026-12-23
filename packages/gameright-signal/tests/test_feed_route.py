@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gameright.signal.envelope import make_event  # noqa: E402
 from gameright.signal.journal import SqliteJournal  # noqa: E402
 from gameright.signal.journal_jsonl import JsonlJournal  # noqa: E402
-from gameright.signal.publish import FEED_ORIGIN, ViewerWindow, make_handler  # noqa: E402
+from gameright.signal.publish import PAGE_ORIGIN, ViewerWindow, make_handler  # noqa: E402
 from gameright.signal.tokens import TokenStore  # noqa: E402
 
 HOUR = 3600.0
@@ -85,7 +85,7 @@ class FeedRouteTests(unittest.TestCase):
         # it, never the window's event count.
         self.assertEqual(body["journalTotal"], 1)
         self.assertEqual(body["envelope"], "signaling-journal/1")
-        self.assertEqual(headers.get("Access-Control-Allow-Origin"), FEED_ORIGIN)
+        self.assertEqual(headers.get("Access-Control-Allow-Origin"), PAGE_ORIGIN)
         self.assertEqual(len(body["events"]), 1)
         self.assertEqual(body["events"][0]["source_key"], "feed:1")
         # The sequence rides every served event, and the
