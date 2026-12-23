@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "0a3a8536dce1f1ffd503aef2357d3961959244b291004b84a0db1c3832f98979",
+    "524d76544875e7275d3e1291c9888f4891e14f1f7b4653dec83432f7f95dfa28"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 2933686,
+    "raises": [
+      {
+        "from": null,
+        "to": 2933686,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      }
+    ]
+  }
+}

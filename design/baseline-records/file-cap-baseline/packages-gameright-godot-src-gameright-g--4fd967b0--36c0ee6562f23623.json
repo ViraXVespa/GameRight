@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-godot/src/gameright/godot/lint.py"
+  },
+  "after": [
+    "a3fd4edd23e311930b446d05bd1e7859d0c056775e9f429a81e98124997c022e"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/src/gameright/godot/lint.py",
+    "bytes": 66604,
+    "raises": [
+      {
+        "from": null,
+        "to": 66604,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      }
+    ]
+  }
+}

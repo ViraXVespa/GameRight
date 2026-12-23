@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py"
+  },
+  "after": [
+    "abeb5b1d9a12e2a51b5aef96adef0538eb84f1d29f2f51c4145153d3878ad077"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py",
+    "bytes": 17971,
+    "raises": [
+      {
+        "from": null,
+        "to": 17971,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      }
+    ]
+  }
+}

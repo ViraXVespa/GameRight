@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "498ed1c5858660593b1e01d8adebb8a34e79a18e0de7e5d2e6add608798961e3"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1420240,
+    "raises": [
+      {
+        "from": null,
+        "to": 1420240,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      }
+    ]
+  }
+}
