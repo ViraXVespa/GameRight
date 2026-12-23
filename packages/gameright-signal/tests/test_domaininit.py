@@ -962,6 +962,14 @@ class SetupActPostgresTests(unittest.TestCase):
             (Path(self._root) / "deployment.json")
             .read_text(encoding="utf-8"))
         self.assertTrue(config["domain_init"])
+        # The declaration's key form (GR #1837, census
+        # A1/A2): the deployment's database stands under
+        # "domain", no journal is declared beside it, and
+        # the report names the database as the domain's.
+        self.assertEqual(config["domain"], self.dsn)
+        self.assertNotIn("journal", config)
+        self.assertIn("  domain:", text)
+        self.assertNotIn("  journal:", text)
 
     def test_populate_refuses_the_read_layer_on_a_journal_opened_database(self):
         from gameright.core import cli
@@ -1016,13 +1024,21 @@ class SetupActPostgresTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS")
         self.assertFalse(found.fields["domain_init"])
         self.assertEqual(self._domain_tables_standing(), 0)
+        # A journal deployment's key form stands as it
+        # stood (GR #1837): its journal reference under
+        # "journal", and no domain database declared.
+        config = json.loads(
+            (Path(self._root) / "deployment.json")
+            .read_text(encoding="utf-8"))
+        self.assertEqual(config["journal"], self.dsn)
+        self.assertNotIn("domain", config)
 
     def test_a_serve_start_takes_no_initialization_step(self):
         from gameright.core import cli
         from gameright.signal import commands
 
         config = {
-            "journal": self.dsn, "tokens": str(
+            "domain": self.dsn, "tokens": str(
                 Path(self._root) / "tokens.json"),
             "webhook_secret": "specimen", "host": "127.0.0.1",
             "port": 8799, "repos": [REPO], "claim_boards": {},

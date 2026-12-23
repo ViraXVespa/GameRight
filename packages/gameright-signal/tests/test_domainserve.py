@@ -287,6 +287,29 @@ class DomainServePostgresTests(unittest.TestCase):
                          ["GameRight", "seat-1"])
         self.assertIn("generation", answer["presentation"])
 
+    def test_the_domain_answers_carry_no_journal_head_field(self):
+        # GR #1837 (census D3): "latest" is the journal
+        # envelope's head-seq field; the domain answers
+        # carry no seq for it to hold, and the field does
+        # not stand in them as a standing null.
+        status, answer = self._request("GET", "/state")
+        self.assertEqual(status, 200)
+        self.assertNotIn("latest", answer)
+        status, answer = self._request(
+            "GET", "/claims", headers=self._auth())
+        self.assertEqual(status, 200)
+        self.assertNotIn("latest", answer)
+
+    def test_pr_verdict_refuses_the_journal_forms_issue_parameter(self):
+        # GR #1837 (census D5): issue= names the journal
+        # form's issue walk, which does not stand in this
+        # composition; the route refuses it in plain words
+        # rather than accepting it unused.
+        status, answer = self._request(
+            "GET", "/pr-verdict?repo=ViraXVespa/GameRight&pr=1&issue=2")
+        self.assertEqual(status, 400)
+        self.assertIn("does not stand here", answer["error"])
+
     def test_the_state_answer_carries_the_samples_series(self):
         # The monitors' serving (GR #1818, the truth
         # pass): a state read notes its sample in the
