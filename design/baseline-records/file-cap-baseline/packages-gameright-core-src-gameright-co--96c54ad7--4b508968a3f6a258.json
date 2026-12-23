@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/mergeregen.py"
+  },
+  "after": [
+    "2b060edac1a5647e47d8287f0f99babb5e095eee9951372dcec94ef4781f20ac"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/mergeregen.py",
+    "bytes": 31535,
+    "raises": [
+      {
+        "from": null,
+        "to": 30759,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 30759,
+        "to": 31535,
+        "reason": "the resolver slice's own growth: the covered composition in the landing derivation, the staging form in the merge resolver, and their statements in the manuals",
+        "issue": "#1894"
+      }
+    ]
+  }
+}

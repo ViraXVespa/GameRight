@@ -363,6 +363,7 @@ def file_cap(
     # its totals would state a part as if it were the
     # subsystem.
     component_totals: dict[str, int] = {}
+    component_members: dict[str, list[str]] = {}
     if components and not sliced:
         for component in components:
             matched = [
@@ -376,6 +377,9 @@ def file_cap(
             component_totals[component.name] = sum(
                 size for _rel_path, size in matched
             )
+            component_members[component.name] = [
+                rel for rel, _size in matched
+            ]
             lines.append(
                 f"COMPONENT\t{component_totals[component.name]}\t"
                 f"{component.name} ({len(matched)} file(s))"
@@ -471,6 +475,9 @@ def file_cap(
                 allowance=allow_raise,
                 components=None if sliced else component_totals,
                 measured=sized,
+                component_members=(
+                    None if sliced else component_members
+                ),
             )
         else:
             refused = _write_cap_baseline(
