@@ -894,9 +894,11 @@ def _matview(name: str, source: str, key: str) -> str:
 #: recomputes its own stored query — so a build that
 #: changes a panel view's shape re-states that
 #: panel's prepared form in the same act, by name:
-#: the drop stands here in the statements, the create
-#: in :data:`PANELS`. On a fresh database the drops
-#: are no-ops; on a standing one they are the shape
+#: in the read layer's acts the drop and the create
+#: stand together in the panel's own act, so the
+#: panel is never absent to a reader while it
+#: rebuilds. On a fresh database the drops are
+#: no-ops; on a standing one they are the shape
 #: change's whole adoption act, and the refresh that
 #: follows any write rebuilds the data the drop let
 #: go.
@@ -907,43 +909,87 @@ _RESTATE_PANELS: tuple[str, ...] = (
 )
 
 
-#: The read layer's statements, in standing order: the
+#: The read layer's acts, in standing order: the
 #: notification machinery, the panel views, the
-#: one-read composition, the refresh's record, the
-#: shape-changed panels' re-statement drops
-#: (:data:`_RESTATE_PANELS`), and the prepared state
-#: built over the composition. The statements are
-#: idempotent re-statements, as the schema's own are
-#: — a materialized view stands as first built (it
-#: has no OR REPLACE form), its definition the view
-#: it prepares, which re-states; a panel a build
-#: reshapes is dropped and rebuilt by name, above.
-READ_STATEMENTS: tuple[str, ...] = (
-    (_NOTIFY_FUNCTION,)
-    + tuple(_notify_trigger(table) for table in NOTIFIED_TABLES)
-    + tuple(sql for _, sql in _PANEL_VIEWS)
-    + (STANDING_STATE_VIEW, _REFRESH_TABLE)
+#: one-read composition, the refresh's record — each
+#: statement its own act — and the prepared state
+#: built over the composition, one panel per act, a
+#: shape-changed panel's drop standing in its own
+#: act beside its rebuild (:data:`_RESTATE_PANELS`).
+#: The statements are idempotent re-statements, as
+#: the schema's own are — a materialized view stands
+#: as first built (it has no OR REPLACE form), its
+#: definition the view it prepares, which re-states;
+#: a panel a build reshapes is dropped and rebuilt
+#: by name, in its act.
+#:
+#: The acts are the lock shape (GR #1889): the
+#: application commits each act before the next
+#: begins, so no transaction holds one statement's
+#: locks while asking for the next's. The form this
+#: replaces — every statement in one transaction,
+#: committed once at the end — held an exclusive
+#: lock on every relation it touched across the
+#: prepared panels' builds, which on a populated
+#: corpus are the minutes; the serve's standing
+#: refresher, refreshing one panel, holds that
+#: panel's source in share while its next panel's
+#: refresh waits on a view the application already
+#: replaced inside its uncommitted transaction, and
+#: the two lock orders crossed — the database chose
+#: the application, twice, on the full re-pull's
+#: runs against the live database (GR #1889's
+#: specimens). In the acts' form a reader waiting on
+#: the act in flight holds nothing the act waits on,
+#: and the crossing has no second order to form.
+READ_ACTS: tuple[tuple[str, ...], ...] = (
+    ((_NOTIFY_FUNCTION,),)
+    + tuple((_notify_trigger(table),) for table in NOTIFIED_TABLES)
+    + tuple((sql,) for _, sql in _PANEL_VIEWS)
+    + ((STANDING_STATE_VIEW,), (_REFRESH_TABLE,))
     + tuple(
-        f"DROP MATERIALIZED VIEW IF EXISTS {name}"
-        for name in _RESTATE_PANELS
+        (
+            (
+                f"DROP MATERIALIZED VIEW IF EXISTS {name}",
+                _matview(name, source, key),
+            )
+            if name in _RESTATE_PANELS
+            else (_matview(name, source, key),)
+        )
+        for name, source, key in PANELS
     )
-    + tuple(_matview(name, source, key) for name, source, key in PANELS)
+)
+
+#: The read layer's statements, flattened from its
+#: acts in standing order — the set a reader counts;
+#: the application executes the acts, not this list.
+READ_STATEMENTS: tuple[str, ...] = tuple(
+    statement for act in READ_ACTS for statement in act
 )
 
 
 def apply_read_layer(db) -> None:
     """Stand the read layer on a Postgres connection
-    holding the domain schema: every statement in
-    :data:`READ_STATEMENTS`, in order, committed as one
-    act — a failure rolls the whole standing back. The
-    prepared state is built WITH DATA as it stands, and
-    its first refresh record stands with it, so a record
-    underlies every prepared state a surface draws. The
-    connection is the caller's; this build stands no
-    store of its own over it."""
+    holding the domain schema: the acts of
+    :data:`READ_ACTS`, in order, each committed before
+    the next begins (GR #1889) — a failure rolls its
+    own act back and leaves the acts before it
+    standing, where the one-transaction form this
+    replaces rolled the whole standing back; the
+    statements are idempotent re-statements, so a
+    re-run completes the layer, and the refresh
+    record stands only with the completed standing,
+    as it did. The prepared state is built WITH DATA
+    as it stands, and its first refresh record stands
+    with it, so a record underlies every prepared
+    state a surface draws. The connection is the
+    caller's; this build stands no store of its own
+    over it."""
     try:
-        for statement in READ_STATEMENTS:
-            db.execute(statement)
+        for act in READ_ACTS:
+            for statement in act:
+                db.execute(statement)
+            db.commit()
         db.execute(
             "INSERT INTO presentation_refreshes (keys, form)"
             " VALUES (%s, 'build')",
