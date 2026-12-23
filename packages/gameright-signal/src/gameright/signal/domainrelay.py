@@ -123,7 +123,7 @@ MAIN_WORKER_NAME = "Main Chat"
 
 def relay_payload(entry_id: int, key: str) -> str:
     """The relay channel's NOTIFY payload: the domain
-    layer's denominated key form — the table, the
+    layer's stated key form — the table, the
     entry's id, and the asking worker's name. A key,
     never the record: a woken side re-reads the row."""
     return domain_payload("relay_entries", entry_id, key)
@@ -570,7 +570,7 @@ def wait_for_answer(listen_db, db, entry_id: int, asker: str,
             try:
                 payload = json.loads(notice.payload)
             except (ValueError, TypeError):
-                continue  # not the denominated form: not
+                continue  # not the stated form: not
                 # this wait's signal — the consumers name
                 # their dead letters; a wait just hangs on
             if payload.get("table") != "relay_entries":
