@@ -835,7 +835,8 @@ def board_reconcile_cmd(ctx) -> tuple[str, dict]:
     act of the apply run, so a report run raises nothing
     anywhere. With a journal named, the grouping axis's flags
     are journal-carried and not posted (issue #1368), and the
-    filing axis's flag rides the same carriage (issue #1413);
+    filing axis's flags ride the same carriage (issue #1413;
+    the declarations forms, issues #1517 and #1564);
     a journal-carried flag named under --face-exception posts
     once as the human exception. Without a journal the faces
     carry every flag, as they did before the move."""

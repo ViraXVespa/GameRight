@@ -821,19 +821,45 @@ class DomainServe:
         serve's process: it listens for the read layer's
         change notices and refreshes the prepared state —
         the database's own machinery is the trigger, this
-        thread is only its hands."""
+        thread is only its hands.
+
+        The loop survives its cycles (GR #1891): a
+        cycle's failure — a connection the server
+        dropped, a refresh the moment refused — closes
+        the connection and re-stands the ear on the
+        next cycle, the stand's own refresh closing the
+        window the failure opened. Nothing in the
+        cycle's body ends the thread but the stop: the
+        frozen census this cured stood on the thread
+        dying silently at its first error while the
+        serve answered on with the frozen document."""
         from .domainread import PresentationRefresher
 
         def run() -> None:
-            conn = self._connect()
-            refresher = PresentationRefresher(conn)
-            refresher.listen()
+            conn = None
+            refresher = None
             try:
                 while not stop.is_set():
-                    refresher.poll(timeout=5.0)
-                    refresher.refresh_pending()
+                    try:
+                        if refresher is None:
+                            conn = self._connect()
+                            refresher = PresentationRefresher(conn)
+                            refresher.listen()
+                            refresher.mark("restand")
+                        refresher.poll(timeout=5.0)
+                        refresher.refresh_pending()
+                    except Exception:
+                        if conn is not None:
+                            try:
+                                conn.close()
+                            except Exception:
+                                pass
+                        conn = None
+                        refresher = None
+                        stop.wait(1.0)
             finally:
-                conn.close()
+                if conn is not None:
+                    conn.close()
 
         self._refresher_thread = threading.Thread(
             target=run, daemon=True, name="signal-presentation-refresher")

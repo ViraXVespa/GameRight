@@ -82,7 +82,14 @@ one generated job that runs the tree's own test suites, so
 it stands up the external programs the tree's deps
 declarations name — the apt set and the pinned Godot
 fetch, derived from the tree's aggregate by the caller —
-between its version report and its run. The other jobs
+between its version report and its run. The same
+derivation installs the tree's own declared Python
+requirements (issue #1435): where a requirements.txt
+stands at the tree's root, the job installs it last
+among the provisioning steps, immediately before the
+run — the suites import what the file names, and the
+gameright install cannot carry the tree's environment.
+The other jobs
 judge with the gameright install alone and need no
 machine but the stock runner; this one's verdict is the
 suites', and the suites shell out. In the published form
