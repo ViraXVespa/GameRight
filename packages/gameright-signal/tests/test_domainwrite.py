@@ -315,6 +315,45 @@ class DomainWritePostgresTests(unittest.TestCase):
         self.assertEqual(checks["floor"]["conclusion"], "failure")
         self.assertEqual(self._count("pull_requests"), 1)
 
+    def test_check_run_fact_lands_by_head_after_the_merge(self):
+        """GR #1852: the delivery's named association is
+        computed against the PRs standing open, so it
+        ends at the merge — the run's own head_sha is
+        the fact that survives, and a delivery naming
+        no target still lands its fact on the standing
+        row whose head it carries, so the carriage
+        follows the runs to their settlement past the
+        merge instant (PR #1824's frozen row is the
+        finding this cures)."""
+        self.writer.github_webhook(
+            "pull_request", _payload("opened", pull_request=self._pr()))
+        self.writer.github_webhook(
+            "pull_request",
+            _payload("closed", pull_request=self._pr(state="closed",
+                                                     merged=True)))
+        run = {"name": "prove", "status": "completed",
+               "conclusion": "success", "head_sha": "abc1234",
+               "started_at": "2026-12-22T08:10:00Z",
+               "completed_at": "2026-12-22T08:20:00Z",
+               "pull_requests": []}
+        writes = self.writer.github_webhook(
+            "check_run", _payload("completed", check_run=run))
+        self.assertEqual(writes, ["pull_request.checks"])
+        checks = self._one(
+            "SELECT checks FROM pull_requests WHERE number = 1771")[0]
+        self.assertEqual(checks, {"prove": {
+            "state": "completed", "conclusion": "success",
+            "updated_at": "2026-12-22T08:20:00Z"}})
+        # A delivery whose head no standing row carries,
+        # naming no target, writes nothing.
+        run2 = dict(run, name="floor", head_sha="0000ffff")
+        writes = self.writer.github_webhook(
+            "check_run", _payload("completed", check_run=run2))
+        self.assertEqual(writes, [])
+        checks = self._one(
+            "SELECT checks FROM pull_requests WHERE number = 1771")[0]
+        self.assertEqual(sorted(checks), ["prove"])
+
     # -- the GitHub ingress: relations as signals --
 
     def test_blocked_by_lands_from_its_event(self):

@@ -797,13 +797,15 @@ class DomainWriter:
         pr = payload["pull_request"]
         pr_id = upsert_pull_request(self.db, repo_id, pr)
         self._note("pull_requests", pr_id, f"{repo}#{pr['number']}")
-        return ["pull_request.upsert"]
+        writes = ["pull_request.upsert"]
+        if str(payload.get("action", "")) == "opened":
+            writes.extend(self._wake_outside_pr(pr, repo, pr_id))
+        return writes
 
     def _gh_check_run(self, config, payload, observed_at) -> list[str]:
         run = payload.get("check_run") or {}
         name = str(run.get("name", ""))
-        targets = run.get("pull_requests") or []
-        if not name or not targets:
+        if not name:
             return []
         repo, repo_id = self._gh_repo_id(payload)
         fact = {name: {
@@ -812,12 +814,40 @@ class DomainWriter:
             "updated_at": str(run.get("completed_at")
                               or run.get("started_at") or ""),
         }}
-        writes = []
-        for target in targets:
+        # The targets are derived from the delivery's
+        # own facts, in two forms (GR #1852): the
+        # delivery's named targets, and the standing
+        # rows in this repository whose head is the
+        # run's own head_sha. The named form is
+        # GitHub's association, computed against the
+        # PRs standing open — it ends at a PR's close,
+        # so a carriage keyed on it alone freezes at
+        # the merge instant (PR #1824's row: eight runs
+        # standing queued forever, their completions
+        # arriving named to no one). The head form
+        # survives the merge: the run's head_sha is the
+        # fact every delivery carries, and the row
+        # carries its head — so a run settling after
+        # its PR merged lands its fact on the row it
+        # belongs to, in the delivery's own transaction,
+        # with no outbound read and no poll. A delivery
+        # deriving no target writes nothing, as before.
+        targets: dict[int, int] = {}
+        for target in run.get("pull_requests") or []:
             number = target.get("number")
-            if number is None:
-                continue
-            pr_id = ensure_pull_request(self.db, repo_id, int(number))
+            if number is not None:
+                targets[int(number)] = ensure_pull_request(
+                    self.db, repo_id, int(number))
+        head_sha = str(run.get("head_sha") or "")
+        if head_sha:
+            for pr_id, number in self.db.execute(
+                    "SELECT id, number FROM pull_requests"
+                    " WHERE repository_id = %s AND head = %s",
+                    (repo_id, head_sha)).fetchall():
+                targets.setdefault(int(number), int(pr_id))
+        writes = []
+        for number in sorted(targets):
+            pr_id = targets[number]
             self.db.execute(
                 "UPDATE pull_requests SET checks = checks || %s::jsonb"
                 " WHERE id = %s",
