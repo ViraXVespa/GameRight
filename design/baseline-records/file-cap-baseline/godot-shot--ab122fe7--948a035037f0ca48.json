@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "godot-shot"
+  },
+  "after": [
+    "233e1d881fd655632f35d38a976b13727a12d8bbce29d28868023bdf89dd3409"
+  ],
+  "entry": {
+    "component": "godot-shot",
+    "bytes": 531633,
+    "raises": [
+      {
+        "from": null,
+        "to": 531633,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      }
+    ]
+  }
+}

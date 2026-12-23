@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/definitions.py"
+  },
+  "after": [
+    "22a86895a4e511634647e94d197ab51d12c9cbc318d4d811b8890c9c97953ca7",
+    "ef0622b2871b09ccebfb6480e70c29186e89558b88c9f10f563626ea1e10b636"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/definitions.py",
+    "bytes": 163360,
+    "raises": [
+      {
+        "from": null,
+        "to": 162223,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 162223,
+        "to": 163360,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      }
+    ]
+  }
+}

@@ -140,6 +140,51 @@ class CliTests(unittest.TestCase):
         self.assertEqual(fields["error"], "bad-read")
         self.assertIn("PR read", text(out))
 
+    def test_reconcile_command_with_a_base_fact_fires_generated_stale(self):
+        ctx, _ = ctx_for("watch", "register", repo="example/repo", pr=7,
+                         destination="test-desk", branch="feature",
+                         state=self.state)
+        watch.register(ctx)
+        runs = Path(self.tmp.name) / "runs.json"
+        runs.write_text(json.dumps({"check_runs": [
+            {"name": "generated", "status": "completed",
+             "conclusion": "failure", "head_sha": "aaa111"},
+            {"name": "ci", "status": "completed",
+             "conclusion": "success", "head_sha": "aaa111"},
+        ]}))
+        fact = Path(self.tmp.name) / "fact.json"
+        fact.write_text(json.dumps({
+            "head_sha": "aaa111", "base_head": "ccc333",
+            "merge_base": "bbb222",
+        }))
+        sink = str(Path(self.tmp.name) / "events.jsonl")
+        ctx, out = ctx_for("watch", "reconcile", repo="example/repo", pr=7,
+                           check_runs=str(runs), base_fact=str(fact),
+                           state=self.state, sink=sink)
+        status, fields = watch.reconcile(ctx)
+        self.assertEqual(status, "PASS")
+        self.assertEqual(fields["transition"], "generated-stale")
+        self.assertIn("red, generated stale: main moved", text(out))
+        lines = Path(sink).read_text().strip().splitlines()
+        self.assertEqual(len(lines), 2)
+        transition = json.loads(lines[1])
+        self.assertEqual(transition["transition"], "generated-stale")
+        self.assertEqual(transition["base_head"], "ccc333")
+
+    def test_reconcile_command_refuses_an_unreadable_base_fact(self):
+        ctx, _ = ctx_for("watch", "register", repo="example/repo", pr=7,
+                         destination="test-desk", branch="feature",
+                         state=self.state)
+        watch.register(ctx)
+        ctx, out = ctx_for("watch", "reconcile", repo="example/repo", pr=7,
+                           check_runs=str(FIXTURES / "reconcile_green.json"),
+                           base_fact=str(Path(self.tmp.name) / "missing.json"),
+                           state=self.state, sink="")
+        status, fields = watch.reconcile(ctx)
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields["error"], "bad-read")
+        self.assertIn("base fact", text(out))
+
     def test_verdict_command_holds_a_single_delivery(self):
         payload = Path(self.tmp.name) / "one.json"
         delivery = json.loads((FIXTURES / "green.json").read_text())["events"][0]

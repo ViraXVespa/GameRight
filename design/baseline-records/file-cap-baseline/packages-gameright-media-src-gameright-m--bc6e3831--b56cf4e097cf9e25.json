@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-media/src/gameright/media/promo.py"
+  },
+  "after": [
+    "58aa3cc10f1728ff2f3e1d9cdf71065d886bf7e1c7efb9057157ca4a2597812c",
+    "e6f74f1f1427c8f22964da0faeb6c3742c96d862073c2f11126b713aa97b1e64"
+  ],
+  "entry": {
+    "path": "packages/gameright-media/src/gameright/media/promo.py",
+    "bytes": 15021,
+    "raises": [
+      {
+        "from": null,
+        "to": 15021,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

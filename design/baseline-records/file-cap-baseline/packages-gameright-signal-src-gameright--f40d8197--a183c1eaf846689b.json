@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainassign.py"
+  },
+  "after": [
+    "ab3bfcbfa3b2e1c6991aa6e3ff9b93258828f92fdacf502933b308d3291af28b"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainassign.py",
+    "bytes": 37295,
+    "raises": [
+      {
+        "from": null,
+        "to": 15780,
+        "reason": "the assignment act build: the new module, its tests, and the signal component's growth",
+        "issue": "#1766"
+      },
+      {
+        "from": 15780,
+        "to": 37295,
+        "reason": "#1826",
+        "issue": "#1826"
+      }
+    ]
+  }
+}

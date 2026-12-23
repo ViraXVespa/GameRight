@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-media/src/gameright/media/promo.py"
+  },
+  "after": [
+    "ac80adf356d6027d5b38711612368505eb79e18a3a6bb611556299a4c9cc05bc"
+  ],
+  "entry": {
+    "path": "packages/gameright-media/src/gameright/media/promo.py",
+    "bytes": 15021,
+    "raises": [
+      {
+        "from": null,
+        "to": 15021,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      }
+    ]
+  }
+}

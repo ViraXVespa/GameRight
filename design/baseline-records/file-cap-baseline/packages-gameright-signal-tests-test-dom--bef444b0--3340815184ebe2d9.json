@@ -1,0 +1,41 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainconsume.py"
+  },
+  "after": [
+    "2a97752bafe1bfa0daf3b3cf8f75bfe59ba34943cb70c1f791651c0e36f5246b",
+    "da7e2e9733a826386f6dd7b3aa41a276c4a9985fde438e5106d02bb3b4d81fad"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainconsume.py",
+    "bytes": 55279,
+    "raises": [
+      {
+        "from": null,
+        "to": 20828,
+        "reason": "the consumption build: the domainconsume module and its tests, and the signal manual's consumption section (GR #1768)",
+        "issue": "#1768"
+      },
+      {
+        "from": 20828,
+        "to": 21609,
+        "reason": "the reconciler noticing and the launcher (GR #1822): the conditions and corrections in the read layer, the died standing and its write, the launcher, and their proofs grow the signal package and its manual",
+        "issue": "#1822"
+      },
+      {
+        "from": 20828,
+        "to": 43889,
+        "reason": "the seat-refill loop (GR #1826): the refill consumer and the assignment act's in-transaction form, their suites, and the signal manual's consumption section",
+        "issue": "#1826"
+      },
+      {
+        "from": 43889,
+        "to": 55279,
+        "reason": "#1826",
+        "issue": "#1826"
+      }
+    ]
+  }
+}

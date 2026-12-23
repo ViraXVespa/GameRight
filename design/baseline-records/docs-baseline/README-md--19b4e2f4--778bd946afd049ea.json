@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "README.md"
+  },
+  "after": [
+    "4992dc667b01fb5a7602ee3db0f369afd24a01c590b5c58c2edc8daef260345d"
+  ],
+  "entry": {
+    "path": "README.md",
+    "bytes": 16998,
+    "raises": [
+      {
+        "from": null,
+        "to": 16998,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      }
+    ]
+  }
+}

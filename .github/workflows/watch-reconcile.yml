@@ -107,6 +107,38 @@ name: Watch reconcile
 # dispatched checks to settle and reconciles that settled
 # read itself, so the act and the verdict over its
 # product land in one run's record.
+#
+# THE GENERATED-STALE LOOP (issue #1846). A landing that
+# moves a generated surface's source leaves every open PR
+# whose tree pairs the new source with its branch's older
+# surface red on the `generated` check alone — through no
+# act of its own, and until now curable only by a seat's
+# hand (merge-up, regenerate, re-bank). The verdict core
+# now names that state — "red, generated stale: main
+# moved" — when a settled red's failing set is exactly
+# the generated check and a base fact recorded for the
+# head shows the base moved under it. The driver reads
+# the fact per evaluated PR from the compare endpoint
+# (two shas: the base's standing head, the head's
+# merge-base with it) and passes it to the reconcile as
+# a saved read; a failed compare records no fact and the
+# condition waits for the next wake. On the transition
+# the same reconcile-act serves the PR, clean or
+# conflicting: base merged in, registry surfaces
+# regenerated over the merged tree, baselines re-derived
+# at landing, and the composed tree read by the verify
+# read itself before anything pushes — a tree that
+# still stands stale pushes nothing, and a flag names
+# what the read names, on the PR. The act is idempotent
+# in the standing way: the transition fires once per
+# head from the persisted ledger, the product head is
+# recorded reconciled (a red settle on it flags
+# red-on-reconciled rather than re-firing), and the
+# repeated-failure count retires a PR the act cannot
+# cure. Only a genuine conflict — a merge that does not
+# compose, a derivation that refuses, a tree the verify
+# read still judges stale — reaches a human, as a flag
+# on the PR with its reason.
 
 on:
   schedule:
@@ -528,11 +560,41 @@ jobs:
                   note(f"{tag}: registration failed: {err or out}")
                   return
               before = sink_lines()
+              # The base fact (issue #1846): the compare
+              # read's two shas for this head — the base's
+              # standing head and the head's merge-base
+              # with it — saved in the watcher's own shape
+              # and passed to the reconcile, where it can
+              # complete the generated-stale condition. A
+              # compare that fails or times out writes no
+              # file and passes no fact: the condition
+              # simply cannot complete this round, and the
+              # next wake reads it again.
+              fact_args = []
+              try:
+                  base_name = (read.get("base") or {}).get("ref") or "main"
+                  compare = gh_api(
+                      f"repos/{REPO}/compare/{base_name}...{sha}")
+                  fact = {
+                      "head_sha": sha,
+                      "base_head": (compare.get("base_commit") or {})
+                                   .get("sha") or "",
+                      "merge_base": (compare.get("merge_base_commit") or {})
+                                    .get("sha") or "",
+                  }
+                  fact_file = WORK / f"pr-{pr}-base-fact.json"
+                  fact_file.write_text(json.dumps(fact),
+                                       encoding="utf-8")
+                  fact_args = ["--base-fact", str(fact_file)]
+              except Exception as exc:
+                  note(f"{tag}: base fact unread ({exc}); the "
+                       "generated-stale condition cannot complete "
+                       "this round.")
               code, out, err = run(
                   ["gameright", "watch", "reconcile", "--repo", REPO,
                    "--pr", str(pr), "--check-runs", str(cr_file),
                    "--pr-read", str(pr_file), "--state", str(STATE),
-                   "--sink", str(SINK)], timeout=180)
+                   "--sink", str(SINK)] + fact_args, timeout=180)
               if code != 0:
                   note(f"{tag}: reconcile refused: {err or out}")
                   return
@@ -553,9 +615,13 @@ jobs:
               green = f"{REPO}|{pr}|{sha}|green" in fired
               conflicting = read.get("mergeable_state") == "dirty" or \
                   read.get("mergeable") is False
-              if not (green and conflicting) or sha in reconciled:
+              genstale = any(
+                  e.get("transition") == "generated-stale"
+                  and e.get("head_sha") == sha for e in new)
+              if not ((green and conflicting) or genstale) \
+                      or sha in reconciled:
                   return
-              note(f"{tag}: green, unmergeable — the act fires.")
+              note(f"{tag}: {'green, unmergeable' if green and conflicting else 'red, generated stale'} — the act fires.")
               run(["gh", "auth", "setup-git"], timeout=60)
               clone = WORK / f"act-{pr}"
               code, out, err = run(

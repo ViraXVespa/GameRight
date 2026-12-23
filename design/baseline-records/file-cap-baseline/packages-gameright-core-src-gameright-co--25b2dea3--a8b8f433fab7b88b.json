@@ -1,0 +1,40 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/commitrender.py"
+  },
+  "after": [
+    "69b485240cae7fe12202f851a652e60fd856d0f643b09f1655fe17502003ae28"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/commitrender.py",
+    "bytes": 58217,
+    "raises": [
+      {
+        "from": 56047,
+        "to": 56099,
+        "reason": "GR #1717's growth: the generate gate and the composed roadmap board read, with their tests \u2014 re-based under the current pair; the earlier bank's component records named a local install's build outputs and forked the chain",
+        "issue": "#1717"
+      },
+      {
+        "from": 56099,
+        "to": 57761,
+        "reason": "GR #1747's own growth: the records module and its wiring, the verify read's materialization judgement, and the docs passages stating the new form",
+        "issue": "#1747"
+      },
+      {
+        "from": 57761,
+        "to": 58217,
+        "reason": "GR #1800's staging-set growth (PR #1844) stands unbanked on main: found.py, commitrender.py, generateall.py and test_generateall.py grew, 5513 bytes on the core component; banked at GR #1812's merge-up so the merged tree's baselines judge whole",
+        "issue": "#1800"
+      },
+      {
+        "from": 57761,
+        "to": 58217,
+        "reason": "the merge-up re-bank: GR #1800's setup-generate staging change (landed in PR #1844) grew core's generate surfaces \u2014 found.py, commitrender.py, generateall.py and its test \u2014 recorded here under its own issue, as the merge-up pair carries it",
+        "issue": "#1800"
+      }
+    ]
+  }
+}

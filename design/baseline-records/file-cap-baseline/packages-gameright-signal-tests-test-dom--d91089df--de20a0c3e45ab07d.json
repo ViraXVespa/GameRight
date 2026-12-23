@@ -1,0 +1,40 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainschema.py"
+  },
+  "after": [
+    "dea995dcf2dde32ef8f1812c82a7ca2d46f6aa9970410621f1e43689825f0e6e"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainschema.py",
+    "bytes": 22260,
+    "raises": [
+      {
+        "from": null,
+        "to": 17131,
+        "reason": "the domain schema build's two new files stand at their built size",
+        "issue": "#1764"
+      },
+      {
+        "from": 17131,
+        "to": 17148,
+        "reason": "the relay build's own growth on the baselined files it extends \u2014 the schema, the read layer, the write side's neighbour modules, the command registry and its tests \u2014 and docs/signal.md's relay section (GR #1821)",
+        "issue": "#1821"
+      },
+      {
+        "from": 17148,
+        "to": 20716,
+        "reason": "the reconciler noticing and the launcher (GR #1822): the conditions and corrections in the read layer, the died standing and its write, the launcher, and their proofs grow the signal package and its manual",
+        "issue": "#1822"
+      },
+      {
+        "from": 20716,
+        "to": 22260,
+        "reason": "the composed domain modules carry both builds whole: GR #1802's catch-up columns and upserts beside GR #1845's window moments in domainschema.py and domainwrite.py, measuring above either side's banked claim",
+        "issue": "#1845"
+      }
+    ]
+  }
+}

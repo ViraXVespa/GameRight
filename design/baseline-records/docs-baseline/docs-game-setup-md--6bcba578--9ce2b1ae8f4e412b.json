@@ -1,0 +1,23 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/game-setup.md"
+  },
+  "after": [
+    "1a83ba23a073bc1653325a1cd953b409b970d9b95d9c40021e0cb9c2c70889e6",
+    "bc1a5a4fb924e5aa25442fe8f55e281ac96e9f8f04f55d9d5a69e11a4468fa68"
+  ],
+  "entry": {
+    "path": "docs/game-setup.md",
+    "bytes": 15446,
+    "raises": [
+      {
+        "from": null,
+        "to": 15446,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      }
+    ]
+  }
+}
