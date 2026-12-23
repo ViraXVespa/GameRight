@@ -29,7 +29,13 @@ of last resort — cures it and is not the catch-up's
 shape. The manifest's cost is the pull's counted
 requests, with the rate counter's delta standing as the
 observation it is — the specimen's unverified figure,
-superseded and named.
+superseded and named. The full re-pull's lock form
+(GR #1889) stands proved live-shaped: the re-pull
+completes beside a standing refresher cycling and a
+state poll reading, and the read layer's application,
+waited on at its last act by the state poll's own
+read held open, holds no lock across its statements
+while the refresh act completes across the wait.
 """
 
 from __future__ import annotations
@@ -1212,6 +1218,272 @@ class SetupActPostgresTests(unittest.TestCase):
                 "SELECT count(*) FROM information_schema.views"
                 " WHERE table_schema = 'public'"
                 " AND table_name = 'standing_issues'")[0], 0)
+
+
+@unittest.skipUnless(os.environ.get(DSN_ENV),
+                     f"{DSN_ENV} is not set — no Postgres server "
+                     "stands for this proof")
+class FullRepullLockFormTests(unittest.TestCase):
+    """The full re-pull's lock form (GR #1889): the
+    re-pull completes against a live-shaped database —
+    one standing populated, with the serve's own
+    refresher cycling beside it and the state poll
+    reading — and the read layer's application holds
+    no lock across its statements, the shape whose
+    absence deadlocked the desk's two runs against
+    the live database. The class stands only where
+    the DSN names a reachable server the run may
+    create a scratch database on."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import psycopg
+            from psycopg import conninfo
+        except ImportError:
+            raise unittest.SkipTest(
+                "psycopg is not installed — the postgres extra "
+                "is the cure")
+        dsn = os.environ[DSN_ENV]
+        try:
+            maint = psycopg.connect(dsn, connect_timeout=5,
+                                    autocommit=True)
+        except Exception as exc:
+            raise unittest.SkipTest(
+                f"the named Postgres server does not answer: {exc}")
+        import uuid
+
+        cls._scratch = f"gr_fullform_test_{uuid.uuid4().hex[:12]}"
+        create = psycopg.sql.SQL("CREATE DATABASE {}")
+        maint.execute(create.format(psycopg.sql.Identifier(cls._scratch)))
+        maint.close()
+        cls._maint_dsn = dsn
+        cls.dsn = conninfo.make_conninfo(dsn, dbname=cls._scratch)
+
+    @classmethod
+    def tearDownClass(cls):
+        import psycopg
+
+        maint = psycopg.connect(cls._maint_dsn, connect_timeout=5,
+                                autocommit=True)
+        maint.execute(
+            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
+            " WHERE datname = %s", (cls._scratch,))
+        drop = psycopg.sql.SQL("DROP DATABASE IF EXISTS {}")
+        maint.execute(drop.format(psycopg.sql.Identifier(cls._scratch)))
+        maint.close()
+
+    def setUp(self):
+        import psycopg
+
+        self.db = psycopg.connect(self.dsn)
+        self.db.execute("DROP SCHEMA public CASCADE")
+        self.db.execute("CREATE SCHEMA public")
+        self.db.commit()
+
+    def tearDown(self):
+        self.db.close()
+
+    def _stand_quiet(self):
+        """A populated database with its read layer
+        standing, before any reader stands beside it:
+        the live database's shape at the moment the
+        desk's re-pulls ran."""
+        domaininit.initialize(self.db, REPO, FixtureFetcher())
+        domaininit.apply_read_layer_or_refuse(self.db)
+
+    def test_full_repull_completes_beside_standing_readers(self):
+        import threading
+
+        import psycopg
+
+        from gameright.signal import domainread
+
+        self._stand_quiet()
+        stop = threading.Event()
+        errors: list[BaseException] = []
+
+        def refresher() -> None:
+            """The serve's own refresher, in publish.py's
+            form: listen, poll, refresh what stands
+            pending — cycling on the writes' notices
+            while the re-pull lands."""
+            conn = psycopg.connect(self.dsn)
+            try:
+                form = domainread.PresentationRefresher(conn)
+                form.listen()
+                while not stop.is_set():
+                    form.poll(timeout=0.2)
+                    form.refresh_pending()
+            except BaseException as exc:  # the thread's
+                # record is the test's to judge
+                errors.append(exc)
+            finally:
+                conn.close()
+
+        def poller() -> None:
+            """The serve's state poll: the composed
+            document, read whole, on a standing cadence
+            — each read its own transaction, as a
+            request's read is: the share stands for the
+            read's duration and releases with it."""
+            conn = psycopg.connect(self.dsn, autocommit=True)
+            try:
+                while not stop.is_set():
+                    domainread.read_state(conn)
+                    stop.wait(0.05)
+            except BaseException as exc:
+                errors.append(exc)
+            finally:
+                conn.close()
+
+        threads = [threading.Thread(target=refresher, daemon=True),
+                   threading.Thread(target=poller, daemon=True)]
+        for thread in threads:
+            thread.start()
+        try:
+            manifest = domaininit.initialize(
+                self.db, REPO, FixtureFetcher(), full=True)
+            domaininit.apply_read_layer_or_refuse(self.db)
+        finally:
+            stop.set()
+            for thread in threads:
+                thread.join(timeout=30)
+        self.assertEqual(manifest["act"], "full-repull")
+        self.assertTrue(manifest["reconciliation"]["reconciled"])
+        # No reader was stopped by hand, and none died
+        # in the path: the refresher and the poll stand
+        # error-free at the end of the run.
+        self.assertEqual(errors, [])
+        for thread in threads:
+            self.assertFalse(thread.is_alive())
+        # The specimens' repo reads back whole: its
+        # documents stand and its watermark stands.
+        self.assertEqual(
+            self.db.execute(
+                "SELECT count(*) FROM repo_documents").fetchone()[0],
+            len(DOCUMENTS))
+        self.assertIsNotNone(domaininit.read_watermark(self.db, REPO))
+        state = domainread.read_state(self.db)
+        self.assertIn("issues", state["state"])
+
+    def test_read_layer_application_holds_no_lock_across_statements(self):
+        import threading
+        import time
+
+        import psycopg
+
+        from gameright.signal import domainread
+
+        self._stand_quiet()
+        builds_before = self.db.execute(
+            "SELECT count(*) FROM presentation_refreshes"
+            " WHERE form = 'build'").fetchone()[0]
+        self.db.commit()
+        # The standing reader in its live form: the
+        # serve poll's own read of the composed state,
+        # its transaction held open across the
+        # application — the share the desk's specimens
+        # name. The read's locks stand on the prepared
+        # state alone (a materialized view's read does
+        # not expand to its sources), and the only act
+        # that asks against them is the last panel's
+        # re-statement, so the application travels its
+        # whole list before it waits — the moment the
+        # one-transaction form stood holding every
+        # lock it had taken.
+        blocker = psycopg.connect(self.dsn)
+        domainread.read_state(blocker)
+        apply_db = psycopg.connect(self.dsn)
+        apply_pid = apply_db.execute(
+            "SELECT pg_backend_pid()").fetchone()[0]
+        apply_db.commit()
+        errors: list[BaseException] = []
+
+        def apply() -> None:
+            try:
+                domainread.apply_read_layer(apply_db)
+            except BaseException as exc:
+                errors.append(exc)
+
+        thread = threading.Thread(target=apply, daemon=True)
+        try:
+            thread.start()
+            # The application reaches the last panel's
+            # re-statement and waits on the held read:
+            # an ungranted exclusive request standing
+            # against presentation_state.
+            deadline = time.monotonic() + 30
+            waiting = 0
+            while time.monotonic() < deadline:
+                waiting = self.db.execute(
+                    "SELECT count(*) FROM pg_locks"
+                    " WHERE pid = %s AND NOT granted"
+                    " AND mode = 'AccessExclusiveLock'"
+                    " AND relation = 'presentation_state'::regclass::oid",
+                    (apply_pid,)).fetchone()[0]
+                self.db.commit()
+                if waiting:
+                    break
+                time.sleep(0.1)
+            self.assertEqual(
+                waiting, 1,
+                "the application never waited on the held read — "
+                "the specimen did not stand")
+            # While it waits, it holds nothing: no granted
+            # exclusive relation lock stands against its
+            # backend. The one-transaction form held
+            # every table and view it had already touched
+            # at this moment — the crossing's other half.
+            held = self.db.execute(
+                "SELECT count(*) FROM pg_locks"
+                " WHERE pid = %s AND granted"
+                " AND locktype = 'relation'"
+                " AND mode = 'AccessExclusiveLock'",
+                (apply_pid,)).fetchone()[0]
+            self.db.commit()
+            self.assertEqual(held, 0)
+            # And the refresh completes across the wait
+            # for the panel the crossing names: the
+            # workers panel, whose source view the
+            # application replaced first — the
+            # one-transaction form still held that view
+            # exclusive at this moment, and the refresh
+            # of its panel waited on the hold. The
+            # statement is the refresh act's own for one
+            # panel; the whole act queues at the held
+            # panel itself by the lock queue's fairness,
+            # in either form — ordering, not deadlock —
+            # and stands proved whole below, after the
+            # wait clears.
+            refresh_db = psycopg.connect(self.dsn, autocommit=True)
+            try:
+                refresh_db.execute("SET lock_timeout = '20s'")
+                refresh_db.execute(
+                    "REFRESH MATERIALIZED VIEW CONCURRENTLY "
+                    "presentation_workers")
+            finally:
+                refresh_db.close()
+        finally:
+            blocker.rollback()
+            blocker.close()
+            thread.join(timeout=120)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(errors, [])
+        apply_db.close()
+        # The whole refresh act, after the wait clears:
+        # it completes, and its record stands.
+        refresh_db = psycopg.connect(self.dsn, autocommit=True)
+        try:
+            record = domainread.refresh_presentation(
+                refresh_db, ["issues"])
+        finally:
+            refresh_db.close()
+        self.assertIn(record["form"], ("concurrent", "plain"))
+        builds_after = self.db.execute(
+            "SELECT count(*) FROM presentation_refreshes"
+            " WHERE form = 'build'").fetchone()[0]
+        self.assertEqual(builds_after, builds_before + 1)
 
 
 if __name__ == "__main__":

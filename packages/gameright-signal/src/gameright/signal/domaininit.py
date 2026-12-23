@@ -614,6 +614,17 @@ def populate(db, repo: str, pull: dict, *,
                 db, int(repo_row[0]), path, str(form["body"]),
                 sha=str(form.get("sha") or ""))
             documents_landed += 1
+    # The landing commits as it returns (GR #1889):
+    # the writer's acts committed as they landed; the
+    # documents' upserts ride the connection's open
+    # transaction, and this commit closes it — the
+    # corpus stands committed whole, the counts below
+    # read it as it stands, and any step that follows
+    # in the populate command's course (the read
+    # layer's application) opens transactions of its
+    # own, so no later act asks for its locks inside
+    # the pull's.
+    db.commit()
     counts = {"comments_without_issue": without_issue, "writes": writes,
               "documents_landed": documents_landed,
               "documents_absent": list(pull.get("documents_absent") or [])}

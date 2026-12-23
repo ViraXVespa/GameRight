@@ -6921,6 +6921,26 @@ function ciMark(n) {
   g.appendChild(svgEl("circle", { "class": "bangdot", cy: 2.7, r: 1.05 }));
   return g;
 }
+// The quiet duration a stale flag states (GR #1891):
+// the span from the seat's last-movement stamp to the
+// drawing's moment, in the viewer's units — minutes
+// under the hour, hours and minutes under the day,
+// days and hours past it — so the flag reads as the
+// measure it is, its basis attached. No stamp, no
+// suffix: the bare flag stands as it stood, the page
+// stating what the layer states and no more.
+function quietSuffix(staleSince) {
+  const since = tsMs(staleSince);
+  if (!since) return "";
+  const mins = Math.max(0, Math.floor((Date.now() - since) / 60000));
+  if (mins < 1) return ", quiet under a minute";
+  if (mins < 60) return ", quiet " + mins + "m";
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return ", quiet " + hours + "h " + (mins % 60) + "m";
+  return ", quiet " + Math.floor(hours / 24) + "d " +
+    (hours % 24) + "h";
+}
+
 function nodeGroup(n) {
   const st = nodeState(n);
   // The working state (#951, the Author's direction of
@@ -6995,9 +7015,13 @@ function nodeGroup(n) {
   if (staleW) {
     // The aged standing (GR #1365): the node stands in the
     // graph dimmed under a dashed halo — present, visibly
-    // not running — and names its state to the reader.
+    // not running — and names its state to the reader,
+    // with the quiet duration from its stamp standing
+    // beside the name (GR #1891): the flag states its
+    // basis, a duration, never a verdict standing alone.
     g.setAttribute("data-stale", "1");
-    g.setAttribute("aria-label", aria + " — stale");
+    g.setAttribute("aria-label",
+      aria + " — stale" + quietSuffix(n.w.staleSince));
   }
   if (flagW) {
     // The flag stop (GR #1693): the node stands in the
@@ -9308,7 +9332,13 @@ function domainToRecord(state, data) {
         }
       }
     }
-    let last = null;
+    // The seat's last movement is the row's own stamp
+    // (GR #1891): the layer states it on every row, and
+    // the record takes it from there — the held items'
+    // latest stands as the fallback for a document
+    // whose layer does not carry the stamp, and as the
+    // later of the two where both stand.
+    let last = w.last_movement || null;
     for (const k of held) {
       const t = items[k] && items[k].latest;
       if (t && (!last || t > last)) last = t;
