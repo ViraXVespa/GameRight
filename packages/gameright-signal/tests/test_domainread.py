@@ -57,7 +57,7 @@ class DomainReadShapeTests(unittest.TestCase):
                 "triggers", "flag_stops", "work_records",
                 "resource_entries", "worktree_entries", "figures",
                 "relations", "state", "conditions", "corrections",
-                "relay_entries",
+                "relay_entries", "wake_entries",
             },
         )
 
@@ -82,7 +82,7 @@ class DomainReadShapeTests(unittest.TestCase):
                 "worktree_queue", "work_records", "triggers",
                 "trigger_fires", "flag_stops", "sanitized_texts",
                 "deliveries", "reconciler_corrections",
-                "relay_entries",
+                "relay_entries", "wake_entries",
             },
         )
 
@@ -287,7 +287,7 @@ class DomainReadPostgresTests(unittest.TestCase):
             {"workers", "issues", "groupings", "pull_requests", "triggers",
              "flag_stops", "work_records", "resources", "figures",
              "relations", "conditions", "corrections",
-             "relay_entries"},
+             "relay_entries", "wake_entries"},
         )
         grouping = state["groupings"][0]
         self.assertEqual(grouping["number"], 1950)

@@ -2895,3 +2895,60 @@ leaves the parked state standing in the prepared
 document with the entry whole for its re-attach.
 Both are rehearsed cases in the build's proof, not
 surprises.
+
+## The wake surface (GR #1855)
+
+Nothing woke the orchestrator when the record
+changed, so the chain's own principle now applies to
+its orchestrator: the writes themselves wake main.
+The surface stands in `domainwake.py` —
+`wake_entries`, one row per event of the classes
+main's job turns on, written by the occasioning
+write in its own transaction: a blocker-class card
+entered (carrying the board's priority vocabulary,
+or a native blocked-by entered against standing
+work), a pull request opened by an out-of-house
+worker (judged from the delivery's facts: the
+house's seats open from `seat/` branches in the base
+repository), a worker standing stopped (a relay ask,
+a death, a flag stop), and a finish whose seat
+stands unrefilled — the refill loop's own unfilled
+outcome, announced in its transaction, no second
+detector beside the loop.
+
+The rows are the record, not the wake. The wake is
+the NOTIFY each occasioning write fires on the wake
+channel (`gameright_wake`) inside its own
+transaction, delivered at commit with a key payload,
+and main's consumption is a standing listener
+(`WakeListener`, the relay's proved shape) that
+hands each arrival's row to its caller. The last hop
+into main's chat is an arrival in the house's
+event-hook form — a hook standing on the listener,
+whose write on an event fires main's attention — and
+standing that hook is main's act, sequenced on this
+build's landing. Every row ends by its disposition,
+acted or named as no-act with its reason
+(`dispose_wake`); the read layer carries the rows as
+the `wake_entries` panel and a member of the composed
+document, standing open until their disposition
+lands.
+
+## The checks carriage (GR #1852)
+
+A pull request row's `checks` carriage is written by
+one writer — the GitHub ingress's check_run handler —
+and its targets are derived from the delivery's own
+facts in two forms: the delivery's named targets, and
+the standing rows in its repository whose head is the
+run's `head_sha`. The named form is GitHub's
+association, computed against the PRs standing open,
+so it ends at a PR's close; keyed on it alone, the
+carriage froze at the merge instant (PR #1824's row:
+eight runs standing queued, their completions
+arriving named to no one, the canonical read holding
+all thirty settled). The head form survives the
+merge: a run settling after it lands its fact on the
+row it belongs to, in the delivery's own transaction
+— the writes remain the triggers, no poll added, no
+outbound read on the path.

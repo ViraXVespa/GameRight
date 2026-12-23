@@ -104,6 +104,16 @@ is carried by idempotent ensures in the statements'
 standing order below — ``CREATE TABLE IF NOT EXISTS``
 cannot add it — so applying the schema to a standing
 database and to a fresh one lands the same shape.
+
+The wake amendment (GR #1855) joins in the same
+forms: ``wake_entries``, one row per event of the
+classes the orchestrator's job turns on, written by
+the occasioning write in its own transaction — the
+relay entries' append shape, a disposition pair
+standing or falling together as the claim pair does.
+The wake itself is no row: it is the NOTIFY the
+occasioning write fires on the wake channel, and the
+row is the record the wake ends in.
 """
 
 from __future__ import annotations
@@ -539,6 +549,53 @@ TABLES: tuple[TableSpec, ...] = (
             ("delivered_at", "TIMESTAMPTZ"),
         ),
         "constraints": (),
+        "twin": False,
+    },
+    {
+        # The orchestrator's wake surface (GR #1855):
+        # one row per event of the classes main's job
+        # turns on, written by the occasioning write in
+        # its own transaction — the rows are the record
+        # each wake ends in, and the wake itself is the
+        # NOTIFY the write fires on the wake channel
+        # (domainwake). Append-shaped in the relay
+        # entries' form, no twin: a row closes on itself,
+        # by its disposition — acted, or no-act with its
+        # reason — the disposition triple standing or
+        # falling together as the claim pair does, and a
+        # no-act without its reason refused here. The
+        # row names its subject by the foreign key its
+        # class carries, exactly one: a card event its
+        # issue, an outside opening its pull request, a
+        # stop its worker (a relay stop its entry
+        # beside the worker), an unrefilled seat the
+        # worker whose finish freed it.
+        "name": "wake_entries",
+        "columns": (
+            ("id", _IDENTITY),
+            ("kind", "TEXT NOT NULL"),
+            ("subject", "TEXT NOT NULL DEFAULT ''"),
+            ("issue_id", "BIGINT REFERENCES issues(id)"),
+            ("pull_request_id", "BIGINT REFERENCES pull_requests(id)"),
+            ("worker_id", "BIGINT REFERENCES workers(id)"),
+            ("relay_id", "BIGINT REFERENCES relay_entries(id)"),
+            ("refs", "JSONB NOT NULL DEFAULT '{}'::jsonb"),
+            ("entered_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("disposition", "TEXT"),
+            ("disposition_reason", "TEXT NOT NULL DEFAULT ''"),
+            ("disposed_at", "TIMESTAMPTZ"),
+        ),
+        "constraints": (
+            "CHECK (kind IN ('blocker-card', 'outside-pr',"
+            " 'worker-stopped', 'seat-unrefilled'))",
+            "CHECK (num_nonnulls(issue_id, pull_request_id,"
+            " worker_id) = 1)",
+            "CHECK (disposition IS NULL OR"
+            " disposition IN ('acted', 'no-act'))",
+            "CHECK ((disposition IS NULL) = (disposed_at IS NULL))",
+            "CHECK (disposition <> 'no-act'"
+            " OR length(disposition_reason) > 0)",
+        ),
         "twin": False,
     },
 )

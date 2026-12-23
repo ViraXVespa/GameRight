@@ -103,6 +103,7 @@ import json
 import time
 from dataclasses import dataclass, field
 
+from . import domainwake
 from .domainconsume import WakeReread
 from .domainwrite import DOMAIN_CHANNEL, domain_payload
 
@@ -280,6 +281,14 @@ class RelayWriter:
             (RELAY_CHANNEL,
              relay_payload(entry.id, entry.from_worker_name)))
 
+    def _note_wake(self, wake_id: int, key: str) -> None:
+        """A wake row's notice, on the wake surface's
+        own channel (GR #1855): fired here, inside the
+        ask's transaction, delivered at its commit."""
+        self._notices.append(
+            (domainwake.WAKE_CHANNEL,
+             domainwake.wake_payload(wake_id, key)))
+
     # -- reads --
 
     def entry(self, entry_id: int) -> RelayEntry | None:
@@ -373,6 +382,22 @@ class RelayWriter:
             self._note_relay(entry)
             self._note_domain(
                 "workers", int(asker["id"]), str(asker["name"]))
+            # The wake surface's stopped class (GR
+            # #1855): a worker standing parked on an
+            # unanswered entry is a worker standing
+            # stopped, and its wake row lands in the
+            # ask's own transaction. A re-attach writes
+            # no second row, as it writes no second
+            # entry — the standing row is the record.
+            wake_id = domainwake.record_wake(
+                self.db, domainwake.KIND_WORKER_STOPPED,
+                f"{asker['name']} stands stopped, asking"
+                f" {target['name']} through the relay",
+                worker_id=int(asker["id"]), relay_id=entry.id,
+                refs={"form": "relay",
+                      "target": str(target["name"]),
+                      "message": str(message)})
+            self._note_wake(wake_id, str(asker["name"]))
             return entry
 
         return self._transact(body)

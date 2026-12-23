@@ -207,7 +207,13 @@ face):
   key (the freed worker and its finish's version), and
   a re-wake of the same finish dedupes against the
   standing row, delivered or not — the act it records
-  happened once. A finish with no recipient — a worker
+  happened once. An unfilled outcome is also the
+  wake surface's fourth class (GR #1855): its wake
+  row lands in the outcome's own transaction and
+  its notice fires on the wake channel, so the
+  exception reaches the orchestrator in the chain's
+  own form — the loop's record, announced, with no
+  second detector standing beside the loop. A finish with no recipient — a worker
   no desk's relation names, a desk root's own close —
   writes no row and stands named in the cycle's
   result, under the router's refusal discipline. The
@@ -246,7 +252,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
-from . import claiming, domainassign
+from . import claiming, domainassign, domainwake
 from .domainwrite import DOMAIN_CHANNEL, domain_payload
 
 #: The design's channels the consumers stand on: the
@@ -1189,6 +1195,27 @@ class RefillConsumer(WakeReread):
             " VALUES (%s, %s, %s, %s) RETURNING id",
             (desk, kind, summary, json.dumps(refs, sort_keys=True)),
         )
+        if kind == "seat.unfilled":
+            # The wake surface's unrefilled class (GR
+            # #1855), in its composed form: the loop has
+            # closed the course, so the class's rows are
+            # the loop's own unfilled outcomes announced
+            # to main — the wake row lands in the
+            # outcome's own transaction, carrying its
+            # refs and reason, deduped by the outcome's
+            # own key above, and the wake notice fires
+            # with it (pg_notify inside a transaction is
+            # delivered at its commit, as every notice
+            # in this layer is). A filled seat writes
+            # no wake row.
+            wake_id = domainwake.record_wake(
+                self.db, domainwake.KIND_SEAT_UNREFILLED, summary,
+                worker_id=int(refs["freed_worker_id"]), refs=refs)
+            self.db.execute(
+                "SELECT pg_notify(%s, %s)",
+                (domainwake.WAKE_CHANNEL,
+                 domainwake.wake_payload(
+                     wake_id, str(refs["freed_worker"]))))
         if kind == "seat.refilled":
             result.refilled.append(outcome)
         else:
