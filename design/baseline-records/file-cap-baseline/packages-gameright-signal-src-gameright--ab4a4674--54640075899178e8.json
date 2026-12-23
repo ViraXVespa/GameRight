@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainread.py"
+  },
+  "after": [
+    "e3403d129b41a099b20fa6c1634a421ee108cba6e451d22fd30b74c132a007a3"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainread.py",
+    "bytes": 57978,
+    "raises": [
+      {
+        "from": null,
+        "to": 50641,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 50641,
+        "to": 52776,
+        "reason": "Grouping A slice growth: the wake surface's module, suite and manual sections, and the checks-carriage cure",
+        "issue": "#1855"
+      },
+      {
+        "from": 52776,
+        "to": 57978,
+        "reason": "Grouping #1905 slice: boardstate declarations pass and the signal.md conventions record (GR #1517, #1564, #1559)",
+        "issue": "#1905"
+      }
+    ]
+  }
+}
