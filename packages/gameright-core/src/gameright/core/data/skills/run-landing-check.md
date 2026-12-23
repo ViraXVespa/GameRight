@@ -1,11 +1,11 @@
 # Running a tree's landing check — the gate is a command
 Skill: run-landing-check
-Version: 4
+Version: 5
 Applies when: a tree that declares landing checks must be judged before work lands — a PR is about to open, a change is handed over, or a desk asks whether the tree's preventable checks pass
 Summary: The landing gate is machinery: `gameright status landing-check` finds the tree's declaration, runs every check it declares, and renders the verdict with each miss's declared fix. The agent's part is to run it under the requester profile the work runs under, and to report the verdict it renders — never a pass it did not.
 Routes: local, cloud
 
-Address: this work stands at the `status` door — resolve it with `gameright look route --door status` and read the manual it names. No job in the map names the landing gate; the door is this work's address.
+Address: this work stands at `status.landing-check` — resolve it with `gameright look route --job status.landing-check` and read the manual it names.
 
 The gate judges only what the tree declares; tests are not landing checks and this verdict says nothing about them — the command prints that boundary on every run, and the report carries it. The prose carries no procedure the command performs.
 
