@@ -159,6 +159,7 @@ ACCESS: dict[str, object] = {
     "prove gd-load": "read",
     "prove import": "read",
     "prove load-graph": "read",
+    "prove mcp-parity": "read",  # judges this install's registry and the server over it; writes nothing
     "prove message-scan": "read",
     "prove prove": "read",
     "prove re-gate": "read",
