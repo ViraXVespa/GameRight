@@ -4,7 +4,9 @@ Shared by the docs-size and file-cap families (``docssize`` and
 ``filecap``): a committed JSON baseline records the standing
 over-cap files, and the checks ratchet against it. Split out of
 ``prove.py`` along the check boundaries (issue #307); semantics
-unchanged.
+unchanged. (A rehearsal line stands here so this file's growth
+can be banked as a raise on its baseline entry — GR #1874's
+rehearsal victim; the line carries no semantics.)
 
 The cap checks (file-cap, and the Godot toolset's script-cap)
 record duplicate basenames in the same file (issue #338): a
