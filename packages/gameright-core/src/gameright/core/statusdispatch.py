@@ -1014,7 +1014,7 @@ def dispatch_render(ctx) -> tuple[str, dict]:
     args = ctx.args
     entry_arg = str(getattr(args, "entry", "") or "")
     if not entry_arg:
-        ctx.out.append(
+        ctx.out.line(
             "Dispatch render refused: no entry was named. "
             "Name the entry file to render."
         )
