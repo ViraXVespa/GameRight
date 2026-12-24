@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusorient.py"
+  },
+  "after": [
+    "1ac75894670a252d91dced67917d5c8898116961159e460bc9d708a496abdf4a"
+  ],
+  "entry": null
+}

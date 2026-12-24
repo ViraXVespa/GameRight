@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-godot/build/lib/godot_qa/graph.py"
+  },
+  "after": [
+    "f48715210bfb12e9427a2e6cfd6876ec30e42294e046d1e7ea35e12dfd8cd583"
+  ],
+  "entry": null
+}

@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/facadegraph.py"
+  },
+  "after": [
+    "be1e0e8f76bde2ba504925e97c9548939a3fb4cb92ac5563faa6ee029ba4ec8d"
+  ],
+  "entry": null
+}
