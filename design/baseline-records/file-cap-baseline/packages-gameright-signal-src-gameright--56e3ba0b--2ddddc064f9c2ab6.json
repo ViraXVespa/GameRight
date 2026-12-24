@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/worktreepool.py"
+  },
+  "after": [
+    "4bbbda5c4e407780e06aada9761dd5e997e62f83a4a18ec3821ef4bca267b6f3"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/worktreepool.py",
+    "bytes": 30738,
+    "raises": [
+      {
+        "from": null,
+        "to": 30738,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

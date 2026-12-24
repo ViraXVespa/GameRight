@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/tests/test_drift.py"
+  },
+  "after": [
+    "c2f7e699bee15e7f1bda269d8d2c4d30283fd7e8baed2f0a29dfbb66e3f8240f"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/tests/test_drift.py",
+    "bytes": 10404,
+    "raises": [
+      {
+        "from": null,
+        "to": 10404,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

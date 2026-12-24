@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domaininit.py"
+  },
+  "after": [
+    "17554f6223b738f8bd11c4cb6f28202dec7ab6d8a5c65b9a39610b3505c93beb"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domaininit.py",
+    "bytes": 63669,
+    "raises": [
+      {
+        "from": null,
+        "to": 63669,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

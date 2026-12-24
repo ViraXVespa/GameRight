@@ -63,6 +63,8 @@ no_tests:
   - .gitignore
   - LICENSE
   - generated/
+  - design/baseline-records/
+  - "design/*-baseline.json"
   - site/
   - benchmarks/
   - examples/

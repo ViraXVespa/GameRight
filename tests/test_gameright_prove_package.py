@@ -44,7 +44,7 @@ assert ids == [
     "doc changelog", "doc mcp", "doc mcp-fresh", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "prove about", "prove affected-tests", "prove baselines", "prove caption-correspondence", "prove cases", "prove catalogs",
-    "prove contracts", "prove coverage", "prove deps", "prove docs-size",
+    "prove classify", "prove contracts", "prove coverage", "prove deps", "prove docs-size",
     "prove facade-graph", "prove file-cap", "prove floor-check", "prove load-graph", "prove mcp-parity", "prove message-scan",
     "prove prove",  "prove re-gate",  "prove selftests",  "prove triage",  "setup about",  "setup ci", "setup consolidate", "setup generate",  "setup hooks",  "setup install-check",  "setup merge-driver",  "setup proof",  "setup starter",  "setup verify",  "slice about",  "slice adjust",  "slice expand",  "slice open",  "slice plan",  "slice start",  "status about",
     "status active-check",  "status bot-status",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",  "status closure-sweep",
@@ -53,7 +53,7 @@ assert ids == [
     "status orient",  "status packet",  "status populate",  "status pr-sweep",  "status pr-verify",  "status receipts-check",  "status receipts-draft",  "status record-append",  "status report",  "status rows-check",
     "status scripture-check",  "status seat-span",  "status seat-table",  "status signal",  "status source-check",  "status verify-check",  "sweep about",  "sweep read-back",  "sweep retire-act",  "sweep retire-restore",  "sweep retire-verify",  "sweep stale",  "sweep surface",
 
-    "watch about", "watch label-check", "watch list", "watch queue", "watch reconcile", "watch reconcile-act", "watch register",
+    "watch about", "watch label-check", "watch list", "watch queue", "watch reconcile", "watch reconcile-act", "watch reconcile-course", "watch register",
     "watch serve", "watch unregister", "watch verdict",
 ], ids
 

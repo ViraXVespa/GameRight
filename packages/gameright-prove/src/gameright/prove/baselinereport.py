@@ -45,6 +45,19 @@ instrument failing to measure, not a size verdict, and
 measurement is what stays on. The save forms are acts,
 not gates, and stand exactly as they stood.
 
+The render form (issue #1943) is the derivation as a
+render invokes it — the generated-surfaces render, whose
+baselines surface is this derivation. A render is not
+the save act: where a member's gate stands down and its
+derivation refuses on the raise alone (the owning save's
+own `baseline-raise-refused`), the render reports the
+growth as a measurement in the read's gate_off form —
+nothing is written, the composed surface stands as the
+committed one stands, and the member's field reads
+`measured`, never `refused`. A defect or an unjudged
+member still fails the render, and a member whose gate
+stands on refuses exactly as the save act refuses.
+
 The read also carries its judging install's currency
 (issue #1761): the fields `judge_currency` (current /
 stale / unknown), and `judge_source_head` / `tree_head`
@@ -248,6 +261,7 @@ def baselines_report(
     landing_with: str | None = None,
     assemble_ledger: str | None = None,
     ledger_base: str | None = None,
+    render: bool = False,
 ) -> Found:
     """The re-save operation over a tree's standing baselines:
     classify every one, and under --save bank what is bankable,
@@ -298,6 +312,7 @@ def baselines_report(
         if rules is not None and rules.get(check, {}).get("gate") == "off"
     }
     gate_off_members: list[str] = []
+    measured: list[str] = []
     tally = {"current": 0, "bankable": 0, "raise": 0, "defect": 0, "unjudged": 0}
     saved = refused = 0
     clean = True
@@ -339,6 +354,36 @@ def baselines_report(
             check, root, pair, landing_with=landing_with
         )
         if result.status != "PASS":
+            if (
+                render
+                and check in gate_offs
+                and result.fields.get("error") == "baseline-raise-refused"
+            ):
+                # The render form (issue #1943): the gate
+                # stands down and the derivation refused on
+                # the raise alone — the growth is reported
+                # as a measurement, nothing is written, and
+                # the composed surface stands as the
+                # committed one stands.
+                measured.append(check)
+                fields[key] = "measured"
+                lines.append(
+                    f"{check}: the derivation refused the "
+                    "raise and nothing was written for this "
+                    "baseline:"
+                )
+                lines += [
+                    line
+                    for line in result.lines
+                    if not line.startswith(("OVER\t", "BAND\t", "DUPE\t"))
+                ]
+                lines.append(
+                    f"{check}: gate off by configuration "
+                    f"({PROVE_RULES_FILE}) — the growth above "
+                    "is measured, not blocking; this render "
+                    "does not refuse it."
+                )
+                continue
             refused += 1
             clean = False
             fields[key] = "refused"
@@ -399,6 +444,8 @@ def baselines_report(
     fields.update(tally)
     if gate_off_members:
         fields["gate_off"] = ",".join(gate_off_members)
+    if measured:
+        fields["measured"] = ",".join(measured)
     if save:
         fields.update({"saved": saved, "refused": refused})
     currency_fields, currency_line = _judge_currency(root)

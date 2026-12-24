@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/statefold.py"
+  },
+  "after": [
+    "60f14f1bf768cd5ee22e88d8ae6115871f6c6324035ba698d355f8d9e9bd6030"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
+    "bytes": 69481,
+    "raises": [
+      {
+        "from": null,
+        "to": 69481,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

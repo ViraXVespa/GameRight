@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/status.md"
+  },
+  "after": [
+    "5ccb6256c29ad3d24c26843d1287f359a9f10ab2062ac878280a01f44240ed7b"
+  ],
+  "entry": {
+    "path": "docs/status.md",
+    "bytes": 155816,
+    "raises": [
+      {
+        "from": null,
+        "to": 155816,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

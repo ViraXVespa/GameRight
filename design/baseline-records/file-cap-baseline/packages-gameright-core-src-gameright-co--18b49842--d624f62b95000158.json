@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/routedrift.py"
+  },
+  "after": [
+    "2c4caa53df31e3449ddbab876eedbf0a2889b8145c3edc75cdbc8c92e0131c39",
+    "6a5f1ccff7007cc5ca12bdf174c86a5e00510b69b73facf5b6ad1a256fe178e4"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/routedrift.py",
+    "bytes": 17908,
+    "raises": [
+      {
+        "from": null,
+        "to": 17908,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 17908,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

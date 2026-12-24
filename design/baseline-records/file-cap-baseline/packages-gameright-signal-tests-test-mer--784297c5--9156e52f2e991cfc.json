@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_mergeregen.py"
+  },
+  "after": [
+    "8aa0156b1f59f6cc1a88acbcf285a0876500a2e7ab1548712f62c3272bfd7ccc"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_mergeregen.py",
+    "bytes": 19925,
+    "raises": [
+      {
+        "from": null,
+        "to": 19925,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

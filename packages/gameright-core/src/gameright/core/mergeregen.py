@@ -109,7 +109,16 @@ class GeneratedSurface(NamedTuple):
     while any of them stands conflicted (a prefix pattern ends
     in ``/``); ``tree_wide`` marks the baselines surface, whose
     derivation measures the whole merged tree, so any other
-    standing conflict refuses it.
+    standing conflict refuses it. ``gate_sources`` names the
+    generate gate's pricing set where it differs from the
+    conflict set (issue #1956): the baselines derivation's
+    caution is tree-wide, but what it reads is its checks'
+    sweep — the code roots, design/, docs/ and the skill
+    docs, with the docs sweep's root-level markdown priced
+    by the gate's own rule beside them — so the gate
+    prices that set, and a change outside it (a
+    regenerated catalog, a workflow) leaves the surface
+    standing.
     """
 
     key: str
@@ -117,6 +126,7 @@ class GeneratedSurface(NamedTuple):
     patterns: tuple[str, ...]
     sources: tuple[str, ...]
     tree_wide: bool = False
+    gate_sources: tuple[str, ...] | None = None
 
 
 def _showcase_paths(root: Path) -> tuple[str, ...]:
@@ -168,9 +178,28 @@ def surface_generated(root: Path) -> tuple[dict[str, GeneratedSurface], list[str
                 key, (CODE_MAP_REL,), (CODE_MAP_REL,), sources
             )
         elif key == "baselines":
-            declared[key] = GeneratedSurface(
-                key, BASELINE_RELS, BASELINE_RELS, (), tree_wide=True
-            )
+            roots, roots_problem = code_roots(root)
+            if roots_problem:
+                # The derivation's read set cannot be
+                # named, so the gate prices the whole
+                # tree, as the surface always stood.
+                declared[key] = GeneratedSurface(
+                    key, BASELINE_RELS, BASELINE_RELS, (), tree_wide=True
+                )
+            else:
+                gate_sources = tuple(f"{rel}/" for rel in roots) + (
+                    "design/",
+                    "docs/",
+                    ".grok/skills/",
+                )
+                declared[key] = GeneratedSurface(
+                    key,
+                    BASELINE_RELS,
+                    BASELINE_RELS,
+                    (),
+                    tree_wide=True,
+                    gate_sources=gate_sources,
+                )
         elif key == "workflows":
             paths = (WORKFLOW_REL, SWEEP_WORKFLOW_REL)
             declared[key] = GeneratedSurface(
@@ -294,6 +323,7 @@ def run_surface_render(root: Path, key: str) -> tuple[int, str]:
             "--save",
             "--landing-with",
             merge_head,
+            "--render",
         ]
     argv += ["--root", str(root)]
     from . import cli

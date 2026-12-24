@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/grokdriver.py"
+  },
+  "after": [
+    "c89d4aefd2aab767a2287a0e7b2d73f0beba2d954b61af812e933be1d1ca7ce4"
+  ],
+  "entry": null
+}

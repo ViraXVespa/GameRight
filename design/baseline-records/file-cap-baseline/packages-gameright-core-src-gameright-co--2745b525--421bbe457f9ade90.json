@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/flowreview.py"
+  },
+  "after": [
+    "e911fdee415993b00c09adad0de0c46366e51f2318fa021a62c249067c5d2f13"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/flowreview.py",
+    "bytes": 33441,
+    "raises": [
+      {
+        "from": null,
+        "to": 33441,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

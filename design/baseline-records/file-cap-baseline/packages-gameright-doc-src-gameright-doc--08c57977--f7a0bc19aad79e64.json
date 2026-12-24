@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_diagnose.py"
+  },
+  "after": [
+    "26a4bd7a7549a66a8c64f159dfbbba064e46a81a1d64fa3039813cd5ca8a8da4"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_diagnose.py",
+    "bytes": 10835,
+    "raises": [
+      {
+        "from": null,
+        "to": 10835,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

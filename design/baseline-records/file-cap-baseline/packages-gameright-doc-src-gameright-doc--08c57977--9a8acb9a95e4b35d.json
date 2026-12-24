@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_diagnose.py"
+  },
+  "after": [
+    "5ba23f449f4128bfee813d40881a0483089d0b96a889d0126ed802dac1a5a238",
+    "ecb6836f1e1775af8160995b6bfa89ba3621016eae54b5993adfec9672fea11e"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_diagnose.py",
+    "bytes": 10835,
+    "raises": [
+      {
+        "from": null,
+        "to": 10835,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 10835,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

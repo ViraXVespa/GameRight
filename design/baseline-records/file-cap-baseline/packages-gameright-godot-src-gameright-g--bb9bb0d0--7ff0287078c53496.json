@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-godot/src/gameright/godot/prove.py"
+  },
+  "after": [
+    "aa004c4c2254ca638e73e8937efae9e13f7f53aae155d13add06a74f3abedc41"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/src/gameright/godot/prove.py",
+    "bytes": 50014,
+    "raises": [
+      {
+        "from": null,
+        "to": 50014,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_typedstore.py"
+  },
+  "after": [
+    "77654747c158904d6b0ba8a9734bd368c18b01bb269c90ef20415de9c5545be8"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_typedstore.py",
+    "bytes": 14874,
+    "raises": [
+      {
+        "from": null,
+        "to": 14874,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

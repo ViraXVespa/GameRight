@@ -1,0 +1,42 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_federation.py"
+  },
+  "after": [
+    "17e24e7f6ba55023931b8ab9de3b91697fab0fdfdce792d223ec6419a4b349ff",
+    "3f7b79763b5a1554a67421009ee69b23ae35217d500452f07535450bb1a76958",
+    "af2485466959a39c472884327b4eeef008d0730f4523d42c5f1d3dd31970ab73"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_federation.py",
+    "bytes": 10822,
+    "raises": [
+      {
+        "from": null,
+        "to": 10770,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 10770,
+        "to": 10822,
+        "reason": "GR #1956: the gate-pricing cure grew the core component past its recorded claims",
+        "issue": "#1956"
+      },
+      {
+        "from": 10770,
+        "to": 10822,
+        "reason": "GR #1952: the classify cure grew the core and prove components past their recorded claims",
+        "issue": "#1952"
+      },
+      {
+        "from": 10770,
+        "to": 10822,
+        "reason": "GR #1943: the render-form cure grew the core and prove components past their recorded claims",
+        "issue": "#1943"
+      }
+    ]
+  }
+}

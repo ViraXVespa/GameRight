@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "godot"
+  },
+  "after": [
+    "1b25c053f663d53ebbb003f2b11db899b265a33a0a3c6ba9ee987dafcd9c9e6e"
+  ],
+  "entry": {
+    "component": "godot",
+    "bytes": 1096477,
+    "raises": [
+      {
+        "from": null,
+        "to": 652738,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 652738,
+        "to": 1096477,
+        "reason": "GR #1929's stale-course build: the new watchcourse module and the course growth in watchact/watchverdict (file-cap), docs/watch.md's course section and the regenerated component guides (docs-size)",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

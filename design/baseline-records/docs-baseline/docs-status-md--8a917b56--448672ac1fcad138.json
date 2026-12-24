@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/status.md"
+  },
+  "after": [
+    "754c84591d6dcadc788b6f696b5e60f111527afd5dd89345157b5cc8e217e477"
+  ],
+  "entry": {
+    "path": "docs/status.md",
+    "bytes": 155816,
+    "raises": [
+      {
+        "from": null,
+        "to": 155816,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

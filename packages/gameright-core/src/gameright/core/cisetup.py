@@ -771,7 +771,10 @@ RENDER_COMMANDS = {
     # its own incoming side. Beyond-claim growth refuses, the
     # render fails, and the refusal is named: a raise still
     # takes its recorded, deliberate act, never a silent banking.
-    "baselines": ("prove", "baselines", "--save", "--landing-with", "HEAD"),
+    # Under a stood-down gate (issue #1943) the render form
+    # reports that growth as a measurement instead: the gate's
+    # configuration, not the render, decides what refuses.
+    "baselines": ("prove", "baselines", "--save", "--landing-with", "HEAD", "--render"),
 }
 
 # The toolset registering a CLI render's command, for the

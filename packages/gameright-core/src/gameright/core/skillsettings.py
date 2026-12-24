@@ -19,8 +19,15 @@ Two families stand:
   and ``flow_understand``, one per flow step whose
   standing shapes a later step's language, read from
   the tree's flow declaration through the flow
-  machinery's own parser. The scenario setting
-  (issue #1444) stands in the family again:
+  machinery's own parser. The prove step's binding
+  (issue #1443) stands in the same family again:
+  ``flow_prove_binding``, the declaration's prove
+  step's impl, read through the same parser — the
+  prove language is served in the form the binding
+  shapes, each form stating its own procedure with
+  no branch on the other standing in it. The
+  scenario setting (issue #1444) stands in the
+  family again:
   ``scenario``, whose values are the scenario
   profiles, read from the tree's scenario block
   through ``scenarioprofile``'s own reader — the
@@ -204,6 +211,22 @@ VALUED_SETTINGS: dict[str, ValuedSetting] = {
             "approach text"
         ),
     ),
+    "flow_prove_binding": ValuedSetting(
+        name="flow_prove_binding",
+        values=("prove_cases", "prove_umbrella"),
+        default="prove_cases",
+        behaviour=(
+            "the flow declaration's prove binding, "
+            "declared in design/flow.yaml as the prove "
+            "step's impl — the prove step's language "
+            "is served in the form the binding shapes: "
+            "under prove-cases the selection text, "
+            "with no umbrella branch standing in it; "
+            "under the interim prove-umbrella the "
+            "composed verdict stated as the text's "
+            "own form"
+        ),
+    ),
     "scenario": ValuedSetting(
         name="scenario",
         values=tuple(scenarioprofile.PROFILES),
@@ -287,6 +310,48 @@ def flow_toggle_values(steps: list) -> dict:
         step = by_name.get(step_name)
         values[setting] = (
             "on" if step is not None and step["enabled"] else "off"
+        )
+    return values
+
+
+#: The prove binding setting and the flow step whose
+#: impl it reads (issue #1443). A binding's value is
+#: the step's declared implementation, in the setting's
+#: word form: the interim umbrella binding stands as
+#: ``prove_umbrella``; everything else — the cases
+#: binding named, a step naming no impl, a step the
+#: declared pipeline does not carry — stands as
+#: ``prove_cases``, the shipped pipeline's binding and
+#: the setting's default. The derivation stands in one
+#: place beside the toggles': ``flow_binding_values``
+#: reads a parsed declaration's steps, and the tree
+#: read in ``_valued_read`` parses the tree's
+#: declaration through the flow machinery's own parser
+#: to feed it.
+FLOW_BINDINGS: dict[str, str] = {
+    "flow_prove_binding": "prove",
+}
+
+
+def flow_binding_values(steps: list) -> dict:
+    """The prove binding setting's value in one parsed
+    flow declaration: ``prove_umbrella`` where the
+    prove step binds the interim prove-umbrella, else
+    ``prove_cases`` — the cases binding the step
+    names, the binding a step naming no impl stands
+    under, and the binding of a declaration carrying
+    no prove step. ``steps`` are the flow machinery's
+    parsed step entries (the dicts
+    ``flowcheck.parse_declaration`` returns)."""
+    by_name = {step["name"]: step for step in steps}
+    values = {}
+    for setting, step_name in FLOW_BINDINGS.items():
+        step = by_name.get(step_name)
+        impl = step["impl"] if step is not None else None
+        values[setting] = (
+            "prove_umbrella"
+            if impl == "prove-umbrella"
+            else "prove_cases"
         )
     return values
 
@@ -636,6 +701,8 @@ def _valued_read(root: Path, name: str) -> tuple[str, bool, str | None]:
         return value, recorded, problem
     if name in FLOW_TOGGLES:
         return _flow_toggle_read(root, name)
+    if name in FLOW_BINDINGS:
+        return _flow_binding_read(root, name)
     if name == "scenario":
         return _scenario_read(root)
     if name in ("status_mode", "status_route"):
@@ -684,6 +751,46 @@ def _flow_toggle_read(root: Path, name: str) -> tuple[str, bool, str | None]:
             + "; ".join(problems)
         )
     return flow_toggle_values(steps or [])[name], True, None
+
+
+def _flow_binding_read(root: Path, name: str) -> tuple[str, bool, str | None]:
+    """(value, recorded, problem) for the prove binding
+    setting in one tree: the binding read from the
+    tree's flow declaration — the prove step's impl,
+    in the declaration home the flow machinery keeps,
+    at ``design/flow.yaml`` — through the flow
+    machinery's own parser, so the render reads the
+    binding where the declaration already states it
+    and nowhere else. A tree with no declaration
+    stands at the default (the shipped pipeline's
+    prove-cases binding); a declaration that cannot
+    be read, or that the parser judges defective, is
+    a problem — a governed serve refuses rather than
+    serving the default as though it were read, as
+    an unreadable mode file does."""
+    from . import flowcheck
+
+    declared = root / flowcheck.FLOW_REL
+    if not declared.is_file():
+        return VALUED_SETTINGS[name].default, False, None
+    try:
+        text = declared.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return VALUED_SETTINGS[name].default, True, (
+            f"the tree's flow declaration at "
+            f"{flowcheck.FLOW_REL} could not be read as "
+            f"UTF-8 text, so the {name} binding cannot "
+            "be read from it"
+        )
+    steps, problems, _seeds = flowcheck.parse_declaration(text)
+    if problems:
+        return VALUED_SETTINGS[name].default, True, (
+            f"the tree's flow declaration at "
+            f"{flowcheck.FLOW_REL} is defective, so the "
+            f"{name} binding cannot be read from it — "
+            + "; ".join(problems)
+        )
+    return flow_binding_values(steps or [])[name], True, None
 
 
 def _scenario_read(root: Path) -> tuple[str, bool, str | None]:

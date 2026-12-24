@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/prove.py"
+  },
+  "after": [
+    "ebba6dea8d235a9d6f4e21a38c66858d1b1e3cdb4ea114619c00adaf383b606a"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/prove.py",
+    "bytes": 50014,
+    "raises": [
+      {
+        "from": null,
+        "to": 50014,
+        "reason": "GR #1929's stale-course build: the new watchcourse module and the course growth in watchact/watchverdict (file-cap), docs/watch.md's course section and the regenerated component guides (docs-size)",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

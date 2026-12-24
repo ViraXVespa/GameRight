@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/signal.md"
+  },
+  "after": [
+    "8284cbc2b8c9858feebdbbe8ef2f68626bcc4a37da9037f6dc3c84d4df38a092"
+  ],
+  "entry": {
+    "path": "docs/signal.md",
+    "bytes": 160471,
+    "raises": [
+      {
+        "from": null,
+        "to": 160471,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

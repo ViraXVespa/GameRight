@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-godot/src/gameright/godot/gates.py"
+  },
+  "after": [
+    "3768e88be62662d82060870ce93d9fc8cfa7146cd24ccd42c61e9b360d4fd12c",
+    "779d2518a381e53fbe418fc2744afe012b0298361417021e237ad090efe9110d"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/src/gameright/godot/gates.py",
+    "bytes": 59135,
+    "raises": [
+      {
+        "from": null,
+        "to": 59135,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 59135,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

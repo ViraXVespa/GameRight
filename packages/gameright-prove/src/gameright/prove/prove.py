@@ -694,6 +694,28 @@ def coverage_cmd(ctx) -> tuple[str, dict]:
     return _emit(ctx, prove_coverage(_root(ctx)))
 
 
+def classify_cmd(ctx) -> tuple[str, dict]:
+    down = git_stand_down(
+        _root(ctx), "The CI classify derivation",
+        "the derivation of the change set from the tree's "
+        "revisions — there is no git history to derive it "
+        "from",
+    )
+    if down is not None:
+        return _emit(ctx, down)
+    from .ciclassify import classify_found
+
+    return _emit(
+        ctx,
+        classify_found(
+            _root(ctx),
+            event=getattr(ctx.args, "event", None) or None,
+            base_ref=getattr(ctx.args, "base", None) or None,
+            files_arg=getattr(ctx.args, "files", None) or None,
+        ),
+    )
+
+
 def affected_cmd(ctx) -> tuple[str, dict]:
     down = git_stand_down(
         _root(ctx), "The affected-tests selection",

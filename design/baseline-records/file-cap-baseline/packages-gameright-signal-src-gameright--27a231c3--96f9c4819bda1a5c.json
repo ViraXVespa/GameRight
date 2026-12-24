@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/queue_model.py"
+  },
+  "after": [
+    "b2aa6a3be1034f4c61b477c4faf6e1207f6539f877e0ed5dd9c93a3cfac8ed8c"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/queue_model.py",
+    "bytes": 11992,
+    "raises": [
+      {
+        "from": null,
+        "to": 11992,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

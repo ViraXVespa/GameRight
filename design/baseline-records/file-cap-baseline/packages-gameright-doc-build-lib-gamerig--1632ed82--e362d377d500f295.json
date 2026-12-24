@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap_labels.py"
+  },
+  "after": [
+    "315168bbe33442002e7af90bd04581b29a5544cabb1ae2ad73bd70e351619126"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap_labels.py",
+    "bytes": 11857,
+    "raises": [
+      {
+        "from": null,
+        "to": 11857,
+        "reason": "GR #1929's stale-course build: the new watchcourse module and the course growth in watchact/watchverdict (file-cap), docs/watch.md's course section and the regenerated component guides (docs-size)",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

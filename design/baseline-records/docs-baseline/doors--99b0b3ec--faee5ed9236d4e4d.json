@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "doors"
+  },
+  "after": [
+    "f47e543193f4f33134f3a3e84689cb4fd2be4e734ba92e458295f60194cfb38c"
+  ],
+  "entry": {
+    "component": "doors",
+    "bytes": 73800,
+    "raises": [
+      {
+        "from": null,
+        "to": 73800,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

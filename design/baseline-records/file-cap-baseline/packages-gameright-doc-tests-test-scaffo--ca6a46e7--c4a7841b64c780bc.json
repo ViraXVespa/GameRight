@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/tests/test_scaffold.py"
+  },
+  "after": [
+    "eef6995f8423f0841f552dbf5514e0495d5f13f59a281eaba3453e6feca2fde2"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/tests/test_scaffold.py",
+    "bytes": 19515,
+    "raises": [
+      {
+        "from": null,
+        "to": 19515,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

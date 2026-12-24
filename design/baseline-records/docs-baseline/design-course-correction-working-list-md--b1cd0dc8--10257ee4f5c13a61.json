@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "design/course-correction-working-list.md"
+  },
+  "after": [
+    "08372c9d4d26a70e98cce1eb8358ce4cb57d2ab5531b74f4cc06a7fba9b37241"
+  ],
+  "entry": {
+    "path": "design/course-correction-working-list.md",
+    "bytes": 10275,
+    "raises": [
+      {
+        "from": null,
+        "to": 10275,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

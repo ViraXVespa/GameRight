@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "doors"
+  },
+  "after": [
+    "b1138b83e6618d210440f5e692b771218c9fdea79326e8fd21fb009547ab7021"
+  ],
+  "entry": {
+    "component": "doors",
+    "bytes": 73800,
+    "raises": [
+      {
+        "from": null,
+        "to": 73800,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

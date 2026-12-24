@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/godot-shot.md"
+  },
+  "after": [
+    "1193d99a30138b77280f08e646cf6f59562ddd18c20c78ac157c5798227988b9",
+    "93c07ca19ad8edd8b2a383910d0d3969b55e037f6f7d42f06e404f6ac2b430df"
+  ],
+  "entry": {
+    "path": "docs/godot-shot.md",
+    "bytes": 14514,
+    "raises": [
+      {
+        "from": null,
+        "to": 14514,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 14514,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

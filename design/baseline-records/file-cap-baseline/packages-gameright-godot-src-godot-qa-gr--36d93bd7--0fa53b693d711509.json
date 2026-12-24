@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-godot/src/godot_qa/graph.py"
+  },
+  "after": [
+    "035380d1a816b1dca9cb17270505b456b9bfaff7871ba2f88c9edebca0d7c0b8"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/src/godot_qa/graph.py",
+    "bytes": 80693,
+    "raises": [
+      {
+        "from": null,
+        "to": 80693,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

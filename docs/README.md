@@ -9,6 +9,14 @@ the MCP tool list, so it is never out of date by hand. These
 pages carry the curated prose the catalog doesn't: when and
 why, and worked examples.
 
+Before writing a script or lookup from scratch, check the
+catalogue, or `gameright <group> about` for one group: it is
+the standing tool index. The same registry is served as the
+GameRight MCP server, `gameright doc mcp` (stdio, read-only
+unless `--write`); `.grok/config.toml` attaches it for Grok
+Build. Registering it on a host is [mcp.md](mcp.md); what the
+server does is in [core.md](core.md).
+
 ## Start here
 
 - [what-is-gameright.md](what-is-gameright.md) — what
@@ -100,9 +108,11 @@ Generic tooling (any project):
 - [img.md](img.md) — `gameright-img`: the image commands over
   the imglib library.
 - [signal.md](signal.md) — `gameright-signal`: the excludable
-  movement-signaling module — the append-only journal of
-  movement events over the systems of record, the router that
-  turns movement into signals, and the reconciler.
+  movement-signaling module — the domain system a new setup
+  stands up, with the journal form (the append-only journal
+  of movement events) as the prior generation standing for
+  uncut deployments; the router that turns movement into
+  signals, and the reconciler.
 - [signal-grok-self-setup.md](signal-grok-self-setup.md) —
   setting yourself up as an outside ingress: the walk for
   an agent on its own machine (written for Grok Bot) — the

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-godot/tests/test_lint.py"
+  },
+  "after": [
+    "243cee7576f482924789e4911b8e06c5d73de3b40690b40257d8c617d61c7c1f"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/tests/test_lint.py",
+    "bytes": 29032,
+    "raises": [
+      {
+        "from": null,
+        "to": 29032,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

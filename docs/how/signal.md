@@ -1,7 +1,9 @@
 # How GameRight Works — The Signal System
 
 
-The signal system is GameRight's event record: an append-only journal that everything writes into and that current state is folded out of. Events arrive through ingress adapters, are routed into the journal, and are never rewritten — what a reader sees as "the current state" is a fold over the journal, derived from it, so there is one account of what happened and every view of the present traces back to it.
+The signal system a new setup stands up is the domain system, the current generation ([docs/signal.md](../../docs/signal.md), "The domain serve"). What this page describes is the journal form, the prior generation, standing for deployments that have not cut over.
+
+The journal form is GameRight's event record: an append-only journal that everything writes into and that current state is folded out of. Events arrive through ingress adapters, are routed into the journal, and are never rewritten — what a reader sees as "the current state" is a fold over the journal, derived from it, so there is one account of what happened and every view of the present traces back to it.
 
 ## Features
 

@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/watch.md"
+  },
+  "after": [
+    "78c8d24261229eeb15d050e0aca43ae5b0e3b19aa77037ddc982ae516e0a1678"
+  ],
+  "entry": {
+    "path": "docs/watch.md",
+    "bytes": 33035,
+    "raises": [
+      {
+        "from": null,
+        "to": 28948,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 28948,
+        "to": 33035,
+        "reason": "GR #1929's stale-course build: the new watchcourse module and the course growth in watchact/watchverdict (file-cap), docs/watch.md's course section and the regenerated component guides (docs-size)",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

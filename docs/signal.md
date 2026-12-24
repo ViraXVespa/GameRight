@@ -14,6 +14,18 @@ The module is **excludable**: it ships as its own distribution
 without it simply has no `signal` group. A solo developer in a
 single session needs none of it and pays nothing for it.
 
+Two generations stand in this module. The signal system a new
+setup stands up is the **domain system**, the current
+generation: a deployment declares it with `signal setup
+--domain-init` on a Postgres database, the operator's
+`signal populate` initializes it, and `signal serve` runs
+the domain serve ("Setup is a shipped surface" and "The domain
+serve" below). The journal form the commands and sections
+below describe is the **prior generation**: its serve stands
+whole as its own composition and its own process, the old
+system's remaining home, in the deployments that have not cut
+over.
+
 ```console
 $ gameright signal setup --root DEPLOY --repos OWNER/REPO
 $ gameright signal serve --deployment DEPLOY
@@ -2134,6 +2146,20 @@ collection on its way to Understand, and keeps that name
 everywhere it names the stage.
 
 ## Setup is a shipped surface
+
+Two generations stand on this surface. The signal system a
+new setup stands up is the domain system, the current
+generation: `gameright signal setup --domain-init` declares
+the domain layer on the deployment's Postgres database (it
+needs `--journal-backend postgres` and the DSN, and refuses
+otherwise), the operator's `gameright signal populate
+--deployment <deployment-dir>` performs the initialization,
+and `signal serve` runs the domain serve ("The domain serve"
+below). The setup account that follows — the printed steps,
+the guided form, and
+[signal-setup-guide.md](signal-setup-guide.md) — is the
+journal form, the prior generation, standing whole for the
+deployments that have not cut over.
 
 A deployment stands up from the package's own routes alone
 (`gameright signal setup` with no arguments prints the steps):

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statusreport.py"
+  },
+  "after": [
+    "cf53fdf0b8b6bf687c6e854e4286ac8e69a0aa65feea8ade490de1a8225e4de6"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/statusreport.py",
+    "bytes": 25451,
+    "raises": [
+      {
+        "from": null,
+        "to": 25451,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

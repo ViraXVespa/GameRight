@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/capturereview.py"
+  },
+  "after": [
+    "82348e555cb38fbe438a0cf2e8ac29dac32236bf2dc9eb51ebce11db0a96f46d"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/capturereview.py",
+    "bytes": 10270,
+    "raises": [
+      {
+        "from": null,
+        "to": 10270,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

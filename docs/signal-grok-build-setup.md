@@ -1,5 +1,11 @@
 # Signal: Grok Build on your own chain
 
+The signal system a new setup stands up is the domain system,
+the current generation; the journal form is the prior
+generation, standing for deployments that have not cut over.
+Corner 2, the one corner that stands a chain up, says which
+is which.
+
 For a Grok Build desk joining a signal chain. This page is
 the local-agent sibling of
 [signal-setup-guide.md](signal-setup-guide.md). It is not
@@ -135,6 +141,12 @@ Verify, all of these:
   A chain you cannot read back is not enrolled.
 
 ## Corner 2 — this PC, you are standing the chain up
+
+Which generation: a new setup stands up the domain system,
+the current generation; the stand-up below is the journal
+form, the prior generation, and stands for deployments that
+have not cut over. The setup guide's "Two generations"
+section states both and names the domain stand-up.
 
 Same stand-up as
 [signal-setup-guide.md](signal-setup-guide.md). The chain

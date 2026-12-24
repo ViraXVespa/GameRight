@@ -1,0 +1,47 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "35ba137c9dac3a66e98ed662de4a04c87860e4f86508ef72fac1fe001506d807",
+    "8563a102ad875f61096706675ee3fd27c76f5e61e5693e92241a9a257612dd6b"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 1002631,
+    "raises": [
+      {
+        "from": null,
+        "to": 999233,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 999233,
+        "to": 999884,
+        "reason": "GR #1924's third merge-up, over GR #1730's landing (PR #1919): the derivation composes the branches' raise records over the standing fork; no side taken whole",
+        "issue": "#1924"
+      },
+      {
+        "from": 999233,
+        "to": 1001980,
+        "reason": "GR #1558 house order: the merge-up's composed growth under the grouping",
+        "issue": "#1935"
+      },
+      {
+        "from": 1001980,
+        "to": 1002631,
+        "reason": "GR #1558 house order: the second merge-up's composed growth under the grouping",
+        "issue": "#1935"
+      },
+      {
+        "from": null,
+        "to": 1002484,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/skills.md"
+  },
+  "after": [
+    "e352bb4bba4cb92f79d094e683e957d0fe9df09c9b896b4a1f2f4d5f3abff37f"
+  ],
+  "entry": {
+    "path": "docs/skills.md",
+    "bytes": 53498,
+    "raises": [
+      {
+        "from": null,
+        "to": 53498,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

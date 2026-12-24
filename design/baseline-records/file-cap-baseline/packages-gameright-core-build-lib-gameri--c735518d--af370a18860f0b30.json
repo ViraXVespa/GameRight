@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusprjudge.py"
+  },
+  "after": [
+    "4ea94a3954b991ef8ae918e9a9b8f47f5a2ec5b704aecc454c178f78f4f9d79d"
+  ],
+  "entry": null
+}

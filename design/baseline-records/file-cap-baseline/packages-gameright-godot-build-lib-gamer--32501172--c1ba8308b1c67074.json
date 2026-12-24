@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/prove.py"
+  },
+  "after": [
+    "34d067cf25c8aa5f156baa368766bb023da4917b641684ceb39dcf4ea4d5f2ba"
+  ],
+  "entry": null
+}

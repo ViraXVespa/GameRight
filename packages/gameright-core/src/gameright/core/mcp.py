@@ -146,6 +146,7 @@ ACCESS: dict[str, object] = {
     "prove caption-correspondence": "read",
     "prove cases": "read",
     "prove catalogs": "read",
+    "prove classify": "read",  # derives the CI classification; its only writes are the runner's own GitHub output files, never the tree
     "prove contracts": "read",
     "prove coverage": "read",
     "prove deps": "read",
@@ -446,6 +447,7 @@ ACCESS: dict[str, object] = {
     "watch unregister": "write",
     "watch reconcile": "write",
     "watch reconcile-act": "write",
+    "watch reconcile-course": "write",
     "watch label-check": "write",
     "watch queue": "write",
     "watch serve": "write",

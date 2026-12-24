@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/caseexec.py"
+  },
+  "after": [
+    "beaf641e73ad0c0e86992ddf2918c9bf7e6f81fa35ff716a9270b1b4ad8386fa"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/caseexec.py",
+    "bytes": 10222,
+    "raises": [
+      {
+        "from": null,
+        "to": 10222,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

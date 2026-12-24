@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/conventions.py"
+  },
+  "after": [
+    "9a2be560f617975f5f1b6df2373d3c57aeb0712e14cedf7de78235fdef2f7bfa"
+  ],
+  "entry": null
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/skills.md"
+  },
+  "after": [
+    "d1e8f87855e44177bbbb2d6b1715d75f1275f990784cd4b0907133676f5f02a8"
+  ],
+  "entry": {
+    "path": "docs/skills.md",
+    "bytes": 53498,
+    "raises": [
+      {
+        "from": null,
+        "to": 53498,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}
