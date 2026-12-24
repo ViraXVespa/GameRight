@@ -14,11 +14,14 @@ anywhere."""
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 from gameright.core import watchact, watchcourse, watchverdict
 
@@ -193,6 +196,45 @@ class TransitionTests(unittest.TestCase):
             self.state, self.entry, self.sha, "reconcile-course", None
         )
         self.assertEqual(events, [])
+
+
+class BoardReadTests(unittest.TestCase):
+    def test_job_log_read_carries_the_escape_sequences_flag(self):
+        calls: list[list[str]] = []
+
+        def fake_run(argv, **kwargs):
+            calls.append(argv)
+            path = argv[-1]
+            if "/pulls/" in path:
+                payload = {"head": {"sha": "b" * 40, "ref": "feature"},
+                           "base": {"ref": "main", "sha": "c" * 40},
+                           "mergeable": True, "mergeable_state": "clean"}
+                return SimpleNamespace(
+                    returncode=0, stdout=json.dumps(payload), stderr="")
+            if "check-runs?per_page" in path:
+                payload = {"check_runs": [{
+                    "id": 5, "name": "prove", "status": "completed",
+                    "conclusion": "failure", "head_sha": "b" * 40,
+                    "details_url": "https://example/job/77",
+                }]}
+                return SimpleNamespace(
+                    returncode=0, stdout=json.dumps(payload), stderr="")
+            if path.endswith("/annotations"):
+                return SimpleNamespace(
+                    returncode=0, stdout="[]", stderr="")
+            return SimpleNamespace(
+                returncode=0,
+                stdout="problem: x would rise: baselines only ever move down\n",
+                stderr="")
+
+        with mock.patch.object(watchcourse.subprocess, "run", fake_run):
+            read = watchcourse.default_board(REPO, PR)
+        self.assertEqual(read["failing"][0]["name"], "prove")
+        self.assertTrue(any("move down" in line
+                            for line in read["failing"][0]["lines"]))
+        log_calls = [c for c in calls if any("/logs" in part for part in c)]
+        self.assertEqual(len(log_calls), 1)
+        self.assertIn("--allow-escape-sequences", log_calls[0])
 
 
 class CourseFixture(unittest.TestCase):

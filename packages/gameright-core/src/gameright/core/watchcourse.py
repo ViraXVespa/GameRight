@@ -253,8 +253,16 @@ def _gh_json(path: str):
 
 
 def _gh_text(path: str) -> str:
+    # --allow-escape-sequences: a job log carries the
+    # runner's own escape sequences, and gh refuses to
+    # emit such a response without the flag — without
+    # it the log leg silently reads empty and a
+    # staleness red speciates indeterminate on its
+    # annotations alone (the PR #1863 rehearsal's
+    # finding, issue #1929).
     proc = subprocess.run(
-        ["gh", "api", path], capture_output=True, text=True,
+        ["gh", "api", "--allow-escape-sequences", path],
+        capture_output=True, text=True,
     )
     if proc.returncode != 0:
         return ""
