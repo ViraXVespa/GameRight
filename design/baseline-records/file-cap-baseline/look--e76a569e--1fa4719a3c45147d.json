@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "look"
+  },
+  "after": [
+    "272392bcc61d9a4f16f06b9f0f1ad039830ceda7cc4f59f547a6183708639134",
+    "cbaab17f28f11e45dc76534257f2d75789e123ee07d9a98e086075240455f68a"
+  ],
+  "entry": {
+    "component": "look",
+    "bytes": 147971,
+    "raises": [
+      {
+        "from": null,
+        "to": 93946,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      },
+      {
+        "from": 93946,
+        "to": 147971,
+        "reason": "the file-cap baseline banks the merged tree's standing totals \u2014 the growth is the landed groupings' own files (PR #1930, PR #1920) meeting the baseline on this merge-up, not new work in this slice (grouping GR #1910's landing)",
+        "issue": "#1910"
+      }
+    ]
+  }
+}

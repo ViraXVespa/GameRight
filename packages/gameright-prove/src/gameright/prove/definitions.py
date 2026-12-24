@@ -5,7 +5,7 @@ This package registers through the ``gameright.commands`` entry point
 definitions with every other installed provider; nothing here is
 imported by core. The prove group is split across two providers:
 this package carries the generic half (contracts, catalogs,
-load-graph, docs-size, file-cap, selftests, the prove umbrella, and the
+mcp-parity, load-graph, docs-size, file-cap, selftests, the prove umbrella, and the
 group's ``about``), while the Godot toolset's
 ``gameright.godot.definitions.prove`` carries the Godot half
 (script-cap, the runtime gates, dupes, unused) since step 5. The
@@ -49,6 +49,15 @@ def register(registry: Registry) -> None:
             help="Check a tree's generated surfaces against the registry and its docs' gameright references against the command list.",
             handler="gameright.prove.prove:catalogs",
             args=(prove_root,),
+        )
+    )
+    registry.register(
+        Command(
+            name="mcp-parity",
+            group="prove",
+            help="Check MCP parity over the status, signal and watch roots (issue #1191): the server's tools/list against the registry, every scope op classified in the server's ACCESS table, the dispatch refusal set exact, and every scope op exercised through an in-process read-only server. Checks this install's own registry, so it takes no --root.",
+            handler="gameright.prove.prove:mcp_parity",
+            args=(),
         )
     )
     registry.register(

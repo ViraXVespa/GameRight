@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/prove.md"
+  },
+  "after": [
+    "c3388a0f9f3886509cdfa6b6d838ed20b44ed41ef3ea5c6da560f3f98850411a"
+  ],
+  "entry": {
+    "path": "docs/prove.md",
+    "bytes": 78888,
+    "raises": [
+      {
+        "from": null,
+        "to": 78237,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      },
+      {
+        "from": 78237,
+        "to": 78888,
+        "reason": "GR #1924's merge-up over GR #1926's landing (PR #1930): the derivation composes both branches' raise records over the standing fork; no side taken whole",
+        "issue": "#1924"
+      }
+    ]
+  }
+}

@@ -63,6 +63,7 @@ PROVE_CHECK_NAMES = (
     "docs-size",
     "contracts",
     "catalogs",
+    "mcp-parity",
     "diff-drift",
     "diff-claim",
     "diff-stale",
@@ -87,6 +88,7 @@ CHECK_SYSTEMS = {
     "docs-size": "gameright-prove",
     "contracts": "gameright-prove",
     "catalogs": "gameright-prove",
+    "mcp-parity": "gameright-prove",
     "diff-drift": "gameright-prove",
     "diff-claim": "gameright-prove",
     "diff-stale": "gameright-prove",
@@ -99,7 +101,7 @@ CHECK_SYSTEMS = {
 # the join above states. The division is prove's own, the
 # one the prove manual's headings state: the engine-free
 # checks of its static-checks section (contracts, catalogs,
-# load-graph, docs-size, file-cap, selftests), with
+# mcp-parity, load-graph, docs-size, file-cap, selftests), with
 # floor-check beside them, are that job's; the diff-semantic
 # detectors judge the
 # change set itself, which is the selection's own surface;
@@ -120,6 +122,7 @@ CHECK_JOBS = {
     "docs-size": "static-checks",
     "contracts": "static-checks",
     "catalogs": "static-checks",
+    "mcp-parity": "static-checks",
     "diff-drift": "selection",
     "diff-claim": "selection",
     "diff-stale": "selection",
@@ -157,6 +160,7 @@ DEFAULT_PROVE_RULES: dict[str, dict] = {
     },
     "contracts": {"classes": ("drift",)},
     "catalogs": {"classes": ("drift",)},
+    "mcp-parity": {"classes": ("drift",)},
     "diff-drift": {"classes": ("drift",)},
     "diff-claim": {"classes": ("claim",)},
     "diff-stale": {"classes": ("stale",)},

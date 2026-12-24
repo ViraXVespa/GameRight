@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "ROADMAP.md"
+  },
+  "after": [
+    "a06118da2844f55675f8fad048c9b80714a7e9a0b08d6ce2c95a23dc98b1df57"
+  ],
+  "entry": {
+    "path": "ROADMAP.md",
+    "bytes": 44933,
+    "raises": [
+      {
+        "from": null,
+        "to": 44933,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}
