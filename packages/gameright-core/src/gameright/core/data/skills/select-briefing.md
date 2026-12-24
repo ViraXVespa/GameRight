@@ -1,10 +1,10 @@
 # Selecting a briefing — what stands in front of the worker
 Skill: select-briefing
-Version: 2
+Version: 3
 Applies when: a worker is being briefed onto work — a file to edit, a surface to run, a task to land — and someone must choose what stands in front of it
 Summary: A briefing is selected at the point of work: the governing rulings for the work's own paths and surfaces first, the task's spec verbatim, the standing constraints the bundle serves — and nothing whose absence the worker would never notice. The delivery is mechanized (`gameright status orient` serves the bundle); the selection is the judgement this skill carries.
 
-Address: this work stands at the `status` door — resolve it with `gameright look route --door status` and read the manual it names. No job in the map names the orientation bundle; the door is this work's address.
+Address: this work stands at `status.orient` — resolve it with `gameright look route --job status.orient` and read the manual it names.
 
 1. Name the point of work before selecting anything: the files the work touches and the surfaces it runs on (the issue it lands, the commands it runs under, the skills it loads). Every later choice is relevance to that point — a briefing selected for a tree in general serves the work in front of nobody.
 2. Serve the bundle at that point: `gameright status orient --root <tree> --path <each file> --surface <each surface>`. The rulings section is the governing text, already ranked — most specific scope first, newest within a tie. Carry the served rulings whole and in that order; never re-rank them by taste, and never paraphrase a ruling into the brief's own words — the record's text is the rule, the brief carries it or points at it.

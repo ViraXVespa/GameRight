@@ -72,6 +72,15 @@ both figures; a named read path or an unmeasured gauge is
 a flag, never a failure. The standalone gate is
 ``gameright status gauges-check``.
 
+The By Door section renders from the packet's door axis
+(issue #1228's build, consumed by issue #1331's): one line
+per door the axis carries for a repo, in the packet's
+order, in the template's fields, then the axis's
+unaddressed line. A repo whose section carries no axis —
+its map was not read, and the packet's notes name why —
+prints its Unaddressed line alone, sourced from the
+section's own totals.
+
 MCP classification (see ``gameright.core.mcp.ACCESS``): a report
 run is a **write** — it generates the packet, which writes the
 packet file and moves the requester's watermarks.
@@ -210,6 +219,48 @@ def parse_bullets(
     return bullets, ""
 
 
+def _door_line(label: str, counts: dict) -> str:
+    """One By Door line in the template's fields, from an
+    axis entry (the packet's per-door counts, or its
+    unaddressed remainder): Open, New, Closed, PRs Merged,
+    PRs Open."""
+    return (
+        f"{label} - Open {counts['open_issues']} "
+        f"- New {counts['new_issues']} "
+        f"- Closed {counts['closed_issues']} "
+        f"- PRs Merged {counts['merged_prs']} "
+        f"- PRs Open {counts['open_prs']}"
+    )
+
+
+def _door_block(section: dict, name: str) -> list[str]:
+    """A repo's By Door block (issue #1331): one line per
+    door the packet's door axis carries for the repo, in
+    the packet's order, then the axis's unaddressed line.
+    A repo whose section carries no axis — its map was not
+    read, and the packet's notes name why — prints its
+    Unaddressed line alone, sourced from the section's own
+    totals: every count the doors did not claim is the
+    remainder, never a fabricated partition."""
+    block = [f"-- {name} --"]
+    axis = section.get("doors")
+    if axis:
+        for door, counts in (axis.get("counts") or {}).items():
+            block.append(_door_line(door, counts))
+        block.append(_door_line("Unaddressed", axis["unaddressed"]))
+        return block
+    issues = section["issues"]
+    prs = section["prs"]
+    block.append(_door_line("Unaddressed", {
+        "open_issues": issues["remaining_open"],
+        "new_issues": issues["new_count"],
+        "closed_issues": issues["closed_count"],
+        "merged_prs": prs["merged_count"],
+        "open_prs": prs["open_count"],
+    }))
+    return block
+
+
 def _refusal(
     requester: str, error: str, line: str
 ) -> tuple[Found, None]:
@@ -321,6 +372,7 @@ def _render(
         lines.extend(statusgauges.section_lines(gauges))
     lines += ["", "Completed Work:"]
     blocks: list[list[str]] = []
+    door_blocks: list[list[str]] = []
     progress: list[str] = []
     for section in packet["repos"]:
         repo = section["repo"]
@@ -370,11 +422,17 @@ def _render(
             block.append("~Notable Work~")
             block.extend(f"- {bullet}" for bullet in repo_bullets)
         blocks.append(block)
+        door_blocks.append(_door_block(section, name))
         progress.append(
             f"{name} - {roadmap['percent']}% - {roadmap['done']} "
             f"of {roadmap['total']} items complete."
         )
     for i, block in enumerate(blocks):
+        if i:
+            lines.append("")
+        lines.extend(block)
+    lines += ["", "By Door:"]
+    for i, block in enumerate(door_blocks):
         if i:
             lines.append("")
         lines.extend(block)

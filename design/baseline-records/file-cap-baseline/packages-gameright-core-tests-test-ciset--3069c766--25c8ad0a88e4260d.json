@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_cisetup_steps.py"
+  },
+  "after": [
+    "9ac8ff461379584a7c3c05b059e79c25d70f6a5dfdf1309c18104e71c71fc844"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_cisetup_steps.py",
+    "bytes": 10568,
+    "raises": [
+      {
+        "from": null,
+        "to": 10568,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      }
+    ]
+  }
+}

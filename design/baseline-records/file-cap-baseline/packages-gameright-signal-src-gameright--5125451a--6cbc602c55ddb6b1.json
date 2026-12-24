@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/definitions.py"
+  },
+  "after": [
+    "07e96ea1e1f0bc8ab790b88284c763f98ff41daca5cb4b0184d3115fc18ebec7"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/definitions.py",
+    "bytes": 37100,
+    "raises": [
+      {
+        "from": null,
+        "to": 35478,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 35478,
+        "to": 35542,
+        "reason": "GR #1837's scrub: the declaration's successor form and the composition's specimens (signal); the status packet's domain pointer (core)",
+        "issue": "#1837"
+      },
+      {
+        "from": 35542,
+        "to": 37100,
+        "reason": "GR #1926's slice adds the shadow machinery module and its suite, each standing over the cap as the domain modules stand",
+        "issue": "#1926"
+      }
+    ]
+  }
+}

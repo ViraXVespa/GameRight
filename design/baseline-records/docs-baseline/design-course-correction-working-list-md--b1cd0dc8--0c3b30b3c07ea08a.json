@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "design/course-correction-working-list.md"
+  },
+  "after": [
+    "3a96d26ae560f1630a0f2c03bb499249f8fb0f9237379368146cfe9a68ed7fbc"
+  ],
+  "entry": {
+    "path": "design/course-correction-working-list.md",
+    "bytes": 10275,
+    "raises": [
+      {
+        "from": null,
+        "to": 10275,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      }
+    ]
+  }
+}

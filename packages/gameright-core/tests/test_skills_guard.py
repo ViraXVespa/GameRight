@@ -48,9 +48,9 @@ class RefusedRouteTests(unittest.TestCase):
         skills, variants = load_store()
         self.assertIsNone(check_refused_routes(skills, variants))
 
-    def test_verify_and_merge_is_v4_carrying_the_command_and_the_read(self):
+    def test_verify_and_merge_is_v5_carrying_the_command_and_the_read(self):
         carrier = _carrier()
-        self.assertEqual(carrier.version, 4)
+        self.assertEqual(carrier.version, 5)
         self.assertIn("status pr-verify", carrier.text)
         self.assertIn("get_check_runs", carrier.text)
 
