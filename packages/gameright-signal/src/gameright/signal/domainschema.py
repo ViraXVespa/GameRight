@@ -128,6 +128,18 @@ likewise. The row is written once and graded once,
 so the twin stands beside it: the grading is an
 update, and the computation as first written is the
 twin's record.
+
+The surface-observation amendment (GR #1957) joins
+in the same forms: ``surface_observations``, one row
+per movement the Surface Monitor derives from a
+surface's own session records — a worker's lifecycle
+and current act, provenance observed, keyed by the
+Monitor's own source key so the same movement derived
+twice lands once. The rows are written once and never
+rewritten, so no twin stands beside them; the read
+layer derives each worker's standing observation
+(newest movement, current act, lifecycle state) from
+the rows as they stand.
 """
 
 from __future__ import annotations
@@ -657,6 +669,38 @@ TABLES: tuple[TableSpec, ...] = (
             "CHECK ((grade IS NULL) = (graded_at IS NULL))",
         ),
         "twin": True,
+    },
+    {
+        # The Surface Monitor's derived movements
+        # (GR #1957): one row per movement, keyed by
+        # the Monitor's own source key — the same
+        # movement derived by two polls, or by the
+        # Monitor and the runtime adapter's observed
+        # path, lands once, as the journal's dedupe
+        # landed it once. The worker is the Monitor's
+        # key (the session the spawn record joined),
+        # not a workers-table row: observation precedes
+        # any seating record, and the read layer joins
+        # the two by name where a surface draws them
+        # together. Written once, never rewritten.
+        "name": "surface_observations",
+        "columns": (
+            ("id", _IDENTITY),
+            ("worker", "TEXT NOT NULL"),
+            ("kind", "TEXT NOT NULL"),
+            ("summary", "TEXT NOT NULL DEFAULT ''"),
+            ("label", "TEXT NOT NULL DEFAULT ''"),
+            ("desk", "TEXT NOT NULL DEFAULT ''"),
+            ("issue_ref", "TEXT NOT NULL DEFAULT ''"),
+            ("occurred_at", "TIMESTAMPTZ NOT NULL"),
+            ("source_key", "TEXT NOT NULL UNIQUE"),
+            ("observed_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+        ),
+        "constraints": (
+            "CHECK (kind IN ('started', 'finished',"
+            " 'activity', 'screen'))",
+        ),
+        "twin": False,
     },
 )
 

@@ -1,0 +1,209 @@
+"""The Surface Monitor's domain landing (GR #1957):
+the Monitor's derived movements standing as
+surface_observations rows, and the composed state's
+surface_observations member the page reads — over a
+real Postgres server, the Monitor driven by the
+standing fixture transcripts the Monitor's own suite
+carries (imported below).
+
+The specimens: a baseline poll lands nothing; the
+spawn chain's poll lands the started, activity, and
+screen rows, keyed by the Monitor's own source keys;
+the same movement appended twice lands once; the
+composed member states the worker's last movement,
+its current act, and its lifecycle state — standing
+while it works, finished once the handoff lands; and
+an event of no movement kind refuses loudly.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from gameright.signal import domainmonitor, domainread, domainschema  # noqa: E402
+from gameright.signal.surfacemonitor import SurfaceMonitor  # noqa: E402
+from test_surfacemonitor import (  # noqa: E402
+    BatchDriver, ROOT, T0, WORKER, call, handoff, header,
+    spawn, spawn_output,
+)
+
+DSN_ENV = "GAMERIGHT_TEST_POSTGRES_DSN"
+
+
+def _world(batches, sink):
+    return SurfaceMonitor(BatchDriver(batches), sink=sink)
+
+
+def _spawn_chain():
+    return [
+        [header(ROOT, T0)],
+        [spawn(ROOT, 1, T0 + 60, "c1",
+               "TASK: Fix the widget — a small cure\n\nThe brief."),
+         spawn_output(ROOT, 2, T0 + 61, "c1", WORKER),
+         header(WORKER, T0 + 61),
+         call(WORKER, 1, T0 + 62, "muse.exec",
+              {"command": "git status --short"})],
+    ]
+
+
+class DomainMonitorPostgresTests(unittest.TestCase):
+    """The Monitor's landing over a real Postgres
+    server: the class stands only where
+    ``GAMERIGHT_TEST_POSTGRES_DSN`` names a reachable
+    server the run may create a scratch database on;
+    elsewhere it skips with the reason named, in the
+    domain tests' standing form."""
+
+    @classmethod
+    def setUpClass(cls):
+        dsn = os.environ.get(DSN_ENV)
+        if not dsn:
+            raise unittest.SkipTest(
+                f"{DSN_ENV} is not set — no Postgres server "
+                f"stands for this proof")
+        try:
+            import psycopg
+            from psycopg import conninfo
+        except ImportError:
+            raise unittest.SkipTest(
+                "psycopg is not installed — the postgres "
+                "extra is the cure")
+        try:
+            maint = psycopg.connect(
+                dsn, connect_timeout=5, autocommit=True)
+        except Exception as exc:
+            raise unittest.SkipTest(
+                f"the named Postgres server does not answer: "
+                f"{exc}")
+        import uuid
+
+        cls._scratch = f"gr_monitor_test_{uuid.uuid4().hex[:12]}"
+        create = psycopg.sql.SQL("CREATE DATABASE {}")
+        maint.execute(
+            create.format(psycopg.sql.Identifier(cls._scratch)))
+        maint.close()
+        cls._maint_dsn = dsn
+        cls.dsn = conninfo.make_conninfo(dsn, dbname=cls._scratch)
+
+    @classmethod
+    def tearDownClass(cls):
+        import psycopg
+
+        maint = psycopg.connect(
+            cls._maint_dsn, connect_timeout=5, autocommit=True)
+        maint.execute(
+            "SELECT pg_terminate_backend(pid) FROM "
+            "pg_stat_activity WHERE datname = %s",
+            (cls._scratch,),
+        )
+        drop = psycopg.sql.SQL("DROP DATABASE IF EXISTS {}")
+        maint.execute(
+            drop.format(psycopg.sql.Identifier(cls._scratch)))
+        maint.close()
+
+    def setUp(self):
+        import psycopg
+
+        self.db = psycopg.connect(self.dsn)
+        self.db.execute("DROP SCHEMA public CASCADE")
+        self.db.execute("CREATE SCHEMA public")
+        self.db.commit()
+        domainschema.apply_schema(self.db)
+        domainread.apply_read_layer(self.db)
+        self.sink = domainmonitor.DomainSurfaceSink(self.db)
+
+    def tearDown(self):
+        self.db.close()
+
+    def _rows(self):
+        return self.db.execute(
+            "SELECT worker, kind, summary FROM "
+            "surface_observations ORDER BY occurred_at, id",
+        ).fetchall()
+
+    def _member(self):
+        import psycopg
+
+        refresh_db = psycopg.connect(self.dsn, autocommit=True)
+        try:
+            domainread.refresh_presentation(
+                refresh_db, ["surface_observations"])
+        finally:
+            refresh_db.close()
+        drawn = domainread.read_state(self.db)
+        return drawn["state"]["surface_observations"]
+
+    # -- the proofs ---------------------------------------
+
+    def test_the_baseline_lands_nothing_and_the_chain_lands(self):
+        mon = _world(_spawn_chain(), self.sink)
+        self.assertEqual(mon.poll(T0 + 10), [])
+        self.assertEqual(self._rows(), [])
+        events = mon.poll(T0 + 120)
+        self.assertTrue(events)
+        kinds = [r[1] for r in self._rows()]
+        self.assertEqual(kinds, ["started", "activity", "screen"])
+        started = self.db.execute(
+            "SELECT label, desk FROM surface_observations"
+            " WHERE kind = 'started'",
+        ).fetchone()
+        self.assertEqual(started, ("Fix the widget", ROOT))
+
+    def test_the_same_movement_lands_once(self):
+        mon = _world(_spawn_chain(), self.sink)
+        mon.poll(T0 + 10)
+        events = mon.poll(T0 + 120)
+        self.assertTrue(events)
+        before = len(self._rows())
+        for event in events:
+            self.assertFalse(self.sink.append(event))
+        self.assertEqual(len(self._rows()), before)
+
+    def test_the_composed_member_states_the_observation(self):
+        mon = _world(_spawn_chain(), self.sink)
+        mon.poll(T0 + 10)
+        mon.poll(T0 + 120)
+        member = self._member()
+        self.assertEqual(len(member), 1)
+        row = member[0]
+        self.assertEqual(row["worker"], WORKER)
+        self.assertEqual(row["state"], "standing")
+        self.assertEqual(row["label"], "Fix the widget")
+        self.assertEqual(
+            row["current_act"], "muse.exec: git status --short")
+        self.assertIsNotNone(row["last_movement_at"])
+
+    def test_a_handoff_turns_the_member_finished(self):
+        batches = _spawn_chain() + [
+            [handoff(ROOT, 3, T0 + 300, WORKER, T0 + 290)],
+        ]
+        mon = _world(batches, self.sink)
+        mon.poll(T0 + 10)
+        mon.poll(T0 + 120)
+        mon.poll(T0 + 400)
+        kinds = [r[1] for r in self._rows()]
+        self.assertIn("finished", kinds)
+        member = self._member()
+        self.assertEqual(member[0]["state"], "finished")
+
+    def test_an_unknown_event_type_refuses(self):
+        class Event:
+            type = "worker.teleported"
+            worker = WORKER
+            summary = ""
+            sub_contact = ""
+            refs = {}
+            occurred_at = T0
+            source_key = "runtime:x:teleported:1"
+
+        with self.assertRaises(ValueError):
+            self.sink.append(Event())
+
+
+if __name__ == "__main__":
+    unittest.main()
