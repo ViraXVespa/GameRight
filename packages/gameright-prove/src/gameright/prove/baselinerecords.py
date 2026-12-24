@@ -125,7 +125,16 @@ def _record_texts_at_ref(
     standing for a baseline at a git ref — None when no
     records stand there. A ref that does not resolve is a
     problem in plain words: an anchor that cannot be read
-    must refuse, never guess."""
+    must refuse, never guess.
+
+    The texts are read in one batch (issue #1944): the
+    folder's names come from one ls-tree, and the records
+    themselves from a single `git cat-file --batch`
+    session — the diff-semantics preload's shape — never
+    a subprocess per record. A real tree's records number
+    in the thousands, and the per-record form priced a
+    derivation in tens of minutes of process spawns for
+    the identical texts."""
     folder = records_dir_rel(rel)
     code, _ = _git_lines(
         root, ["rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"]
@@ -148,19 +157,44 @@ def _record_texts_at_ref(
     )
     if code != 0 or not listing.strip():
         return None, ""
+    names = [
+        name
+        for name in sorted(name.strip() for name in listing.splitlines())
+        if name.endswith(".json")
+    ]
+    if not names:
+        return [], ""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(root), "cat-file", "--batch"],
+            input="".join(f"{ref}:{name}\n" for name in names).encode(),
+            capture_output=True,
+        ).stdout
+    except OSError:
+        return None, (
+            f"{rel}: the records at {ref!r} could not be read "
+            "— git itself could not be run on this machine, so "
+            "the base's records cannot anchor the judgement."
+        )
     texts: list[tuple[str, str]] = []
-    for name in sorted(listing.splitlines()):
-        name = name.strip()
-        if not name.endswith(".json"):
-            continue
-        code, text = _git_lines(root, ["show", f"{ref}:{name}"])
-        if code != 0:
-            return None, (
-                f"{rel}: the record {name} stands at {ref} "
-                "but could not be read from it, so the base's "
-                "records cannot anchor the judgement."
-            )
+    at = 0
+    for name in names:
+        problem = (
+            f"{rel}: the record {name} stands at {ref} "
+            "but could not be read from it, so the base's "
+            "records cannot anchor the judgement."
+        )
+        try:
+            nl = out.index(b"\n", at)
+            header = out[at:nl].split()
+            if header[-1:] == [b"missing"]:
+                return None, problem
+            size = int(header[2])
+            text = out[nl + 1 : nl + 1 + size].decode("utf-8", "replace")
+        except (ValueError, IndexError):
+            return None, problem
         texts.append((Path(name).name, text))
+        at = nl + 1 + size + 1
     return texts, ""
 
 
