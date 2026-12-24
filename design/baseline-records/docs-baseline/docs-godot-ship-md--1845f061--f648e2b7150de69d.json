@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/godot-ship.md"
+  },
+  "after": [
+    "0e88dbe5e28859bd998bc5c70c70a09407d7127ae8c30df630e24f4224dd8b00",
+    "21fa61cd799dde4aea3809c06a621812ed5f5549aaa3433a2e608101ae05cfd6"
+  ],
+  "entry": {
+    "path": "docs/godot-ship.md",
+    "bytes": 13323,
+    "raises": [
+      {
+        "from": null,
+        "to": 13323,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 13323,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

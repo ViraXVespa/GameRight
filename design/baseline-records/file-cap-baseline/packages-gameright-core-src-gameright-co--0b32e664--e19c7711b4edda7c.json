@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/readonly.py"
+  },
+  "after": [
+    "30fced18e5b112ddbb3d67329a1c0b7018b766bcb8dca3980b48943449c5653f",
+    "7c153ae395c2191701fd03804d684fa6934be657b79094fb0dc94ed8ea0971c2"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/readonly.py",
+    "bytes": 23507,
+    "raises": [
+      {
+        "from": null,
+        "to": 23507,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 23507,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

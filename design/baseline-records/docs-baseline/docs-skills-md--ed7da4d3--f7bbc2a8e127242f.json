@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/skills.md"
+  },
+  "after": [
+    "974a7a2378dd79d82b14720e4e2e50e4691e9ebb5aa4a6fd40e227c1a62a617a"
+  ],
+  "entry": {
+    "path": "docs/skills.md",
+    "bytes": 52350,
+    "raises": [
+      {
+        "from": null,
+        "to": 52350,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

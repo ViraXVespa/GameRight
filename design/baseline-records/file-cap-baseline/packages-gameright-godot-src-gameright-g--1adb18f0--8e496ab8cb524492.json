@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-godot/src/gameright/godot/gates.py"
+  },
+  "after": [
+    "9d36df56158b176be7ef589f4504637b5a4b015501e57dd735b7e4b5ea545c22"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/src/gameright/godot/gates.py",
+    "bytes": 59135,
+    "raises": [
+      {
+        "from": null,
+        "to": 59135,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

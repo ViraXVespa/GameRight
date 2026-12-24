@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "ROADMAP.md"
+  },
+  "after": [
+    "5fa2ce58eb6ed892afe62ea4ad04f84538ca442807f53ba5c3858fd0bd256ddf"
+  ],
+  "entry": {
+    "path": "ROADMAP.md",
+    "bytes": 44934,
+    "raises": [
+      {
+        "from": null,
+        "to": 44934,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

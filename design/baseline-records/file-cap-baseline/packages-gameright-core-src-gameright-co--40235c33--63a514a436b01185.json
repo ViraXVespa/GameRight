@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/watchverdict.py"
+  },
+  "after": [
+    "d735a23983efb4d8b3ac13fa9c6d58d24d788356ec5b26534b77f4d096a2dac7"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
+    "bytes": 39207,
+    "raises": [
+      {
+        "from": null,
+        "to": 39207,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

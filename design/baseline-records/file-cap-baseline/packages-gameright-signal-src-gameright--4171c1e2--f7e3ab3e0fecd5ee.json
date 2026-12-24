@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py"
+  },
+  "after": [
+    "49747060b91918082b64e92960882b9aac56668bab66e850701f2ad4a4ed5a56"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
+    "bytes": 39316,
+    "raises": [
+      {
+        "from": null,
+        "to": 39316,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

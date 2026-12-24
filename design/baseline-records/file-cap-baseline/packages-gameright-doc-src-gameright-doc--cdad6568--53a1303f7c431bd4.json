@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/drift.py"
+  },
+  "after": [
+    "1577dad567fca8ce039110695c0c999835d12beaf3dfb1c20eda2bff6246e680"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/drift.py",
+    "bytes": 21171,
+    "raises": [
+      {
+        "from": null,
+        "to": 21171,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

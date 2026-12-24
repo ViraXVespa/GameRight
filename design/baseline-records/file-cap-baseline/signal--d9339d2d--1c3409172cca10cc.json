@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "50c88409beddc42b941cd366a1e9ef57c0cc518734b25173d4561c10fb05a8f2"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3278288,
+    "raises": [
+      {
+        "from": null,
+        "to": 3278288,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-prove/tests/test_cases.py"
+  },
+  "after": [
+    "6ee39770a808eb15dd3c8e3a526f23b258b7aa3de5e53218343c91accb230154",
+    "b26cbf6fd51f6f4eff9a4a9610b56aeb9e39c3f64f6ae3f3000f901c3146039d"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/tests/test_cases.py",
+    "bytes": 18908,
+    "raises": [
+      {
+        "from": null,
+        "to": 17874,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 18908,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

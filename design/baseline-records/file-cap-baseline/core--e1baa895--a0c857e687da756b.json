@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "d9cc6b68858803129309edac86f86a1820d52e04d0f20b0ad8792cc8c0f99a9b"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5677000,
+    "raises": [
+      {
+        "from": null,
+        "to": 5677000,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

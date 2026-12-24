@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "doors"
+  },
+  "after": [
+    "06ce8299f6df72e5aeee4c15de077979c7287dc7d8473ad98c97e67ef42e13d4",
+    "2d18d1b3d64815386cbc917229a12ebb4be3d5d81bf424e51de6e043deac7087"
+  ],
+  "entry": {
+    "component": "doors",
+    "bytes": 73899,
+    "raises": [
+      {
+        "from": null,
+        "to": 73899,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 73899,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}
