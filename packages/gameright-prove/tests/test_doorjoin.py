@@ -92,6 +92,7 @@ class CheckDoorTests(unittest.TestCase):
     def test_every_check_joins_to_its_systems_doors(self):
         doors = check_doors(routes_join(routes_tree()))
         self.assertEqual(doors["file-cap"], ("prove",))
+        self.assertEqual(doors["mcp-parity"], ("prove",))
         self.assertEqual(doors["word-ban"], ("prove",))
         self.assertEqual(doors["load-graph"], ("prove",))
         self.assertEqual(doors["selftests"], ("prove",))

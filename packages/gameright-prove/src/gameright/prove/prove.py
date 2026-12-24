@@ -10,6 +10,11 @@ tree, with no Godot runtime:
     catalogs    catalog vs definitions (demo: tool-docs) — a tree's
                 generated surfaces match the registry, and ``gameright ...``
                 command references in its docs name real commands
+    mcp-parity  the MCP parity check (issue #1191): over the status,
+                signal and watch roots — served ≡ registry, every op
+                classified in the server's ACCESS table, the dispatch
+                refusal set exact, and every op exercised through an
+                in-process read-only server
     load-graph  design/routes.yaml vs the design docs it routes,
                 and the design/protocol folder indexes vs the
                 filesystem (demo: load-graph, its generic core)
@@ -270,6 +275,9 @@ from .catalogs import (
     _changelog_current,
     catalogs_check,
 )
+from .mcpparity import (
+    mcp_parity_check,
+)
 from .selftests import (
     _RESULT_RE,
     _DISCOVER_MAX_BYTES,
@@ -471,6 +479,10 @@ def contracts(ctx) -> tuple[str, dict]:
 
 def catalogs(ctx) -> tuple[str, dict]:
     return _emit(ctx, catalogs_check(_root(ctx), ctx.registry))
+
+
+def mcp_parity(ctx) -> tuple[str, dict]:
+    return _emit(ctx, mcp_parity_check(ctx.registry))
 
 
 def message_scan_cmd(ctx) -> tuple[str, dict]:

@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/status.md"
+  },
+  "after": [
+    "0ca87355246ad8abb4a8e3cca783501d540dfcd8fab14540fd8342292ace0f3a",
+    "8cf40e7cdcc1919bce42c340d7b19823bd6edcd97aa07e0faac20af6e9a68a00"
+  ],
+  "entry": {
+    "path": "docs/status.md",
+    "bytes": 154364,
+    "raises": [
+      {
+        "from": null,
+        "to": 154364,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      },
+      {
+        "from": null,
+        "to": 154364,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

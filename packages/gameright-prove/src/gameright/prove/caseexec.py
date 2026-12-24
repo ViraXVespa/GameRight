@@ -36,6 +36,7 @@ from gameright.core.registry import Registry
 from .cases import Case
 from .catalogs import catalogs_check
 from .contracts import contracts_check
+from .mcpparity import mcp_parity_check
 from .docssize import docs_size
 from .filecap import file_cap
 from .loadgraph import load_graph
@@ -148,6 +149,8 @@ def _run_check(
         return contracts_check(registry)
     if name == "catalogs":
         return catalogs_check(root, registry)
+    if name == "mcp-parity":
+        return mcp_parity_check(registry)
     return selftests_run(root, timeout=timeout)
 
 

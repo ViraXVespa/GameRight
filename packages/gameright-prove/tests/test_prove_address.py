@@ -119,6 +119,7 @@ class CheckAddressTests(unittest.TestCase):
             routes_join(routes_tree()), routes_jobs_by_door(routes_tree())
         )
         self.assertEqual(addresses["file-cap"], ("prove.static-checks",))
+        self.assertEqual(addresses["mcp-parity"], ("prove.static-checks",))
         self.assertEqual(addresses["selftests"], ("prove.static-checks",))
         self.assertEqual(addresses["word-ban"], ("prove.static-checks",))
         self.assertEqual(addresses["diff-drift"], ("prove.selection",))

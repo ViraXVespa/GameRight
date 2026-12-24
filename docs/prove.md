@@ -10,7 +10,7 @@ godot-qa bridges) ships in the Godot toolset and is covered in
 [godot.md](godot.md); `gameright prove deps` is core's and is
 covered in [core.md](core.md) and [setup.md](setup.md).
 
-## The prove static checks: `gameright prove <contracts|catalogs|load-graph|docs-size|file-cap|facade-graph|selftests|affected-tests|prove>`
+## The prove static checks: `gameright prove <contracts|catalogs|mcp-parity|load-graph|docs-size|file-cap|facade-graph|selftests|affected-tests|prove>`
 
 The first batch of the prove group: the demo's `check.py` static checks
 rebuilt as one verification surface. Each takes `--root <tree>` the
@@ -30,6 +30,16 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
 - `catalogs` — catalog vs definitions (the demo's `tool-docs`): a
   tree's `generated/` surfaces match the registry, and every
   `gameright <group> <name>` reference in its docs names a real command.
+- `mcp-parity` — the MCP parity check (issue #1191): over the status,
+  signal and watch roots, the server's `tools/list` is diffed against
+  the registry it loads, every scope op must carry its own ACCESS
+  classification, the dispatch hard-refusal set must be exactly the
+  named set (`status landing-check`, `doc mcp`), and every scope op
+  is exercised through an in-process read-only server — read ops
+  answered or stopped at the params line, write ops stopped at the
+  read-only gate. Checks the install's own registry, so it takes
+  no `--root`; under a partial install it names the scope roots
+  absent and judges what stands.
 - `load-graph` — `design/routes.yaml` vs the design docs: every doc
   routes names exists, and every design doc is routed (changelog, refs,
   and tasks folders exempt). Where the folder indexes declare the
