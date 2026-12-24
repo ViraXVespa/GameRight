@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/cideviations.py"
+  },
+  "after": [
+    "672cafedeb0d99bd6dd6b2c72ac4c122ecd16c652b36748499e893bcd5e2e7f2"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/cideviations.py",
+    "bytes": 33641,
+    "raises": [
+      {
+        "from": null,
+        "to": 33641,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

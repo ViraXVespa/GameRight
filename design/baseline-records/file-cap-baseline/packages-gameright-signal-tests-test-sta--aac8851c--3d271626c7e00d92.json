@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_statefold.py"
+  },
+  "after": [
+    "d0948018af0e9c35db06f5ce9e7142df4779cebd0f69c0e692a8341186e88129"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_statefold.py",
+    "bytes": 54968,
+    "raises": [
+      {
+        "from": null,
+        "to": 54968,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

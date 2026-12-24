@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py"
+  },
+  "after": [
+    "313f62eab93f2f747156baf3b8edd52eb04e19116953574a780019efc9945752"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
+    "bytes": 39316,
+    "raises": [
+      {
+        "from": null,
+        "to": 39316,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

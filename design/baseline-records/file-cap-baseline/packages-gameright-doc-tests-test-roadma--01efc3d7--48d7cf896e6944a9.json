@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/tests/test_roadmap_doors.py"
+  },
+  "after": [
+    "088e30845f5a51286ee75979aa5f656ee5690932c2bffad9671614ae6ecbe437"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/tests/test_roadmap_doors.py",
+    "bytes": 22269,
+    "raises": [
+      {
+        "from": null,
+        "to": 22269,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

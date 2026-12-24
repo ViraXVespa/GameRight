@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "README.md"
+  },
+  "after": [
+    "cac3cd3966e6f02f28be57c6442c42ba7ccea6672b57cb332c1592b6c76fcca0"
+  ],
+  "entry": {
+    "path": "README.md",
+    "bytes": 16991,
+    "raises": [
+      {
+        "from": null,
+        "to": 16991,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

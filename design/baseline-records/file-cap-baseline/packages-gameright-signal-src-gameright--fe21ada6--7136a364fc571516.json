@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/surfacemonitor.py"
+  },
+  "after": [
+    "28142406d247f3af2f07e0a6e2c2157817bf108e2905db75fbb23400f836ad96"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/surfacemonitor.py",
+    "bytes": 26432,
+    "raises": [
+      {
+        "from": null,
+        "to": 26432,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

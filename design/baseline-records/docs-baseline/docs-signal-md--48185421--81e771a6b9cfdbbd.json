@@ -1,0 +1,35 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/signal.md"
+  },
+  "after": [
+    "6fa9b7145bf3a0dbb9dd47d54a31deb8765edf64d486d3f9b42b14f8ba5c1dc7",
+    "8c1470f7ba231c00caffff4439effe31b53a67d30b3148f4ec435fa44b3a05e6"
+  ],
+  "entry": {
+    "path": "docs/signal.md",
+    "bytes": 163218,
+    "raises": [
+      {
+        "from": null,
+        "to": 160471,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 160471,
+        "to": 163218,
+        "reason": "GR #1558 house order: the merge-up's composed growth under the grouping",
+        "issue": "#1935"
+      },
+      {
+        "from": null,
+        "to": 160471,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

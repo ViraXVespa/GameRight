@@ -1,0 +1,35 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/prove.md"
+  },
+  "after": [
+    "08beb30e96448b78c209be4799fef7373b10c450ca3d28921b7d1b383cb10a84",
+    "d707817ec7b0f4a8c6fc41858ba4503ae91a62700a2e70205b2d79f6c864f1b6"
+  ],
+  "entry": {
+    "path": "docs/prove.md",
+    "bytes": 78888,
+    "raises": [
+      {
+        "from": null,
+        "to": 78237,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 78237,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 78237,
+        "to": 78888,
+        "reason": "GR #1924's third merge-up, over GR #1730's landing (PR #1919): the derivation composes the branches' raise records over the standing fork; no side taken whole",
+        "issue": "#1924"
+      }
+    ]
+  }
+}

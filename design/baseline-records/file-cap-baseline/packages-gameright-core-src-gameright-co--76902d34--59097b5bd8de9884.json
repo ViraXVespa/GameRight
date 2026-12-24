@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statusdoors.py"
+  },
+  "after": [
+    "495662ad8b27b0b681ca5fc1168d6b7e56d356082d33fd1fe219ac2aae328ac0"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/statusdoors.py",
+    "bytes": 24493,
+    "raises": [
+      {
+        "from": null,
+        "to": 24493,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

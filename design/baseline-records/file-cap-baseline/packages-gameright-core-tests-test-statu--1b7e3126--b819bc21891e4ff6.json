@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_statusorient.py"
+  },
+  "after": [
+    "338c1c21696b4e58026dabf990a48c1bd2c5a113548c2f1f6668d986b16dd71c",
+    "9b45848f1d89037247b9f2c20a71b75edb24f33cc0cf047771d58ccd60af1e3c"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_statusorient.py",
+    "bytes": 20020,
+    "raises": [
+      {
+        "from": null,
+        "to": 20020,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 20020,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

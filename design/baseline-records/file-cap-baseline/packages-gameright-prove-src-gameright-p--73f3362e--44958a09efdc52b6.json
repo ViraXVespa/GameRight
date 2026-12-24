@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/diffprove.py"
+  },
+  "after": [
+    "4e6704e3f3b73e2a7d42049e99acc8105be57b1306b95e3a4dbf1b5d0cbef329",
+    "fc8382fe25af7a9a98b6f5dd5849fee45f5242a3b232a664ad92c01c71d52f65"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/diffprove.py",
+    "bytes": 33667,
+    "raises": [
+      {
+        "from": null,
+        "to": 33667,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 33667,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

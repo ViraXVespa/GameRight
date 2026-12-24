@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/sweep.md"
+  },
+  "after": [
+    "2d633a058a80e8884613baed0b718caaa732cb7c90d36dcab323e3981246e2a8"
+  ],
+  "entry": {
+    "path": "docs/sweep.md",
+    "bytes": 13421,
+    "raises": [
+      {
+        "from": null,
+        "to": 13421,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

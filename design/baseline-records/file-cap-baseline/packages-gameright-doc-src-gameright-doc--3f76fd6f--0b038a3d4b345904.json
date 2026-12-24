@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/tunables.py"
+  },
+  "after": [
+    "03689c63320086ba08565e7e1f45d3192cf77778056cbd88841bad57b2acef80"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/tunables.py",
+    "bytes": 21780,
+    "raises": [
+      {
+        "from": null,
+        "to": 21780,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

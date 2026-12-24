@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_flagemit.py"
+  },
+  "after": [
+    "5754bc2c9859f0aa5a9d0038d1ada88a525aeae9cfbb774f5d243d708098f492"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_flagemit.py",
+    "bytes": 15448,
+    "raises": [
+      {
+        "from": null,
+        "to": 15448,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

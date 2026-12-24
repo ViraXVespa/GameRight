@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-godot/src/gameright/godot/ship.py"
+  },
+  "after": [
+    "eca00a5c258e50bbc81f54e36d7e92df3ee77db857adcac0f107d4b48bdcad95"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/src/gameright/godot/ship.py",
+    "bytes": 66565,
+    "raises": [
+      {
+        "from": null,
+        "to": 66565,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

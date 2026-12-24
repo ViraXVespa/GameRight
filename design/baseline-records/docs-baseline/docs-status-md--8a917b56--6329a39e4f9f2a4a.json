@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/status.md"
+  },
+  "after": [
+    "d327d23874122cf18e08546c37f6b374300f9a1f45d8e850bebe3a5f98fb861e"
+  ],
+  "entry": {
+    "path": "docs/status.md",
+    "bytes": 155816,
+    "raises": [
+      {
+        "from": null,
+        "to": 155816,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

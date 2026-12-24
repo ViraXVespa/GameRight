@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/skills.md"
+  },
+  "after": [
+    "4edcf382379092f1194a516d7dcdb1ca985d36da02bd7b2b54bc74fe20bb8193"
+  ],
+  "entry": {
+    "path": "docs/skills.md",
+    "bytes": 53498,
+    "raises": [
+      {
+        "from": null,
+        "to": 53498,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

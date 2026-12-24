@@ -1,0 +1,53 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "ad207d778a1b93cccedce33895b64278079906e04868a8b7c554e617a161ede4",
+    "cd52e0d425a4363cb55317e397a5ce75899d54eb5a35397821d590dac90e90c9"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3390992,
+    "raises": [
+      {
+        "from": null,
+        "to": 3307548,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 3273884,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 3273884,
+        "to": 3307548,
+        "reason": "GR #1924's merge-up over GR #1927's landing (PR #1936): the chain slice's growth on the merged tree, banked in the act that merges it",
+        "issue": "#1924"
+      },
+      {
+        "from": 3273884,
+        "to": 3305118,
+        "reason": "GR #1558 house order: the merge-up's composed growth under the grouping",
+        "issue": "#1935"
+      },
+      {
+        "from": 3307548,
+        "to": 3338782,
+        "reason": "GR #1558 house order: the second merge-up's composed growth under the grouping",
+        "issue": "#1935"
+      },
+      {
+        "from": 3338782,
+        "to": 3390992,
+        "reason": "GR #1558 house order: the third merge-up's composed growth under the grouping",
+        "issue": "#1935"
+      }
+    ]
+  }
+}

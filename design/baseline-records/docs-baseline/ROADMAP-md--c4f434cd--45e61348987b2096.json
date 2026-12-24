@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "ROADMAP.md"
+  },
+  "after": [
+    "1c188bb25fa6bb69ca02071d4cb97d61a6a8c5e380942dfc86e8c6f855cc4c1a"
+  ],
+  "entry": {
+    "path": "ROADMAP.md",
+    "bytes": 44934,
+    "raises": [
+      {
+        "from": null,
+        "to": 44933,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 44933,
+        "to": 44934,
+        "reason": "the roadmap render's board counts moved one piece done between main's bank and this slice's generate act (GR #1893)",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

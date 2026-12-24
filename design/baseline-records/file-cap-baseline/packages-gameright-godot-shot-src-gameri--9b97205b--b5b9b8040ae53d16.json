@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py"
+  },
+  "after": [
+    "a4ec60d032e59b8fabb1b67d546bdea4e28afe972b936bb66549c0e88e4a795e"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py",
+    "bytes": 21375,
+    "raises": [
+      {
+        "from": null,
+        "to": 21375,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

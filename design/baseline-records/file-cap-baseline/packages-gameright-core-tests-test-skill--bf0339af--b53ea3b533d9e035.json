@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_skillpacks.py"
+  },
+  "after": [
+    "be0b7a97801cc19a7f36637aa81ff1b054959c2ba7ccedeb7bb8d79b8b554f79"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_skillpacks.py",
+    "bytes": 18856,
+    "raises": [
+      {
+        "from": null,
+        "to": 18856,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

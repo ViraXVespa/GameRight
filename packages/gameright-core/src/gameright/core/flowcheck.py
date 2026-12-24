@@ -955,18 +955,23 @@ def _step_word(step: dict) -> str:
     return word
 
 
-def _text_form(root: Path, step: dict, toggle_values: dict) -> str | None:
+def _text_form(
+    root: Path, step: dict, toggle_values: dict, binding_values: dict
+) -> str | None:
     """The served-text form a step's plan line names, or
     None: for a step whose language resolves to the
     bundled store and carries flow toggle passages
     (issue #1442), the form this declaration's toggle
     combination serves — its ``gather-off form``, in
     words — so the served set is read from the
-    declaration, not inferred from the texts. A language
-    the tree's own design home carries is the tree's own
-    text, served as written, and names no form; a text
-    the toggles do not govern names none either. A text
-    whose setting blocks cannot be read names none here:
+    declaration, not inferred from the texts. A text
+    the prove binding governs (issue #1443) names its
+    binding's form the same way — its
+    ``prove-umbrella form``. A language the tree's own
+    design home carries is the tree's own text, served
+    as written, and names no form; a text no flow
+    setting governs names none either. A text whose
+    setting blocks cannot be read names none here:
     the store's load judges that law, and the check's
     business is the declaration."""
     ref = language_ref(step)
@@ -989,12 +994,15 @@ def _text_form(root: Path, step: dict, toggle_values: dict) -> str | None:
         return None
     forms: list[str] = []
     for block in blocks:
-        if block.name not in skillsettings.FLOW_TOGGLES:
+        if block.name in skillsettings.FLOW_TOGGLES:
+            form = (
+                f"{skillsettings.FLOW_TOGGLES[block.name]}"
+                f"-{toggle_values[block.name]}"
+            )
+        elif block.name in skillsettings.FLOW_BINDINGS:
+            form = binding_values[block.name].replace("_", "-")
+        else:
             continue
-        form = (
-            f"{skillsettings.FLOW_TOGGLES[block.name]}"
-            f"-{toggle_values[block.name]}"
-        )
         if form not in forms:
             forms.append(form)
     if not forms:
@@ -1134,10 +1142,11 @@ def read_flow(
     from . import skillsettings
 
     toggle_values = skillsettings.flow_toggle_values(steps or [])
+    binding_values = skillsettings.flow_binding_values(steps or [])
     for entry in plan:
         if not entry["skipped"]:
             entry["text_form"] = _text_form(
-                root, entry["step"], toggle_values)
+                root, entry["step"], toggle_values, binding_values)
     enabled = sum(1 for entry in plan if not entry["skipped"])
     skipped = len(plan) - enabled
     project = sum(1 for step in steps or [] if step["owner"] == "project")

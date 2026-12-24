@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "c389a6ee88c7ab4971b5c3c63238c0c70e0bf1ebdbc83f38f1d09a7a588c38ea"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1494278,
+    "raises": [
+      {
+        "from": null,
+        "to": 1494278,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

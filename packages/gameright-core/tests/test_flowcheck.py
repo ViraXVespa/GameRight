@@ -480,6 +480,35 @@ class PlanTextFormTests(unittest.TestCase):
             any("text served" in line for line in found.lines),
             found.lines)
 
+    def check_impl(self, impl):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        design = root / "design"
+        design.mkdir(parents=True)
+        (design / "flow.yaml").write_text(
+            BUNDLED.format(gather="", understand="").replace(
+                "impl: prove-cases", f"impl: {impl}"),
+            encoding="utf-8")
+        return read_flow(design / "flow.yaml", root, NOW)
+
+    def test_cases_binding_names_the_prove_cases_form(self):
+        # Issue #1443: the plan names the prove
+        # language's form from the declaration's prove
+        # binding, as it names the toggles' forms.
+        found, _detail = self.check_impl("prove-cases")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn(
+            "text served: its prove-cases form",
+            self.line_for(found, "prove"))
+
+    def test_umbrella_binding_names_the_prove_umbrella_form(self):
+        found, _detail = self.check_impl("prove-umbrella")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn(
+            "text served: its prove-umbrella form",
+            self.line_for(found, "prove"))
+
 
 class LanguageResolutionTests(unittest.TestCase):
     def check(self, declaration: str, languages=LANGUAGES):

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "289293967686debdf9fe725ef3e9dd85bef149eb7d908c01c95d61b85125856c"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5710854,
+    "raises": [
+      {
+        "from": null,
+        "to": 5710854,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

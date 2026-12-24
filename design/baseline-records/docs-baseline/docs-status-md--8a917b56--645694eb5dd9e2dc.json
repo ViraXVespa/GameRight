@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/status.md"
+  },
+  "after": [
+    "a025ad9009c54e6fef56e1de1ef0530776f81faa0ad6c68a9922ddfad2598f7f"
+  ],
+  "entry": {
+    "path": "docs/status.md",
+    "bytes": 155537,
+    "raises": [
+      {
+        "from": null,
+        "to": 154085,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 154085,
+        "to": 155537,
+        "reason": "the prove grouping's own growth: pr-verify's reason lines (GR #1842) and the prove binding's machinery and tests (GR #1443)",
+        "issue": "#1893"
+      }
+    ]
+  }
+}
