@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/privacy.py"
+  },
+  "after": [
+    "70d6b666b6e7952d5d9b668babae3fb7d7bac264150c60d43bf053f5fe0d3d26"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/privacy.py",
+    "bytes": 20118,
+    "raises": [
+      {
+        "from": null,
+        "to": 20118,
+        "reason": "GR #1929's stale-course build: the new watchcourse module and the course growth in watchact/watchverdict (file-cap), docs/watch.md's course section and the regenerated component guides (docs-size)",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 223 commands · sha256: 5f83de179abf4f749aa61edf0f41d9aa944f54f0a60fc176adedd6a6433b2b0c
+Producer: gameright 0.3.9 · registry: 224 commands · sha256: 23cdd9376df6fbeeae72853d903e4194b84e8189c097bda85ba2e235be9eaee5
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2126,6 +2126,18 @@ Arguments:
 - `--pr-read` (option, str) — A file holding the pull-request read (JSON, the pull_request_read shape) whose mergeable_state and head/base refs the act judges from.
 - `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
 - `--sink` (option, str) — The event sink file to append the act's events to (JSON lines).
+
+### `gameright watch reconcile-course`
+
+The stale-PR merge-up and regeneration course (issue #1929): read one PR's board — its head's check runs and every failing check's own lines (annotations and job log) — and speciate its red from those lines, never from a check's name alone, through the standing tools' own staleness vocabulary (the baselines derivation's refusals and banked-record states, the generated surfaces' stale statements, the catalogs check's derived-content payload). When every failing check speciates as the staleness class alone, the course completes the named transition — 'red, staleness alone: main moved' — for the head and the reconcile act serves it unattended in its course form: merge the base branch in, regenerate the generated surfaces, re-derive the baselines at landing record by record, read the composed tree with the verify read, re-prove the failing checks' local forms over the composed tree (the prove triage over the landing range and every board-named failing test re-run), and push — the course's acts recorded on the PR's face. A red that speciates as a build defect, or one no species names, stops the course before any git act, with the stop and the lines read stated on the PR's face; a true merge conflict stops it at the act's own flag, likewise recorded. The course never lands the PR it serves and never cures a defect it meets. An unregistered PR is registered in the act under the course's own destination (watch unregister reverses it). Writes the watch state (--state) and the sink (--sink); pushes the PR's branch.
+
+Arguments:
+
+- `--repo` (option, str) — The repo, as OWNER/REPO.
+- `--pr` (option, int) — The PR to run the course for.
+- `--checkout` (option, str) — A checkout of the PR's branch, carrying the git identity its commits stand under.
+- `--state` (option, str) — The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory).
+- `--sink` (option, str) — The event sink file to append the course's events to (JSON lines).
 
 ### `gameright watch register`
 
