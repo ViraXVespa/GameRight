@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/skills.md"
+  },
+  "after": [
+    "29191f6f011a2f41ebf72b197c7aed440c88dbfcfcd0b45660a5a72e5b347750"
+  ],
+  "entry": {
+    "path": "docs/skills.md",
+    "bytes": 52350,
+    "raises": [
+      {
+        "from": null,
+        "to": 52350,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      }
+    ]
+  }
+}

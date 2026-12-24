@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 221 commands · sha256: e27a94a0a9eeb984dde13a2225f11fdcd7228b937975a89cab5ce3576305ddb5
+Producer: gameright 0.3.9 · registry: 222 commands · sha256: bd22f3b59408916014f6a078aed58853867c47d1c92076685b4d0b14ac8c1301
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2260,6 +2260,17 @@ Arguments:
 - `--root` (option, str) — The surface's input root (the driver's default if unnamed; for Muse, the agents root).
 - `--journal` (option, str) — Journal path to append the cycle's events to (without one, events are derived, not appended).
 - `--state` (option, str) — Cursor state file, kept across cycles and restarts.
+
+### `gameright signal assignment-record`
+
+The assignment record's read (issue #1187, slice S1 under issue #1925): the refill loop's outcomes and the shadow record together, read off the domain layer's tables — the seatings the loop took (the outbox's seat.refilled rows) and the seats it left standing with their reasons (seat.unfilled), beside the shadow's computations: at every finish the loop answers, the standing experiment's would-be seating stands computed through the draw's own acts under a savepoint that always rolls back — never a claim, a worktree, a Job, or a delivery — and recorded, graded against the next seating that stands for the desk under the design's divergence classes (agreement; chose-differently; shadow-unfilled; actual-over-leg; stale-face). Read-class, and its MCP op with it (issue #1191's gap 3, no exception entry): the read the record's evidence stands on, the flip's record included.
+
+Arguments:
+
+- `--desk` (option, str) — Narrow the record to one desk (its name as the assignments table states it).
+- `--limit` (option, int, default 50) — Max rows of each half to print, newest first (default 50).
+- `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed.
+- `--deployment` (option, str) — Deployment directory: where it declares the domain layer, its declared database is the domain layer's home.
 
 ### `gameright signal board-reconcile`
 
