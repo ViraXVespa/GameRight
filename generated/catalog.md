@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 225 commands · sha256: fceb0fd2d9cff6f552dab4154b2150ad3d9a4f0e9ea686f82cc310225edf0602
+Producer: gameright 0.3.9 · registry: 225 commands · sha256: 7449904841e5c228e35c938c6d9a0a56255692742ab2c4fc2f5c9d7dfa57c5d1
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2663,23 +2663,19 @@ Arguments:
 
 ### `gameright signal worktrees`
 
-The worktree assignment pool (issue #1731, staged against #1506): prepared worktrees assigned to seats as the system's own act, the assignment standing in the journal — prepare the pool to its configured size, assign a tree to a seating worker on its own branch under a lease, release it by the reset act, run one cycle (reap the expired leases, stand the pool back up), or list the pool's standing state read off the journal's derivation, never git's registry.
+The worktree assignment pool's fill (issues #1731, #1958): prepared worktrees standing in the domain layer's worktree_queue for the assignment draw to take — prepare a repo's pool to its configured size, release a taken tree by the reset act, run one cycle (reap the takes whose Job stands finished, stand the pool back up), or list the queue's standing rows, never git's registry. The assignment itself is the draw's act (the assignment act, issue #1766), not this command's.
 
 Arguments:
 
-- `action` (positional, str, default list) — The act: prepare | assign | release | cycle | list (default list).
-- `--repo` (option, str) — The repo whose pool the act serves (every act but list names one).
-- `--worker` (option, str) — The seating worker an assignment hands the tree to (assign), or whose tree a release returns.
-- `--branch` (option, str) — The seat's own branch, created in the tree at the assignment (assign).
-- `--desk` (option, str) — The desk the assignment stands under, carried on its record.
-- `--door` (option, str) — The door the assignment stands under, carried on its record.
-- `--path` (option, str) — The tree a release returns (release; the worker names it instead when the path is unnamed).
-- `--config` (option, str) — Pool config file (JSON: repos -> clone, pool_root, size, lease_seconds). Without one, the standing shape: every repo cloned at the workspace root pools under worktrees/<repo>.
+- `action` (positional, str, default list) — The act: prepare | release | cycle | list (default list).
+- `--repo` (option, str) — The repo whose pool the act serves, in the domain's full name (owner/name; every act but list names one).
+- `--worker` (option, str) — The worker whose taken tree a release returns (release; the path names it instead when the worker is unnamed).
+- `--path` (option, str) — The tree a release returns (release).
+- `--config` (option, str) — Pool config file (JSON: repos -> clone, pool_root, size). Without one, the standing shape: every repo cloned at the workspace root pools under worktrees/<repo>.
 - `--workspace` (option, str) — Workspace root the default config shape reads (default ~/workspace).
 - `--size` (option, int) — The named repo's standing pool size, overriding the config for this act.
-- `--lease-seconds` (option, float) — The lease an assignment carries, in seconds, overriding the config for this act (default: the claims system's two hours).
-- `--deployment` (option, str) — Deployment directory (its journal carries the pool's record).
-- `--journal` (option, str) — Journal path (without --deployment).
+- `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed.
+- `--deployment` (option, str) — Deployment directory: where it declares the domain layer, its declared database is the domain layer's home.
 
 ## slice — The worker protocol: a slice's session-plan card seeded from the carried map, its tool-maintained context index, and the packet built from the index.
 
