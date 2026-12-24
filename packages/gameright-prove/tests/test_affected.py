@@ -181,6 +181,15 @@ class AffectedTests(unittest.TestCase):
         decl, problem = load_declaration(bare)
         self.assertEqual(problem, "")
         self.assertEqual(decl.test_roots, ["tests"])
+        # Issue #1952: the default no-tests class carries the
+        # generated surfaces — baseline records, the
+        # materialized baselines, and generated/.
+        for pattern in (
+            "design/baseline-records/",
+            "design/*-baseline.json",
+            "generated/",
+        ):
+            self.assertIn(pattern, decl.no_tests)
         found = affected(bare, files_arg="solo.py")
         self.assertEqual(found.fields["selected"], 1)
 

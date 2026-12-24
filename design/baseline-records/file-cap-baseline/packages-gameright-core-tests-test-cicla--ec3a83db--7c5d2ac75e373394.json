@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/tests/test_ciclassify.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_ciclassify.py",
+    "bytes": 10732,
+    "raises": [
+      {
+        "from": null,
+        "to": 10732,
+        "reason": "GR #1952: the classify cure grew the core and prove components past their recorded claims",
+        "issue": "#1952"
+      }
+    ]
+  }
+}

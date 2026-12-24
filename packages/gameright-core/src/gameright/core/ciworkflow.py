@@ -1140,7 +1140,7 @@ FULL_TRIGGERS = (
     ".github/workflows/", "pyproject.toml", "setup.cfg",
     "design/affected.yaml",
 )
-NO_TESTS = ("docs/", "*.md", "changelog/", ".gitignore", "LICENSE")
+NO_TESTS = ("docs/", "*.md", "changelog/", ".gitignore", "LICENSE", "design/baseline-records/", "design/*-baseline.json", "generated/")
 
 
 def matches(path, pattern):
