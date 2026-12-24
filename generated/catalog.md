@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 223 commands · sha256: 83fbd3ec4a228ced7da0a79198dc4ab4e6fa5912f6f93693408ab0365eb5bbb2
+Producer: gameright 0.3.9 · registry: 224 commands · sha256: 9095ae22322ac4c131f14ca77655c17008b75d58e99b995542ce23b78351e11a
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -498,6 +498,15 @@ Arguments:
 - `--out-md` (option, str) — Also write the findings as a Markdown document at this path.
 - `--timeout` (option, int, default 120) — Seconds allowed per Godot run (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `gameright prove word-ban`
+
+Census a tree's hand text against the banned word classes it declares (issue #1900): the classes stand in design/word-ban.toml — a name plus needles, each a literal or a list of fragments joined at load, so a public tree carries a class without the literal standing in it. An occurrence in judged text fails; ground a class reports (a standing card's terrain) is censused and printed without failing; the config's excluded terrains (banked records, shipped history, benchmark records, generated surfaces) are never read. A hit names its class and file only, never the string. A tree declaring no classes stands INFO, never a vacuous pass. Reads only.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--config` (option, str) — Banned-class config (default: design/word-ban.toml when it stands; a named config that cannot be read judges nothing).
 
 ## lint — Code hygiene writers: split, move, requal, blanks — they rewrite GDScript.
 
