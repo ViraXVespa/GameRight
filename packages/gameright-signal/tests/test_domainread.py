@@ -53,7 +53,8 @@ class DomainReadShapeTests(unittest.TestCase):
         self.assertEqual(
             set(domainread.PANEL_NAMES),
             {
-                "workers", "issues", "groupings", "pull_requests",
+                "workers", "issues", "groupings", "orders",
+                "pull_requests",
                 "triggers", "flag_stops", "work_records",
                 "resource_entries", "worktree_entries", "figures",
                 "relations", "state", "conditions", "corrections",
