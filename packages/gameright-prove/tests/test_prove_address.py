@@ -120,6 +120,7 @@ class CheckAddressTests(unittest.TestCase):
         )
         self.assertEqual(addresses["file-cap"], ("prove.static-checks",))
         self.assertEqual(addresses["selftests"], ("prove.static-checks",))
+        self.assertEqual(addresses["word-ban"], ("prove.static-checks",))
         self.assertEqual(addresses["diff-drift"], ("prove.selection",))
         self.assertEqual(addresses["diff-stale"], ("prove.selection",))
         # script-cap is the godot door's job of its own name;
@@ -131,7 +132,7 @@ class CheckAddressTests(unittest.TestCase):
         self.assertEqual(
             addresses["gd-load"], ("godot.runtime-gates", "godot-ship")
         )
-        self.assertEqual(len(addresses), 12)
+        self.assertEqual(len(addresses), 13)
 
     def test_a_door_stating_no_jobs_keeps_the_door_stamp(self):
         root = routes_tree(ROUTES_NO_JOBS)
