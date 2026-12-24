@@ -412,6 +412,20 @@ class BaselinesSurfaceTests(unittest.TestCase):
         commit_all(self.work, f"Branch {name}: big.py at {size}")
         git(self.work, "checkout", "-q", "main")
 
+    def test_the_baselines_declaration_names_its_gate_read_set(self):
+        # Issue #1956: the gate prices the derivation's read
+        # set — the tree's code roots, design/, docs/ and
+        # markdown — while the conflict caution stays
+        # tree-wide.
+        declared, problems = surface_generated(self.work)
+        self.assertEqual(problems, [])
+        surface = declared["baselines"]
+        self.assertTrue(surface.tree_wide)
+        self.assertEqual(
+            surface.gate_sources,
+            ("src/", "design/", "docs/", ".grok/skills/"),
+        )
+
     def test_resolver_resolves_with_only_one_baseline_standing(self):
         self._branch("one", 200)
         self._branch("two", 180)

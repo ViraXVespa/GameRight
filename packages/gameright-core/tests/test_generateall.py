@@ -21,8 +21,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from gameright.core import cli
+from gameright.core import cli, generategate
 from gameright.core.generateall import generate_all_run
+from gameright.core.mergeregen import GeneratedSurface
 from gameright.core.registry import load_registry
 
 
@@ -362,6 +363,61 @@ class GateTests(unittest.TestCase):
         self.assertEqual(second.status, "PASS", second.lines)
         self.assertEqual(second.fields["gated"], "")
         self.assertIn("roadmap", second.fields["fresh"])
+
+
+class BaselinesGatePricingTests(unittest.TestCase):
+    """Issue #1956: the baselines surface's gate prices its
+    derivation's read set, not the whole tree — a change
+    outside the checks' sweep leaves the priced inputs
+    standing, and a change inside it moves them. The
+    surface's conflict caution stays tree-wide; only the
+    pricing narrows."""
+
+    DECL = GeneratedSurface(
+        "baselines",
+        ("design/file-cap-baseline.json",),
+        ("design/file-cap-baseline.json",),
+        (),
+        tree_wide=True,
+        gate_sources=("src/", "design/", "docs/", ".grok/skills/"),
+    )
+    IDS = {
+        "src/big.py": "blob:1",
+        "design/routes.yaml": "blob:2",
+        "design/file-cap-baseline.json": "blob:3",
+        "generated/catalog.md": "blob:4",
+        ".github/workflows/gameright.yml": "blob:5",
+        "docs/prove.md": "blob:6",
+        "README.md": "blob:7",
+    }
+
+    def test_the_priced_set_is_the_read_set(self):
+        priced = generategate.surface_inputs(self.DECL, dict(self.IDS))
+        self.assertEqual(
+            sorted(priced),
+            [
+                "README.md",
+                "design/file-cap-baseline.json",
+                "design/routes.yaml",
+                "docs/prove.md",
+                "src/big.py",
+            ],
+        )
+
+    def test_a_change_outside_the_sweep_leaves_the_pricing_standing(self):
+        before = generategate.surface_inputs(self.DECL, dict(self.IDS))
+        moved = dict(self.IDS)
+        moved["generated/catalog.md"] = "blob:changed"
+        moved[".github/workflows/gameright.yml"] = "blob:changed"
+        after = generategate.surface_inputs(self.DECL, moved)
+        self.assertEqual(before, after)
+
+    def test_a_change_inside_the_sweep_moves_the_pricing(self):
+        before = generategate.surface_inputs(self.DECL, dict(self.IDS))
+        moved = dict(self.IDS)
+        moved["src/big.py"] = "blob:changed"
+        after = generategate.surface_inputs(self.DECL, moved)
+        self.assertNotEqual(before, after)
 
 
 class PullTests(unittest.TestCase):
