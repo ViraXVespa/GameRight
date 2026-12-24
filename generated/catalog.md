@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 225 commands · sha256: 02bd78bb0a2d89b1976c1234bac775e7bbf5e166cdfe1623b55840883d28db4e
+Producer: gameright 0.3.9 · registry: 225 commands · sha256: fceb0fd2d9cff6f552dab4154b2150ad3d9a4f0e9ea686f82cc310225edf0602
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -176,6 +176,7 @@ Arguments:
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--save` (flag) — Also perform the re-saves: bank what is bankable through each owning check's own save, and re-judge every saved baseline before calling it banked.
 - `--landing-with` (option, str) — With --save: derive every judged baseline at landing instead of re-saving it (issue #735) — the named ref is the incoming side of the merge (a branch, origin/main, MERGE_HEAD while a merge stands uncommitted); each baseline is recomputed from the merged tree's measurements judged against the union of the two landings' recorded claims through its owning check's own save, verified idempotent before it writes, and re-judged before it is called banked. The ordinary landing path for the size baselines: a committed baseline differing from the derivation is the machinery's input, not the landing's defect.
+- `--render` (flag) — With --save --landing-with: the derivation as a render invokes it (issue #1943) — the generated-surfaces render's form. A member whose owning check's gate the tree's prove ruleset stands down (gate: off) and whose derivation refuses on the raise alone is reported as a measurement in the read's gate_off form: nothing is written, the composed surface stands as the committed one stands, and the member reads measured, never refused. A defect or an unjudged member still fails, and a member whose gate stands on refuses as the save act refuses.
 - `--allow-raise` (option, str) — With --save: authorise a raise baseline's upward moves as deliberate; the reason is recorded on each raised entry beside its --raise-issue.
 - `--raise-issue` (option, str) — With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry.
 - `--ledger-base` (option, str) — Judge the standing growth ledger (design/baseline-growth.json) against this git ref (issue #760): every upward baseline move since the ref must be covered by the ledger records added since the ref, chaining byte-exact from the value at the ref to the standing value; a record added with no move under it fails, and the records standing at the ref are append-only. A tree carrying no ledger owes nothing.
@@ -218,6 +219,17 @@ Check a tree's generated surfaces against the registry and its docs' gameright r
 Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+
+### `gameright prove classify`
+
+The CI classify derivation (issues #1399, #1734, #1966): classify a pull request's changed paths once, in the tool — the tests class from the tree's affected declaration (design/affected.yaml over the derivation's defaults), the wheels class from the package paths, and the per-package independence set from the packages' declared dependencies — and emit the verdict as GitHub outputs (tests, wheels, wheelhouse, indep) when GITHUB_OUTPUT stands in the environment, with the classification as the step summary when GITHUB_STEP_SUMMARY stands. Every doubt stands the full run: a non-pull-request event, an underivable or empty change set, or a change to the gating's own inputs. Both of a tree's workflows invoke this one derivation; no copied class lists stand in YAML.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--base` (option, str) — The base branch the change set diffs against (origin/<base>...HEAD); default: the BASE_REF environment variable.
+- `--event` (option, str) — The event name to classify under; default: the EVENT_NAME environment variable.
+- `--files` (option, str) — Name the change set explicitly instead of reading it from git: comma-separated repo-relative paths.
 
 ### `gameright prove contracts`
 
@@ -498,15 +510,6 @@ Arguments:
 - `--out-md` (option, str) — Also write the findings as a Markdown document at this path.
 - `--timeout` (option, int, default 120) — Seconds allowed per Godot run (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
-
-### `gameright prove word-ban`
-
-Census a tree's hand text against the banned word classes it declares (issue #1900): the classes stand in design/word-ban.toml — a name plus needles, each a literal or a list of fragments joined at load, so a public tree carries a class without the literal standing in it. An occurrence in judged text fails; ground a class reports (a standing card's terrain) is censused and printed without failing; the config's excluded terrains (banked records, shipped history, benchmark records, generated surfaces) are never read. A hit names its class and file only, never the string. A tree declaring no classes stands INFO, never a vacuous pass. Reads only.
-
-Arguments:
-
-- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
-- `--config` (option, str) — Banned-class config (default: design/word-ban.toml when it stands; a named config that cannot be read judges nothing).
 
 ## lint — Code hygiene writers: split, move, requal, blanks — they rewrite GDScript.
 

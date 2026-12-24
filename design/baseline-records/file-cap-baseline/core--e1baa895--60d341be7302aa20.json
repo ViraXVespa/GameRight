@@ -1,0 +1,52 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "87c6fb311fdffbe8c002a7e8843869791702cfcb24b6842b5dce8342ff5362e4"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5764226,
+    "raises": [
+      {
+        "from": null,
+        "to": 5765336,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 5765336,
+        "to": 5765816,
+        "reason": "GR #1943: the render-form cure grew the core and prove components past their recorded claims",
+        "issue": "#1943"
+      },
+      {
+        "from": 5765336,
+        "to": 5766452,
+        "reason": "GR #1952: the classify cure grew the core and prove components past their recorded claims",
+        "issue": "#1952"
+      },
+      {
+        "from": 5765336,
+        "to": 5770676,
+        "reason": "GR #1956: the gate-pricing cure grew the core component past its recorded claims",
+        "issue": "#1956"
+      },
+      {
+        "from": 5770676,
+        "to": 5772168,
+        "reason": "Merge-up composition: the cured landings' recorded growth composing in shared components (mergeregen +24B under GR #1943's change; core/prove component totals)",
+        "issue": "#1956"
+      },
+      {
+        "from": 5772168,
+        "to": 9208593,
+        "reason": "CI check-set slimming: the classify derivation and its pins, the generator's invocation form, the release-process independence guard",
+        "issue": "#1966"
+      }
+    ]
+  }
+}

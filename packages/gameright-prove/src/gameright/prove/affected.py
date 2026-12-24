@@ -88,6 +88,9 @@ DEFAULT_NO_TESTS = (
     "changelog/",
     ".gitignore",
     "LICENSE",
+    "design/baseline-records/",
+    "design/*-baseline.json",
+    "generated/",
 )
 _SKIP_DIRS = {".git", "__pycache__", "build", "dist", "node_modules", ".venv"}
 

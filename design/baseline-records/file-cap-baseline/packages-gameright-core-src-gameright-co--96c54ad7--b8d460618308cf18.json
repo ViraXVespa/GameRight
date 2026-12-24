@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/mergeregen.py"
+  },
+  "after": [
+    "8391583581ba1ae0cf9545baca2e920b81e2c82a780b6872bd24d2c8be92aec6",
+    "d34737c6ecd530337f9609c3607efab0655d48b127c5d2b919e382011eceb397"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/mergeregen.py",
+    "bytes": 32804,
+    "raises": [
+      {
+        "from": null,
+        "to": 31535,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 31535,
+        "to": 32804,
+        "reason": "GR #1956: the gate-pricing cure grew the core component past its recorded claims",
+        "issue": "#1956"
+      },
+      {
+        "from": 31535,
+        "to": 31559,
+        "reason": "GR #1943: the render-form cure grew the core and prove components past their recorded claims",
+        "issue": "#1943"
+      }
+    ]
+  }
+}

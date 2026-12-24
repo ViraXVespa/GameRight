@@ -58,7 +58,24 @@ def baselines_cmd(ctx) -> tuple[str, dict]:
                 ),
             )
         allowance = (reason, issue)
+    render_flag = bool(getattr(ctx.args, "render", False))
     landing_with = getattr(ctx.args, "landing_with", None) or None
+    if render_flag and not (save_flag and landing_with is not None):
+        return _emit(
+            ctx,
+            Found(
+                lines=[
+                    "--render names the derivation as a "
+                    "render invokes it (the generated-surfaces "
+                    "render's form, issue #1943); it selects "
+                    "the landing derivation, so it stands only "
+                    "with --save --landing-with together. "
+                    "Nothing was written."
+                ],
+                status="FAIL",
+                fields={"error": "render-without-landing"},
+            ),
+        )
     if landing_with is not None and not save_flag:
         return _emit(
             ctx,
@@ -136,5 +153,6 @@ def baselines_cmd(ctx) -> tuple[str, dict]:
             landing_with=landing_with,
             assemble_ledger=assemble_ref,
             ledger_base=ledger_ref,
+            render=render_flag,
         ),
     )

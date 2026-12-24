@@ -271,6 +271,11 @@
       "package": "gameright-prove",
       "docs": "docs/prove.md"
     },
+    "prove classify": {
+      "produces": "The CI classification of a pull request's changed paths, from the one derivation both workflows invoke: the tests class from the tree's affected declaration, the wheels class from the package paths, and the per-package independence set from the packages' declared dependencies — emitted as GitHub outputs (tests, wheels, wheelhouse, indep) with the classification as the step summary. Every doubt stands the full run.",
+      "package": "gameright-prove",
+      "docs": "docs/prove.md"
+    },
     "prove affected-tests": {
       "produces": "The tests a change set touches, selected from the tree's own import graph and its design/affected.yaml declaration, each selected test named with its derivation: a full trigger or an unmapped change selects the whole suite, --pr unions the declaration's always-run set, --run runs the selection instead of only listing it, and --guard, --guards and --e2e-needed answer the gates. --emit-ci writes the selection as the generated CI workflow.",
       "package": "gameright-prove",

@@ -32,9 +32,21 @@ next run prices the surface again.
 
 Two surfaces carry an input no file pattern names, and
 their declarations say so in their own form. The baselines
-surface declares itself tree-wide: its input set is every
-file git can see in the tree, tracked or not, ignored or
-not — the widest honest reading of the declaration. And a
+surface's caution is tree-wide — its derivation measures
+the merged tree, so a conflict anywhere refuses it — but
+what the derivation reads is its checks' sweep, and its
+declaration names that set as its gate sources (issue
+#1956): the code roots, design/, docs/ and the skill
+docs — with the sweep's root-level markdown priced by
+rule beside them — priced like any other surface's
+inputs, so a
+change outside the sweep (a regenerated catalog, a
+workflow file) leaves the baselines standing instead of
+paying the derivation again. A tree whose code roots
+cannot be read declares no gate sources, and the gate
+prices the whole tree for it — every file git can see,
+tracked or not, ignored or not — the widest honest
+reading, standing as the fallback. And a
 render can stand on state outside the tree's files: the
 claims read the baselines render folds in, and the board
 read the roadmap render stands on. Those ride the record
@@ -225,17 +237,34 @@ def surface_inputs(
     map: the files its declared sources name, its own
     outputs, and any extra paths the caller names (the
     roadmap's README, which its render rewrites, rides
-    here). A tree-wide surface's set is the whole map. An
+    here). A tree-wide surface's set is the whole map,
+    unless its declaration names gate sources (the
+    baselines surface's read set, issue #1956), which
+    price instead. An
     output the tree does not hold yet prices as absent —
     a surface never rendered is a surface whose inputs
     moved, in the only sense the gate needs."""
-    if decl.tree_wide:
+    if decl.tree_wide and decl.gate_sources is None:
         return dict(ids)
+    patterns = (
+        decl.gate_sources if decl.gate_sources is not None else decl.sources
+    )
     out: dict[str, str] = {}
     for rel in sorted(ids):
         if any(
             mergeregen._pattern_matches(pat, rel)
-            for pat in decl.sources
+            for pat in patterns
+        ) or (
+            # The docs sweep's root leg (issue #1956): a
+            # gate-priced surface's set also carries the
+            # tree's root-level markdown, which no prefix
+            # pattern names — a root doc is priced by its
+            # standing at the root, never by a glob that
+            # would also price generated markdown the
+            # sweep never reads.
+            decl.gate_sources is not None
+            and "/" not in rel
+            and rel.endswith(".md")
         ):
             out[rel] = ids[rel]
     for rel in decl.paths + tuple(extra_paths):

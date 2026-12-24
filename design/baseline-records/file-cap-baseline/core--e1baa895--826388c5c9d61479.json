@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "0b5ede1d9aa269f636621faa4e779cc3771974bd58c44c8f10d9a4c722ec1d78"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5766452,
+    "raises": [
+      {
+        "from": null,
+        "to": 5765336,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 5765336,
+        "to": 5766452,
+        "reason": "GR #1952: the classify cure grew the core and prove components past their recorded claims",
+        "issue": "#1952"
+      }
+    ]
+  }
+}

@@ -146,6 +146,7 @@ ACCESS: dict[str, object] = {
     "prove caption-correspondence": "read",
     "prove cases": "read",
     "prove catalogs": "read",
+    "prove classify": "read",  # derives the CI classification; its only writes are the runner's own GitHub output files, never the tree
     "prove contracts": "read",
     "prove coverage": "read",
     "prove deps": "read",

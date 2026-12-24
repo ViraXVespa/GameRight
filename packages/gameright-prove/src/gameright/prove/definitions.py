@@ -122,6 +122,7 @@ def register(registry: Registry) -> None:
                 prove_root,
                 Arg("save", kind="flag", help="Also perform the re-saves: bank what is bankable through each owning check's own save, and re-judge every saved baseline before calling it banked."),
                 Arg("landing-with", help="With --save: derive every judged baseline at landing instead of re-saving it (issue #735) — the named ref is the incoming side of the merge (a branch, origin/main, MERGE_HEAD while a merge stands uncommitted); each baseline is recomputed from the merged tree's measurements judged against the union of the two landings' recorded claims through its owning check's own save, verified idempotent before it writes, and re-judged before it is called banked. The ordinary landing path for the size baselines: a committed baseline differing from the derivation is the machinery's input, not the landing's defect."),
+                Arg("render", kind="flag", help="With --save --landing-with: the derivation as a render invokes it (issue #1943) — the generated-surfaces render's form. A member whose owning check's gate the tree's prove ruleset stands down (gate: off) and whose derivation refuses on the raise alone is reported as a measurement in the read's gate_off form: nothing is written, the composed surface stands as the committed one stands, and the member reads measured, never refused. A defect or an unjudged member still fails, and a member whose gate stands on refuses as the save act refuses."),
                 Arg("allow-raise", help="With --save: authorise a raise baseline's upward moves as deliberate; the reason is recorded on each raised entry beside its --raise-issue."),
                 Arg("raise-issue", help="With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry."),
                 Arg("ledger-base", help="Judge the standing growth ledger (design/baseline-growth.json) against this git ref (issue #760): every upward baseline move since the ref must be covered by the ledger records added since the ref, chaining byte-exact from the value at the ref to the standing value; a record added with no move under it fails, and the records standing at the ref are append-only. A tree carrying no ledger owes nothing."),
@@ -196,6 +197,20 @@ def register(registry: Registry) -> None:
                 Arg("misses", kind="flag", help="The main-side miss read (issue #1563): with --base naming the last full run's head, read the merged range's PR selection and name the suites in --failed-suites that stand outside it — selection defects against the keying."),
                 Arg("failed-suites", help="Comma-separated suite directories a main full run failed; read by --misses."),
                 Arg("misses-out", help="With --misses: also write the miss suite directories, one per line, to this path (repo-relative or absolute)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="classify",
+            group="prove",
+            help="The CI classify derivation (issues #1399, #1734, #1966): classify a pull request's changed paths once, in the tool — the tests class from the tree's affected declaration (design/affected.yaml over the derivation's defaults), the wheels class from the package paths, and the per-package independence set from the packages' declared dependencies — and emit the verdict as GitHub outputs (tests, wheels, wheelhouse, indep) when GITHUB_OUTPUT stands in the environment, with the classification as the step summary when GITHUB_STEP_SUMMARY stands. Every doubt stands the full run: a non-pull-request event, an underivable or empty change set, or a change to the gating's own inputs. Both of a tree's workflows invoke this one derivation; no copied class lists stand in YAML.",
+            handler="gameright.prove.prove:classify_cmd",
+            args=(
+                prove_root,
+                Arg("base", help="The base branch the change set diffs against (origin/<base>...HEAD); default: the BASE_REF environment variable."),
+                Arg("event", help="The event name to classify under; default: the EVENT_NAME environment variable."),
+                Arg("files", help="Name the change set explicitly instead of reading it from git: comma-separated repo-relative paths."),
             ),
         )
     )
