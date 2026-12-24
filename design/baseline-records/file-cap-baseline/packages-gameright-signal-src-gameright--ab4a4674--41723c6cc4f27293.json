@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainread.py"
+  },
+  "after": [
+    "54dac214686be6450920cd615a8493a77a7e2a694586d702389273b27c7504c4",
+    "8b84d433c64af2b6f09a8b11bebbb76ac639fd9099b3475f571661e6cb502edd"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainread.py",
+    "bytes": 62135,
+    "raises": [
+      {
+        "from": null,
+        "to": 57978,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      },
+      {
+        "from": 57978,
+        "to": 62135,
+        "reason": "GR #1558 house order: domainorder module, standing_orders view, consumer judgment, its tests and manual",
+        "issue": "#1935"
+      },
+      {
+        "from": null,
+        "to": 57978,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}
