@@ -49,7 +49,7 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "trigger_fires", "flag_stops", "samples",
                 "sanitized_texts", "deliveries",
                 "reconciler_corrections", "relay_entries",
-                "wake_entries",
+                "wake_entries", "assignment_shadow",
             },
         )
 
@@ -94,7 +94,8 @@ class DomainSchemaShapeTests(unittest.TestCase):
     def test_twins_stand_for_the_mutable_tables(self):
         self.assertEqual(
             set(domainschema.TWINNED),
-            {"workers", "issues", "pull_requests", "assignments"},
+            {"workers", "issues", "pull_requests", "assignments",
+             "assignment_shadow"},
         )
 
 

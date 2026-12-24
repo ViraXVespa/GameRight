@@ -537,6 +537,10 @@ ACCESS: dict[str, object] = {
     # stands, and the answer writes the entry's own row.
     "signal relay-answer": "write",
     "signal relay-ask": "write",
+    # the assignment record is a read of the domain
+    # tables — the refill outcomes and the shadow
+    # record — and writes nothing (issue #1187).
+    "signal assignment-record": "read",
     # privacy writes the marks file it derives.
     "signal privacy": "write",
     "signal publish": "write",

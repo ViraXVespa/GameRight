@@ -506,6 +506,9 @@
     "signal about": {
       "produces": "The signal department's own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from."
     },
+    "signal assignment-record": {
+      "produces": "The assignment record read whole (issue #1187): the refill outcomes — which seat each finish seated, on what grouping — and the shadow record beside them: what the standing draw would have seated at each finish, computed under a savepoint it always rolled back, and how each computation graded against the seating that followed (agreement, chose-differently, shadow-unfilled, actual-over-leg, stale-face)."
+    },
     "signal adapter": {
       "produces": "One cycle of a surface's Surface Adapter (issue #1723): the surface's new input read through its registered drivers, made ingestible, and appended to the journal — and the notices its realization driver derives from the cycle's own events, printed in the uniform notice form. The app is the same on every surface; a surface's difference rides its drivers alone."
     },
