@@ -75,7 +75,11 @@ carries:
 - ``check_run`` — the run's fact merged onto each
   standing pull request's ``checks`` jsonb, keyed by the
   run's name: check name -> state, conclusion,
-  updated_at, updated in place by the delivery. Its
+  updated_at, and the head the run ran on (GR #1899 —
+  the verdict judges the set against the row's standing
+  head, and a delivery moving that head turns the set
+  over in the pull-request upsert), updated in place by
+  the delivery. Its
   targets are derived from the delivery's own facts in
   two forms (GR #1852): the delivery's named targets,
   and the standing rows in its repository whose head
@@ -452,7 +456,15 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
     """The pull request row for one PR record, on its
     (repository, number) natural key: title, state, and
     head updated in place; the checks jsonb is the check
-    write's own act and is never clobbered here.
+    write's own act and is never clobbered here — with
+    the one exception the head's own movement states
+    (GR #1899): a delivery that moves the row's head
+    turns the check set over, keeping only the facts
+    already attributed to the new head, because the set
+    is one head's runs and a verdict derived over
+    another head's runs is a verdict about nothing that
+    stands. A delivery naming no head states nothing
+    about the head and leaves the standing one.
 
     The window moments (GR #1845) land with the state.
     ``opened_at`` is kept once it stands. ``merged_at``
@@ -480,13 +492,27 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
         merged_at = None
     opened_at = _timestamptz(pr.get("created_at"))
     head = str((pr.get("head") or {}).get("sha", "") or pr.get("head_sha", ""))
+    turnover = None
+    if head:
+        standing = db.execute(
+            "SELECT head, checks FROM pull_requests"
+            " WHERE repository_id = %s AND number = %s",
+            (repository_id, int(pr["number"])),
+        ).fetchone()
+        if standing is not None and standing[0] and standing[0] != head:
+            turnover = {
+                check_name: fact
+                for check_name, fact in (standing[1] or {}).items()
+                if str(fact.get("head_sha") or "") == head
+            }
     row = db.execute(
         "INSERT INTO pull_requests (repository_id, number, title, state,"
         " head, opened_at, merged_at, updated_at)"
         " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
         " ON CONFLICT (repository_id, number) DO UPDATE SET"
         " title = EXCLUDED.title, state = EXCLUDED.state,"
-        " head = EXCLUDED.head,"
+        " head = CASE WHEN EXCLUDED.head <> '' THEN EXCLUDED.head"
+        " ELSE pull_requests.head END,"
         " opened_at = COALESCE(pull_requests.opened_at, EXCLUDED.opened_at),"
         " merged_at = CASE WHEN %s THEN EXCLUDED.merged_at"
         " ELSE pull_requests.merged_at END,"
@@ -498,6 +524,11 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
          _stamp(pr.get("updated_at")), speaks_merge or state == "open"),
     ).fetchone()
     pull_request_id = int(row[0])
+    if turnover is not None:
+        db.execute(
+            "UPDATE pull_requests SET checks = %s::jsonb WHERE id = %s",
+            (json.dumps(turnover), pull_request_id),
+        )
     if isinstance(pr.get("files"), list):
         _replace_pr_files(db, pull_request_id, pr["files"])
     return pull_request_id
@@ -1003,11 +1034,18 @@ class DomainWriter:
         if not name:
             return []
         repo, repo_id = self._gh_repo_id(payload)
+        head_sha = str(run.get("head_sha") or "")
         fact = {name: {
             "state": str(run.get("status", "")),
             "conclusion": run.get("conclusion"),
             "updated_at": str(run.get("completed_at")
                               or run.get("started_at") or ""),
+            # The run's own head, carried on the fact
+            # (GR #1899): the verdict judges a row's
+            # checks against the row's standing head,
+            # and a fact that cannot name its head
+            # cannot be told from another head's run.
+            "head_sha": head_sha,
         }}
         # The targets are derived from the delivery's
         # own facts, in two forms (GR #1852): the
@@ -1033,7 +1071,6 @@ class DomainWriter:
             if number is not None:
                 targets[int(number)] = ensure_pull_request(
                     self.db, repo_id, int(number))
-        head_sha = str(run.get("head_sha") or "")
         if head_sha:
             for pr_id, number in self.db.execute(
                     "SELECT id, number FROM pull_requests"
