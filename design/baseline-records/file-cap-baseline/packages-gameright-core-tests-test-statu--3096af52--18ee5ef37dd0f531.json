@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_statusfigures.py"
+  },
+  "after": [
+    "04d030532626d87be9e84b1e5a66cab7f5fd0ed3dbee239253e125ed7eaad8ff"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_statusfigures.py",
+    "bytes": 14781,
+    "raises": [
+      {
+        "from": null,
+        "to": 14781,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}
