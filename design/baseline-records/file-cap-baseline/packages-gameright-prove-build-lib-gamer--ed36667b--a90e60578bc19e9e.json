@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/diffprove.py"
+  },
+  "after": [
+    "491722dc3bd6e3711351e00990a0a0729d70d74eac278c0e2655894c16bc554a"
+  ],
+  "entry": null
+}

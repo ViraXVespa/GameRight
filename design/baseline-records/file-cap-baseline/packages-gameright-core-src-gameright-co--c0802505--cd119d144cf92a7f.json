@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/ciprovision.py"
+  },
+  "after": [
+    "56fe26bd64c6ec2abca660879f85b50b5606069aa234809b229207c0dc5baa81"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/ciprovision.py",
+    "bytes": 22729,
+    "raises": [
+      {
+        "from": null,
+        "to": 22729,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/grokdriver.py"
+  },
+  "after": [
+    "0d6b141fa36f1acde2fecfec91c62615615b2f69e28d4a21c0ec14b8d7fd6d95"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/grokdriver.py",
+    "bytes": 17971,
+    "raises": [
+      {
+        "from": null,
+        "to": 17971,
+        "reason": "GR #1929's stale-course build: the new watchcourse module and the course growth in watchact/watchverdict (file-cap), docs/watch.md's course section and the regenerated component guides (docs-size)",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

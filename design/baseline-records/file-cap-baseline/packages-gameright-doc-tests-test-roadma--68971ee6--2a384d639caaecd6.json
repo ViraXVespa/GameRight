@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py"
+  },
+  "after": [
+    "1af334eb364cbb4139470ed81c65e9c3f5b04bc4238349e010fbd0e0a782a809"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py",
+    "bytes": 14421,
+    "raises": [
+      {
+        "from": null,
+        "to": 14421,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

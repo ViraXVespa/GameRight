@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/tunables.py"
+  },
+  "after": [
+    "c8a0122b5a573ab2492ceb7de7360699e6ea02ff8b893cb52bc6b195c02fa9a2"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/tunables.py",
+    "bytes": 21780,
+    "raises": [
+      {
+        "from": null,
+        "to": 21780,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

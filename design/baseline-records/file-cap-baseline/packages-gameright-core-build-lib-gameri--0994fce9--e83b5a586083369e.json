@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusreport.py"
+  },
+  "after": [
+    "abbc1f7ae834cbf61a3b721c41c7e0127d0d6d5a6da6b3ff96d4c3bd314800d5"
+  ],
+  "entry": null
+}

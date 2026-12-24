@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "media"
+  },
+  "after": [
+    "67fd1655396b2777c1c0e46783833f93228ad6415be0de47c9099bd95ada7943"
+  ],
+  "entry": {
+    "component": "media",
+    "bytes": 836166,
+    "raises": [
+      {
+        "from": null,
+        "to": 502789,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 502789,
+        "to": 836166,
+        "reason": "GR #1929's stale-course build: the new watchcourse module and the course growth in watchact/watchverdict (file-cap), docs/watch.md's course section and the regenerated component guides (docs-size)",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

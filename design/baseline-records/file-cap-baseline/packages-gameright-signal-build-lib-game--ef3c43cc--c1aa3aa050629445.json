@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/landingcheck.py"
+  },
+  "after": [
+    "050187aa43972ffa271921319ef99838029e343f678fd36abc810c0e0aed12fd"
+  ],
+  "entry": null
+}

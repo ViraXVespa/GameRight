@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "ROADMAP.md"
+  },
+  "after": [
+    "1332e7009ab468abde4abf7a67d1abf7044f4e5fc0f17b7f0821a92b4918440e",
+    "91504dadcf7361b441fbbc27b5ac91e10f1c59646733779df922215781c900d9"
+  ],
+  "entry": {
+    "path": "ROADMAP.md",
+    "bytes": 44841,
+    "raises": [
+      {
+        "from": null,
+        "to": 44933,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 44841,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-prove/tests/test_casederive.py"
+  },
+  "after": [
+    "6fc6f0d892a64def484020ad77e91ad846d6808246c3e42e2db652b7e0367dc9"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/tests/test_casederive.py",
+    "bytes": 11628,
+    "raises": [
+      {
+        "from": null,
+        "to": 11628,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

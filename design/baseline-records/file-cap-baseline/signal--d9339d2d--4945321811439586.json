@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "6ecdc9c1d48a254f0a1ac5d2f08b1dac31e6bb341c2a6bf345cf1aba3f638da4"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3390992,
+    "raises": [
+      {
+        "from": null,
+        "to": 3390992,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

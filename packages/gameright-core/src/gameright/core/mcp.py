@@ -446,6 +446,7 @@ ACCESS: dict[str, object] = {
     "watch unregister": "write",
     "watch reconcile": "write",
     "watch reconcile-act": "write",
+    "watch reconcile-course": "write",
     "watch label-check": "write",
     "watch queue": "write",
     "watch serve": "write",

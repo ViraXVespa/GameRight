@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/signal.md"
+  },
+  "after": [
+    "cb7cbff19d5b43cc08fab9ea4c7d7ac509bf305e1819269d81fa4335b01f5a83"
+  ],
+  "entry": {
+    "path": "docs/signal.md",
+    "bytes": 164515,
+    "raises": [
+      {
+        "from": null,
+        "to": 164515,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}
