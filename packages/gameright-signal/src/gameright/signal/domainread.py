@@ -184,7 +184,18 @@ movements view reads — not only under the stale
 mark, so the flag's basis stands on the row beside
 the flag and a consumer prices the quiet as the
 duration it is, from the stamp, never as a verdict
-standing alone. And the refresh that recomposes
+standing alone. The stamp's carriage and the
+quiet's ground (GR #1931): the movements view reads
+the traces the house's waits leave in this record —
+its pull requests' and claimed issues' own
+updated_at, its host-queue rows — beside the traces
+it always read, and the worker row states the
+quiet's ground beside the stamp (``quiet_kind``,
+``quiet_object``: the wait's kind and its object,
+in the order the waits bind), so a wait the record
+can see is movement, and a quiet with no trace
+states what it is waiting on instead of rendering
+as a bare flag over working work. And the refresh that recomposes
 this state is built to survive its own occasions:
 a panel the database refuses because it does not
 stand at that moment — the read layer's own
@@ -323,7 +334,21 @@ _PANEL_VIEWS: tuple[tuple[str, str], ...] = (
         # under no open flag stop (a stopped worker never
         # ages, GR #1693: the stop explains the silence),
         # and its last movement stands more than the
-        # stale age behind the head.
+        # stale age behind the head. The trace set is
+        # the movement the house already reads (GR
+        # #1931): beside the traces above, the pull
+        # requests the worker holds or its Jobs name —
+        # their record's own updated_at, which moves
+        # as their checks land and their state turns —
+        # the host queue's rows for the worker (queued,
+        # started, finished: a job standing in the
+        # queue is the worker's work moving off this
+        # record's surface), and its claimed issues'
+        # updated_at. A wait the record can see is
+        # movement; the stamp understates only what
+        # leaves no trace at all, and that remainder is
+        # the quiet ground's to state (standing_workers,
+        # below).
         "standing_worker_movements",
         f"""CREATE OR REPLACE VIEW standing_worker_movements AS
 WITH movements AS (
@@ -342,7 +367,24 @@ WITH movements AS (
                    SELECT max(GREATEST(f.stopped_at,
                        COALESCE(f.cleared_at, f.stopped_at)))
                    FROM flag_stops f
-                   WHERE f.worker_id = w.id), lower(w.sys_period))
+                   WHERE f.worker_id = w.id), lower(w.sys_period)),
+               COALESCE((
+                   SELECT max(p.updated_at) FROM pull_requests p
+                   WHERE p.worker_id = w.id
+                      OR p.id IN (
+                          SELECT j.pull_request_id FROM work_records j
+                          WHERE j.worker_id = w.id
+                            AND j.pull_request_id IS NOT NULL)
+               ), lower(w.sys_period)),
+               COALESCE((
+                   SELECT max(GREATEST(q.queued_at,
+                       COALESCE(q.started_at, q.queued_at),
+                       COALESCE(q.finished_at, q.queued_at)))
+                   FROM resource_queue q
+                   WHERE q.worker_id = w.id), lower(w.sys_period)),
+               COALESCE((
+                   SELECT max(i.updated_at) FROM issues i
+                   WHERE i.claimed_by = w.id), lower(w.sys_period))
            ) AS last_movement
     FROM workers w
 ),
@@ -364,6 +406,25 @@ JOIN head h ON true
 JOIN workers w ON w.id = m.worker_id""",
     ),
     (
+        # The worker rows the surfaces read, with the
+        # quiet's ground stated on the row (GR #1931):
+        # an open worker's wait has a kind and an
+        # object, derived from the record in the order
+        # the waits bind — a direction relay standing
+        # (direction, its entry), a job standing in the
+        # host queue (host-queue, the queue's row), an
+        # open pull request whose checks stand unsettled
+        # (ci, the request), an open pull request
+        # standing settled (merge, the request), and
+        # what remains: work on the seat's own machine,
+        # leaving no trace in this record by its nature
+        # (local-course, the item it stands on). The
+        # ground is derived for every open worker, so a
+        # surface rendering the quiet — above all the
+        # stale flag — renders the ground beside it, and
+        # quiet never reads as idleness over working
+        # work. A closed row carries no ground: its
+        # standing is its own statement.
         "standing_workers",
         """CREATE OR REPLACE VIEW standing_workers AS
 WITH RECURSIVE chain AS (
@@ -376,6 +437,20 @@ WITH RECURSIVE chain AS (
 roots AS (
     SELECT worker_id, ancestor_id AS desk_id
     FROM chain WHERE parent_id IS NULL
+),
+worker_prs AS (
+    SELECT w2.id AS worker_id, p.id AS pr_id, p.repository_id,
+           p.number, p.updated_at,
+           (p.checks <> '{}'::jsonb AND NOT EXISTS (
+               SELECT 1 FROM jsonb_each(p.checks) e
+               WHERE e.value->>'state' IS DISTINCT
+                     FROM 'completed')) AS settled
+    FROM workers w2
+    JOIN pull_requests p ON p.state = 'open' AND (
+        p.worker_id = w2.id OR p.id IN (
+            SELECT j.pull_request_id FROM work_records j
+            WHERE j.worker_id = w2.id AND j.finished_at IS NULL
+              AND j.pull_request_id IS NOT NULL))
 )
 SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        w.parent_id, w.level,
@@ -385,7 +460,67 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        w.exit_state,
        mv.stale,
        CASE WHEN mv.stale THEN mv.last_movement END AS stale_since,
-       mv.last_movement
+       mv.last_movement,
+       CASE
+           WHEN w.standing <> 'open' THEN NULL
+           WHEN w.direction_relay_id IS NOT NULL THEN 'direction'
+           WHEN EXISTS (
+               SELECT 1 FROM resource_queue q
+               WHERE q.worker_id = w.id
+                 AND q.state IN ('queued', 'started'))
+               THEN 'host-queue'
+           WHEN EXISTS (
+               SELECT 1 FROM worker_prs wp
+               WHERE wp.worker_id = w.id AND NOT wp.settled)
+               THEN 'ci'
+           WHEN EXISTS (
+               SELECT 1 FROM worker_prs wp
+               WHERE wp.worker_id = w.id AND wp.settled)
+               THEN 'merge'
+           ELSE 'local-course'
+       END AS quiet_kind,
+       CASE
+           WHEN w.standing <> 'open' THEN NULL
+           WHEN w.direction_relay_id IS NOT NULL
+               THEN 'relay entry ' || w.direction_relay_id
+           WHEN EXISTS (
+               SELECT 1 FROM resource_queue q
+               WHERE q.worker_id = w.id
+                 AND q.state IN ('queued', 'started'))
+               THEN (
+                   SELECT q.queue || ' queue'
+                          || COALESCE(', ' || NULLIF(q.kind, ''), '')
+                          || ', ' || q.state
+                   FROM resource_queue q
+                   WHERE q.worker_id = w.id
+                     AND q.state IN ('queued', 'started')
+                   ORDER BY q.queued_at DESC LIMIT 1)
+           WHEN EXISTS (
+               SELECT 1 FROM worker_prs wp
+               WHERE wp.worker_id = w.id AND NOT wp.settled)
+               THEN (
+                   SELECT r2.owner || '/' || r2.name || '#' || wp.number
+                   FROM worker_prs wp
+                   JOIN repositories r2 ON r2.id = wp.repository_id
+                   WHERE wp.worker_id = w.id AND NOT wp.settled
+                   ORDER BY wp.updated_at DESC NULLS LAST LIMIT 1)
+           WHEN EXISTS (
+               SELECT 1 FROM worker_prs wp
+               WHERE wp.worker_id = w.id AND wp.settled)
+               THEN (
+                   SELECT r2.owner || '/' || r2.name || '#' || wp.number
+                   FROM worker_prs wp
+                   JOIN repositories r2 ON r2.id = wp.repository_id
+                   WHERE wp.worker_id = w.id AND wp.settled
+                   ORDER BY wp.updated_at DESC NULLS LAST LIMIT 1)
+           ELSE COALESCE(NULLIF(w.current_item, ''), (
+               SELECT r2.owner || '/' || r2.name || '#' || i.number
+               FROM work_records j
+               JOIN issues i ON i.id = j.issue_id
+               JOIN repositories r2 ON r2.id = i.repository_id
+               WHERE j.worker_id = w.id AND j.finished_at IS NULL
+               ORDER BY j.started_at DESC LIMIT 1), '')
+       END AS quiet_object
 FROM workers w
 JOIN roots r ON r.worker_id = w.id
 JOIN workers d ON d.id = r.desk_id
