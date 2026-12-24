@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "2b26d5f2205e1590009e30095a3d3111944c47143602c9471a479b27b3cd8c3f"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1515432,
+    "raises": [
+      {
+        "from": null,
+        "to": 1497149,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 1497149,
+        "to": 1515432,
+        "reason": "GR #1900: the word-ban check \u2014 its module, manual section, and wiring grew the prove component and docs/prove.md past their recorded claims",
+        "issue": "#1900"
+      }
+    ]
+  }
+}
