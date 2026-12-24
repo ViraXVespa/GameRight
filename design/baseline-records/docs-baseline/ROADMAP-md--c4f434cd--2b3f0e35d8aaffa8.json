@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "ROADMAP.md"
+  },
+  "after": [
+    "f2b148e33671443d54e06a4e820dc15ef07d3766495121cd43aea402ef9d3088"
+  ],
+  "entry": {
+    "path": "ROADMAP.md",
+    "bytes": 44933,
+    "raises": [
+      {
+        "from": null,
+        "to": 44933,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

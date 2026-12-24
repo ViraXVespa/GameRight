@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "doors"
+  },
+  "after": [
+    "8ae329e40d87291a7554986ddd1263610a45c1056dc5007b97c006e2cfe5ae8e"
+  ],
+  "entry": {
+    "component": "doors",
+    "bytes": 73899,
+    "raises": [
+      {
+        "from": null,
+        "to": 73899,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}
