@@ -278,7 +278,8 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
-from . import claiming, domainassign, domainshadow, domainwake
+from . import (claiming, domainassign, domainorder,
+               domainshadow, domainwake)
 from .domainwrite import DOMAIN_CHANNEL, domain_payload
 
 #: The design's channels the consumers stand on: the
@@ -1118,7 +1119,18 @@ class RefillConsumer(WakeReread):
     against the cycle's outcome in the outcome's own
     act — see :mod:`domainshadow`. Standing it down is
     the experiment's own act (the name set to None);
-    the loop's seating never reads the computation."""
+    the loop's seating never reads the computation.
+
+    The house order judges the same cycle (GR #1558):
+    the standing order that scopes the freed seat's
+    desk, read at draw time from the board record it
+    stands on — see :mod:`domainorder` — judges the
+    draw's pick beside readiness and the reserve, and
+    a pick it excludes stands unfilled with the order
+    as its named leg. The order is a judgment among
+    this consumer's own, not a draw behaviour: the
+    draw and the shadow computation stand untouched
+    by it."""
 
     CHANNELS = (DOMAIN,)
 
@@ -1412,6 +1424,26 @@ class RefillConsumer(WakeReread):
                 {"grouping_ref": umbrella_ref,
                  "grouping_issue_id": grouping.umbrella_id})
             return
+        order = domainorder.standing_order(self.db, desk)
+        if order is not None:
+            exclusion = domainorder.excluded_by(
+                self.db, order, grouping)
+            if exclusion is not None:
+                order_ref = self._member_ref(
+                    order.repository_id, order.issue_number)
+                self._unfilled(
+                    result, desk, freed, source_key, "order",
+                    f"{freed['name']}'s seat stands unfilled: "
+                    f"the grouping {umbrella_ref} stands "
+                    f"outside the pool the standing order "
+                    f"{order_ref} constrains seating to — "
+                    f"{exclusion}; the order is the reason, "
+                    f"and the seat takes nothing past it",
+                    {"grouping_ref": umbrella_ref,
+                     "grouping_issue_id": grouping.umbrella_id,
+                     "order_ref": order_ref,
+                     "order_issue_id": order.issue_id})
+                return
         open_count = len(grouping.open_members)
         if (grouping.seat_cap is not None
                 and grouping.holds < grouping.seat_cap

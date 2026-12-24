@@ -1,0 +1,58 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/signal.md"
+  },
+  "after": [
+    "9fb05c865b12ae7812f779692de81c8434f11bfdf00962e4a9cbb70bcc68be03"
+  ],
+  "entry": {
+    "path": "docs/signal.md",
+    "bytes": 160152,
+    "raises": [
+      {
+        "from": null,
+        "to": 154532,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      },
+      {
+        "from": null,
+        "to": 146297,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 146297,
+        "to": 148794,
+        "reason": "Grouping A slice growth: the wake surface's module, suite and manual sections, and the checks-carriage cure",
+        "issue": "#1855"
+      },
+      {
+        "from": 148794,
+        "to": 153082,
+        "reason": "The writers slice's three builds carry their manual accounts in docs/signal.md \u2014 the documents' ingestion, the silent-end cure, and the grokdriver conformance sections are the builds' own documentation, landed with the code they document.",
+        "issue": "#1887"
+      },
+      {
+        "from": 153082,
+        "to": 154532,
+        "reason": "Grouping #1905 slice: boardstate declarations pass and the signal.md conventions record (GR #1517, #1564, #1559)",
+        "issue": "#1905"
+      },
+      {
+        "from": 154532,
+        "to": 157405,
+        "reason": "GR #1926's slice adds the shadow machinery module and its suite, each standing over the cap as the domain modules stand",
+        "issue": "#1926"
+      },
+      {
+        "from": 157405,
+        "to": 160152,
+        "reason": "GR #1558 house order: domainorder module, standing_orders view, consumer judgment, its tests and manual",
+        "issue": "#1935"
+      }
+    ]
+  }
+}

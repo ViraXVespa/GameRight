@@ -654,6 +654,68 @@ JOIN issues m ON m.parent_id = u.id
 GROUP BY u.id, r.owner, r.name""",
     ),
     (
+        # The house order's standing form (GR #1558):
+        # an order is a board-authored record — an
+        # issue carrying triage's house-order label —
+        # and this view derives its terms one-way from
+        # that record, as standing_groupings derives a
+        # grouping's: the pool it constrains seating to
+        # (the board labels its pool: labels name), the
+        # desks it scopes (an empty scope is the
+        # house), its named exceptions, the board
+        # labels whose emptying lifts it, its mechanics
+        # read off its body's field line, and whether
+        # it stands — open, and no lift label it names
+        # standing emptied. Its own closing is the
+        # other lift and reads the same way: a closed
+        # order does not stand. No order is authored in
+        # this layer; the view derives, and the board
+        # remains the one source of truth.
+        "standing_orders",
+        """CREATE OR REPLACE VIEW standing_orders AS
+SELECT o.id, o.repository_id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       o.number, o.title, o.state,
+       COALESCE((
+           SELECT array_agg(substr(l.label, 6) ORDER BY l.label)
+           FROM issue_labels l
+           WHERE l.issue_id = o.id AND l.label LIKE 'pool:%'
+       ), '{}'::text[]) AS pool,
+       COALESCE((
+           SELECT array_agg(substr(l.label, 7) ORDER BY l.label)
+           FROM issue_labels l
+           WHERE l.issue_id = o.id AND l.label LIKE 'scope:%'
+       ), '{}'::text[]) AS scope,
+       COALESCE((
+           SELECT array_agg(substr(l.label, 8) ORDER BY l.label)
+           FROM issue_labels l
+           WHERE l.issue_id = o.id AND l.label LIKE 'except:%'
+       ), '{}'::text[]) AS exceptions,
+       COALESCE((
+           SELECT array_agg(substr(l.label, 6) ORDER BY l.label)
+           FROM issue_labels l
+           WHERE l.issue_id = o.id AND l.label LIKE 'lift:%'
+       ), '{}'::text[]) AS lift,
+       (regexp_match(o.body,
+           '(?m)^Mechanics:[[:space:]]*([A-Za-z0-9-]+)'))[1]
+           AS mechanics,
+       lower(o.sys_period) AS authored_at,
+       (o.state = 'open' AND NOT EXISTS (
+           SELECT 1 FROM issue_labels l
+           WHERE l.issue_id = o.id AND l.label LIKE 'lift:%'
+             AND NOT EXISTS (
+                 SELECT 1 FROM issues i2
+                 JOIN issue_labels l2 ON l2.issue_id = i2.id
+                 WHERE i2.state = 'open'
+                   AND l2.label = substr(l.label, 6))
+       )) AS standing
+FROM issues o
+JOIN repositories r ON r.id = o.repository_id
+WHERE EXISTS (
+    SELECT 1 FROM issue_labels l
+    WHERE l.issue_id = o.id AND l.label = 'house-order')""",
+    ),
+    (
         "standing_triggers",
         """CREATE OR REPLACE VIEW standing_triggers AS
 SELECT t.id, t.name, t.config, t.last_success_at,
@@ -755,7 +817,12 @@ LEFT JOIN repositories r ON r.id = a.repository_id""",
         # runtime's own seat-spawning, which the house
         # cannot wrap from inside — an open row with no
         # sign of life, noticed by reading, as the card's
-        # split states.
+        # split states. The order's branch stands beside
+        # them (GR #1558): a Job standing open, opened
+        # inside a standing order's window, naming work
+        # outside its pool — nonconformance as a
+        # derivation over the standing state, in the
+        # same noticing form.
         "standing_conditions",
         """CREATE OR REPLACE VIEW standing_conditions AS
 SELECT 'stale-claim' AS condition, 'issues' AS "table",
@@ -861,7 +928,37 @@ SELECT 'died-unexpectedly', 'workers', w.id, w.name,
        mv.last_movement
 FROM workers w
 JOIN standing_worker_movements mv ON mv.worker_id = w.id
-WHERE w.standing = 'open' AND mv.stale""",
+WHERE w.standing = 'open' AND mv.stale
+UNION ALL
+SELECT 'order-nonconformance', 'work_records', j.id, w.name,
+       'the worker ' || w.name || ' stands seated on ' ||
+       r.owner || '/' || r.name || '#' || i.number ||
+       ' — work outside the pool of the standing order ' ||
+       ro.owner || '/' || ro.name || '#' || o.number ||
+       ' (the pool: ' || (
+           SELECT string_agg(p, ', ' ORDER BY p)
+           FROM unnest(o.pool) AS p) ||
+       '), opened inside its window',
+       j.started_at
+FROM work_records j
+JOIN workers w ON w.id = j.worker_id
+JOIN issues i ON i.id = j.issue_id
+JOIN repositories r ON r.id = i.repository_id
+JOIN standing_orders o ON o.standing
+JOIN repositories ro ON ro.id = o.repository_id
+WHERE j.finished_at IS NULL
+  AND j.started_at >= o.authored_at
+  AND cardinality(o.pool) > 0
+  AND (cardinality(o.scope) = 0 OR j.desk = ANY(o.scope))
+  AND NOT (j.desk = ANY(o.exceptions))
+  AND NOT EXISTS (
+      SELECT 1 FROM issue_labels l
+      WHERE l.label = ANY(o.pool)
+        AND l.issue_id IN (i.id, i.parent_id))
+  AND NOT EXISTS (
+      SELECT 1 FROM issue_labels l
+      WHERE l.label = ANY(o.exceptions)
+        AND l.issue_id IN (i.id, i.parent_id))""",
     ),
     (
         # The noticing's other half: the reconciler's
@@ -1002,6 +1099,7 @@ PANELS: tuple[tuple[str, str, str], ...] = (
     for name, key in (
         ("standing_issues", "id"),
         ("standing_groupings", "id"),
+        ("standing_orders", "id"),
         ("standing_pull_requests", "id"),
         ("standing_triggers", "id"),
         ("standing_flag_stops", "id"),
