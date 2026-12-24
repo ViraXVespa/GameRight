@@ -103,6 +103,36 @@ mechanical classes are corrected in place by the same
 hands, and a conflict that is not mechanical flags to
 the holder through the act, so the holder is woken with
 the conflict named either way.
+
+Beside the verdict also rides the stale-course
+condition (issue #1929): a settled-red PR whose failing
+checks speciate — each from its own lines, never its
+name alone — as the generated/baseline staleness class
+alone: the baselines judge's refusals and forked record
+chains, generated surfaces standing behind their
+sources, the catalogs class of stale derived content,
+the size checks' moved ratchets. That red is wider
+than the generated-stale condition's one named check
+(the specimen's red spanned four checks carrying two
+grounds), and no fact the check runs carry speciates
+it, so, like the label-staleness condition, it is
+completed by a read: the speciation read
+(``note_stale_course``), the course command's own
+reading of every failing check's lines against the
+staleness tells, noted through the course's door. A
+head the reconciler itself produced is excluded: its
+red already flags as red-on-reconciled, and the act
+never answers its own product. The transition is the
+reconciler's trigger in its course form (``watch
+reconcile-course``): the act serves it with the
+registry regeneration on every act, the verify read
+over the composed tree, and the course's re-proof of
+the failing checks' local forms before anything
+pushes — a speciation the re-proof overturns (a real
+defect standing under the staleness) stops the course
+with nothing pushed. Surface and trigger only, here
+as everywhere in the watcher: the cure is the
+reconcile act's, never the watcher's.
 """
 from __future__ import annotations
 
@@ -152,6 +182,15 @@ WAITING_CONFLICTED_REMEDY = (
     "the verify read, pushes, and lets a fresh CI round "
     "settle on the reconciled head"
 )
+STALE_COURSE = "stale-course"
+STALE_COURSE_TITLE = "red, staleness alone: main moved"
+STALE_COURSE_REMEDY = (
+    "the reconciler merges the base branch in, regenerates "
+    "the generated surfaces over the merged tree, re-derives "
+    "the baselines at landing, re-proves the failing checks' "
+    "local forms over the composed tree, pushes, and lets a "
+    "fresh CI round settle on the reconciled head"
+)
 # The flag — reserved for valid issues (the Author's
 # amendment, 2026-12-14): the routine main-moved case is
 # reconciled by the system and never flagged; a flag
@@ -163,6 +202,7 @@ FLAG_RED_ON_RECONCILED = "red-on-reconciled"
 FLAG_BASELINE_BEYOND_GROWTH = "baseline-beyond-growth"
 FLAG_REPEATED_FAILURE = "repeated-reconciliation-failure"
 FLAG_GENERATED_STILL_STALE = "generated-still-stale"
+FLAG_COURSE_DEFECT = "course-defect"
 # What clears a beyond-growth flag, standing on the
 # flag record itself (issue #701): the check's expected
 # remedy, named where the refusal fires — the raise is
@@ -293,6 +333,7 @@ def new_state() -> dict:
         "mergeable": {},
         "label_stale": {},
         "base_fact": {},
+        "stale_course": {},
         "reconciled": [],
         "reconcile_failures": {},
         "main": {},
@@ -461,6 +502,36 @@ def base_fact_for(state: dict, repo: str, pr: int, sha: str) -> dict | None:
     return fact
 
 
+def note_stale_course(state: dict, repo: str, pr: int, sha: str, failing: list) -> None:
+    """Record one speciation read for one PR (issue
+    #1929): at head ``sha``, every failing check in
+    ``failing`` — each ``{name, species, tests}``, the
+    species the read named from the check's own lines
+    and the board-named failing tests it carried —
+    speciated as the staleness class. The read is the
+    course command's own (``watchcourse.speciate``):
+    a check whose lines no staleness tell names never
+    stands in this list, because the read that met it
+    stopped the course before any note was taken. A
+    read is a definite answer for its head; a read at
+    another head answers nothing about this one."""
+    state.setdefault("stale_course", {})[f"{repo}|{int(pr)}"] = {
+        "sha": sha or "",
+        "failing": list(failing),
+    }
+
+
+def stale_course_for(state: dict, repo: str, pr: int, sha: str) -> list | None:
+    """The speciated failing set a read recorded for
+    ``sha``, or None when no read stands for that
+    head — the read has not run, or ran at another
+    head."""
+    fact = (state.get("stale_course") or {}).get(f"{repo}|{int(pr)}")
+    if not fact or not sha or fact.get("sha") != sha:
+        return None
+    return fact.get("failing") or []
+
+
 def _label_stale_transition(state, entry, sha, source, now) -> list[dict]:
     """The named transition — "entry label stale: the
     chain moved" — as its own event record, or nothing.
@@ -563,6 +634,62 @@ def _generated_stale_transition(state, entry, sha, verdict, source, now) -> list
             "remedy": GENERATED_STALE_REMEDY,
             "base_head": base_head,
             "merge_base": merge_base,
+            "destination": entry["destination"],
+            "source": source,
+            "fired_at": _iso(now),
+        }
+    ]
+
+
+def _stale_course_transition(state, entry, sha, source, now) -> list[dict]:
+    """The named transition — "red, staleness alone:
+    main moved" — as its own event record, or nothing
+    (issue #1929). It fires when two facts stand
+    together for a head: the red verdict stands fired
+    for it, and a speciation read recorded for the
+    head names every failing check as the staleness
+    class, each speciated from its own lines. Unlike
+    the green-unmergeable pair, the read completes the
+    condition on its own, so the read's door (``watch
+    reconcile-course``) is the trigger — no settle path
+    fires it, because no delivery carries the
+    speciation. A head the reconciler produced is
+    excluded: its red flags as red-on-reconciled beside
+    the verdict, and the act never answers its own
+    product. Dedup is per (repo, pr, head, condition):
+    a re-read at the same head fires nothing; a new
+    head is a new condition and is speciated afresh.
+    The event names each failing check and the species
+    its lines carried — surface and trigger only: the
+    cure is the reconcile act's in its course form,
+    never the watcher's."""
+    repo, pr = entry["repo"], int(entry["pr"])
+    if not sha:
+        return []
+    if f"{repo}|{pr}|{sha}|red" not in state["fired"]:
+        return []
+    failing = stale_course_for(state, repo, pr, sha)
+    if not failing:
+        return []
+    if sha in reconciled_shas(state, repo, pr):
+        return []
+    key = f"{repo}|{pr}|{sha}|{STALE_COURSE}"
+    if key in state["fired"]:
+        return []
+    state["fired"].append(key)
+    return [
+        {
+            "kind": EVENT_KIND,
+            "version": EVENT_VERSION,
+            "repo": repo,
+            "pr": pr,
+            "head_sha": sha,
+            "verdict": "red",
+            "mergeable": mergeable_for(state, repo, pr, sha),
+            "transition": STALE_COURSE,
+            "title": STALE_COURSE_TITLE,
+            "remedy": STALE_COURSE_REMEDY,
+            "failing": failing,
             "destination": entry["destination"],
             "source": source,
             "fired_at": _iso(now),

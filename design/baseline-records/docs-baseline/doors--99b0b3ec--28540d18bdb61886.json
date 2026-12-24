@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "doors"
+  },
+  "after": [
+    "1957ceacb14fce0e980bf1d4a484e4b85feea7252a055407f7ed4e4b1693b6e5",
+    "faee5ed9236d4e4dec956b5fbb111213ca7b3ae9c482d1659d883e71e3d92677"
+  ],
+  "entry": {
+    "component": "doors",
+    "bytes": 73800,
+    "raises": [
+      {
+        "from": null,
+        "to": 73899,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 73800,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

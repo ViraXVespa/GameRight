@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/watchverdict.py"
+  },
+  "after": [
+    "2218cc31f0327744fc5f001a296f6074047cf2548dcd569a0e310b18c178ac4d",
+    "5be6976f0ded02971a727a16f212894bc393ccaea5c109d6c49945a4bea5a913"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/watchverdict.py",
+    "bytes": 44615,
+    "raises": [
+      {
+        "from": null,
+        "to": 39207,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 39207,
+        "to": 44615,
+        "reason": "GR #1929's stale-course build: the new watchcourse module and the course growth in watchact/watchverdict (file-cap), docs/watch.md's course section and the regenerated component guides (docs-size)",
+        "issue": "#1929"
+      },
+      {
+        "from": null,
+        "to": 39207,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

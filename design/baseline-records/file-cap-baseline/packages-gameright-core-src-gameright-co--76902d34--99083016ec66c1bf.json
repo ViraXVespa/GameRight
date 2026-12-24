@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statusdoors.py"
+  },
+  "after": [
+    "fcf58fefb59c41ca5d54ea72a87bbe1f859fdb00126b48a7e42a48199bd48e5a"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/statusdoors.py",
+    "bytes": 24493,
+    "raises": [
+      {
+        "from": null,
+        "to": 24493,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

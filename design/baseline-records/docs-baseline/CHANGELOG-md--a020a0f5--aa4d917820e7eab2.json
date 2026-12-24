@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "CHANGELOG.md"
+  },
+  "after": [
+    "37257c59b8aab7a51272667d20b88c398e925370ad783509efe1dbb102e5d5c4"
+  ],
+  "entry": {
+    "path": "CHANGELOG.md",
+    "bytes": 915854,
+    "raises": [
+      {
+        "from": null,
+        "to": 915854,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

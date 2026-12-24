@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap_doors.py"
+  },
+  "after": [
+    "3edd4a8991cb1e3c6970f8750d456dde485ee99d031e92557df8785f199277d7"
+  ],
+  "entry": null
+}

@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/mcpparity.py"
+  },
+  "after": [
+    "df7f89eaf84c5206ae38e02919e98d4a7ccd02578136fc5041f52c06cf492929"
+  ],
+  "entry": null
+}

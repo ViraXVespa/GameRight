@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/scaffold.py"
+  },
+  "after": [
+    "e5ec8ceb3cc44539a7d18077f2be188b72b65a94bf3520e602a3f655f649c342"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/scaffold.py",
+    "bytes": 25773,
+    "raises": [
+      {
+        "from": null,
+        "to": 25773,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

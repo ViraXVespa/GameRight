@@ -316,6 +316,7 @@ CLASS: dict[str, Entry] = {
         "The watch reconcile surface", "its watch-state writes"
     ),
     "watch reconcile-act": _handler(STAND_DOWN),
+    "watch reconcile-course": _handler(STAND_DOWN),
     "watch register": _down(
         "The watch register surface", "its watch registration"
     ),

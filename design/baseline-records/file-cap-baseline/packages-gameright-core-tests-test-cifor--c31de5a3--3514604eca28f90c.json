@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_ciform.py"
+  },
+  "after": [
+    "8f32375d5fef9a1c1bb367e41fd75efd2f8cedfbaaaf4ae0eb2926a6e87bdb0e"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_ciform.py",
+    "bytes": 31953,
+    "raises": [
+      {
+        "from": null,
+        "to": 31953,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

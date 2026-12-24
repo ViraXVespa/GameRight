@@ -1,0 +1,59 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "a0ac1293530bdd811c08b529b58eb3de8dc8dd9e5a966bcd2aa3dce767b6a137",
+    "f1b2afc75d548481ec52cc3d0282295a600fb70420bfd3deb332e5028a20a6df"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 5344782,
+    "raises": [
+      {
+        "from": null,
+        "to": 3390992,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 3273884,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 3273884,
+        "to": 3307548,
+        "reason": "GR #1924's merge-up over GR #1927's landing (PR #1936): the chain slice's growth on the merged tree, banked in the act that merges it",
+        "issue": "#1924"
+      },
+      {
+        "from": 3273884,
+        "to": 3305118,
+        "reason": "GR #1558 house order: the merge-up's composed growth under the grouping",
+        "issue": "#1935"
+      },
+      {
+        "from": 3307548,
+        "to": 3338782,
+        "reason": "GR #1558 house order: the second merge-up's composed growth under the grouping",
+        "issue": "#1935"
+      },
+      {
+        "from": 3338782,
+        "to": 3390992,
+        "reason": "GR #1558 house order: the third merge-up's composed growth under the grouping",
+        "issue": "#1935"
+      },
+      {
+        "from": 3390992,
+        "to": 5344782,
+        "reason": "GR #1929's stale-course build: the new watchcourse module and the course growth in watchact/watchverdict (file-cap), docs/watch.md's course section and the regenerated component guides (docs-size)",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

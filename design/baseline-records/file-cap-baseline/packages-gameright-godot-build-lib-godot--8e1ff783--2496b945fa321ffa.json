@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-godot/build/lib/godot_qa/dupes.py"
+  },
+  "after": [
+    "1b660c58e3c49c0b370941bd6b2467b054dd33af08e407b91b6093cddb53d852"
+  ],
+  "entry": null
+}

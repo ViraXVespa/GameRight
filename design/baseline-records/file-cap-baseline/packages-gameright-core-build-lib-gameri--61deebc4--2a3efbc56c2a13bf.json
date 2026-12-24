@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/routegen.py"
+  },
+  "after": [
+    "abbba022a4b5854247321818df549e733e966ed36dd5aa1c96d21e5631de5b45"
+  ],
+  "entry": null
+}

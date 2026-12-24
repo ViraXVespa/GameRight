@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "README.md"
+  },
+  "after": [
+    "41db25f601796a7ef9e063c07b6c4d1deeda24f292d86bf0c4017a68ce5fdcb7",
+    "9e86833c23b5e927e605dfad9289288fd9c1a4ac61a01125c321216d3e819c45"
+  ],
+  "entry": {
+    "path": "README.md",
+    "bytes": 16991,
+    "raises": [
+      {
+        "from": null,
+        "to": 16991,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 16998,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}
