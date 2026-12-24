@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/statefold.py"
+  },
+  "after": [
+    "3d81ab82f182c76bfb5f9f193d8209b04282a742830e558f08fb053dd5e06e47"
+  ],
+  "entry": null
+}

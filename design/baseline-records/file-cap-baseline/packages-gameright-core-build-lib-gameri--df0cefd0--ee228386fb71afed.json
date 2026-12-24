@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/statusdoors.py"
+  },
+  "after": [
+    "7368d4ba1028a9f27b8ed10084f63f7328c6d6d7e187f8f86a8b5124b03d27dd"
+  ],
+  "entry": null
+}

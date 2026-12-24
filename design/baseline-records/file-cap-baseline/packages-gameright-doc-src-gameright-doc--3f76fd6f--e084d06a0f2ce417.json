@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/tunables.py"
+  },
+  "after": [
+    "f55c0ae781edde4490980d4f314d7e831952d8b9253e20ac05e0ca9f4e3aa6b8"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/tunables.py",
+    "bytes": 21780,
+    "raises": [
+      {
+        "from": null,
+        "to": 21780,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

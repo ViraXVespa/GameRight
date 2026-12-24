@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/caseledger.py"
+  },
+  "after": [
+    "bafedbd2582604c09936ae248f629bd093f3e3afea7bbe5d06fb7c35f67cff4e"
+  ],
+  "entry": null
+}
