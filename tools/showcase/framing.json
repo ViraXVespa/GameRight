@@ -349,6 +349,9 @@
     "prove mcp-parity": {
       "examples": ["prove-mcp-parity"]
     },
+    "prove word-ban": {
+      "examples": ["prove-word-ban"]
+    },
     "prove prove": {
       "produces": "Reads the change set, names the checks it picked and why, runs them, and ends in one verdict for the whole diff."
     },
