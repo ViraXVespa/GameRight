@@ -11,6 +11,12 @@ banks under it, the raise recorded.
 A claim standing inside its band (issue #924) derives the
 same way: the merged file is judged against the greatest
 size any version claimed for it, not against the cap.
+
+The component tier's two-sided growth (issue #1286): two
+branches grow different files of one component, the merged
+total beyond either side's recorded total — the rise the
+claims' per-file records cover composes unattended, and a
+rise they do not cover still refuses.
 """
 import json
 import subprocess
@@ -172,6 +178,141 @@ class LandingModeTests(unittest.TestCase):
             [{"from": 150, "to": 260,
               "reason": "the merge combined growth", "issue": "#735"}],
         )
+
+    def test_two_sided_component_growth_derives_unattended(self):
+        # Issue #1286's specimen, reduced: two branches grow
+        # different files of one component from a shared
+        # ancestor, each growth banked under its pair; the
+        # merged tree's component total is the ancestor plus
+        # both growths, beyond either side's recorded total.
+        # Every byte of the rise stands in the claims'
+        # per-file records, so the derivation composes it
+        # with no pair of its own: the component record
+        # carries the union of the two sides' recorded
+        # raises and no synthesized one, and the composed
+        # baseline stands as a fixed point.
+        write(
+            self.root,
+            "design/routes.yaml",
+            "code_roots: [src]\n"
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    limit: 100\n"
+            "file_components:\n"
+            "  core:\n"
+            "    paths: [src/*]\n",
+        )
+        sized(self.root, "src/a.py", 150)
+        sized(self.root, "src/b.py", 100)
+        saved = file_cap(self.root, save_baseline=CAP)
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        self._commit_all("base: core banked at 250")
+        self._git("checkout", "-b", "branch-a")
+        sized(self.root, "src/a.py", 200)
+        saved = file_cap(
+            self.root, save_baseline=CAP,
+            allow_raise=("alpha growth", "#111"),
+        )
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        self._commit_all("branch A: a.py grows, core at 300")
+        self._git("checkout", "main")
+        self._git("checkout", "-b", "branch-b")
+        sized(self.root, "src/b.py", 160)
+        saved = file_cap(
+            self.root, save_baseline=CAP,
+            allow_raise=("beta growth", "#222"),
+        )
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        self._commit_all("branch B: b.py grows, core at 310")
+        self._git("checkout", "main")
+        self._git("merge", "--no-ff", "-m", "land A", "branch-a")
+        self._git("checkout", "branch-b")
+        self._git(
+            "merge", "--no-commit", "--no-ff", "main", check=False
+        )
+        found = baselines_report(
+            self.root, save=True, landing_with="MERGE_HEAD"
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["file_cap"], "banked")
+        data = json.loads((self.root / CAP).read_text(encoding="utf-8"))
+        core = next(r for r in data if r.get("component") == "core")
+        self.assertEqual(core["bytes"], 360)
+        raises = sorted(
+            (r["from"], r["to"], r["issue"]) for r in core["raises"]
+        )
+        self.assertEqual(
+            raises,
+            [(250, 300, "#111"), (250, 310, "#222")],
+        )
+        self._commit_all("land B: baseline derived at landing")
+        landed = (self.root / CAP).read_bytes()
+        again = baselines_report(
+            self.root, save=True, landing_with="HEAD"
+        )
+        self.assertEqual(again.status, "PASS", again.lines)
+        self.assertEqual((self.root / CAP).read_bytes(), landed)
+
+    def test_uncovered_component_rise_still_refuses(self):
+        # The other side of #1286's line: a component rise
+        # the claims do not cover — here an unrecorded
+        # member grown on the merged tree alone, beyond the
+        # share it held in the fullest claim's total —
+        # refuses for a pair exactly as before.
+        write(
+            self.root,
+            "design/routes.yaml",
+            "code_roots: [src]\n"
+            "file_types:\n"
+            "  python:\n"
+            "    extensions: [.py]\n"
+            "    limit: 100\n"
+            "file_components:\n"
+            "  core:\n"
+            "    paths: [src/*]\n",
+        )
+        sized(self.root, "src/a.py", 150)
+        sized(self.root, "src/b.py", 100)
+        saved = file_cap(self.root, save_baseline=CAP)
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        self._commit_all("base: core banked at 250")
+        self._git("checkout", "-b", "branch-a")
+        sized(self.root, "src/a.py", 200)
+        saved = file_cap(
+            self.root, save_baseline=CAP,
+            allow_raise=("alpha growth", "#111"),
+        )
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        self._commit_all("branch A: a.py grows, core at 300")
+        self._git("checkout", "main")
+        self._git("checkout", "-b", "branch-b")
+        sized(self.root, "src/b.py", 160)
+        saved = file_cap(
+            self.root, save_baseline=CAP,
+            allow_raise=("beta growth", "#222"),
+        )
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        self._commit_all("branch B: b.py grows, core at 310")
+        self._git("checkout", "main")
+        self._git("merge", "--no-ff", "-m", "land A", "branch-a")
+        self._git("checkout", "branch-b")
+        self._git(
+            "merge", "--no-commit", "--no-ff", "main", check=False
+        )
+        sized(self.root, "src/c.py", 50)
+        refused = baselines_report(
+            self.root, save=True, landing_with="MERGE_HEAD"
+        )
+        self.assertEqual(refused.status, "FAIL", refused.lines)
+        self.assertEqual(refused.fields["file_cap"], "refused")
+        self.assertTrue(
+            any("component core would rise" in line
+                for line in refused.lines),
+            refused.lines,
+        )
+        standing = (self.root / CAP).read_text(encoding="utf-8")
+        self.assertIn("<<<<<<<", standing)
 
     def test_band_claim_derives_at_landing_under_the_pair(self):
         # Issue #924: the claim stands inside the band — 420

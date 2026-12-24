@@ -414,6 +414,45 @@ declaration that cannot be read, or that stands
 defective, refuses a governed serve, its problem
 named, as an unreadable mode file does.
 
+The fifth setting is `scenario` (issue #1444),
+governing `install-and-adopt`. Its values are the
+scenario profiles — `shared` and `solo` —
+recorded in the tree's scenario block in
+`SETUP_NOTES.md` and read through the scenario
+machinery's own reader: the adoption text past
+the scenario decision is served in the recorded
+scenario's form, the shared form naming its
+coordination checks outright, the solo form
+carrying none of them. A tree recording no
+scenario stands at the solo form — the core-only
+behaviour every reader already gives a
+profileless tree. The decision step itself stands
+in every form: it is where the scenario is chosen
+and recorded, and the render governs only what
+stands past it.
+
+The sixth and seventh settings are the status
+settings (issue #1445), governing
+`render-status-report`: `status_mode`, whose
+values are the status watch's output modes —
+`rolling` and `archive` — and `status_route`,
+whose values are `packet` and `wired`. Both read
+the tree's status config at `design/status.yaml`
+through the packet machinery's own parser, so
+the render reads the watch's declarations where
+the watch already states them: the mode shapes
+where the packet file a run writes stands, and a
+checkpoint declared for the watch wires the
+report's route — `gameright status report` runs
+the packet and renders the template — where no
+checkpoint stands declared, the packet route's
+steps are the text. A tree with no status config
+stands at the defaults, rolling and packet, the
+packet machinery's own fallthroughs; a config
+that cannot be read refuses a governed serve,
+its problem named, as an unreadable scenario
+block does.
+
 A governed text's stored form carries every form its
 settings can shape, so the size budgets judge it on
 its renders: at the store's load, every render the

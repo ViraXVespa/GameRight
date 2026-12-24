@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/tests/test_ciprovision.py"
+  },
+  "after": [
+    "d1edef2d8eb7c84355b6146e5091c98bdb9cd5541e027b86b85c1c61e17e1a0b"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_ciprovision.py",
+    "bytes": 34732,
+    "raises": [
+      {
+        "from": null,
+        "to": 24009,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 24009,
+        "to": 34732,
+        "reason": "the slice's own growth: statusreport.py and its test grow by the wired report's By Door render; test_skills.py grows by the skills' job-address pinning test",
+        "issue": "#1906"
+      }
+    ]
+  }
+}

@@ -114,6 +114,20 @@ standing or falling together as the claim pair does.
 The wake itself is no row: it is the NOTIFY the
 occasioning write fires on the wake channel, and the
 row is the record the wake ends in.
+
+The shadow amendment (GR #1187, slice S1 under
+GR #1925) joins in the same forms:
+``assignment_shadow``, one row per shadow computation
+of the assignment record — the would-be seating a
+named draw behaviour computed under a savepoint it
+rolled back, or the leg it stood on, the pair
+standing or falling together as the claim pair does —
+and the grading the row's second half carries when
+it lands, its triple standing or falling together
+likewise. The row is written once and graded once,
+so the twin stands beside it: the grading is an
+update, and the computation as first written is the
+twin's record.
 """
 
 from __future__ import annotations
@@ -598,6 +612,50 @@ TABLES: tuple[TableSpec, ...] = (
         ),
         "twin": False,
     },
+    {
+        # The assignment record's shadow half (GR
+        # #1187, slice S1): one row per shadow
+        # computation — a named draw behaviour's
+        # would-be seating, computed by the refill
+        # consumer at a finish it answers, under a
+        # savepoint it always rolled back, so no claim,
+        # worktree, Job, or delivery of the computation
+        # stands anywhere; the row is the computation's
+        # only standing write. The pick and the leg
+        # stand or fall together, as the claim pair
+        # does: a seating's account in the pick, or the
+        # leg in the assignment act's own vocabulary
+        # with the member it names. The grading is the
+        # row's second half, landed against the next
+        # seating that stands for the desk: its class,
+        # its words, and its moment, the triple
+        # standing or falling together likewise. The
+        # grading updates the row, so the twin stands
+        # beside it, as it stands beside every row the
+        # layer rewrites.
+        "name": "assignment_shadow",
+        "columns": (
+            ("id", _IDENTITY),
+            ("experiment", "TEXT NOT NULL"),
+            ("desk", "TEXT NOT NULL DEFAULT ''"),
+            ("freed_worker_id", "BIGINT REFERENCES workers(id)"),
+            ("seat_worker_id", "BIGINT REFERENCES workers(id)"),
+            ("grouping_issue_id", "BIGINT REFERENCES issues(id)"),
+            ("member_issue_id", "BIGINT REFERENCES issues(id)"),
+            ("pick", "JSONB"),
+            ("leg", "TEXT"),
+            ("computed_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("grade", "TEXT"),
+            ("grade_detail", "TEXT NOT NULL DEFAULT ''"),
+            ("graded_at", "TIMESTAMPTZ"),
+            ("sys_period", _PERIOD),
+        ),
+        "constraints": (
+            "CHECK (num_nonnulls(pick, leg) = 1)",
+            "CHECK ((grade IS NULL) = (graded_at IS NULL))",
+        ),
+        "twin": True,
+    },
 )
 
 #: Every live table's name, in standing order.
@@ -851,6 +909,11 @@ _INDEXES: tuple[str, ...] = (
     "CREATE INDEX IF NOT EXISTS workers_direction_relay"
     " ON workers(direction_relay_id)"
     " WHERE direction_relay_id IS NOT NULL",
+    "CREATE INDEX IF NOT EXISTS assignment_shadow_ungraded"
+    " ON assignment_shadow(desk, computed_at)"
+    " WHERE grade IS NULL",
+    "CREATE INDEX IF NOT EXISTS assignment_shadow_experiment"
+    " ON assignment_shadow(experiment, computed_at)",
 )
 
 _HISTORY_INDEXES: tuple[str, ...] = tuple(
