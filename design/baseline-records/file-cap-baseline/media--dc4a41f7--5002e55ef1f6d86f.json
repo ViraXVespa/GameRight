@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "media"
+  },
+  "after": [
+    "67fd1655396b2777c1c0e46783833f93228ad6415be0de47c9099bd95ada7943",
+    "f0749fb69802853c65cfd229871c98bec6c3b2ee52b356b9498577cafebd89ae"
+  ],
+  "entry": {
+    "component": "media",
+    "bytes": 502789,
+    "raises": [
+      {
+        "from": null,
+        "to": 502789,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 502789,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_ciform.py"
+  },
+  "after": [
+    "48a606a9890c8cfa9214870227d267ee334bf8ce3d82e041318b21884067a119"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_ciform.py",
+    "bytes": 31953,
+    "raises": [
+      {
+        "from": null,
+        "to": 31953,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/floorcheck.py"
+  },
+  "after": [
+    "cf7ebf3707d4dce817bd08a706ce5a925e0185ba7136b803f93d3ba92dd85e14"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/floorcheck.py",
+    "bytes": 18283,
+    "raises": [
+      {
+        "from": null,
+        "to": 18283,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}
