@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 221 commands · sha256: e27a94a0a9eeb984dde13a2225f11fdcd7228b937975a89cab5ce3576305ddb5
+Producer: gameright 0.3.9 · registry: 222 commands · sha256: 40e7c9a5488b4d38615bae49deaca0d74e7819c4119adb702779147dabe27c8b
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -370,6 +370,12 @@ Check design/routes.yaml against the design docs: routed docs exist, design docs
 Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+
+### `gameright prove mcp-parity`
+
+Check MCP parity over the status, signal and watch roots (issue #1191): the server's tools/list against the registry, every scope op classified in the server's ACCESS table, the dispatch refusal set exact, and every scope op exercised through an in-process read-only server. Checks this install's own registry, so it takes no --root.
+
+Arguments: none.
 
 ### `gameright prove message-scan`
 

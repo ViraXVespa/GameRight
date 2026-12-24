@@ -45,7 +45,7 @@ assert ids == [
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "prove about", "prove affected-tests", "prove baselines", "prove caption-correspondence", "prove cases", "prove catalogs",
     "prove contracts", "prove coverage", "prove deps", "prove docs-size",
-    "prove facade-graph", "prove file-cap", "prove floor-check", "prove load-graph", "prove message-scan",
+    "prove facade-graph", "prove file-cap", "prove floor-check", "prove load-graph", "prove mcp-parity", "prove message-scan",
     "prove prove",  "prove re-gate",  "prove selftests",  "prove triage",  "setup about",  "setup ci", "setup consolidate", "setup generate",  "setup hooks",  "setup install-check",  "setup merge-driver",  "setup proof",  "setup starter",  "setup verify",  "slice about",  "slice adjust",  "slice expand",  "slice open",  "slice plan",  "slice start",  "status about",
     "status active-check",  "status bot-status",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",  "status closure-sweep",
     "status cluster-report",  "status decisions-check",  "status dispatch",  "status dispatch-check",  "status figures-check",  "status friction-scrape",  "status gate-check", "status gates-check",  "status gauges-check",

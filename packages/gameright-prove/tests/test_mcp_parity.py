@@ -151,8 +151,14 @@ class LegFourSpecimenTests(unittest.TestCase):
 @requires_full_surface
 class StandingCheckTests(unittest.TestCase):
     """The check over this install's real registry: green, with
-    the design record's census (82 ops over the three roots) and
-    the plain-refusal set exactly the signal deployment family."""
+    the design record's census (82 ops over the three roots).
+    The plain-refusal pin is the journal family standing in the
+    set, not an exact census: which further ops join the set is
+    the caller's environment (an op reading a packaged or
+    discovered configuration — signal queue-resources — refuses
+    where that configuration does not stand), so the set is
+    pinned by its ground, never by a count of one machine's
+    surroundings."""
 
     def test_the_check_passes_on_the_standing_registry(self):
         found = mcp_parity_check(load_registry())
@@ -160,25 +166,49 @@ class StandingCheckTests(unittest.TestCase):
         self.assertEqual(found.fields["ops"], 82)
         self.assertEqual(found.fields["roots"], 3)
 
-    def test_the_plain_refusal_set_is_the_signal_deployment_family(self):
+    def test_the_journal_family_stands_in_the_plain_refusal_set(self):
         found = mcp_parity_check(load_registry())
         refused = {
             line.split("\t", 1)[1].split(":", 1)[0]
             for line in found.lines
             if line.startswith("plain-refusal\t")
         }
-        self.assertEqual(
-            refused,
-            {
-                "signal figcheck",
-                "signal gpu-account",
-                "signal handover",
-                "signal merge-regen",
-                "signal metrics",
-                "signal queue-monitor",
-                "signal tail",
-            },
+        family = {
+            "signal figcheck",
+            "signal gpu-account",
+            "signal handover",
+            "signal merge-regen",
+            "signal metrics",
+            "signal queue-monitor",
+            "signal tail",
+        }
+        self.assertTrue(family <= refused, refused)
+        self.assertTrue(
+            all(op.startswith("signal ") for op in refused), refused
         )
+
+    def test_the_op_serves_through_the_mcp_root(self):
+        # The command's own MCP form, dispatched as a caller
+        # dispatches it: the prove root's mcp-parity op answers
+        # with the check's PASS.
+        import json
+
+        server = mcp.Server(load_registry())
+        line = json.dumps(
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/call",
+                "params": {
+                    "name": "gameright_prove",
+                    "arguments": {"op": "mcp-parity"},
+                },
+            }
+        )
+        reply = json.loads(server.handle(line) or "{}")
+        content = reply["result"]["content"][0]["text"]
+        self.assertIn("RESULT PASS", content)
+        self.assertIn("ops=82", content)
 
 
 class PartialInstallTests(unittest.TestCase):
