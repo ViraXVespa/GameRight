@@ -178,22 +178,18 @@ def register(registry: Registry) -> None:
     ))
     registry.register(_cmd(
         "worktrees",
-        "The worktree assignment pool (issue #1731, staged against #1506): prepared worktrees assigned to seats as the system's own act, the assignment standing in the journal — prepare the pool to its configured size, assign a tree to a seating worker on its own branch under a lease, release it by the reset act, run one cycle (reap the expired leases, stand the pool back up), or list the pool's standing state read off the journal's derivation, never git's registry.",
+        "The worktree assignment pool's fill (issues #1731, #1958): prepared worktrees standing in the domain layer's worktree_queue for the assignment draw to take — prepare a repo's pool to its configured size, release a taken tree by the reset act, run one cycle (reap the takes whose Job stands finished, stand the pool back up), or list the queue's standing rows, never git's registry. The assignment itself is the draw's act (the assignment act, issue #1766), not this command's.",
         "worktrees_cmd",
         args=(
-            Arg("action", kind="positional", default="list", help="The act: prepare | assign | release | cycle | list (default list)."),
-            Arg("repo", help="The repo whose pool the act serves (every act but list names one)."),
-            Arg("worker", help="The seating worker an assignment hands the tree to (assign), or whose tree a release returns."),
-            Arg("branch", help="The seat's own branch, created in the tree at the assignment (assign)."),
-            Arg("desk", help="The desk the assignment stands under, carried on its record."),
-            Arg("door", help="The door the assignment stands under, carried on its record."),
-            Arg("path", help="The tree a release returns (release; the worker names it instead when the path is unnamed)."),
-            Arg("config", help="Pool config file (JSON: repos -> clone, pool_root, size, lease_seconds). Without one, the standing shape: every repo cloned at the workspace root pools under worktrees/<repo>."),
+            Arg("action", kind="positional", default="list", help="The act: prepare | release | cycle | list (default list)."),
+            Arg("repo", help="The repo whose pool the act serves, in the domain's full name (owner/name; every act but list names one)."),
+            Arg("worker", help="The worker whose taken tree a release returns (release; the path names it instead when the worker is unnamed)."),
+            Arg("path", help="The tree a release returns (release)."),
+            Arg("config", help="Pool config file (JSON: repos -> clone, pool_root, size). Without one, the standing shape: every repo cloned at the workspace root pools under worktrees/<repo>."),
             Arg("workspace", help="Workspace root the default config shape reads (default ~/workspace)."),
             Arg("size", type="int", help="The named repo's standing pool size, overriding the config for this act."),
-            Arg("lease-seconds", type="float", help="The lease an assignment carries, in seconds, overriding the config for this act (default: the claims system's two hours)."),
-            Arg("deployment", help="Deployment directory (its journal carries the pool's record)."),
-            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
         ),
     ))
     registry.register(_cmd(

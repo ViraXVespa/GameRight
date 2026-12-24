@@ -1,6 +1,7 @@
 """The worktree assignment pool (GR #1731): the
-derivation's rules, the journal forms that carry them,
-and the pool's acts against a scratch repo.
+derivation's rules and the journal forms that carry
+them — the journal layer's own read of its historical
+pool events, standing as that layer stands.
 
 The rule specimens judge `worktreepool.pool_change`
 and `worktreepool.fold_pool` pure: a prepared tree
@@ -11,22 +12,15 @@ frees a held tree; a quarantine strikes the row. The
 journal specimens judge the carried forms: the SQLite
 append projects the row in its transaction, a prime
 re-derives it from the whole log, the JSONL form folds
-on the ask. The act specimens run the pool against a
-scratch clone: prepare stands the trees up verified,
-assign hands one out on the seat's branch, release
-resets a dirtied tree and deletes the branch, an
-expired lease is reaped by the cycle, and a tree that
-cannot be reset is quarantined, never handed out.
+on the ask. The pool's acts themselves — prepare,
+release, cycle, and the draw that takes what they
+stand — are judged on the domain layer in
+`test_domainpool` (GR #1958, where the acts moved).
 """
 
 from __future__ import annotations
 
-import io
-import json
-import os
-import shutil
 import sqlite3
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -38,9 +32,6 @@ from gameright.signal import worktreepool  # noqa: E402
 from gameright.signal.envelope import make_event  # noqa: E402
 from gameright.signal.journal import SqliteJournal  # noqa: E402
 from gameright.signal.journal_jsonl import JsonlJournal  # noqa: E402
-from gameright.signal.worktreepool import (  # noqa: E402
-    Pool, PoolConfig, PoolRefusal, RepoPool,
-)
 
 T0 = 1_000_000.0
 P1 = "/trees/GameRight/pool-1"
@@ -198,181 +189,6 @@ class JsonlJournalPoolTests(unittest.TestCase):
             rows = journal.standing_worktrees()
             self.assertEqual(len(rows), 1)
             self.assertEqual(rows[0]["worker"], "seat-a")
-
-
-GIT_ENV = {
-    **os.environ,
-    "GIT_AUTHOR_NAME": "Pool Specimen",
-    "GIT_AUTHOR_EMAIL": "pool@example.invalid",
-    "GIT_COMMITTER_NAME": "Pool Specimen",
-    "GIT_COMMITTER_EMAIL": "pool@example.invalid",
-}
-
-
-def _git(*args, cwd):
-    result = subprocess.run(
-        ["git", *args], cwd=cwd, env=GIT_ENV,
-        capture_output=True, text=True)
-    assert result.returncode == 0, result.stderr
-    return result
-
-
-def _scratch_repo(root: Path):
-    """A bare origin holding one seed commit, and a clone
-    of it named for the repo the pool serves."""
-    origin = root / "origin.git"
-    clone = root / "GameRight"
-    seed = root / "seed"
-    _git("init", "--bare", str(origin), cwd=root)
-    _git("init", "-b", "main", str(seed), cwd=root)
-    (seed / "README.md").write_text("specimen\n")
-    _git("add", "README.md", cwd=seed)
-    _git("commit", "-m", "seed", cwd=seed)
-    _git("push", str(origin), "main", cwd=seed)
-    _git("clone", str(origin), str(clone), cwd=root)
-    return origin, clone
-
-
-class PoolActTests(unittest.TestCase):
-    def setUp(self):
-        self._tmpdir = tempfile.TemporaryDirectory()
-        root = Path(self._tmpdir.name)
-        self.origin, self.clone = _scratch_repo(root)
-        pool_root = root / "worktrees" / "GameRight"
-        self.journal = SqliteJournal(root / "journal.db")
-        config = PoolConfig(repos={
-            "GameRight": RepoPool(
-                repo="GameRight", clone=str(self.clone),
-                pool_root=str(pool_root), size=2,
-                lease_seconds=60.0),
-        })
-        self.pool = Pool(config, self.journal)
-        self.pool_root = pool_root
-
-    def tearDown(self):
-        self.journal.close()
-        self._tmpdir.cleanup()
-
-    def test_prepare_stands_the_pool_up_verified(self):
-        acts = self.pool.prepare("GameRight", T0)
-        self.assertEqual(
-            [a["action"] for a in acts], ["prepared", "prepared"])
-        rows = self.pool.state("GameRight")
-        self.assertEqual(len(rows), 2)
-        self.assertTrue(all(not r["worker"] for r in rows))
-        for row in rows:
-            self.assertTrue(Path(row["path"]).is_dir())
-
-    def test_assign_hands_out_a_tree_on_the_seats_branch(self):
-        self.pool.prepare("GameRight", T0)
-        got = self.pool.assign(
-            "GameRight", "seat-a", "seat/a", T0 + 1)
-        tree = Path(got["path"])
-        out = _git("branch", "--show-current", cwd=tree)
-        self.assertEqual(out.stdout.strip(), "seat/a")
-        rows = self.pool.state("GameRight")
-        held = [r for r in rows if r["worker"] == "seat-a"]
-        self.assertEqual(len(held), 1)
-        self.assertEqual(held[0]["expires_at"], T0 + 61)
-
-    def test_an_exhausted_pool_refuses_in_plain_words(self):
-        self.pool.prepare("GameRight", T0)
-        self.pool.assign("GameRight", "seat-a", "seat/a", T0 + 1)
-        self.pool.assign("GameRight", "seat-b", "seat/b", T0 + 2)
-        with self.assertRaises(PoolRefusal) as caught:
-            self.pool.assign(
-                "GameRight", "seat-c", "seat/c", T0 + 3)
-        self.assertIn("no prepared tree stands free",
-                      str(caught.exception))
-
-    def test_release_resets_a_dirtied_tree_and_drops_its_branch(self):
-        self.pool.prepare("GameRight", T0)
-        got = self.pool.assign(
-            "GameRight", "seat-a", "seat/a", T0 + 1)
-        tree = Path(got["path"])
-        (tree / "README.md").write_text("dirtied\n")
-        (tree / "scratch.txt").write_text("untracked\n")
-        self.pool.release("GameRight", T0 + 2, worker="seat-a")
-        self.assertEqual(
-            (tree / "README.md").read_text(), "specimen\n")
-        self.assertFalse((tree / "scratch.txt").exists())
-        out = _git("branch", "--list", "seat/a", cwd=self.clone)
-        self.assertEqual(out.stdout.strip(), "")
-        rows = self.pool.state("GameRight")
-        held = [r for r in rows if r["worker"]]
-        self.assertEqual(held, [])
-
-    def test_the_cycle_reaps_an_expired_lease(self):
-        self.pool.prepare("GameRight", T0)
-        self.pool.assign("GameRight", "seat-a", "seat/a", T0 + 1)
-        result = self.pool.cycle("GameRight", T0 + 3600)
-        self.assertEqual(len(result["reaped"]), 1)
-        rows = self.pool.state("GameRight")
-        self.assertTrue(all(not r["worker"] for r in rows))
-
-    def test_a_tree_that_cannot_be_reset_is_quarantined(self):
-        self.pool.prepare("GameRight", T0)
-        got = self.pool.assign(
-            "GameRight", "seat-a", "seat/a", T0 + 1)
-        shutil.rmtree(got["path"])
-        with self.assertRaises(PoolRefusal):
-            self.pool.release("GameRight", T0 + 2, worker="seat-a")
-        rows = self.pool.state("GameRight")
-        self.assertEqual(
-            [r["path"] for r in rows].count(got["path"]), 0)
-
-
-class WorktreesCommandDispatchTests(unittest.TestCase):
-    """The command itself, driven through the real CLI
-    surface (``signal worktrees``) over the scratch repo:
-    prepare, assign, list, release — the seating surface's
-    own path, not only the module under it."""
-
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self._tmp.name)
-        self.origin, self.clone = _scratch_repo(self.root)
-        self.workspace = self.root / "workspace"
-        self.workspace.mkdir()
-        self.config = self.root / "pools.json"
-        self.config.write_text(json.dumps({"repos": {"GameRight": {
-            "clone": str(self.clone), "size": 1}}}))
-        self.journal = self.root / "signal.jsonl"
-
-    def tearDown(self):
-        self._tmp.cleanup()
-
-    def _run(self, *argv):
-        from gameright.core import cli
-
-        stream = io.StringIO()
-        code = cli.main(
-            ["signal", "worktrees", *argv,
-             "--config", str(self.config),
-             "--workspace", str(self.workspace),
-             "--journal", str(self.journal)],
-            stream=stream, log_root=self.root / "logs")
-        return code, stream.getvalue()
-
-    def test_the_command_drives_the_pool(self):
-        code, out = self._run("prepare", "--repo", "GameRight")
-        self.assertEqual(code, 0, out)
-        self.assertIn("RESULT PASS", out)
-        code, out = self._run(
-            "assign", "--repo", "GameRight", "--worker", "seat-a",
-            "--branch", "seat/a")
-        self.assertEqual(code, 0, out)
-        self.assertIn("RESULT PASS", out)
-        code, out = self._run("list", "--repo", "GameRight")
-        self.assertEqual(code, 0, out)
-        self.assertIn("seat-a", out)
-        code, out = self._run(
-            "release", "--repo", "GameRight", "--worker", "seat-a")
-        self.assertEqual(code, 0, out)
-        self.assertIn("RESULT PASS", out)
-        code, out = self._run("list", "--repo", "GameRight")
-        self.assertEqual(code, 0, out)
-        self.assertNotIn("seat-a", out)
 
 
 if __name__ == "__main__":
