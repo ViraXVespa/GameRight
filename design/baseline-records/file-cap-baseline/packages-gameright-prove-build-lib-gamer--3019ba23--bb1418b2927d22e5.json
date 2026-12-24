@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/cases.py"
+  },
+  "after": [
+    "4e7d3c18035c0956a352bab0d138bb43f65e05060087fd996f92b408ba77d55c"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/cases.py",
+    "bytes": 23513,
+    "raises": [
+      {
+        "from": null,
+        "to": 23513,
+        "reason": "the file-cap baseline banks the merged tree's standing totals \u2014 the growth is the landed groupings' own files (PR #1930, PR #1920) meeting the baseline on this merge-up, not new work in this slice (grouping GR #1910's landing)",
+        "issue": "#1910"
+      }
+    ]
+  }
+}

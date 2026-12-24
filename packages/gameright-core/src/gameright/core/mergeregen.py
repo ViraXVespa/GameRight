@@ -319,6 +319,24 @@ def _surface_digests(
     return {rel: _file_digest(root, rel) for rel in paths}
 
 
+def _stageable_paths(root: Path, surface: GeneratedSurface) -> list[str]:
+    """The surface's declared paths git can stage: a path
+    standing in the tree, or standing in the index (a
+    deletion the render owns, staged as its removal). A
+    declared path absent from both — a surface file this
+    tree never carried, as a baseline exists only where
+    its check runs — has nothing to stage, and naming it
+    in the add would fail the whole staging on its
+    pathspec (issue #1567)."""
+    code, out, _err = _git(root, "ls-files", "-z")
+    indexed = set(out.split("\0")) if code == 0 else set()
+    return [
+        rel
+        for rel in _surface_digests(root, surface)
+        if (root / rel).exists() or rel in indexed
+    ]
+
+
 def _source_blockers(
     surface: GeneratedSurface,
     conflicts: dict[str, tuple[int, ...]],
@@ -485,10 +503,11 @@ def resolve_merges(root: Path) -> Found:
                     "the merged file. The conflict stands.",
                 )
             continue
-        stage_paths = [
-            rel for rel in _surface_digests(root, surface)
-        ]
-        code, _out, err = _git(root, "add", "-A", "--", *stage_paths)
+        stage_paths = _stageable_paths(root, surface)
+        if stage_paths:
+            code, _out, err = _git(root, "add", "-A", "--", *stage_paths)
+        else:
+            code, err = 0, ""
         if code != 0:
             for rel in files:
                 refuse(rel, f"git would not stage the regenerated file: {err.strip()}")

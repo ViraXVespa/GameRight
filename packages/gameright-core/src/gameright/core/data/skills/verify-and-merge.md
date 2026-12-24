@@ -1,11 +1,11 @@
 # Verifying and merging a pull request
 Skill: verify-and-merge
-Version: 4
+Version: 5
 Applies when: a pull request must be verified for merge — its check state and mergeability read, a verdict stated, and the merge made or refused on that read
 Summary: Make the connector's two canonical reads, let `gameright status pr-verify` derive the verdict from the runs themselves, and merge only on its MERGEABLE; the prose keeps the invocation, the conflict residue, and the gh boundary.
 Routes: local, cloud
 
-Address: this work stands at the `status` door — resolve it with `gameright look route --door status` and read the manual it names. No job in the map names the merge verdict; the door is this work's address.
+Address: this work stands at `status.pr-verify` — resolve it with `gameright look route --job status.pr-verify` and read the manual it names.
 
 1. Check state is one read: the GitHub connector's `pull_request_read` with method `get_check_runs`, for this PR, saved to a file; read the PR itself through the same connector and save that too. Those two calls are the whole read route — no sleep-poll loops, no hand-rolled `gh` invocations with hand-built field lists, and no other status read: the combined-status route is refused, and the command refuses its payload shape on its face.
 2. The verdict is the command's, not prose: `gameright status pr-verify --check-runs FILE --pr-read FILE` derives it from the returned runs themselves — dedupe by name keeping the newest cluster within a check suite, and where two suites disagree on a name (a head carrying both a push and a pull_request run) a settled failure dominates the green run set aside beside it, settled runs only, an empty read named as no state — and states the check half and the mergeability half separately before their conjunction. Merge only on its MERGEABLE. Its other states name the act they call for: red (the failing runs are named), unsettled (a wait, not a colour), conflicting (step 3), empty read (re-read before concluding anything).

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 221 commands · sha256: a535add0ce104bf25ef3a15fe91f5db82613e44def960f237b33b8313b4cb15a
+Producer: gameright 0.3.9 · registry: 222 commands · sha256: bd22f3b59408916014f6a078aed58853867c47d1c92076685b4d0b14ac8c1301
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1810,7 +1810,7 @@ Arguments:
 
 ### `gameright status pr-verify`
 
-A PR's merge verdict: the canonical check-runs read (--check-runs) judged by the fixed rules — settled runs only, failures dominating, an empty read is no state — with the PR read (--pr-read), a merged one making the landing verdict. With --serve URL, the serve's composition instead (no GitHub API spent, issue #1698). With no door named, the door derives from the surface's chain enrollment (issue #1812): the chain's composition where a standing serve answers, else the file form's over the handed reads; the outcome in the fields as enrollment. On a red verdict, each failing judged check prints its conclusion and the source's fail reason, or a reason-unavailable line where it has none (issue #1842); other verdicts print none. Reads only.
+A PR's merge verdict: the connector's canonical check-runs read (--check-runs) judged by the fixed rules — settled runs only, failures dominating, an empty read is no state — with the PR read (--pr-read); a merged PR read makes the landing verdict. With --serve URL, the signal serve's composition instead (--repo OWNER/REPO --pr N [--issue M]; no GitHub API spent, issue #1698). With no door named, the door is derived from the surface's enrollment in the chain (issue #1812): the chain's composition where its standing deployment's serve answers ($GAMERIGHT_SIGNAL_DEPLOYMENT, else ~/signal-deployment), the file form's over the handed reads where none stands — derived fresh at every read, the outcome in the fields as enrollment. Reads only.
 
 Arguments:
 
@@ -2260,6 +2260,17 @@ Arguments:
 - `--root` (option, str) — The surface's input root (the driver's default if unnamed; for Muse, the agents root).
 - `--journal` (option, str) — Journal path to append the cycle's events to (without one, events are derived, not appended).
 - `--state` (option, str) — Cursor state file, kept across cycles and restarts.
+
+### `gameright signal assignment-record`
+
+The assignment record's read (issue #1187, slice S1 under issue #1925): the refill loop's outcomes and the shadow record together, read off the domain layer's tables — the seatings the loop took (the outbox's seat.refilled rows) and the seats it left standing with their reasons (seat.unfilled), beside the shadow's computations: at every finish the loop answers, the standing experiment's would-be seating stands computed through the draw's own acts under a savepoint that always rolls back — never a claim, a worktree, a Job, or a delivery — and recorded, graded against the next seating that stands for the desk under the design's divergence classes (agreement; chose-differently; shadow-unfilled; actual-over-leg; stale-face). Read-class, and its MCP op with it (issue #1191's gap 3, no exception entry): the read the record's evidence stands on, the flip's record included.
+
+Arguments:
+
+- `--desk` (option, str) — Narrow the record to one desk (its name as the assignments table states it).
+- `--limit` (option, int, default 50) — Max rows of each half to print, newest first (default 50).
+- `--dsn` (option, str) — The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed.
+- `--deployment` (option, str) — Deployment directory: where it declares the domain layer, its declared database is the domain layer's home.
 
 ### `gameright signal board-reconcile`
 

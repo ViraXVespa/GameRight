@@ -82,6 +82,17 @@ def register(registry: Registry) -> None:
         ),
     ))
     registry.register(_cmd(
+        "assignment-record",
+        "The assignment record's read (issue #1187, slice S1 under issue #1925): the refill loop's outcomes and the shadow record together, read off the domain layer's tables — the seatings the loop took (the outbox's seat.refilled rows) and the seats it left standing with their reasons (seat.unfilled), beside the shadow's computations: at every finish the loop answers, the standing experiment's would-be seating stands computed through the draw's own acts under a savepoint that always rolls back — never a claim, a worktree, a Job, or a delivery — and recorded, graded against the next seating that stands for the desk under the design's divergence classes (agreement; chose-differently; shadow-unfilled; actual-over-leg; stale-face). Read-class, and its MCP op with it (issue #1191's gap 3, no exception entry): the read the record's evidence stands on, the flip's record included.",
+        "assignment_record_cmd",
+        args=(
+            Arg("desk", help="Narrow the record to one desk (its name as the assignments table states it)."),
+            Arg("limit", type="int", default=50, help="Max rows of each half to print, newest first (default 50)."),
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
+        ),
+    ))
+    registry.register(_cmd(
         "serve",
         "Run a deployment's publish endpoint and GitHub webhook receiver.",
         "serve_cmd",

@@ -48,6 +48,23 @@ The format, exactly as the demo defines it (do not invent a new one):
   is GameRight's own extension (issue #93) — the map's rows have
   always accepted .py ticks (see FILE_SUFFIXES), and a Python
   codebase's modules are the same kind of mappable unit.
+- **The second declared form** (issue #1473): a game tree may
+  carry its map as ``design/codemap.md`` in the CM- grammar —
+  one table, ``| ID | Area | Design doc | Code | Status |``,
+  rows keyed by a stable ``CM-<area>-<name>`` ID that design
+  docs cite instead of naming code paths, the Code column
+  prose (the only column that may name code locations), and
+  Status one of planned / active / retired. ``check`` judges
+  that file in its own grammar when it stands and the
+  carried form does not: the table's form — row shape, the
+  CM- ID form, the status vocabulary, duplicate IDs — with
+  a malformed row a named refusal, never silence. The Code
+  column is prose by that grammar's own rule, so the tick
+  diff does not translate and is not faked: the CM check
+  reports the rows it read and judges their form. The
+  mutation half (``patch``, ``sync``, ``sweep``) stays the
+  carried grammar's; a CM tree's map is authored in its own
+  tree.
 - ``row`` prints the one row for a script path or a system name,
   instead of reading the whole map (the demo's map runs ~21 KB).
 - ``patch`` mutates one row: add / remove / rename listed paths, with
@@ -120,6 +137,7 @@ from . import docio
 from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root, code_roots
 
 MAP_REL = "design/code-map.md"
+CM_MAP_REL = "design/codemap.md"
 
 # ---------------------------------------------------------------------------
 # the format core — ported from the demo's code_map_lib / md_format_lib
@@ -238,6 +256,115 @@ def parse_rows(text: str) -> list[Row]:
             continue
         rows.append(Row(left, right, row_paths(right), index))
     return rows
+
+
+class CmRow(NamedTuple):
+    """One row of the CM- grammar (issue #1473): the stable
+    ID design docs cite, its area, the design doc that owns
+    the piece, the Code column's prose (the only column
+    that may name code locations), and its status."""
+
+    id: str
+    area: str
+    doc: str
+    code: str
+    status: str
+    index: int
+
+
+CM_ID_RE = re.compile(r"^CM-[a-z0-9]+(-[a-z0-9]+)*$")
+CM_STATUSES = ("planned", "active", "retired")
+
+
+def _cm_cells(line: str) -> list[str] | None:
+    """A markdown table line's cells, or None when the line
+    is no table line at all."""
+    stripped = line.strip()
+    if not stripped.startswith("|"):
+        return None
+    return [c.strip() for c in stripped.strip("|").split("|")]
+
+
+def _is_separator(cells: list[str]) -> bool:
+    return bool(cells) and all(
+        re.fullmatch(r":?-{3,}:?", c) for c in cells
+    )
+
+
+def parse_cm_rows(text: str) -> tuple[list[CmRow], list[str]]:
+    """(rows, problems) for the CM- grammar's table: the
+    table whose header is ``| ID | Area | Design doc |
+    Code | Status |``. Every following table line is a row
+    of the map and is judged in the grammar's own terms —
+    five cells, the ``CM-`` ID form (lowercase with
+    hyphens, as the grammar's format section states), a
+    status from its vocabulary, no ID twice. A line that
+    fails is a named problem carrying its line number,
+    never a silent skip: the map other documents cite by
+    ID does not get to lose a row quietly. ``index`` is
+    the line number in ``text`` (splitlines numbering)."""
+    rows: list[CmRow] = []
+    problems: list[str] = []
+    seen_header = False
+    seen_ids: dict[str, int] = {}
+    for index, line in enumerate(text.splitlines()):
+        cells = _cm_cells(line)
+        if not seen_header:
+            if cells is None or len(cells) < 5:
+                continue
+            lowered = [c.lower() for c in cells]
+            if (
+                lowered[0] == "id"
+                and lowered[1] == "area"
+                and lowered[3] == "code"
+                and lowered[4] == "status"
+            ):
+                seen_header = True
+            continue
+        if cells is None:
+            break
+        if _is_separator(cells):
+            continue
+        where = f"{CM_MAP_REL} line {index + 1}"
+        if len(cells) != 5:
+            problems.append(
+                f"{where}: a CM row carries five cells "
+                f"(| ID | Area | Design doc | Code | Status |), "
+                f"this line carries {len(cells)} — correct the row"
+            )
+            continue
+        row_id, area, doc, code, status = cells
+        if not CM_ID_RE.match(row_id):
+            problems.append(
+                f"{where}: row ID {row_id!r} is not in the "
+                "grammar's form — `CM-<area>-<name>`, lowercase "
+                "with hyphens — correct the ID"
+            )
+            continue
+        if status not in CM_STATUSES:
+            problems.append(
+                f"{where}: row {row_id}'s status {status!r} is "
+                "not in the grammar's vocabulary (planned, "
+                "active, retired) — correct the status"
+            )
+            continue
+        if row_id in seen_ids:
+            problems.append(
+                f"{where}: row ID {row_id} stands twice (first "
+                f"at line {seen_ids[row_id] + 1}) — IDs are the "
+                "stable names design docs cite: keep one row"
+            )
+            continue
+        seen_ids[row_id] = index
+        rows.append(CmRow(row_id, area, doc, code, status, index))
+    if not seen_header:
+        problems.append(
+            f"no CM table in {CM_MAP_REL}: no "
+            "| ID | Area | Design doc | Code | Status | header "
+            "stands in the file — the file is not a codemap in "
+            "the CM- grammar"
+        )
+    return rows, problems
 
 
 def find_system(rows: list[Row], needle: str) -> Row | None:
@@ -627,6 +754,76 @@ def unplaceable_scripts(
     return out
 
 
+def build_cm_check(root: Path) -> Found:
+    """Judge a tree's CM- codemap (issue #1473): the
+    design/codemap.md table in its own grammar — row shape,
+    the CM- ID form, the status vocabulary, duplicate IDs.
+    The grammar's Code column is prose by its own rule, so
+    there is no tick diff to run: the check reports the
+    rows it read and refuses a malformed row by name."""
+    if not root.is_dir():
+        return _missing_root(root, "a code-map check")
+    path = root / CM_MAP_REL
+    try:
+        text = docio.read_text(path).text
+    except (OSError, UnicodeDecodeError) as exc:
+        return Found(
+            lines=[
+                f"The codemap at {CM_MAP_REL} under {root} is not "
+                f"readable UTF-8 text: {exc}",
+                "The codemap is a hand-authored markdown file; "
+                "re-save it as UTF-8 and try again.",
+                "Nothing was read or changed.",
+            ],
+            status="FAIL",
+            fields={
+                "action": "check", "found": 0,
+                "error": "unreadable-cm-codemap",
+            },
+        )
+    rows, problems = parse_cm_rows(text)
+    lines = [
+        f"# code-map check: {CM_MAP_REL} (the CM- grammar)",
+        f"root: {root}",
+        "measure: the CM table's own form — five cells a row, "
+        "the `CM-<area>-<name>` ID form, the status vocabulary "
+        "(planned, active, retired), no ID twice; the Code "
+        "column is prose by the grammar's own rule and is not "
+        "tick-diffed",
+    ]
+    if problems:
+        lines += problems
+        lines.append(
+            "the CM table is judged in its own grammar: a "
+            "malformed row is a named refusal, not silence — "
+            "correct the row and re-run"
+        )
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={
+                "action": "check", "found": 0, "rows": len(rows),
+                "error": "malformed-cm-codemap",
+            },
+        )
+    counts = {
+        status: sum(1 for r in rows if r.status == status)
+        for status in CM_STATUSES
+    }
+    lines.append(
+        f"rows: {len(rows)} — planned {counts['planned']}, "
+        f"active {counts['active']}, retired {counts['retired']}"
+    )
+    return Found(
+        lines=lines,
+        status="PASS",
+        fields={
+            "action": "check", "found": 1, "rows": len(rows),
+            "grammar": "cm",
+        },
+    )
+
+
 def build_check(root: Path) -> Found:
     """Diff the tree's live code files (.gd, .py) against the map's ticks."""
     if not root.is_dir():
@@ -636,6 +833,8 @@ def build_check(root: Path) -> Found:
     except _MapUnreadable as exc:
         return _unreadable_map(root, "check", str(exc))
     if loaded is None:
+        if (root / CM_MAP_REL).is_file():
+            return build_cm_check(root)
         return _missing_map(root, "check")
     rows, _text = loaded
     roots, problem = code_roots(root)

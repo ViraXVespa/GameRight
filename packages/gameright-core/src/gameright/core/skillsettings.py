@@ -25,7 +25,21 @@ Two families stand:
   step's impl, read through the same parser — the
   prove language is served in the form the binding
   shapes, each form stating its own procedure with
-  no branch on the other standing in it.
+  no branch on the other standing in it. The
+  scenario setting (issue #1444) stands in the
+  family again:
+  ``scenario``, whose values are the scenario
+  profiles, read from the tree's scenario block
+  through ``scenarioprofile``'s own reader — the
+  adoption text past the scenario decision is
+  served in the recorded scenario's form. And the
+  status settings (issue #1445): ``status_mode``
+  and ``status_route``, read from the tree's status
+  config at ``design/status.yaml`` through the
+  packet machinery's own parser — the report text
+  a tree is served carries its declared mode's
+  packet-file form and its declared checkpoint's
+  route, never a fork between them.
 
 The Author's rule for what a setting may do to a text:
 changing a setting re-renders the texts it governs **in
@@ -211,6 +225,59 @@ VALUED_SETTINGS: dict[str, ValuedSetting] = {
             "under the interim prove-umbrella the "
             "composed verdict stated as the text's "
             "own form"
+        ),
+    ),
+    "scenario": ValuedSetting(
+        name="scenario",
+        values=tuple(scenarioprofile.PROFILES),
+        default="solo",
+        behaviour=(
+            "the usage scenario the tree's setup "
+            "serves, recorded in SETUP_NOTES.md's "
+            "scenario block — the adoption text past "
+            "the scenario decision is served in the "
+            "recorded scenario's form: a shared "
+            "tree's text names its coordination "
+            "checks outright, a solo tree's carries "
+            "none. A tree recording no scenario "
+            "stands at the solo form — the core-only "
+            "behaviour every reader already gives a "
+            "profileless tree"
+        ),
+    ),
+    "status_mode": ValuedSetting(
+        name="status_mode",
+        values=("rolling", "archive"),
+        default="rolling",
+        behaviour=(
+            "the status watch's output mode, declared "
+            "in design/status.yaml — the packet file "
+            "a run writes stands where the declared "
+            "mode puts it: rolling, the watching "
+            "tree's status-packet.json; archive, the "
+            "stamped file under status-packets/. A "
+            "tree declaring no mode stands at "
+            "rolling, the packet machinery's own "
+            "fallthrough"
+        ),
+    ),
+    "status_route": ValuedSetting(
+        name="status_route",
+        values=("packet", "wired"),
+        default="packet",
+        behaviour=(
+            "the route a status report takes in the "
+            "tree, read from the checkpoint its "
+            "design/status.yaml declares: a tree "
+            "declaring a checkpoint for the watch "
+            "wires the report — `gameright status "
+            "report` runs the packet itself and "
+            "renders the fixed template — and a tree "
+            "declaring none takes the packet route, "
+            "the report written from the one packet "
+            "run. The declaration the report command "
+            "itself reads is the fact; no second "
+            "record of it stands"
         ),
     ),
 }
@@ -636,6 +703,10 @@ def _valued_read(root: Path, name: str) -> tuple[str, bool, str | None]:
         return _flow_toggle_read(root, name)
     if name in FLOW_BINDINGS:
         return _flow_binding_read(root, name)
+    if name == "scenario":
+        return _scenario_read(root)
+    if name in ("status_mode", "status_route"):
+        return _status_config_read(root, name)
     raise SettingError(
         f"the valued setting {name!r} has no declared "
         "reader — declare its declaration home beside "
@@ -720,6 +791,70 @@ def _flow_binding_read(root: Path, name: str) -> tuple[str, bool, str | None]:
             + "; ".join(problems)
         )
     return flow_binding_values(steps or [])[name], True, None
+
+
+def _scenario_read(root: Path) -> tuple[str, bool, str | None]:
+    """(value, recorded, problem) for the scenario
+    setting in one tree: the profile read from the
+    tree's scenario block in ``SETUP_NOTES.md`` —
+    the declaration home the scenario machinery
+    keeps — through ``scenarioprofile``'s own
+    reader, so the render reads the scenario where
+    the starter already records it and nowhere
+    else. A tree with no block records no scenario
+    and stands at the default: no profile, the
+    core-only behaviour the solo form states. A
+    block naming no profile is the problem that
+    reader already states — a governed serve
+    refuses rather than serving a guessed form."""
+    name, problem = scenarioprofile.recorded_scenario(root)
+    if problem is not None:
+        return VALUED_SETTINGS["scenario"].default, True, problem
+    if name is None:
+        return VALUED_SETTINGS["scenario"].default, False, None
+    return name, True, None
+
+
+def _status_config_read(
+    root: Path, name: str
+) -> tuple[str, bool, str | None]:
+    """(value, recorded, problem) for one status
+    setting in one tree: the fact read from the
+    tree's status config at ``design/status.yaml``
+    — the declaration home the status machinery
+    keeps — through the packet machinery's own
+    parser (``statuspacket.load_config``), so the
+    render reads the watch's declarations where
+    the watch already states them and nowhere
+    else. ``status_mode`` is the config's output
+    mode, at the packet machinery's own
+    fallthrough (rolling) when the config declares
+    none; ``status_route`` is wired when the
+    config declares a checkpoint for the watch,
+    the packet route when it declares none. A
+    tree with no config stands at the defaults,
+    unrecorded; a config the parser judges
+    defective is a problem — a governed serve
+    refuses rather than serving the default as
+    though it were read."""
+    from . import statuspacket
+
+    declared = root / statuspacket.CONFIG_REL
+    if not declared.is_file():
+        return VALUED_SETTINGS[name].default, False, None
+    config, problems = statuspacket.load_config(root)
+    if problems:
+        return VALUED_SETTINGS[name].default, True, (
+            f"the tree's status config at "
+            f"{statuspacket.CONFIG_REL} is defective, "
+            f"so the {name} setting cannot be read "
+            "from it — " + "; ".join(problems)
+        )
+    if name == "status_mode":
+        return (
+            config.mode or VALUED_SETTINGS[name].default,
+            True, None)
+    return ("wired" if config.checkpoint else "packet"), True, None
 
 
 def setting_values(root: Path) -> tuple[dict, str | None]:

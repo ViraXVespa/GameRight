@@ -408,13 +408,18 @@ See [core.md](core.md) for core's other commands.
 ## The wired report: `gameright status report`
 
 The report itself — Vira's fixed template, the two clocks over
-Active Work, Completed Work and the Progress lines — is
+Active Work, Completed Work, the By Door section and the
+Progress lines — is
 rendered by `gameright status report`, so the coordinator's
 one hand-written input is the bullets. One run generates the
 packet through the packet's own code path (watermarks advance
 exactly once, exactly as a packet run's do) and renders from
 three inputs only: the fresh packet, the driver checkpoint's
-Active Work block, and the bullets file.
+Active Work block, and the bullets file. The By Door section
+renders from the packet's own door axis: one line per door
+the axis carries for a repo, in the packet's order, then the
+axis's unaddressed line; a repo whose section carries no
+axis prints its Unaddressed line alone, from its own totals.
 
 The wiring lives in the same `design/status.yaml`, layered like
 the read source — a requester profile's declarations win over

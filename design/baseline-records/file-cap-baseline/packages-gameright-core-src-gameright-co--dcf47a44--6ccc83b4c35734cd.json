@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/mcp.py"
+  },
+  "after": [
+    "aaa743db519003761e12316f115b606891d13b4e32b466de6e2cd5f403e5cea9"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/mcp.py",
+    "bytes": 46080,
+    "raises": [
+      {
+        "from": null,
+        "to": 45648,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 45648,
+        "to": 45885,
+        "reason": "Grouping C slice: the consolidate command's census entries",
+        "issue": "#1876"
+      },
+      {
+        "from": 45885,
+        "to": 46080,
+        "reason": "GR #1926's slice adds the shadow machinery module and its suite, each standing over the cap as the domain modules stand",
+        "issue": "#1926"
+      }
+    ]
+  }
+}

@@ -499,6 +499,92 @@ def relay_answer_cmd(ctx) -> tuple[str, dict]:
                 "answered_by": entry.answered_by_name}))
 
 
+def _record_connect(ctx):
+    """Open the assignment record's read connection, in
+    populate's DSN form (a deployment declaring the
+    domain layer first, then --dsn, then the domain
+    DSN's environment variable; the value is never
+    printed), or the plain-words refusal the command
+    answers with: (connection, None) or (None, Found)."""
+    from .domaininit import names_domain_database
+    from .setup import DSN_ENV
+
+    dsn = _relay_dsn(ctx)
+    if not dsn or not names_domain_database(dsn):
+        return None, Found(
+            lines=["the assignment record stands on the domain "
+                   "layer's PostgreSQL: name its DSN (--dsn, a "
+                   "deployment declaring the domain layer, or the "
+                   f"{DSN_ENV} environment variable)"],
+            status="FAIL", fields={"ok": False})
+    try:
+        import psycopg
+    except ImportError:
+        return None, Found(
+            lines=["psycopg is not installed — the postgres extra "
+                   "is the cure (gameright-signal[postgres])"],
+            status="FAIL", fields={"ok": False})
+    return psycopg.connect(dsn), None
+
+
+def assignment_record_cmd(ctx) -> tuple[str, dict]:
+    """The assignment record's read (GR #1187, slice
+    S1): the refill outcomes and the shadow record
+    together — the would-be assignments the shadow
+    computed, the gradings they stand under, and the
+    seatings the loop actually took, read off the
+    domain layer's tables. Read-class: the command
+    writes nothing, and its MCP op is classified read
+    with it (GR #1191's gap 3)."""
+    from .domainshadow import read_record
+
+    desk = str(getattr(ctx.args, "desk", "") or "") or None
+    limit = int(getattr(ctx.args, "limit", 50) or 50)
+    db, refusal = _record_connect(ctx)
+    if refusal is not None:
+        return _emit(ctx, refusal)
+    assert db is not None
+    try:
+        record = read_record(db, desk=desk, limit=limit)
+    finally:
+        db.close()
+    lines: list[str] = []
+    for row in record["shadow"]:
+        pick = row["pick"]
+        if pick is not None:
+            members = ", ".join(
+                f"issue {member['issue_id']}"
+                f" (tree {member['worktree_name']})"
+                for member in pick.get("members", ()))
+            head = (f"shadow {row['id']} [{row['experiment']}] "
+                    f"{row['desk']}: would seat grouping issue "
+                    f"{row['grouping_issue_id']} — {members}")
+        else:
+            head = (f"shadow {row['id']} [{row['experiment']}] "
+                    f"{row['desk']}: stood on the leg {row['leg']}")
+            if row["member_issue_id"] is not None:
+                head += f" (member issue {row['member_issue_id']})"
+        lines.append(head)
+        if row["grade"] is not None:
+            lines.append(
+                f"  graded {row['grade']}: {row['grade_detail']}")
+        else:
+            lines.append("  ungraded — no seating stands against it yet")
+    for row in record["outcomes"]:
+        lines.append(
+            f"{row['kind']} [{row['desk']}]: {row['summary']}")
+    if not lines:
+        lines.append("the assignment record stands empty")
+    fields = {
+        "ok": True,
+        "shadow_rows": len(record["shadow"]),
+        "outcomes": len(record["outcomes"]),
+        "ungraded": sum(
+            1 for row in record["shadow"] if row["grade"] is None),
+    }
+    return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))
+
+
 def _remote_publish_found(result: dict):
     """The report of one endpoint answer (issue #1853).
 

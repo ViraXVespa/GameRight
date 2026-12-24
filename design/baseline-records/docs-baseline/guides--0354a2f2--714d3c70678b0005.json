@@ -1,0 +1,58 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "d43cac64fe00346311ba4fc67a774ae45fb32f213198a237cc7a7873c1532aca"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 986499,
+    "raises": [
+      {
+        "from": null,
+        "to": 969354,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 969354,
+        "to": 973149,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      },
+      {
+        "from": 973149,
+        "to": 975646,
+        "reason": "Grouping A slice growth: the wake surface's module, suite and manual sections, and the checks-carriage cure",
+        "issue": "#1855"
+      },
+      {
+        "from": 975646,
+        "to": 978844,
+        "reason": "Grouping C slice: the consolidation command, the derivation fork cure, and their tests and docs",
+        "issue": "#1876"
+      },
+      {
+        "from": 978844,
+        "to": 981932,
+        "reason": "docs/watch.md gains the waiting-conflicted section GR #1576's build carries; the watch verdict and act modules grow by the transition and its serving form",
+        "issue": "#1576"
+      },
+      {
+        "from": 981932,
+        "to": 986220,
+        "reason": "The writers slice's three builds carry their manual accounts in docs/signal.md \u2014 the documents' ingestion, the silent-end cure, and the grokdriver conformance sections are the builds' own documentation, landed with the code they document.",
+        "issue": "#1887"
+      },
+      {
+        "from": 986220,
+        "to": 986499,
+        "reason": "docs/status.md grows by the wired report's By Door section, the template's standing section rendered from the packet's door axis",
+        "issue": "#1331"
+      }
+    ]
+  }
+}

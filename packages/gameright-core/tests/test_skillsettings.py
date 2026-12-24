@@ -280,6 +280,68 @@ class ValuedRenderTests(unittest.TestCase):
         self.assertNotIn("Name the file for the pool",
                          renders["labelled"])
 
+    def test_the_bundled_adoption_text_renders_per_scenario(self):
+        # Issue #1444: past the scenario decision, the
+        # adoption text in force is the decided
+        # scenario's form — the shared form names its
+        # coordination checks outright, the solo form
+        # carries none, and neither carries the other
+        # scenario's branch as a conditional.
+        store = Path(__file__).resolve().parent.parent / "src" / (
+            "gameright") / "core" / "data" / "skills"
+        text = (store / "install-and-adopt.md").read_text(
+            encoding="utf-8")
+        shared = render(text, {"scenario": "shared"})
+        solo = render(text, {"scenario": "solo"})
+        for rendered in (shared, solo):
+            self.assertNotIn("gameright-setting", rendered)
+            self.assertNotIn("on a shared tree", rendered)
+        self.assertIn("wires the three coordination checks",
+                      shared)
+        self.assertIn("status claims-check", shared)
+        self.assertIn("6. The boundaries", shared)
+        self.assertNotIn("claims-check", solo)
+        self.assertIn("5. Prove the adoption took", solo)
+        self.assertIn("6. The boundaries", solo)
+
+    def test_the_bundled_report_text_renders_per_status_settings(self):
+        # Issue #1445: the report text served for a
+        # tree carries only its configuration's route —
+        # the declared mode's packet-file form, and the
+        # wired route's text where a checkpoint stands
+        # declared, the packet route's where none does.
+        store = Path(__file__).resolve().parent.parent / "src" / (
+            "gameright") / "core" / "data" / "skills"
+        text = (store / "render-status-report.md").read_text(
+            encoding="utf-8")
+
+        def bundled(mode, route):
+            return render(
+                text, {"status_mode": mode, "status_route": route})
+
+        packet = bundled("rolling", "packet")
+        self.assertIn("`status-packet.json` in the watching tree",
+                      packet)
+        self.assertIn("gameright status packet --requester",
+                      packet)
+        self.assertNotIn("gameright status report", packet)
+        self.assertIn("5. The tool section rides the report",
+                      packet)
+        archived = bundled("archive", "packet")
+        self.assertIn("the stamped file under `status-packets/`",
+                      archived)
+        self.assertNotIn("status-packet.json", archived)
+        wired = bundled("rolling", "wired")
+        self.assertIn("gameright status report --requester",
+                      wired)
+        self.assertIn("2. Run the wired route", wired)
+        self.assertNotIn("gameright status packet", wired)
+        self.assertNotIn("Run it once", wired)
+        self.assertNotIn("The tool section rides the report",
+                         wired)
+        for rendered in (packet, archived, wired):
+            self.assertNotIn("gameright-setting", rendered)
+
     def test_the_bundled_flow_texts_render_per_toggle(self):
         store = Path(__file__).resolve().parent.parent / "src" / (
             "gameright") / "core" / "data" / "skills"
@@ -505,6 +567,111 @@ class RecordTests(unittest.TestCase):
             _values, problem = skillsettings.setting_values(root)
             self.assertIsNotNone(problem)
             self.assertIn("flow declaration", problem)
+
+    def _scenario_tree(self, tmp, name):
+        root = Path(tmp)
+        if name is not None:
+            block = scenarioprofile.render_block(name, "2026-12-19")
+            (root / "SETUP_NOTES.md").write_text(
+                "# Setup notes\n\n" + block + "\n",
+                encoding="utf-8")
+        return root
+
+    def test_the_scenario_is_read_from_its_block(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._scenario_tree(tmp, "shared")
+            values, problem = skillsettings.setting_values(root)
+            self.assertIsNone(problem)
+            self.assertEqual(values["scenario"], "shared")
+            record = skillsettings.render_record(
+                root, [("scenario", "shared")])
+            self.assertEqual(record, "scenario shared (recorded)")
+
+    def test_an_unrecorded_scenario_stands_at_the_solo_default(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._scenario_tree(tmp, None)
+            values, problem = skillsettings.setting_values(root)
+            self.assertIsNone(problem)
+            self.assertEqual(values["scenario"], "solo")
+            record = skillsettings.render_record(
+                root, [("scenario", "solo")])
+            self.assertEqual(record, "scenario solo (default)")
+
+    def test_a_block_naming_no_profile_is_a_problem(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "SETUP_NOTES.md").write_text(
+                "# Setup notes\n\n"
+                "<!-- gameright-scenario:start -->\n"
+                "- scenario: bogus\n"
+                "- recorded: 2026-12-19\n"
+                "<!-- gameright-scenario:end -->\n",
+                encoding="utf-8")
+            _values, problem = skillsettings.setting_values(root)
+            self.assertIsNotNone(problem)
+            self.assertIn("not a scenario profile", problem)
+
+    def _status_tree(self, tmp, config):
+        root = Path(tmp)
+        if config is not None:
+            (root / "design").mkdir()
+            (root / "design" / "status.yaml").write_text(
+                config, encoding="utf-8")
+        return root
+
+    def test_the_status_settings_are_read_from_the_config(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._status_tree(
+                tmp, "mode: archive\n"
+                "checkpoint: design/checkpoint.md\n")
+            values, problem = skillsettings.setting_values(root)
+            self.assertIsNone(problem)
+            self.assertEqual(values["status_mode"], "archive")
+            self.assertEqual(values["status_route"], "wired")
+            record = skillsettings.render_record(
+                root, [("status_route", "wired")])
+            self.assertEqual(record, "status_route wired (recorded)")
+
+    def test_a_config_declaring_no_checkpoint_takes_the_packet_route(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._status_tree(tmp, "mode: rolling\n")
+            values, problem = skillsettings.setting_values(root)
+            self.assertIsNone(problem)
+            self.assertEqual(values["status_mode"], "rolling")
+            self.assertEqual(values["status_route"], "packet")
+
+    def test_an_undeclared_status_config_stands_at_the_defaults(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._status_tree(tmp, None)
+            values, problem = skillsettings.setting_values(root)
+            self.assertIsNone(problem)
+            self.assertEqual(values["status_mode"], "rolling")
+            self.assertEqual(values["status_route"], "packet")
+            record = skillsettings.render_record(
+                root, [("status_mode", "rolling")])
+            self.assertEqual(
+                record, "status_mode rolling (default)")
+
+    def test_a_defective_status_config_is_a_problem(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._status_tree(tmp, "mode: sideways\n")
+            _values, problem = skillsettings.setting_values(root)
+            self.assertIsNotNone(problem)
+            self.assertIn("status config", problem)
 
     def test_flow_toggle_values_read_parsed_steps(self):
         from gameright.core.flowcheck import parse_declaration
