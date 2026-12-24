@@ -54,6 +54,7 @@ from gameright.signal import (  # noqa: E402
     domainread,
     domainrelay,
     domainschema,
+    domainwake,
     domainwrite,
 )
 
@@ -1330,6 +1331,113 @@ class DomainRefillPostgresTests(unittest.TestCase):
         self.assertEqual(self._outcomes(), [])
         self.assertEqual(len(result.refusals), 1)
         self.assertIn("no desk's relation names", result.refusals[0])
+
+    # -- the discharge wakes' consumption (GR #1890) --
+
+    def _discharge_wake(self, umbrella, umbrella_number, repo=None):
+        """A grouping-discharged wake standing
+        undisposed, in the write side's own form: the
+        umbrella as its subject, the discharged
+        relation in its refs."""
+        repo_id = self.repo if repo is None else repo
+        full = self._one(
+            "SELECT owner || '/' || name FROM repositories"
+            " WHERE id = %s", (repo_id,))[0]
+        wake_id = domainwake.record_wake(
+            self.db, domainwake.KIND_GROUPING_DISCHARGED,
+            f"{full}#{umbrella_number} stands discharged",
+            issue_id=umbrella,
+            refs={"repo": full, "number": umbrella_number,
+                  "umbrella_issue_id": umbrella,
+                  "member_issue_ids": [], "member_refs": [],
+                  "blocker_issue_id": 0, "blocker_ref": "elsewhere#1",
+                  "discharged_by": "blocker-closed",
+                  "surface": "test"})
+        self.db.commit()
+        return wake_id
+
+    def _wake_row(self, wake_id):
+        return self._one(
+            "SELECT disposition, disposition_reason FROM wake_entries"
+            " WHERE id = %s", (wake_id,))
+
+    def test_a_discharge_wake_disposes_acted_when_seated(self):
+        self._entry()
+        worker = self._seat("gr-worker")
+        done = self._issue(1870, state="closed")
+        self._claimless_job(worker, done)
+        self._seat("gr-waiting")
+        umbrella, _members = self._grouping(1920, [1871])
+        self._tree("wt-1")
+        wake_id = self._discharge_wake(umbrella, 1920)
+        consumer = self._consumer()
+        self._finish("gr-worker")
+        result = self._wake(consumer)
+        self.assertEqual(len(result.refilled), 1)
+        self.assertEqual(len(result.discharges), 1)
+        disposed = result.discharges[0]
+        self.assertEqual(disposed.wake_id, wake_id)
+        self.assertEqual(disposed.disposition, "acted")
+        self.assertIn("seated", disposed.reason)
+        self.assertEqual(self._wake_row(wake_id)[0], "acted")
+
+    def test_a_discharge_wake_disposes_no_act_with_its_standing(self):
+        self._entry()
+        worker = self._seat("gr-worker")
+        done = self._issue(1872, state="closed")
+        self._claimless_job(worker, done)
+        self._seat("gr-waiting")
+        # The grouping ahead in the record's order
+        # seats; the discharged grouping behind it
+        # stands ready and unseated.
+        self._grouping(1921, [1873])
+        umbrella, _members = self._grouping(1922, [1874])
+        self._tree("wt-1")
+        self._tree("wt-2")
+        wake_id = self._discharge_wake(umbrella, 1922)
+        consumer = self._consumer()
+        self._finish("gr-worker")
+        result = self._wake(consumer)
+        self.assertEqual(len(result.refilled), 1)
+        self.assertEqual(
+            result.refilled[0].grouping_ref, "GameRight#1921")
+        self.assertEqual(len(result.discharges), 1)
+        disposed = result.discharges[0]
+        self.assertEqual(disposed.disposition, "no-act")
+        self.assertIn("GameRight#1922", disposed.reason)
+        self.assertIn("stands ready", disposed.reason)
+        self.assertIn("GameRight#1921", disposed.reason)
+        row = self._wake_row(wake_id)
+        self.assertEqual(row[0], "no-act")
+        self.assertEqual(row[1], disposed.reason)
+
+    def test_a_discharge_wake_stands_without_its_desks_occasion(self):
+        # The discharged grouping stands in a
+        # repository no relation of this desk names:
+        # the cycle answers this desk's finish, and the
+        # wake is not disposed against a read that did
+        # not happen at its own desk.
+        self._entry()
+        worker = self._seat("gr-worker")
+        done = self._issue(1875, state="closed")
+        self._claimless_job(worker, done)
+        self._seat("gr-waiting")
+        self._grouping(1923, [1876])
+        self._tree("wt-1")
+        other_repo = self.db.execute(
+            "INSERT INTO repositories (owner, name)"
+            " VALUES ('ViraXVespa', 'Elsewhere') RETURNING id"
+        ).fetchone()[0]
+        self.db.commit()
+        umbrella, _members = self._grouping(
+            1924, [1877], repo=other_repo)
+        wake_id = self._discharge_wake(umbrella, 1924, repo=other_repo)
+        consumer = self._consumer()
+        self._finish("gr-worker")
+        result = self._wake(consumer)
+        self.assertEqual(len(result.refilled), 1)
+        self.assertEqual(result.discharges, [])
+        self.assertEqual(self._wake_row(wake_id), (None, ""))
 
 
 if __name__ == "__main__":

@@ -184,7 +184,18 @@ movements view reads — not only under the stale
 mark, so the flag's basis stands on the row beside
 the flag and a consumer prices the quiet as the
 duration it is, from the stamp, never as a verdict
-standing alone. And the refresh that recomposes
+standing alone. The stamp's carriage and the
+quiet's ground (GR #1931): the movements view reads
+the traces the house's waits leave in this record —
+its pull requests' and claimed issues' own
+updated_at, its host-queue rows — beside the traces
+it always read, and the worker row states the
+quiet's ground beside the stamp (``quiet_kind``,
+``quiet_object``: the wait's kind and its object,
+in the order the waits bind), so a wait the record
+can see is movement, and a quiet with no trace
+states what it is waiting on instead of rendering
+as a bare flag over working work. And the refresh that recomposes
 this state is built to survive its own occasions:
 a panel the database refuses because it does not
 stand at that moment — the read layer's own
@@ -323,7 +334,21 @@ _PANEL_VIEWS: tuple[tuple[str, str], ...] = (
         # under no open flag stop (a stopped worker never
         # ages, GR #1693: the stop explains the silence),
         # and its last movement stands more than the
-        # stale age behind the head.
+        # stale age behind the head. The trace set is
+        # the movement the house already reads (GR
+        # #1931): beside the traces above, the pull
+        # requests the worker holds or its Jobs name —
+        # their record's own updated_at, which moves
+        # as their checks land and their state turns —
+        # the host queue's rows for the worker (queued,
+        # started, finished: a job standing in the
+        # queue is the worker's work moving off this
+        # record's surface), and its claimed issues'
+        # updated_at. A wait the record can see is
+        # movement; the stamp understates only what
+        # leaves no trace at all, and that remainder is
+        # the quiet ground's to state (standing_workers,
+        # below).
         "standing_worker_movements",
         f"""CREATE OR REPLACE VIEW standing_worker_movements AS
 WITH movements AS (
@@ -342,7 +367,24 @@ WITH movements AS (
                    SELECT max(GREATEST(f.stopped_at,
                        COALESCE(f.cleared_at, f.stopped_at)))
                    FROM flag_stops f
-                   WHERE f.worker_id = w.id), lower(w.sys_period))
+                   WHERE f.worker_id = w.id), lower(w.sys_period)),
+               COALESCE((
+                   SELECT max(p.updated_at) FROM pull_requests p
+                   WHERE p.worker_id = w.id
+                      OR p.id IN (
+                          SELECT j.pull_request_id FROM work_records j
+                          WHERE j.worker_id = w.id
+                            AND j.pull_request_id IS NOT NULL)
+               ), lower(w.sys_period)),
+               COALESCE((
+                   SELECT max(GREATEST(q.queued_at,
+                       COALESCE(q.started_at, q.queued_at),
+                       COALESCE(q.finished_at, q.queued_at)))
+                   FROM resource_queue q
+                   WHERE q.worker_id = w.id), lower(w.sys_period)),
+               COALESCE((
+                   SELECT max(i.updated_at) FROM issues i
+                   WHERE i.claimed_by = w.id), lower(w.sys_period))
            ) AS last_movement
     FROM workers w
 ),
@@ -364,6 +406,25 @@ JOIN head h ON true
 JOIN workers w ON w.id = m.worker_id""",
     ),
     (
+        # The worker rows the surfaces read, with the
+        # quiet's ground stated on the row (GR #1931):
+        # an open worker's wait has a kind and an
+        # object, derived from the record in the order
+        # the waits bind — a direction relay standing
+        # (direction, its entry), a job standing in the
+        # host queue (host-queue, the queue's row), an
+        # open pull request whose checks stand unsettled
+        # (ci, the request), an open pull request
+        # standing settled (merge, the request), and
+        # what remains: work on the seat's own machine,
+        # leaving no trace in this record by its nature
+        # (local-course, the item it stands on). The
+        # ground is derived for every open worker, so a
+        # surface rendering the quiet — above all the
+        # stale flag — renders the ground beside it, and
+        # quiet never reads as idleness over working
+        # work. A closed row carries no ground: its
+        # standing is its own statement.
         "standing_workers",
         """CREATE OR REPLACE VIEW standing_workers AS
 WITH RECURSIVE chain AS (
@@ -376,6 +437,20 @@ WITH RECURSIVE chain AS (
 roots AS (
     SELECT worker_id, ancestor_id AS desk_id
     FROM chain WHERE parent_id IS NULL
+),
+worker_prs AS (
+    SELECT w2.id AS worker_id, p.id AS pr_id, p.repository_id,
+           p.number, p.updated_at,
+           (p.checks <> '{}'::jsonb AND NOT EXISTS (
+               SELECT 1 FROM jsonb_each(p.checks) e
+               WHERE e.value->>'state' IS DISTINCT
+                     FROM 'completed')) AS settled
+    FROM workers w2
+    JOIN pull_requests p ON p.state = 'open' AND (
+        p.worker_id = w2.id OR p.id IN (
+            SELECT j.pull_request_id FROM work_records j
+            WHERE j.worker_id = w2.id AND j.finished_at IS NULL
+              AND j.pull_request_id IS NOT NULL))
 )
 SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        w.parent_id, w.level,
@@ -385,7 +460,67 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        w.exit_state,
        mv.stale,
        CASE WHEN mv.stale THEN mv.last_movement END AS stale_since,
-       mv.last_movement
+       mv.last_movement,
+       CASE
+           WHEN w.standing <> 'open' THEN NULL
+           WHEN w.direction_relay_id IS NOT NULL THEN 'direction'
+           WHEN EXISTS (
+               SELECT 1 FROM resource_queue q
+               WHERE q.worker_id = w.id
+                 AND q.state IN ('queued', 'started'))
+               THEN 'host-queue'
+           WHEN EXISTS (
+               SELECT 1 FROM worker_prs wp
+               WHERE wp.worker_id = w.id AND NOT wp.settled)
+               THEN 'ci'
+           WHEN EXISTS (
+               SELECT 1 FROM worker_prs wp
+               WHERE wp.worker_id = w.id AND wp.settled)
+               THEN 'merge'
+           ELSE 'local-course'
+       END AS quiet_kind,
+       CASE
+           WHEN w.standing <> 'open' THEN NULL
+           WHEN w.direction_relay_id IS NOT NULL
+               THEN 'relay entry ' || w.direction_relay_id
+           WHEN EXISTS (
+               SELECT 1 FROM resource_queue q
+               WHERE q.worker_id = w.id
+                 AND q.state IN ('queued', 'started'))
+               THEN (
+                   SELECT q.queue || ' queue'
+                          || COALESCE(', ' || NULLIF(q.kind, ''), '')
+                          || ', ' || q.state
+                   FROM resource_queue q
+                   WHERE q.worker_id = w.id
+                     AND q.state IN ('queued', 'started')
+                   ORDER BY q.queued_at DESC LIMIT 1)
+           WHEN EXISTS (
+               SELECT 1 FROM worker_prs wp
+               WHERE wp.worker_id = w.id AND NOT wp.settled)
+               THEN (
+                   SELECT r2.owner || '/' || r2.name || '#' || wp.number
+                   FROM worker_prs wp
+                   JOIN repositories r2 ON r2.id = wp.repository_id
+                   WHERE wp.worker_id = w.id AND NOT wp.settled
+                   ORDER BY wp.updated_at DESC NULLS LAST LIMIT 1)
+           WHEN EXISTS (
+               SELECT 1 FROM worker_prs wp
+               WHERE wp.worker_id = w.id AND wp.settled)
+               THEN (
+                   SELECT r2.owner || '/' || r2.name || '#' || wp.number
+                   FROM worker_prs wp
+                   JOIN repositories r2 ON r2.id = wp.repository_id
+                   WHERE wp.worker_id = w.id AND wp.settled
+                   ORDER BY wp.updated_at DESC NULLS LAST LIMIT 1)
+           ELSE COALESCE(NULLIF(w.current_item, ''), (
+               SELECT r2.owner || '/' || r2.name || '#' || i.number
+               FROM work_records j
+               JOIN issues i ON i.id = j.issue_id
+               JOIN repositories r2 ON r2.id = i.repository_id
+               WHERE j.worker_id = w.id AND j.finished_at IS NULL
+               ORDER BY j.started_at DESC LIMIT 1), '')
+       END AS quiet_object
 FROM workers w
 JOIN roots r ON r.worker_id = w.id
 JOIN workers d ON d.id = r.desk_id
@@ -519,6 +654,68 @@ JOIN issues m ON m.parent_id = u.id
 GROUP BY u.id, r.owner, r.name""",
     ),
     (
+        # The house order's standing form (GR #1558):
+        # an order is a board-authored record — an
+        # issue carrying triage's house-order label —
+        # and this view derives its terms one-way from
+        # that record, as standing_groupings derives a
+        # grouping's: the pool it constrains seating to
+        # (the board labels its pool: labels name), the
+        # desks it scopes (an empty scope is the
+        # house), its named exceptions, the board
+        # labels whose emptying lifts it, its mechanics
+        # read off its body's field line, and whether
+        # it stands — open, and no lift label it names
+        # standing emptied. Its own closing is the
+        # other lift and reads the same way: a closed
+        # order does not stand. No order is authored in
+        # this layer; the view derives, and the board
+        # remains the one source of truth.
+        "standing_orders",
+        """CREATE OR REPLACE VIEW standing_orders AS
+SELECT o.id, o.repository_id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       o.number, o.title, o.state,
+       COALESCE((
+           SELECT array_agg(substr(l.label, 6) ORDER BY l.label)
+           FROM issue_labels l
+           WHERE l.issue_id = o.id AND l.label LIKE 'pool:%'
+       ), '{}'::text[]) AS pool,
+       COALESCE((
+           SELECT array_agg(substr(l.label, 7) ORDER BY l.label)
+           FROM issue_labels l
+           WHERE l.issue_id = o.id AND l.label LIKE 'scope:%'
+       ), '{}'::text[]) AS scope,
+       COALESCE((
+           SELECT array_agg(substr(l.label, 8) ORDER BY l.label)
+           FROM issue_labels l
+           WHERE l.issue_id = o.id AND l.label LIKE 'except:%'
+       ), '{}'::text[]) AS exceptions,
+       COALESCE((
+           SELECT array_agg(substr(l.label, 6) ORDER BY l.label)
+           FROM issue_labels l
+           WHERE l.issue_id = o.id AND l.label LIKE 'lift:%'
+       ), '{}'::text[]) AS lift,
+       (regexp_match(o.body,
+           '(?m)^Mechanics:[[:space:]]*([A-Za-z0-9-]+)'))[1]
+           AS mechanics,
+       lower(o.sys_period) AS authored_at,
+       (o.state = 'open' AND NOT EXISTS (
+           SELECT 1 FROM issue_labels l
+           WHERE l.issue_id = o.id AND l.label LIKE 'lift:%'
+             AND NOT EXISTS (
+                 SELECT 1 FROM issues i2
+                 JOIN issue_labels l2 ON l2.issue_id = i2.id
+                 WHERE i2.state = 'open'
+                   AND l2.label = substr(l.label, 6))
+       )) AS standing
+FROM issues o
+JOIN repositories r ON r.id = o.repository_id
+WHERE EXISTS (
+    SELECT 1 FROM issue_labels l
+    WHERE l.issue_id = o.id AND l.label = 'house-order')""",
+    ),
+    (
         "standing_triggers",
         """CREATE OR REPLACE VIEW standing_triggers AS
 SELECT t.id, t.name, t.config, t.last_success_at,
@@ -620,7 +817,12 @@ LEFT JOIN repositories r ON r.id = a.repository_id""",
         # runtime's own seat-spawning, which the house
         # cannot wrap from inside — an open row with no
         # sign of life, noticed by reading, as the card's
-        # split states.
+        # split states. The order's branch stands beside
+        # them (GR #1558): a Job standing open, opened
+        # inside a standing order's window, naming work
+        # outside its pool — nonconformance as a
+        # derivation over the standing state, in the
+        # same noticing form.
         "standing_conditions",
         """CREATE OR REPLACE VIEW standing_conditions AS
 SELECT 'stale-claim' AS condition, 'issues' AS "table",
@@ -726,7 +928,37 @@ SELECT 'died-unexpectedly', 'workers', w.id, w.name,
        mv.last_movement
 FROM workers w
 JOIN standing_worker_movements mv ON mv.worker_id = w.id
-WHERE w.standing = 'open' AND mv.stale""",
+WHERE w.standing = 'open' AND mv.stale
+UNION ALL
+SELECT 'order-nonconformance', 'work_records', j.id, w.name,
+       'the worker ' || w.name || ' stands seated on ' ||
+       r.owner || '/' || r.name || '#' || i.number ||
+       ' — work outside the pool of the standing order ' ||
+       ro.owner || '/' || ro.name || '#' || o.number ||
+       ' (the pool: ' || (
+           SELECT string_agg(p, ', ' ORDER BY p)
+           FROM unnest(o.pool) AS p) ||
+       '), opened inside its window',
+       j.started_at
+FROM work_records j
+JOIN workers w ON w.id = j.worker_id
+JOIN issues i ON i.id = j.issue_id
+JOIN repositories r ON r.id = i.repository_id
+JOIN standing_orders o ON o.standing
+JOIN repositories ro ON ro.id = o.repository_id
+WHERE j.finished_at IS NULL
+  AND j.started_at >= o.authored_at
+  AND cardinality(o.pool) > 0
+  AND (cardinality(o.scope) = 0 OR j.desk = ANY(o.scope))
+  AND NOT (j.desk = ANY(o.exceptions))
+  AND NOT EXISTS (
+      SELECT 1 FROM issue_labels l
+      WHERE l.label = ANY(o.pool)
+        AND l.issue_id IN (i.id, i.parent_id))
+  AND NOT EXISTS (
+      SELECT 1 FROM issue_labels l
+      WHERE l.label = ANY(o.exceptions)
+        AND l.issue_id IN (i.id, i.parent_id))""",
     ),
     (
         # The noticing's other half: the reconciler's
@@ -867,6 +1099,7 @@ PANELS: tuple[tuple[str, str, str], ...] = (
     for name, key in (
         ("standing_issues", "id"),
         ("standing_groupings", "id"),
+        ("standing_orders", "id"),
         ("standing_pull_requests", "id"),
         ("standing_triggers", "id"),
         ("standing_flag_stops", "id"),
@@ -1369,9 +1602,23 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
     """One pull request's verdict, composed from its
     row in this layer: the per-run facts the write side
     lands on the row's ``checks`` (check name -> state,
-    conclusion, updated_at — the design's form: checks
-    live on the pull request row, there is no checks
-    table), judged with the house's green vocabulary.
+    conclusion, updated_at, and the head the run ran
+    on — the design's form: checks live on the pull
+    request row, there is no checks table), judged
+    with the house's green vocabulary.
+
+    The judged set is the standing head's own runs
+    (GR #1899): a fact carrying a head is judged only
+    where that head is the row's; a fact carrying none
+    — every fact landed before the carriage named it —
+    judges as the row's, the transitional form, so a
+    standing row's verdict survives the carriage's
+    landing and tightens as its facts re-land. A row
+    naming no head derives ``unknown`` with its ground
+    stated: a verdict over checks that cannot be
+    attributed to a head is a verdict about nothing
+    that stands, and the row never reads green by
+    default.
 
     The verdict's states, in the standing words: a PR
     the layer holds no row for is ``unknown`` — no
@@ -1382,7 +1629,13 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
     outside the green set is ``red``, naming the
     failing runs; every run settled green is ``green``.
     The row's own facts (its state, its head, the
-    worker holding it) ride the answer as they stand."""
+    worker holding it) ride the answer as they stand,
+    and the answer carries the standing output form's
+    members beside them — ``status`` (PASS only on
+    green), the judged checks' ``table``, and
+    ``fields`` — so the watcher's serve form renders
+    this composition exactly as the canonical read
+    renders its own."""
     rows = _dict_rows(
         db,
         """
@@ -1399,23 +1652,54 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
     if not rows:
         return {
             "state": "unknown",
+            "status": "FAIL",
             "repo": f"{owner}/{name}",
             "number": number,
+            "table": [],
+            "fields": {"state": "unknown"},
             "lines": [
                 f"PR verify: no verdict derived for {ref} — "
                 "the read layer holds no row for it."
             ],
         }
     row = rows[0]
+    head = str(row["head"] or "")
     checks = row["checks"] or {}
-    runs = [
+    carried = [
         {
             "name": check_name,
             "state": str(fact.get("state", "")),
             "conclusion": fact.get("conclusion"),
             "updated_at": str(fact.get("updated_at", "")),
+            "head_sha": str(fact.get("head_sha") or ""),
         }
         for check_name, fact in sorted(checks.items())
+    ]
+    if not head:
+        return {
+            "state": "unknown",
+            "status": "FAIL",
+            "repo": f"{owner}/{name}",
+            "number": number,
+            "pr_state": row["state"],
+            "merged": row["state"] == "merged",
+            "head": row["head"],
+            "title": row["title"],
+            "worker": row["worker_name"],
+            "checks": carried,
+            "pending": [],
+            "failing": [],
+            "table": [],
+            "fields": {"state": "unknown"},
+            "lines": [
+                f"PR verify: no verdict derived for {ref} — "
+                "its row names no head, so the checks it "
+                "carries cannot be attributed to one."
+            ],
+        }
+    runs = [
+        run for run in carried
+        if not run["head_sha"] or run["head_sha"] == head
     ]
     pending = [run["name"] for run in runs if run["state"] != "completed"]
     failing = [
@@ -1428,7 +1712,7 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
         verdict = "unsettled"
         line = (
             f"PR verify: {ref} stands unsettled — "
-            "no checks stand on its row."
+            "no checks stand on its row for its standing head."
         )
     elif pending:
         verdict = "unsettled"
@@ -1445,8 +1729,15 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
     else:
         verdict = "green"
         line = f"PR verify: {ref} stands green — {len(runs)} runs settled."
+    table = ["PR verify: judged checks: name, status, conclusion"]
+    for run in runs:
+        conclusion = run["conclusion"]
+        if conclusion is None:
+            conclusion = "none"
+        table.append(f"{run['name']}\t{run['state']}\t{conclusion}")
     return {
         "state": verdict,
+        "status": "PASS" if verdict == "green" else "FAIL",
         "repo": f"{owner}/{name}",
         "number": number,
         "pr_state": row["state"],
@@ -1457,5 +1748,12 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
         "checks": runs,
         "pending": pending,
         "failing": failing,
+        "table": table,
+        "fields": {
+            "state": verdict,
+            "checks": len(runs),
+            "pending": len(pending),
+            "failing": len(failing),
+        },
         "lines": [line],
     }

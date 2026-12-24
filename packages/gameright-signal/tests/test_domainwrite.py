@@ -302,7 +302,8 @@ class DomainWritePostgresTests(unittest.TestCase):
             "SELECT checks FROM pull_requests WHERE number = 1771")[0]
         self.assertEqual(checks, {"prove": {
             "state": "completed", "conclusion": "success",
-            "updated_at": "2026-12-22T08:20:00Z"}})
+            "updated_at": "2026-12-22T08:20:00Z",
+            "head_sha": "abc1234"}})
         # Redelivery: the same fact in place, no error,
         # and a second run's fact merges beside the first.
         self.writer.github_webhook("check_run", payload)
@@ -343,7 +344,8 @@ class DomainWritePostgresTests(unittest.TestCase):
             "SELECT checks FROM pull_requests WHERE number = 1771")[0]
         self.assertEqual(checks, {"prove": {
             "state": "completed", "conclusion": "success",
-            "updated_at": "2026-12-22T08:20:00Z"}})
+            "updated_at": "2026-12-22T08:20:00Z",
+            "head_sha": "abc1234"}})
         # A delivery whose head no standing row carries,
         # naming no target, writes nothing.
         run2 = dict(run, name="floor", head_sha="0000ffff")
@@ -353,6 +355,50 @@ class DomainWritePostgresTests(unittest.TestCase):
         checks = self._one(
             "SELECT checks FROM pull_requests WHERE number = 1771")[0]
         self.assertEqual(sorted(checks), ["prove"])
+
+    def test_a_moved_head_turns_the_check_set_over(self):
+        """GR #1899: the check set is one head's runs.
+        A delivery moving the row's head turns the set
+        over — the old head's facts leave the judged
+        set, a fact already attributed to the new head
+        (a run that landed early, by name) stays — and
+        a delivery naming no head leaves the standing
+        head, and its set, untouched."""
+        self.writer.github_webhook(
+            "pull_request", _payload("opened", pull_request=self._pr()))
+        run = {"name": "prove", "status": "completed",
+               "conclusion": "success", "head_sha": "abc1234",
+               "started_at": "2026-12-22T08:10:00Z",
+               "completed_at": "2026-12-22T08:20:00Z",
+               "pull_requests": [{"number": 1771,
+                                  "head": {"sha": "abc1234"}}]}
+        self.writer.github_webhook(
+            "check_run", _payload("completed", check_run=run))
+        early = dict(run, name="floor", head_sha="bbbb2222")
+        self.writer.github_webhook(
+            "check_run", _payload("completed", check_run=early))
+        checks = self._one(
+            "SELECT checks FROM pull_requests WHERE number = 1771")[0]
+        self.assertEqual(sorted(checks), ["floor", "prove"])
+        # The head moves: only the new head's fact stays.
+        self.writer.github_webhook(
+            "pull_request",
+            _payload("synchronize",
+                     pull_request=self._pr(sha="bbbb2222")))
+        row = self._one(
+            "SELECT head, checks FROM pull_requests WHERE number = 1771")
+        self.assertEqual(row[0], "bbbb2222")
+        self.assertEqual(sorted(row[1]), ["floor"])
+        # A delivery naming no head states nothing
+        # about it: the standing head stands.
+        headless = self._pr()
+        headless["head"] = {}
+        self.writer.github_webhook(
+            "pull_request",
+            _payload("edited", pull_request=headless))
+        self.assertEqual(
+            self._one("SELECT head FROM pull_requests"
+                      " WHERE number = 1771")[0], "bbbb2222")
 
     # -- the GitHub ingress: relations as signals --
 
