@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "manuals"
+  },
+  "after": [
+    "c9d9a69fd7213ad285c5038e1a083ec23e49333ee6ad95af4fd395cbd845254e"
+  ],
+  "entry": {
+    "component": "manuals",
+    "bytes": 111052,
+    "raises": [
+      {
+        "from": null,
+        "to": 111052,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

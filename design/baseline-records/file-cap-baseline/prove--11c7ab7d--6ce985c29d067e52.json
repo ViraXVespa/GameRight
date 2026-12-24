@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "382089c09a79a988dbc4c8c42a68611ff9a1dfe4436fcf2c0d9c92a9c6b71b5d"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1489293,
+    "raises": [
+      {
+        "from": null,
+        "to": 1467598,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      },
+      {
+        "from": 1467598,
+        "to": 1489293,
+        "reason": "GR #1924: the mcp-parity check \u2014 its new module, its wiring in prove.py, caseexec.py and ruleset.py, its ACCESS line in mcp.py, and its manual section in docs/prove.md",
+        "issue": "#1924"
+      }
+    ]
+  }
+}

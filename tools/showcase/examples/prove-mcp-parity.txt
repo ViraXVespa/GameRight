@@ -1,0 +1,11 @@
+mcp-parity: install judged: 222 commands; scope roots standing: status, signal, watch
+mcp-parity: 82 ops in scope: 35 contract, 4 params, 7 plain-refusal, 36 refused
+plain-refusal	signal figcheck: name a deployment (--deployment DIR) or a journal (--journal PATH)
+plain-refusal	signal gpu-account: name a deployment (--deployment DIR) or a journal (--journal PATH)
+plain-refusal	signal handover: name a deployment (--deployment DIR) or a journal (--journal PATH)
+plain-refusal	signal merge-regen: name a deployment (--deployment DIR) or a journal (--journal PATH)
+plain-refusal	signal metrics: name a deployment (--deployment DIR) or a journal (--journal PATH)
+plain-refusal	signal queue-monitor: name a deployment (--deployment DIR) or a journal (--journal PATH)
+plain-refusal	signal tail: name a deployment (--deployment DIR) or a journal (--journal PATH)
+served ≡ registry over the scope roots, every scope op classified, the refusal set exact, every op exercised through the server
+RESULT PASS ops=82 roots=3 problems=0 judged_by=gameright-prove judge_version=0.3.9 judge_via=editable

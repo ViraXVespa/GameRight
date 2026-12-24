@@ -1,0 +1,41 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "manuals"
+  },
+  "after": [
+    "c1b6738e830cd3dffec74e7e6157206616bf9b4191904248fc292b5160650921",
+    "fbe11627c371db54df2d7e4cb34cf6a8f04e5298a172b9a12d21e0dae9477869"
+  ],
+  "entry": {
+    "component": "manuals",
+    "bytes": 111052,
+    "raises": [
+      {
+        "from": null,
+        "to": 110339,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      },
+      {
+        "from": null,
+        "to": 110339,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 110339,
+        "to": 111052,
+        "reason": "the docs baseline gains its guides and manuals component entries at their standing totals \u2014 the entries are new to the baseline, the documents are not new work (grouping GR #1910's landing)",
+        "issue": "#1910"
+      },
+      {
+        "from": null,
+        "to": 111052,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

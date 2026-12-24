@@ -346,6 +346,9 @@
     "prove load-graph": {
       "produces": "Checks design/routes.yaml against the design docs both ways — routed docs exist, design docs are routed — and lists every mismatch it finds."
     },
+    "prove mcp-parity": {
+      "examples": ["prove-mcp-parity"]
+    },
     "prove prove": {
       "produces": "Reads the change set, names the checks it picked and why, runs them, and ends in one verdict for the whole diff."
     },
