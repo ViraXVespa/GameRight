@@ -121,6 +121,14 @@ NAMED_REASONS: dict[str, str] = {
         "prove-prove run composes selftests over this tree on every PR. "
         "The handler adapts argv to the runner."
     ),
+    "prove word-ban": (
+        "gameright-prove's test_wordban.py tests the census directly "
+        "(test_clean_tree_passes, test_planted_specimen_in_judged_text_fails, "
+        "test_hit_names_never_carry_the_string, "
+        "test_reported_ground_is_censused_not_failed, "
+        "test_excluded_ground_is_never_read). word_ban_cmd adapts argv "
+        "to that census."
+    ),
 }
 
 
