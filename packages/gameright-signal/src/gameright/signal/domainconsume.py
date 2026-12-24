@@ -213,7 +213,17 @@ face):
   its notice fires on the wake channel, so the
   exception reaches the orchestrator in the chain's
   own form — the loop's record, announced, with no
-  second detector standing beside the loop. The loop
+  second detector standing beside the loop. The
+  cycle's end is also where the wake surface's
+  discharge class is consumed (GR #1890): a
+  ``grouping-discharged`` wake (domainwake) names a
+  grouping its desk's draw can now reach, and the
+  draw's occasion is the read the wake disposes
+  against — acted where this cycle seated the
+  grouping, no-act with the grouping's standing in
+  plain words where the cycle answered its desk
+  without seating it, and left standing where the
+  cycle held no occasion at its desk at all. The loop
   also carries the shadow mode (GR #1187, slice S1
   under GR #1925; the machinery is
   :mod:`domainshadow`): at every finish it answers,
@@ -1045,19 +1055,35 @@ class Unfilled:
 
 
 @dataclass
+class WakeDisposition:
+    """One discharge wake the cycle disposed (GR
+    #1890): the wake's row, the grouping it named, and
+    the disposition it ended in — acted where the
+    draw seated the grouping at this occasion, no-act
+    with its reason where the grouping stands."""
+
+    wake_id: int
+    grouping_ref: str
+    disposition: str
+    reason: str
+
+
+@dataclass
 class RefillResult:
     """One refill cycle's record: the seats refilled,
     the seats left standing with their named reasons,
     the finishes that earned no row (each named, under
     the refusal discipline), the re-wakes deduped
     against a standing outcome, the notices that named
-    no exit, and the wake's dead letters."""
+    no exit, the discharge wakes the cycle disposed,
+    and the wake's dead letters."""
 
     refilled: list = field(default_factory=list)
     unfilled: list = field(default_factory=list)
     refusals: list = field(default_factory=list)
     deduped: int = 0
     no_row: int = 0
+    discharges: list = field(default_factory=list)
     dead_letters: list = field(default_factory=list)
 
 
@@ -1225,6 +1251,17 @@ class RefillConsumer(WakeReread):
             " VALUES (%s, %s, %s, %s) RETURNING id",
             (desk, kind, summary, json.dumps(refs, sort_keys=True)),
         )
+        # The cycle's own account of itself, for the
+        # discharge wakes' consumption at the cycle's
+        # end (GR #1890): the desks this cycle answered
+        # a finish for, their outcomes, and the
+        # groupings it seated, by umbrella.
+        desks = getattr(self, "_cycle_desks", None)
+        if desks is not None:
+            desks[desk] = (kind, refs)
+            if kind == "seat.refilled":
+                self._cycle_seated[int(refs["grouping_issue_id"])] = (
+                    summary)
         if kind == "seat.unfilled":
             # The wake surface's unrefilled class (GR
             # #1855), in its composed form: the loop has
@@ -1479,6 +1516,8 @@ class RefillConsumer(WakeReread):
 
     def _act(self, notices, dead):
         result = RefillResult(dead_letters=list(dead))
+        self._cycle_desks: dict = {}
+        self._cycle_seated: dict = {}
 
         def cycle():
             for notice in notices:
@@ -1486,6 +1525,132 @@ class RefillConsumer(WakeReread):
                     result.no_row += 1
                     continue
                 self._refill(result, int(notice.payload.get("id") or 0))
+            self._dispose_discharge_wakes(result)
             return result
 
         return self._transact(cycle)
+
+    # -- the discharge wakes' consumption (GR #1890) --
+
+    def _grouping_desk(self, repository_id):
+        """The desk a repository's groupings answer to,
+        from the assignments table's relations, as the
+        router reads them: the entry naming the
+        repository first, an unbound entry next; None
+        where no relation names the repo."""
+        row = self._row(
+            """
+            SELECT root_name FROM standing_relations
+            WHERE repository_id = %s OR repository_id IS NULL
+            ORDER BY (repository_id IS NULL), id LIMIT 1
+            """,
+            (repository_id,),
+        )
+        return row["root_name"] if row else None
+
+    def _discharge_standing(self, umbrella_id, umbrella_ref,
+                            desk, outcome):
+        """The grouping's standing at this read, in
+        plain words — the no-act reason a discharge
+        wake ends in when the draw did not seat it.
+        The standing is read, not inferred: the
+        grouping's own row on the board's composition,
+        its members' claims and blocks, and only then
+        the desk's outcome at this occasion."""
+        standing = self._row(
+            "SELECT ready, open_members FROM standing_groupings"
+            " WHERE id = %s",
+            (umbrella_id,),
+        )
+        if standing is None:
+            return (f"the grouping {umbrella_ref} no longer stands"
+                    " on the board's record — its umbrella stands"
+                    " closed or memberless, and no draw can take it")
+        if not standing["ready"]:
+            return (f"the grouping {umbrella_ref} stands named"
+                    " unready on its record at triage — the draw"
+                    " fills nothing past it")
+        members = self._rows(
+            """
+            SELECT mr.owner || '/' || mr.name AS mrepo, m.number,
+                   m.state, m.claimed_by,
+                   br.owner || '/' || br.name AS brepo, b.number
+                   AS bnumber
+            FROM issues m
+            JOIN repositories mr ON mr.id = m.repository_id
+            LEFT JOIN issues b ON b.id = m.blocked_by
+            LEFT JOIN repositories br ON br.id = b.repository_id
+            WHERE m.parent_id = %s ORDER BY m.id
+            """,
+            (umbrella_id,),
+        )
+        for member in members:
+            member_ref = f"{member['mrepo']}#{member['number']}"
+            if member["claimed_by"] is not None:
+                return (f"the grouping {umbrella_ref}'s member"
+                        f" {member_ref} stands claimed — the"
+                        " grouping seats whole or not at all")
+            if member["bnumber"] is not None:
+                return (f"the grouping {umbrella_ref}'s member"
+                        f" {member_ref} stands blocked by"
+                        f" {member['brepo']}#{member['bnumber']}")
+        if not standing["open_members"]:
+            return (f"no member of the grouping {umbrella_ref}"
+                    " stands open — its work stands done")
+        kind, refs = outcome
+        if kind == "seat.refilled":
+            return (f"the grouping {umbrella_ref} stands ready on"
+                    f" its record; the draw seated"
+                    f" {refs.get('grouping_ref', 'another grouping')}"
+                    " ahead of it in the record's order at this"
+                    " occasion")
+        return (f"the grouping {umbrella_ref} stands ready on its"
+                f" record; {desk}'s refill at this occasion stood"
+                f" unfilled ({refs.get('reason', 'no seat')}) — the"
+                " grouping awaits its desk's next seat")
+
+    def _dispose_discharge_wakes(self, result):
+        """The discharge class's consumption: the
+        draw's occasion is the read a grouping-
+        discharged wake disposes against (GR #1890,
+        under GR #1855's disposition discipline). A
+        wake whose grouping this cycle seated ends
+        acted; a wake at a desk this cycle answered
+        ends no-act with the grouping's standing in
+        plain words; a wake whose desk saw no draw
+        occasion this cycle stands undisposed, for
+        its own desk's next occasion — the disposition
+        is never written against a read that did not
+        happen."""
+        wakes = self._rows(
+            "SELECT id, issue_id, refs FROM wake_entries"
+            " WHERE kind = %s AND disposition IS NULL ORDER BY id",
+            (domainwake.KIND_GROUPING_DISCHARGED,),
+        )
+        for wake in wakes:
+            refs = wake["refs"] or {}
+            umbrella_ref = (f"{refs.get('repo', '?')}"
+                            f"#{refs.get('number', '?')}")
+            umbrella_id = int(wake["issue_id"])
+            if umbrella_id in self._cycle_seated:
+                reason = ("the draw seated it at this occasion — "
+                          + self._cycle_seated[umbrella_id])
+                domainwake.dispose_wake_in(
+                    self.db, int(wake["id"]), "acted", reason=reason)
+                result.discharges.append(WakeDisposition(
+                    int(wake["id"]), umbrella_ref, "acted", reason))
+                continue
+            row = self._row(
+                "SELECT repository_id FROM issues WHERE id = %s",
+                (umbrella_id,))
+            desk = (self._grouping_desk(row["repository_id"])
+                    if row else None)
+            if desk is None or desk not in self._cycle_desks:
+                continue
+            reason = self._discharge_standing(
+                umbrella_id, umbrella_ref, desk,
+                self._cycle_desks[desk])
+            domainwake.dispose_wake_in(
+                self.db, int(wake["id"]), "no-act", reason=reason)
+            result.discharges.append(WakeDisposition(
+                int(wake["id"]), umbrella_ref, "no-act", reason))

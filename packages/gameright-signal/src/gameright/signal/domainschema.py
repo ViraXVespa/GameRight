@@ -583,7 +583,8 @@ TABLES: tuple[TableSpec, ...] = (
         # issue, an outside opening its pull request, a
         # stop its worker (a relay stop its entry
         # beside the worker), an unrefilled seat the
-        # worker whose finish freed it.
+        # worker whose finish freed it, a grouping's
+        # discharge its umbrella issue (GR #1890).
         "name": "wake_entries",
         "columns": (
             ("id", _IDENTITY),
@@ -601,7 +602,8 @@ TABLES: tuple[TableSpec, ...] = (
         ),
         "constraints": (
             "CHECK (kind IN ('blocker-card', 'outside-pr',"
-            " 'worker-stopped', 'seat-unrefilled'))",
+            " 'worker-stopped', 'seat-unrefilled',"
+            " 'grouping-discharged'))",
             "CHECK (num_nonnulls(issue_id, pull_request_id,"
             " worker_id) = 1)",
             "CHECK (disposition IS NULL OR"
@@ -991,6 +993,34 @@ BEGIN
 END $$""",
 )
 
+#: The wake surface's discharge kind, carried onto a
+#: schema that already stands (GR #1890): the CREATE
+#: form above names the kind in the wake table's check
+#: for a database stood fresh; a database stood by an
+#: earlier build gains it here — the kind check widened
+#: where its standing definition still names the old
+#: set (found by its definition, never by an assumed
+#: name). On a fresh database the widened check already
+#: stands and this changes nothing.
+_WAKE_KIND_MIGRATION: tuple[str, ...] = (
+    """DO $$
+DECLARE cname TEXT; cdef TEXT;
+BEGIN
+    SELECT conname, pg_get_constraintdef(oid) INTO cname, cdef
+    FROM pg_constraint
+    WHERE conrelid = 'wake_entries'::regclass AND contype = 'c'
+      AND pg_get_constraintdef(oid) LIKE '%blocker-card%';
+    IF cname IS NOT NULL AND cdef NOT LIKE '%grouping-discharged%' THEN
+        EXECUTE format(
+            'ALTER TABLE wake_entries DROP CONSTRAINT %I', cname);
+        ALTER TABLE wake_entries ADD CONSTRAINT wake_entries_kind_check
+            CHECK (kind IN ('blocker-card', 'outside-pr',
+                'worker-stopped', 'seat-unrefilled',
+                'grouping-discharged'));
+    END IF;
+END $$""",
+)
+
 #: The schema's statements, in standing order: the live
 #: tables in dependency order, the cross-reference
 #: joined, the indexes, the twins with their closing
@@ -1020,6 +1050,7 @@ SCHEMA_STATEMENTS: tuple[str, ...] = (
        _ISSUES_PARENTAGE_FUNCTION, _ISSUES_PARENTAGE_TRIGGER,
        ISSUE_CLAIM_VIEW)
     + _WORKERS_DIED_MIGRATION
+    + _WAKE_KIND_MIGRATION
 )
 
 

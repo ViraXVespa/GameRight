@@ -289,6 +289,55 @@ class DomainSchemaPostgresTests(unittest.TestCase):
             1,
         )
 
+    def test_a_standing_schema_gains_the_discharge_wake_kind(self):
+        # The carried-forward standing (GR #1890): a
+        # wake table stood by the earlier build's form
+        # (the four-kind check) gains the discharge kind
+        # from the schema act alone, and a second act
+        # changes nothing that stands.
+        issue = self._issue(self._repo())
+        self.db.commit()
+        name = self.db.execute(
+            "SELECT conname FROM pg_constraint"
+            " WHERE conrelid = 'wake_entries'::regclass"
+            " AND contype = 'c'"
+            " AND pg_get_constraintdef(oid) LIKE '%blocker-card%'"
+        ).fetchone()[0]
+        self.db.execute(
+            f"ALTER TABLE wake_entries DROP CONSTRAINT {name}")
+        self.db.execute(
+            "ALTER TABLE wake_entries ADD CONSTRAINT"
+            " wake_entries_kind_check CHECK (kind IN"
+            " ('blocker-card', 'outside-pr', 'worker-stopped',"
+            " 'seat-unrefilled'))")
+        self.db.commit()
+        with self.assertRaises(Exception):
+            self.db.execute(
+                "INSERT INTO wake_entries (kind, subject, issue_id)"
+                " VALUES ('grouping-discharged', 'x', %s)", (issue,))
+            self.db.commit()
+        self.db.rollback()
+        domainschema.apply_schema(self.db)
+        self.db.execute(
+            "INSERT INTO wake_entries (kind, subject, issue_id)"
+            " VALUES ('grouping-discharged', 'x', %s)", (issue,))
+        self.db.commit()
+        self.assertEqual(
+            self.db.execute(
+                "SELECT count(*) FROM wake_entries"
+                " WHERE kind = 'grouping-discharged'"
+            ).fetchone()[0],
+            1,
+        )
+        domainschema.apply_schema(self.db)
+        self.assertEqual(
+            self.db.execute(
+                "SELECT count(*) FROM wake_entries"
+                " WHERE kind = 'grouping-discharged'"
+            ).fetchone()[0],
+            1,
+        )
+
     def test_parentage_levels_derive_from_the_parent(self):
         root = self._worker("GameRight desk")
         seat = self._worker("seat-a", parent=root)
