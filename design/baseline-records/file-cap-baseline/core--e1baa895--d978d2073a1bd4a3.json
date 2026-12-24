@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "565f99f8687bdd9af4c6ae13afc42d0dbe97a91dfc95ce83639ecfb041fd3606",
+    "977eed0a145a161543c8c6b13c521c7d274ea7ae0bf8dc6bc29b47a6d6314552"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5676218,
+    "raises": [
+      {
+        "from": null,
+        "to": 5676115,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 5676115,
+        "to": 5676218,
+        "reason": "GR #1924's third merge-up, over GR #1730's landing (PR #1919): the derivation composes the branches' raise records over the standing fork; no side taken whole",
+        "issue": "#1924"
+      }
+    ]
+  }
+}
