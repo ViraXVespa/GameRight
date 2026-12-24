@@ -213,6 +213,28 @@ class ClassifyScriptTests(unittest.TestCase):
         self.git("checkout", "-q", "pr-docs")
         self.assertEqual(self.classify("pull_request", "main"), "tests=false")
 
+    def test_a_records_only_change_stands_the_selection_down(self):
+        # Issue #1952: baseline records, the materialized
+        # baselines and the generated surfaces stand in the
+        # no-tests class the header names — a re-derivation
+        # is judged by the generated check and the baselines'
+        # own judges, never by the suites.
+        self.branch_with_change(
+            "pr-records",
+            "design/baseline-records/file-cap-baseline/core--a--b.json",
+            "{}\n",
+        )
+        self.branch_with_change(
+            "pr-baseline", "design/file-cap-baseline.json", "{}\n"
+        )
+        self.branch_with_change("pr-generated", "generated/catalog.md", "x\n")
+        for branch in ("pr-records", "pr-baseline", "pr-generated"):
+            with self.subTest(branch=branch):
+                self.git("checkout", "-q", branch)
+                self.assertEqual(
+                    self.classify("pull_request", "main"), "tests=false"
+                )
+
     def test_a_code_change_stands_the_full_run(self):
         self.branch_with_change("pr-code", "src/code.py", "y = 2\n")
         self.git("checkout", "-q", "pr-code")

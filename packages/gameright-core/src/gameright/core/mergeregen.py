@@ -323,6 +323,7 @@ def run_surface_render(root: Path, key: str) -> tuple[int, str]:
             "--save",
             "--landing-with",
             merge_head,
+            "--render",
         ]
     argv += ["--root", str(root)]
     from . import cli
