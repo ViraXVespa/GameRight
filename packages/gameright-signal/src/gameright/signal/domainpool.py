@@ -26,7 +26,6 @@ retires in this crossing.
 
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
 
 from .domainwrite import DomainWriter
@@ -208,14 +207,8 @@ class DomainPool:
         row = held[0]
         path = row["path"]
         holder = row["worker"]
-        branch = ""
-        if Path(path).exists():
-            out = subprocess.run(
-                ["git", "-C", path, "branch",
-                 "--show-current"],
-                capture_output=True, text=True)
-            if out.returncode == 0:
-                branch = out.stdout.strip()
+        branch = (ops.current_branch(path)
+                  if Path(path).exists() else "")
         if not Path(path).exists() or not ops.sync(path):
             ops.remove_tree(path)
             self._movement("quarantined", repo, path,

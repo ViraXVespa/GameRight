@@ -478,6 +478,14 @@ class WorktreeOps:
         out = _git(self.pool.clone, "rev-parse", "origin/main")
         return out.stdout.strip() if out.returncode == 0 else ""
 
+    def current_branch(self, path: str) -> str:
+        """The branch the tree at ``path`` stands on, or
+        "" where it stands detached (a prepared tree) or
+        cannot be read."""
+        out = _git(self.pool.clone, "branch", "--show-current",
+                   tree=path)
+        return out.stdout.strip() if out.returncode == 0 else ""
+
     def list_trees(self) -> list[str]:
         out = _git(self.pool.clone, "worktree", "list",
                    "--porcelain")
