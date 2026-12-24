@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 222 commands · sha256: bd22f3b59408916014f6a078aed58853867c47d1c92076685b4d0b14ac8c1301
+Producer: gameright 0.3.9 · registry: 222 commands · sha256: 4b62236817dc97fc8fb2c1b4fb233b797f415af8033fc361f4f1f12dfe8e9c97
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1705,7 +1705,7 @@ Arguments:
 - `--root` (option, str) — The tree the sorter's settings stand in: .github/issue-sort.yml under it (default: the working directory's tree).
 - `--row` (option, str) — Select on the derived row (a code-map row slug, e.g. smoke): the derivation record first, the row: cache label second.
 - `--door` (option, str) — Select on a door (design/routes.yaml), by its exception or its systems join.
-- `--state` (option, str) — Select on the derived state (the consolidated vocabulary: blocked, needs-design-decision, awaiting-verdict, waiting-external, claimed, buildable).
+- `--state` (option, str) — Select on the derived state (the consolidated vocabulary: blocked, needs-design-decision, awaiting-verdict, waiting-external, claimed, audit, blind, buildable).
 - `--desk` (option, str) — Select on the current desk: label.
 - `--needs` (option, str) — Select on a needs: label (e.g. gpu).
 - `--to-desk` (option, str) — The destination desk the batch is routed to. Required: a route's target is never guessed.
