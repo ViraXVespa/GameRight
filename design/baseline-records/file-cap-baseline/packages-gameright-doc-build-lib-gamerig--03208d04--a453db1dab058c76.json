@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/scaffold.py"
+  },
+  "after": [
+    "7c6ba7da8dca24e53a8de32b3538813c04f0004be7b790b5e36c8e995ead0484"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/scaffold.py",
+    "bytes": 25773,
+    "raises": [
+      {
+        "from": null,
+        "to": 25773,
+        "reason": "the file-cap baseline banks the merged tree's standing totals \u2014 the growth is the landed groupings' own files (PR #1930, PR #1920) meeting the baseline on this merge-up, not new work in this slice (grouping GR #1910's landing)",
+        "issue": "#1910"
+      }
+    ]
+  }
+}

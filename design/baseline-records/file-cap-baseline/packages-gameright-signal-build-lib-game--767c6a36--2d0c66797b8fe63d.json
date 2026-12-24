@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/emit.py"
+  },
+  "after": [
+    "18c3cc26c4bc8e883a8ba2687f81eeebd13814550bbb159cd195bc88311e3ad6"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/emit.py",
+    "bytes": 10720,
+    "raises": [
+      {
+        "from": null,
+        "to": 10720,
+        "reason": "the file-cap baseline banks the merged tree's standing totals \u2014 the growth is the landed groupings' own files (PR #1930, PR #1920) meeting the baseline on this merge-up, not new work in this slice (grouping GR #1910's landing)",
+        "issue": "#1910"
+      }
+    ]
+  }
+}

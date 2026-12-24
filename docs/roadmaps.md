@@ -201,6 +201,20 @@ a system the code-map does not declare fails it too. A
 tree that declares no join is judged on nothing here; its
 renders say the join is not declared rather than imply one.
 
+A door may also govern a coupled system's row — a system
+whose code-map row stands in another tree's map by design
+(issue #1376). A top-level `external_systems:` declaration
+names each such system with the tree whose code map
+carries its row (a mapping of system name to tree, or a
+list of `system:` / `tree:` entries), and a door's join to
+a system so declared is honoured: the judge records it as
+an external join, naming the carrying tree. A join to a
+system neither in the tree's own map nor so declared is
+refused, and a system declared external while standing in
+the tree's own map is a contradiction — the exception
+stays a deliberate act stated as data, not prose on the
+routes file's face.
+
 `gameright doc roadmap batch --row <system>` assembles the
 row-keyed batch packet — a batch owner's one ingestion: the
 door card of the row's governing door(s) (name, doc,
