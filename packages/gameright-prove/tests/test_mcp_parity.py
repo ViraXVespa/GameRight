@@ -150,9 +150,13 @@ class LegFourSpecimenTests(unittest.TestCase):
 
 @requires_full_surface
 class StandingCheckTests(unittest.TestCase):
-    """The check over this install's real registry: green, with
-    the design record's census (82 ops over the three roots).
-    The plain-refusal pin is the journal family standing in the
+    """The check over this install's real registry: green, over
+    the three scope roots. The op count is derived from the
+    registry the test loads, never a hard-coded census: the
+    design record's census was 82 at authoring, and GR #1926's
+    assignment-record op — the design's own no-exception case —
+    is the first increment the derived form absorbs. The
+    plain-refusal pin is the journal family standing in the
     set, not an exact census: which further ops join the set is
     the caller's environment (an op reading a packaged or
     discovered configuration — signal queue-resources — refuses
@@ -161,9 +165,14 @@ class StandingCheckTests(unittest.TestCase):
     surroundings."""
 
     def test_the_check_passes_on_the_standing_registry(self):
-        found = mcp_parity_check(load_registry())
+        registry = load_registry()
+        found = mcp_parity_check(registry)
         self.assertEqual(found.status, "PASS", "\n".join(found.lines))
-        self.assertEqual(found.fields["ops"], 82)
+        scope = [
+            c for c in registry.commands()
+            if c.group in ("status", "signal", "watch")
+        ]
+        self.assertEqual(found.fields["ops"], len(scope))
         self.assertEqual(found.fields["roots"], 3)
 
     def test_the_journal_family_stands_in_the_plain_refusal_set(self):
@@ -208,7 +217,11 @@ class StandingCheckTests(unittest.TestCase):
         reply = json.loads(server.handle(line) or "{}")
         content = reply["result"]["content"][0]["text"]
         self.assertIn("RESULT PASS", content)
-        self.assertIn("ops=82", content)
+        scope = [
+            c for c in server.registry.commands()
+            if c.group in ("status", "signal", "watch")
+        ]
+        self.assertIn(f"ops={len(scope)}", content)
 
 
 class PartialInstallTests(unittest.TestCase):
