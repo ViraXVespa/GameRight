@@ -1688,6 +1688,28 @@ config names the journal its queues are carried into.
   record's start. The driver reads its store and never
   writes it; the deployment's route to the store is the
   deployment's act, as the Monitor's wiring is.
+  **The Monitor's domain landing (GR #1957)** carries
+  the derivation onto the domain layer, where the
+  deployment now stands: the Monitor's sink is
+  `gameright.signal.domainmonitor`'s domain sink — each
+  derived movement lands as one row of the domain
+  schema's `surface_observations`, in its own
+  transaction, keyed by the movement's own source key
+  so the same movement derived twice lands once — and
+  the read layer composes each observed worker's
+  standing observation (its last movement, its current
+  act, its lifecycle state) as the prepared state's
+  `surface_observations` member, the member the page's
+  dynamic components read: a seat's status as an
+  observation, not a stamp. A deployment runner stands
+  the Monitor up over the Muse driver's store on its
+  poll cadence, beside the domain consumers; the Grok
+  driver's domain form is GR #1955's piece, riding the
+  same sink. The realization half of the journal-era
+  Adapter (surfacerealizer) has no domain form in this
+  build: notices ride the domain layer's own relay and
+  deliveries, and the module stands as the journal
+  layer's, beside the drivers' journal forms.
 - **The router** dedupes on each event's source identity, orders,
   live-resolves before acting, runs the timers (claim stalls,
   flag ageing, question deadlines, a green PR gone quiet), and

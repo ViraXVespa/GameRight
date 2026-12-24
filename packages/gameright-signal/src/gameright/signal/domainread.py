@@ -250,6 +250,7 @@ NOTIFIED_TABLES: tuple[str, ...] = (
     "reconciler_corrections",
     "relay_entries",
     "wake_entries",
+    "surface_observations",
 )
 
 #: The stale age (GR #1365's weighing, carried into
@@ -1011,6 +1012,65 @@ SELECT d.id,
 FROM repo_documents d
 JOIN repositories r ON r.id = d.repository_id""",
     ),
+    (
+        # The Surface Monitor's standing observation
+        # (GR #1957): one row per observed worker — its
+        # last movement (the newest observation of any
+        # kind), its current act (the newest screen, or
+        # activity where no screen stands), and its
+        # lifecycle state read off the newest lifecycle
+        # observation: finished where a finish stands
+        # latest, standing where a start does, observed
+        # where movements stand with no lifecycle row
+        # yet. The desk, label, and issue reference ride
+        # the newest started observation, where one
+        # stands. This is the member the page's dynamic
+        # components read: a seat's status as an
+        # observation, not a stamp.
+        "standing_surface_observations",
+        """CREATE OR REPLACE VIEW standing_surface_observations AS
+SELECT w.worker AS worker,
+       w.last_movement_at AS last_movement_at,
+       CASE life.kind
+           WHEN 'finished' THEN 'finished'
+           WHEN 'started' THEN 'standing'
+           ELSE 'observed'
+       END AS state,
+       life.occurred_at AS state_at,
+       act.summary AS current_act,
+       act.occurred_at AS current_act_at,
+       started.label AS label,
+       started.desk AS desk,
+       started.issue_ref AS issue_ref
+FROM (
+    SELECT worker, MAX(occurred_at) AS last_movement_at
+    FROM surface_observations
+    GROUP BY worker
+) w
+LEFT JOIN LATERAL (
+    SELECT kind, occurred_at
+    FROM surface_observations
+    WHERE worker = w.worker
+      AND kind IN ('started', 'finished')
+    ORDER BY occurred_at DESC, id DESC
+    LIMIT 1
+) life ON true
+LEFT JOIN LATERAL (
+    SELECT summary, occurred_at
+    FROM surface_observations
+    WHERE worker = w.worker
+      AND kind IN ('screen', 'activity')
+    ORDER BY occurred_at DESC, id DESC
+    LIMIT 1
+) act ON true
+LEFT JOIN LATERAL (
+    SELECT label, desk, issue_ref
+    FROM surface_observations
+    WHERE worker = w.worker AND kind = 'started'
+    ORDER BY occurred_at DESC, id DESC
+    LIMIT 1
+) started ON true""",
+    ),
 )
 
 #: The one-read composition: the whole standing state
@@ -1070,7 +1130,10 @@ SELECT 'state'::text AS panel,
             FROM standing_relay_entries v), '[]'::jsonb),
         'wake_entries', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM standing_wake_entries v), '[]'::jsonb)
+            FROM standing_wake_entries v), '[]'::jsonb),
+        'surface_observations', COALESCE((
+            SELECT jsonb_agg(row_to_json(v) ORDER BY v.worker)
+            FROM standing_surface_observations v), '[]'::jsonb)
     ) AS state"""
 
 # ----------------------------------------------------------------
@@ -1112,6 +1175,7 @@ PANELS: tuple[tuple[str, str, str], ...] = (
         ("standing_corrections", "id"),
         ("standing_relay_entries", "id"),
         ("standing_wake_entries", "id"),
+        ("standing_surface_observations", "worker"),
     )
 ) + (("presentation_state", "standing_state", "panel"),)
 
