@@ -133,7 +133,7 @@ class CheckAddressTests(unittest.TestCase):
         self.assertEqual(
             addresses["gd-load"], ("godot.runtime-gates", "godot-ship")
         )
-        self.assertEqual(len(addresses), 13)
+        self.assertEqual(len(addresses), 14)
 
     def test_a_door_stating_no_jobs_keeps_the_door_stamp(self):
         root = routes_tree(ROUTES_NO_JOBS)
