@@ -775,6 +775,9 @@
     "watch reconcile-act": {
       "produces": "The reconciliation itself, performed over a checkout of the PR's branch when the green-unmergeable transition has fired: the base merged in, the baselines re-derived at landing, a taken changelog label corrected, the branch pushed, and the act recorded on the PR with its evidence — or, when the reconciliation meets a valid issue, the flag that names it. The routine main-moved case never reaches a human."
     },
+    "watch reconcile-course": {
+      "produces": "The stale-PR merge-up and regeneration course, run unattended for one PR: its red speciated from the failing checks' own lines through the standing tools' staleness vocabulary, and on a whole staleness read the PR carried to a regenerated, re-banked head — the base merged in, the surfaces regenerated, the baselines re-derived record by record, the composed tree read by the verify read and re-proved in the failing checks' local forms before the push — with the course's acts recorded on the PR's face. A defect red, an indeterminate red, or a true merge conflict stops the course with the stop and its ground on the PR's face; the course never lands the PR and never cures a defect."
+    },
     "watch label-check": {
       "produces": "The named 'entry label stale: the chain moved' transition, fired into the watcher's sink when a landing ahead of a waiting PR has taken the changelog label its entry claims — read through the landing step's own plan, so the name reported stale is the name the landing step assigns. Claimed names only: a versionless entry claims nothing and fires nothing."
     },

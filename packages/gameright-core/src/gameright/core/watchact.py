@@ -145,6 +145,27 @@ through the act, so the holder is woken with the
 conflict named either way. The record names the
 transition and the landing that caused it, as the
 generated form's does.
+
+The act also serves the stale-course transition
+(issue #1929): a settled-red PR whose failing checks
+a speciation read named as the staleness class alone
+— the baselines refusals and forked chains, stale
+generated surfaces, the catalogs class, the moved
+ratchets, across however many checks carry them. The
+same hands serve it in the generated form's course,
+with one leg the other forms do not carry: before
+anything pushes, the composed tree re-proves the
+failing checks' local forms (the ``reprove`` seam —
+the prove triage over the landing range, and the
+board-named failing tests re-run), because the
+board's speciation reads lines, and lines can wear a
+staleness tell over a defect. A re-proof that
+speciates a real defect, or a failure no species
+names, flags course-defect and pushes nothing: the
+course's push stands only on a wholly clean
+re-proof. The record names the transition, each
+failing check with the species its lines carried,
+and the re-proof's verdict.
 """
 
 from __future__ import annotations
@@ -811,6 +832,110 @@ def default_verify(checkout) -> tuple[bool, list[str], str | None]:
     return False, [], f"the verify read over the composed tree refused: {tail}"
 
 
+def default_reprove(checkout, base_ref: str, failing: list) -> tuple[bool, list[str]]:
+    """The stale-course act's re-proof (issue #1929):
+    judge the composed tree by the failing checks'
+    local forms, through the same sibling dispatch the
+    other seams use. Two legs, each scoped to the
+    board's failing set:
+
+    - the prove leg: ``gameright prove triage`` over
+      the landing range (``base_ref...HEAD``) — the
+      standing speciation run the way the failure
+      arrived. Its verdict judges: a PASS leaves
+      nothing standing; a speciation carrying a real
+      defect or an indeterminate entry names the
+      course's stop; a staleness species still standing
+      after the course's own remedies names it too —
+      the hands did not cure what they were served.
+    - the tests leg: every board-named failing test
+      (carried on the speciation read) re-run by name
+      in its suite's directory, its output read by
+      the suite runner's own failure-block parser. A
+      test that passes on the composed tree had the
+      staleness for its ground; one that still fails
+      names the stop with its own exception line.
+
+    The ``generated`` check's local form is the verify
+    read, which the act runs beside this seam, so it
+    is not re-run here. Returns (clean, problems):
+    every standing problem, in the lines that named
+    it."""
+    root = Path(checkout).expanduser()
+    problems: list[str] = []
+    cli = platformfact.sibling_program("gameright")
+    program = [str(cli)] if cli.exists() else ["gameright"]
+    tests = [
+        test
+        for row in failing
+        for test in (row.get("tests") or [])
+    ]
+    prove_leg = any(
+        (row.get("name") or "") != watchverdict.GENERATED_CHECK_NAME
+        and not (row.get("tests") or [])
+        for row in failing
+    )
+    if prove_leg:
+        proc = subprocess.run(
+            [*program, "prove", "triage", "--root", str(root),
+             "--range", f"{base_ref}...HEAD"],
+            cwd=root, capture_output=True, text=True,
+        )
+        if proc.returncode != 0 or "RESULT FAIL" in proc.stdout:
+            entries = [
+                line.strip() for line in proc.stdout.splitlines()
+                if line.strip().startswith("- check ")
+                or line.strip().startswith("- case ")
+            ]
+            if entries:
+                problems.extend(
+                    f"the re-proof's triage speciated: {entry}"
+                    for entry in entries
+                )
+            else:
+                problems.append(
+                    "the re-proof's triage refused: "
+                    + _refusal_tail(proc.stdout, proc.stderr)
+                )
+    for dotted in tests:
+        parts = dotted.split(".")
+        target = parts[0] + ".py"
+        suite_dir = None
+        for candidate in sorted(root.glob("packages/*/tests")):
+            if (candidate / target).is_file():
+                suite_dir = candidate
+                break
+        if suite_dir is None:
+            problems.append(
+                f"the re-proof found no suite carrying {target} "
+                f"for the board-named failing test {dotted}"
+            )
+            continue
+        proc = subprocess.run(
+            [sys.executable, "-m", "unittest", dotted],
+            cwd=suite_dir, capture_output=True, text=True,
+        )
+        if proc.returncode != 0:
+            from . import suiterun
+
+            blocks = suiterun.parse_failure_blocks(
+                proc.stdout + proc.stderr
+            )
+            if blocks:
+                problems.extend(
+                    f"the board-named failing test still fails on "
+                    f"the composed tree: {kind}: {test} — {exc}"
+                    for kind, test, exc in blocks
+                )
+            else:
+                problems.append(
+                    f"the board-named failing test {dotted} still "
+                    "fails on the composed tree: "
+                    + _refusal_tail(proc.stdout, proc.stderr)
+                )
+    return not problems, problems
+
+
 def default_sync_map(checkout) -> tuple[int, str | None]:
     """#734's seam: run the code map's own landing sync
     (``gameright doc code-map sync``) over the merged
@@ -1023,7 +1148,7 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
                   reemit_shot=None,
                   regenerate_workflows=None,
                   assemble_ledger=None,
-                  verify=None) -> tuple[list[dict], dict]:
+                  verify=None, reprove=None) -> tuple[list[dict], dict]:
     """Perform the reconciliation for one registered
     PR a named transition stands fired for: the
     green-unmergeable transition (a settled-green head
@@ -1032,19 +1157,24 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     generated-surfaces check, the base moved under it —
     served on a clean or a conflicting PR, with the
     registry regeneration on every act and the verify
-    read over the composed tree before the push), or
-    the waiting-conflicted transition (issue #1576: a
+    read over the composed tree before the push), the
+    waiting-conflicted transition (issue #1576: a
     head no verdict stands fired for, standing
     conflicting — served in the generated form's course,
     regeneration on every act and the verify read
     before the push, since its conflict classes are
-    the same family).
-    Returns (events, outcome): the events the act fires
-    (the transition it completes, its own reconciled
-    record, or a flag), and the outcome the command
-    reports. The verdict core is never consulted and
-    never touched — the act reads the mergeable fact
-    and the fired ledger, nothing else."""
+    the same family), or the stale-course transition
+    (issue #1929: a settled-red head whose failing
+    checks a speciation read named as the staleness
+    class alone — served in the generated form's
+    course, with the re-proof of the failing checks'
+    local forms over the composed tree before the
+    push). Returns (events, outcome): the events the
+    act fires (the transition it completes, its own
+    reconciled record, or a flag), and the outcome the
+    command reports. The verdict core is never
+    consulted and never touched — the act reads the
+    mergeable fact and the fired ledger, nothing else."""
     repo, pr = entry["repo"], int(entry["pr"])
     pr_obj = pr_read.get("pull_request") if isinstance(pr_read, dict) else None
     if not isinstance(pr_obj, dict):
@@ -1067,7 +1197,8 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     unmergeable = f"{repo}|{pr}|{sha}|{watchverdict.UNMERGEABLE}" in state["fired"]
     generated = f"{repo}|{pr}|{sha}|{watchverdict.GENERATED_STALE}" in state["fired"]
     waiting = f"{repo}|{pr}|{sha}|{watchverdict.WAITING_CONFLICTED}" in state["fired"]
-    if not unmergeable and not generated and not waiting:
+    course = f"{repo}|{pr}|{sha}|{watchverdict.STALE_COURSE}" in state["fired"]
+    if not unmergeable and not generated and not waiting and not course:
         if value != "conflicting":
             return events, {"acted": False, "reason": "not-conflicting", "mergeable": value}
         return events, {"acted": False, "reason": "not-triggered"}
@@ -1087,19 +1218,23 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         return events, {"acted": False, "reason": "not-conflicting", "mergeable": value}
     if not unmergeable and not waiting and value == "unknown":
         # The generated form serves a clean or a
-        # conflicting PR; an unreadable mergeable fact
-        # judges neither. The act stands down without
-        # counting a failure — the fact is transient by
-        # the host's own computation, and the next
-        # evaluation reads it again.
+        # conflicting PR, and the course form (issue
+        # #1929) serves the same two standings; an
+        # unreadable mergeable fact judges neither. The
+        # act stands down without counting a failure —
+        # the fact is transient by the host's own
+        # computation, and the next evaluation reads it
+        # again.
         return events, {"acted": False, "reason": "mergeable-unknown", "mergeable": value}
     generated_mode = generated and not unmergeable
     waiting_mode = waiting and not unmergeable and not generated
-    verified_mode = generated_mode or waiting_mode
+    course_mode = course and not unmergeable and not generated and not waiting
+    verified_mode = generated_mode or waiting_mode or course_mode
     trigger = (
         watchverdict.UNMERGEABLE if unmergeable
         else watchverdict.GENERATED_STALE if generated
-        else watchverdict.WAITING_CONFLICTED
+        else watchverdict.WAITING_CONFLICTED if waiting
+        else watchverdict.STALE_COURSE
     )
     failures = watchverdict.reconcile_failure_count(state, repo, pr)
     if failures >= watchverdict.MAX_RECONCILE_FAILURES:
@@ -1149,6 +1284,12 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         assemble_ledger = lambda root: default_assemble_ledger(root, landing_base)  # noqa: E731
     if verify is None:
         verify = default_verify
+    if reprove is None:
+        reprove = default_reprove
+    course_failing = (
+        watchverdict.stale_course_for(state, repo, pr, sha) or []
+        if course_mode else []
+    )
     branch_entries = [p for p in git.diff_names(base_ref, "HEAD") if _is_entry(p)]
     corrections = correct_label(git, base_ref, branch_entries)
     applied: set[str] = set()
@@ -1515,6 +1656,27 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
             )
             return events, outcome
 
+    if course_mode:
+        # The course's re-proof (issue #1929): the
+        # board's speciation read lines, and a defect
+        # can stand under a staleness tell — so the
+        # composed tree re-proves the failing checks'
+        # local forms before anything pushes, and a
+        # speciation the re-proof overturns flags
+        # course-defect with nothing pushed. The local
+        # commits the course made stand unpushed in
+        # the checkout; the branch on the host is
+        # untouched.
+        reproved, problems = reprove(git.root, base_ref, course_failing)
+        if not reproved:
+            outcome = _flag_failure(
+                state, entry, sha, watchverdict.FLAG_COURSE_DEFECT,
+                "the re-proof over the composed tree speciated "
+                "against the course: " + "; ".join(problems),
+                events, now,
+            )
+            return events, outcome
+
     new_head = git.rev_parse("HEAD")
     ok, err = git.push(head_ref)
     if not ok:
@@ -1522,7 +1684,20 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         return events, {"acted": False, "reason": "push-failed", "detail": err.splitlines()[-1] if err else ""}
 
     watchverdict.note_reconciled(state, repo, pr, new_head)
-    if generated_mode:
+    if course_mode:
+        lines = [
+            "Reconciliation act — the watcher system, on the stale-course transition.",
+            "",
+            f"- merged {base_ref} ({git.rev_parse(base_ref)}) into {head_ref} at {sha}",
+            "- the speciation the course stood on, read from the "
+            "failing checks' own lines: "
+            + "; ".join(
+                f"{row.get('name') or 'unnamed check'} "
+                f"({row.get('species') or 'staleness'})"
+                for row in course_failing
+            ),
+        ]
+    elif generated_mode:
         lines = [
             "Reconciliation act — the watcher system, on the generated-stale transition.",
             "",
@@ -1565,6 +1740,12 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
         lines.append(
             "- the composed tree read clean by the verify read "
             "(setup verify) before the push"
+        )
+    if course_mode:
+        lines.append(
+            "- the composed tree re-proved clean before the push: "
+            "the prove triage over the landing range and every "
+            "board-named failing test, re-run on the composed tree"
         )
     if map_unioned:
         lines.append(
@@ -1638,6 +1819,9 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     })
     if map_unioned:
         events[-1]["codemap_standing"] = map_standing
+    if course_mode:
+        events[-1]["reproved"] = True
+        events[-1]["speciated"] = course_failing
     if shot_reemitted:
         events[-1]["shot_reemitted"] = True
     if rows_unioned:
