@@ -113,5 +113,53 @@ class ClassifyTests(unittest.TestCase):
         self.assertFalse(result.tests)
 
 
+class DispatchTests(unittest.TestCase):
+    def run_cli(self, argv, env):
+        import io
+        from unittest import mock
+
+        from gameright.core import cli
+
+        with tempfile.TemporaryDirectory() as log_root:
+            stream = io.StringIO()
+            with mock.patch.dict("os.environ", env):
+                code = cli.main(
+                    argv, stream=stream, log_root=Path(log_root))
+        return code, stream.getvalue().splitlines()
+
+    def test_classify_dispatches_and_writes_the_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "tree"
+            root.mkdir()
+            _tree(root)
+            # The handler stands down without git history
+            # (the fail-safe); the fixture stands as a repo.
+            import subprocess
+
+            for args in (
+                ["init", "-q", "-b", "main", "."],
+                ["config", "user.email", "test@example.invalid"],
+                ["config", "user.name", "Classify Test"],
+                ["add", "-A"],
+                ["commit", "-qm", "base"],
+            ):
+                subprocess.run(
+                    ["git", *args], cwd=root, check=True,
+                    capture_output=True)
+            output = Path(tmp) / "output.txt"
+            summary = Path(tmp) / "summary.md"
+            code, _lines = self.run_cli(
+                ["prove", "classify", "--root", str(root),
+                 "--files",
+                 "design/baseline-records/file-cap-baseline/x.json",
+                 "--event", "pull_request", "--base", "main"],
+                {"GITHUB_OUTPUT": str(output),
+                 "GITHUB_STEP_SUMMARY": str(summary)})
+            self.assertEqual(code, 0)
+            written = output.read_text(encoding="utf-8")
+            self.assertIn("tests=false", written)
+            self.assertIn("wheels=false", written)
+
+
 if __name__ == "__main__":
     unittest.main()
