@@ -1,0 +1,40 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "4a8ff252eadf1315fcfafbbeda6dc0d53c91173afe8c9a19c00d7bb1cb77d35e"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1490887,
+    "raises": [
+      {
+        "from": null,
+        "to": 1467598,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      },
+      {
+        "from": 1467598,
+        "to": 1489293,
+        "reason": "GR #1924: the mcp-parity check \u2014 its new module, its wiring in prove.py, caseexec.py and ruleset.py, its ACCESS line in mcp.py, and its manual section in docs/prove.md",
+        "issue": "#1924"
+      },
+      {
+        "from": 1489293,
+        "to": 1489474,
+        "reason": "GR #1924: the check's CHECK_JOBS row in ruleset.py and the two census lines its growth adds to test_prove_address.py and test_doorjoin.py",
+        "issue": "#1924"
+      },
+      {
+        "from": 1489474,
+        "to": 1490887,
+        "reason": "GR #1924: the board-cure edits \u2014 the plain-refusal pin restated on its ground in mcpparity.py's record and its test, and the MCP-root dispatch test the coverage map names",
+        "issue": "#1924"
+      }
+    ]
+  }
+}
