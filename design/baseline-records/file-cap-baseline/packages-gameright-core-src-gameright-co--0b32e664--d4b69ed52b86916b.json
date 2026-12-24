@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/readonly.py"
+  },
+  "after": [
+    "24c0e74ee0ea75d9dd0a6f8f3ca4284648ee3f0ec5df74cdd95d269bda3e9b1e"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/readonly.py",
+    "bytes": 23507,
+    "raises": [
+      {
+        "from": null,
+        "to": 23507,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

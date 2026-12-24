@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/staffing.py"
+  },
+  "after": [
+    "df9a8f27d9e1c3e610d41a255f4d2d4e84d8e98e7060d335cf4df20d3b26b16f"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/staffing.py",
+    "bytes": 17889,
+    "raises": [
+      {
+        "from": null,
+        "to": 17889,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

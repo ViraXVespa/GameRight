@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/routedecl.py"
+  },
+  "after": [
+    "d8472a1467e9271dc760b1b1f9f6d6fa630e0713e785928393c8587a618f0658"
+  ],
+  "entry": null
+}

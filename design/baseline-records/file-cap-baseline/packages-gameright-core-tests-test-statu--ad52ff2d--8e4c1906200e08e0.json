@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_statusissuesort.py"
+  },
+  "after": [
+    "71e73029762a74813d0149a64ce52020002c9746083c95408668717edc8affa6"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_statusissuesort.py",
+    "bytes": 22620,
+    "raises": [
+      {
+        "from": null,
+        "to": 22620,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

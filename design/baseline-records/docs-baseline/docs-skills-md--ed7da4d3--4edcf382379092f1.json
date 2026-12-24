@@ -1,0 +1,35 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/skills.md"
+  },
+  "after": [
+    "326f7b0e4036a74b3fde9fe1e85cc4ea56aea7f9d80775b37c574cf558515389",
+    "5e16b90416a49dda86be717d78b7f482eb679010bc1fa6a24ed93030e04247b4"
+  ],
+  "entry": {
+    "path": "docs/skills.md",
+    "bytes": 52350,
+    "raises": [
+      {
+        "from": null,
+        "to": 52350,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      },
+      {
+        "from": null,
+        "to": 50694,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 50694,
+        "to": 51841,
+        "reason": "the prove grouping's own growth: pr-verify's reason lines (GR #1842) and the prove binding's machinery and tests (GR #1443)",
+        "issue": "#1893"
+      }
+    ]
+  }
+}
