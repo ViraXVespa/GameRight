@@ -351,13 +351,13 @@ class DiffStaleTests(DiffRepoTests):
             '{\n  "baseline": "design/docs-baseline.json",\n'
             '  "kind": "resolve",\n'
             '  "entry": {"path": "domainwrite.py", "raises": '
-            '[{"reason": "the updated_at stamp column"}]}\n}\n',
+            '[{"reason": "the row_stamp stamp column"}]}\n}\n',
         )
         self.commit()
         write(
             self.root,
             "domainwrite.py",
-            '"""Writes the domain rows, updated_at stamped."""\n'
+            '"""Writes the domain rows, row_stamp stamped."""\n'
             "\nVALUE = 1\n",
         )
         found = diff_stale(self.root)
@@ -380,19 +380,19 @@ class DiffStaleTests(DiffRepoTests):
             '{\n  "baseline": "design/docs-baseline.json",\n'
             '  "kind": "resolve",\n'
             '  "entry": {"path": "domainwrite.py", "raises": '
-            '[{"reason": "the updated_at stamp column"}]}\n}\n',
+            '[{"reason": "the row_stamp stamp column"}]}\n}\n',
         )
         write(
             self.root,
             "guide.md",
             "domainwrite.py writes the rows.\n"
-            "Its updated_at stamp is carried on every row.\n",
+            "Its row_stamp stamp is carried on every row.\n",
         )
         self.commit()
         write(
             self.root,
             "domainwrite.py",
-            '"""Writes the domain rows, updated_at stamped."""\n'
+            '"""Writes the domain rows, row_stamp stamped."""\n'
             "\nVALUE = 1\n",
         )
         found = diff_stale(self.root)
