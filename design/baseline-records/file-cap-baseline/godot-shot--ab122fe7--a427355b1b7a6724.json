@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "godot-shot"
+  },
+  "after": [
+    "653f0affd8fe306e5e195757508346c5dc2ba69fa3ab14c52a1b58bd6cc76213",
+    "af317d7e3fd5da623fcd0933f91a726aa025045427850b90ab70b7aa00031aae"
+  ],
+  "entry": {
+    "component": "godot-shot",
+    "bytes": 531633,
+    "raises": [
+      {
+        "from": null,
+        "to": 531633,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 531633,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

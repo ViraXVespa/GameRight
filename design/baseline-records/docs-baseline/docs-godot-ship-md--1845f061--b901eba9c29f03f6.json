@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/godot-ship.md"
+  },
+  "after": [
+    "24bbb66e211ab5ec2d95a1a7b24e00d51e2502788242ec5a9cccd3a254cccc88",
+    "8716c8f5006cf5193e60d679ace94255b6e010bd9b937e56b5a1d8ea244ffbbd"
+  ],
+  "entry": {
+    "path": "docs/godot-ship.md",
+    "bytes": 13323,
+    "raises": [
+      {
+        "from": null,
+        "to": 13323,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 13323,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

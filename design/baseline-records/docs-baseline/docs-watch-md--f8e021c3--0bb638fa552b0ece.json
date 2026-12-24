@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/watch.md"
+  },
+  "after": [
+    "62d5755607127c4c534a110fb6b81831fbe5a10ce01d35a53cd1c8c316196b1b"
+  ],
+  "entry": {
+    "path": "docs/watch.md",
+    "bytes": 28948,
+    "raises": [
+      {
+        "from": null,
+        "to": 28948,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

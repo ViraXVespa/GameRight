@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "doors"
+  },
+  "after": [
+    "76396bee930bdd8a15dca325aa1d8269b7cfede95fda08b82acc059d8304bbff"
+  ],
+  "entry": {
+    "component": "doors",
+    "bytes": 73900,
+    "raises": [
+      {
+        "from": null,
+        "to": 73900,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

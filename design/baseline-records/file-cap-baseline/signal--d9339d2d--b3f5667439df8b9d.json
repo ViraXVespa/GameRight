@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "1c3409172cca10cc9ed61816417764413c8783c0cd4072f381375224fe738522",
+    "45bb0cad16cc58a66f71a3213973fd777907b974db6f40cc18683e334431e1f0"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3307548,
+    "raises": [
+      {
+        "from": null,
+        "to": 3278288,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 3273884,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 3273884,
+        "to": 3307548,
+        "reason": "GR #1924's merge-up over GR #1927's landing (PR #1936): the chain slice's growth on the merged tree, banked in the act that merges it",
+        "issue": "#1924"
+      }
+    ]
+  }
+}

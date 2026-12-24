@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "godot-shot"
+  },
+  "after": [
+    "a427355b1b7a672455765c46b7e2220c089106ade74d87e050fa42fea9b9f733"
+  ],
+  "entry": {
+    "component": "godot-shot",
+    "bytes": 531633,
+    "raises": [
+      {
+        "from": null,
+        "to": 531633,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

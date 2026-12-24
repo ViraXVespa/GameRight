@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/prove.md"
+  },
+  "after": [
+    "e94c072fdb4be0336f26829d722664ed63af2452922f2ea87695d12f9a24686e"
+  ],
+  "entry": {
+    "path": "docs/prove.md",
+    "bytes": 78888,
+    "raises": [
+      {
+        "from": null,
+        "to": 78888,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

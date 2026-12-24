@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/status.md"
+  },
+  "after": [
+    "f8fe3d6188d9ef549858a7d684881e3b3503fdbee18b849bcd31354a93b67b68"
+  ],
+  "entry": {
+    "path": "docs/status.md",
+    "bytes": 154364,
+    "raises": [
+      {
+        "from": null,
+        "to": 154364,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

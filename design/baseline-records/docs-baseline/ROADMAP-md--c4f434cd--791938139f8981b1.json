@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "ROADMAP.md"
+  },
+  "after": [
+    "0d79bf82221340acbd6ffc144e1e8cd8b933729bbdedd2698fd50db5f0c58c37",
+    "a13df7b861cfcb938e155373596ac3123cdb3dece9a35cd760b157c05168bf1b"
+  ],
+  "entry": {
+    "path": "ROADMAP.md",
+    "bytes": 44934,
+    "raises": [
+      {
+        "from": null,
+        "to": 44933,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 44934,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

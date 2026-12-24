@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-prove/tests/test_cases.py"
+  },
+  "after": [
+    "2b5a4fa88bb3dee7f28fb0e9e90ee26481ff602d430897d8890e899a3306c113",
+    "b2a384fcbcf0d7fed97a1cd01844cc4bdbc713ac4da6b0c8c1e86ac55eb39f87"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/tests/test_cases.py",
+    "bytes": 18908,
+    "raises": [
+      {
+        "from": null,
+        "to": 18908,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 18908,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}
