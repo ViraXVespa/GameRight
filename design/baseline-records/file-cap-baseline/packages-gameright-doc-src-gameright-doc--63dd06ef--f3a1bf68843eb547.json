@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/scaffold.py"
+  },
+  "after": [
+    "0fbd4f2dbfe5562076d76431f813545d12877d17f6743f01459a0f825082dbc4"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/scaffold.py",
+    "bytes": 25773,
+    "raises": [
+      {
+        "from": null,
+        "to": 25773,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

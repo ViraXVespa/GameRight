@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "2ebf4e18079f9828202b7c3c10ddc98e60254c6788de028f46b9916bd100b2da"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 999233,
+    "raises": [
+      {
+        "from": null,
+        "to": 999233,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

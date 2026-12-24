@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "design/course-correction-working-list.md"
+  },
+  "after": [
+    "0c3b30b3c07ea08a398da68431174d5622fc73c691f22299082a48ee19c2635b"
+  ],
+  "entry": {
+    "path": "design/course-correction-working-list.md",
+    "bytes": 10275,
+    "raises": [
+      {
+        "from": null,
+        "to": 10275,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}
