@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/godot-shot.md"
+  },
+  "after": [
+    "cd31a4cb61714809566f030d1b005f095b2cdac83082c5fce11c56068becd774"
+  ],
+  "entry": {
+    "path": "docs/godot-shot.md",
+    "bytes": 14514,
+    "raises": [
+      {
+        "from": null,
+        "to": 14514,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}
