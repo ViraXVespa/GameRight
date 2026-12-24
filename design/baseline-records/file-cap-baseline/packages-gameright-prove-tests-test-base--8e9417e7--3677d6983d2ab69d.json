@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-prove/tests/test_baselines_landing.py"
+  },
+  "after": [
+    "8f68b909f0902f4d9e25b401bb6f49c83ef94b86812cd290ec7adc99b388d282"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/tests/test_baselines_landing.py",
+    "bytes": 17671,
+    "raises": [
+      {
+        "from": null,
+        "to": 14721,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 14721,
+        "to": 17671,
+        "reason": "GR #1943: the render-form cure grew the core and prove components past their recorded claims",
+        "issue": "#1943"
+      }
+    ]
+  }
+}

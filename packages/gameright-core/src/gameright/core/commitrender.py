@@ -669,6 +669,7 @@ def _render_surface(
             "--save",
             "--landing-with",
             claims_ref or "HEAD",
+            "--render",
             "--root",
             str(root),
         ]
@@ -683,7 +684,7 @@ def _invocation(key: str, claims_ref: str | None) -> str:
     if key == "baselines":
         return (
             "gameright prove baselines --save --landing-with "
-            f"{claims_ref or 'HEAD'}"
+            f"{claims_ref or 'HEAD'} --render"
         )
     return f"gameright {render_invocation(key)}"
 
@@ -1013,7 +1014,10 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
     render defect; a render
     that refuses (the baselines derivation's beyond-claim
     refusal among them) fails with the refusal's own
-    words. The roadmap's render takes the live board, an
+    words — except the baselines derivation under a
+    stood-down gate (issue #1943), whose render form
+    reports the growth as a measurement and stands the
+    surface as committed. The roadmap's render takes the live board, an
     input outside the tree: standing behind the board
     this read rendered against is a regeneration note,
     never a failure — ``doc roadmap check``'s standing
