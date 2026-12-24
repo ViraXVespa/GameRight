@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/worktreepool.py"
+  },
+  "after": [
+    "e962a6e48aad298c2f67aa4e00651e2a8e2b68de03fe5d131c602e3719c0fcfa"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/worktreepool.py",
+    "bytes": 30738,
+    "raises": [
+      {
+        "from": null,
+        "to": 30738,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "6b6d0c616b19dfe3e60c993a97e7eb64975f3f208fe3e296b48f9c99ce2945c9",
+    "d40ff60481081f2faa81e2a4483650b896326acb16664daf081af7e3e18fcce1"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 1001980,
+    "raises": [
+      {
+        "from": null,
+        "to": 999233,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 999233,
+        "to": 999884,
+        "reason": "GR #1924's third merge-up, over GR #1730's landing (PR #1919): the derivation composes the branches' raise records over the standing fork; no side taken whole",
+        "issue": "#1924"
+      },
+      {
+        "from": 999233,
+        "to": 1001980,
+        "reason": "GR #1558 house order: the merge-up's composed growth under the grouping",
+        "issue": "#1935"
+      }
+    ]
+  }
+}

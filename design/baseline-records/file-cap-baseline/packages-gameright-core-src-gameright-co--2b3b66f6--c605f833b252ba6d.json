@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/ciform.py"
+  },
+  "after": [
+    "30a705ed4e6646b289d1539de2d628f6268878101eb5e9e9f3e5ba39e5f6d3eb",
+    "a52a711eec0ef257888fa5e9ef187bc1fd58d6982109b962c8efd271bbaee2f0"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/ciform.py",
+    "bytes": 15307,
+    "raises": [
+      {
+        "from": null,
+        "to": 15307,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 15307,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

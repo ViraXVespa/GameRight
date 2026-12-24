@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statusprjudge.py"
+  },
+  "after": [
+    "2f11b76afd371ad4d1044700a4d5e37e8c7014aeb4271ed626d6d8b8310a48d9"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/statusprjudge.py",
+    "bytes": 13332,
+    "raises": [
+      {
+        "from": null,
+        "to": 13332,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

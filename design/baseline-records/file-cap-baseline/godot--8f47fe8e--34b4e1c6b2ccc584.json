@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "godot"
+  },
+  "after": [
+    "22e678e508e01d3d35c87d65c7154fcbde77348684d67a18cbfcde217756a6c1"
+  ],
+  "entry": {
+    "component": "godot",
+    "bytes": 652738,
+    "raises": [
+      {
+        "from": null,
+        "to": 652738,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

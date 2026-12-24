@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/prove.md"
+  },
+  "after": [
+    "55762765273dc4365755876ebe7dd0e3f398811951ae3aa70392b5d471a1776b"
+  ],
+  "entry": {
+    "path": "docs/prove.md",
+    "bytes": 78888,
+    "raises": [
+      {
+        "from": null,
+        "to": 78888,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

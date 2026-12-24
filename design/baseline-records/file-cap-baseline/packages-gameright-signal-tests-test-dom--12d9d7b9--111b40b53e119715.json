@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainwake.py"
+  },
+  "after": [
+    "08f6ae07fc20f1cc4a44115c8ec078051bf19688adbbef899268cd13364e3331",
+    "df761a8c14574fe58f2e7f125b11ebc9fca467ffe37b1800e312466d85d698ce"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainwake.py",
+    "bytes": 23278,
+    "raises": [
+      {
+        "from": null,
+        "to": 17717,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 17717,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 17717,
+        "to": 23278,
+        "reason": "GR #1558 house order: the third merge-up's composed growth under the grouping",
+        "issue": "#1935"
+      }
+    ]
+  }
+}

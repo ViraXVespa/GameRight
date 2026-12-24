@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/setup.md"
+  },
+  "after": [
+    "9f44df432595d61fcdc8a80e0cc6b163fe00d5fa60b0264f1650ed761914b5d4",
+    "fee3fee329455407e045b917858003e495a17dfa1175ad45c85a414882bebb61"
+  ],
+  "entry": {
+    "path": "docs/setup.md",
+    "bytes": 38501,
+    "raises": [
+      {
+        "from": null,
+        "to": 38501,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 38501,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

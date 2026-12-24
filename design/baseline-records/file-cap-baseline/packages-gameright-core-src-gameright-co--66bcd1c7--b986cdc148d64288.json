@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/routegen.py"
+  },
+  "after": [
+    "e6214ad8af7ab87487f6606909d10ff694d0ca270e6680bccdb1950995dfa66e"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/routegen.py",
+    "bytes": 44219,
+    "raises": [
+      {
+        "from": null,
+        "to": 44219,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

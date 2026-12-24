@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainread.py"
+  },
+  "after": [
+    "0324d1506ccfce9b328aa48341278dba791f3d3b21bc4991234110a04aa2812e"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainread.py",
+    "bytes": 50703,
+    "raises": [
+      {
+        "from": null,
+        "to": 40502,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 40502,
+        "to": 40528,
+        "reason": "GR #1558 house order: the merge-up's composed growth under the grouping",
+        "issue": "#1935"
+      },
+      {
+        "from": 40528,
+        "to": 50703,
+        "reason": "GR #1558 house order: the third merge-up's composed growth under the grouping",
+        "issue": "#1935"
+      }
+    ]
+  }
+}

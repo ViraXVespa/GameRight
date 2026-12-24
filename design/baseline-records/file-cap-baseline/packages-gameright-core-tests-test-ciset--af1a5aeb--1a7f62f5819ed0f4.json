@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_cisetup.py"
+  },
+  "after": [
+    "c32facb127c63dd3f31c2213b82728eb2399c47c746ece1572e8436c53def34b"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_cisetup.py",
+    "bytes": 60022,
+    "raises": [
+      {
+        "from": null,
+        "to": 60022,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

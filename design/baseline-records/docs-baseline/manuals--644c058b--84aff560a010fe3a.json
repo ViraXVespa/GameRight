@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "manuals"
+  },
+  "after": [
+    "f034ec0c55e2360ba9f3d7fa2c887f7a6b6cecf2090234939713c5e3d34580b0"
+  ],
+  "entry": {
+    "component": "manuals",
+    "bytes": 111052,
+    "raises": [
+      {
+        "from": null,
+        "to": 111052,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

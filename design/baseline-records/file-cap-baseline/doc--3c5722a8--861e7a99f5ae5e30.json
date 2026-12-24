@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "doc"
+  },
+  "after": [
+    "ef5eb37186162972c62d18284f851e377e110705d6827871a04e9e2903db3b73"
+  ],
+  "entry": {
+    "component": "doc",
+    "bytes": 933841,
+    "raises": [
+      {
+        "from": null,
+        "to": 933841,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

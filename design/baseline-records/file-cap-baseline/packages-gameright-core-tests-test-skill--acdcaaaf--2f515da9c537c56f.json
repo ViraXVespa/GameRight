@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_skillplace.py"
+  },
+  "after": [
+    "8cec53979fca801177cc4a5d350b3fb11a176767a96cb70db5ae1a9ec1533aca"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_skillplace.py",
+    "bytes": 13328,
+    "raises": [
+      {
+        "from": null,
+        "to": 13328,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

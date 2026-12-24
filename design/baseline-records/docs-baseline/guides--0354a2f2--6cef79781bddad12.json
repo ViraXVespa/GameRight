@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "26edff8d28eeaff566728736584781eda1132f9bc2b9a5a69ce611998d6ca2a1"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 1005231,
+    "raises": [
+      {
+        "from": null,
+        "to": 1005231,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

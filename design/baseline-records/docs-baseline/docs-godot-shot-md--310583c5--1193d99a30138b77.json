@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/godot-shot.md"
+  },
+  "after": [
+    "cd31a4cb61714809566f030d1b005f095b2cdac83082c5fce11c56068becd774"
+  ],
+  "entry": {
+    "path": "docs/godot-shot.md",
+    "bytes": 14514,
+    "raises": [
+      {
+        "from": null,
+        "to": 14514,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "doors"
+  },
+  "after": [
+    "62f42ac39a4df718bb70ff077cb11f223595983189b63a2889ab516ba427222f"
+  ],
+  "entry": {
+    "component": "doors",
+    "bytes": 73900,
+    "raises": [
+      {
+        "from": null,
+        "to": 73900,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

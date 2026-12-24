@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-godot/src/gameright/godot/lint.py"
+  },
+  "after": [
+    "82691c31f44e4207460a4b4208b469c4d291452ab1676e05556aee48ac697282"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/src/gameright/godot/lint.py",
+    "bytes": 66604,
+    "raises": [
+      {
+        "from": null,
+        "to": 66604,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

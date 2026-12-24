@@ -9,7 +9,13 @@ blocked-by entered against standing work, an outside
 opening judged from the delivery's facts, a relay
 ask, a death, a flag stop, and the refill loop's
 unfilled outcome announced in its own transaction —
-and a write outside the classes lands none. The wake
+and a write outside the classes lands none. The
+discharge class (GR #1890) stands in the same form:
+a staged grouping's discharge at its blocker's close
+and at the relation's removal, each landing its row
+naming the grouping in the occasioning write's
+transaction, and the negative specimen — a discharge
+with no staged grouping behind it — landing none. The wake
 itself is proved as the chain's form states it: a
 listener standing on the wake channel receives the
 notice at the occasioning write's commit, its key
@@ -89,7 +95,7 @@ class DomainWakeShapeTests(unittest.TestCase):
         self.assertEqual(
             set(domainwake.KINDS),
             {"blocker-card", "outside-pr", "worker-stopped",
-             "seat-unrefilled"},
+             "seat-unrefilled", "grouping-discharged"},
         )
 
 
@@ -444,6 +450,119 @@ class DomainWakePostgresTests(unittest.TestCase):
         member = state["state"]["wake_entries"]
         self.assertEqual(len(member), 1)
         self.assertEqual(member[0]["id"], wake_id)
+
+    # -- class 5: a staged grouping's discharge (GR #1890) --
+
+    def _stage_grouping(self, umbrella=1900, member=1901,
+                        blocker=1700):
+        """A staged grouping on the board's own events:
+        an umbrella, its member under it by parentage,
+        and the member standing blocked by the blocker
+        card."""
+        for number in (umbrella, member, blocker):
+            self.writer.github_webhook(
+                "issues", _payload("opened", issue=_issue(number)))
+        self.writer.github_webhook(
+            "sub_issues", _payload(
+                "parent_issue_added",
+                sub_issue=_issue(member), parent_issue=_issue(umbrella),
+                sub_issue_id=111, parent_issue_id=333,
+                parent_issue_repo={"full_name": REPO}))
+        self.writer.github_webhook(
+            "issue_dependencies", _payload(
+                "blocked_by_added",
+                blocked_issue=_issue(member),
+                blocking_issue=_issue(blocker),
+                blocked_issue_id=111, blocking_issue_id=222,
+                blocking_issue_repo={"full_name": REPO}))
+
+    def _issue_id(self, number):
+        return self.db.execute(
+            "SELECT id FROM issues WHERE number = %s",
+            (number,)).fetchone()[0]
+
+    def _blocked_by(self, number):
+        return self.db.execute(
+            "SELECT blocked_by FROM issues WHERE number = %s",
+            (number,)).fetchone()[0]
+
+    def test_discharge_lands_on_the_blockers_close(self):
+        self._stage_grouping()
+        self.assertIsNotNone(self._blocked_by(1901))
+        closed = dict(_issue(1700), state="closed",
+                      closed_at="2026-12-22T09:00:00Z")
+        writes = self.writer.github_webhook(
+            "issues", _payload("closed", issue=closed))
+        self.assertIn("wake.grouping-discharged", writes)
+        rows = self._wakes("grouping-discharged")
+        self.assertEqual(len(rows), 1)
+        kind, subject, issue_id, pr_id, worker_id, relay_id, refs, disp = (
+            rows[0])
+        # The row names the grouping: its subject is the
+        # umbrella, its text the discharged relation.
+        self.assertEqual(issue_id, self._issue_id(1900))
+        self.assertIsNone(pr_id)
+        self.assertIsNone(worker_id)
+        self.assertIsNone(disp)
+        self.assertIn(f"{REPO}#1900", subject)
+        self.assertIn(f"{REPO}#1901", subject)
+        self.assertIn(f"{REPO}#1700", subject)
+        self.assertEqual(refs["discharged_by"], "blocker-closed")
+        self.assertEqual(refs["blocker_issue_id"], self._issue_id(1700))
+        self.assertEqual(refs["member_refs"], [f"{REPO}#1901"])
+        # The discharge is real in the record: the
+        # satisfied relation no longer stands.
+        self.assertIsNone(self._blocked_by(1901))
+        # The close carried again — a redelivery, an
+        # edit on the closed card — discharges nothing
+        # twice: the row already stands closed, so no
+        # transition stands to occasion a second wake.
+        self.writer.github_webhook(
+            "issues", _payload("closed", issue=closed))
+        self.writer.github_webhook(
+            "issues", _payload("edited", issue=closed))
+        self.assertEqual(len(self._wakes("grouping-discharged")), 1)
+
+    def test_discharge_lands_on_the_relations_removal(self):
+        self._stage_grouping()
+        writes = self.writer.github_webhook(
+            "issue_dependencies", _payload(
+                "blocked_by_removed",
+                blocked_issue=_issue(1901),
+                blocking_issue=_issue(1700),
+                blocking_issue_repo={"full_name": REPO}))
+        self.assertIn("wake.grouping-discharged", writes)
+        rows = self._wakes("grouping-discharged")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][6]["discharged_by"],
+                         "relation-removed")
+        self.assertEqual(rows[0][2], self._issue_id(1900))
+        self.assertIsNone(self._blocked_by(1901))
+
+    def test_a_discharge_with_no_grouping_lands_no_wake(self):
+        # The negative specimen: a loose card blocked
+        # by the closing card — no staged grouping
+        # behind the discharge, no wake, and the
+        # relation stands as it stood (the discharge
+        # class is the grouping's).
+        self.writer.github_webhook(
+            "issues", _payload("opened", issue=_issue(1901)))
+        self.writer.github_webhook(
+            "issues", _payload("opened", issue=_issue(1700)))
+        self.writer.github_webhook(
+            "issue_dependencies", _payload(
+                "blocked_by_added",
+                blocked_issue=_issue(1901),
+                blocking_issue=_issue(1700),
+                blocked_issue_id=111, blocking_issue_id=222,
+                blocking_issue_repo={"full_name": REPO}))
+        closed = dict(_issue(1700), state="closed",
+                      closed_at="2026-12-22T09:00:00Z")
+        writes = self.writer.github_webhook(
+            "issues", _payload("closed", issue=closed))
+        self.assertNotIn("wake.grouping-discharged", writes)
+        self.assertEqual(self._wakes("grouping-discharged"), [])
+        self.assertIsNotNone(self._blocked_by(1901))
 
 
 if __name__ == "__main__":

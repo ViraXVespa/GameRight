@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_watchserve.py"
+  },
+  "after": [
+    "48f4ddcf4b2d071750823ab7cb90674c2c393226d32655b6ee7888bb0b4e4dc0"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_watchserve.py",
+    "bytes": 11792,
+    "raises": [
+      {
+        "from": null,
+        "to": 11792,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

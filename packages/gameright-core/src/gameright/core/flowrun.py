@@ -535,7 +535,8 @@ def _language_text(
 
     ``steps`` is the run's own parsed declaration, when
     the caller runs one: the flow toggle settings
-    (issue #1442) take their values from it, over the
+    (issue #1442) and the prove binding setting
+    (issue #1443) take their values from it, over the
     tree's standing declaration, so a run serves the
     combination it was itself declared under — a
     declaration named for the run shapes its steps'
@@ -563,6 +564,8 @@ def _language_text(
                 if steps is not None:
                     values.update(
                         skillsettings.flow_toggle_values(steps))
+                    values.update(
+                        skillsettings.flow_binding_values(steps))
                 text, _applied = skillsettings.render_text(text, values)
             return text, ""
     return "", (
