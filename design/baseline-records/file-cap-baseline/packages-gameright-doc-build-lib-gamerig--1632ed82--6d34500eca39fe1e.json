@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap_labels.py"
+  },
+  "after": [
+    "267715082bf16cbfaf208b6e249df99efc6d6cff0e8432b36bbf366a0e50e379"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/roadmap_labels.py",
+    "bytes": 11857,
+    "raises": [
+      {
+        "from": null,
+        "to": 11857,
+        "reason": "the file-cap baseline banks the merged tree's standing totals \u2014 the growth is the landed groupings' own files (PR #1930, PR #1920) meeting the baseline on this merge-up, not new work in this slice (grouping GR #1910's landing)",
+        "issue": "#1910"
+      }
+    ]
+  }
+}

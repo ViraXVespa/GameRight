@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-media/build/lib/gameright/media/sfx.py"
+  },
+  "after": [
+    "c7e54f5073de18e3a388f07bf541ecf9ff046292a6c80d84d32aec1ded7df69d"
+  ],
+  "entry": null
+}

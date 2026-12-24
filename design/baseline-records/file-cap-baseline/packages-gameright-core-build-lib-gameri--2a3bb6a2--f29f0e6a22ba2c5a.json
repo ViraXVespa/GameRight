@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/skillpacks.py"
+  },
+  "after": [
+    "d46a0b33527f532e544f83341c9ef49d9b4bd57ac7185a0312359c7d0bbd8b8c"
+  ],
+  "entry": null
+}

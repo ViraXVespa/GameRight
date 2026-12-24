@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/surfaceadapter.py"
+  },
+  "after": [
+    "d9177f7ee8e84561343cf744541e0ee9e6f9757e2fa66789fbaf9ca7de53b09f"
+  ],
+  "entry": null
+}

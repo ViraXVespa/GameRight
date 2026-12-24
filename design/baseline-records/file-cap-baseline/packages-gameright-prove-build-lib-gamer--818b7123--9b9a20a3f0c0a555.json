@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/casecoverage.py"
+  },
+  "after": [
+    "87cfe177006f908991a2bc73ddd3e07bc5c77fe55c6a94c28ec1596af145e1ca"
+  ],
+  "entry": null
+}

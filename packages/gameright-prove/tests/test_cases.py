@@ -351,6 +351,33 @@ checks:
 
 
 class CoverageTests(unittest.TestCase):
+    def test_cm_codemap_vocabulary_is_read(self):
+        # Issue #1473: a tree carrying its map in the CM-
+        # grammar (design/codemap.md, no design/code-map.md)
+        # reads its coverage vocabulary from the CM table's
+        # row IDs — the areas a case can stand for.
+        cm_map = """# Codemap
+
+| ID | Area | Design doc | Code | Status |
+|---|---|---|---|---|
+| CM-systems | systems | design/systems/ | — | planned |
+| CM-systems-progression | systems | design/systems/progression.md | game/services/progression.gd | active |
+"""
+        text = """cases:
+  progression-covered:
+    covers: [cm-systems-progression]
+    when: ["*"]
+    run: catalogs
+    judge: exit
+"""
+        root = make_tree(case_text=text, code_map=None)
+        write(root, "design/codemap.md", cm_map)
+        found = prove_coverage(root)
+        body = "\n".join(found.lines)
+        self.assertIn("cm-systems-progression: 1 live", body)
+        self.assertIn("cm-systems: 0 live", body)
+        self.assertEqual(found.fields["areas"], 2)
+
     def test_covers_unknown_area_refused(self):
         text = """cases:
   x:

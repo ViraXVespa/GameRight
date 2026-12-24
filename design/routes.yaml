@@ -116,6 +116,13 @@ indexes:
 # declared below). `gameright doc roadmap check` judges a declared
 # join like the code map itself; an undecided row fails it,
 # and a batch packet on an undecided row refuses outright.
+# A door may instead govern a coupled system's row — one
+# whose code-map row stands in another tree's map by design:
+# a top-level external_systems declaration names the system
+# and the tree whose map carries its row (issue #1376), and
+# the judge honours a join to a system so declared, refusing
+# one not so declared. This tree couples to no system, so it
+# declares none; the form stands here for the trees that do.
 doors:
   core:
     file: docs/core.md
