@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/readonly.py"
+  },
+  "after": [
+    "649149d7f9c569cdfff44b31f46a02f059b093ad38613d83998dfa7a1d1b52be"
+  ],
+  "entry": null
+}
