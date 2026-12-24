@@ -104,8 +104,10 @@ importable without the `gameright` CLI or the rest of this repo.
   `signal serve` / `signal publish` / `signal tail` /
   `signal census` / `signal metrics` / `signal handover` /
   `signal token` / `signal about`), registered through the same
-  entry point. The append-only event journal (SQLite, the
-  settled store) with the §3.6 envelope, the GitHub and GPU
+  entry point. The domain system a new setup stands up, and
+  the append-only event journal (SQLite, the settled store of
+  that prior generation, standing for uncut deployments) with
+  the §3.6 envelope, the GitHub and GPU
   queue adapters of record, the router, the reconciler with
   its lost-waits census, the shipped setup surface, and the
   efficiency instrumentation — the module the signaling build
