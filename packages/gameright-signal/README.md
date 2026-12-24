@@ -54,6 +54,17 @@ never edited.
 
 ## Setup
 
+Two generations stand on this surface. The signal system a new
+setup stands up is the domain system, the current generation:
+`gameright signal setup --domain-init`, on the deployment's
+Postgres database (`--journal-backend postgres` with its DSN;
+setup refuses the declaration otherwise), then the operator's
+`gameright signal populate --deployment <deployment-dir>` for
+the initialization, then `signal serve`, which runs the domain
+serve. The steps below, and the printed steps they repeat, are
+the journal form — the prior generation, standing whole for the
+deployments that have not cut over.
+
 The system stands up from this package's own routes alone — no
 house knowledge, no chat context. (`gameright signal setup` with
 no arguments prints these same steps.)

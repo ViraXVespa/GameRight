@@ -13,7 +13,7 @@ For what GameRight is — and why it exists — see [What is GameRight?](what-is
 
 **[Prove](how/prove.md)** — The verification system: checks run over a change range, baselines that can only move with a reasoned raise, and file-cap and docs-size gates. A baseline raise is a labelled confession — the check records that a limit moved, and why.
 
-**[The signal system](how/signal.md)** — An append-only event journal with ingress adapters, a router, and folded current-state views. The published signaling pages are generated from it, so what the pages show is the journal's own fold, not a second account.
+**[The signal system](how/signal.md)** — The domain system a new setup stands up; the journal form, the prior generation standing for uncut deployments, is an append-only event journal with ingress adapters, a router, and folded current-state views. The published signaling pages are generated from it, so what the pages show is the journal's own fold, not a second account.
 
 **[Status](how/status.md)** — Current state read as one projection: the claims board, the status packet, PR verification, and seat-span records. It reads the signal journal and GitHub, and its packet is the house's status instrument.
 

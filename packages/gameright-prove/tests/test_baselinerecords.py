@@ -18,6 +18,7 @@ import json
 import subprocess
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 import sys
@@ -641,6 +642,44 @@ class GitSpecimenTests(unittest.TestCase):
         self.assertEqual(problem, "")
         by_path = {e["path"]: e["bytes"] for e in payload}
         self.assertEqual(by_path, {"src/a.py": 150, "src/b.py": 260})
+
+    def test_the_fold_at_a_ref_reads_one_batch_never_a_show_per_record(self):
+        # Issue #1944: the at-ref fold reads the ref's
+        # records through one cat-file --batch session.
+        # The per-record git-show form priced a derivation
+        # in tens of minutes of process spawns; this test
+        # counts the spawns so the form cannot creep back.
+        payload, problem = baselinerecords.fold_baseline_at_ref(
+            self.root, CAP, "main"
+        )
+        self.assertEqual(problem, "")
+        tree_payload, _heads, tree_problem = baselinerecords.fold_baseline(
+            self.root, CAP
+        )
+        self.assertEqual(tree_problem, "")
+        self.assertEqual(payload, tree_payload)
+        calls: list[list[str]] = []
+        real_run = subprocess.run
+
+        def counting_run(args, **kwargs):
+            calls.append(list(args))
+            return real_run(args, **kwargs)
+
+        with unittest.mock.patch.object(
+            baselinerecords.subprocess, "run", counting_run
+        ):
+            again, again_problem = baselinerecords.fold_baseline_at_ref(
+                self.root, CAP, "main"
+            )
+        self.assertEqual(again_problem, "")
+        self.assertEqual(again, payload)
+        self.assertFalse(
+            any("show" in call for call in calls),
+            f"a per-record git show was spawned: {calls}",
+        )
+        batches = [call for call in calls if "cat-file" in call]
+        self.assertEqual(len(batches), 1, f"git calls stood: {calls}")
+        self.assertTrue(baselinerecords.records_stand_at_ref(self.root, CAP, "main"))
 
     def test_the_floor_reads_the_bases_records_not_the_trees_file(self):
         # The change grows nothing and records nothing; it

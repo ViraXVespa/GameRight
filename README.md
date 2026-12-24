@@ -71,10 +71,10 @@ distributions are published on PyPI.
 | `gameright-doc` | generic | The writing commands: patch, task, tunable, code-map, roadmap, prune | [docs/doc.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/doc.md) |
 | `gameright-media` | generic | ffmpeg clip edits (with the compose layer) and placeholder SFX | [docs/media.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/media.md) |
 | `gameright-img` | generic | The image commands over the imglib library, folded into the same distribution | [docs/img.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/img.md) |
-| `gameright-signal` | generic | The excludable movement-signaling module: an append-only journal of movement events over the systems of record, the router that turns movement into signals, and the reconciler that checks the journal against the sources | [docs/signal.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md) |
+| `gameright-signal` | generic | The excludable movement-signaling module: the domain system a new setup stands up, with the append-only journal of movement events as the prior generation standing for uncut deployments; the router that turns movement into signals, and the reconciler | [docs/signal.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md) |
 | `gameright-godot` | Godot | The Godot halves of look and prove, the runtime gates, the lint writers, the ship group (release exports: Pages and itch.io targets), and the godot-qa kit, folded in | [docs/godot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/godot.md) |
 | `gameright-godot-shot` | Godot | Screenshots and image evidence through the shot protocol | [docs/godot-shot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/godot-shot.md) |
-| `gameright-signal` | generic | The excludable signaling module: an append-only journal of movement over the systems of record, the router that turns movement into signals, and the reconciler that checks the journal against the sources — adopt it per repo or leave it out entire; `gameright-core` never imports it | [docs/signal.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md) |
+| `gameright-signal` | generic | The excludable signaling module: the domain system a new setup stands up, with the append-only journal of movement as the prior generation standing for uncut deployments; the router that turns movement into signals, and the reconciler — adopt it per repo or leave it out entire; `gameright-core` never imports it | [docs/signal.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/signal.md) |
 | `gameright` (metapackage) | — | Installs every toolset at the unified version; a pure metapackage — pins only, no code of its own | — |
 
 Installing only gameright-core gives a working CLI carrying core's
@@ -306,8 +306,14 @@ local content pipeline the game's art and data are made with.
   (Gather, Understand, Implement, Prove): how a piece of work
   is run in a GameRight tree.
 - [generated/catalog.md](https://github.com/ViraXVespa/GameRight/blob/main/generated/catalog.md) — the full command
-  catalog, generated from the registry (with
-  `generated/mcp_tools.json`, the MCP tool list).
+  catalog, generated from the registry: the standing tool
+  index, with `gameright <group> about` for one group — check
+  it for a command that does the job before writing one from
+  scratch.
+- The GameRight MCP server — the same registry served over
+  stdio by `gameright doc mcp`, read-only unless `--write`;
+  `.grok/config.toml` attaches it for Grok Build. Registering
+  it is [docs/mcp.md](docs/mcp.md).
 - [CHANGELOG.md](https://github.com/ViraXVespa/GameRight/blob/main/CHANGELOG.md) — the release record;
   [changelog/README.md](https://github.com/ViraXVespa/GameRight/blob/main/changelog/README.md) specifies the
   mechanics.

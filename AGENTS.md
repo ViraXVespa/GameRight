@@ -38,6 +38,16 @@ until then there is one chain, and it is the one above.
 
 ## Working shape
 
+- Two surfaces serve one command registry: the CLI
+  (`gameright`, alias `gr`) and the GameRight MCP server
+  (`gameright doc mcp`, stdio, read-only unless `--write`),
+  one root tool per phase group, each command an `op`.
+  `.grok/config.toml` attaches it for Grok Build once the
+  folder is trusted; `search_tool` finds its tools. Before
+  work, `gameright_server` op `server_info` reads freshness.
+- Before writing a script or lookup from scratch, check the
+  tool catalogue: `generated/catalog.md`, or
+  `gameright <group> about` for one group.
 - design/routes.yaml is the tree's navigation — boot,
   doors, jobs, gates, indexes. Routing questions start
   there, not in a manual's table of contents.

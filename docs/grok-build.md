@@ -15,7 +15,10 @@ restate the queue.
 4. The tree's boot: [README.md](../README.md),
    [CONVENTIONS.md](../CONVENTIONS.md), and
    [docs/README.md](README.md).
-5. The serve's version and its distance from landed main,
+5. The tool catalogue, before writing a script or lookup
+   from scratch: [generated/catalog.md](../generated/catalog.md),
+   or `gameright <group> about` for one group.
+6. The serve's version and its distance from landed main,
    before any work. `gameright doc mcp-fresh --form setup`
    reads them in one call, refuses or refreshes a stale
    serve, and says which. Do not proceed on a version that

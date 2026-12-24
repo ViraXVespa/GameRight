@@ -33,6 +33,13 @@ they grow as the tools land.
   group — the audit slates them for the later godot-qa kit.
 - Every command is defined once. The CLI parser, the MCP tool list, and
   the catalog docs are all generated from that single definition.
+- Both surfaces stand for a working session: the CLI, and the
+  GameRight MCP server (`gameright doc mcp`, stdio), which serves
+  every command as a tool op — read-only unless `--write`. The
+  tool catalogue — `generated/catalog.md`, and
+  `gameright <group> about` per group — is the standing tool
+  index: check it for a command that does the job before
+  writing one from scratch.
 - The registry is federated: gameright-core registers its own commands
   (`doc changelog`, `prove deps`) and discovers every toolset through
   the `gameright.commands` entry-point group — a toolset distribution
