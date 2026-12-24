@@ -22,6 +22,7 @@ from gameright.doc.codemap import (
     listed_file_paths,
     live_code,
     matches,
+    parse_cm_rows,
     parse_rows,
     remove_path,
     rename_path,
@@ -261,6 +262,114 @@ class LiveCodeTests(TreeCase):
         outside.write_text("def main():\n    pass\n", encoding="utf-8")
         self.assertEqual(
             live_code(self.root), sorted(list(SCRIPTS) + ["scripts/tool.py"]))
+
+
+CM_MAP = """# Codemap
+
+## Row format
+
+| Column | Meaning |
+|---|---|
+| ID | Stable identifier, `CM-<area>-<name>`, lowercase with hyphens. |
+| Area | The design area the row belongs to. |
+| Design doc | The doc in `design/` that owns this piece of the design. |
+| Code | Where the code lives. The only column that may name code locations. |
+| Status | `planned`, `active`, or `retired`. |
+
+## Seed rows
+
+| ID | Area | Design doc | Code | Status |
+|---|---|---|---|---|
+| CM-systems | systems | design/systems/ (per-system docs) | — | planned |
+| CM-systems-progression | systems | design/systems/progression.md | game/services/progression.gd (the progression service); game/progression/xp_curve.gd (the pure curve math) | active |
+| CM-overview | overview | design/overview.md | — | planned |
+"""
+
+
+def make_cm_tree(root: Path, cm_text: str = CM_MAP) -> Path:
+    (root / "design").mkdir(parents=True, exist_ok=True)
+    (root / "design" / "codemap.md").write_text(cm_text, encoding="utf-8")
+    return root
+
+
+class CmCheckTests(unittest.TestCase):
+    """The CM- grammar (issue #1473): a tree carrying
+    design/codemap.md is checked in that grammar's own
+    terms — never `error=missing-code-map`."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_cm_tree(Path(self._tmp.name))
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_clean_cm_tree_passes_in_its_own_grammar(self):
+        found = build_check(self.root)
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["grammar"], "cm")
+        self.assertEqual(found.fields["rows"], 3)
+        body = "\n".join(found.lines)
+        self.assertIn("design/codemap.md (the CM- grammar)", body)
+        self.assertIn("rows: 3 — planned 2, active 1, retired 0", body)
+
+    def test_the_format_explanation_table_is_not_rows(self):
+        # The grammar's own file carries a Column/Meaning
+        # table before the seed table; its ID/Area/Code/
+        # Status lines are prose about the columns, not
+        # rows — the parse reads only the seed table.
+        rows, problems = parse_cm_rows(CM_MAP)
+        self.assertEqual(problems, [])
+        self.assertEqual(
+            [r.id for r in rows],
+            ["CM-systems", "CM-systems-progression", "CM-overview"],
+        )
+
+    def test_malformed_id_is_a_named_refusal(self):
+        make_cm_tree(self.root, CM_MAP.replace("CM-overview", "overview"))
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "malformed-cm-codemap")
+        self.assertIn("'overview'", "\n".join(found.lines))
+
+    def test_unknown_status_is_a_named_refusal(self):
+        make_cm_tree(self.root, CM_MAP.replace("| planned |", "| pending |", 1))
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("'pending'", "\n".join(found.lines))
+
+    def test_duplicate_id_is_a_named_refusal(self):
+        make_cm_tree(
+            self.root,
+            CM_MAP + "| CM-overview | overview | design/overview.md | — | retired |\n",
+        )
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("stands twice", "\n".join(found.lines))
+
+    def test_short_row_is_a_named_refusal(self):
+        make_cm_tree(
+            self.root,
+            CM_MAP.replace(
+                "| CM-overview | overview | design/overview.md | — | planned |",
+                "| CM-overview | overview |",
+            ),
+        )
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("carries five cells", "\n".join(found.lines))
+
+    def test_no_cm_table_is_a_named_refusal(self):
+        make_cm_tree(self.root, "# Codemap\n\nNo table stands here.\n")
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertIn("no CM table", "\n".join(found.lines))
+
+    def test_carried_grammar_wins_when_both_maps_stand(self):
+        make_tree(self.root)
+        found = build_check(self.root)
+        self.assertEqual(found.status, "PASS")
+        self.assertNotIn("grammar", found.fields)
 
 
 class CheckTests(TreeCase):

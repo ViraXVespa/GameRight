@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/roadmaps.md"
+  },
+  "after": [
+    "1484ed464e712778a711dc12a9f6884911f60d3d04d371f627d03f65842d771d"
+  ],
+  "entry": {
+    "path": "docs/roadmaps.md",
+    "bytes": 29713,
+    "raises": [
+      {
+        "from": null,
+        "to": 29009,
+        "reason": "the second merge-up composes the landed builds' documentation growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 29009,
+        "to": 29713,
+        "reason": "the docs baseline gains its guides and manuals component entries at their standing totals \u2014 the entries are new to the baseline, the documents are not new work (grouping GR #1910's landing)",
+        "issue": "#1910"
+      }
+    ]
+  }
+}

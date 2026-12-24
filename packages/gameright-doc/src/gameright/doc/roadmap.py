@@ -3051,7 +3051,7 @@ def _do_batch(root: Path, d: Derivation, opts: dict) -> Found:
             row=row_arg, items=0,
         )
     slug = roadmap_rows.slugify(target.system)
-    door_list, doorless, decl_problems, reason = _load_doors(root)
+    door_list, doorless, external, decl_problems, reason = _load_doors(root)
     if reason:
         return _fail(
             [
@@ -3062,7 +3062,7 @@ def _do_batch(root: Path, d: Derivation, opts: dict) -> Found:
             row=slug, items=0,
         )
     join = roadmap_doors.build_join(
-        door_list, doorless, map_rows, decl_problems
+        door_list, doorless, map_rows, decl_problems, external
     )
     if join.problems:
         return _fail(
@@ -4703,25 +4703,36 @@ def _load_codemap(root: Path) -> list[codemap.Row] | None:
 def _load_doors(
     root: Path,
 ) -> tuple[
-    list[roadmap_doors.Door], tuple[str, ...], list[str], str
+    list[roadmap_doors.Door],
+    tuple[str, ...],
+    tuple[roadmap_doors.ExternalSystem, ...],
+    list[str],
+    str,
 ]:
-    """(doors, doorless systems, declaration problems, reason)
-    — the tree's doors from design/routes.yaml, read through
-    core's routes reader (the one subset parser every routes
-    consumer shares). The reason is "" when the file parsed;
-    when it is absent or unreadable the doors come back
-    empty and the reason names why, in plain words — the
-    door axis degrades on it the way the row axis degrades
-    on a missing code-map."""
+    """(doors, doorless systems, external systems, declaration
+    problems, reason) — the tree's doors from
+    design/routes.yaml, read through core's routes reader
+    (the one subset parser every routes consumer shares).
+    The reason is "" when the file parsed; when it is absent
+    or unreadable the doors come back empty and the reason
+    names why, in plain words — the door axis degrades on it
+    the way the row axis degrades on a missing code-map."""
     path = root / ROUTES_REL
     if not path.is_file():
-        return [], (), [], f"no {ROUTES_REL} in this tree"
+        return [], (), (), [], f"no {ROUTES_REL} in this tree"
     data, problem = read_routes(path)
     if data is None:
-        return [], (), [], problem
+        return [], (), (), [], problem
     doors, problems = roadmap_doors.parse_doors(data)
-    doorless, more = roadmap_doors.parse_doorless(data)
-    return doors, doorless, problems + more, ""
+    doorless, doorless_problems = roadmap_doors.parse_doorless(data)
+    external, external_problems = roadmap_doors.parse_external(data)
+    return (
+        doors,
+        doorless,
+        external,
+        problems + doorless_problems + external_problems,
+        "",
+    )
 
 
 def _load_join(
@@ -4736,11 +4747,13 @@ def _load_join(
     map_rows = _load_codemap(root)
     if not map_rows:
         return None, []
-    doors, doorless, problems, reason = _load_doors(root)
+    doors, doorless, external, problems, reason = _load_doors(root)
     if reason:
         return None, []
     return (
-        roadmap_doors.build_join(doors, doorless, map_rows, problems),
+        roadmap_doors.build_join(
+            doors, doorless, map_rows, problems, external
+        ),
         doors,
     )
 
@@ -4963,11 +4976,13 @@ def _derive_area(
     so. No failure touches the state derivation — each axis
     degrades by naming itself, the way the board read does."""
     map_rows = _load_codemap(root)
-    door_list, doorless, decl_problems, door_reason = _load_doors(root)
+    door_list, doorless, external, decl_problems, door_reason = (
+        _load_doors(root)
+    )
     join = None
     if map_rows:
         join = roadmap_doors.build_join(
-            door_list, doorless, map_rows, decl_problems
+            door_list, doorless, map_rows, decl_problems, external
         )
     cited = sorted({n for it in rm.items for n in it.cited_issues})
     if replay is not None:
@@ -5558,7 +5573,7 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
         # The door axis's derivation misses (#469), judged
         # from the same evidence: a record naming a door the
         # routes file does not declare.
-        door_list, _dl, _dp, door_reason = _load_doors(root)
+        door_list, _dl, _de, _dp, door_reason = _load_doors(root)
         if not door_reason:
             door_evidence = _door_evidence(
                 repo, cited_nums, evidence, prs, door_list
