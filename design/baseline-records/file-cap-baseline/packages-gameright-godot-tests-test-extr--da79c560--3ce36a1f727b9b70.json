@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-godot/tests/test_extract.py"
+  },
+  "after": [
+    "492ddd50fdcead74759850950f69eba9a2445545bea80421000605dca91321e7"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/tests/test_extract.py",
+    "bytes": 12131,
+    "raises": [
+      {
+        "from": null,
+        "to": 12131,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

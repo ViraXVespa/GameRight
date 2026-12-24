@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_scenarioprofile.py"
+  },
+  "after": [
+    "20b0ffa9663392f9e6d5099b7ec98ccc59061c3373742e4f8c9c75bca34cef9d",
+    "879b0593361be79d0c6aa2c653e8fadcd1620113fca3955353fc24bb58ecb76b"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_scenarioprofile.py",
+    "bytes": 25439,
+    "raises": [
+      {
+        "from": null,
+        "to": 25439,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 25439,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

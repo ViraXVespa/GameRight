@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/game-setup.md"
+  },
+  "after": [
+    "c962332ad33dcafd68dc6f9cb5f75f43a1736d549701c03071545502e161d3ca"
+  ],
+  "entry": {
+    "path": "docs/game-setup.md",
+    "bytes": 15446,
+    "raises": [
+      {
+        "from": null,
+        "to": 15446,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

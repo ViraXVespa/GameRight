@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "ROADMAP.md"
+  },
+  "after": [
+    "6bd8cf4303cfc1d839c7a994ea0f54c7d475a1550c2bd88ecfca47c550b1701c"
+  ],
+  "entry": {
+    "path": "ROADMAP.md",
+    "bytes": 44934,
+    "raises": [
+      {
+        "from": null,
+        "to": 44934,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

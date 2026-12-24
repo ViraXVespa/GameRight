@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/workerclose.py"
+  },
+  "after": [
+    "d8f9f8c74c88880be3c35a4c5a5d313cf61312eb5b1b8ccbe8f82b4d7954c28a"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/workerclose.py",
+    "bytes": 10408,
+    "raises": [
+      {
+        "from": null,
+        "to": 10408,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

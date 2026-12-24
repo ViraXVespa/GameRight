@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/drift.py"
+  },
+  "after": [
+    "b748da55a3aed96ddd486cfb898d109b16bfcc19dd8f0c9cf0264049ed1e4e98"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/drift.py",
+    "bytes": 21171,
+    "raises": [
+      {
+        "from": null,
+        "to": 21171,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

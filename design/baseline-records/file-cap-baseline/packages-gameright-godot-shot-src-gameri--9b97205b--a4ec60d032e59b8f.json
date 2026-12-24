@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py"
+  },
+  "after": [
+    "8a8eac0640c124a05779e2689380529c899bfe7aea0b828a799ba85e28a17fa0"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py",
+    "bytes": 21375,
+    "raises": [
+      {
+        "from": null,
+        "to": 21375,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

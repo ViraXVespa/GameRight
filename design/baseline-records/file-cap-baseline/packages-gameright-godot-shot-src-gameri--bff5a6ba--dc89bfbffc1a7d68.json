@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/flows.py"
+  },
+  "after": [
+    "47060f47d9430bdef07b4fcf39dbdb28af624d667084b01df68e6498230d374c"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/flows.py",
+    "bytes": 37259,
+    "raises": [
+      {
+        "from": null,
+        "to": 37259,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

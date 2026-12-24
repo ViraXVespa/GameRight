@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "4ca933b4f42b171f55944a8656b825cfcbb2958f2fdffb9d31c76b76fd9da98b"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5710854,
+    "raises": [
+      {
+        "from": null,
+        "to": 5710854,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

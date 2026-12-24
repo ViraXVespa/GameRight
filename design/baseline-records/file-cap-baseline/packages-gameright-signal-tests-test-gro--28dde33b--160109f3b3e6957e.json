@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_grokdriver_conformance.py"
+  },
+  "after": [
+    "5d6f369984888b51e2c47d2cd13b05f1fa45db9eea2355554e6d26d6c5df0841",
+    "e785b8bfc505adc669cba3b55e03e6c8dca00f82f44872ff8150282422c643a8"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_grokdriver_conformance.py",
+    "bytes": 12506,
+    "raises": [
+      {
+        "from": null,
+        "to": 12506,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 12506,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

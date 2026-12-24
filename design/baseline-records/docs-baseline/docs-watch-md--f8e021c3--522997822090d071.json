@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/watch.md"
+  },
+  "after": [
+    "4f56050b2561d7ef2c78c0c29ed301bdfaa2e81667e8d64bc8731afd674020b9"
+  ],
+  "entry": {
+    "path": "docs/watch.md",
+    "bytes": 28948,
+    "raises": [
+      {
+        "from": null,
+        "to": 28948,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

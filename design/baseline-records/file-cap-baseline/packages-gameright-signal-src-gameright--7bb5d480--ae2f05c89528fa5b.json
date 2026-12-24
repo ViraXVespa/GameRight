@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/statefold.py"
+  },
+  "after": [
+    "eb2f556403be65691e9d69f5c9234d1827459f01b79087875cd829910a19159b"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/statefold.py",
+    "bytes": 69481,
+    "raises": [
+      {
+        "from": null,
+        "to": 69481,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

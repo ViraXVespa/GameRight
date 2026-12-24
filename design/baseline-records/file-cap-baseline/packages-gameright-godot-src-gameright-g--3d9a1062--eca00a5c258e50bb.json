@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-godot/src/gameright/godot/ship.py"
+  },
+  "after": [
+    "f8bd1938b9de173e77090729958a2ef3bf7f037ef81f544d9a99e55046c5f019"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/src/gameright/godot/ship.py",
+    "bytes": 66565,
+    "raises": [
+      {
+        "from": null,
+        "to": 66565,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

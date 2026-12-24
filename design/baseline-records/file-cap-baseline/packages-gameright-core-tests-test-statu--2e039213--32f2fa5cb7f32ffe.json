@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/tests/test_statusprverify_table.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_statusprverify_table.py",
+    "bytes": 11520,
+    "raises": [
+      {
+        "from": null,
+        "to": 11520,
+        "reason": "the prove grouping's own growth: pr-verify's reason lines (GR #1842) and the prove binding's machinery and tests (GR #1443)",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

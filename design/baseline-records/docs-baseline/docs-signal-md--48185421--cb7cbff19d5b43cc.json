@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/signal.md"
+  },
+  "after": [
+    "81e771a6b9cfdbbd6ad1c4de1135e2fbebfe3679d00ecc9e25ee24dad1f4d1ba"
+  ],
+  "entry": {
+    "path": "docs/signal.md",
+    "bytes": 163218,
+    "raises": [
+      {
+        "from": null,
+        "to": 163218,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_statusprverify.py"
+  },
+  "after": [
+    "5ee100b2c2841d212dc230d67da5b88861e7fd6b03a135840a1c3edaf32bd23e",
+    "ec67fa8f808ab80231ea02da024530f2ef545ade0cc5eda298d99890c235ba73"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_statusprverify.py",
+    "bytes": 38549,
+    "raises": [
+      {
+        "from": null,
+        "to": 35220,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 35220,
+        "to": 38549,
+        "reason": "the prove grouping's own growth: pr-verify's reason lines (GR #1842) and the prove binding's machinery and tests (GR #1443)",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 35220,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      }
+    ]
+  }
+}

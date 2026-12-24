@@ -590,6 +590,97 @@ class ServeFormTests(unittest.TestCase):
         self.assertLess(
             lines.index("PR verify: judged checks: name, status, conclusion"),
             lines.index("PR verify: MERGEABLE — settled green, mergeable."))
+        self.assertFalse(any("fail reason:" in line for line in lines))
+
+    def _red_answer(self, **extra):
+        answer = dict(self.ANSWER)
+        answer.update(
+            status="FAIL",
+            state="red",
+            lines=[
+                "PR verify: NOT MERGEABLE — the settled runs stand "
+                "red, named above."
+            ],
+            table=[
+                "PR verify: judged checks: name, status, conclusion",
+                "guards\tcompleted\tsuccess",
+                "prove\tcompleted\ttimed_out",
+                "tests\tcompleted\tfailure",
+            ],
+            fields={"state": "red", "checks": "red", "source": "journal"},
+        )
+        answer.update(extra)
+        return answer
+
+    def test_a_red_serve_answer_without_reasons_names_them_unavailable(self):
+        asked = []
+
+        def read(url):
+            asked.append(url)
+            return self._red_answer(), None
+
+        status, fields, lines = self.run_serve(read)
+        self.assertEqual(len(asked), 1)
+        self.assertEqual((status, fields["state"]), ("FAIL", "red"))
+        unavailable = (
+            "reason unavailable; the source read carries none."
+        )
+        prove = (
+            "PR verify: fail reason: prove (timed_out) — " + unavailable
+        )
+        tests = (
+            "PR verify: fail reason: tests (failure) — " + unavailable
+        )
+        self.assertIn(prove, lines)
+        self.assertIn(tests, lines)
+        self.assertLess(lines.index("prove\tcompleted\ttimed_out"), lines.index(prove))
+        self.assertLess(lines.index(prove), lines.index(tests))
+        self.assertLess(
+            lines.index(tests),
+            lines.index(
+                "PR verify: NOT MERGEABLE — the settled runs stand "
+                "red, named above."
+            ),
+        )
+        self.assertFalse(any("guards" in line and "fail reason:" in line for line in lines))
+
+    def test_a_red_serve_answer_prints_the_reasons_it_carries(self):
+        answer = self._red_answer(reasons=[
+            {"name": "tests", "conclusion": "failure",
+             "reason": "shard 0: AssertionError"},
+        ])
+
+        def read(url):
+            return answer, None
+
+        _status, _fields, lines = self.run_serve(read)
+        self.assertIn(
+            "PR verify: fail reason: tests (failure) — "
+            "shard 0: AssertionError",
+            lines,
+        )
+        self.assertIn(
+            "PR verify: fail reason: prove (timed_out) — "
+            "reason unavailable; the source read carries none.",
+            lines,
+        )
+        self.assertEqual(sum("fail reason:" in line for line in lines), 2)
+
+    def test_a_green_serve_answer_ignores_a_reasons_list(self):
+        answer = dict(self.ANSWER)
+        answer["reasons"] = [
+            {"name": "tests", "conclusion": "failure",
+             "reason": "should not print"},
+        ]
+        answer["table"] = [
+            "PR verify: judged checks: name, status, conclusion",
+            "tests\tcompleted\tfailure",
+        ]
+
+        _status, fields, lines = self.run_serve(lambda url: (answer, None))
+        self.assertEqual(fields["state"], "mergeable")
+        self.assertFalse(any("fail reason:" in line for line in lines))
+        self.assertNotIn("should not print", "\n".join(lines))
 
     def test_an_unreachable_serve_refuses_without_a_verdict(self):
         status, fields, lines = self.run_serve(

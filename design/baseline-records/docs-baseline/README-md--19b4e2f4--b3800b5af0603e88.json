@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "README.md"
+  },
+  "after": [
+    "23ac53f50399673e14565c201255216418130c83c1f1e1b78b09b46c26ffc20f"
+  ],
+  "entry": {
+    "path": "README.md",
+    "bytes": 16998,
+    "raises": [
+      {
+        "from": null,
+        "to": 16998,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

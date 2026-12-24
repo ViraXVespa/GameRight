@@ -46,7 +46,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.core import cli, definitions, flowrun, flowsteps, mcp
 from gameright.core.contract import Reporter
-from gameright.core.flowcheck import parse_experiment, parse_experiment_arms
+from gameright.core.flowcheck import (
+    parse_declaration, parse_experiment, parse_experiment_arms)
 from gameright.core.flowrun import execute_gather
 from gameright.core.flowsteps import execute_step
 from gameright.core.registry import Context, Registry
@@ -402,6 +403,58 @@ class UnderstandRunnerTests(unittest.TestCase):
             self.assertEqual(fields["error"], "language-changed")
             self.assertEqual(entry_of(root, "understand")["state"],
                              "awaiting")
+
+
+UMBRELLA_BINDING_RUN = ASSEMBLY.replace(
+    "    impl: prove-cases\n", "    impl: prove-umbrella\n"
+)
+
+
+class BindingAssignmentTests(unittest.TestCase):
+    """Issue #1443: the language text a run's assignment
+    rendering serves for the prove language is the text
+    of the binding the run is declared under — a run
+    whose prove step binds the interim umbrella serves
+    the composed-verdict form, a run binding
+    prove-cases serves the selection form, and the
+    run's own declaration governs over the tree's
+    standing one. The rendering under test is
+    flowrun's, the one every assignment serve runs
+    through."""
+
+    def served_text(self, declaration: str) -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            # The tree's standing declaration binds
+            # prove-cases (ASSEMBLY, written by
+            # write_tree); the run's steps are parsed
+            # from the declaration handed in.
+            root = write_tree(Path(tmp), ASSEMBLY)
+            steps, problems, _seeds = parse_declaration(
+                declaration)
+            self.assertEqual(problems, [])
+            step = next(
+                s for s in steps if s["name"] == "prove")
+            text, problem = flowrun._language_text(
+                root, step, steps)
+            self.assertEqual(problem, "")
+            return text
+
+    def test_cases_binding_serves_the_selection_form(self):
+        text = self.served_text(ASSEMBLY)
+        self.assertIn("Selection is the command's", text)
+        self.assertIn("baseline capture over every live case", text)
+        self.assertNotIn("prove umbrella", text)
+        self.assertNotIn("gameright-setting", text)
+
+    def test_a_run_under_its_own_declaration_serves_its_binding(self):
+        text = self.served_text(UMBRELLA_BINDING_RUN)
+        self.assertIn(
+            "The command runs the prove umbrella "
+            "over the working tree", text)
+        self.assertIn(
+            "composes its verdict with the landing check", text)
+        self.assertNotIn("Selection is the command's", text)
+        self.assertNotIn("gameright-setting", text)
 
 
 class ToggleAssignmentTests(unittest.TestCase):

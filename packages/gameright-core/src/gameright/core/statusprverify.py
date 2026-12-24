@@ -98,6 +98,28 @@ unwrapped one level, so a read saved straight from
 the connector's CLI judges the same as the bare
 payload.
 
+On a red verdict the console names why, beside the
+per-check table (issue #1842). Each failing judged
+check — settled, and a conclusion outside success,
+skipped, and neutral — prints its name, its
+conclusion, and the fail reason the source read
+states. The file form reads that from the handed
+``get_check_runs`` payload: the run's output title
+and summary, its failure and warning annotations,
+or, where those are absent, a short tail of its
+output text. It does not fetch another page. The
+serve form spends no GitHub API. It prints a reason
+the serve's answer carries, and where the answer
+carries none it prints an explicit
+reason-unavailable line for each failing judged
+check the table names. The journal's reduced run
+set carries no check output, so the reason does not
+ride the composition and today's answer names it
+unavailable rather than polling for one. Any other
+verdict — green, unsettled, empty, partial, a
+conflict, a draft — prints no reason line. The
+verdict's rules are unchanged.
+
 The serve form (issue #1698): with ``--serve URL``
 the command asks the signal serve for the verdict
 instead of judging handed reads — the serve composes
@@ -152,9 +174,11 @@ import os
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime
 from pathlib import Path
 
 from .statusprjudge import check_facts, judge, pr_facts
+from .watchverdict import GREEN_CONCLUSIONS
 
 # The standing text the refused-route guard judges:
 # this module's own docstring, which carries the
@@ -232,6 +256,271 @@ def _judged_table(checks_payload, pr_payload) -> list[str]:
     return rows
 
 
+# The fail-reason lines (issue #1842). Printed only
+# when the verdict's state is red, one line per
+# failing judged check, beside the per-check table.
+# The reason is whatever the source read already
+# states — never a second fetch.
+_REASON_CAP = 400
+_TEXT_TAIL_LINES = 8
+
+
+def _one_line(text: str) -> str:
+    """One console line: the source's words, with
+    its own line breaks collapsed."""
+    return " ".join(text.split())
+
+
+def _cap_reason(text: str) -> str:
+    """The reason, bounded so a log does not become
+    the verdict. A short reason is unchanged."""
+    text = _one_line(text)
+    if len(text) <= _REASON_CAP:
+        return text
+    return text[: _REASON_CAP - 3].rstrip() + "..."
+
+
+def _parse_started(value: object) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        return datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def _suite_id(run: dict):
+    suite = run.get("check_suite")
+    if isinstance(suite, dict):
+        return suite.get("id")
+    return None
+
+
+def _shown_conclusion(conclusion: object) -> str:
+    if conclusion is None:
+        return "none"
+    return str(conclusion)
+
+
+def _reason_line(name: str, conclusion: object, reason: str | None) -> str:
+    shown = _shown_conclusion(conclusion)
+    if reason:
+        return f"PR verify: fail reason: {name} ({shown}) — {reason}"
+    return (
+        f"PR verify: fail reason: {name} ({shown}) — "
+        "reason unavailable; the source read carries none."
+    )
+
+
+def _match_run(fact: dict, runs: list) -> dict | None:
+    """The raw check run the kept fact was projected
+    from. A run id matches that run and no other.
+    Without one, the name, status, conclusion, and
+    suite match, and the cluster's own started_at
+    wins where the payload carries it."""
+    if fact.get("run_id") is not None:
+        for run in runs:
+            if isinstance(run, dict) and run.get("id") == fact["run_id"]:
+                return run
+        return None
+    matched = []
+    for run in runs:
+        if not isinstance(run, dict):
+            continue
+        if str(run.get("name") or "") != fact["name"]:
+            continue
+        if str(run.get("status") or "") != str(fact.get("status") or ""):
+            continue
+        if run.get("conclusion") != fact.get("conclusion"):
+            continue
+        if fact.get("suite") is not None and _suite_id(run) != fact.get("suite"):
+            continue
+        matched.append(run)
+    if not matched:
+        return None
+    started = fact.get("started")
+    if started is not None:
+        stamped = [
+            run for run in matched
+            if _parse_started(run.get("started_at")) == started
+        ]
+        if stamped:
+            matched = stamped
+    return matched[-1]
+
+
+def _annotation_piece(ann: dict) -> str | None:
+    """One annotation's words, or None for a notice
+    and for an annotation that states nothing. A
+    missing level is kept: the source stated the
+    message, and only notice is set aside."""
+    level = ann.get("annotation_level")
+    if isinstance(level, str) and level.lower() not in ("failure", "warning"):
+        return None
+    bits = []
+    title = ann.get("title")
+    message = ann.get("message")
+    if isinstance(title, str) and title.strip():
+        bits.append(_one_line(title))
+    if isinstance(message, str) and message.strip():
+        piece = _one_line(message)
+        if piece not in bits:
+            bits.append(piece)
+    if not bits:
+        return None
+    text = " — ".join(bits)
+    path = ann.get("path")
+    if isinstance(path, str) and path.strip():
+        where = path.strip()
+        line = ann.get("start_line")
+        if isinstance(line, int) and not isinstance(line, bool):
+            where = f"{where}:{line}"
+        text = f"{where}: {text}"
+    return text
+
+
+def _reason_from_run(run: object) -> str | None:
+    """The fail reason one check run states, or None
+    where it states none. Title and summary first,
+    then failure and warning annotations, then a
+    short tail of the output text. The tail is the
+    fallback, not a second copy of a reason the
+    structured fields already state."""
+    if not isinstance(run, dict):
+        return None
+    parts: list[str] = []
+    output = run.get("output")
+    if isinstance(output, dict):
+        for key in ("title", "summary"):
+            value = output.get(key)
+            if isinstance(value, str) and value.strip():
+                piece = _one_line(value)
+                if piece not in parts:
+                    parts.append(piece)
+    annotations = run.get("annotations")
+    if isinstance(annotations, list):
+        for ann in annotations:
+            if isinstance(ann, dict):
+                piece = _annotation_piece(ann)
+                if piece and piece not in parts:
+                    parts.append(piece)
+    if parts:
+        return _cap_reason(" — ".join(parts))
+    if isinstance(output, dict):
+        body = output.get("text")
+        if isinstance(body, str) and body.strip():
+            tail = [line.strip() for line in body.splitlines() if line.strip()]
+            if tail:
+                return _cap_reason(" ".join(tail[-_TEXT_TAIL_LINES:]))
+    return None
+
+
+def _failing_kept(checks_payload, pr_payload) -> list[dict]:
+    """The kept runs a red verdict failed on: settled,
+    and a conclusion outside the green set. The same
+    rule the verdict uses, over the same projection,
+    so a superseded or set-aside run is not a line."""
+    pr = None
+    if pr_payload is not None:
+        lifted, problem = pr_facts(pr_payload)
+        if problem is not None:
+            return []
+        pr = lifted
+    head = pr["head_sha"] if pr else None
+    kept, _contests, _losses, problem = check_facts(checks_payload, head)
+    if problem or not kept:
+        return []
+    failing = [
+        fact for fact in kept
+        if fact["status"] == "completed"
+        and fact["conclusion"] not in GREEN_CONCLUSIONS
+    ]
+    failing.sort(
+        key=lambda fact: (
+            fact["name"],
+            "" if fact.get("run_id") is None else str(fact["run_id"]),
+        )
+    )
+    return failing
+
+
+def _fail_reason_lines(checks_payload, pr_payload) -> list[str]:
+    """One reason line per failing kept run, read from
+    the handed check-runs payload."""
+    runs: list = []
+    if isinstance(checks_payload, dict):
+        raw = checks_payload.get("check_runs")
+        if isinstance(raw, list):
+            runs = raw
+    lines = []
+    for fact in _failing_kept(checks_payload, pr_payload):
+        run = _match_run(fact, runs)
+        reason = _reason_from_run(run) if run is not None else None
+        lines.append(_reason_line(fact["name"], fact["conclusion"], reason))
+    return lines
+
+
+def _table_failing(table) -> list[tuple[str, str]]:
+    """(name, conclusion) for each failing row of the
+    judged table. The header and every non-failing
+    row are not checks."""
+    rows = []
+    for line in table or []:
+        parts = str(line).split("\t")
+        if len(parts) != 3:
+            continue
+        name, status, conclusion = parts
+        if status == "completed" and conclusion not in GREEN_CONCLUSIONS:
+            rows.append((name, conclusion))
+    return rows
+
+
+def _carried_reason(reasons, name: str, conclusion: str) -> str | None:
+    """The reason the serve answer states for one
+    failing check, or None where it states none for
+    that check. A missing list and a list that omits
+    the check are the same fact."""
+    if not isinstance(reasons, list):
+        return None
+    for item in reasons:
+        if not isinstance(item, dict):
+            continue
+        if str(item.get("name") or "") != name:
+            continue
+        item_conclusion = item.get("conclusion")
+        if item_conclusion is None:
+            item_conclusion = "none"
+        if str(item_conclusion) != conclusion:
+            continue
+        reason = item.get("reason")
+        if isinstance(reason, str) and reason.strip():
+            return _cap_reason(reason)
+        return None
+    return None
+
+
+def _serve_reason_lines(answer: dict) -> list[str]:
+    """Reason lines for a red serve answer. The
+    failing checks are the table's. A reason the
+    answer carries for that check is printed as the
+    answer states it; every other failing check is
+    named reason-unavailable. Any verdict that is
+    not red prints nothing — the serve form does
+    not go looking."""
+    fields = answer.get("fields")
+    if not isinstance(fields, dict):
+        fields = {}
+    state = fields.get("state") or answer.get("state")
+    if state != "red":
+        return []
+    return [
+        _reason_line(name, conclusion, _carried_reason(
+            answer.get("reasons"), name, conclusion
+        ))
+        for name, conclusion in _table_failing(answer.get("table") or [])
+    ]
+
+
 def _serve_read(url: str) -> tuple[dict | None, str | None]:
     """(answer, problem) for one serve read: the
     pr-verdict route's JSON. An unreachable serve, an
@@ -295,6 +584,8 @@ def _serve_verdict(ctx, serve: str) -> tuple[str, dict]:
         return "FAIL", {"state": "refused", "error": "serve-read"}
     for line in answer.get("table") or []:
         ctx.out.line(str(line))
+    for line in _serve_reason_lines(answer):
+        ctx.out.line(line)
     for line in answer["lines"]:
         ctx.out.line(str(line))
     fields = dict(answer.get("fields") or {})
@@ -440,6 +731,9 @@ def _file_verdict(ctx) -> tuple[str, dict]:
         )
     for line in _judged_table(checks_payload, pr_payload):
         ctx.out.line(line)
+    if found.fields.get("state") == "red":
+        for line in _fail_reason_lines(checks_payload, pr_payload):
+            ctx.out.line(line)
     for line in found.lines:
         ctx.out.line(line)
     return found.status, dict(found.fields)

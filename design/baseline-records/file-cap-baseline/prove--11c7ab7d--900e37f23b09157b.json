@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "671dc7db60c3f4ed6f7edd6edbd3ab2e85adc9ff2a3b3c0bc9837a553c29192d"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1470444,
+    "raises": [
+      {
+        "from": null,
+        "to": 1470444,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}
