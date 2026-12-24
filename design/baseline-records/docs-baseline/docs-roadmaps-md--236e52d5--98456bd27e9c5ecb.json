@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/roadmaps.md"
+  },
+  "after": [
+    "eb58115abfb3cd78a0a489ba8f2c0755838c13f7f26dc9b735f63c07ee6add50"
+  ],
+  "entry": {
+    "path": "docs/roadmaps.md",
+    "bytes": 29713,
+    "raises": [
+      {
+        "from": null,
+        "to": 29713,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

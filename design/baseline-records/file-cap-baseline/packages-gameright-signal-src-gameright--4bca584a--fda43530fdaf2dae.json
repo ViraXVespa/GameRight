@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py"
+  },
+  "after": [
+    "bbad02cc43a156df38a00a7a51db9449171e509a9e87dd5221aec317aa586ff4"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py",
+    "bytes": 36269,
+    "raises": [
+      {
+        "from": null,
+        "to": 36269,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

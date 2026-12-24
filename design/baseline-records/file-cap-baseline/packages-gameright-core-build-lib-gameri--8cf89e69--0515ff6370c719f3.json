@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/watchverdict.py"
+  },
+  "after": [
+    "67539e225dd2a384dffdd0836c849d47f7139e5aa48c5fbeb1b0c5a9ca69e62c"
+  ],
+  "entry": null
+}

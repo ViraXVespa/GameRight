@@ -1,0 +1,20 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "docs/signal-setup-guide.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "docs/signal-setup-guide.md",
+    "bytes": 13677,
+    "raises": [
+      {
+        "from": null,
+        "to": 13677,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

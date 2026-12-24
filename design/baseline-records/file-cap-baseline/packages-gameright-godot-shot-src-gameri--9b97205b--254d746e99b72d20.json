@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py"
+  },
+  "after": [
+    "b5b9b8040ae53d16be750e0fb88de8430b89941cb6a78b79eb4834b2ab1b883d"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/driver.py",
+    "bytes": 21375,
+    "raises": [
+      {
+        "from": null,
+        "to": 21375,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/routestanding.py"
+  },
+  "after": [
+    "a15b1dfc296b0476dce82fa99cbdb1a0162702ce1bd81e3cd72d019ab00846ac"
+  ],
+  "entry": null
+}

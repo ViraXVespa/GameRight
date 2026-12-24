@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "doc"
+  },
+  "after": [
+    "58f757412ae0febed94e9b51422f7d3ba1da6ef287141cb57203932fa024a64d",
+    "861e7a99f5ae5e300d34c3dbd2b2a847c3f09d034ed1473564e973c508838e29"
+  ],
+  "entry": {
+    "component": "doc",
+    "bytes": 1465906,
+    "raises": [
+      {
+        "from": null,
+        "to": 933841,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 933841,
+        "to": 1465906,
+        "reason": "GR #1929's stale-course build: the new watchcourse module and the course growth in watchact/watchverdict (file-cap), docs/watch.md's course section and the regenerated component guides (docs-size)",
+        "issue": "#1929"
+      },
+      {
+        "from": null,
+        "to": 933841,
+        "reason": "the fourth merge-up's composition: GR #1935's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}
