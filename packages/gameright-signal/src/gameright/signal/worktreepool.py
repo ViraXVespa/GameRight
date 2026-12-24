@@ -1,7 +1,12 @@
 """The worktree assignment pool (GR #1731, staged
 against GR #1506): prepared worktrees assigned to seats
-as the system's own act, the assignment standing in
-the journal.
+as the system's own act. This module carries the
+pool's substrate and its journal derivation; the
+pool's acts — prepare, release, cycle — stand on the
+domain layer now (``domainpool``, GR #1958, the
+re-homing GR #1506's closing record named), and the
+journal actor that ran them here retired in that
+crossing.
 
 The Author's idea, in GR #1506's record (her words,
 2026-12-19): "a series of worktrees that can be quickly
@@ -28,20 +33,23 @@ What stands here:
   diverged is the wedge the house has already paid
   for), and a tree whose reset cannot be verified is
   quarantined, never handed out on a hope.
-- **The assignment.** Assigning a tree is the pool's
-  act, journaled as it happens: ``worktree.prepared``,
+- **The assignment (the journal form's account).**
+  Assigning a tree was the pool's act, journaled as it
+  happened: ``worktree.prepared``,
   ``worktree.assigned``, ``worktree.released``,
-  ``worktree.quarantined``. An assignment carries the
-  seat's branch (created in the tree at the assignment)
-  and a lease — the claims system's own two hours
-  (GR #1460) unless configured otherwise — and the
-  cycle reaps an expired lease by the release act,
-  so a seat that never returns its tree does not hold
-  it forever. A release is the reset act: the seat's
-  branch deleted, the tree cleaned and back at
-  ``origin/main``, verified before the release stands
-  in the journal; a tree that fails the reset is
-  quarantined and leaves the pool's record.
+  ``worktree.quarantined`` — the movement vocabulary
+  ``pool_change`` below still derives, and the domain
+  write side's bridge still consumes
+  (``domainwrite.worktree_movement``), which is the
+  path the acts took across. The domain form's
+  division: the fill prepares and releases
+  (``domainpool``), and the assignment itself is the
+  draw's act (``domainassign``) — no lease stands on a
+  tree, and the seat makes its own branch in the tree
+  it is sent to. A release remains the reset act: the
+  seat's branch deleted, the tree cleaned and back at
+  ``origin/main``, verified before the release stands;
+  a tree that fails the reset is quarantined.
 - **The derivation.** The pool's standing state is a
   derivation of the journal, in claiming's form
   (GR #1729): :func:`pool_change` states the movement
@@ -65,27 +73,19 @@ helper creates them); the claims system's expiry form
 worktree registry as the substrate the acts run on —
 the registry is the mechanism, never the record.
 
-**The placement rider, stated as it stands.** The
-card's acceptance asks the rider settled on the face
-before the build, in the Author's words or by her
-ruling: among the internal writers (GR #1727), where
-the Author first placed the piece, or inside the
-Surface Adapter's governing logics (GR #1723), where
-her Question 4 shape puts uniform logic of its kind.
-No such settlement stands on the face — her seating
-note governs the piece and states the rider open
-beside it. This build therefore builds the decided
-parts — the pool, the assignment acts, the journal
-derivation, the read — as a component either
-placement consumes unchanged, and leaves the one
-question the rider actually asks open on the face:
-**which standing process drives the cycle** (an
-internal writer deriving assignments from journal
-triggers, or a governing logic inside the Adapter
-app). The cycle stands here as an invoked act
-(``gameright signal worktrees cycle``); standing it
-up as a process, in either home, is the deployment's
-act once the rider is ruled.
+**The placement rider, settled at GR #1958.** The
+question this build left open — which standing
+process drives the cycle — is settled by the
+deployment act that stood the domain fill up: a
+runner among the internal writers, under the
+deployment's supervisor discipline beside the domain
+consumers. The Adapter placement would consume the
+same acts unchanged; the settlement is recorded on
+GR #1958's face where the act stands performed. The
+cycle stands as an invoked act in the domain form
+(``gameright signal worktrees cycle`` over the domain
+layer), and the deployment's runner is that act on
+its interval.
 """
 
 from __future__ import annotations
@@ -96,7 +96,6 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .envelope import make_event
 from .statefold import norm_type
 
 PREPARED = "worktree.prepared"
@@ -369,7 +368,11 @@ def read_pool(c) -> list[dict]:
 
 
 # ----------------------------------------------------------------
-# The pool's acts
+# The pool's substrate: the config, the git acts, and
+# the movement shape both generations ran on. The acts
+# themselves stand on the domain layer now
+# (``domainpool``); the journal actor that ran them
+# here retired in GR #1958's crossing.
 
 
 class PoolRefusal(RuntimeError):
@@ -475,6 +478,14 @@ class WorktreeOps:
         out = _git(self.pool.clone, "rev-parse", "origin/main")
         return out.stdout.strip() if out.returncode == 0 else ""
 
+    def current_branch(self, path: str) -> str:
+        """The branch the tree at ``path`` stands on, or
+        "" where it stands detached (a prepared tree) or
+        cannot be read."""
+        out = _git(self.pool.clone, "branch", "--show-current",
+                   tree=path)
+        return out.stdout.strip() if out.returncode == 0 else ""
+
     def list_trees(self) -> list[str]:
         out = _git(self.pool.clone, "worktree", "list",
                    "--porcelain")
@@ -554,256 +565,6 @@ class WorktreeOps:
         return _git(self.pool.clone, "branch", "-D",
                     branch).returncode == 0
 
-
-class Pool:
-    """The assignment system over one journal: its
-    acts run the git substrate, verify their result,
-    and journal what stands. The journal is the
-    record; git's registry is read only to run the
-    acts, never to answer what the pool holds."""
-
-    def __init__(self, config: PoolConfig, journal):
-        self.config = config
-        self.journal = journal
-
-    # -- the journal's side
-
-    def _append(self, kind: str, now: float, pool: RepoPool,
-                path: str, *, worker: str = "",
-                desk: str = "", door: str = "",
-                branch: str = "", base: str = "",
-                expires_at: float = 0.0, reason: str = "",
-                line: str = "") -> None:
-        refs: dict = {"worktree": path}
-        if branch:
-            refs["branch"] = branch
-        if base:
-            refs["base"] = base
-        if door:
-            refs["door"] = door
-        if expires_at:
-            refs["expires_at"] = expires_at
-        if reason:
-            refs["reason"] = reason
-        self.journal.append(make_event(
-            kind, occurred_at=now, observed_at=now,
-            provenance="reported",
-            source_key=(
-                f"worktreepool:{pool.repo}:{path}:{kind}:{now}"),
-            source_record=refs,
-            ingress="gameright", repo=pool.repo,
-            worker=worker, sub_contact=desk, refs=refs,
-            summary=f"{kind} {path}", line=line,
-        ))
-
-    def state(self, repo: str) -> list[dict]:
-        return [
-            row for row in self.journal.standing_worktrees()
-            if row["repo"] == repo
-        ]
-
-    # -- the acts
-
-    def prepare(self, repo: str, now: float) -> list[dict]:
-        """Stand the repo's pool at its configured
-        size: adopt the pool trees git's registry
-        already holds (sync each, journal it), create
-        the missing, quarantine any whose sync cannot
-        be verified. Returns the acts taken."""
-        pool = self.config.repo(repo)
-        ops = WorktreeOps(pool)
-        acts: list[dict] = []
-        if not ops.fetch():
-            raise PoolRefusal(
-                f"the fetch of {repo}'s origin failed: "
-                f"the pool does not prepare trees against "
-                f"refs it could not refresh")
-        base = ops.main_head()
-        rows = {row["path"]: row for row in self.state(repo)}
-        on_disk = ops.pool_trees()
-        for path in on_disk:
-            row = rows.get(path)
-            if row is not None and row["worker"]:
-                continue  # a held tree is not the pool's to reset
-            if ops.sync(path):
-                self._append(PREPARED, now, pool, path,
-                             base=base)
-                acts.append({"action": "prepared",
-                             "path": path, "base": base})
-            else:
-                ops.remove_tree(path)
-                self._append(
-                    QUARANTINED, now, pool, path,
-                    reason="a standing tree's reset could "
-                           "not be verified at prepare")
-                acts.append({"action": "quarantined",
-                             "path": path})
-        standing = len([
-            row for row in self.state(repo)])
-        n = 0
-        while standing < pool.size:
-            n += 1
-            path = str(Path(pool.pool_root) / f"pool-{n}")
-            if path in rows or path in on_disk:
-                continue
-            if not ops.add_tree(path, "origin/main"):
-                raise PoolRefusal(
-                    f"git would not add the pool tree at "
-                    f"{path}: the pool stands short of "
-                    f"its configured size")
-            if ops.sync(path):
-                self._append(PREPARED, now, pool, path,
-                             base=base)
-                acts.append({"action": "prepared",
-                             "path": path, "base": base})
-                standing += 1
-            else:
-                ops.remove_tree(path)
-                self._append(
-                    QUARANTINED, now, pool, path,
-                    reason="a new tree's reset could not "
-                           "be verified at prepare")
-                break
-        return acts
-
-    def assign(self, repo: str, worker: str, branch: str,
-               now: float, *, desk: str = "",
-               door: str = "") -> dict:
-        """Hand a prepared tree to a seating worker:
-        the seat's branch created in the tree at its
-        standing base, the assignment journaled with
-        its lease. The surface seats itself — this act
-        is the machinery under its claim, run by the
-        surface's own process or the desk's wrapper on
-        its behalf."""
-        pool = self.config.repo(repo)
-        if not worker or not branch:
-            raise PoolRefusal(
-                "an assignment names its worker and its "
-                "branch: the tree is handed to a seat, on "
-                "the seat's own branch")
-        ops = WorktreeOps(pool)
-        rows = self.state(repo)
-        free = [row for row in rows if not row["worker"]]
-        if not free:
-            self.prepare(repo, now)
-            rows = self.state(repo)
-            free = [row for row in rows if not row["worker"]]
-        if not free:
-            raise PoolRefusal(
-                f"no prepared tree stands free in "
-                f"{repo}'s pool: every standing tree is "
-                f"assigned — a seat waits for a release, "
-                f"an expiry, or a larger configured pool")
-        last_error = ""
-        for row in sorted(free, key=lambda r: r["path"]):
-            path = row["path"]
-            if not ops.sync(path):
-                ops.remove_tree(path)
-                self._append(
-                    QUARANTINED, now, pool, path,
-                    reason="a free tree's reset could not "
-                           "be verified at assignment")
-                continue
-            ok, why = ops.checkout_branch(path, branch)
-            if not ok:
-                raise PoolRefusal(why)
-            expires = now + pool.lease_seconds
-            self._append(
-                ASSIGNED, now, pool, path, worker=worker,
-                desk=desk, door=door, branch=branch,
-                base=ops.head(path), expires_at=expires,
-                line=f"{worker} takes a prepared tree "
-                     f"for {branch}")
-            return {
-                "action": "assigned", "repo": repo,
-                "path": path, "branch": branch,
-                "worker": worker, "expires_at": expires,
-            }
-        raise PoolRefusal(
-            f"every free tree in {repo}'s pool failed "
-            f"its reset at assignment and stands "
-            f"quarantined{': ' + last_error if last_error else ''}")
-
-    def release(self, repo: str, now: float, *,
-                worker: str = "", path: str = "",
-                expired: bool = False) -> dict:
-        """Return a tree to the pool: the reset act —
-        the seat's branch deleted, the tree cleaned
-        and back at origin/main, verified — and the
-        release journaled. A tree whose reset cannot
-        be verified is quarantined instead, and the
-        refusal names it."""
-        pool = self.config.repo(repo)
-        ops = WorktreeOps(pool)
-        rows = self.state(repo)
-        held = [row for row in rows if row["worker"]]
-        if path:
-            held = [row for row in held
-                    if row["path"] == path]
-        if worker:
-            held = [row for row in held
-                    if row["worker"] == worker]
-        if not held:
-            raise PoolRefusal(
-                f"no assigned tree in {repo}'s pool "
-                f"matches: the release names the tree or "
-                f"the worker holding it, and the journal "
-                f"holds no such assignment")
-        row = held[0]
-        path = row["path"]
-        branch = row["branch"]
-        holder = row["worker"]
-        reason = "lease expired" if expired else ""
-        if not Path(path).exists() or not ops.sync(path):
-            ops.remove_tree(path)
-            self._append(
-                QUARANTINED, now, pool, path,
-                worker=holder, reason=(
-                    "the returned tree's reset could not "
-                    "be verified"
-                    + ("; its lease had expired"
-                       if expired else "")))
-            raise PoolRefusal(
-                f"the tree at {path} could not be reset "
-                f"and verified: it stands quarantined, "
-                f"out of the pool's record, and no "
-                f"release stands for it")
-        if branch:
-            ops.delete_branch(branch)
-        self._append(RELEASED, now, pool, path,
-                     worker=holder, reason=reason)
-        self._append(PREPARED, now, pool, path,
-                     base=ops.main_head())
-        return {"action": "released", "repo": repo,
-                "path": path, "worker": holder}
-
-    def cycle(self, repo: str, now: float) -> dict:
-        """One pool cycle: reap the expired leases by
-        the release act, then stand the pool back at
-        its configured size. This is the act a standing
-        process would run on its interval — which
-        process, the placement rider decides (the
-        module's account states it)."""
-        pool = self.config.repo(repo)
-        reaped: list[dict] = []
-        refused: list[dict] = []
-        for row in self.state(repo):
-            if row["worker"] and row["expires_at"] \
-                    and row["expires_at"] <= now:
-                try:
-                    reaped.append(self.release(
-                        repo, now, path=row["path"],
-                        expired=True))
-                except PoolRefusal as refusal:
-                    refused.append({"path": row["path"],
-                                    "refusal": str(refusal)})
-        prepared = self.prepare(repo, now)
-        return {
-            "repo": repo, "reaped": reaped,
-            "refused": refused, "prepared": prepared,
-            "standing": self.state(repo),
-        }
 
 
 def now_seconds() -> float:
