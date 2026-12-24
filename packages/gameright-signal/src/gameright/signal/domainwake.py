@@ -58,6 +58,20 @@ the surface that entered it, the instant it landed):
   outcomes announced to main — no second detector
   stands beside the loop, and a filled seat writes
   no row.
+- ``grouping-discharged`` — a staged grouping's
+  blocked-by discharged (GR #1890): a write that
+  closes the card a grouping's member stands
+  blocked by, or removes the relation outright,
+  lands its row in that write's own transaction,
+  naming the grouping by its umbrella (the row's
+  issue) and the discharged relation in its refs.
+  The class's consumer is the draw itself: the
+  refill loop's next occasion at the grouping's
+  desk reads the row and disposes it against that
+  read's outcome — seated, or standing with its
+  reason — through the in-transaction disposition
+  form (:func:`dispose_wake_in`). A discharge with
+  no staged grouping behind it lands no row.
 
 **The listener, and its last hop, named.** This
 module stands the listener's form
@@ -102,11 +116,13 @@ KIND_BLOCKER_CARD = "blocker-card"
 KIND_OUTSIDE_PR = "outside-pr"
 KIND_WORKER_STOPPED = "worker-stopped"
 KIND_SEAT_UNREFILLED = "seat-unrefilled"
+KIND_GROUPING_DISCHARGED = "grouping-discharged"
 KINDS = (
     KIND_BLOCKER_CARD,
     KIND_OUTSIDE_PR,
     KIND_WORKER_STOPPED,
     KIND_SEAT_UNREFILLED,
+    KIND_GROUPING_DISCHARGED,
 )
 
 #: The dispositions a row can end in.
@@ -169,14 +185,15 @@ def record_wake(db, kind: str, subject: str, *,
     return int(row[0])
 
 
-def dispose_wake(db, wake_id: int, disposition: str, *,
-                 reason: str = "") -> dict:
-    """A wake row's disposition, in its own
-    transaction: acted, or no-act with its reason —
-    the row's close, and the record main's retriage
-    cites. A row already disposed refuses a second
-    disposition: its record stands as it was ended.
-    Returns the row as it stands after the write."""
+def dispose_wake_in(db, wake_id: int, disposition: str, *,
+                    reason: str = "") -> None:
+    """A wake row's disposition, written inside the
+    caller's transaction — the form a consumer whose
+    own act is already a transaction disposes by (the
+    refill loop's cycle, GR #1890): the same checks
+    and the same write as :func:`dispose_wake`,
+    committing nothing, so the disposition stands or
+    falls with the act that judged it."""
     disposition = str(disposition or "")
     reason = str(reason or "")
     if disposition not in DISPOSITIONS:
@@ -187,26 +204,37 @@ def dispose_wake(db, wake_id: int, disposition: str, *,
         raise WakeRefusal(
             "a no-act disposition names its reason — "
             "the reason is the record the wake ends in")
+    row = db.execute(
+        "SELECT disposition FROM wake_entries WHERE id = %s",
+        (int(wake_id),),
+    ).fetchone()
+    if row is None:
+        raise WakeRefusal(
+            f"no wake row stands with id {int(wake_id)} — "
+            "the wake that names it has no row to end")
+    if row[0] is not None:
+        raise WakeRefusal(
+            f"wake row {int(wake_id)} already stands "
+            f"disposed ({row[0]}) — its record stands "
+            "as it was ended")
+    db.execute(
+        "UPDATE wake_entries SET disposition = %s,"
+        " disposition_reason = %s, disposed_at = now()"
+        " WHERE id = %s",
+        (disposition, reason, int(wake_id)),
+    )
+
+
+def dispose_wake(db, wake_id: int, disposition: str, *,
+                 reason: str = "") -> dict:
+    """A wake row's disposition, in its own
+    transaction: acted, or no-act with its reason —
+    the row's close, and the record main's retriage
+    cites. A row already disposed refuses a second
+    disposition: its record stands as it was ended.
+    Returns the row as it stands after the write."""
     try:
-        row = db.execute(
-            "SELECT disposition FROM wake_entries WHERE id = %s",
-            (int(wake_id),),
-        ).fetchone()
-        if row is None:
-            raise WakeRefusal(
-                f"no wake row stands with id {int(wake_id)} — "
-                "the wake that names it has no row to end")
-        if row[0] is not None:
-            raise WakeRefusal(
-                f"wake row {int(wake_id)} already stands "
-                f"disposed ({row[0]}) — its record stands "
-                "as it was ended")
-        db.execute(
-            "UPDATE wake_entries SET disposition = %s,"
-            " disposition_reason = %s, disposed_at = now()"
-            " WHERE id = %s",
-            (disposition, reason, int(wake_id)),
-        )
+        dispose_wake_in(db, wake_id, disposition, reason=reason)
         db.commit()
     except Exception:
         try:
@@ -289,6 +317,7 @@ __all__ = [
     "KIND_OUTSIDE_PR",
     "KIND_WORKER_STOPPED",
     "KIND_SEAT_UNREFILLED",
+    "KIND_GROUPING_DISCHARGED",
     "KINDS",
     "DISPOSITIONS",
     "WakeRefusal",
@@ -296,5 +325,6 @@ __all__ = [
     "wake_payload",
     "record_wake",
     "dispose_wake",
+    "dispose_wake_in",
     "wake_entry",
 ]

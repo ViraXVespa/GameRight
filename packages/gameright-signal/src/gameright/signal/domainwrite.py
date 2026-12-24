@@ -75,7 +75,11 @@ carries:
 - ``check_run`` — the run's fact merged onto each
   standing pull request's ``checks`` jsonb, keyed by the
   run's name: check name -> state, conclusion,
-  updated_at, updated in place by the delivery. Its
+  updated_at, and the head the run ran on (GR #1899 —
+  the verdict judges the set against the row's standing
+  head, and a delivery moving that head turns the set
+  over in the pull-request upsert), updated in place by
+  the delivery. Its
   targets are derived from the delivery's own facts in
   two forms (GR #1852): the delivery's named targets,
   and the standing rows in its repository whose head
@@ -100,6 +104,17 @@ carries:
   the reconciler's per-issue polling — that polling was
   a subscription gap, not a platform limit (recorded on
   GR #1760's face).
+- The discharge (GR #1890) — a write that closes a
+  card a staged grouping's member stands blocked by
+  (the ``issues`` write landing the closed state
+  against a row that stood open), or that removes the
+  relation outright, discharges it in the same
+  transaction: the member's ``blocked_by`` clears —
+  a satisfied relation does not stand — and a
+  ``grouping-discharged`` wake lands naming the
+  grouping, for the draw's next occasion to read.
+  A discharge with no staged grouping behind it
+  lands no wake and clears nothing here.
 - ``sub_issues`` — the parentage relation, the same
   form: ``parent_issue_added`` / ``sub_issue_added``
   set the sub-issue's ``parent_id`` (its level derived
@@ -441,7 +456,15 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
     """The pull request row for one PR record, on its
     (repository, number) natural key: title, state, and
     head updated in place; the checks jsonb is the check
-    write's own act and is never clobbered here.
+    write's own act and is never clobbered here — with
+    the one exception the head's own movement states
+    (GR #1899): a delivery that moves the row's head
+    turns the check set over, keeping only the facts
+    already attributed to the new head, because the set
+    is one head's runs and a verdict derived over
+    another head's runs is a verdict about nothing that
+    stands. A delivery naming no head states nothing
+    about the head and leaves the standing one.
 
     The window moments (GR #1845) land with the state.
     ``opened_at`` is kept once it stands. ``merged_at``
@@ -469,13 +492,27 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
         merged_at = None
     opened_at = _timestamptz(pr.get("created_at"))
     head = str((pr.get("head") or {}).get("sha", "") or pr.get("head_sha", ""))
+    turnover = None
+    if head:
+        standing = db.execute(
+            "SELECT head, checks FROM pull_requests"
+            " WHERE repository_id = %s AND number = %s",
+            (repository_id, int(pr["number"])),
+        ).fetchone()
+        if standing is not None and standing[0] and standing[0] != head:
+            turnover = {
+                check_name: fact
+                for check_name, fact in (standing[1] or {}).items()
+                if str(fact.get("head_sha") or "") == head
+            }
     row = db.execute(
         "INSERT INTO pull_requests (repository_id, number, title, state,"
         " head, opened_at, merged_at, updated_at)"
         " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
         " ON CONFLICT (repository_id, number) DO UPDATE SET"
         " title = EXCLUDED.title, state = EXCLUDED.state,"
-        " head = EXCLUDED.head,"
+        " head = CASE WHEN EXCLUDED.head <> '' THEN EXCLUDED.head"
+        " ELSE pull_requests.head END,"
         " opened_at = COALESCE(pull_requests.opened_at, EXCLUDED.opened_at),"
         " merged_at = CASE WHEN %s THEN EXCLUDED.merged_at"
         " ELSE pull_requests.merged_at END,"
@@ -487,6 +524,11 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
          _stamp(pr.get("updated_at")), speaks_merge or state == "open"),
     ).fetchone()
     pull_request_id = int(row[0])
+    if turnover is not None:
+        db.execute(
+            "UPDATE pull_requests SET checks = %s::jsonb WHERE id = %s",
+            (json.dumps(turnover), pull_request_id),
+        )
     if isinstance(pr.get("files"), list):
         _replace_pr_files(db, pull_request_id, pr["files"])
     return pull_request_id
@@ -692,10 +734,16 @@ class DomainWriter:
         repo, repo_id = self._gh_repo_id(payload)
         issue = payload["issue"]
         prior_labels: set[str] = set()
-        if action in ("opened", "labeled"):
-            standing = issue_id_for(self.db, repo_id,
-                                    int(issue["number"]))
-            if standing is not None:
+        prior_state: str | None = None
+        standing = issue_id_for(self.db, repo_id,
+                                int(issue["number"]))
+        if standing is not None:
+            row = self.db.execute(
+                "SELECT state FROM issues WHERE id = %s",
+                (standing,),
+            ).fetchone()
+            prior_state = str(row[0]) if row else None
+            if action in ("opened", "labeled"):
                 prior_labels = {
                     str(row[0]) for row in self.db.execute(
                         "SELECT label FROM issue_labels"
@@ -709,6 +757,125 @@ class DomainWriter:
                                       repo_id, issue_id, observed_at))
         writes.extend(self._wake_blocker_card(
             action, issue, prior_labels, repo, issue_id))
+        if prior_state == "open" and str(issue.get("state")) == "closed":
+            # The close's transition, judged against the
+            # row's standing state rather than the
+            # delivery's action word, so every write
+            # that lands the closed state — the close
+            # delivery, an edit carrying it, the
+            # population's catch-up through this same
+            # handler — occasions the discharge once.
+            writes.extend(self._discharge_wakes(
+                issue_id, f"{repo}#{int(issue['number'])}",
+                how="blocker-closed",
+                surface=f"github issues {action}"))
+        return writes
+
+    def _discharge_wakes(self, blocker_id, blocker_ref, *,
+                         how, surface, member_ids=None):
+        """The wake surface's discharge class
+        (GR #1890): a write that discharges a staged
+        grouping's blocked-by lands its wake in this
+        write's own transaction. The members read here
+        are the open issues standing blocked by the
+        discharged card under an open umbrella — a
+        staged grouping in the draw's own form. The
+        discharge is real in the record first: each
+        such member's ``blocked_by`` clears in this
+        same transaction (a satisfied relation does
+        not stand — the claim derivation reads the
+        column as the standing block, and a closed
+        blocker blocks nothing on the board this
+        record derives from). Then one wake per
+        grouping, naming the umbrella as its subject
+        and the discharged relation in its refs. A
+        discharge with no staged grouping behind it
+        — a loose card, a closed umbrella — lands no
+        wake and clears nothing: the class is the
+        grouping's, and the rest stands as it stood.
+        A grouping already standing an undisposed
+        discharge wake for this blocker lands no
+        second: the discharge is one fact, however
+        many writes carry it."""
+        rows = self.db.execute(
+            "SELECT m.id, u.id"
+            " FROM issues m"
+            " JOIN issues u ON u.id = m.parent_id"
+            " WHERE m.blocked_by = %s AND m.state = 'open'"
+            " AND u.state = 'open'"
+            " ORDER BY u.id, m.id",
+            (blocker_id,),
+        ).fetchall()
+        if member_ids is not None:
+            wanted = {int(m) for m in member_ids}
+            rows = [row for row in rows if int(row[0]) in wanted]
+        if not rows:
+            return []
+        by_umbrella: dict[int, list[int]] = {}
+        for member_id, umbrella_id in rows:
+            by_umbrella.setdefault(int(umbrella_id), []).append(
+                int(member_id))
+        involved = {int(blocker_id)}
+        involved.update(by_umbrella)
+        for members in by_umbrella.values():
+            involved.update(members)
+        refs_by_id = {
+            int(row[0]): f"{row[1]}#{int(row[2])}"
+            for row in self.db.execute(
+                "SELECT i.id, r.owner || '/' || r.name, i.number"
+                " FROM issues i"
+                " JOIN repositories r ON r.id = i.repository_id"
+                " WHERE i.id = ANY(%s)",
+                (sorted(involved),),
+            ).fetchall()
+        }
+        writes = []
+        for umbrella_id, members in sorted(by_umbrella.items()):
+            umbrella_ref = refs_by_id[umbrella_id]
+            member_refs = [refs_by_id[m] for m in members]
+            for member_id in members:
+                self.db.execute(
+                    "UPDATE issues SET blocked_by = NULL"
+                    " WHERE id = %s AND blocked_by = %s",
+                    (member_id, blocker_id),
+                )
+                self._note("issues", member_id,
+                           refs_by_id[member_id])
+            standing = self.db.execute(
+                "SELECT 1 FROM wake_entries"
+                " WHERE kind = %s AND issue_id = %s"
+                " AND disposition IS NULL"
+                " AND refs->>'blocker_issue_id' = %s",
+                (domainwake.KIND_GROUPING_DISCHARGED,
+                 umbrella_id, str(int(blocker_id))),
+            ).fetchone()
+            if standing is not None:
+                continue
+            named = ", ".join(member_refs)
+            if how == "blocker-closed":
+                subject = (
+                    f"{umbrella_ref} stands discharged: {named} "
+                    f"stood blocked by {blocker_ref}, which closed")
+            else:
+                subject = (
+                    f"{umbrella_ref} stands discharged: {named} "
+                    f"stood blocked by {blocker_ref}, whose "
+                    "relation was removed")
+            wake_id = domainwake.record_wake(
+                self.db, domainwake.KIND_GROUPING_DISCHARGED,
+                subject,
+                issue_id=umbrella_id,
+                refs={"repo": umbrella_ref.rsplit("#", 1)[0],
+                      "number": int(umbrella_ref.rsplit("#", 1)[1]),
+                      "umbrella_issue_id": umbrella_id,
+                      "member_issue_ids": members,
+                      "member_refs": member_refs,
+                      "blocker_issue_id": int(blocker_id),
+                      "blocker_ref": blocker_ref,
+                      "discharged_by": how,
+                      "surface": surface})
+            self._note_wake(wake_id, umbrella_ref)
+            writes.append("wake.grouping-discharged")
         return writes
 
     def _wake_blocker_card(self, action, issue, prior_labels,
@@ -867,11 +1034,18 @@ class DomainWriter:
         if not name:
             return []
         repo, repo_id = self._gh_repo_id(payload)
+        head_sha = str(run.get("head_sha") or "")
         fact = {name: {
             "state": str(run.get("status", "")),
             "conclusion": run.get("conclusion"),
             "updated_at": str(run.get("completed_at")
                               or run.get("started_at") or ""),
+            # The run's own head, carried on the fact
+            # (GR #1899): the verdict judges a row's
+            # checks against the row's standing head,
+            # and a fact that cannot name its head
+            # cannot be told from another head's run.
+            "head_sha": head_sha,
         }}
         # The targets are derived from the delivery's
         # own facts, in two forms (GR #1852): the
@@ -897,7 +1071,6 @@ class DomainWriter:
             if number is not None:
                 targets[int(number)] = ensure_pull_request(
                     self.db, repo_id, int(number))
-        head_sha = str(run.get("head_sha") or "")
         if head_sha:
             for pr_id, number in self.db.execute(
                     "SELECT id, number FROM pull_requests"
@@ -995,12 +1168,26 @@ class DomainWriter:
             self._note_wake(wake_id, blocked_ref)
             writes.append("wake.blocker-card")
         else:
+            # The relation's removal is the discharge
+            # in its own form (GR #1890): where the
+            # blocked card stands as a staged grouping's
+            # member, the discharge act clears it and
+            # lands the grouping's wake in this same
+            # transaction; the standing clear below then
+            # covers every other card the relation named.
+            writes = self._discharge_wakes(
+                blocking_id,
+                f"{blocking_full}#{int(blocking['number'])}",
+                how="relation-removed",
+                surface="github issue_dependencies"
+                        " blocked_by_removed",
+                member_ids=(blocked_id,))
             self.db.execute(
                 "UPDATE issues SET blocked_by = NULL"
                 " WHERE id = %s AND blocked_by = %s",
                 (blocked_id, blocking_id),
             )
-            writes = ["issue.blocked_by_cleared"]
+            writes.append("issue.blocked_by_cleared")
         self._note("issues", blocked_id, f"{repo}#{blocked['number']}")
         return writes
 
