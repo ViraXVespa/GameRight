@@ -752,72 +752,100 @@ def adapter_cmd(ctx) -> tuple[str, dict]:
                 "ingested": len(events), "notified": len(notices)}))
 
 
+def _pool_connect(ctx):
+    """Open the worktree pool's acting connection, in
+    populate's DSN form (a deployment declaring the
+    domain layer first, then --dsn, then the domain
+    DSN's environment variable; the value is never
+    printed), or the plain-words refusal the command
+    answers with: (connection, None) or (None, Found)."""
+    from .domaininit import names_domain_database
+    from .setup import DSN_ENV
+
+    dsn = _relay_dsn(ctx)
+    if not dsn or not names_domain_database(dsn):
+        return None, Found(
+            lines=["the worktree pool stands on the domain "
+                   "layer's PostgreSQL: name its DSN (--dsn, a "
+                   "deployment declaring the domain layer, or the "
+                   f"{DSN_ENV} environment variable)"],
+            status="FAIL", fields={"ok": False})
+    try:
+        import psycopg
+    except ImportError:
+        return None, Found(
+            lines=["psycopg is not installed — the postgres extra "
+                   "is the cure (gameright-signal[postgres])"],
+            status="FAIL", fields={"ok": False})
+    return psycopg.connect(dsn), None
+
+
 def worktrees_cmd(ctx) -> tuple[str, dict]:
-    """The worktree assignment pool (issue #1731): one act
-    of the pool — prepare, assign, release, cycle — or
-    its standing state read off the journal's derivation.
-    The acts run the git substrate and journal what
-    stands; the list reads rows and touches nothing."""
+    """The worktree assignment pool (issues #1731,
+    #1958): one act of the pool's fill — prepare,
+    release, cycle — or its standing state read off the
+    domain layer's worktree_queue. The acts run the git
+    substrate and write what stands through the write
+    side's bridge; the assignment itself is the draw's
+    act (domainassign), not this command's. The list
+    reads rows and touches nothing."""
     from dataclasses import replace as _replace
 
-    from .worktreepool import Pool, PoolRefusal, load_config
+    from .domainpool import DomainPool
+    from .worktreepool import PoolRefusal, load_config
 
     args = ctx.args
     action = getattr(args, "action", None) or "list"
-    try:
-        journal, _config = _journal_for(ctx)
-    except ValueError as refusal:
-        return _emit(ctx, Found(
-            lines=[str(refusal)], status="FAIL",
-            fields={"ok": False}))
+    db, refusal = _pool_connect(ctx)
+    if refusal is not None:
+        return _emit(ctx, refusal)
+    assert db is not None
     try:
         workspace = getattr(args, "workspace", None) \
             or str(Path.home() / "workspace")
         config = load_config(getattr(args, "config", None),
                              workspace)
         repo = getattr(args, "repo", None) or ""
-        if repo and (getattr(args, "size", None)
-                     or getattr(args, "lease_seconds", None)):
+        if repo and getattr(args, "size", None):
             pool_repo = config.repo(repo)
             config.repos[repo] = _replace(
                 pool_repo,
                 size=int(getattr(args, "size", None)
                          or pool_repo.size),
-                lease_seconds=float(
-                    getattr(args, "lease_seconds", None)
-                    or pool_repo.lease_seconds),
             )
-        pool = Pool(config, journal)
+        pool = DomainPool(config, db)
         now = time.time()
         if action == "list":
-            rows = journal.standing_worktrees()
-            if repo:
-                rows = [r for r in rows if r["repo"] == repo]
+            repos = [repo] if repo else sorted(config.repos)
             lines = []
-            for row in rows:
-                if row["worker"]:
-                    lines.append(
-                        f"{row['repo']} {row['path']} — held by "
-                        f"{row['worker']} on {row['branch']}, "
-                        f"lease to {row['expires_at']:.0f}")
-                else:
-                    lines.append(
-                        f"{row['repo']} {row['path']} — free, "
-                        f"base {row['base'][:12]}")
+            total_free = 0
+            total_held = 0
+            for name in repos:
+                for row in pool.state(name):
+                    if row["state"] == "taken":
+                        total_held += 1
+                        lines.append(
+                            f"{row['repo']} {row['path']} — "
+                            f"taken by {row['worker'] or 'a Job'}"
+                            f" (job {row['job_id']})")
+                    else:
+                        total_free += 1
+                        lines.append(
+                            f"{row['repo']} {row['path']} — "
+                            f"prepped, standing free")
             if not lines:
-                lines = ["the pool's record stands empty"]
+                lines = ["the pool's queue stands empty"]
             return _emit(ctx, Found(
                 lines=lines, status="PASS",
                 fields={
-                    "trees": len(rows),
-                    "free": sum(1 for r in rows
-                                if not r["worker"]),
-                    "held": sum(1 for r in rows if r["worker"]),
+                    "trees": total_free + total_held,
+                    "free": total_free,
+                    "held": total_held,
                 }))
         if not repo:
             return _emit(ctx, Found(
                 lines=[f"the {action} act names its repo "
-                       f"(--repo)"],
+                       f"(--repo, the domain's full name)"],
                 status="FAIL", fields={"ok": False}))
         if action == "prepare":
             acts = pool.prepare(repo, now)
@@ -828,23 +856,6 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
             return _emit(ctx, Found(
                 lines=lines, status="PASS",
                 fields={"acts": acts}))
-        if action == "assign":
-            result = pool.assign(
-                repo,
-                getattr(args, "worker", None) or "",
-                getattr(args, "branch", None) or "",
-                now,
-                desk=getattr(args, "desk", None) or "",
-                door=getattr(args, "door", None) or "",
-            )
-            return _emit(ctx, Found(
-                lines=[
-                    f"assigned {result['path']} to "
-                    f"{result['worker']} on "
-                    f"{result['branch']} — lease to "
-                    f"{result['expires_at']:.0f}",
-                ],
-                status="PASS", fields=result))
         if action == "release":
             result = pool.release(
                 repo, now,
@@ -860,8 +871,8 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
         if action == "cycle":
             result = pool.cycle(repo, now)
             lines = [
-                f"reaped {len(result['reaped'])} expired "
-                f"lease(s); prepared "
+                f"reaped {len(result['reaped'])} finished "
+                f"take(s); prepared "
                 f"{len(result['prepared'])} tree(s); "
                 f"{len(result['standing'])} standing",
             ]
@@ -880,7 +891,9 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
         return _emit(ctx, Found(
             lines=[
                 f"no pool act is named {action!r}: the acts "
-                f"are prepare, assign, release, cycle, list",
+                f"are prepare, release, cycle, list — the "
+                f"assignment itself is the draw's act "
+                f"(domainassign), not the pool's",
             ],
             status="FAIL", fields={"ok": False}))
     except PoolRefusal as refusal:
@@ -888,7 +901,7 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
             lines=[str(refusal)], status="FAIL",
             fields={"ok": False}))
     finally:
-        journal.close()
+        db.close()
 
 
 def census_cmd(ctx) -> tuple[str, dict]:

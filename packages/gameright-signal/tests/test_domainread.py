@@ -58,7 +58,7 @@ class DomainReadShapeTests(unittest.TestCase):
                 "triggers", "flag_stops", "work_records",
                 "resource_entries", "worktree_entries", "figures",
                 "relations", "state", "conditions", "corrections",
-                "relay_entries", "wake_entries",
+                "relay_entries", "wake_entries", "surface_observations",
             },
         )
 
@@ -84,6 +84,7 @@ class DomainReadShapeTests(unittest.TestCase):
                 "trigger_fires", "flag_stops", "sanitized_texts",
                 "deliveries", "reconciler_corrections",
                 "relay_entries", "wake_entries",
+                "surface_observations",
             },
         )
 
