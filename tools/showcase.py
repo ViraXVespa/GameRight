@@ -6940,6 +6940,24 @@ function quietSuffix(staleSince) {
   return ", quiet " + Math.floor(hours / 24) + "d " +
     (hours % 24) + "h";
 }
+// The quiet's ground, stated beside the duration
+// (GR #1931): the wait's kind in plain words and its
+// object, as the layer states them on the row — so
+// the stale flag never stands bare over working
+// work. No ground on the row, no suffix: the page
+// states what the layer states and no more.
+function quietGround(w) {
+  if (!w || !w.quietKind) return "";
+  const object = w.quietObject ? " — " + w.quietObject : "";
+  switch (w.quietKind) {
+    case "direction": return ", awaiting direction" + object;
+    case "host-queue": return ", in the host queue" + object;
+    case "ci": return ", waiting on CI" + object;
+    case "merge": return ", awaiting merge" + object;
+    case "local-course": return ", on its local course" + object;
+    default: return "";
+  }
+}
 
 function nodeGroup(n) {
   const st = nodeState(n);
@@ -7017,11 +7035,14 @@ function nodeGroup(n) {
     // graph dimmed under a dashed halo — present, visibly
     // not running — and names its state to the reader,
     // with the quiet duration from its stamp standing
-    // beside the name (GR #1891): the flag states its
-    // basis, a duration, never a verdict standing alone.
+    // beside the name (GR #1891) and the quiet's ground
+    // beside the duration (GR #1931): the flag states its
+    // basis and what the seat waits on, never a verdict
+    // standing alone.
     g.setAttribute("data-stale", "1");
     g.setAttribute("aria-label",
-      aria + " — stale" + quietSuffix(n.w.staleSince));
+      aria + " — stale" + quietSuffix(n.w.staleSince) +
+      quietGround(n.w));
   }
   if (flagW) {
     // The flag stop (GR #1693): the node stands in the
@@ -9372,6 +9393,13 @@ function domainToRecord(state, data) {
       // the layer states it, and not before.
       stale: w.stale === true,
       staleSince: w.stale ? (w.stale_since || null) : null,
+      // The quiet's ground, as the layer states it on
+      // the row (GR #1931): the wait's kind and its
+      // object, carried for every open worker so the
+      // stale rendering names what the seat waits on
+      // beside the quiet's duration.
+      quietKind: w.quiet_kind || null,
+      quietObject: w.quiet_object || null,
       openItem,
       statedPhase: "", statedDoor: "", face: null,
       scanRef: undefined, sortStart: undefined,
