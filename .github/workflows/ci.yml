@@ -1,8 +1,10 @@
 name: CI
 
 # The repo's CI: the full install chain, the test suites, the
-# wheel builds, the per-package independence matrix and the
-# wheelhouse install smoke. These jobs lived in changelog-pr.yml
+# wheel builds and the wheelhouse install smoke. (The
+# per-package independence matrix stood here until issue
+# #1966 moved the guard to the release course in publish.yml,
+# verified against the built wheels.) These jobs lived in changelog-pr.yml
 # until issue #330 — that file claimed to check changelog entries
 # while running all of this — and moved here unchanged: same steps,
 # same trigger, same matrix. The changelog-entry check itself stays
@@ -58,8 +60,11 @@ on:
 # three the gating stood down. The required contexts this
 # workflow carries — read from branch protection on main,
 # which is the source of truth for the set — are: tests,
-# build-wheels, list-packages, wheelhouse, and each
-# package-independence leg (one context per package). Those
+# build-wheels, list-packages and wheelhouse. (The eight
+# package-independence legs stood in this set until issue
+# #1966 took them out with the matrix they rode; the guard
+# they carried stands in the release course, outside the PR
+# ruleset.) Those
 # jobs therefore carry no job-level gate: where the
 # classification gates a required job's work off, the job
 # runs and its heavy steps stand down inside it, leaving a
@@ -139,215 +144,33 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore the pip download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
+          restore-keys: |
+            pip-${{ runner.os }}-gameright-
+      - name: Install gameright (this checkout)
+        run: |
+          src="$RUNNER_TEMP/gameright-checkout"
+          mkdir -p "$src"
+          cp -r packages "$src/"
+          cp pyproject.toml README.md LICENSE "$src/"
+          ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
+      # The one classify derivation (issue #1966): the
+      # tool's own classification, invoked — no copied
+      # class lists stand in this workflow.
       - name: Classify the changed paths
         id: classify
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
-        run: |
-          python3 - <<'PYEOF'
-          import fnmatch
-          import json
-          import os
-          import re
-          import subprocess
-          import sys
-          import tomllib
-          from pathlib import Path
+        run: gameright prove classify
 
-          packages = sorted(
-              p.name for p in Path("packages").iterdir() if p.is_dir()
-          )
-
-          def emit(name, value):
-              with open(
-                  os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8"
-              ) as fh:
-                  fh.write(f"{name}={value}\n")
-
-          def summarize(lines):
-              target = os.environ.get("GITHUB_STEP_SUMMARY")
-              if target:
-                  with open(target, "a", encoding="utf-8") as fh:
-                      fh.write("\n".join(lines) + "\n")
-
-          def all_on(reason):
-              emit("wheels", "true")
-              emit("wheelhouse", "true")
-              emit("tests", "true")
-              emit("indep", json.dumps({name: True for name in packages}))
-              summarize([
-                  "## Change set: the full run stands",
-                  "",
-                  reason,
-                  "",
-                  "Every heavy job runs (issue #1399: the classification "
-                  "scopes pull requests only; the push-to-main full run "
-                  "is the standing backstop).",
-              ])
-              print(reason)
-
-          event = os.environ.get("EVENT_NAME", "")
-          base_ref = os.environ.get("BASE_REF", "")
-          if event != "pull_request" or not base_ref:
-              all_on(
-                  f"The event is {event or 'unnamed'}, not a pull "
-                  "request: there is no base to scope against."
-              )
-              sys.exit(0)
-
-          proc = subprocess.run(
-              ["git", "diff", "--name-only", f"origin/{base_ref}...HEAD"],
-              capture_output=True, text=True,
-          )
-          changed = [line for line in proc.stdout.splitlines() if line]
-          if proc.returncode != 0 or not changed:
-              all_on(
-                  "The change set could not be derived, or names "
-                  "nothing: the run stands full rather than scoped "
-                  "on a guess."
-              )
-              sys.exit(0)
-
-          # A change to the gating's own inputs — the workflows
-          # themselves, the root build declaration, the
-          # affected-tests derivation's declaration — forces
-          # everything on: the derivation cannot judge its own
-          # change, so the full run stands (issue #1399).
-          def is_full_trigger(path):
-              return (
-                  path.startswith(".github/workflows/")
-                  or path == "pyproject.toml"
-                  or path == "design/affected.yaml"
-              )
-
-          full = any(is_full_trigger(p) for p in changed)
-
-          # The no-tests mirror of the derivation's declared
-          # default (design/affected.yaml's no_tests, read
-          # through gameright.core.affectedmap's matching: a
-          # trailing slash is a prefix, a star is a glob,
-          # anything else is exact). A change to that
-          # declaration is a full trigger above, so a stale
-          # mirror here can only over-run, never under-run.
-          NO_TESTS = ("docs/", "*.md", "changelog/", ".gitignore", "LICENSE")
-
-          def no_tests(path):
-              for pattern in NO_TESTS:
-                  if pattern.endswith("/"):
-                      if path.startswith(pattern):
-                          return True
-                  elif "*" in pattern:
-                      if fnmatch.fnmatch(path, pattern):
-                          return True
-                  elif path == pattern:
-                      return True
-              return False
-
-          wheels = full or any(
-              p.startswith("packages/") or p == "pyproject.toml"
-              for p in changed
-          )
-          tests = full or not all(no_tests(p) for p in changed)
-
-          # Each independence leg judges its own package: a leg
-          # is affected when the change touches the package, or
-          # a package it transitively depends on — the declared
-          # GameRight dependencies read from the packages' own
-          # pyprojects, the derivation the wheel install's
-          # topological order already performs.
-          def dep_name(spec):
-              match = re.match(r"[A-Za-z0-9_.-]+", spec.strip())
-              return match.group(0) if match else spec.strip()
-
-          dist_to_dir = {}
-          declared_deps = {}
-          for name in packages:
-              data = tomllib.loads(
-                  (Path("packages") / name / "pyproject.toml").read_text(
-                      encoding="utf-8"
-                  )
-              )
-              dist_to_dir[data["project"]["name"]] = name
-              declared_deps[name] = data["project"].get("dependencies", [])
-          deps = {
-              name: {
-                  dist_to_dir[d]
-                  for d in (dep_name(s) for s in specs)
-                  if d in dist_to_dir
-              }
-              for name, specs in declared_deps.items()
-          }
-          touched = {
-              name
-              for name in packages
-              if any(p.startswith(f"packages/{name}/") for p in changed)
-          }
-          affected = set(touched)
-          queue = list(touched)
-          while queue:
-              current = queue.pop()
-              for name, own in deps.items():
-                  if current in own and name not in affected:
-                      affected.add(name)
-                      queue.append(name)
-          indep = {
-              name: bool(full or name in affected) for name in packages
-          }
-
-          emit("wheels", "true" if wheels else "false")
-          emit("wheelhouse", "true" if wheels else "false")
-          emit("tests", "true" if tests else "false")
-          emit("indep", json.dumps(indep))
-
-          def verdict(flag):
-              return "runs" if flag else "SKIPPED"
-
-          lines = [
-              "## Change set: classification (issue #1399)",
-              "",
-              f"{len(changed)} changed path(s) against "
-              f"`origin/{base_ref}`"
-              + ("; a full trigger stands among them." if full else "."),
-              "",
-              f"- build-wheels: **{verdict(wheels)}** — it judges the "
-              "packages' wheels; the change "
-              + ("touches package code." if wheels else
-                 "touches no package path."),
-              f"- wheelhouse: **{verdict(wheels)}** — it consumes the "
-              "wheels build-wheels produces.",
-              f"- tests: **{verdict(tests)}** — "
-              + ("the change carries paths the affected selection "
-                 "judges (the selection itself is derived and read "
-                 "back inside the tests job)." if tests else
-                 "every changed path stands in the no-tests class "
-                 "(documentation, changelog, licence): no suite "
-                 "judges this change."),
-              "- package-independence legs: "
-              + ", ".join(
-                  f"{name} {verdict(indep[name])}" for name in packages
-              ) + " — a leg runs when the change touches its package "
-              "or a package it depends on.",
-              "",
-              "A skipped job stands skipped in this run's record "
-              "under the reason above — never a pass in silence.",
-          ]
-          summarize(lines)
-          print("\n".join(lines))
-          PYEOF
-
-  # Issue #1563: the completion loop's entry judge (the
-  # header carries the loop's whole account). On a push to
-  # main — or a dispatch against main, the loop's own owed
-  # re-run arriving — this job asks whether an earlier
-  # run's tests job still stands queued or in progress; if
-  # one does, this run's full form stands down on its
-  # verdict (run_full=false, the holder named in the
-  # output), and the holder's completion step owes the
-  # re-run. On every other event the job stands skipped and
-  # its outputs read empty, which every consumer below
-  # treats as "not stood down" — a pull request's run is
-  # never the loop's to stand down.
   full-loop:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
@@ -929,9 +752,9 @@ jobs:
       # The shape is one step, not parallel jobs: the install chain
       # above (apt deps, the package installs, the Godot fetch) is
       # the expensive part and is paid once, the check list keeps
-      # its single "tests" entry, and per-suite isolation already
-      # exists in this file — the package-independence matrix runs
-      # each package's suite alone in a clean venv. `if: always()`
+      # its single "tests" entry, and per-package isolation
+      # stands in the release course (issue #1966: publish.yml
+      # verifies each built wheel in a clean venv). `if: always()`
       # so the suites still report when a step above them fails.
       # Each suite's invocation is the shipped suite runner
       # (gameright.core.suiterun, issue #854): the same unittest
@@ -1505,198 +1328,6 @@ jobs:
   # leg ran red from PR #59 on exactly that). So the install mirrors
   # the wheelhouse job: third-party deps (Pillow/numpy/OpenCV) from
   # the index first, then the package with --no-index.
-  package-independence:
-    # Issue #1399: a leg's real work runs when the change
-    # touches its package or a package it depends on; a leg
-    # the change does not touch stands named as stood down
-    # in the list-packages derivation and the changes job's
-    # summary.
-    # Issue #1416: each leg's context is required, so the
-    # matrix consumes every package (the list-packages
-    # `legs` output) and the per-leg gate below stands the
-    # leg's steps down inside the job — a stood-down leg
-    # reports its trivial pass instead of never standing.
-    # Issue #1563: on a push the completion loop's verdict
-    # (the full-loop job) stands every leg down with the
-    # tests job's full form — the legs are the corpus too,
-    # and a merge the loop covers owes them to the owed
-    # re-run, not to a run of its own. The job-level if
-    # names its standing needs outright because a needed
-    # job that stands skipped — the loop judge, on every
-    # non-push event — must not skip this one with it.
-    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.list-packages.result == 'success' && needs.build-wheels.result == 'success' }}
-    needs: [list-packages, build-wheels, changes, full-loop]
-    runs-on: ubuntu-latest
-    env:
-      GODOT_VERSION: "4.7.2"
-    strategy:
-      fail-fast: false
-      matrix:
-        package: ${{ fromJSON(needs.list-packages.outputs.legs) }}
-    steps:
-      # The per-leg gate: this package stands in the affected
-      # list the list-packages job derived from the changes
-      # job's classification, or it does not.
-      - name: Judge this leg against the change set
-        id: leg
-        env:
-          AFFECTED: ${{ needs.list-packages.outputs.affected }}
-          PACKAGE: ${{ matrix.package }}
-          RUN_FULL: ${{ needs.full-loop.outputs.run_full }}
-        run: |
-          python3 - >> "$GITHUB_OUTPUT" <<'PYEOF'
-          import json
-          import os
-          try:
-              affected = json.loads(os.environ.get("AFFECTED") or "[]")
-          except ValueError:
-              affected = []
-          loop_down = os.environ.get("RUN_FULL", "") == "false"
-          active = os.environ.get("PACKAGE", "") in affected and not loop_down
-          print(f"active={'true' if active else 'false'}")
-          print(f"stood_down_by={'loop' if loop_down else 'classification'}")
-          PYEOF
-      - name: Stood down by the change set (trivial pass)
-        if: steps.leg.outputs.active != 'true'
-        env:
-          STOOD_DOWN_BY: ${{ steps.leg.outputs.stood_down_by }}
-          HOLDER: ${{ needs.full-loop.outputs.holder }}
-        run: |
-          if [ "$STOOD_DOWN_BY" = "loop" ]; then
-            echo "package-independence (${{ matrix.package }}) stood down by the completion loop (issue #1563; the trivial-pass form of issue #1416): the full run stands in flight under run $HOLDER, whose owed re-run against the latest main carries this leg's verdict."
-          else
-            echo "package-independence (${{ matrix.package }}) stood down by the change set (issue #1399 classification; issue #1416 trivial pass): the change touches neither this package nor a package it depends on."
-          fi
-      - uses: actions/checkout@v4
-        if: steps.leg.outputs.active == 'true'
-      - uses: actions/setup-python@v5
-        if: steps.leg.outputs.active == 'true'
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: |
-            pyproject.toml
-            packages/*/pyproject.toml
-      - uses: actions/download-artifact@v4
-        if: steps.leg.outputs.active == 'true'
-        with:
-          name: wheelhouse
-          path: wheelhouse
-      # Same external-deps story as the tests job: some suites drive
-      # ffmpeg/Godot/tesseract-backed behaviour and must not silently
-      # skip for want of a binary. Same apt archive cache as the
-      # tests job (issue #332) — same key, so the nine jobs share
-      # one entry: the first job to save it warms the rest.
-      - name: Name the runner image (for the apt cache key)
-        if: steps.leg.outputs.active == 'true'
-        id: runner-image
-        run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
-      - name: Restore the apt package archive cache
-        if: steps.leg.outputs.active == 'true'
-        uses: actions/cache@v4
-        with:
-          path: .apt-cache
-          key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
-      - name: Install declared external deps (deps.toml)
-        if: steps.leg.outputs.active == 'true'
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
-          sudo apt-get update
-          sudo apt-get install -y -o Dir::Cache::Archives="$GITHUB_WORKSPACE/.apt-cache" ffmpeg xvfb fontconfig tesseract-ocr
-          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/.apt-cache"
-      # Only the two Godot toolsets' suites ever invoke the Godot
-      # binary. The other six packages' suites were verified to run
-      # identically (same test count, same skips, all passing) with
-      # no Godot on the machine — their godot mentions are fixture
-      # strings, injected fakes, or stubs for the absent toolset
-      # (evidence in the PR for #258) — so their legs skip this
-      # install instead of paying for a binary they cannot use.
-      # Same Godot archive cache as the tests job (issue #332):
-      # keyed by the pinned version, checksums still fetched
-      # fresh and verified in the install step below.
-      - name: Restore the Godot archive cache
-        if: steps.leg.outputs.active == 'true' && (matrix.package == 'gameright-godot' || matrix.package == 'gameright-godot-shot')
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/godot-cache
-          key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}
-      - name: Install Godot (deps.toml)
-        if: steps.leg.outputs.active == 'true' && (matrix.package == 'gameright-godot' || matrix.package == 'gameright-godot-shot')
-        run: |
-          set -euo pipefail
-          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
-          archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          install_dir="$HOME/.local/share/godot"
-          cache_dir="$RUNNER_TEMP/godot-cache"
-          mkdir -p "$install_dir" "$RUNNER_TEMP/godot" "$cache_dir"
-          cd "$RUNNER_TEMP/godot"
-          if [ ! -f "$cache_dir/$archive" ]; then
-            curl -fsSL -o "$cache_dir/$archive" "$base/$archive"
-          fi
-          cp "$cache_dir/$archive" "$archive"
-          curl -fsSLO "$base/SHA512-SUMS.txt"
-          grep "  $archive\$" SHA512-SUMS.txt | sha512sum -c -
-          unzip -q "$archive"
-          install -m 0755 "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$install_dir/"
-          echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
-      - name: Install only this package into a clean venv
-        if: steps.leg.outputs.active == 'true'
-        run: |
-          python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install Pillow numpy opencv-python-headless
-          "$RUNNER_TEMP/venv/bin/pip" install --no-index --find-links wheelhouse "${{ matrix.package }}"
-      - name: Run this package's suite alone
-        if: steps.leg.outputs.active == 'true'
-        env:
-          # Packages excused from carrying their own suite, named here
-          # so the excuse stands where a reader can challenge it.
-          # Empty today: every package carries a suite. A package with
-          # no tests directory and no name here FAILS this leg in plain
-          # words — a leg that passes by doing nothing is false proof
-          # (issue #335).
-          TESTLESS_EXEMPTIONS: ""
-        run: |
-          pkg="${{ matrix.package }}"
-          tests_dir="packages/$pkg/tests"
-          if [ -d "$tests_dir" ]; then
-            log="$RUNNER_TEMP/$pkg-suite.log"
-            # The suite runs through the shipped runner
-            # (gameright.core.suiterun, issue #854) — present in
-            # this venv because every package declares gameright-core
-            # — so the log this step cats on failure ENDS with the
-            # failure summary: the failing tests and their
-            # assertions, not a dump the reader must excavate.
-            if ! "$RUNNER_TEMP/venv/bin/python" -m gameright.core.suiterun -s "$tests_dir" --label "$pkg" >"$log" 2>&1; then
-              cat "$log"
-              exit 1
-            fi
-            cat "$log"
-            if grep -q "^Ran 0 tests" "$log"; then
-              echo "::error::$pkg has a tests directory but its suite discovers zero tests — a suite that runs nothing proves nothing (issue #335)."
-              exit 1
-            fi
-          else
-            case " $TESTLESS_EXEMPTIONS " in
-              *" $pkg "*)
-                echo "$pkg carries no suite and stands as a named exemption in this workflow (TESTLESS_EXEMPTIONS) — this leg proves its install independence only."
-                ;;
-              *)
-                echo "::error::$pkg has no tests directory ($tests_dir) and is not a named exemption. Give it a suite, or name it in TESTLESS_EXEMPTIONS in ci.yml with the reason (issue #335)."
-                exit 1
-                ;;
-            esac
-          fi
-
-  # The wheelhouse install test: the metapackage, installed from the
-  # built wheels with no index for the GameRight distributions
-  # themselves (third-party deps — Pillow/numpy/OpenCV — are installed
-  # from the index first; the GameRight set comes only from the
-  # wheelhouse), must yield the full federated registry. What "full"
-  # means — the command count, the groups to exercise — is derived
-  # from the loaded registry itself (gameright.core.wheelsmoke),
-  # never a number or a list written here: a hardcoded expectation is
-  # a check that passes by absence the day the registry outgrows it
-  # (issue #335).
   wheelhouse:
     # Issue #1399: the wheelhouse smoke consumes the wheels;
     # it stands gated with the build that produces them.

@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/prove.py"
+  },
+  "after": [
+    "293d10b83ce1a636eabf058b22ae2c8cd4b29535ce6fd50d49247389a72d5aff"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/prove.py",
+    "bytes": 27731,
+    "raises": [
+      {
+        "from": null,
+        "to": 27082,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 27082,
+        "to": 27731,
+        "reason": "CI check-set slimming: the classify derivation and its pins, the generator's invocation form, the release-process independence guard",
+        "issue": "#1966"
+      }
+    ]
+  }
+}

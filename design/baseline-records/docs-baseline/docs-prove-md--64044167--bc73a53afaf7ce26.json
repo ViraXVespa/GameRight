@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/prove.md"
+  },
+  "after": [
+    "a9137476f15d7366b3dd7a807d49669afadc44bb4c642800d6ed12dbfe3801e5"
+  ],
+  "entry": {
+    "path": "docs/prove.md",
+    "bytes": 80178,
+    "raises": [
+      {
+        "from": null,
+        "to": 78888,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 78888,
+        "to": 80178,
+        "reason": "CI check-set slimming: the classify derivation and its pins, the generator's invocation form, the release-process independence guard",
+        "issue": "#1966"
+      }
+    ]
+  }
+}

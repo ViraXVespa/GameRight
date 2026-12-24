@@ -1064,131 +1064,12 @@ def _carry_step(job: str, subcommand: str) -> list[str]:
     ]
 
 
-# The classify script the changes job runs (issue #1734):
-# the harness's own ci.yml classifier (issue #1399),
-# generalized to the one class the generated set gates —
-# the derivation's declared defaults (its full triggers
-# and its no-tests classes) mirrored as data, the hand
-# workflow's own discipline: a change to a tree's
-# declaration of them is itself a full trigger, so a
-# stale mirror can only over-run, never under-run.
-_CLASSIFY_SCRIPT = r"""import fnmatch
-import os
-import subprocess
-import sys
-
-
-def emit(name, value):
-    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
-        fh.write(f"{name}={value}\n")
-
-
-def summarize(lines):
-    target = os.environ.get("GITHUB_STEP_SUMMARY")
-    if target:
-        with open(target, "a", encoding="utf-8") as fh:
-            fh.write("\n".join(lines) + "\n")
-
-
-def all_on(reason):
-    emit("tests", "true")
-    summarize([
-        "## Change set: the full run stands",
-        "",
-        reason,
-        "",
-        "The gated job runs in full (issue #1734: the "
-        "classification scopes pull requests only; the "
-        "push-to-default-branch full run is the standing "
-        "backstop).",
-    ])
-    print(reason)
-
-
-event = os.environ.get("EVENT_NAME", "")
-base_ref = os.environ.get("BASE_REF", "")
-if event != "pull_request" or not base_ref:
-    all_on(
-        f"The event is {event or 'unnamed'}, not a pull "
-        "request: there is no base to scope against."
-    )
-    sys.exit(0)
-
-proc = subprocess.run(
-    ["git", "diff", "--name-only", f"origin/{base_ref}...HEAD"],
-    capture_output=True, text=True,
-)
-changed = [line for line in proc.stdout.splitlines() if line]
-if proc.returncode != 0 or not changed:
-    all_on(
-        "The change set could not be derived, or names "
-        "nothing: the run stands full rather than scoped "
-        "on a guess."
-    )
-    sys.exit(0)
-
-# A change to the gating's own inputs — the workflows
-# themselves, the build declarations the derivation
-# reads, the derivation's own declaration — forces
-# everything on: the derivation cannot judge its own
-# change, so the full run stands. The lists mirror the
-# derivation's declared defaults (gameright prove
-# affected-tests' full triggers and no-tests classes,
-# read through its matching: a trailing slash is a
-# prefix, a star is a glob, anything else is exact).
-FULL_TRIGGERS = (
-    ".github/workflows/", "pyproject.toml", "setup.cfg",
-    "design/affected.yaml",
-)
-NO_TESTS = ("docs/", "*.md", "changelog/", ".gitignore", "LICENSE", "design/baseline-records/", "design/*-baseline.json", "generated/")
-
-
-def matches(path, pattern):
-    if pattern.endswith("/"):
-        return path.startswith(pattern)
-    if "*" in pattern:
-        return fnmatch.fnmatch(path, pattern)
-    return path == pattern
-
-
-full = any(
-    matches(p, pattern) for p in changed for pattern in FULL_TRIGGERS
-)
-tests = full or not all(
-    any(matches(p, pattern) for pattern in NO_TESTS) for p in changed
-)
-emit("tests", "true" if tests else "false")
-
-lines = [
-    "## Change set: classification (issue #1734)",
-    "",
-    f"{len(changed)} changed path(s) against "
-    f"`origin/{base_ref}`"
-    + ("; a full trigger stands among them." if full else "."),
-    "",
-    "- affected-tests: **"
-    + ("runs" if tests else "STOOD DOWN")
-    + "** — it runs the suites the change's selection "
-    "names; the change "
-    + (
-        "carries paths outside the no-tests class (words "
-        "and generated surfaces), so the selection runs."
-        if tests
-        else "stands entirely in the no-tests class "
-        "(words and generated surfaces: docs, markdown, "
-        "the changelog pool, repo meta), so no suite "
-        "judges it and the job's steps stand down "
-        "inside it."
-    ),
-    "",
-    "A stood-down job still runs and reports: its steps "
-    "stand down inside it and its closing step reports "
-    "the stood-down sentence as its pass, so a required "
-    "context is never left skipped (issue #1416).",
-]
-summarize(lines)
-print("\n".join(lines))"""
-
+# The classify derivation stands in the tool (issue
+# #1966): `gameright prove classify`, reading the tree's
+# own declaration. The changes job below invokes it; no
+# copied script stands in the generated workflow, so the
+# derivation a tree's board runs is the derivation the
+# tool carries — one derivation, never a mirror.
 
 # The header lines a workflow carrying the classify form
 # carries: the form, stated in place.
@@ -1196,7 +1077,9 @@ CLASSIFY_HEADER = [
     "#",
     "# This workflow carries the classify form (issue #1734):",
     "# a `changes` job diffs each pull request against its",
-    "# base and classifies the changed paths, and the",
+    "# base and classifies the changed paths through the",
+    "# tool's own derivation (`gameright prove classify`,",
+    "# issue #1966), and the",
     "# suite-running job's steps stand down inside it when",
     "# the change stands entirely in the no-tests class",
     "# (words and generated surfaces). The classification is",
@@ -1211,30 +1094,34 @@ CLASSIFY_HEADER = [
 ]
 
 
-def _changes_job(platform: str | None = None) -> list[str]:
+def _changes_job(
+    form: CiForm = None, platform: str | None = None
+) -> list[str]:
     """The changes job (issue #1734): the classifier the
-    class-gated job needs. It installs nothing and judges
-    nothing — it reads the pull request's diff with the
-    runner's own Python, the hand workflow's shape — so
-    its steps stand outside the setup-prefix chain the
-    check jobs carry. Its one output is the tests class:
-    the affected-tests job's steps stand down inside it
-    when the class is false.
+    class-gated job needs. It invokes the tool's own
+    derivation (`gameright prove classify`, issue #1966)
+    under the standard setup prefix — the install is the
+    price of one derivation, and a copied script in the
+    workflow was the drift this form retires. Its one
+    output is the tests class: the affected-tests job's
+    steps stand down inside it when the class is false.
     """
+    setup = _job_setup_steps(
+        form, full_history=True, platform=platform)
+    steps_at = setup.index("    steps:")
     return [
         "  changes:",
         "    name: Classify the change set",
-        *_runner_lines(platform),
+        *setup[:steps_at],
         "    outputs:",
         "      tests: ${{ steps.classify.outputs.tests }}",
-        "    steps:",
-        *_checkout_step(0),
+        *setup[steps_at:],
         "      - name: Classify the changed paths",
         "        id: classify",
         "        env:",
         "          EVENT_NAME: ${{ github.event_name }}",
         "          BASE_REF: ${{ github.base_ref }}",
-        *_run_lines(f"python3 - <<'PYEOF'\n{_CLASSIFY_SCRIPT}\nPYEOF"),
+        "        run: gameright prove classify",
     ]
 
 
@@ -1861,7 +1748,7 @@ def render_workflow(
         # gates (issue #1734): the classification is the
         # workflow's first act, and the gated job names it
         # in its needs.
-        lines += _changes_job(platform)
+        lines += _changes_job(form, platform)
         lines.append("")
     for key in SURFACE_ORDER:
         if key not in surfaces:

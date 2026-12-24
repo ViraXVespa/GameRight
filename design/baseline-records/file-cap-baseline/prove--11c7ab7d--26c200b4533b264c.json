@@ -1,0 +1,46 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "1ceb945a59b37fe2e42637a0405d8bdfe716452dba987960eae1816d574aa989"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1519415,
+    "raises": [
+      {
+        "from": null,
+        "to": 1497149,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 1497149,
+        "to": 1497586,
+        "reason": "GR #1952: the classify cure grew the core and prove components past their recorded claims",
+        "issue": "#1952"
+      },
+      {
+        "from": 1497149,
+        "to": 1503478,
+        "reason": "GR #1943: the render-form cure grew the core and prove components past their recorded claims",
+        "issue": "#1943"
+      },
+      {
+        "from": 1503478,
+        "to": 1503915,
+        "reason": "Merge-up composition: the cured landings' recorded growth composing in shared components (mergeregen +24B under GR #1943's change; core/prove component totals)",
+        "issue": "#1956"
+      },
+      {
+        "from": 1503915,
+        "to": 1519415,
+        "reason": "CI check-set slimming: the classify derivation and its pins, the generator's invocation form, the release-process independence guard",
+        "issue": "#1966"
+      }
+    ]
+  }
+}

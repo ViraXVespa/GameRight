@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 224 commands · sha256: 3c863df6181fbd84df72000edd946e0aea5bc618c2e9b788984de68803fcab89
+Producer: gameright 0.3.9 · registry: 225 commands · sha256: fceb0fd2d9cff6f552dab4154b2150ad3d9a4f0e9ea686f82cc310225edf0602
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -219,6 +219,17 @@ Check a tree's generated surfaces against the registry and its docs' gameright r
 Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+
+### `gameright prove classify`
+
+The CI classify derivation (issues #1399, #1734, #1966): classify a pull request's changed paths once, in the tool — the tests class from the tree's affected declaration (design/affected.yaml over the derivation's defaults), the wheels class from the package paths, and the per-package independence set from the packages' declared dependencies — and emit the verdict as GitHub outputs (tests, wheels, wheelhouse, indep) when GITHUB_OUTPUT stands in the environment, with the classification as the step summary when GITHUB_STEP_SUMMARY stands. Every doubt stands the full run: a non-pull-request event, an underivable or empty change set, or a change to the gating's own inputs. Both of a tree's workflows invoke this one derivation; no copied class lists stand in YAML.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--base` (option, str) — The base branch the change set diffs against (origin/<base>...HEAD); default: the BASE_REF environment variable.
+- `--event` (option, str) — The event name to classify under; default: the EVENT_NAME environment variable.
+- `--files` (option, str) — Name the change set explicitly instead of reading it from git: comma-separated repo-relative paths.
 
 ### `gameright prove contracts`
 

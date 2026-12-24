@@ -7,10 +7,50 @@
 # the tree's workflow files agree. `gameright setup ci
 # --check` judges both halves.
 
+[[deviation]]
+job = "changelog"
+action = "removed"
+reason = "the changelog guard stands once, in changelog-pr.yml's changelog-entry job (issue #1966); the generated workflow's copy comes out."
+
+[[deviation]]
+job = "contracts"
+action = "removed"
+reason = "the guard lives as the prove umbrella's diff-triggered member (issue #1966); the standalone job comes out."
+
+[[deviation]]
+job = "load-graph"
+action = "removed"
+reason = "the guard lives as the prove umbrella's diff-triggered member (issue #1966); the standalone job comes out."
+
+[[deviation]]
+job = "file-cap"
+action = "removed"
+reason = "the guard lives as the prove umbrella's diff-triggered member (issue #1966); the standalone job comes out, and its measurement stands in exactly one place."
+
+[[deviation]]
+job = "floor-check"
+action = "removed"
+reason = "the guard lives as the prove umbrella's diff-triggered member (issue #1966); the standalone job comes out."
+
+[[deviation]]
+job = "script-cap"
+action = "removed"
+reason = "the guard lives as the prove umbrella's diff-triggered member (issue #1966); the standalone job comes out, and its measurement stands in exactly one place."
+
+[[deviation]]
+job = "affected-tests"
+action = "removed"
+reason = "the suites stand once, in ci.yml's tests job, which derives its selection through prove affected-tests inside the job (issue #1966); the twin suite job comes out."
+
+[[deviation]]
+job = "generated"
+action = "removed"
+reason = "the generated-surfaces read is the seat's local gate before the push and the landing course's reconcile act, not a PR gate (issue #1966); the job comes out."
+
 [[remainder]]
 file = ".github/workflows/ci.yml"
 kind = "hand-owned checks"
-reason = "the repo's own full CI — the install chain, the test suites, the wheel builds, the per-package independence matrix and the wheelhouse smoke — stands hand-owned beside the generated checks workflow. It is the classify form's original (issues #1399, #1416, #844): the generator adopts its shape for adopter trees (issue #1734) rather than this file becoming generated output."
+reason = "the repo's own full CI — the install chain, the test suites, the wheel builds and the wheelhouse smoke — stands hand-owned beside the generated checks workflow. It is the classify form's original (issues #1399, #1416, #844): the generator adopts its shape for adopter trees (issue #1734) rather than this file becoming generated output."
 
 [[remainder]]
 file = ".github/workflows/changelog-pr.yml"

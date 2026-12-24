@@ -12,12 +12,14 @@ is the tests class; the gated job always runs (no
 job-level condition — issue #1416) with its steps
 conditioned and its closing step reporting the
 stood-down sentence; no trigger ``paths:`` filter stands
-anywhere; and the emitted classification script itself,
-run against scratch git trees, classifies as the form
-promises — a words-only change stands the selection
+anywhere; and the changes job invokes the tool's own
+derivation (issue #1966: ``gameright prove classify`` —
+no copied script stands in the render). The derivation's
+behaviour — a words-only change stands the selection
 down, and every doubt (a non-pull-request event, an
 underivable or empty change set, a change to the
-gating's own inputs) stands the full run.
+gating's own inputs) stands the full run — is pinned in
+the prove suite, where the derivation lives.
 """
 
 from __future__ import annotations
@@ -122,137 +124,27 @@ class GatedJobTests(unittest.TestCase):
         self.assert_gated(render_workflow(SURFACES, "9.9.9", HomeForm()))
 
 
-def extract_classify_script(text: str) -> str:
-    """The classification script out of a rendered workflow:
-    the heredoc body of the changes job's classify step."""
-    lines = text.splitlines()
-    start = next(
-        i for i, line in enumerate(lines) if line.strip() == "python3 - <<'PYEOF'"
-    )
-    body: list[str] = []
-    for line in lines[start + 1 :]:
-        if line.strip() == "PYEOF":
-            break
-        body.append(line[10:] if line.startswith(" " * 10) else line)
-    return "\n".join(body) + "\n"
+class ClassifyInvocationTests(unittest.TestCase):
+    """The changes job invokes the tool's own derivation
+    (issue #1966): no copied classify script stands in the
+    rendered workflow. The derivation's behaviour is pinned
+    in the prove suite (test_ciclassify there), where the
+    derivation lives."""
 
+    def test_the_changes_job_invokes_the_tool(self):
+        for form in (None, HomeForm()):
+            with self.subTest(form=form):
+                text = render_workflow(SURFACES, "9.9.9", form)
+                block = job_block(text, "changes")
+                self.assertIn("run: gameright prove classify", block)
+                self.assertIn("id: classify", block)
 
-class ClassifyScriptTests(unittest.TestCase):
-    """The emitted script, run: the form's fail-safe paths
-    are behaviour, and behaviour is pinned by running it.
-
-    One scratch repo serves the whole class (built once in
-    setUpClass): the scenarios differ by branch, not by
-    repo, and a repo build per test is spawns the suite
-    pays for without judging more."""
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.tmp = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(cls.tmp.cleanup)
-        base = Path(cls.tmp.name)
-        cls.script = base / "classify.py"
-        cls.script.write_text(
-            extract_classify_script(render_workflow(SURFACES, "9.9.9", None)),
-            encoding="utf-8",
-        )
-        cls.repo = base / "repo"
-        cls.repo.mkdir()
-        cls.output = base / "output.txt"
-        cls.summary = base / "summary.md"
-        cls.git("init", "-q", "-b", "main", ".")
-        cls.git("config", "user.email", "test@example.invalid")
-        cls.git("config", "user.name", "Classify Test")
-        (cls.repo / "src").mkdir()
-        (cls.repo / "src" / "code.py").write_text("x = 1\n", encoding="utf-8")
-        (cls.repo / "docs").mkdir()
-        (cls.repo / "docs" / "page.md").write_text("# Page\n", encoding="utf-8")
-        cls.git("add", "-A")
-        cls.git("commit", "-qm", "base")
-        cls.git("update-ref", "refs/remotes/origin/main", "HEAD")
-
-    @classmethod
-    def git(cls, *args: str) -> None:
-        subprocess.run(
-            ["git", *args], cwd=cls.repo, check=True, capture_output=True
-        )
-
-    def classify(self, event: str, base_ref: str) -> str:
-        self.output.unlink(missing_ok=True)
-        env = {
-            **os.environ,
-            "GITHUB_OUTPUT": str(self.output),
-            "GITHUB_STEP_SUMMARY": str(self.summary),
-            "EVENT_NAME": event,
-            "BASE_REF": base_ref,
-        }
-        subprocess.run(
-            [sys.executable, str(self.script)],
-            cwd=self.repo,
-            env=env,
-            check=True,
-            capture_output=True,
-        )
-        return self.output.read_text(encoding="utf-8").strip()
-
-    def branch_with_change(self, name: str, rel: str, extra: str) -> None:
-        # From main, named: the class shares one repo, and
-        # a test leaves HEAD standing on its own branch, so
-        # a branch taken from HEAD would inherit the last
-        # scenario's change beside its own.
-        self.git("checkout", "-qb", name, "main")
-        path = self.repo / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(path.read_text(encoding="utf-8") + extra if path.exists() else extra, encoding="utf-8")
-        self.git("add", "-A")
-        self.git("commit", "-qm", name)
-        self.git("checkout", "-q", "main")
-
-    def test_a_words_only_change_stands_the_selection_down(self):
-        self.branch_with_change("pr-docs", "docs/page.md", "More words.\n")
-        self.git("checkout", "-q", "pr-docs")
-        self.assertEqual(self.classify("pull_request", "main"), "tests=false")
-
-    def test_a_records_only_change_stands_the_selection_down(self):
-        # Issue #1952: baseline records, the materialized
-        # baselines and the generated surfaces stand in the
-        # no-tests class the header names — a re-derivation
-        # is judged by the generated check and the baselines'
-        # own judges, never by the suites.
-        self.branch_with_change(
-            "pr-records",
-            "design/baseline-records/file-cap-baseline/core--a--b.json",
-            "{}\n",
-        )
-        self.branch_with_change(
-            "pr-baseline", "design/file-cap-baseline.json", "{}\n"
-        )
-        self.branch_with_change("pr-generated", "generated/catalog.md", "x\n")
-        for branch in ("pr-records", "pr-baseline", "pr-generated"):
-            with self.subTest(branch=branch):
-                self.git("checkout", "-q", branch)
-                self.assertEqual(
-                    self.classify("pull_request", "main"), "tests=false"
-                )
-
-    def test_a_code_change_stands_the_full_run(self):
-        self.branch_with_change("pr-code", "src/code.py", "y = 2\n")
-        self.git("checkout", "-q", "pr-code")
-        self.assertEqual(self.classify("pull_request", "main"), "tests=true")
-
-    def test_a_workflow_change_stands_the_full_run(self):
-        self.branch_with_change("pr-ci", ".github/workflows/x.yml", "name: x\n")
-        self.git("checkout", "-q", "pr-ci")
-        self.assertEqual(self.classify("pull_request", "main"), "tests=true")
-
-    def test_a_non_pull_request_event_stands_the_full_run(self):
-        self.git("checkout", "-q", "main")
-        self.assertEqual(self.classify("push", "main"), "tests=true")
-        self.assertEqual(self.classify("workflow_dispatch", ""), "tests=true")
-
-    def test_an_empty_change_set_stands_the_full_run(self):
-        self.git("checkout", "-q", "main")
-        self.assertEqual(self.classify("pull_request", "main"), "tests=true")
+    def test_no_copied_script_stands_in_the_render(self):
+        for form in (None, HomeForm()):
+            with self.subTest(form=form):
+                text = render_workflow(SURFACES, "9.9.9", form)
+                self.assertNotIn("PYEOF", job_block(text, "changes"))
+                self.assertNotIn("NO_TESTS = ", text)
 
 
 if __name__ == "__main__":
