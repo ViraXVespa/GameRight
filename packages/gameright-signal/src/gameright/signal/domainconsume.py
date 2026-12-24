@@ -213,7 +213,23 @@ face):
   its notice fires on the wake channel, so the
   exception reaches the orchestrator in the chain's
   own form — the loop's record, announced, with no
-  second detector standing beside the loop. A finish with no recipient — a worker
+  second detector standing beside the loop. The loop
+  also carries the shadow mode (GR #1187, slice S1
+  under GR #1925; the machinery is
+  :mod:`domainshadow`): at every finish it answers,
+  where a waiting seat stands for the draw, it first
+  computes the standing experiment's would-be seating
+  — the draw's own acts under a savepoint it always
+  rolls back — and lands the computation in the
+  assignment record, dispatching nothing; the
+  cycle's own outcome then grades that computation
+  in the same transaction, and a seating grades
+  every older ungraded computation of the desk
+  standing against it. The experiment standing is
+  the standing draw itself, the control the design
+  record names; the loop's seating is untouched by
+  the computation, and the record is the only trace
+  it leaves. A finish with no recipient — a worker
   no desk's relation names, a desk root's own close —
   writes no row and stands named in the cycle's
   result, under the router's refusal discipline. The
@@ -252,7 +268,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
-from . import claiming, domainassign, domainwake
+from . import claiming, domainassign, domainshadow, domainwake
 from .domainwrite import DOMAIN_CHANNEL, domain_payload
 
 #: The design's channels the consumers stand on: the
@@ -1067,9 +1083,23 @@ class RefillConsumer(WakeReread):
     transaction carries the whole act per finish: the
     reads that judge it, the draw itself under a
     savepoint, and the outcome row — so the seating and
-    its record stand or fall together."""
+    its record stand or fall together.
+
+    The shadow mode rides the same cycle (GR #1187,
+    slice S1): the experiment named by
+    :data:`SHADOW_EXPERIMENT` stands computed at every
+    finish the loop answers with a draw, and graded
+    against the cycle's outcome in the outcome's own
+    act — see :mod:`domainshadow`. Standing it down is
+    the experiment's own act (the name set to None);
+    the loop's seating never reads the computation."""
 
     CHANNELS = (DOMAIN,)
+
+    #: The standing shadow experiment: the standing
+    #: draw itself, the control GR #1187's design
+    #: record names for the machinery's first landing.
+    SHADOW_EXPERIMENT = domainshadow.EXPERIMENT_STANDING_DRAW
 
     # -- the cycle's reads --
 
@@ -1220,6 +1250,18 @@ class RefillConsumer(WakeReread):
             result.refilled.append(outcome)
         else:
             result.unfilled.append(outcome)
+        # The shadow's grading rides the outcome's own
+        # act (GR #1187, slice S1): the computation this
+        # cycle made grades against this outcome, and a
+        # seating grades the desk's older ungraded
+        # computations standing against it — all in the
+        # cycle's transaction, beside the outcome row.
+        pending = getattr(self, "_shadow_pending", None)
+        if pending is not None or kind == "seat.refilled":
+            domainshadow.grade_cycle_outcome(
+                self.db, desk=desk, kind=kind, summary=summary,
+                refs=refs, own_row_id=pending)
+            self._shadow_pending = None
 
     def _unfilled(self, result, desk, freed, source_key,
                   reason, detail, extra=None):
@@ -1251,6 +1293,16 @@ class RefillConsumer(WakeReread):
             return
         desk_id = int(freed["desk_id"])
         desk = freed["desk_name"]
+        # The shadow's other grading occasion (GR
+        # #1187, slice S1): a seating a surface took by
+        # its own call stands in work_records with no
+        # cycle of the loop's to grade against — the
+        # desk's ungraded computations grade against it
+        # at the next finish the loop answers for the
+        # desk, in this cycle's transaction.
+        if self.SHADOW_EXPERIMENT is not None:
+            domainshadow.grade_standing_against_record(
+                self.db, desk=desk)
         relation = self._row(
             "SELECT 1 AS stands FROM assignments"
             " WHERE root_worker_id = %s LIMIT 1",
@@ -1285,6 +1337,21 @@ class RefillConsumer(WakeReread):
                 f"worker holding no Job and no claim")
             return
         door, queue = self._freed_line(worker_id)
+        # The shadow computation (GR #1187, slice S1):
+        # the standing experiment's would-be seating
+        # for this freed seat, computed through the
+        # draw's own acts under a savepoint the
+        # computation always rolls back, and recorded —
+        # the loop's own draw below reads the standing
+        # state untouched by it, and the outcome grades
+        # the computation in its own act (see _record).
+        self._shadow_pending = None
+        if self.SHADOW_EXPERIMENT is not None:
+            self._shadow_pending = domainshadow.compute_and_record(
+                self.db, experiment=self.SHADOW_EXPERIMENT,
+                desk=desk, freed_worker_id=worker_id,
+                seat_worker_id=int(seat["id"]),
+                door=door, queue=queue)
         grouping = domainassign.staged_grouping(
             self.db, int(seat["id"]), door=door)
         if grouping is None:
