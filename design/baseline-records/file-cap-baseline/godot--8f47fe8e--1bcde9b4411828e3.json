@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "godot"
+  },
+  "after": [
+    "22e678e508e01d3d35c87d65c7154fcbde77348684d67a18cbfcde217756a6c1"
+  ],
+  "entry": {
+    "component": "godot",
+    "bytes": 652738,
+    "raises": [
+      {
+        "from": null,
+        "to": 652738,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "8681f564e5be05591eb29a5638e928333000d443c0c20361f78f85f88dd9859c"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1494283,
+    "raises": [
+      {
+        "from": null,
+        "to": 1470444,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 1470444,
+        "to": 1494283,
+        "reason": "GR #1924's third merge-up, over GR #1730's landing (PR #1919): the derivation composes the branches' raise records over the standing fork; no side taken whole",
+        "issue": "#1924"
+      }
+    ]
+  }
+}

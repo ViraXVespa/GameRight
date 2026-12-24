@@ -69,9 +69,29 @@ together — for the ``signal assignment-record``
 command and its MCP op (GR #1191's gap 3: read-class,
 no exception entry).
 
-What stands here is the machinery and the read: the
-experiment S2 runs on it (the chain reading) is its
-own slice (GR #1927), and GR #1558's composition
+The chain reading (S2, GR #1927) stands here too,
+as the machinery's second named experiment — never
+as the consumer's standing one. Its computation
+(:func:`compute_chain_shadow`) reads the landed
+issue's successor declaration in the standing
+grammar (``assigner.read_declaration`` over the
+face the corpus carries — the body; this layer
+holds no comments store, and the reading states
+that bound by reading what stands): where the
+declaration names an issue for the finish's
+occasion, the shadow draws that card loose through
+the loose-card draw narrowed to it, and the pick
+records its form; where no issue naming stands —
+no record, a terminal, another occasion's trigger,
+a standing-order naming (the queue record stands
+superseded as a draw input by the Author's
+2026-12-22 revision, the grouping draw its standing
+form), an action — the computation is the grouping
+draw's own, as the design record's S2 terms state.
+Its grading compares a loose-card pick in its own
+terms inside the standing five classes. The
+experiment's run and its flip-or-retire verdict
+stand on GR #1927's face; GR #1558's composition
 authors after this landing, as the design record
 names. The connection is the caller's, on the
 flagship's terms.
@@ -80,9 +100,10 @@ flagship's terms.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 
-from . import domainassign
+from . import assigner, domainassign
 
 #: The standing experiment S1 names: the standing draw
 #: itself, as the control — the machinery proves
@@ -98,6 +119,38 @@ EXPERIMENT_STANDING_DRAW = "standing-draw"
 #: own draw in the same cycle refuses identically —
 #: its unfilled row carries the refusal's words.
 LEG_REFUSED = "refused"
+
+#: The second experiment the machinery names (GR
+#: #1187, slice S2 under GR #1925): the chain reading
+#: — the landed issue's successor declaration drawn as
+#: a loose card, in shadow, to its flip-or-retire act
+#: on the evidence. Its run and its verdict stand on
+#: GR #1927's face.
+EXPERIMENT_CHAIN_READING = "chain-reading"
+
+#: The pick form a loose-card draw records: the pick
+#: the chain reading makes — one card, drawn by the
+#: loose-card draw narrowed to it — against the
+#: grouping form's whole-grouping pick. The grading
+#: reads the form and compares in its terms.
+PICK_FORM_LOOSE_CARD = "loose-card"
+
+#: The chain reading's declaration forms, as the
+#: reading meets them on the landed issue's face: an
+#: issue named, to be drawn; an explicit terminal,
+#: which names no successor; and everything else that
+#: is not an issue naming for this occasion — no
+#: record standing, a declaration naming another
+#: occasion's trigger, a standing-order naming (the
+#: queue record stands superseded as a draw input by
+#: the Author's 2026-12-22 revision; the grouping
+#: draw is its standing form), or an action naming.
+#: Only the first form draws; the rest fall back to
+#: the grouping draw's computation, as the design
+#: record's S2 terms state.
+_DECL_ISSUE = "issue"
+_DECL_TERMINAL = "terminal"
+_DECL_OTHER = "other"
 
 #: The grading classes (the design record, §3),
 #: re-grounded from the 2019 form.
@@ -231,6 +284,178 @@ def compute_and_record(db, *, experiment: str, desk: str,
         seat_worker_id=seat_worker_id, computation=computation)
 
 
+# -- the chain reading (S2) --
+
+# A declaration's reference to its successor, in the
+# assigner grammar's own shape: an owner/repository
+# prefix where the target carries one, then the
+# number. The landed issue's own repository is the
+# reading's default, as the grammar's readers hold.
+_REF_SHAPE = re.compile(
+    r"(?:(?P<owner>[A-Za-z0-9_.-]+)/"
+    r"(?P<repo>[A-Za-z0-9_.-]+))?#(?P<number>\d+)")
+
+
+def _landed_issue_id(db, freed_worker_id: int):
+    """The issue the freed worker's finish landed:
+    its latest finished Job's issue — the consumer's
+    own freed-line read, on the Job the finish
+    closed."""
+    row = db.execute(
+        "SELECT issue_id FROM work_records"
+        " WHERE worker_id = %s AND finished_at IS NOT NULL"
+        " ORDER BY finished_at DESC, id DESC LIMIT 1",
+        (freed_worker_id,),
+    ).fetchone()
+    return int(row[0]) if row and row[0] is not None else None
+
+
+def _declaration_reading(db, landed_issue_id: int):
+    """The chain reading of one landed issue's face,
+    in the standing grammar (``assigner.read_declaration``
+    over the face the corpus carries — the body; the
+    layer holds no comments store, and the reading
+    states that bound by reading what stands). Returns
+    the form and, where the form names an issue that
+    stands in the record, its id — the form alone,
+    with no id, where the named issue does not stand."""
+    row = db.execute(
+        "SELECT body, repository_id FROM issues WHERE id = %s",
+        (landed_issue_id,),
+    ).fetchone()
+    if row is None:
+        return _DECL_OTHER, None
+    body, repository_id = row
+    declaration = assigner.read_declaration([body or ""])
+    if declaration is None:
+        return _DECL_OTHER, None
+    if declaration.terminal:
+        return _DECL_TERMINAL, None
+    target = (declaration.target or "").strip()
+    if not target:
+        return _DECL_OTHER, None
+    if declaration.trigger and declaration.trigger != "on-finish":
+        return _DECL_OTHER, None
+    match = _REF_SHAPE.search(target)
+    if match is None:
+        return _DECL_OTHER, None
+    repo_id = repository_id
+    if match.group("owner"):
+        named = db.execute(
+            "SELECT id FROM repositories"
+            " WHERE owner = %s AND name = %s",
+            (match.group("owner"), match.group("repo")),
+        ).fetchone()
+        if named is None:
+            return _DECL_ISSUE, None
+        repo_id = int(named[0])
+    found = db.execute(
+        "SELECT id FROM issues"
+        " WHERE repository_id = %s AND number = %s",
+        (repo_id, int(match.group("number"))),
+    ).fetchone()
+    if found is None:
+        return _DECL_ISSUE, None
+    return _DECL_ISSUE, int(found[0])
+
+
+def _parent_of(db, issue_id: int):
+    row = db.execute(
+        "SELECT parent_id FROM issues WHERE id = %s",
+        (issue_id,),
+    ).fetchone()
+    return int(row[0]) if row and row[0] is not None else None
+
+
+def compute_chain_shadow(db, seat_worker_id: int, *,
+                         freed_worker_id: int,
+                         door: str | None = None,
+                         queue: str | None = None,
+                         landed_issue_id: int | None = None
+                         ) -> ShadowComputation:
+    """Compute the chain reading's would-be seating
+    for one finish (GR #1927): the landed issue's
+    successor declaration, read in the standing
+    grammar; where it names an issue for this
+    occasion, that card drawn loose through the
+    loose-card draw narrowed to it
+    (:func:`domainassign.assign_next_in` with the card
+    named), under the savepoint discipline
+    :func:`compute_shadow` holds — always rolled
+    back, the record the computation's only standing
+    write. Where no issue naming stands for the
+    occasion, the computation is the grouping draw's
+    own, unchanged. ``landed_issue_id`` names the
+    occasion's landed issue where the caller carries
+    it; unnamed, the freed worker's latest finished
+    Job names it, as the consumer's cycle reads it."""
+    if landed_issue_id is None:
+        landed_issue_id = _landed_issue_id(db, freed_worker_id)
+    form, successor_id = (
+        (_DECL_OTHER, None) if landed_issue_id is None
+        else _declaration_reading(db, landed_issue_id))
+    if form != _DECL_ISSUE:
+        return compute_shadow(db, seat_worker_id, door=door, queue=queue)
+    if successor_id is None:
+        return ShadowComputation(
+            None, None, domainassign.LEG_NO_WORK, None)
+    parent = _parent_of(db, successor_id)
+    db.execute("SAVEPOINT shadow_act")
+    try:
+        seating = domainassign.assign_next_in(
+            db, seat_worker_id, door=door, queue=queue,
+            issue_id=successor_id)
+    except domainassign.AssignmentRefusal:
+        db.execute("ROLLBACK TO SAVEPOINT shadow_act")
+        db.execute("RELEASE SAVEPOINT shadow_act")
+        return ShadowComputation(
+            parent, None, LEG_REFUSED, successor_id)
+    db.execute("ROLLBACK TO SAVEPOINT shadow_act")
+    db.execute("RELEASE SAVEPOINT shadow_act")
+    if seating.assignment is not None:
+        got = seating.assignment
+        pick = {
+            "form": PICK_FORM_LOOSE_CARD,
+            "declared_from": landed_issue_id,
+            "members": [
+                {
+                    "issue_id": got.issue_id,
+                    "issue_number": got.issue_number,
+                    "repository_id": got.repository_id,
+                    "worktree_queue_id": got.worktree_queue_id,
+                    "worktree_name": got.worktree_name,
+                    "resource_queue_id": got.resource_queue_id,
+                    "door": got.door,
+                }
+            ],
+        }
+        return ShadowComputation(parent, pick, None, None)
+    return ShadowComputation(
+        parent, None, seating.leg, successor_id)
+
+
+def compute_and_record_chain(db, *, desk: str,
+                             freed_worker_id: int,
+                             seat_worker_id: int,
+                             door: str | None = None,
+                             queue: str | None = None,
+                             landed_issue_id: int | None = None
+                             ) -> int:
+    """The chain reading's one call, in
+    :func:`compute_and_record`'s form: compute the
+    would-be seating and land its record under the
+    experiment's name, in the caller's transaction.
+    Returns the shadow row's id."""
+    computation = compute_chain_shadow(
+        db, seat_worker_id, freed_worker_id=freed_worker_id,
+        door=door, queue=queue, landed_issue_id=landed_issue_id)
+    return record_computation(
+        db, experiment=EXPERIMENT_CHAIN_READING, desk=desk,
+        freed_worker_id=freed_worker_id,
+        seat_worker_id=seat_worker_id, computation=computation)
+
+
+
 # -- the grading --
 
 
@@ -239,6 +464,51 @@ def _pick_members(pick: dict | None) -> tuple:
         return ()
     return tuple(
         int(member["issue_id"]) for member in pick.get("members", ()))
+
+
+def _grade_loose_card(row, member: int, actual: ActualOutcome,
+                      taken_elsewhere: bool) -> tuple[str, str]:
+    """The class a loose-card pick grades under (GR
+    #1927), and its words: the comparison in the
+    pick's own terms — the seating that followed took
+    the declared card or it did not. Agreement where
+    the card stands among the seating's members;
+    stale-face where the interval took the card to a
+    seating other than the one graded against;
+    chose-differently where the seating took other
+    work whole; the refill failure's class where it
+    filled nothing."""
+    card = f"the declared successor, issue {member}"
+    actual_members = ", ".join(
+        str(m) for m in actual.member_issue_ids)
+    under = (
+        f"grouping issue {actual.grouping_issue_id}"
+        if actual.grouping_issue_id is not None
+        else "a loose seating")
+    if not actual.seated:
+        return (
+            GRADE_SHADOW_UNFILLED,
+            f"the shadow drew {card} as a loose card; "
+            f"the actual filled nothing — {actual.words}")
+    if member in actual.member_issue_ids:
+        return (
+            GRADE_AGREEMENT,
+            f"the seating that followed took {card}: "
+            f"it stands among the members of {under} "
+            f"(members {actual_members})")
+    if taken_elsewhere:
+        return (
+            GRADE_STALE_FACE,
+            f"the shadow's pick ({card}, drawn as a "
+            f"loose card) went stale in the interval: "
+            f"the card stands claimed by a seating "
+            f"other than the one graded against, which "
+            f"seated {under} (members {actual_members})")
+    return (
+        GRADE_CHOSE_DIFFERENTLY,
+        f"the shadow drew {card} as a loose card; the "
+        f"actual seated {under} (members "
+        f"{actual_members})")
 
 
 def _grade_for(row, actual: ActualOutcome,
@@ -250,6 +520,10 @@ def _grade_for(row, actual: ActualOutcome,
     leg = row["leg"]
     if pick is not None:
         members = _pick_members(pick)
+        if (isinstance(pick, dict)
+                and pick.get("form") == PICK_FORM_LOOSE_CARD):
+            return _grade_loose_card(
+                row, members[0], actual, taken_elsewhere)
         if not actual.seated:
             return (
                 GRADE_SHADOW_UNFILLED,
