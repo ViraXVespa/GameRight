@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "godot"
+  },
+  "after": [
+    "34b4e1c6b2ccc58459ff46ebb1c280e818b714ef4472835f259845a04a2a6855",
+    "df2b8311d6206b79f6008240cd5b6efc7cabbedd479ce4f43855ab400cec973e"
+  ],
+  "entry": {
+    "component": "godot",
+    "bytes": 652738,
+    "raises": [
+      {
+        "from": null,
+        "to": 652738,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 652738,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

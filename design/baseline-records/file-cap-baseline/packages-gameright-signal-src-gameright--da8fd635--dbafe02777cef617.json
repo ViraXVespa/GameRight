@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/surfaceadapter.py"
+  },
+  "after": [
+    "206715d9b2d41d0fa36ea9e8825dd8808b5fbbd16ed67f0a559231b1301d3b40"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/surfaceadapter.py",
+    "bytes": 12267,
+    "raises": [
+      {
+        "from": null,
+        "to": 12267,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

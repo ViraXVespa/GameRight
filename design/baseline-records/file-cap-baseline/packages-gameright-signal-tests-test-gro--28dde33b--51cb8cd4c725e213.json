@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_grokdriver_conformance.py"
+  },
+  "after": [
+    "c508fdb9bbff21a092eaf74512732504293e84ab6ee81e1518f7c3fae4f0e8c4"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_grokdriver_conformance.py",
+    "bytes": 12506,
+    "raises": [
+      {
+        "from": null,
+        "to": 12506,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

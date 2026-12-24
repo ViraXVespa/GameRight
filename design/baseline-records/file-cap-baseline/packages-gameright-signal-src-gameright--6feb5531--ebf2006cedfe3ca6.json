@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/landingcheck.py"
+  },
+  "after": [
+    "a9beac1f1b08f8cc28632dd7b72eee231afa9c71c3e8a4e3a0462b250546c9d4"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/landingcheck.py",
+    "bytes": 13462,
+    "raises": [
+      {
+        "from": null,
+        "to": 13462,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

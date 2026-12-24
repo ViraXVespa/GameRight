@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "path": "README.md"
+  },
+  "after": [
+    "59a5174427cb6298f988c6e5211821b75b4042ba5b8c4da14161231759eb8780"
+  ],
+  "entry": {
+    "path": "README.md",
+    "bytes": 16991,
+    "raises": [
+      {
+        "from": null,
+        "to": 16991,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-godot/tests/test_ship.py"
+  },
+  "after": [
+    "b996f2189498a6210b9ee7d8ddd14da7929f326ef6b4d4352c3fe7aec00e59c1",
+    "ee1a194849bbe7a2dc1ea9275f1883c81a85d1db1cba31dcf94f51883e8e4c07"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/tests/test_ship.py",
+    "bytes": 46633,
+    "raises": [
+      {
+        "from": null,
+        "to": 46633,
+        "reason": "the merge-up's composition: the settings family's three landings (GR #1443, #1444, #1445) and GR #1910's banks resolved over their forks; growth is the composed files' own",
+        "issue": "#1893"
+      },
+      {
+        "from": null,
+        "to": 46633,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

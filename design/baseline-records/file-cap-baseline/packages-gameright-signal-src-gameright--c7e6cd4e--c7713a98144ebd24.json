@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py"
+  },
+  "after": [
+    "44c4af8dd0408f487480a6e6811188d759d119c68dc60652a36ba2331b03da99"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/grokdriver.py",
+    "bytes": 17971,
+    "raises": [
+      {
+        "from": null,
+        "to": 17971,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

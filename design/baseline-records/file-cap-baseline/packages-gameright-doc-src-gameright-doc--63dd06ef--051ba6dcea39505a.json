@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/scaffold.py"
+  },
+  "after": [
+    "ce26d7add389b0efd4861d6f967cc0959a25319916aada4a2cf2add29109a311"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/scaffold.py",
+    "bytes": 25773,
+    "raises": [
+      {
+        "from": null,
+        "to": 25773,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

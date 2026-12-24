@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/godot.md"
+  },
+  "after": [
+    "8902ae40eb95f039729f7d8e985e97e906b2766c007a154a5992400ed9080704"
+  ],
+  "entry": {
+    "path": "docs/godot.md",
+    "bytes": 12655,
+    "raises": [
+      {
+        "from": null,
+        "to": 12655,
+        "reason": "the third merge-up's composition: GR #1924 and GR #1927's banks resolved over their forks with this slice's; growth is the composed files' own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "037faf510e6f2874e3e32cedf297ce59e9b4e5f5336d39aaf5d3c90029189e87"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 1002484,
+    "raises": [
+      {
+        "from": null,
+        "to": 1002484,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}

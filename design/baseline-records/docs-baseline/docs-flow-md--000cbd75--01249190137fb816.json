@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/flow.md"
+  },
+  "after": [
+    "0e068ebfa1f193cb966e07cf0708b1be6a1d9c29f4ab3480f30e10f6991c5ae4"
+  ],
+  "entry": {
+    "path": "docs/flow.md",
+    "bytes": 22197,
+    "raises": [
+      {
+        "from": null,
+        "to": 22197,
+        "reason": "the roadmap render on the thrice-merged tree: the merged roadmap.yaml's pieces stand rendered; the docs growth is the render's own",
+        "issue": "#1893"
+      }
+    ]
+  }
+}
