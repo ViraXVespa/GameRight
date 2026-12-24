@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/ship.py"
+  },
+  "after": [
+    "c6631960601039a1332c4cec2915bf453c63a9ef96be6dce0b20a4be69f2587e"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/ship.py",
+    "bytes": 66565,
+    "raises": [
+      {
+        "from": null,
+        "to": 66565,
+        "reason": "the file-cap baseline banks the merged tree's standing totals \u2014 the growth is the landed groupings' own files (PR #1930, PR #1920) meeting the baseline on this merge-up, not new work in this slice (grouping GR #1910's landing)",
+        "issue": "#1910"
+      }
+    ]
+  }
+}
