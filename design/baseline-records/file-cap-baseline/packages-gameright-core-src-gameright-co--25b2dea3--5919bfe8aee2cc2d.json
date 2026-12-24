@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/commitrender.py"
+  },
+  "after": [
+    "ba36e47fa34afcde470351f97c3c71e81a800862379470093f390d28bddfd8d5"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/commitrender.py",
+    "bytes": 58427,
+    "raises": [
+      {
+        "from": null,
+        "to": 58217,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 58217,
+        "to": 58427,
+        "reason": "GR #1943: the render-form cure grew the core and prove components past their recorded claims",
+        "issue": "#1943"
+      }
+    ]
+  }
+}
