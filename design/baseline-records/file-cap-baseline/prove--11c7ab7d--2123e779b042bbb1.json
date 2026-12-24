@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "aa600a0961a3d1ae8e511acb09cb0c9ede371e1d8bf5b9081e3cfe5019940ccb",
+    "c32ac22b8077d8b4e55355c301d4523fa38e08e2284e37421c97185f43ec5465"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1503478,
+    "raises": [
+      {
+        "from": null,
+        "to": 1497149,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 1497149,
+        "to": 1497586,
+        "reason": "GR #1952: the classify cure grew the core and prove components past their recorded claims",
+        "issue": "#1952"
+      },
+      {
+        "from": 1497149,
+        "to": 1503478,
+        "reason": "GR #1943: the render-form cure grew the core and prove components past their recorded claims",
+        "issue": "#1943"
+      }
+    ]
+  }
+}

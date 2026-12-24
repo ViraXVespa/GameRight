@@ -100,10 +100,11 @@ jobs:
 
   # One job per distribution, so a failure strands nothing silently:
   # each leg builds its own sdist + wheel the way the CI workflow's
-  # build-wheels job does, checks the metadata with twine, publishes
-  # through the official PyPI action under that distribution's own
-  # environment (derived in the plan job), and records its own
-  # outcome for the summary job.
+  # build-wheels job does, verifies the built wheel in isolation
+  # (the independence guard, issue #1966), checks the metadata
+  # with twine, publishes through the official PyPI action under
+  # that distribution's own environment (derived in the plan job),
+  # and records its own outcome for the summary job.
   publish:
     needs: plan
     runs-on: ubuntu-latest
@@ -136,6 +137,54 @@ jobs:
         run: python3 -m pip install build twine
       - name: Build the distribution (sdist + wheel)
         run: python3 -m build --outdir dist-out "${{ matrix.dist.path }}"
+      # The package-independence guard, at release (issue
+      # #1966, the Author's disposition: the guard moved from
+      # the PR board to the actual release process). The
+      # built wheel is installed alone into a clean venv —
+      # pip resolves only the dependencies the wheel itself
+      # declares — and every module it carries is imported
+      # there. A package that silently relies on a sibling it
+      # never declared (the trap of PR #59, the guard's
+      # founding ground) fails here, against the artefact
+      # that would actually ship, before anything publishes.
+      - name: Verify the built wheel in isolation (independence guard)
+        env:
+          DIST_NAME: ${{ matrix.dist.name }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/verify-venv"
+          "$RUNNER_TEMP/verify-venv/bin/pip" install dist-out/*.whl
+          "$RUNNER_TEMP/verify-venv/bin/python" - <<'PYEOF'
+          import importlib
+          import os
+          import pkgutil
+          import sys
+          from importlib import metadata
+
+          name = os.environ["DIST_NAME"]
+          dist = metadata.distribution(name)
+          tops = (dist.read_text("top_level.txt") or "").split()
+          if not tops:
+              print(f"::error::{name}: the wheel declares no "
+                    "top-level packages; nothing to verify.")
+              sys.exit(1)
+          failed = []
+          for top in tops:
+              package = importlib.import_module(top)
+              for info in pkgutil.walk_packages(
+                      package.__path__, prefix=top + "."):
+                  try:
+                      importlib.import_module(info.name)
+                  except Exception as exc:  # noqa: BLE001
+                      failed.append(f"{info.name}: {exc!r}")
+          if failed:
+              print(f"::error::{name}: modules that do not "
+                    "import in isolation:")
+              for line in failed:
+                  print(f"  {line}")
+              sys.exit(1)
+          print(f"{name}: every carried module imports in "
+                "isolation, on its declared dependencies only.")
+          PYEOF
       - name: Check the built metadata (twine check)
         run: python3 -m twine check dist-out/*
       - name: Publish to PyPI (trusted publishing)

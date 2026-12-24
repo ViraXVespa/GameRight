@@ -190,6 +190,20 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="classify",
+            group="prove",
+            help="The CI classify derivation (issues #1399, #1734, #1966): classify a pull request's changed paths once, in the tool — the tests class from the tree's affected declaration (design/affected.yaml over the derivation's defaults), the wheels class from the package paths, and the per-package independence set from the packages' declared dependencies — and emit the verdict as GitHub outputs (tests, wheels, wheelhouse, indep) when GITHUB_OUTPUT stands in the environment, with the classification as the step summary when GITHUB_STEP_SUMMARY stands. Every doubt stands the full run: a non-pull-request event, an underivable or empty change set, or a change to the gating's own inputs. Both of a tree's workflows invoke this one derivation; no copied class lists stand in YAML.",
+            handler="gameright.prove.prove:classify_cmd",
+            args=(
+                prove_root,
+                Arg("base", help="The base branch the change set diffs against (origin/<base>...HEAD); default: the BASE_REF environment variable."),
+                Arg("event", help="The event name to classify under; default: the EVENT_NAME environment variable."),
+                Arg("files", help="Name the change set explicitly instead of reading it from git: comma-separated repo-relative paths."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="selftests",
             group="prove",
             help="Run a target repo's own selftests: its unittest suite and its --selftest scripts.",
