@@ -1,0 +1,107 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "485da06fbceac4134445513c6227e83aec404cc599db04096c2de8b90174d684",
+    "7741c0ba4236d2c485f8bc3625544bdb5ac6909d7e0e58e743bb2eabc57796d6"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5676218,
+    "raises": [
+      {
+        "from": null,
+        "to": 5676115,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 5548950,
+        "reason": "the second merge-up composes the landed builds' growth (GR #1826, GR #1834, GR #1843) with this build's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1845"
+      },
+      {
+        "from": 5548950,
+        "to": 5581237,
+        "reason": "GR #1846's own growth: the generated-stale transition's act tests (test_watchact.py) and the watch manual's loop section (docs/watch.md, guides component with it)",
+        "issue": "#1846"
+      },
+      {
+        "from": 5581237,
+        "to": 5609224,
+        "reason": "Grouping C slice: the consolidation command, the derivation fork cure, and their tests and docs",
+        "issue": "#1876"
+      },
+      {
+        "from": 5609224,
+        "to": 5610545,
+        "reason": "Grouping C slice: the consolidate command's census entries",
+        "issue": "#1876"
+      },
+      {
+        "from": 5610545,
+        "to": 5637385,
+        "reason": "docs/watch.md gains the waiting-conflicted section GR #1576's build carries; the watch verdict and act modules grow by the transition and its serving form",
+        "issue": "#1576"
+      },
+      {
+        "from": 5637385,
+        "to": 5637612,
+        "reason": "GR #1837's scrub: the declaration's successor form and the composition's specimens (signal); the status packet's domain pointer (core)",
+        "issue": "#1837"
+      },
+      {
+        "from": 5637612,
+        "to": 9017037,
+        "reason": "The writers slice's three builds carry their manual accounts in docs/signal.md \u2014 the documents' ingestion, the silent-end cure, and the grokdriver conformance sections are the builds' own documentation, landed with the code they document.",
+        "issue": "#1887"
+      },
+      {
+        "from": 5637612,
+        "to": 5653106,
+        "reason": "Grouping #1905 slice: boardstate declarations pass and the signal.md conventions record (GR #1517, #1564, #1559)",
+        "issue": "#1905"
+      },
+      {
+        "from": 5653106,
+        "to": 5665999,
+        "reason": "Grouping #1908 documents the scenario and status settings in docs/skills.md and states the filing form's investigation clause and Dependents field in docs/filing.md; the growth is the slice's own documentation, recorded as a deliberate raise.",
+        "issue": "#1908"
+      },
+      {
+        "from": 5665999,
+        "to": 5666194,
+        "reason": "GR #1926's slice adds the shadow machinery module and its suite, each standing over the cap as the domain modules stand",
+        "issue": "#1926"
+      },
+      {
+        "from": 5637612,
+        "to": 5641996,
+        "reason": "the resolver slice's own growth: the covered composition in the landing derivation, the staging form in the merge resolver, and their statements in the manuals",
+        "issue": "#1894"
+      },
+      {
+        "from": 5653106,
+        "to": 5657490,
+        "reason": "the merge composition banks in the branch: two-sided growth over the shared heads from the parallel landings (the resolver slice with GR #1889, GR #1891 and GR #1905's) \u2014 every file stands as recorded on its own side; the component totals compose past either side's claim",
+        "issue": "#1894"
+      },
+      {
+        "from": null,
+        "to": 5675920,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      },
+      {
+        "from": 5675920,
+        "to": 9066424,
+        "reason": "the file-cap baseline banks the merged tree's standing totals \u2014 the growth is the landed groupings' own files (PR #1930, PR #1920) meeting the baseline on this merge-up, not new work in this slice (grouping GR #1910's landing)",
+        "issue": "#1910"
+      }
+    ]
+  }
+}

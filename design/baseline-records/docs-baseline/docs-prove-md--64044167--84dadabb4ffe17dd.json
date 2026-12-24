@@ -1,0 +1,35 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/prove.md"
+  },
+  "after": [
+    "3ae8ffd5b979f820bbc07fcd245b2964cf78815828209e62304239c9650437b2",
+    "7ca6ff860b5b4f2992b25597caf70e8c46a54e56bd3981203a74a4faca2aa692"
+  ],
+  "entry": {
+    "path": "docs/prove.md",
+    "bytes": 78888,
+    "raises": [
+      {
+        "from": null,
+        "to": 78237,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 78237,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      },
+      {
+        "from": 78237,
+        "to": 78888,
+        "reason": "GR #1924's second merge-up, over GR #1910's landing (PR #1928): the derivation composes the branches' raise records over the standing fork; no side taken whole",
+        "issue": "#1924"
+      }
+    ]
+  }
+}

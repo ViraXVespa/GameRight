@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/mcpparity.py"
+  },
+  "after": [
+    "6a8ddeceaf5245d48809ce73b5ff2b7296eb2427f7161911577fef04bb01591b"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/mcpparity.py",
+    "bytes": 13764,
+    "raises": [
+      {
+        "from": null,
+        "to": 13764,
+        "reason": "GR #1924's second merge-up, over GR #1910's landing (PR #1928): the derivation composes the branches' raise records over the standing fork; no side taken whole",
+        "issue": "#1924"
+      }
+    ]
+  }
+}

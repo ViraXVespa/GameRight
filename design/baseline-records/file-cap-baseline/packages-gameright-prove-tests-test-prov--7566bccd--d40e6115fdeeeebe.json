@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-prove/tests/test_prove_address.py"
+  },
+  "after": [
+    "bf784dbb678c20dbc54e27dc0097e8fa7fecab74bf5cee9933f738e5d3b29c3b"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/tests/test_prove_address.py",
+    "bytes": 13800,
+    "raises": [
+      {
+        "from": null,
+        "to": 13724,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      },
+      {
+        "from": 13724,
+        "to": 13800,
+        "reason": "GR #1924: the check's CHECK_JOBS row in ruleset.py and the two census lines its growth adds to test_prove_address.py and test_doorjoin.py",
+        "issue": "#1924"
+      }
+    ]
+  }
+}
