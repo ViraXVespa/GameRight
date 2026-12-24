@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "8e444d6ecde8742db7239fa5de4f517633a449dc1097e105aad2d60ea8789494"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 1001980,
+    "raises": [
+      {
+        "from": null,
+        "to": 999233,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 999233,
+        "to": 1001980,
+        "reason": "GR #1558 house order: the merge-up's composed growth under the grouping",
+        "issue": "#1935"
+      }
+    ]
+  }
+}

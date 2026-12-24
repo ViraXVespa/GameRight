@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "doc"
+  },
+  "after": [
+    "a52c6ae4ad52f3f8dab4a150fad73ee86ce2ebd63c14381c127bcdc0acedfeee",
+    "dc73032dbca44f9d853dca26d7005b16fa26b7879fcea672be5c4b3c57cc21c1"
+  ],
+  "entry": {
+    "component": "doc",
+    "bytes": 933841,
+    "raises": [
+      {
+        "from": null,
+        "to": 933841,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 910084,
+        "reason": "the merge-up composes the landed slices' baseline growth (GR #1905, GR #1908, GR #1894) with this slice's: the merged tree's measurements stand above the resolved union of claims",
+        "issue": "#1906"
+      },
+      {
+        "from": 910084,
+        "to": 1465906,
+        "reason": "the file-cap baseline banks the merged tree's standing totals \u2014 the growth is the landed groupings' own files (PR #1930, PR #1920) meeting the baseline on this merge-up, not new work in this slice (grouping GR #1910's landing)",
+        "issue": "#1910"
+      }
+    ]
+  }
+}

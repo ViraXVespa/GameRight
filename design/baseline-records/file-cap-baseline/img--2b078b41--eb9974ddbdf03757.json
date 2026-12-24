@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "img"
+  },
+  "after": [
+    "446a79d02d6bd9361526b0c030109e6a59a8694fee6b2c951bcf24948140f8d0"
+  ],
+  "entry": {
+    "component": "img",
+    "bytes": 166306,
+    "raises": [
+      {
+        "from": null,
+        "to": 166306,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}
