@@ -376,6 +376,82 @@ class CheckChangesetTests(unittest.TestCase):
             verdict.problems,
         )
 
+    def test_census_corrections_ride_beside_the_changes_entry(self):
+        # The banned-word census's shape (issue #1900): standing
+        # entries whose summaries carry the tree's declared banned
+        # family's words are corrected to the family's declared
+        # plain forms — every declaration identical, the summary's
+        # remaining tokens identical — beside the change's own
+        # entry. The corrections are not the change's entries.
+        classes = ((("denominat",), ("name", "names", "named", "naming")),)
+        base_a = entry(
+            "0.3.3-a.md",
+            "bump: patch\nship: no\nkind: fixed\n\n"
+            "The store stands denominated as the flagship.\n",
+        )
+        fixed_a = entry(
+            "0.3.3-a.md",
+            "bump: patch\nship: no\nkind: fixed\n\n"
+            "The store stands named as the flagship.\n",
+        )
+        base_b = entry(
+            "0.3.3-b.md",
+            "bump: minor\nship: yes\nkind: added\n\n"
+            "The denomination is the cure, as weighed.\n",
+        )
+        fixed_b = entry(
+            "0.3.3-b.md",
+            "bump: minor\nship: yes\nkind: added\n\n"
+            "The naming is the cure, as weighed.\n",
+        )
+        new = entry("0.5.0-new.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(
+            changeset(
+                touched=[fixed_a, fixed_b, new],
+                added_names={new.name},
+                pending=[fixed_a, fixed_b, new],
+                base_pending=[base_a, base_b],
+                base_entry_names={base_a.name, base_b.name},
+                derivation="pooled",
+                banned_classes=classes,
+            )
+        )
+        self.assertTrue(verdict.ok, verdict.problems)
+
+    def test_a_census_shaped_correction_moving_more_counts(self):
+        # The same shape with one substantive word moved beside
+        # the substitution: the carve-out is verified, and this
+        # correction is not it — it counts, and beside the
+        # change's own entry the change carries two.
+        classes = ((("denominat",), ("name", "names", "named", "naming")),)
+        base_a = entry(
+            "0.3.3-a.md",
+            "bump: patch\nship: no\nkind: fixed\n\n"
+            "The store stands denominated as the flagship.\n",
+        )
+        moved = entry(
+            "0.3.3-a.md",
+            "bump: patch\nship: no\nkind: fixed\n\n"
+            "The archive stands named as the flagship.\n",
+        )
+        new = entry("0.5.0-new.md", ENTRY_MINOR_SHIP)
+        verdict = cl.check_changeset(
+            changeset(
+                touched=[moved, new],
+                added_names={new.name},
+                pending=[moved, new],
+                base_pending=[base_a],
+                base_entry_names={base_a.name},
+                derivation="pooled",
+                banned_classes=classes,
+            )
+        )
+        self.assertFalse(verdict.ok)
+        self.assertTrue(
+            any("more than one" in p for p in verdict.problems),
+            verdict.problems,
+        )
+
     def test_a_correction_that_redeclares_the_category_counts(self):
         base_a = entry(
             "0.3.3-a.md", "bump: patch\nship: no\nkind: fixed\n\nA standing fix.\n"
