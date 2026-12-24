@@ -154,7 +154,8 @@ selection both read),
 the rendered-vs-stated equality check over a built
 artefact and its rendered-text extraction half, issue #640),
 ``messagescan`` (message-scan, the armed-string judgement over
-commit messages, issue #839),
+commit messages, issue #839), ``wordban`` (word-ban, the
+banned-word census over a tree's hand text, issue #1900),
 ``cases`` (the prove-cases declaration and its validation),
 ``casecoverage`` (the cases listing and the coverage read),
 ``caseledger`` (the verdict ledger, the case fingerprints
@@ -373,6 +374,7 @@ from .messagescan import (
     scan_message,
 )
 from .floorcheck import floor_check
+from .wordban import WORD_BAN_CONFIG, WordClass, load_config, word_ban
 from .facadegraph import facade_graph
 from .affected import (
     AFFECTED_FILE,
@@ -484,6 +486,12 @@ def message_scan_cmd(ctx) -> tuple[str, dict]:
 
 def floor_check_cmd(ctx) -> tuple[str, dict]:
     return _emit(ctx, floor_check(_root(ctx)))
+
+
+def word_ban_cmd(ctx) -> tuple[str, dict]:
+    return _emit(
+        ctx, word_ban(_root(ctx), getattr(ctx.args, "config", None))
+    )
 
 
 def facade_graph_cmd(ctx) -> tuple[str, dict]:

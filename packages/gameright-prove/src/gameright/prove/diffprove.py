@@ -46,6 +46,7 @@ from .diffsemantics import diff_claim, diff_drift, diff_stale
 from .docssize import docs_size
 from .filecap import file_cap
 from .floorcheck import floor_check
+from .wordban import word_ban
 from .loadgraph import load_graph
 from .ruleset import PROVE_RULES_FILE, prove_ruleset
 from .selftests import _negative_timeout, selftests_run
@@ -487,6 +488,12 @@ def prove_diff(
     )
     if _selected("floor-check", has_py or has_floor_surface):
         run("floor-check", floor_check(root))
+    # word-ban (issue #1900) censuses the tree's standing hand
+    # text rather than the change set: any change at all can
+    # carry a banned word in, so any non-empty change set
+    # selects it.
+    if _selected("word-ban", bool(changed)):
+        run("word-ban", word_ban(root, None))
     if _selected("load-graph", has_docs):
         run("load-graph", load_graph(root))
     if _selected("docs-size", has_docs):

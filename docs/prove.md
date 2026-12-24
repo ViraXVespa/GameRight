@@ -1388,6 +1388,58 @@ subject is quoted redacted, its refused spans replaced by
 their class names, so the report does not become a fresh
 carrier of the string it names.
 
+## Banned words in hand text: `gameright prove word-ban`
+
+A banned word family is a ruling about text, and text is
+where it recurs: a scrub sweeps once, and the word lives on
+in the surrounding prose new work copies, so it re-enters
+until something stands watch. `word-ban` (issue #1900) is
+that watch — a census of the tree's hand text against the
+banned classes the tree declares, in the same class form
+`message-scan` carries for commit messages.
+
+The classes stand in `design/word-ban.toml`:
+
+```toml
+excludes = ["design/baseline-records/*", "CHANGELOG.md"]
+
+[[class]]
+name = "the banned word family"
+needles = [["den", "ominat"]]
+reports = ["packages/*/tests/*", "docs/signal.md"]
+```
+
+A needle is a literal, or a list of fragments joined at
+load, so a public tree carries a class without the literal
+ever standing in it. The census reads the tree's hand text
+whole — a file that does not decode as UTF-8 is not text
+and is counted as skipped — and judges it in three
+terrains, stated on the check's own face:
+
+- **Judged** text fails on an occurrence. A class with no
+  `judges` patterns judges every in-scope path outside its
+  reported ground; with patterns, only the paths they name.
+- **Reported** ground (a class's `reports`) is terrain a
+  standing card owns: censused and printed under that
+  ground, never failing here — this tree reports the
+  packages' tests and `docs/signal.md`, GR #1841's ground.
+- **Excluded** ground (the config's `excludes`) is never
+  read: banked baseline records (data the derivation
+  banks, not prose — a hand cure would falsify them),
+  shipped changelog history, benchmark records and subject
+  trees, and generated surfaces, which are derived content
+  judged at their sources.
+
+A hit names its class and its file only — never the string,
+never the carrying line — and the refused strings are never
+written literally in the check, its tests, these docs, or
+its output. A tree declaring no classes stands INFO, never
+a vacuous pass, and a malformed config refuses in plain
+words and judges nothing. Under the umbrella the check is
+selected by any non-empty change set: it censuses the
+standing text, not the diff, because any change can carry
+a banned word in.
+
 ## Language-version floors: `gameright prove floor-check`
 
 A floor is a promise a tree makes in its own declarations —

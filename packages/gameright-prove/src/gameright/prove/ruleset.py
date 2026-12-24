@@ -160,6 +160,7 @@ DEFAULT_PROVE_RULES: dict[str, dict] = {
     "diff-drift": {"classes": ("drift",)},
     "diff-claim": {"classes": ("claim",)},
     "diff-stale": {"classes": ("stale",)},
+    "word-ban": {"classes": ("stale",)},
     "selftests": {"classes": ()},
 }
 

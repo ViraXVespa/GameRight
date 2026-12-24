@@ -1,0 +1,29 @@
+# This tree's banned-word census (issue #1900): the classes
+# `gameright prove word-ban` judges this tree's hand text
+# against. A needle is a literal, or a list of fragments
+# joined at load — the fragment form stands here so the tree
+# carries the class without the literal standing in it.
+#
+# The excluded terrains are never read: the banked baseline
+# records (data the derivation banks, not prose), the
+# shipped changelog (history as it was written), the
+# benchmark records and subject trees (recorded run data
+# and specimens), the generated surfaces (derived content,
+# judged at their sources), and the tools' own log store.
+excludes = [
+  "design/baseline-records/*",
+  "CHANGELOG.md",
+  "benchmarks/*",
+  "generated/*",
+  "_logs/*",
+]
+
+# The house's banned accounting word family (the Author's
+# ruling of 2026-12-15 — the plain forms are named, stated,
+# recorded). The packages' tests and docs/signal.md are
+# GR #1841's ground: censused and reported under that card,
+# never failed here.
+[[class]]
+name = "the banned word family"
+needles = [["den", "ominat"]]
+reports = ["packages/*/tests/*", "docs/signal.md"]

@@ -62,7 +62,7 @@ and asserting the rendered facts:
   fails it by the recorded measurement, and the form
   that met it in this seat (the depth bar on its own
   row at phone width, the toggles sharing the row
-  under it) stands denominated on the issue's face as
+  under it) stands named on the issue's face as
   the rebuild's input;
 - the monitor panel stands collapsed on load at phone
   size (the re-derived §6.2, #1207 — on the ground of
@@ -160,7 +160,7 @@ and asserting the rendered facts:
   firing standing with its time, a refusal standing as
   its row's state, a trigger with no firing reading as
   never fired — and the fit holds with the Triggers
-  panel open, at the Author's target as denominated
+  panel open, at the Author's target as named
   above; in the domain life the view states the served
   document's standing triggers table instead (GR
   #1860): the counter and the panel agree with the
@@ -3236,7 +3236,7 @@ class SignalingFitTests(unittest.TestCase):
 
     def test_the_dock_fits_the_phone_width(self):
         # The dock's own width at the Author's screen
-        # target (issue #1196). The target, denominated in
+        # target (issue #1196). The target, named in
         # the harness's own terms (her correction of
         # 2026-12-18: "Screen target should be 720x1600"):
         # 720x1600 is the device resolution; the harness
@@ -3275,7 +3275,7 @@ class SignalingFitTests(unittest.TestCase):
         # it here (the depth bar on its own row at phone
         # width, the toggles sharing the row under it;
         # measured whole at the target) stands
-        # denominated on #1196's face as the rebuild's
+        # named on #1196's face as the rebuild's
         # input, held with the rest of the bottom panel's
         # form for the re-derived plan to govern. The
         # re-founded build's form (§6.2/§6.5, #1207), as
@@ -6852,7 +6852,7 @@ class SignalingFitTests(unittest.TestCase):
 
     def test_the_orchestrator_draws_as_a_circle(self):
         # The Orchestrator's own form (GR #1344): the
-        # circle its table has always denominated — the
+        # circle its table has always named — the
         # root's shape in the scene is a circle, and its
         # card's figure with it, distinct from every
         # desk's square at a glance.
