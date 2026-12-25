@@ -16,3 +16,8 @@ from .source import (
     GhCliSource,  # noqa: F401
     _subprocess_runner,  # noqa: F401
 )
+
+from ..github_checks import checks_state  # noqa: F401 - the rollup
+# vocabulary stands in github_checks/ (split at the file cap,
+# GR #957); it is re-exported here, the namespace its consumers
+# already read it through.
