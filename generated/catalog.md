@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 229 commands · sha256: 57fcafdab5a6926a668670b8155f74a0d57fbd94230631ff008e33fee57880b0
+Producer: gameright 0.3.9 · registry: 231 commands · sha256: 2f1d3449717436c3c9f7ead47b2512479afc4a51c011a448d695c2e696ad3257
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2750,6 +2750,18 @@ Arguments:
 - `--budget` (option, int, default 60000) — Characters of core bodies before the rest are listed only (default 60000).
 - `--all` (flag) — Print the entire expanded packet whole to stdout without truncation.
 
+### `gameright slice gather-pick`
+
+Ask the configured local model which functions to inline for this slice. The endpoint and model come from design/gather.json or --endpoint/--model. Fails closed: with no model, a reply that is not JSON, or nothing accepted, the mechanical seed stays and the exit is non-zero. A pick that passes records gather: agent and the accepted edits in the card and the adjust log.
+
+Arguments:
+
+- `--root` (option, str) — Slice worktree whose card to refine (default: the project tree the working directory is in).
+- `--task` (option, str) — Task id whose design/tasks/<id>.md text is given to the model.
+- `--model` (option, str) — Model tag (default: design/gather.json model, else gpt-oss:20b).
+- `--endpoint` (option, str) — Model endpoint URL (default: design/gather.json endpoint, else a local server).
+- `--dry-run` (flag) — Print what would change; write nothing.
+
 ### `gameright slice open`
 
 Open a worktree for one door.job and seed its session-plan card from the carried map (design/routes.yaml + design/code-map.md) before any work begins: git worktree add on the slice's branch (slice/<area>, or --branch), the card seeded in the new worktree, the packet written beside it (session-context.md), and both names recorded in the repo's .git/info/exclude — no tracked file edited, no week model, no agent config touched. The address is judged against the map before anything is created; a gather halt standing in the source tree (_logs/gather/halt) refuses the launch, naming its reason. Local only: it creates a worktree and writes files, and MCP refuses it.
@@ -2795,6 +2807,22 @@ Arguments:
 - `--keep-script` (flag) — Keep a staged script after the run.
 - `--cleanup` (flag) — Delete the script after the run (only scripts under _logs/agent-py/).
 - `--script-arg` (option, str, repeatable) — Arguments passed to the script.
+
+### `gameright slice references`
+
+Task-scoped visual reference grant: export, grant, status, revoke. A grant names exact image files under the project's reference roots (design/references.json roots; default assets/, design/refs/, _logs/references/) for one task, lasts two hours, pins file contents, and is recorded in _logs/reference-access.json. It changes no host permission and allows no shell image reader.
+
+Arguments:
+
+- `action` (positional, str) — export, grant, status or revoke (default: status).
+- `--root` (option, str) — Tree holding the grant (default: the project tree the working directory is in).
+- `--task` (option, str) — Exact task id.
+- `--reason` (option, str) — Why this task needs direct reference access.
+- `--path` (option, str, repeatable) — Exact image path to grant; repeat, no globs or directories.
+- `--manifest` (option, str) — Grant the exact images from this task's exported manifest.
+- `--source` (option, str, repeatable) — export: image file or folder to copy (repeatable).
+- `--out` (option, str) — export: fresh output folder under _logs/references/TASK.
+- `--dry-run` (flag) — Report what would change; write nothing.
 
 ### `gameright slice start`
 

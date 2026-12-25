@@ -239,12 +239,13 @@ class DegradationTests(unittest.TestCase):
             godot_import(self.root),
             smokes(self.root, phases=[1]),
             warnscan(self.root),
-            build_gate(self.root),
         ):
             self.assertEqual(found.status, "INFO")
-            # The token names the project file, not the binary (#580).
             self.assertEqual(found.fields.get("project_godot"), "missing")
             self.assertNotIn("godot", found.fields)
+        build = build_gate(self.root)
+        self.assertEqual(build.status, "FAIL")
+        self.assertEqual(build.fields.get("project_godot"), "missing")
 
     def test_project_without_godot_is_info(self):
         make_project(self.root)

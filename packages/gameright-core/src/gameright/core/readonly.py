@@ -424,6 +424,12 @@ CLASS: dict[str, Entry] = {
     "slice py": _down(
         "The staged script runner", "its script runs and cleanup"
     ),
+    "slice gather-pick": _down(
+        "The gather picker", "its card and delta-log writes"
+    ),
+    "slice references": _down(
+        "The reference grant surface", "its grant and export writes"
+    ),
     "slice expand": _down(
         "The slice expand surface", "its packet writes"
     ),

@@ -251,7 +251,7 @@ class PartialInstallTests(unittest.TestCase):
             self.assertNotIn("not installed", self.group_line(lines, group))
         # The core-only command count, hand-moved as the surface
         # grows: 88 since setup warm-venv was retired on its measurement (issue #1480); 89 since doc mcp-fresh (issue #1665); 88 since setup generate (issue #1505) landed; 87 since setup warm-venv and the status seat-span pair (issue #1480) landed; 84 since the slice group (issue #1334) landed; 78 since setup verify (issue #1307) landed; 76 since status record-append (issue #1049) landed on the tree merged with gate-check; 75 since gate-check (issue #1043) landed on the combined tree; 74 since the sweep pair (issue #1044) landed; 72 since status source-check (issue #1042) and status landing-receipt (issue #1041) landed; 70 since doc mcp-providers (issue #998) landed; 69 since sweep retire-act and retire-restore (issue #1048) landed; 67 since the Status Update flow (issue #961) landed; 65 since sweep retire-verify (issue #1047) landed; 64 since figures-check (issue #1046) landed; 63 since the claims-sweep pair (issue #837), the merge driver (issue #840) and the board-organization actors (issue #841) landed.
-        self.assertEqual(lines[-1], "RESULT INFO commands=93")
+        self.assertEqual(lines[-1], "RESULT INFO commands=95")
 
     def test_core_only_missing_group_bare(self):
         code, lines = self.run_with([], ["look"])

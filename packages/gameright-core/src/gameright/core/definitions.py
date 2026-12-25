@@ -2302,3 +2302,37 @@ def register(registry: Registry) -> None:
             ),
         )
     )
+    registry.register(
+        Command(
+            name="gather-pick",
+            group="slice",
+            help="Ask the configured local model which functions to inline for this slice. The endpoint and model come from design/gather.json or --endpoint/--model. Fails closed: with no model, a reply that is not JSON, or nothing accepted, the mechanical seed stays and the exit is non-zero. A pick that passes records gather: agent and the accepted edits in the card and the adjust log.",
+            handler="gameright.core.slicegatherpick:gather_pick",
+            args=(
+                Arg("root", help="Slice worktree whose card to refine (default: the project tree the working directory is in)."),
+                Arg("task", help="Task id whose design/tasks/<id>.md text is given to the model."),
+                Arg("model", help="Model tag (default: design/gather.json model, else gpt-oss:20b)."),
+                Arg("endpoint", help="Model endpoint URL (default: design/gather.json endpoint, else a local server)."),
+                Arg("dry-run", kind="flag", help="Print what would change; write nothing."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="references",
+            group="slice",
+            help="Task-scoped visual reference grant: export, grant, status, revoke. A grant names exact image files under the project's reference roots (design/references.json roots; default assets/, design/refs/, _logs/references/) for one task, lasts two hours, pins file contents, and is recorded in _logs/reference-access.json. It changes no host permission and allows no shell image reader.",
+            handler="gameright.core.slicereferences:slice_references",
+            args=(
+                Arg("action", kind="positional", optional=True, help="export, grant, status or revoke (default: status)."),
+                Arg("root", help="Tree holding the grant (default: the project tree the working directory is in)."),
+                Arg("task", help="Exact task id."),
+                Arg("reason", help="Why this task needs direct reference access."),
+                Arg("path", many=True, help="Exact image path to grant; repeat, no globs or directories."),
+                Arg("manifest", help="Grant the exact images from this task's exported manifest."),
+                Arg("source", many=True, help="export: image file or folder to copy (repeatable)."),
+                Arg("out", help="export: fresh output folder under _logs/references/TASK."),
+                Arg("dry-run", kind="flag", help="Report what would change; write nothing."),
+            ),
+        )
+    )

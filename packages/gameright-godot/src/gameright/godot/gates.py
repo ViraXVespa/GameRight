@@ -1412,7 +1412,9 @@ def build_gate(
     if not root.is_dir():
         return _missing_root(root, "a project to gate")
     if not (root / "project.godot").is_file():
-        return _not_a_project(root, "build")
+        found = _not_a_project(root, "build")
+        found.status = "FAIL"
+        return found
     exe = godot_bin(godot)
     if exe is None:
         return _no_godot("build")
