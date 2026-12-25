@@ -150,7 +150,7 @@ class ConfigExampleTests(unittest.TestCase):
 
     def test_docs_carry_the_same_example(self):
         docs = (
-            Path(__file__).resolve().parents[3] / "docs" / "status.md"
+            Path(__file__).resolve().parents[3] / "docs" / "status" / "configuring-the-watch.md"
         ).read_text(encoding="utf-8")
         blocks = [
             part.split("```", 1)[0].strip()

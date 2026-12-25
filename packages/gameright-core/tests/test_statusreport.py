@@ -597,7 +597,7 @@ class RefusalTests(unittest.TestCase):
 class DocsWiringExampleTests(unittest.TestCase):
     def test_docs_report_wiring_block_parses(self):
         docs = (
-            Path(__file__).resolve().parents[3] / "docs" / "status.md"
+            Path(__file__).resolve().parents[3] / "docs" / "status" / "report.md"
         ).read_text(encoding="utf-8")
         blocks = [
             part.split("```", 1)[0]

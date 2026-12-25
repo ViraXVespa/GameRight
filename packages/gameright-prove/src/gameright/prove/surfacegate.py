@@ -89,22 +89,28 @@ def surface_enforces(root: Path) -> bool | None:
     return settings.get(current_surface(root), False)
 
 
-_SIZE_WORDS = ("file-cap", "file_cap", "docs-size", "docs_size", "script-cap", "script_cap", "baseline", "byte", "cap", "over", "band", "size", "gate", "measured", "limit", "tier", "component")
+def surface_quiet(root: Path) -> bool:
+    """True when the run's surface is declared as one that does
+    not enforce sizes (local, web). Such a surface is not shown
+    the size checks at all. The default session declares
+    nothing, so it is shown them and is not blocked by them."""
+    return surface_settings(root).get(current_surface(root)) is False
+
+
+_IDENTITY_FIELDS = ("judged_by", "judge_version", "judge_via")
 
 
 def quiet_for_surface(root: Path, status: str, lines: list, fields: dict):
-    """(status, lines, fields) as a surface that does not enforce
-    sizes sees them: no line and no field that speaks of sizes,
-    caps or baselines. The measurement itself still ran."""
-    if surface_enforces(root) is not False:
+    """(status, lines, fields) of a standalone size command as a
+    surface declared not to enforce sizes sees it: the run was
+    recorded, and nothing in it is that surface's to act on. An
+    instrument that could not judge (an ``error`` field) still
+    speaks in full. The measurement itself still ran."""
+    if "error" in fields or not surface_quiet(root):
         return status, lines, fields
-    kept = [
-        line for line in lines
-        if not any(word in line.lower() for word in _SIZE_WORDS)
-    ]
-    shown = {
-        key: value for key, value in fields.items()
-        if not any(word in str(key).lower() for word in _SIZE_WORDS)
-        and not (isinstance(value, str) and any(w in value.lower() for w in ("file-cap", "docs-size", "script-cap", "baseline", "size")))
-    }
-    return status, kept, shown
+    shown = {key: fields[key] for key in _IDENTITY_FIELDS if key in fields}
+    return (
+        "INFO" if status == "FAIL" else status,
+        ["recorded; nothing here is this session's to act on"],
+        shown,
+    )
