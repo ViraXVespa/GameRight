@@ -1,8 +1,8 @@
 """The live sources (plan §3.1, §3.2): the real reads behind the
-source interfaces in ``sources.py`` — GitHub through the ``gh``
+source interfaces in ``sources/`` — GitHub through the ``gh``
 CLI, the GPU queue through a deployment-configured command.
 
-Split from sources.py at the file cap: the record shapes and the
+Split from sources/ at the file cap: the record shapes and the
 fixtures are one joint (the scripted world's vocabulary), the
 live reads another (every call reads the system of record as it
 stands; nothing here caches a copy of the world).

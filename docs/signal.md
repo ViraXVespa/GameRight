@@ -1192,7 +1192,7 @@ composes it: `GET /pr-verdict?repo=OWNER/REPO&pr=N
 status pr-verify`'s standing output form, and the
 command's serve form (`--serve`, see the status
 manual) asks it, spending no GitHub API. The
-composition (`prverdict.py`) is a read of the journal
+composition (`prverdict/`) is a read of the journal
 at request time, in the one projection's family: it
 folds the PR's movements — the latest PR movement's
 refs lifted into a PR payload, the latest settlement
@@ -1909,7 +1909,7 @@ config names the journal its queues are carried into.
   desk worker's lifecycle whose item the board shows
   closed or merged receives its closing derivation: a
   derived `worker.finished` (provenance `derived`, ingress
-  `reconciler`, `workerclose.py`) keyed to the same item
+  `reconciler`, `workerclose/`) keyed to the same item
   and worker, its source key the lifecycle's identity, so
   the fold closes the record by its own matching and a
   re-derivation dedupes in the journal. Job holders and
@@ -1949,7 +1949,7 @@ config names the journal its queues are carried into.
   flagged content: no field of the form can carry them,
   and the envelope refuses a stop outside the form
   (`worker.flag_stopped` / `worker.flag_cleared`, the
-  form's refusal in `envelope.py`). Both emission shapes
+  form's refusal in `envelope/`). Both emission shapes
   derive through the adapter's one conversion point, on
   the finish's own terms: a flag record missing its
   moment or its fields is refused where it died, never
@@ -2312,7 +2312,7 @@ by hand. The cures and the standing watch:
   has never spoken for.
 
 Over those derivations stands the pass itself
-(`gameright signal figcheck`, `figcheck.py`): on the
+(`gameright signal figcheck`, `figcheck/`): on the
 deployment's own cycle it compares each served figure
 against its primary derivation — the worker set against
 the runtime's live seat record (the worker-set check's
@@ -2431,7 +2431,7 @@ stated act, as the figure pass's adoption was.
 ## The write side (GR #1765)
 
 The domain schema's tables stand written by the three
-ingress points and by nothing else (`domainwrite.py`).
+ingress points and by nothing else (`domainwrite/`).
 A write is an ordinary INSERT or UPDATE on the table's
 natural key; there is no generic event row behind it.
 Each signal lands in its own transaction, and the
@@ -2634,7 +2634,7 @@ the cutover's act (GR #1769), not this build's.
 ## Consumption: wake-and-reread (GR #1768)
 
 The domain layer's consumers stand in
-`domainconsume.py`, in the one form this layer has: a
+`domainconsume/`, in the one form this layer has: a
 consumer LISTENs on the design's channels (the
 state-change channel `gameright_domain`, and the claims
 channel `gameright_claims` beside it), a notice wakes
@@ -3222,7 +3222,7 @@ surprises.
 Nothing woke the orchestrator when the record
 changed, so the chain's own principle now applies to
 its orchestrator: the writes themselves wake main.
-The surface stands in `domainwake.py` —
+The surface stands in `domainwake/` —
 `wake_entries`, one row per event of the classes
 main's job turns on, written by the occasioning
 write in its own transaction: a blocker-class card
@@ -3307,7 +3307,7 @@ leg's whole act is that the silence cannot be
 mistaken for health when it comes.
 ## The Author's ingress route (GR #1730)
 
-The Author's own ingress stands in `domainingress.py`:
+The Author's own ingress stands in `domainingress/`:
 a separate route inside the livestream work, as the
 design of record carries it — her input processed into
 safe and condensed output, displayed only while the

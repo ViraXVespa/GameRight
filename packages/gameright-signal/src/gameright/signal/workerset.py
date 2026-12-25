@@ -21,7 +21,7 @@ The two reads:
 
 - **The standing set** is the state computation's open worker
   set — the same derivation the page serves (under #1260, the
-  journal's SQL view; the fold of ``statefold.py`` is the same
+  journal's SQL view; the fold of ``statefold/`` is the same
   derivation in its other standing form, and the parity
   fixture holds them to one output). A worker record enters
   the comparison only in its **seat form**: standing open,

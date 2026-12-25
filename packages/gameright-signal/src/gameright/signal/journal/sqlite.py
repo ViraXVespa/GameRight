@@ -133,7 +133,7 @@ class SqliteJournal(SqliteReads):
         process that appends, and consumers in other
         processes read :meth:`standing_claims`. The Postgres
         store's form is its ``gameright_claims`` NOTIFY
-        channel (claiming.py states the bound)."""
+        channel (claiming/ states the bound)."""
         self._claim_listeners.append(listener)
 
     def _notify_claim(self, change) -> None:

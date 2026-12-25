@@ -211,7 +211,7 @@ def events_from_webhook(
 
 
 # ----------------------------------------------------------------
-# Poll intake (reconciliation fallback) — diffing sources.py
+# Poll intake (reconciliation fallback) — diffing sources/
 # records read through the GitHubSource protocol. Snapshots are
 # held as record_dicts, so the state stays JSON-serializable and
 # the diff reads one vocabulary on both sides.

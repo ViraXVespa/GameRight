@@ -6,7 +6,7 @@ builder both sources share), and LiveQueueSource (one SSH read
 of the real queue on the GPU host).
 
 Split from queue_adapter.py at its own joints; the read
-model stands in queue_model.py and the differ in
+model stands in queue_model/ and the differ in
 queue_adapter.py, whose docstring carries the adapter's
 stated forms whole.
 """

@@ -320,7 +320,7 @@ class WebhookCheckRunSettlementTest(unittest.TestCase):
 
 
 # ----------------------------------------------------------------
-# Poll fixtures — the sources.py fixture board. The board's clock
+# Poll fixtures — the sources/ fixture board. The board's clock
 # stamps every mutation, so a step in a test is: set the clock to
 # the movement's time, mutate, poll.
 # ----------------------------------------------------------------

@@ -314,7 +314,7 @@ class TypedStore:
     def table_issue_row(self, record: dict) -> None:
         """Stand one issue record's row: the board's standing
         state for the issue, as the boundary read it. The
-        record is a sources.py record_dict (or the same shape
+        record is a sources/ record_dict (or the same shape
         read from a webhook payload)."""
         labels = [str(x) for x in (record.get("labels") or [])]
         repo = str(record.get("repo") or "")
@@ -403,7 +403,7 @@ class TypedStore:
     # No claims table stands in this store (GR #1729): claim
     # standing is the journal's derivation, projected into
     # standing_claims in the journal's own database by the
-    # append that triggers the work (claiming.py). The reads
+    # append that triggers the work (claiming/). The reads
     # below answer from that derivation, in this store's
     # repo form. A store whose database carries no
     # standing_claims — the typed sibling of a JSONL journal,

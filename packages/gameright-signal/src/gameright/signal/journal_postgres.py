@@ -754,7 +754,7 @@ class PostgresJournal:
     # record whole at the journal's head, so the endpoint's
     # first call stands the page complete. The SQL-view form
     # this door first carried — the signal_state view
-    # (stateview.py) returning the state in one query —
+    # (stateview/) returning the state in one query —
     # stands retired (GR #1656, completed by GR #1682). The
     # schema is versioned with the package and applied whole
     # at every open.

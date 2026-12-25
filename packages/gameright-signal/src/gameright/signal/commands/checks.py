@@ -43,7 +43,7 @@ def gh_access_cmd(ctx) -> tuple[str, dict]:
 
 def figcheck_cmd(ctx) -> tuple[str, dict]:
     """One run of the standing figure reconciliation pass
-    (GR #1539–#1542, figcheck.py): the served record's figures
+    (GR #1539–#1542, figcheck/): the served record's figures
     compared against their primaries — the runtime's live seat
     record, the queue's own snapshot, the journal's own count.
     A report run appends nothing; under --apply the cycle's

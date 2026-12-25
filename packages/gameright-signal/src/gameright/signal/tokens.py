@@ -1,7 +1,7 @@
 """Per-agent publish tokens (§13 item 1's authentication half):
 hashes at rest in a deployment-private JSON file (mode 0600);
 the token itself is shown once, at issue time, and never stored.
-Verification is constant-time. Split from journal.py at the file
+Verification is constant-time. Split from journal/ at the file
 cap — authentication is its own joint, not the journal's.
 """
 

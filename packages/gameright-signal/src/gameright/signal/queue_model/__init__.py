@@ -5,7 +5,7 @@ declared facts (QueueConfig), the purpose-class derivation
 (classify_job), and the clock rule (epoch_of).
 
 Split from queue_adapter.py at its own joints: read model,
-live source (queue_source.py), differ (queue_adapter.py). The adapter's stated forms \u2014 baseline-
+live source (queue_source/), differ (queue_adapter.py). The adapter's stated forms \u2014 baseline-
 then-diff, the catch-up chain, the integrity freeze, the class
 derivation, started-at evidence, clocks \u2014 stand in
 queue_adapter.py's docstring, whole.

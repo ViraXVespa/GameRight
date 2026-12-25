@@ -4,7 +4,7 @@ The runtime writes the same record it keeps in its store as
 plain files: one folder per agent under a root the deployment
 configures, each holding ``sessions/<session>.jsonl`` — one
 transcript per session, appended live. This source reads those
-files and returns the runtime's workers in ``sources.py``
+files and returns the runtime's workers in ``sources/``
 records, so the runtime adapter's observed poll cross-checks
 the reported path against the runtime's own writing, with no
 store connection and no agent in the read path. The house

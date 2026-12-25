@@ -1,5 +1,5 @@
 """The GitHub adapter's live source (plan §3.1): GitHub read
-through the ``gh`` CLI, in ``sources.py`` records — populating
+through the ``gh`` CLI, in ``sources/`` records — populating
 the fields the derivations read (mergeable, the checks rollup
 word, review comments), re-reading the board on every call: a
 poll source that caches would diff against its own memory, not
