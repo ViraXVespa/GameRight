@@ -1,7 +1,7 @@
 """Duplicate-code finder: function clones, line-block clones, and literal-blind repeats.
 
-Extracted from the demo's tools/lib/lint/list_dupes.py (+ dupes_clone.py
-and dupes_gate.py); the detection semantics are the demo's, unchanged.
+Extracted from the demo's `tools/lib/lint/` dupes files
+(list_dupes.py and its helpers there); the detection semantics are the demo's, unchanged.
 Kinds, ranked by score (copies-1)*lines:
 
   exact   function bodies identical after comments/blank lines are dropped (name ignored)

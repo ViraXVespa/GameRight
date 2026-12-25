@@ -98,18 +98,18 @@ NAMED_REASONS: dict[str, str] = {
         "argv to that reading."
     ),
     "prove build": (
-        "gameright-godot's test_gates.py drives build_gate directly, "
+        "gameright-godot's test_gates_*.py files drive build_gate directly, "
         "including the relative-root case "
         "(test_build_relative_root_passes). build_cmd adapts argv to "
         "build_gate."
     ),
     "prove extract": (
-        "gameright-godot's test_extract.py drives the extract engine "
+        "gameright-godot's test_extract_*.py files drive the extract engine "
         "(extract.run) and its gate (extract_check) over fixture trees, "
         "refusals included. extract_cmd adapts argv to that engine."
     ),
     "prove gd-load": (
-        "gameright-godot's test_gates.py drives gd_load directly — "
+        "gameright-godot's test_gates_*.py files drive gd_load directly — "
         "good, broken, all-files, and changed cases "
         "(test_gd_load_good_and_broken, test_gd_load_all_and_changed). "
         "gd_load_cmd adapts argv to gd_load."

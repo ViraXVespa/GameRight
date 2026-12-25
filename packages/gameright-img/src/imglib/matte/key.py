@@ -1,4 +1,9 @@
 from __future__ import annotations
+
+try:
+    import cv2
+except ImportError as exc:  # pragma: no cover
+    raise SystemExit("OpenCV is required for keying: python -m pip install opencv-python-headless") from exc
 from pathlib import Path
 import numpy as np
 from PIL import Image
