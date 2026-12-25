@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/clusterreport.py"
+  },
+  "after": [
+    "2f583b53e4aaf63dbf63312309ecb3da58612b041eb05c36c1d8eef4ccafd275"
+  ],
+  "entry": null
+}

@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/baselinerecords.py"
+  },
+  "after": [
+    "e9b031a4dbe0a0420a8baff1d83e698cf47885a9d6a8f82138e7d4b8a8fd0b19"
+  ],
+  "entry": null
+}
