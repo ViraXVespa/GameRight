@@ -156,6 +156,12 @@ checks:
       page:
         limit: 12000
         when: ["docs/*.md"]
+      # The code map is read one row at a time through
+      # `gameright doc code-map row`, so its one table of
+      # system rows is not budgeted as a sub-page.
+      code-map:
+        limit: 32768
+        when: ["design/code-map.md"]
       subpage:
         limit: 8192
         when: ["design/*.md", "protocol/*.md", "state/*.md"]

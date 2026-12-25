@@ -34,7 +34,7 @@ class ProveRulesetTests(ProveRulesetTestsBase):
         # docs by kind, in first-match order.
         self.assertEqual(
             [name for name, _limit, _when in rules["docs-size"]["tiers"]],
-            ["front", "index", "page", "subpage"],
+            ["front", "index", "page", "code-map", "subpage"],
         )
 
     def test_starter_ruleset_declares_exactly_the_defaults(self):
