@@ -2,8 +2,8 @@
 degradation, dispatch.
 
 The Godot half's tests (script-cap, the runtime gates, the godot-qa
-bridges) stay in the root distribution's tests/test_prove.py and
-tests/test_gates.py until step 5, mirroring the split."""
+bridges) stay in the root distribution's prove tests and
+the gates tests until step 5, mirroring the split."""
 import io
 import json
 import os

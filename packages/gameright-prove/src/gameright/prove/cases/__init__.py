@@ -12,7 +12,7 @@ The grammar is the routes-subset YAML every GameRight
 declaration already uses, parsed by core's ``parse_routes`` and
 guarded by the shared subset scan, so a present-but-unreadable
 file refuses in plain words rather than reading as a partial
-declaration — the ruleset's discipline (``ruleset.py``), carried
+declaration — the ruleset's discipline (``ruleset/``), carried
 over wholesale. Stdlib only, like the rest of the family.
 """
 from __future__ import annotations
