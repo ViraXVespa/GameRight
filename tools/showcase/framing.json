@@ -113,6 +113,9 @@
         "img-info"
       ]
     },
+    "img keytest": {
+      "produces": "The golden-set keying check: each golden picture judged against its truth matte and the expected limits, with every metric printed."
+    },
     "img key": {
       "produces": "Writes the keyed PNG with its alpha matte and reports the key colour, the alpha coverage and the output path."
     },

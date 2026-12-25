@@ -218,6 +218,7 @@ doors:
       remap: docs/img.md
       matte: docs/img.md
       compare: docs/img.md
+      keytest: docs/img.md
       matte-constants: design/img-keyer-constants.md
       matte-constants-how-to-re-tune: design/img-keyer-constants/how-to-re-tune.md
       matte-constants-imglib-matte-named-constants: design/img-keyer-constants/imglib-matte-named-constants.md

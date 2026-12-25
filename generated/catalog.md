@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 234 commands · sha256: 95d3f67727c71831f660c5eea91c6072a2f0f6240c9d01f4928b2476ed0fe341
+Producer: gameright 0.3.9 · registry: 235 commands · sha256: 3977560aea7c44eb29380e9040d92273d68ae77608bd27cdcc7a16a6aaa28b98
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1110,6 +1110,17 @@ Arguments:
 - `src` (positional, str) — Plate picture to key (PNG/JPG).
 - `--out` (option, str) — Output PNG (default: <src-stem>.keyed.png beside the source).
 - `--band` (option, int) — Edge-band width in px (default: the keyer's size-based pick).
+
+### `gameright img keytest`
+
+Golden-set keying regression against truth mattes (restored from the demo's media keytest): each truth is composited over a hard synthetic plate and keyed again, and the demo's metrics are judged against the expected-values file. --golden names the golden folder and --expect the expected-values file; --only picks names; --make-truth rewrites the truths. A missing golden folder or expectations file says so and checks nothing.
+
+Arguments:
+
+- `--golden` (option, str) — Golden folder holding truth/, sources/ and keytest_expect.json (default: the set shipped beside the img tests).
+- `--expect` (option, str) — Expected-values file (default: keytest_expect.json in the golden folder).
+- `--only` (option, str) — Comma-separated golden names.
+- `--make-truth` (flag) — Rewrite the truth mattes from the current key of the source plates.
 
 ### `gameright img matte`
 

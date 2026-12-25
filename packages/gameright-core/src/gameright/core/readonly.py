@@ -191,6 +191,7 @@ CLASS: dict[str, Entry] = {
         (("heatmap", None),), "the report, without the heatmap"
     ),
     "img key": _down("The img key surface", "its image writes"),
+    "img keytest": _form((( "make_truth", False),), "the golden-set check, truths kept"),
     "img remap": _down("The img remap surface", "its image writes"),
     # ship — exports and publishing write; mips reads in its
     # check mode.

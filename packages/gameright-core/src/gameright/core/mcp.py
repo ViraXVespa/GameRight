@@ -236,6 +236,7 @@ ACCESS: dict[str, object] = {
     "img compare": lambda a: bool(_value(a, "heatmap")),
     "img info": "read",
     "img key": "write",
+    "img keytest": lambda a: _flag(a, "make_truth"),  # reads unless --make-truth rewrites the truths
     "img matte": "read",
     "img remap": "write",
     # ship — exports and publishing write; mips only in its check mode reads.
