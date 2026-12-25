@@ -453,7 +453,7 @@ def baselines_report(
     if currency_line is not None:
         lines.append(currency_line)
     status = "PASS" if clean else "FAIL"
-    if status == "PASS" and tally["raise"]:
+    if status == "PASS" and not save and tally["raise"]:
         # A baseline that reads RAISE is not current, whatever
         # the gate's state: the read says so (issue #1942).
         status = "INFO"
