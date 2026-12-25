@@ -1,0 +1,46 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/tests/test_readonly.py"
+  },
+  "after": [
+    "a60bfa47a03385c20fca1c2f3fb084fba9e597b937c814fde23b498328735c8a"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_readonly.py",
+    "bytes": 19645,
+    "raises": [
+      {
+        "from": null,
+        "to": 19395,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 19395,
+        "to": 19439,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      },
+      {
+        "from": 19439,
+        "to": 19490,
+        "reason": "restore the demo release pages-hash and its registration",
+        "issue": "#1942"
+      },
+      {
+        "from": 19490,
+        "to": 19537,
+        "reason": "restore the demo media keytest and its registration",
+        "issue": "#1942"
+      },
+      {
+        "from": 19537,
+        "to": 19645,
+        "reason": "unused chunk flags and chunk-finish restored from the demo",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

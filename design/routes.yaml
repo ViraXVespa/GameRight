@@ -235,6 +235,8 @@ doors:
       lint: docs/godot/lint.md
       hostify: docs/godot/lint.md
       godot-qa: docs/godot/godot-qa-kit.md
+      chunk-finish: docs/godot/godot-qa-kit.md
+      unused-chunk: docs/godot/godot-qa-kit.md
   godot-shot:
     file: docs/godot-shot.md
     read_when: screenshots or the shot protocol

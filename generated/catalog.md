@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 235 commands · sha256: 3977560aea7c44eb29380e9040d92273d68ae77608bd27cdcc7a16a6aaa28b98
+Producer: gameright 0.3.9 · registry: 236 commands · sha256: 9c47ca890326c25bf20aa0f904071fddcd7e3dd277093491da552add57f94867
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -219,6 +219,20 @@ Check a tree's generated surfaces against the registry and its docs' gameright r
 Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+
+### `gameright prove chunk-finish`
+
+Finish an unused-sweep chunk (restored from the demo's check chunk-finish): run the unused sweep, plus script-cap, gd-load, file-cap and code-map check when the changed set needs them, and prove unless --no-prove; a failing phase reruns once. GDScript and Python. Never commits.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--paths` (option, str, repeatable) — Chunk globs passed to the unused sweep's chunk view.
+- `--baseline` (option, str) — With --paths: chunk view saved earlier, passed to the sweep.
+- `--plan-out` (option, str) — With --paths and --chunk N: when every phase is green, write the chunk's plan block there.
+- `--chunk` (option, str) — Chunk number or label for the plan block.
+- `--base` (option, str) — Diff base for the changed set (default: origin/main, else main, else HEAD).
+- `--no-prove` (flag) — Skip prove (quick loop; the final finish includes it).
 
 ### `gameright prove classify`
 
@@ -503,6 +517,10 @@ Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--limit` (option, int, default 24) — Max finding rows printed; the counts always cover all (default 24).
+- `--paths` (option, str, repeatable) — Chunk globs (repeat, or comma separated): print only the rows inside the chunk, GDScript and Python, and save the chunk view to _logs/unused-funcs/unused-chunk.json.
+- `--baseline` (option, str) — With --paths: diff the chunk's counts and rows against a chunk view saved earlier (an unused-chunk.json).
+- `--plan-out` (option, str) — With --paths and --chunk N: write or replace the chunk's marked plan block in this file.
+- `--chunk` (option, str) — Chunk number or label for the plan block markers.
 
 ### `gameright prove warnscan`
 
@@ -1266,6 +1284,7 @@ Serve the command registry as an MCP server over stdio: every command as a tool,
 Arguments:
 
 - `--write` (flag) — Allow write commands; without it the server is read-only and write commands refuse plainly.
+- `--progressive` (flag) — Serve the Build-facing progressive door instead: three read-only tools, lookup, check and protocol, each running an existing command. Always read-only.
 
 ### `gameright doc mcp-fresh`
 

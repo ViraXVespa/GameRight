@@ -396,6 +396,11 @@
       "package": "gameright-godot",
       "docs": "docs/godot.md"
     },
+    "prove chunk-finish": {
+      "produces": "A finish check for one unused-sweep chunk: the sweep plus the verify phases the changed files need, GDScript and Python, with one rerun of a failing phase.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
+    },
     "prove unused": {
       "produces": "A report-only list of unreachable files, functions and vars from the project's reference graph — nothing is deleted.",
       "package": "gameright-godot",

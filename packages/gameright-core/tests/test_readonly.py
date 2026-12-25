@@ -100,6 +100,8 @@ def gate_call(root: Path, command_id: str, arguments: dict):
 # reading form, read against mcp.command_writes' own predicates.
 GATE_SPECIMENS: dict[str, tuple[dict, dict]] = {
     "img keytest": ({"make_truth": True}, {}),
+    "prove unused": ({"plan_out": "plan.md"}, {}),
+    "prove chunk-finish": ({"plan_out": "plan.md"}, {}),
     "prove affected-tests": ({"emit_ci": "ci.yml"}, {}),
     "prove baselines": ({"save": True}, {}),
     "prove docs-size": ({"save_baseline": "b.json"}, {}),

@@ -170,7 +170,8 @@ ACCESS: dict[str, object] = {
     "prove smoke": "read",
     "prove style": "read",
     "prove triage": "read",
-    "prove unused": "read",
+    "prove unused": lambda a: bool(_value(a, "plan_out")),  # reads unless --plan-out writes the chunk plan block
+    "prove chunk-finish": lambda a: bool(_value(a, "plan_out")),  # reads unless --plan-out writes the chunk plan block
     "prove word-ban": "read",  # censuses a tree's hand text against its declared banned classes; reads only
     "prove warnscan": lambda a: bool(_value(a, "save_baseline")),
     # lint — the GDScript hygiene writers; each has a read-only mode.

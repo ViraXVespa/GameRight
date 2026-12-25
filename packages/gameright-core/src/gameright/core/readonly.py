@@ -192,6 +192,8 @@ CLASS: dict[str, Entry] = {
     ),
     "img key": _down("The img key surface", "its image writes"),
     "img keytest": _form((( "make_truth", False),), "the golden-set check, truths kept"),
+    "prove unused": _form((( "plan_out", None),), "the chunk view, no plan block written"),
+    "prove chunk-finish": _form((( "plan_out", None),), "the chunk finish phases, no plan block written"),
     "img remap": _down("The img remap surface", "its image writes"),
     # ship — exports and publishing write; mips reads in its
     # check mode.
