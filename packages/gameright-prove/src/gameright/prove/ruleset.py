@@ -579,11 +579,24 @@ def gate_off(root: Path, name: str) -> bool:
     an unreadable ruleset outright; the standalone surfaces
     that consult this helper keep their standing verdicts
     and simply never stand a gate down they cannot read)."""
+    if name in SIZE_CHECKS:
+        from .surfacegate import surface_enforces
+
+        enforces = surface_enforces(Path(root))
+        if enforces is not None:
+            # Per-surface enforcement (issue #1942): the
+            # surface_config declaration decides, and the
+            # tree-wide gate key stands only where no
+            # surface_config is declared.
+            return not enforces
     rules, problem = prove_ruleset(root)
     if problem or rules is None:
         return False
     entry = rules.get(name)
     return bool(entry and entry.get("gate") == "off")
+
+
+SIZE_CHECKS = ("file-cap", "docs-size", "script-cap")
 
 
 def measured_not_blocking(found: Found, name: str) -> Found:

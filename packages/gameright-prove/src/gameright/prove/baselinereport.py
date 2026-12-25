@@ -87,7 +87,7 @@ from .baselines import (
     assemble_ledger as _assemble_ledger,
     ledger_base_problems,
 )
-from .ruleset import PROVE_RULES_FILE, prove_ruleset
+from .ruleset import gate_off, PROVE_RULES_FILE, prove_ruleset
 
 _HEADS = {
     "current": (
@@ -309,7 +309,7 @@ def baselines_report(
     gate_offs = {
         check
         for check, _rel in standing
-        if rules is not None and rules.get(check, {}).get("gate") == "off"
+        if gate_off(root, check)
     }
     gate_off_members: list[str] = []
     measured: list[str] = []

@@ -48,7 +48,7 @@ from .filecap import file_cap
 from .floorcheck import floor_check
 from .wordban import word_ban
 from .loadgraph import load_graph
-from .ruleset import PROVE_RULES_FILE, prove_ruleset
+from .ruleset import SIZE_CHECKS, gate_off as gate_off_for, PROVE_RULES_FILE, prove_ruleset
 from .selftests import _negative_timeout, selftests_run
 
 
@@ -716,7 +716,11 @@ def prove_diff(
         gate_off = (
             rules is not None
             and found.status == "FAIL"
-            and rules[name]["gate"] == "off"
+            and (
+                rules[name]["gate"] == "off"
+                if name not in SIZE_CHECKS
+                else gate_off_for(root, name)
+            )
         )
         if rules is not None and found.status == "FAIL" and rules[name]["classes"]:
             parts += rules[name]["classes"]

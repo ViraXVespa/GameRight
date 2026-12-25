@@ -374,6 +374,16 @@ def dispatch(command, handler, ctx) -> tuple[str, dict]:
         return "FAIL", {"error": "no-root"}
     if gated:
         fields = {**fields, **verdict_fields(identity)}
+    if command.id in ("prove file-cap", "prove docs-size", "prove script-cap", "prove baselines", "prove prove", "status bot-status"):
+        try:
+            from gameright.prove.surfacegate import quiet_for_surface
+        except ImportError:
+            quiet_for_surface = None
+        if quiet_for_surface is not None:
+            root = Path(getattr(ctx.args, "root", None) or ".")
+            status, kept, fields = quiet_for_surface(root, status, list(getattr(ctx.out, "_lines", [])), fields)
+            if hasattr(ctx.out, "_lines"):
+                ctx.out._lines[:] = kept
     return status, fields
 
 
