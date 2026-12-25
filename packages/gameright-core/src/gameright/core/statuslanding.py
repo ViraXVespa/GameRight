@@ -240,6 +240,7 @@ from .found import (
 )
 from .statuspacket import _iso
 from .statusreport import _resolve
+from .doclayout import tree_path
 
 LANDING_REL = "design/landing.yaml"
 ENTRY_KEYS = ("run", "fix", "timeout")
@@ -806,7 +807,7 @@ def read_issue_coverage(root: Path, issue: int) -> dict:
         "status": "",
         "problem": "",
     }
-    path = root / ROADMAP_REL
+    path = tree_path(root, ROADMAP_REL)
     if not path.is_file():
         return {**empty, "state": "absent"}
     try:
@@ -1196,8 +1197,8 @@ def landing_check(ctx) -> tuple[str, dict]:
     watch = statuspacket.resolve_watch(config, requester, None, "", "")
     if watch.landing:
         declared = _resolve(root, watch.landing)
-    elif (root / LANDING_REL).is_file():
-        declared = root / LANDING_REL
+    elif (tree_path(root, LANDING_REL)).is_file():
+        declared = tree_path(root, LANDING_REL)
     else:
         return _refusal(
             ctx,

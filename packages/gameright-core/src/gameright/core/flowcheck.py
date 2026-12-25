@@ -199,6 +199,7 @@ from .found import (
     parse_routes,
 )
 from .statuspacket import _iso
+from .doclayout import tree_path
 
 FLOW_REL = "design/flow.yaml"
 
@@ -817,7 +818,7 @@ def _language_homes(root: Path, ref: str) -> list[Path]:
     order: the tree's own design home, then core's bundled
     skills store (the #543 store, once it lands)."""
     return [
-        root / "design" / f"{ref}.md",
+        tree_path(root, 'design') / f"{ref}.md",
         Path(__file__).parent / "data" / "skills" / f"{ref}.md",
     ]
 
@@ -1190,7 +1191,7 @@ def _declaration_path(ctx) -> tuple[Path | None, Path]:
     config_arg = str(getattr(ctx.args, "config", "") or "")
     if config_arg:
         return Path(config_arg).expanduser(), root
-    declared = root / FLOW_REL
+    declared = tree_path(root, FLOW_REL)
     if declared.is_file():
         return declared, root
     return None, root

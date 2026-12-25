@@ -51,6 +51,7 @@ from pathlib import Path
 from . import docio
 from gameright.core.found import Found, _fail, _missing_root, _pass, _root, read_routes
 from gameright.core.starter import _DECIDED_SECTION, _run_cli
+from gameright.core.doclayout import tree_path
 
 DESIGN = "design"
 PROTOCOL = "protocol"
@@ -390,7 +391,7 @@ def _scaffold(root: Path, opts: dict) -> Found:
             "a folder system. `gameright setup starter` lays the "
             "design/protocol system down; scaffold into it after."
         )
-    routes_path = root / ROUTES_REL
+    routes_path = tree_path(root, ROUTES_REL)
     if not routes_path.is_file():
         raise _Refused(
             f"no {ROUTES_REL} under {root}: there is no routing "

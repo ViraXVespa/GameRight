@@ -102,6 +102,7 @@ from .flowcheck import (
 )
 from .found import _clip, _rel, _subset_scan_problem, parse_routes
 from .statuspacket import _iso
+from .doclayout import tree_path
 
 FLOW_RUNS_REL = "flow-runs"
 RECORD_NAME = "record.json"
@@ -167,7 +168,7 @@ def _codemap_areas(root: Path) -> list[str]:
 def _route_names(root: Path) -> list[str]:
     """The tree's declared route names, in routes order:
     the top-level keys of design/routes.yaml."""
-    path = root / "design" / "routes.yaml"
+    path = tree_path(root, 'design') / "routes.yaml"
     if not path.is_file():
         return []
     try:

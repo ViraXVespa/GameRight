@@ -187,6 +187,7 @@ from . import (
     watchverdict,
 )
 from .found import git_stand_down, github_stand_down, read_only_stand_down
+from .doclayout import tree_path
 
 # The baselines the landing re-derivation recomputes,
 # by the check that owns each one's save (#661's set:
@@ -737,7 +738,7 @@ def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[st
     root = Path(checkout).expanduser()
     derived: list[str] = []
     skipped: list[str] = []
-    design = root / "design"
+    design = tree_path(root, 'design')
     if not design.is_dir():
         return derived, skipped, None
     cli = platformfact.sibling_program("gameright")
@@ -947,7 +948,7 @@ def default_sync_map(checkout) -> tuple[int, str | None]:
     rather than pushing past it. A tree with no map
     reconciles trivially: (0, None), no dispatch."""
     root = Path(checkout).expanduser()
-    if not (root / CODE_MAP_REL).is_file():
+    if not (tree_path(root, CODE_MAP_REL)).is_file():
         return 0, None
     cli = platformfact.sibling_program("gameright")
     program = [str(cli)] if cli.exists() else ["gameright"]
@@ -1085,7 +1086,7 @@ def default_assemble_ledger(checkout, landing_base: str) -> tuple[list[str], str
     ([], None), no dispatch: the mechanism serves
     repos that declare one."""
     root = Path(checkout).expanduser()
-    if not (root / LEDGER_REL).is_file():
+    if not (tree_path(root, LEDGER_REL)).is_file():
         return [], None
     cli = platformfact.sibling_program("gameright")
     program = [str(cli)] if cli.exists() else ["gameright"]

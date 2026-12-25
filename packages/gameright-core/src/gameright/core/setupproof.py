@@ -82,6 +82,7 @@ from pathlib import Path
 
 from . import __version__, deps, scenarioprofile
 from .found import _git, _missing_root, _root, code_roots
+from .doclayout import tree_path
 
 NOTES_REL = "SETUP_NOTES.md"
 MARK_START = "<!-- gameright-proof:start -->"
@@ -266,7 +267,7 @@ def input_groups(root: Path, key: str, registry) -> list[tuple[str, str]]:
         ]
     if key == "load-graph":
         groups = []
-        routes = root / "design" / "routes.yaml"
+        routes = tree_path(root, 'design') / "routes.yaml"
         groups.append((
             "design/routes.yaml",
             _files_hash(root, [routes] if routes.is_file() else []),
@@ -278,7 +279,7 @@ def input_groups(root: Path, key: str, registry) -> list[tuple[str, str]]:
             ))
         return groups
     if key == "code-map":
-        map_file = root / "design" / "code-map.md"
+        map_file = tree_path(root, 'design') / "code-map.md"
         roots, _problem = code_roots(root)
         universe: list[Path] = []
         for rel in roots:

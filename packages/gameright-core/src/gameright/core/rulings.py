@@ -68,6 +68,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 
 from .found import _git
+from .doclayout import tree_path
 
 RULINGS_REL = "design/rulings.jsonl"
 
@@ -116,7 +117,7 @@ def load_rulings(root: Path) -> tuple[list[dict] | None, list[str]]:
     empty list with every problem named: a ruling set
     is served entire or not at all.
     """
-    path = root / RULINGS_REL
+    path = tree_path(root, RULINGS_REL)
     if not path.is_file():
         return None, []
     try:

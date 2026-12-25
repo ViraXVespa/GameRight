@@ -37,6 +37,7 @@ from pathlib import Path
 from . import slicehandoff, sliceindex as si, slicemsg
 from .found import Found, _fail, _git, _pass, _root
 from .statusdoors import DoorMap, read_map_checkout
+from .doclayout import tree_path
 
 REL = "session-plan.md"
 MARKER = si.MARKER
@@ -110,7 +111,7 @@ def _door_job(door: str, job: str) -> tuple[str, str]:
 def _routes(root: Path) -> dict:
     from .found import read_routes
 
-    data, _problem = read_routes(root / "design" / "routes.yaml")
+    data, _problem = read_routes(tree_path(root, 'design') / "routes.yaml")
     return data if isinstance(data, dict) else {}
 
 
@@ -268,7 +269,7 @@ def seed(root: Path, door: str, job: str, area: str, mode: str, task: str,
         idx.items.append(si.Item(idx.next_id(core), kind, ref, core, note))
 
     tid = (task or "").strip()
-    if tid and (root / "design" / "tasks" / f"{tid}.md").is_file():
+    if tid and (tree_path(root, 'design') / "tasks" / f"{tid}.md").is_file():
         add("doc", f"design/tasks/{tid}.md", True, "the assignment")
     if job_file:
         add("doc", job_file, True, "job doc")

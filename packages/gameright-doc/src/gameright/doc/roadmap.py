@@ -314,6 +314,7 @@ from gameright.core.found import (
     read_only_stand_down,
     read_routes,
 )
+from gameright.core.doclayout import tree_path
 
 ROADMAP_REL = "design/roadmap.yaml"
 CODEMAP_REL = "design/code-map.md"
@@ -2215,7 +2216,7 @@ def _item_block(
 
 
 def _load(root: Path) -> tuple[Path, docio.TextFile, Roadmap]:
-    path = root / ROADMAP_REL
+    path = tree_path(root, ROADMAP_REL)
     try:
         before = docio.read_text(path)
     except (OSError, UnicodeDecodeError):
@@ -2250,7 +2251,7 @@ def _do_init(root: Path, opts: dict) -> Found:
     mode = str(opts.get("mode") or "milestones")
     if mode not in MODES:
         raise _Refused(f"--mode is {mode!r}; one of {', '.join(MODES)} is expected.")
-    path = root / ROADMAP_REL
+    path = tree_path(root, ROADMAP_REL)
     if path.exists():
         raise _Refused(f"{ROADMAP_REL} already exists under {root}; refusing to overwrite it.")
     docio.write_text(path, PILLAR_SCAFFOLD if mode == "pillars" else SCAFFOLD)
@@ -4691,7 +4692,7 @@ def _load_codemap(root: Path) -> list[codemap.Row] | None:
     no design/code-map.md — the row axis's own absence, which
     degrades the axis (named on the output) rather than the
     derivation."""
-    path = root / CODEMAP_REL
+    path = tree_path(root, CODEMAP_REL)
     if not path.is_file():
         return None
     try:
@@ -4717,7 +4718,7 @@ def _load_doors(
     or unreadable the doors come back empty and the reason
     names why, in plain words — the door axis degrades on it
     the way the row axis degrades on a missing code-map."""
-    path = root / ROUTES_REL
+    path = tree_path(root, ROUTES_REL)
     if not path.is_file():
         return [], (), (), [], f"no {ROUTES_REL} in this tree"
     data, problem = read_routes(path)
@@ -6164,7 +6165,7 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
             [f"unknown roadmap action {action!r} (one of {', '.join(ACTIONS)})."],
             action=action, changed=0,
         )
-    if not (root / ROADMAP_REL).is_file():
+    if not (tree_path(root, ROADMAP_REL)).is_file():
         return Found(
             lines=[
                 f"No {ROADMAP_REL} under {root}.",

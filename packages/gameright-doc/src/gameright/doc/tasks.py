@@ -66,6 +66,7 @@ from pathlib import Path
 
 from . import docio
 from gameright.core.found import Found, _action_result, _fail, _missing_root, _pass, task_owners
+from gameright.core.doclayout import tree_path
 
 TASKS_REL = "design/tasks"
 README = "README.md"
@@ -105,7 +106,7 @@ def parse_head(text: str) -> dict[str, str]:
 
 
 def task_files(root: Path) -> list[Path]:
-    folder = root / TASKS_REL
+    folder = tree_path(root, TASKS_REL)
     if not folder.is_dir():
         return []
     return sorted(p for p in folder.glob("*.md") if p.name != README)
@@ -197,7 +198,7 @@ def _require_task(root: Path, tid: str) -> dict[str, str]:
             f"{', '.join(tasks) or 'none'}."
         )
     try:
-        docio.read_text(root / TASKS_REL / f"{tid}.md")
+        docio.read_text(tree_path(root, TASKS_REL) / f"{tid}.md")
     except (OSError, UnicodeDecodeError):
         raise _Refused(
             f"task {tid} is not readable UTF-8 text; refusing to act on it."
@@ -213,7 +214,7 @@ def _require_task(root: Path, tid: str) -> dict[str, str]:
 
 
 def _read_task_file(root: Path, tid: str) -> tuple[Path, docio.TextFile]:
-    path = root / TASKS_REL / f"{tid}.md"
+    path = tree_path(root, TASKS_REL) / f"{tid}.md"
     if not path.is_file():
         raise _Refused(f"no task {tid}; open tasks: {', '.join(load_tasks(root)) or 'none'}.")
     try:
@@ -303,7 +304,7 @@ def write_index(root: Path, *, dry_run: bool = False) -> bool:
     A missing README is created holding just the marker block: `new`
     promises the index alongside the task file, and without a creation
     path a fresh tree could never reach a passing `check`."""
-    path = root / TASKS_REL / README
+    path = tree_path(root, TASKS_REL) / README
     block = "\n".join([BEGIN] + index_lines(load_tasks(root), _index_owner_order(root)) + [END])
     if not path.is_file():
         if not dry_run:
@@ -343,7 +344,7 @@ def skeleton(tid: str, owner: str, title: str, done_when: str, resume: str, need
 
 def task_problems(root: Path) -> list[str]:
     """The format lint: every way the tree's task files break the rules."""
-    folder = root / TASKS_REL
+    folder = tree_path(root, TASKS_REL)
     if not folder.is_dir():
         return [f"{TASKS_REL}/ is missing"]
     out: list[str] = []
@@ -455,7 +456,7 @@ def _no_folder(root: Path, tail: str, **fields: object) -> Found:
 
 
 def _dispatch(root: Path, action: str, opts: dict, dry: bool) -> Found:
-    folder = root / TASKS_REL
+    folder = tree_path(root, TASKS_REL)
     tid = str(opts.get("id") or "")
 
     if action == "list":
@@ -552,7 +553,7 @@ def _dispatch(root: Path, action: str, opts: dict, dry: bool) -> Found:
         if unknown:
             raise _Refused(f"--needs names no open task: {', '.join(unknown)}.")
         body = _body_arg(opts, root)
-        path = root / TASKS_REL / f"{tid}.md"
+        path = tree_path(root, TASKS_REL) / f"{tid}.md"
         lines = [f"{'would write' if dry else 'wrote'} {TASKS_REL}/{tid}.md and the README index"]
         if not dry:
             docio.write_text(path, skeleton(tid, owner, title, done_when, resume, needs, body))

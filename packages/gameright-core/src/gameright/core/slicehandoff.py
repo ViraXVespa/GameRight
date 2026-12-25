@@ -7,6 +7,7 @@ from pathlib import Path
 from . import slicemsg
 from .found import Found, _fail, _pass
 from .protocolsrc import configured_owner
+from .doclayout import tree_path
 
 
 def run_failed(root: Path) -> Found:
@@ -32,7 +33,7 @@ def _task_path(root: Path, task_id: str) -> Path:
     p = Path(task_id)
     if p.is_absolute() or "/" in task_id or task_id.endswith(".md"):
         return p if p.is_absolute() else (root / p)
-    return root / "design" / "tasks" / f"{task_id}.md"
+    return tree_path(root, 'design') / "tasks" / f"{task_id}.md"
 
 
 def run_handoff(root: Path, task_id: str, door: str) -> Found:

@@ -73,6 +73,7 @@ from .affecteddoors import (
     suite_keying,
 )
 from .affectedmap import _import_graph, _match, _walk, module_name, test_module
+from gameright.core.doclayout import tree_path
 
 AFFECTED_FILE = "design/affected.yaml"
 
@@ -147,7 +148,7 @@ def load_declaration(root: Path) -> tuple[Declaration, str]:
     No declaration file is the derived-defaults case, not a
     problem. A file that stands but the subset scan cannot read
     is the problem the scan names."""
-    path = root / AFFECTED_FILE
+    path = tree_path(root, AFFECTED_FILE)
     if not path.is_file():
         roots, nested = _discover(root)
         return Declaration(test_roots=roots, nested_trees=nested), ""

@@ -316,6 +316,7 @@ from .ciprovision import (
 )
 from .found import Found, _git, _missing_root, _root, _subset_scan_problem, _walk, code_roots, file_types, git_stand_down, github_stand_down, parse_routes, read_routes
 from .routedecl import declared_routes
+from .doclayout import tree_path
 
 WORKFLOW_REL = ".github/workflows/gameright.yml"
 AUTORENDER_WORKFLOW_REL = ".github/workflows/gameright-autorender.yml"
@@ -393,7 +394,7 @@ def baseline_records_stand(root: Path, rel: str) -> bool:
     name = rel.rsplit("/", 1)[-1]
     if name.endswith(".json"):
         name = name[: -len(".json")]
-    folder = root / BASELINE_RECORDS_REL / name
+    folder = tree_path(root, BASELINE_RECORDS_REL) / name
     return folder.is_dir() and any(folder.glob("*.json"))
 
 
@@ -411,7 +412,7 @@ def read_baseline_bases(root: Path) -> tuple[dict[str, str], list[str]]:
     dropped from the generated workflow: a dropped flag
     would read as a wired judgement that is not wired.
     A tree with no ruleset file declares no bases."""
-    path = root / PROVE_RULES_REL
+    path = tree_path(root, PROVE_RULES_REL)
     if not path.is_file():
         return {}, []
     try:
@@ -456,7 +457,7 @@ def read_change_bases(root: Path) -> tuple[dict[str, str], list[str]]:
     words, never silently dropped from the generated
     workflow. A tree with no ruleset file declares no
     change bases."""
-    path = root / PROVE_RULES_REL
+    path = tree_path(root, PROVE_RULES_REL)
     if not path.is_file():
         return {}, []
     try:
@@ -504,7 +505,7 @@ def read_gate_offs(root: Path) -> tuple[frozenset[str], list[str]]:
     generated workflow: a dropped declaration would wire a
     blocking job the tree declared non-blocking. A tree
     with no ruleset file stands no gate down."""
-    path = root / PROVE_RULES_REL
+    path = tree_path(root, PROVE_RULES_REL)
     if not path.is_file():
         return frozenset(), []
     try:
@@ -1186,9 +1187,9 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
 
     if (root / CHANGELOG_REL).is_file() or (root / UNRELEASED_REL).is_dir():
         surfaces.add("changelog")
-    if (root / ROADMAP_REL).is_file():
+    if (tree_path(root, ROADMAP_REL)).is_file():
         surfaces.add("roadmap")
-    if (root / CODE_MAP_REL).is_file():
+    if (tree_path(root, CODE_MAP_REL)).is_file():
         surfaces.add("code-map")
     if (root / SHOWCASE_SCRIPT_REL).is_file() and (
         (root / SHOWCASE_SITE_REL).is_dir()
@@ -1230,12 +1231,12 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         # workflow is the file that stands in every tree
         # the setup has served.)
         surfaces.add("workflows")
-    if (root / TASKS_REL).is_dir():
+    if (tree_path(root, TASKS_REL)).is_dir():
         surfaces.add("tasks")
     if (root / DEPS_REL).is_file():
         surfaces.add("deps")
 
-    routes_path = root / ROUTES_REL
+    routes_path = tree_path(root, ROUTES_REL)
     if routes_path.exists():
         data, problem = read_routes(routes_path)
         if problem:
@@ -1272,7 +1273,7 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         # reads, so detection and the check agree on what
         # earns the job.
         surfaces.add("floor-check")
-    if (root / PROVE_RULES_REL).is_file():
+    if (tree_path(root, PROVE_RULES_REL)).is_file():
         surfaces.add("prove")
     if (root / SWEEP_CONFIG_REL).is_file():
         # The pr-sweep surface (issue #838): the tree
@@ -1325,7 +1326,7 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
     scenario_name, scenario_problem = scenarioprofile.recorded_scenario(root)
     if scenario_problem:
         problems.append(scenario_problem)
-    elif scenario_name == "shared" and (root / STATUS_CONFIG_REL).is_file():
+    elif scenario_name == "shared" and (tree_path(root, STATUS_CONFIG_REL)).is_file():
         surfaces.update(("claims", "decisions", "gates"))
 
     # The registry surfaces (issue #732): detected only in the

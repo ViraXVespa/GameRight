@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 
 from gameright.core.found import Found, _missing_root, _rel
+from gameright.core.doclayout import tree_path, under
 
 from .baselines import (
     DOCS_BASELINE,
@@ -47,12 +48,12 @@ DOC_SKIP_PREFIXES = ("design/changelog/", "design/refs/", "design/tasks/")
 def _doc_files(root: Path) -> list[Path]:
     out: list[Path] = list(root.glob("*.md"))
     for base in ("design", "docs", ".grok/skills"):
-        folder = root / base
+        folder = tree_path(root, base) if base == "design" else root / base
         if folder.is_dir():
             out += list(folder.rglob("*.md"))
     result = []
     for path in out:
-        if path.is_file() and not _rel(root, path).startswith(DOC_SKIP_PREFIXES):
+        if path.is_file() and not under(root, _rel(root, path), *DOC_SKIP_PREFIXES):
             result.append(path)
     return sorted(set(result))
 

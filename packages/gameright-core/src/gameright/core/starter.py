@@ -210,6 +210,7 @@ from .registry import load_registry
 from .routedecl import Profile, Route, declared_routes
 from .skillplace import PlacementError
 from .skills import SkillError
+from .doclayout import canonical_rel, relocate_rel, relocate_text, tree_path
 
 # The commands the starter orchestrates: the roadmap and task
 # generators. Without them the starter cannot keep its
@@ -879,6 +880,19 @@ def _standing_covers(rel: str) -> str:
                 "standing: the current selection does not render it")
     return ("A protocol doc — left standing: the current "
             "selection does not render it")
+
+
+def _state_index() -> str:
+    """state/README.md: the front page of the current-state folder."""
+    return (
+        "# State\n\n"
+        "Where this project stands now, and where that differs from "
+        "the design of record, plus benchmark results. A state page "
+        "describes the present; it is not a history of changes.\n\n"
+        "- `design/` holds the settled record: what the project is and why.\n"
+        "- `protocol/` holds agent procedures, step by step.\n"
+        "- `docs/` holds the human-readable manuals.\n"
+    )
 
 
 def _protocol_index(plan: _Plan) -> str:
@@ -2722,7 +2736,7 @@ def _is_starter_path(rel: str) -> bool:
 # Doc paths named anywhere in a routes file's text — the same
 # extraction prove load-graph makes (kept local: core does not
 # import the prove package).
-_ROUTE_REF_RE = re.compile(r"(?:design|docs|protocol)/[\w./-]+\.md")
+_ROUTE_REF_RE = re.compile(r"(?<![\w.-])(?:[\w.-]+/)?(?:design|docs|protocol)/[\w./-]+\.md")
 
 
 def _routed_refs(root: Path) -> set[str]:
@@ -2730,7 +2744,7 @@ def _routed_refs(root: Path) -> set[str]:
     routed docs are part of the routing system, so a re-run
     with a different --topic does not mistake the previous
     run's door for foreign corpus."""
-    routes = root / "design/routes.yaml"
+    routes = tree_path(root, 'design/routes.yaml')
     if not routes.is_file():
         return set()
     _data, problem = read_routes(routes)
@@ -2746,14 +2760,15 @@ def _existing_corpus(root: Path, plan_files: dict[str, str]) -> list[str]:
     routed = _routed_refs(root)
     found: list[str] = []
     for folder in ("design", "protocol"):
-        base = root / folder
+        base = tree_path(root, folder)
         if not base.is_dir():
             continue
         for path in sorted(base.rglob("*.md")):
             rel = _rel(root, path)
-            if rel in plan_files or rel.startswith(CORPUS_EXEMPT_PREFIXES):
+            canon = canonical_rel(root, rel)
+            if rel in plan_files or canon.startswith(CORPUS_EXEMPT_PREFIXES):
                 continue
-            if _is_starter_path(rel) or rel in routed:
+            if _is_starter_path(canon) or rel in routed or canon in routed:
                 continue
             found.append(rel)
     return found
@@ -2977,7 +2992,7 @@ def build_starter(root, *, topic: str = "first-topic",
     # profile's route joins the declared routes with it — the
     # profile renders its route's file too.
     declared_in_tree: tuple[list[Route], list[Profile]] = ([], [])
-    routes_file = root_path / "design/routes.yaml"
+    routes_file = tree_path(root_path, 'design/routes.yaml')
     if routes_file.is_file():
         data, problem = read_routes(routes_file)
         if problem:
@@ -3105,8 +3120,15 @@ def build_starter(root, *, topic: str = "first-topic",
     # re-rendered naming them as left standing, so the tree's
     # own load graph stays truthful about what stands in it
     # (the post-write accounting below reports the same set).
+    # The layout: every canonical design/ and protocol/ path the
+    # starter renders is placed where this tree keeps its folders.
+    authored.setdefault("state/README.md", _state_index())
+    authored = {
+        relocate_rel(root_path, rel): relocate_text(root_path, text)
+        for rel, text in authored.items()
+    }
     standing: set[str] = set()
-    protocol_dir = root_path / "protocol"
+    protocol_dir = tree_path(root_path, 'protocol')
     if protocol_dir.is_dir():
         for pattern in ("route-*.md", "agent-*-setup.md", "operator-*.md"):
             for path in sorted(protocol_dir.glob(pattern)):
@@ -3114,7 +3136,7 @@ def build_starter(root, *, topic: str = "first-topic",
                 if rel not in authored:
                     standing.add(rel)
         if not plan.cloud and (protocol_dir / "refactorer.md").is_file():
-            standing.add("protocol/refactorer.md")
+            standing.add(relocate_rel(root_path, "protocol/refactorer.md"))
         # Module docs an earlier selection laid down that this
         # plan does not render — a module deselected, or (issue
         # #556) a scenario change to a profile that does not
@@ -3124,7 +3146,7 @@ def build_starter(root, *, topic: str = "first-topic",
         # check over rows it dropped.
         for path in sorted(protocol_dir.glob("*.md")):
             rel = _rel(root_path, path)
-            if rel not in authored and _is_starter_path(rel):
+            if rel not in authored and _is_starter_path(canonical_rel(root_path, rel)):
                 standing.add(rel)
     for profile in declared_in_tree[1]:
         for path, _what in profile.files:
@@ -3135,7 +3157,7 @@ def build_starter(root, *, topic: str = "first-topic",
     if standing:
         plan.standing = tuple(sorted(standing))
         authored["protocol/README.md"] = _protocol_index(plan)
-    section = _agents_section(plan)
+    section = relocate_text(root_path, _agents_section(plan))
 
     # An existing corpus the starter did not write: classify
     # first (the #139 migration rule). The starter's own files
@@ -3192,7 +3214,10 @@ def build_starter(root, *, topic: str = "first-topic",
     # left byte-for-byte as it stands; an absent one joins the
     # write set. They never conflict, and --force does not
     # reach them.
-    create_once = _create_once_files(plan)
+    create_once = {
+        relocate_rel(root_path, rel): relocate_text(root_path, text)
+        for rel, text in _create_once_files(plan).items()
+    }
     create_once_present: list[str] = []
     for rel, text in sorted(create_once.items()):
         if (root_path / rel).is_file():
@@ -3231,7 +3256,7 @@ def build_starter(root, *, topic: str = "first-topic",
             "<What this project is, in the owner's words. The "
             "starter does not guess; this paragraph is the owner's "
             "to write. The plan below is generated from "
-            "design/roadmap.yaml.>\n"
+            + relocate_rel(root_path, "design/roadmap.yaml") + ".>\n"
             "\n"
             "## Progress\n"
             "\n"
@@ -3411,7 +3436,7 @@ def build_starter(root, *, topic: str = "first-topic",
     # starter. (The declaration-vs-files audit is slice S3's
     # drift check; this is the lay-down's own accounting.)
     leftovers: set[str] = set()
-    protocol_dir = root_path / "protocol"
+    protocol_dir = tree_path(root_path, 'protocol')
     if protocol_dir.is_dir():
         for pattern in ("route-*.md", "agent-*-setup.md", "operator-*.md"):
             for path in sorted(protocol_dir.glob(pattern)):
@@ -3422,7 +3447,7 @@ def build_starter(root, *, topic: str = "first-topic",
             leftovers.add("protocol/refactorer.md")
         for path in sorted(protocol_dir.glob("*.md")):
             rel = _rel(root_path, path)
-            if rel not in authored and _is_starter_path(rel):
+            if rel not in authored and _is_starter_path(canonical_rel(root_path, rel)):
                 leftovers.add(rel)
     for profile in declared_in_tree[1]:
         for path, _what in profile.files:
@@ -3440,7 +3465,7 @@ def build_starter(root, *, topic: str = "first-topic",
     # ---- the generated surfaces, through their owning commands --------
     generated: list[str] = []
     gen_failures: list[str] = []
-    if not (root_path / "design/roadmap.yaml").is_file():
+    if not (tree_path(root_path, 'design/roadmap.yaml')).is_file():
         argv = ["doc", "roadmap", "init", "--root", str(root_path)]
         if roadmap_mode != "milestones":
             argv += ["--mode", roadmap_mode]
@@ -3454,7 +3479,7 @@ def build_starter(root, *, topic: str = "first-topic",
         generated.append("ROADMAP.md + roadmap-badge.json + the README block (doc roadmap render)")
     else:
         gen_failures.append(f"doc roadmap render: {_result_line(glines)}")
-    if not (root_path / "design/tasks").is_dir():
+    if not (tree_path(root_path, 'design/tasks')).is_dir():
         code, glines = _run_cli([
             "doc", "task", "new",
             "--id", STARTER_TASK_ID, "--owner", "docs",
@@ -3704,7 +3729,7 @@ def classify_tree(root) -> Found:
     if not root_path.is_dir():
         return _missing_root(root_path, "a tree to classify")
     data: dict = {}
-    routes_path = root_path / "design/routes.yaml"
+    routes_path = tree_path(root_path, 'design/routes.yaml')
     if routes_path.is_file():
         data, problem = read_routes(routes_path)
         if problem:
@@ -3718,16 +3743,16 @@ def classify_tree(root) -> Found:
     counts: dict[str, int] = {}
     total = 0
     for folder in ("design", "protocol"):
-        base = root_path / folder
+        base = tree_path(root_path, folder)
         if not base.is_dir():
             continue
         for path in sorted(base.rglob("*.md")):
             rel = _rel(root_path, path)
-            if rel.startswith(CORPUS_EXEMPT_PREFIXES):
+            if canonical_rel(root_path, rel).startswith(CORPUS_EXEMPT_PREFIXES):
                 continue
             total += 1
             status = _header_status(path.read_text(encoding="utf-8", errors="replace"))
-            cls, dest = _classify_doc(rel, status)
+            cls, dest = _classify_doc(canonical_rel(root_path, rel), status)
             key = cls.split(" ")[0]
             counts[key] = counts.get(key, 0) + 1
             role = ", ".join(roles.get(rel, ["unrouted"]))

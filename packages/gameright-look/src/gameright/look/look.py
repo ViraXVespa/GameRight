@@ -55,6 +55,7 @@ from gameright.core.found import (
     read_routes,
     routes_jobs,
 )
+from gameright.core.doclayout import tree_path
 
 
 # xref: at or below this many hits they print directly; above it the
@@ -440,7 +441,7 @@ def route_card(
     gates: bool = False,
 ) -> Found:
     """Print one door or job card from design/routes.yaml."""
-    routes_path = root / "design" / "routes.yaml"
+    routes_path = tree_path(root, 'design') / "routes.yaml"
     if not root.is_dir():
         return _missing_root(root, "a route card")
     if not routes_path.exists():
