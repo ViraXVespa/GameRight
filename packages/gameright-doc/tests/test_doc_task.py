@@ -6,7 +6,7 @@ from gameright.doc.tasks import build_task
 from dockit import TASKS_README, TaskCase
 from task_lifecycle import TaskLifecycleCases
 from task_refusals import TaskRefusalsCases
-from task_owners import TaskOwnersCases
+from ownerscases import TaskOwnersCases
 from task_index import TaskIndexCases
 
 
