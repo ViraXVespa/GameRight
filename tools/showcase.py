@@ -48,6 +48,7 @@ Usage:
 
     python3 tools/showcase.py            rewrite site/
     python3 tools/showcase.py --check    RESULT FAIL if site/ is stale
+    python3 tools/showcase.py --root DIR   use DIR as the repo root instead of this tree
 
 Output is deterministic (catalog order, no timestamps), stdlib-only,
 and ends in the house RESULT grammar. The site is plain static

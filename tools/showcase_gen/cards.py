@@ -12,7 +12,7 @@ def command_package(dept: dict, framing_cmd: dict) -> str:
     Godot halves of look and prove, core's commands inside the doc
     and prove groups) carries its own ``package`` in its framing
     entry. The declared mapping is pinned against entry-point
-    discovery in tests/test_showcase.py — the same discipline core's
+    discovery in the showcase tests — the same discipline core's
     GROUP_PROVIDERS lives under — because this generator also runs
     where no toolset is installed (the Pages workflow regenerates
     the site with a bare python3).
