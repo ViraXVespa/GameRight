@@ -33,4 +33,4 @@ excludes = [
 name = "the banned word family"
 needles = [["den", "ominat"]]
 replacements = ["name", "names", "named", "naming"]
-reports = ["packages/*/tests/*", "docs/signal.md"]
+reports = ["packages/*/tests/*", "docs/signal.md", "docs/signal/*.md"]

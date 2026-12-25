@@ -1,0 +1,52 @@
+## The lint group: `gameright lint <split|move|requal|blanks|about>`
+
+The demo's `lint.py` writer commands — the code-hygiene tools that
+restructure GDScript — rebuilt as registry commands. They fit no
+phase group (prove verifies and never mutates; doc writes documents,
+not code), so, following the media precedent, they have a group of
+their own. The demo's read-only lint reports are not
+here: dupes and unused live in the godot-qa kit folded into this
+toolset (see the end of this page); hostify was not ported.
+
+```
+gameright lint split scripts/graphics/light_stamp.gd --plan plan.json --root ~/path/to/game-repo
+gameright lint move --stem gear_board --from-dir scripts/ui --to-dir scripts/ui/gear_board --root ~/path/to/game-repo
+gameright lint requal scripts/x.gd --check --root ~/path/to/game-repo
+gameright lint blanks --root ~/path/to/game-repo
+```
+
+`--root` is the tree to work in; for `split` and `requal` it defaults
+to the target file's project (found by walking up to project.godot).
+
+- `split <file> [--plan plan.json]` — split a script into a facade
+  plus helpers in its cluster folder (`<stem>/`, trimmed names): the
+  plan maps helper key -> the funcs/consts/vars to move. Instance
+  funcs move too, rewritten host-first (`host.` for facade members
+  and Node builtins); the facade keeps one-line delegates for public
+  and externally-called funcs. Without `--plan`, the file's items
+  are listed with sizes and outside callers.
+- `move` — move or rename a facade cluster (`--stem/--from-dir/
+  --to-dir`, `--files`, `--plan`, or `--map` for exact renames) with
+  `git mv` and rewrite every reference in one pass (exact `res://`
+  and bare paths, plus bare old basenames for renames). `.uid`
+  sidecars follow; `--wrapper` leaves a one-line wrapper at each old
+  path; the run report lands in the tree's `_logs/move-cluster/`,
+  readable by `gameright look summary move-cluster`.
+- `requal <file>` — qualify names that moved to helper modules:
+  bare uses become `Mod.name` (code only; comment/string matches are
+  listed, `--all` rewrites them too; `--sym NAME=Mod` skips the auto
+  lookup). `--check` also reports BAD-CALLER rows — callers of names
+  the file defined at git HEAD and no longer defines.
+- `blanks [--path P ...] [--ext md,py,gd]` — collapse consecutive
+  blank lines to one. BOM and line endings are kept; blank runs
+  inside triple-quoted strings and markdown fences are content and
+  kept; changelogs and history files are skipped.
+
+Safety, at the doc-patch bar and above: every refusal happens
+before a byte is written (a bad plan, a destination that exists, a
+move whose references would dangle — the residual scan runs on the
+in-memory post-move tree, where the demo could only report after
+moving). Writes are staged with rollback: if a write fails midway,
+or a split's result fails the post-write `gd-load` compile check,
+the originals are restored. `--dry-run` runs the full check
+pipeline and writes nothing; no-op runs report `changed=0`.

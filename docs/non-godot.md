@@ -111,7 +111,7 @@ and what they read is documents, not engine files:
 - **`protocol/`** — the project's working rules (procedures,
   checklists, standing discipline), one folder of the
   prescribed layout in
-  [doc.md](doc.md#the-design-documentation-system) (carried
+  [doc.md](doc/design-documentation-system.md#the-design-documentation-system) (carried
   in GameRight 0.1.6 and later; older releases prescribe
   `design/` only). No generic
   command reads it; it is part of the layout a project adopts,
@@ -127,7 +127,7 @@ path.
 
 Adopting *fully* — every surface, held by the checks — has a
 prescribed shape on this path too:
-[adopting.md](adopting.md#full-setup-for-a-non-godot-python-package-project)
+[adopting.md](adopting/full-setup-non-godot.md#full-setup-for-a-non-godot-python-package-project)
 defines the full tier for a Python-package project — the
 `code_roots` declaration standing in for any layout move
 (a packaged layout is never moved to suit the checkers),
