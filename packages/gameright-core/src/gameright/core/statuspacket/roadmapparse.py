@@ -37,7 +37,7 @@ from .citations import _citations, _derived_status, _stands_ahead
 # toolset, so the rule is mirrored here — and the mirror is
 # pinned, not trusted: gameright-doc's test suite runs shared
 # roadmap fixtures through both readers and asserts the same
-# derived counts (test_roadmap_packet_parity.py). The field
+# derived counts (the roadmap packet parity suite). The field
 # sets below are part of the mirror and pinned the same way:
 # the parity suite asserts them equal to the schema's own sets
 # in gameright.doc.roadmap (ITEM_KEYS, the group keys, the top
