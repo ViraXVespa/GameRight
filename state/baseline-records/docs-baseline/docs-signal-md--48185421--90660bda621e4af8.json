@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "docs/signal.md"
+  },
+  "after": [
+    "460a7d53ea210fd7705c586c14d90e507d04fc2916c4f0644de5c0bfa66c8ef3"
+  ],
+  "entry": null
+}
