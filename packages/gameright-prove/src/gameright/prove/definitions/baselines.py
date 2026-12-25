@@ -1,0 +1,33 @@
+"""The prove command definitions: baselines."""
+
+from __future__ import annotations
+
+from gameright.core.registry import Arg, Command, Registry
+
+from gameright.core.definitions import register_about
+
+prove_root = Arg(
+    "root",
+    help="Tree to check (default: the project tree the working directory is in).",
+)
+
+
+def register_baselines(registry: Registry) -> None:
+    registry.register(
+        Command(
+            name="baselines",
+            group="prove",
+            help="Judge a tree's standing prove size baselines in one read (issue #725): for each baseline that stands — file-cap's, docs-size's (judged under the tree's prove-ruleset tiers) and script-cap's — run the owning check's own judgement and classify every entry: CURRENT (stands as recorded), BANKABLE (shrunk or vanished, none grew; a plain re-save banks them), RAISE (grew or unrecorded; a re-save refuses them without the raise pair), DEFECT (the check could not judge), UNJUDGED (the check examined nothing, or its toolset is not installed — named, never acquitted). With --save, perform the protocol: bankable baselines are re-saved through each owning check's own save, raise baselines only under --allow-raise/--raise-issue (without the pair the owning save runs so its own refusal is the report), and every saved baseline is re-judged before it is called banked. With --save --landing-with REF the saves are landing derivations (issue #735): every judged baseline — even one whose working copy the merge left unreadable — is re-derived from the merged tree against the union of the two landings' recorded claims, on the ordinary landing path; beyond-claim growth refuses without the raise pair, or is recorded on its entries under it. A tree with no standing baselines is an INFO, never a vacuous PASS. A growth ledger (design/baseline-growth.json, issue #760) declared by the tree adds two modes, each its own act: --ledger-base REF judges it against the ref; --assemble-ledger REF assembles its records at landing. No ledger, nothing owed.",
+            handler="gameright.prove.baselinecmd:baselines_cmd",
+            args=(
+                prove_root,
+                Arg("save", kind="flag", help="Also perform the re-saves: bank what is bankable through each owning check's own save, and re-judge every saved baseline before calling it banked."),
+                Arg("landing-with", help="With --save: derive every judged baseline at landing instead of re-saving it (issue #735) — the named ref is the incoming side of the merge (a branch, origin/main, MERGE_HEAD while a merge stands uncommitted); each baseline is recomputed from the merged tree's measurements judged against the union of the two landings' recorded claims through its owning check's own save, verified idempotent before it writes, and re-judged before it is called banked. The ordinary landing path for the size baselines: a committed baseline differing from the derivation is the machinery's input, not the landing's defect."),
+                Arg("render", kind="flag", help="With --save --landing-with: the derivation as a render invokes it (issue #1943) — the generated-surfaces render's form. A member whose owning check's gate the tree's prove ruleset stands down (gate: off) and whose derivation refuses on the raise alone is reported as a measurement in the read's gate_off form: nothing is written, the composed surface stands as the committed one stands, and the member reads measured, never refused. A defect or an unjudged member still fails, and a member whose gate stands on refuses as the save act refuses."),
+                Arg("allow-raise", help="With --save: authorise a raise baseline's upward moves as deliberate; the reason is recorded on each raised entry beside its --raise-issue."),
+                Arg("raise-issue", help="With --allow-raise: the issue authorising the deliberate raise, in the form #1234; recorded on each raised entry."),
+                Arg("ledger-base", help="Judge the standing growth ledger (design/baseline-growth.json) against this git ref (issue #760): every upward baseline move since the ref must be covered by the ledger records added since the ref, chaining byte-exact from the value at the ref to the standing value; a record added with no move under it fails, and the records standing at the ref are append-only. A tree carrying no ledger owes nothing."),
+                Arg("assemble-ledger", help="Assemble the growth ledger's records at landing against this git ref (issue #760) — the merge base the landing is read off: for every upward baseline move no standing record names, assemble the record from the verified move (baseline, path, from, to read off the ref and the standing tree) and the authored half (reason, issue) standing on the landed entry's raise records, and append it to design/baseline-growth.json. A move whose entry carries no covering record refuses the assembly, as does a standing record the adjudication refuses; nothing is written on a refusal. A tree carrying no ledger assembles nothing."),
+            ),
+        )
+    )

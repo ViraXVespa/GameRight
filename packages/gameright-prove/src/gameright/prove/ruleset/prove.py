@@ -1,0 +1,150 @@
+from __future__ import annotations
+from pathlib import Path
+from gameright.core.found import Found, _subset_scan_problem, parse_routes
+from gameright.core.doclayout import tree_path
+from .vocabulary import DEFAULT_PROVE_RULES, PROVE_CHECK_NAMES, PROVE_RULES_FILE
+from .rules import _prove_rules_problem
+from .entry import _rules_entry
+
+
+def gate_off(root: Path, name: str) -> bool:
+    """Whether the tree's ruleset stands check ``name``'s gate
+    down (issue #1751): the entry's declared `gate: off`, read
+    through the one ruleset reader. A tree with no ruleset
+    stands no gate down, and a ruleset that cannot be read
+    stands none down either — the declaration must read clean
+    to take a gate off, so a broken declaration fails toward
+    blocking, never toward silence (the umbrella refuses over
+    an unreadable ruleset outright; the standalone surfaces
+    that consult this helper keep their standing verdicts
+    and simply never stand a gate down they cannot read)."""
+    if name in SIZE_CHECKS:
+        from ..surfacegate import surface_enforces
+
+        enforces = surface_enforces(Path(root))
+        if enforces is not None:
+            # Per-surface enforcement (issue #1942): the
+            # surface_config declaration decides, and the
+            # tree-wide gate key stands only where no
+            # surface_config is declared.
+            return not enforces
+    rules, problem = prove_ruleset(root)
+    if problem or rules is None:
+        return False
+    entry = rules.get(name)
+    return bool(entry and entry.get("gate") == "off")
+
+
+SIZE_CHECKS = ("file-cap", "docs-size", "script-cap")
+
+
+def measured_not_blocking(found: Found, name: str) -> Found:
+    """``found`` with check ``name``'s gate stood down (issue
+    #1751): the check's lines stand whole — the measurement
+    is the record — and a closing line names the
+    configuration that stands the gate down, so the green
+    reads as off-by-configuration, never as a pass the check
+    earned or a failure skipped by hand. The status becomes
+    PASS and the fields carry the measured verdict beside
+    the gate's state. A found that did not fail stands as it
+    is: there is no failure for the gate to stand down. A
+    refusal stands as it is too: an ``error`` field means
+    the instrument never judged, and the setting stands
+    down size verdicts, not the instrument — a check that
+    cannot judge at all still fails."""
+    if found.status != "FAIL" or "error" in found.fields:
+        return found
+    return Found(
+        lines=[
+            *found.lines,
+            f"{name}: the failure above is measured, not "
+            f"blocking — the tree's prove ruleset declares "
+            f"gate: off for {name} ({PROVE_RULES_FILE}), so "
+            "the check stands off by configuration, not "
+            "skipped by hand; its measurements stand as "
+            "reported.",
+        ],
+        status="PASS",
+        fields={**found.fields, "gate": "off", "measured_status": "FAIL"},
+    )
+
+
+def prove_ruleset(root: Path) -> tuple[dict | None, str]:
+    """(ruleset, problem) for a tree's design/prove_rules.yaml.
+
+    The ruleset is the default ruleset with the file's per-check
+    overrides merged over it, keyed by check name; each entry is
+    {enabled, when, classes, limit, tiers, allow, always,
+    components, baseline_base, change_base, gate} (when/limit/
+    baseline_base/change_base
+    None when the check or the file does not set them; gate is
+    the check's gate state, "on" unless a size check (docs-size
+    / file-cap / script-cap) declares `gate: off` (issue
+    #1751) — off leaves the check measuring and reporting in
+    full and takes only its power to fail a run; tiers is
+    docs-size's declared tier tuple, empty when undeclared;
+    allow is diff-drift's confessed file|symbol pairs, empty
+    when undeclared; always is the check's always-run
+    stated form, False unless the tree declares it — issue
+    #747; components is docs-size's declared
+    component tuple for the component tier, empty when
+    undeclared; baseline_base is the ref a baseline check
+    (docs-size / file-cap / script-cap) judges its standing
+    baseline against, declared per check (issue #828), None
+    when undeclared; change_base is the ref a baseline check
+    judges the change against, declared per check (issue
+    #873), None when undeclared). ruleset is None
+    when the tree
+    carries no ruleset file — the umbrella then runs the defaults
+    with exactly its long-standing behaviour and output. A present
+    but unreadable or malformed file gives ruleset None and a
+    plain-words problem: the umbrella refuses over it rather than
+    run a selection the tree did not declare."""
+    path = tree_path(root, PROVE_RULES_FILE)
+    if not path.exists():
+        return None, ""
+    if not path.is_file():
+        return None, f"{PROVE_RULES_FILE} is a directory, not a file: no rules were read"
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        return None, f"{PROVE_RULES_FILE} cannot be read: {exc.strerror or exc}"
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return None, f"{PROVE_RULES_FILE} is not readable UTF-8 text"
+    problem = _prove_rules_problem(text)
+    if problem:
+        return None, f"{PROVE_RULES_FILE} is not readable prove rules: {problem}"
+    data = parse_routes(text)
+    for key in data:
+        if key != "checks":
+            return None, (
+                f"{PROVE_RULES_FILE}: the top level declares {key!r} "
+                "— the only top-level key is 'checks', the mapping "
+                "of check names to their settings"
+            )
+    checks = data.get("checks")
+    if not isinstance(checks, dict):
+        return None, (
+            f"{PROVE_RULES_FILE}: 'checks' is "
+            f"{checks!r}, not a mapping of check names to settings"
+            if "checks" in data
+            else f"{PROVE_RULES_FILE}: no 'checks' mapping — the "
+            "ruleset declares its checks under a top-level 'checks:' "
+            "mapping of check names to their settings"
+        )
+    merged: dict[str, dict] = {}
+    for name in PROVE_CHECK_NAMES:
+        entry, problem = _rules_entry(name, checks.get(name, {}))
+        if problem:
+            return None, problem
+        merged[name] = entry
+    for name in checks:
+        if name not in DEFAULT_PROVE_RULES:
+            return None, (
+                f"{PROVE_RULES_FILE}: 'checks' names {name!r}, which "
+                "is not a prove check (the checks are "
+                f"{', '.join(PROVE_CHECK_NAMES)})"
+            )
+    return merged, ""

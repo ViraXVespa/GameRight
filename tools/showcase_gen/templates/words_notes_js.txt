@@ -1,0 +1,12 @@
+{
+    "1": { kicker: "Edit note 1 · the colour",
+      text: "The Author’s text stands in magenta — #FF00FF — on the Author’s direction, 2026-12-20." },
+    "2": { kicker: "Edit note 2 · the naming",
+      text: "Through the tale’s narration, the Author’s pronouns are replaced with “the Author”, and “main” is named “Main Chat” — on the Author’s direction, 2026-12-20. Quotations and the accounts keep their own words." },
+    "3": { kicker: "Edit note 3 · the rework",
+      text: "This tale first opened on December 19, and its first and last chapters were one event. On the Author’s findings, 2026-12-20, it is reworked: it opens at the founding ask itself, the December 19 direction stands in its own place, and tonight’s handover stands as its latest chapter." },
+    "4": { kicker: "Edit note 4 · her account, tonight",
+      text: "This account was added after the tale stood reworked: the Author stated the design philosophy in the Marketing chat on 2026-12-20. It stands in the Author’s own words; the narration around it is unchanged." },
+    "5": { kicker: "Edit note 5 · the founding, corrected",
+      text: "This chapter first reported the founding ask’s words lost, on a completed dig. The house’s audit programme found them the same evening, in the main chat’s own transcript; the chapter is rebuilt on the ask itself. The dig’s corrected result stands in the landing record on this page’s issue — corrected, not erased." }
+  }

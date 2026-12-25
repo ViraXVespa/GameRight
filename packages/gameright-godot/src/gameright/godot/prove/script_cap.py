@@ -4,7 +4,7 @@ from gameright.core.found import Found
 from gameright.prove.baselines import _baseline_fields, _baseline_lines, _baseline_split, _change_baseline_lines, _change_dupe_baseline_lines, _dupe_baseline_fields, _dupe_baseline_lines, _dupe_split
 from .files import SCRIPT_CAP_BYTES
 from .measure import _script_cap_measure
-from .change_base import _script_cap_change_base
+from .capbase import _script_cap_change_base
 from .save import _script_cap_save
 from .recorded import _script_cap_recorded
 

@@ -1,6 +1,6 @@
 """baselines — the registry handler (issue #735).
 
-Split out of baselinereport.py along the command seam: the
+Split out of baselinereport/ along the command seam: the
 report and save live there; this module is the boundary —
 the raise pair validated in the #472 shape (a pair, and
 only with --save; a half-pair refuses before any write),

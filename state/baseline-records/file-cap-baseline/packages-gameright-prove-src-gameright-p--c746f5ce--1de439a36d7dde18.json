@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/docssize.py"
+  },
+  "after": [
+    "1538e16328527f1a25203f395541a6df147774683a88186a01aa2fa3f296d5be"
+  ],
+  "entry": null
+}
