@@ -26,7 +26,7 @@ from gameright.doc import codemap, roadmap as roadmap_mod
 from gameright.doc.roadmap import board_read as board_read_mod
 from gameright.doc import roadmap_doors
 
-from test_roadmap import TreeCase, gh_issue
+from roadmapkit import TreeCase, gh_issue
 from test_roadmap_labels import M1
 from test_roadmap_rows import CODEMAP, RowsGh, view
 

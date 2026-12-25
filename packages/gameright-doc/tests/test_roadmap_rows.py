@@ -27,7 +27,7 @@ from gameright.doc import codemap, roadmap as roadmap_mod
 from gameright.doc.roadmap import board_read as board_read_mod
 from gameright.doc import roadmap_rows
 
-from test_roadmap import FakeGh, TreeCase, gh_issue
+from roadmapkit import FakeGh, TreeCase, gh_issue
 from test_roadmap_labels import M1, SweepGh
 
 
