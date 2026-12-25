@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "path": "docs/prove.md"
+  },
+  "after": [
+    "8b0b1f4e681418298a8b79ca9947dc2787c7de160098ddeb8030cecb3e4229b9"
+  ],
+  "entry": {
+    "path": "docs/prove.md",
+    "bytes": 82398,
+    "raises": [
+      {
+        "from": null,
+        "to": 82400,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

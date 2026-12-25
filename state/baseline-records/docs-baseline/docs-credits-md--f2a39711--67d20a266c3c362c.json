@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "docs/credits.md"
+  },
+  "after": [
+    "9bb860fbc7fb9c6da001b1666a88e73df91ac1d125aa50411bf11e0299fb9058"
+  ],
+  "entry": null
+}

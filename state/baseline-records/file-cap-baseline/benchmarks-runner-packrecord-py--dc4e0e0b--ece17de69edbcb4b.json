@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "benchmarks/runner/packrecord.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "benchmarks/runner/packrecord.py",
+    "bytes": 28064,
+    "raises": [
+      {
+        "from": null,
+        "to": 28064,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

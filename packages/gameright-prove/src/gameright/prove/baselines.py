@@ -64,6 +64,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import baselinerecords
+from .trackedfiles import drop_uncarried
 
 
 # --------------------------------------------------------------------------
@@ -106,6 +107,8 @@ def _standing_payload(root: Path, rel: str) -> tuple[list | None, str]:
     if not baselinerecords.records_stand(root, rel):
         return None, ""
     payload, _heads, problem = baselinerecords.fold_baseline(root, rel)
+    if payload is not None and not problem:
+        payload = drop_uncarried(root, payload)
     return payload, problem
 
 

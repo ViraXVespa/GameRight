@@ -5,6 +5,6 @@ from pathlib import Path
 
 def _template(name: str) -> str:
     """The template text stored in templates/<name>, byte for byte."""
-    return (Path(__file__).resolve().parent / "templates" / name).read_text(
-        encoding="utf-8", newline=""
-    )
+    path = Path(__file__).resolve().parent / "templates" / name
+    with path.open(encoding="utf-8", newline="") as handle:
+        return handle.read()
