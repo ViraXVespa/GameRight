@@ -52,6 +52,7 @@ sys.path.insert(
 from gameright.core import found, statuspacket
 from gameright.core.statuspacket import roadmap_summary
 from gameright.doc import roadmap as roadmap_mod
+from gameright.doc.roadmap import board_read as board_read_mod
 from gameright.doc.roadmap import parse_roadmap
 
 TODAY = date(2026, 1, 16)
@@ -102,7 +103,7 @@ def doc_verdict(source, board):
     rm = parse_roadmap(source)
     with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
         found, "_gh", FakeGh(board)
-    ), mock.patch.object(roadmap_mod, "_gh_on_path", lambda: True):
+    ), mock.patch.object(board_read_mod, "_gh_on_path", lambda: True):
         d = roadmap_mod._derive(Path(tmp), rm, {"repo": "Owner/Repo"})
     eff = d.rm
     done, total = roadmap_mod._counts(eff.counted_items())

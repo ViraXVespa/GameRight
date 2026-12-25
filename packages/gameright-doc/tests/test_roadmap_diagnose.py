@@ -17,6 +17,7 @@ from unittest import mock
 
 import gameright.core.found as found_mod
 import gameright.doc.roadmap as roadmap_mod
+from gameright.doc.roadmap import board_read as board_read_mod
 from gameright.doc.roadmap import build_roadmap
 
 README = "# Demo\n\n<!-- roadmap:begin -->\n<!-- roadmap:end -->\n"
@@ -117,12 +118,12 @@ class DiagnoseCase(unittest.TestCase):
         opts.setdefault("repo", "Owner/Repo")
         with mock.patch.object(
             found_mod, "_gh", derive_gh()
-        ), mock.patch.object(roadmap_mod, "_gh_on_path", lambda: True):
+        ), mock.patch.object(board_read_mod, "_gh_on_path", lambda: True):
             return self.roadmap(action, **opts)
 
     def run_offline(self, action, **opts):
         opts.setdefault("repo", "Owner/Repo")
-        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+        with mock.patch.object(board_read_mod, "_gh_on_path", lambda: False):
             return self.roadmap(action, **opts)
 
     def tree_bytes(self):
@@ -369,7 +370,7 @@ class DerivedDiagnoseTests(DiagnoseCase):
         opts.setdefault("repo", "Owner/Repo")
         with mock.patch.object(
             found_mod, "_gh", ahead_gh()
-        ), mock.patch.object(roadmap_mod, "_gh_on_path", lambda: True):
+        ), mock.patch.object(board_read_mod, "_gh_on_path", lambda: True):
             return self.roadmap(action, **opts)
 
     def test_the_two_classes_are_named_distinctly(self):

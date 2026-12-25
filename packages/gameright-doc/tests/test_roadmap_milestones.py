@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / 
 
 from gameright.core import found as found_mod
 from gameright.doc import roadmap as roadmap_mod
+from gameright.doc.roadmap import board_read as board_read_mod
 from gameright.doc import roadmap_milestones as rm_ms
 from gameright.doc.roadmap import build_roadmap
 
@@ -266,7 +267,7 @@ class MilestonesCase(unittest.TestCase):
     def run_action(self, gh, action="milestones", **opts):
         opts.setdefault("repo", "Owner/Repo")
         with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
+            board_read_mod, "_gh_on_path", lambda: True
         ):
             return build_roadmap(self.root, action, opts)
 

@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / 
 
 from gameright.core import found as found_mod
 from gameright.doc import roadmap as roadmap_mod
+from gameright.doc.roadmap import board_read as board_read_mod
 from gameright.doc import roadmap_labels
 
 from test_roadmap import FakeGh, TreeCase, gh_issue
@@ -249,7 +250,7 @@ class LabelSurfaceTests(TreeCase):
     def run_action(self, action, gh, **opts):
         opts.setdefault("repo", "Owner/Repo")
         with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
+            board_read_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap(action, **opts)
 

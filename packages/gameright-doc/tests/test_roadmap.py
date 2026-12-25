@@ -23,6 +23,7 @@ from gameright.core import found as found_mod
 from gameright.core.registry import Registry
 from gameright.doc import definitions as doc_definitions
 from gameright.doc import roadmap as roadmap_mod
+from gameright.doc.roadmap import board_read as board_read_mod
 from gameright.doc.roadmap import (
     badge_text,
     build_roadmap,
@@ -170,21 +171,21 @@ class TreeCase(unittest.TestCase):
     def run_issues(self, gh, **opts):
         opts.setdefault("repo", "Owner/Repo")
         with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
+            board_read_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap("issues", **opts)
 
     def run_sync(self, gh, **opts):
         opts.setdefault("repo", "Owner/Repo")
         with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
+            board_read_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap("sync", **opts)
 
     def run_render(self, gh, **opts):
         opts.setdefault("repo", "Owner/Repo")
         with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
+            board_read_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap("render", **opts)
 
@@ -1421,7 +1422,7 @@ class ComposedReadTests(TreeCase):
             "board_records_out", str(self.root / "snap.json")
         )
         with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
+            board_read_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap("capture", **opts)
 
@@ -1827,7 +1828,7 @@ class DriftReadTests(TreeCase):
         )
 
     def test_missing_gh_degrades_to_info(self):
-        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+        with mock.patch.object(board_read_mod, "_gh_on_path", lambda: False):
             found = self.roadmap("issues", repo="Owner/Repo")
         self.assertEqual(found.status, "INFO")
         self.assertIn("not on PATH", found.lines[0])
@@ -1855,9 +1856,9 @@ class DriftReadTests(TreeCase):
     def test_repo_inferred_from_origin(self):
         gh = clean_gh()
         with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
+            board_read_mod, "_gh_on_path", lambda: True
         ), mock.patch.object(
-            roadmap_mod, "_git",
+            board_read_mod, "_git",
             lambda root, *a: (0, "git@github.com:Owner/Repo.git\n", ""),
         ):
             found = self.roadmap("issues")
@@ -1877,7 +1878,7 @@ class DriftReadTests(TreeCase):
 
     def test_no_origin_and_no_repo_is_info(self):
         with mock.patch.object(
-            roadmap_mod, "_git", lambda root, *a: (1, "", "")
+            board_read_mod, "_git", lambda root, *a: (1, "", "")
         ):
             found = self.roadmap("issues")
         self.assertEqual(found.status, "INFO")
@@ -1891,13 +1892,13 @@ class DriftReadTests(TreeCase):
             ("ssh://git@github.com/ViraXVespa/GameRight.git", "ViraXVespa/GameRight"),
         ]:
             with mock.patch.object(
-                roadmap_mod, "_git", lambda root, *a, u=url: (0, u + "\n", "")
+                board_read_mod, "_git", lambda root, *a, u=url: (0, u + "\n", "")
             ):
                 self.assertEqual(
                     roadmap_mod._repo_from_origin(self.root), want, url
                 )
         with mock.patch.object(
-            roadmap_mod, "_git",
+            board_read_mod, "_git",
             lambda root, *a: (0, "https://gitlab.com/Owner/Repo.git\n", ""),
         ):
             self.assertIsNone(roadmap_mod._repo_from_origin(self.root))
@@ -2402,7 +2403,7 @@ class SyncTests(TreeCase):
 
     def test_missing_gh_degrades_and_writes_nothing(self):
         before = self.source_text()
-        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+        with mock.patch.object(board_read_mod, "_gh_on_path", lambda: False):
             found = self.roadmap("sync", repo="Owner/Repo")
         self.assertEqual(found.status, "INFO")
         self.assertIn("not on PATH", found.lines[0])
@@ -2432,7 +2433,7 @@ class SyncTests(TreeCase):
     def test_no_origin_and_no_repo_is_info(self):
         before = self.source_text()
         with mock.patch.object(
-            roadmap_mod, "_git", lambda root, *a: (1, "", "")
+            board_read_mod, "_git", lambda root, *a: (1, "", "")
         ):
             found = self.roadmap("sync")
         self.assertEqual(found.status, "INFO")
@@ -2570,7 +2571,7 @@ class IssueCliTests(CliDispatchTests):
             labelled={"milestone:M1": [gh_issue(5, "OPEN", ["milestone:M1"])]}
         )
         with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
+            board_read_mod, "_gh_on_path", lambda: True
         ):
             code, out = self.run_cli(
                 base + ["issues", "--root", str(self.root),
@@ -2603,7 +2604,7 @@ class SyncCliTests(CliDispatchTests):
             }
         )
         with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
+            board_read_mod, "_gh_on_path", lambda: True
         ):
             code, out = self.run_cli(
                 base + ["sync", "--dry-run", "--root", str(self.root),
@@ -2735,7 +2736,7 @@ class DerivationSurfaceTests(TreeCase):
     def run_action(self, action, gh, **opts):
         opts.setdefault("repo", "Owner/Repo")
         with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
+            board_read_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap(action, **opts)
 
@@ -2796,7 +2797,7 @@ class DerivationSurfaceTests(TreeCase):
     def test_check_passes_on_stored_state_artefacts_with_notes(self):
         # Render with the board unreachable: the artefacts carry
         # the stored fallback (open-piece done, landed-piece open).
-        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+        with mock.patch.object(board_read_mod, "_gh_on_path", lambda: False):
             rendered = self.roadmap("render", repo="Owner/Repo")
         self.assertEqual(rendered.status, "PASS")
         self.assertTrue(
@@ -2833,7 +2834,7 @@ class DerivationSurfaceTests(TreeCase):
         # nothing wrong, and no merge or re-render is
         # prescribed: the note names the stored statuses as
         # the lag and the sync bridge as its remedy.
-        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+        with mock.patch.object(board_read_mod, "_gh_on_path", lambda: False):
             self.roadmap("render", repo="Owner/Repo")
         found = self.run_action("check", derive_gh())
         self.assertEqual(found.status, "PASS")
@@ -2880,7 +2881,7 @@ class DerivationSurfaceTests(TreeCase):
         # the two causes cannot be told apart, so the
         # regeneration note stays plain and states its
         # basis — source-state, UNMEASURED against the board.
-        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+        with mock.patch.object(board_read_mod, "_gh_on_path", lambda: False):
             self.roadmap("render", repo="Owner/Repo")
             doc_path = self.root / "ROADMAP.md"
             doc_path.write_text(
@@ -2901,7 +2902,7 @@ class DerivationSurfaceTests(TreeCase):
         self.assertIn("UNMEASURED against the board", joined)
 
     def test_gh_unavailable_degrades_check_to_info(self):
-        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+        with mock.patch.object(board_read_mod, "_gh_on_path", lambda: False):
             self.roadmap("render", repo="Owner/Repo")
             found = self.roadmap("check", repo="Owner/Repo")
         self.assertEqual(found.status, "INFO")
@@ -2914,7 +2915,7 @@ class DerivationSurfaceTests(TreeCase):
     def test_unreadable_cited_issue_degrades_the_whole_derivation(self):
         gh = derive_gh()
         del gh.views[14]  # open-piece's issue does not answer
-        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+        with mock.patch.object(board_read_mod, "_gh_on_path", lambda: False):
             self.roadmap("render", repo="Owner/Repo")
         found = self.run_action("check", gh)
         self.assertEqual(found.status, "INFO")
@@ -2942,7 +2943,7 @@ class RenderStoredSyncTests(TreeCase):
     def run_action(self, action, gh, **opts):
         opts.setdefault("repo", "Owner/Repo")
         with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
+            board_read_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap(action, **opts)
 
@@ -3015,7 +3016,7 @@ class RenderStoredSyncTests(TreeCase):
         # stored statuses and finds them in agreement (INFO for
         # the unmeasured derivation, zero problems) — the stale
         # failure this issue records cannot occur.
-        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+        with mock.patch.object(board_read_mod, "_gh_on_path", lambda: False):
             offline = self.roadmap("check", repo="Owner/Repo")
         self.assertEqual(offline.status, "INFO")
         self.assertEqual(offline.fields["problems"], 0)
@@ -3026,7 +3027,7 @@ class RenderStoredSyncTests(TreeCase):
 
     def test_render_sync_stored_offline_brings_nothing_and_names_it(self):
         before = self.source_text()
-        with mock.patch.object(roadmap_mod, "_gh_on_path", lambda: False):
+        with mock.patch.object(board_read_mod, "_gh_on_path", lambda: False):
             found = self.roadmap(
                 "render", repo="Owner/Repo", sync_stored=True
             )
@@ -3212,7 +3213,7 @@ class DerivedStateTests(TreeCase):
     def run_action(self, action, gh, **opts):
         opts.setdefault("repo", "Owner/Repo")
         with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
+            board_read_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap(action, **opts)
 
@@ -3300,7 +3301,7 @@ class DerivedStateTests(TreeCase):
         # stored status the derivation honors, so nothing is
         # behind on its basis either — zero problems, the
         # standing INFO of an unmeasured derivation.
-        with mock.patch.object(roadmap_mod, "_gh_on_path",
+        with mock.patch.object(board_read_mod, "_gh_on_path",
                                lambda: False):
             offline = self.roadmap("check", repo="Owner/Repo")
         self.assertEqual(offline.status, "INFO")
@@ -3598,7 +3599,7 @@ class AlsoCitesSurfaceTests(TreeCase):
     def run_action(self, action, gh, **opts):
         opts.setdefault("repo", "Owner/Repo")
         with mock.patch.object(found_mod, "_gh", gh), mock.patch.object(
-            roadmap_mod, "_gh_on_path", lambda: True
+            board_read_mod, "_gh_on_path", lambda: True
         ):
             return self.roadmap(action, **opts)
 
