@@ -93,11 +93,12 @@ class CheckDoorTests(unittest.TestCase):
         doors = check_doors(routes_join(routes_tree()))
         self.assertEqual(doors["file-cap"], ("prove",))
         self.assertEqual(doors["mcp-parity"], ("prove",))
+        self.assertEqual(doors["word-ban"], ("prove",))
         self.assertEqual(doors["load-graph"], ("prove",))
         self.assertEqual(doors["selftests"], ("prove",))
         self.assertEqual(doors["script-cap"], ("godot", "godot-ship"))
         self.assertEqual(doors["gd-load"], ("godot", "godot-ship"))
-        self.assertEqual(len(doors), 13)
+        self.assertEqual(len(doors), 14)
 
     def test_an_ungoverned_system_stamps_nothing(self):
         doors = check_doors({})

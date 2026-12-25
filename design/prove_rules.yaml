@@ -186,6 +186,12 @@ checks:
     change-base: origin/main
     gate: off
   floor-check:
+  # The banned-word census (issue #1900): a banned form
+  # standing in hand text is a superseded form standing —
+  # the stale class, as diff-stale carries it. The classes
+  # and terrains it judges stand in design/word-ban.toml.
+  word-ban:
+    classes: [stale]
   script-cap:
     change-base: origin/main
     gate: off

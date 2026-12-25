@@ -59,6 +59,7 @@ PROVE_CHECK_NAMES = (
     "gd-load",
     "file-cap",
     "floor-check",
+    "word-ban",
     "load-graph",
     "docs-size",
     "contracts",
@@ -84,6 +85,7 @@ CHECK_SYSTEMS = {
     "gd-load": "gameright-godot",
     "file-cap": "gameright-prove",
     "floor-check": "gameright-prove",
+    "word-ban": "gameright-prove",
     "load-graph": "gameright-prove",
     "docs-size": "gameright-prove",
     "contracts": "gameright-prove",
@@ -118,6 +120,7 @@ CHECK_JOBS = {
     "gd-load": "runtime-gates",
     "file-cap": "static-checks",
     "floor-check": "static-checks",
+    "word-ban": "static-checks",
     "load-graph": "static-checks",
     "docs-size": "static-checks",
     "contracts": "static-checks",
@@ -164,6 +167,7 @@ DEFAULT_PROVE_RULES: dict[str, dict] = {
     "diff-drift": {"classes": ("drift",)},
     "diff-claim": {"classes": ("claim",)},
     "diff-stale": {"classes": ("stale",)},
+    "word-ban": {"classes": ("stale",)},
     "selftests": {"classes": ()},
 }
 

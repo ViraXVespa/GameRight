@@ -166,6 +166,18 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="word-ban",
+            group="prove",
+            help="Census a tree's hand text against the banned word classes it declares (issue #1900): the classes stand in design/word-ban.toml — a name plus needles, each a literal or a list of fragments joined at load, so a public tree carries a class without the literal standing in it. An occurrence in judged text fails; ground a class reports (a standing card's terrain) is censused and printed without failing; the config's excluded terrains (banked records, shipped history, benchmark records, generated surfaces) are never read. A hit names its class and file only, never the string. A tree declaring no classes stands INFO, never a vacuous pass. Reads only.",
+            handler="gameright.prove.prove:word_ban_cmd",
+            args=(
+                prove_root,
+                Arg("config", help="Banned-class config (default: design/word-ban.toml when it stands; a named config that cannot be read judges nothing)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="affected-tests",
             group="prove",
             help="Affected-test selection for adopter CI (issue #844), the coupled form of a tree's tools/affected_tests.py placeholder: select the tests a change set touches, derived from the tree's own import graph and its design/affected.yaml declaration, each selected test named with its derivation. Where the graph is silent the door keying answers (issue #1563): a file no test imports selects the suites of the doors it keys to in design/routes.yaml. A full trigger or an unmapped change selects the whole suite; --pr unions the always-run set and states the run plan at suite grain with its precision figure; --suites-out writes the plan's suites; --misses reads a main full run's failing suites against a range's selection and names the selection misses; --run runs the selection; --guard/--guards and --e2e-needed answer the gates; --emit-ci writes the generated CI workflow.",

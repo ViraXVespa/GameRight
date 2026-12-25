@@ -60,6 +60,7 @@ from .diffsemantics import diff_claim, diff_drift, diff_stale
 from .docssize import docs_size
 from .filecap import file_cap
 from .floorcheck import floor_check
+from .wordban import word_ban
 from .loadgraph import load_graph
 from .ruleset import PROVE_CHECK_NAMES, PROVE_RULES_FILE, prove_ruleset
 from .selftests import _negative_timeout, selftests_run
@@ -273,6 +274,8 @@ def prove_job(
             plan.append((name, file_cap(root, **kw)))
         elif name == "floor-check":
             plan.append((name, floor_check(root)))
+        elif name == "word-ban":
+            plan.append((name, word_ban(root, None)))
         elif name == "load-graph":
             plan.append((name, load_graph(root)))
         elif name == "docs-size":

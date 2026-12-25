@@ -984,14 +984,14 @@ items:
     want: >-
       The GUIP-state step: workers signal their phase on their lifecycle
       emissions; the coarse derivation never names Understand.
-  - id: signal-door-denomination
-    title: "Signaling supply: the door denomination on worker lifecycle emissions"
+  - id: signal-door-naming
+    title: "Signaling supply: the door naming on worker lifecycle emissions"
     pillar: P5
     issue: 1157
     status: done
     group: supply
     want: >-
-      The door denomination on worker lifecycle emissions: the script reader
+      The door naming on worker lifecycle emissions: the script reader
       derives it from a Door: line in the brief's opening block.
   - id: signal-postgres-backend
     title: "Signal journal: Postgres as an optional backend (SQLite stands as the default)"

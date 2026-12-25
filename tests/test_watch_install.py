@@ -13,7 +13,7 @@ Two kinds of specimen stand here:
   resolved value, never a written version); the resolve
   step reads the registry's version metadata; the cached
   environment's record and the cache keys carry their
-  denominated names.
+  stated names.
 - The install step's own shell, extracted from the workflow
   and driven against a shimmed `python3` whose venv plants
   a recording pip: a run record whose cached version
@@ -92,7 +92,7 @@ def plant_cached_venv(work: Path, version: str) -> Path:
 
 
 class WorkflowForm(unittest.TestCase):
-    """The workflow's text carries the denominated form."""
+    """The workflow's text carries the stated form."""
 
     def setUp(self):
         self.text = WORKFLOW.read_text(encoding="utf-8")

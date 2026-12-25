@@ -170,6 +170,7 @@ ACCESS: dict[str, object] = {
     "prove style": "read",
     "prove triage": "read",
     "prove unused": "read",
+    "prove word-ban": "read",  # censuses a tree's hand text against its declared banned classes; reads only
     "prove warnscan": lambda a: bool(_value(a, "save_baseline")),
     # lint — the GDScript hygiene writers; each has a read-only mode.
     "lint about": "read",

@@ -129,6 +129,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+import tomllib
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -497,6 +498,9 @@ class ChangeSet:
     base_entry_texts: dict[str, str] = field(default_factory=dict)  # base
     # entries' raw texts by name, for the deleted entries — a rename's
     # byte-exactness is judged on these, never on the parsed projection
+    banned_classes: tuple = ()  # the tree's declared banned classes
+    # (design/word-ban.toml: needles, replacements), gathered at the
+    # root — the census corrections' carve-out judges against them
     pending_entry_texts: dict[str, str] = field(default_factory=dict)  # the
     # new tree's raw texts by name, for the entry paths the diff adds or
     # modifies — read from the tree whether or not the entry parses
@@ -649,6 +653,105 @@ def _format_only_correction(base_entry: Entry, entry: Entry) -> bool:
         and entry.label == base_entry.label
         and entry.summary == base_entry.summary
         and (base_entry.kind is None or entry.kind == base_entry.kind)
+    )
+
+
+#: One declared banned class, as the correction judgment
+#: reads it: the class's needles (the banned family's
+#: fragments, joined and lowered, as the census's own
+#: loader assembles them) and its declared replacements
+#: — the plain forms a census correction puts in a
+#: banned word's place.
+BannedClass = tuple[tuple[str, ...], tuple[str, ...]]
+
+
+def _load_banned_classes(root: Path) -> tuple[BannedClass, ...]:
+    """The tree's declared banned classes, read from
+    ``design/word-ban.toml`` — the census's own
+    declaration (issue #1900), read here for the one
+    judgment this check borrows from it: whether a
+    standing entry's correction is a census correction.
+    A tree with no declaration, or one this read cannot
+    parse, declares no classes and the judgment never
+    applies: the census's own check owns the
+    declaration's validity, and this read never refuses
+    over it."""
+    path = root / "design" / "word-ban.toml"
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+        return ()
+    classes: list[BannedClass] = []
+    for raw in data.get("class", []):
+        if not isinstance(raw, dict):
+            continue
+        needles: list[str] = []
+        for needle in raw.get("needles", []):
+            if isinstance(needle, str):
+                needles.append(needle.lower())
+            elif isinstance(needle, list):
+                needles.append(
+                    "".join(str(part) for part in needle).lower())
+        replacements = tuple(
+            str(word).lower() for word in raw.get("replacements", []))
+        if needles:
+            classes.append((tuple(needles), replacements))
+    return tuple(classes)
+
+
+def _census_tokens(summary: str, classes: tuple[BannedClass, ...]) -> list[str]:
+    """A summary's tokens under the census judgment:
+    word tokens lowered, minus every token carrying a
+    declared needle and every declared replacement —
+    the vocabulary a census correction is allowed to
+    move. What remains must stand identical between a
+    base entry and its correction, token for token, or
+    the correction moved more than the banned words."""
+    needles = [n for needles_, _ in classes for n in needles_]
+    replacements = {w for _, words in classes for w in words}
+    tokens: list[str] = []
+    for token in re.findall(r"[a-z0-9]+", summary.lower()):
+        if any(needle in token for needle in needles):
+            continue
+        if token in replacements:
+            continue
+        tokens.append(token)
+    return tokens
+
+
+def _census_only_correction(
+    base_entry: Entry, entry: Entry, classes: tuple[BannedClass, ...]
+) -> bool:
+    """True when a corrected entry differs from its base
+    read only by a declared banned class's census: every
+    declaration stands identical (the format-only test's
+    field discipline, the summary apart), the corrected
+    summary carries no needle, and the two summaries'
+    remaining tokens stand identical — the correction
+    replaced the banned words with the class's declared
+    plain forms and moved nothing else. Verified against
+    the base side's own parse and the tree's own
+    declaration, never claimed — the same discipline as
+    the format-only carve-out it stands beside (a
+    tree-wide census, issue #1900, is the same species
+    as the kind: classification's tree-wide migration:
+    the record being brought under a standing ruling,
+    not the change's own entry)."""
+    if not classes:
+        return False
+    if not (
+        entry.bump == base_entry.bump
+        and entry.ship == base_entry.ship
+        and entry.reset == base_entry.reset
+        and entry.label == base_entry.label
+        and (base_entry.kind is None or entry.kind == base_entry.kind)
+    ):
+        return False
+    needles = [n for needles_, _ in classes for n in needles_]
+    if any(needle in entry.summary.lower() for needle in needles):
+        return False
+    return _census_tokens(base_entry.summary, classes) == _census_tokens(
+        entry.summary, classes
     )
 
 
@@ -938,7 +1041,14 @@ def check_changeset(cs: ChangeSet) -> Verdict:
             # it rides beside the change's own entry however many
             # standing entries the migration touches. The comparison
             # runs against the base side's own parse, so the carve-out
-            # is verified, never claimed.
+            # is verified, never claimed. A census correction stands
+            # in the same form (issue #1900): a correction whose whole
+            # summary delta is a declared banned class's words replaced
+            # by the class's declared plain forms, verified token for
+            # token against the base read and the tree's declaration
+            # in design/word-ban.toml, rides beside the change's own
+            # entry the same way — the record brought under a standing
+            # ruling, not the change's own entry.
             base_by_name = {entry.name: entry for entry in cs.base_pending}
             counted: list[Entry] = []
             for entry in cs.touched:
@@ -946,8 +1056,10 @@ def check_changeset(cs: ChangeSet) -> Verdict:
                     counted.append(entry)
                     continue
                 base_entry = base_by_name.get(entry.name)
-                if base_entry is None or not _format_only_correction(
-                    base_entry, entry
+                if base_entry is None or not (
+                    _format_only_correction(base_entry, entry)
+                    or _census_only_correction(
+                        base_entry, entry, cs.banned_classes)
                 ):
                     counted.append(entry)
             if len(counted) > 1:
@@ -1932,6 +2044,7 @@ def gather_changeset(
         problems=problems,
         derivation=derivation,
         base_pending=base_entries,
+        banned_classes=_load_banned_classes(root),
         base_ref=base_ref,
         entry_pairs=entry_pairs,
         other_paths=other_paths,
