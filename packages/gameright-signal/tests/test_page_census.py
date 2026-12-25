@@ -19,7 +19,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gameright.signal.typedstore import COMPONENT_SEED  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
-SHOWCASE = ROOT / "tools" / "showcase.py"
+PAGE = (
+    ROOT / "tools" / "showcase_gen" / "templates"
+    / "signaling_body.txt"
+)
 
 
 def _field(chunk: str, name: str) -> str:
@@ -45,7 +48,7 @@ def _rows(text: str) -> list[dict]:
 
 class PageCensusTests(unittest.TestCase):
     def setUp(self):
-        self.text = SHOWCASE.read_text(encoding="utf-8")
+        self.text = PAGE.read_text(encoding="utf-8")
         self.rows = _rows(self.text)
         self.by_key = {}
         for row in self.rows:
