@@ -88,7 +88,7 @@ registration example and the tools/list verification exchange.
 A host that genuinely cannot attach MCP servers is a
 fact to report, not a step to skip quietly. Together with the
 guide's closing checks, those are what "configured correctly"
-means when the benchmark suite (benchmarks/README.md) measures
+means when the benchmark suite (state/benchmarks/README.md) measures
 a setup: the documented path, followed exactly, is the measured
 one.
 

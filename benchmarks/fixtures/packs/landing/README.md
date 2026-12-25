@@ -193,7 +193,7 @@ configuration interference (planted, under landing-modified).
 ## Recording
 
 Rows go through `benchmarks/runner/packrecord.py` into
-`benchmarks/results/packs.jsonl`: pack runs in the three
+`state/benchmarks/results/packs.jsonl`: pack runs in the three
 arms (with-pack, without-pack, singles), each naming its
 fixture, its configuration and the load record's
 modifications, its graded score against this ground truth,

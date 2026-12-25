@@ -115,7 +115,7 @@ requires:
 indexes:
   topics: docs/README.md
   live: design/code-map.md
-  working-list: design/course-correction-working-list.md
+  working-list: state/course-correction-working-list.md
   freeze-pull-generate: design/freeze-pull-generate.md
 
 # doors: one per manual in docs/ — the manual is the room the

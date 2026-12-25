@@ -4,7 +4,7 @@
 The fixture half stands in ``test_skillregistry``; this
 suite gathers the real inputs — the store and packs
 through the load machinery, the coverage corpus from
-``benchmarks/results/skills-coverage.jsonl``, the doc
+``state/benchmarks/results/skills-coverage.jsonl``, the doc
 from ``docs/skills.md``, and the standing version pins
 from their sites (the stated forms in the sibling
 suites, by extraction)
@@ -59,7 +59,7 @@ def _live_inputs():
             )
         )
     corpus = (
-        ROOT / "benchmarks" / "results" / "skills-coverage.jsonl"
+        ROOT / "state" / "benchmarks" / "results" / "skills-coverage.jsonl"
     ).read_text(encoding="utf-8")
     doc = (ROOT / "docs" / "skills.md").read_text(encoding="utf-8")
     return skills, variants, packs, corpus, doc, pins

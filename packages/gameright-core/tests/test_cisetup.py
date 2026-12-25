@@ -268,8 +268,8 @@ class SurfaceDetectionTests(unittest.TestCase):
         markers = {
             "benchmarks/runner/record.py": "# recorder\n",
             "benchmarks/runner/packrecord.py": "# recorder\n",
-            "benchmarks/results/packs.jsonl": "{}\n",
-            "benchmarks/results/OTHER-SUMMARY.md": "# Other\n",
+            "state/benchmarks/results/packs.jsonl": "{}\n",
+            "state/benchmarks/results/OTHER-SUMMARY.md": "# Other\n",
         }
         with make_tree(markers) as root:
             surfaces, problems = detect_surfaces(Path(root))
@@ -282,7 +282,7 @@ class SurfaceDetectionTests(unittest.TestCase):
             surfaces, _ = detect_surfaces(Path(root))
         self.assertNotIn("benchmark-summaries", surfaces)
         with make_tree(
-            {"benchmarks/results/OTHER-SUMMARY.md": "# Other\n"}
+            {"state/benchmarks/results/OTHER-SUMMARY.md": "# Other\n"}
         ) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertNotIn("benchmark-summaries", surfaces)

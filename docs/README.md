@@ -154,7 +154,7 @@ Godot-specific tooling:
   and the run-environment topology (one install per run,
   owned by the run; job cells never install; check-env
   verifies the placement before the prompt) — is
-  [benchmarks/README.md](../benchmarks/README.md).
+  [state/benchmarks/README.md](../state/benchmarks/README.md).
 - The subpackage index — what each package in `packages/` is —
   lives at [packages/README.md](../packages/README.md).
 - The feature showcase site in [site/](../site/) is generated

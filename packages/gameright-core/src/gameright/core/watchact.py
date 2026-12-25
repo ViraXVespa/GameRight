@@ -48,7 +48,7 @@ system to reconcile the PR itself:
   generator cannot emit, or the emission cannot settle
   — is flagged like any other valid issue;
 - union a conflict on the benchmark rows files
-  (``benchmarks/results/*.jsonl``) mechanically (issue
+  (``state/benchmarks/results/*.jsonl``) mechanically (issue
   #739): the rows files are append-only — every recorder
   add appends rows after the standing ones — so a
   conflict where both sides only appended over the base
@@ -217,7 +217,7 @@ CODE_MAP_REL = "design/code-map.md"
 # The benchmark results (issue #739): the rows files the
 # tree's recorders append to, under the one directory
 # every recorder reads and writes.
-BENCHMARK_RESULTS_REL = "benchmarks/results"
+BENCHMARK_RESULTS_REL = "state/benchmarks/results"
 # The growth ledger (issue #760): the append-only
 # record of every upward baseline move, at its
 # design-carried path. A checkout that does not carry

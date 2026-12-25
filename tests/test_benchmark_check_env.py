@@ -1,7 +1,7 @@
 """benchmark check-env verifies the topology its protocol claims
 (issue #568, setup-test round 2 Trace R).
 
-benchmarks/README.md states the with-arm verification includes the
+state/benchmarks/README.md states the with-arm verification includes the
 install topology: the `gameright` executable on PATH resolves —
 through any symlinks — to a path inside the run's own environment
 (benchmarks/work/<subject-id>/run-env/), and the version it answers

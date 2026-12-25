@@ -71,7 +71,7 @@ import sys
 from datetime import date as date_cls
 from pathlib import Path
 
-RESULTS = Path(__file__).resolve().parent.parent / "results"
+RESULTS = Path(__file__).resolve().parents[2] / "state" / "benchmarks" / "results"
 RUNS_FILE = "flow.jsonl"
 SUMMARY_FILE = "FLOW-SUMMARY.md"
 

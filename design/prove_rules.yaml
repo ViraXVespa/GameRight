@@ -209,9 +209,9 @@ checks:
       - "CHANGELOG.md|FLOW-SUMMARY.md"
       - "CHANGELOG.md|PROVE-SUMMARY.md"
       - "CHANGELOG.md|SUMMARY.md"
-      - "benchmarks/README.md|PACKS-SUMMARY.md"
-      - "benchmarks/README.md|SKILLS-SUMMARY.md"
-      - "benchmarks/README.md|SUMMARY.md"
+      - "state/benchmarks/README.md|PACKS-SUMMARY.md"
+      - "state/benchmarks/README.md|SKILLS-SUMMARY.md"
+      - "state/benchmarks/README.md|SUMMARY.md"
       - "benchmarks/runner/flowrecord.py|FLOW-SUMMARY.md"
       - "benchmarks/runner/packrecord.py|PACKS-SUMMARY.md"
       - "benchmarks/runner/proverecord.py|PROVE-SUMMARY.md"
@@ -227,7 +227,7 @@ checks:
       - "design/prove_rules.yaml|PACKS-SUMMARY.md"
       - "design/prove_rules.yaml|PROVE-SUMMARY.md"
       - "design/prove_rules.yaml|SKILLS-SUMMARY.md"
-      - "design/prove_rules.yaml|benchmarks/results/SUMMARY.md"
+      - "design/prove_rules.yaml|state/benchmarks/results/SUMMARY.md"
       # The autorender's retirement (issue #1308): the removed
       # names stand deliberately where they stand — the assembled
       # changelog's history (never edited), the retirement's own

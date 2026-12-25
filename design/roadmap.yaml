@@ -246,7 +246,7 @@ items:
       publication bar, landed before Jan 1, 2027: three subjects, per-step
       toggle arms, the four-scenario Gather settlement (disabled / no
       packet / session-plan flow / GameRight flow), language-variant deltas,
-      medians at n≥3, rows into benchmarks/results/flow.jsonl, underscoping
+      medians at n≥3, rows into state/benchmarks/results/flow.jsonl, underscoping
       verdicts on every arm and unusable results logged as first-class
       data. The local-model Gather arm is a stretch goal beyond this
       programme, not a cell in its matrix.
@@ -403,7 +403,7 @@ items:
     status: done
     group: benchmarks
     want: >-
-      Round-3 traces Y + Z: benchmarks/README names check-env's probe
+      Round-3 traces Y + Z: state/benchmarks/README names check-env's probe
       target as a tool that does not exist (the gameright_doc root, op
       changelog) and overstates the WITHOUT arm's halves; attrs-boot's
       subject record calls its 0.3.0 pin the current published line. Text

@@ -1,0 +1,13 @@
+# State
+
+Where this project stands now, and where that differs from the design of record, plus the benchmark results. A state page describes the present; it is not a history of changes.
+
+| page | what it holds |
+|---|---|
+| [course-correction-working-list.md](course-correction-working-list.md) | the plan's operative surface: what is being built, who owns it, and where each piece stands |
+| [benchmarks/README.md](benchmarks/README.md) | the token-efficiency benchmark suite: its method, and the results under [benchmarks/results/](benchmarks/results/) |
+| `baseline-records/` | the recorded size baselines, one record per banked decision |
+
+- `design/` holds the settled record: what the project is and why.
+- `protocol/` holds agent procedures, step by step.
+- `docs/` holds the human-readable manuals.
