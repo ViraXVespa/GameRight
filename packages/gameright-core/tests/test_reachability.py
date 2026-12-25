@@ -126,9 +126,9 @@ class RemoteHeadOfflineTests(ProbeCase):
 
     def test_unanswered_read_names_the_posture(self):
         with mock.patch.object(
-            statusgauges, "_gh_on_path", return_value=True
+            statusgauges.ghseam, "_gh_on_path", return_value=True
         ), mock.patch.object(
-            statusgauges, "_gh_json", return_value=None
+            statusgauges.ghseam, "_gh_json", return_value=None
         ):
             _ref, _sha, problem = statusgauges._remote_head("owner/repo")
         self.assertIn("GitHub did not name", problem)
@@ -142,9 +142,9 @@ class RemoteHeadReachableTests(ProbeCase):
 
     def test_unanswered_read_keeps_its_words(self):
         with mock.patch.object(
-            statusgauges, "_gh_on_path", return_value=True
+            statusgauges.ghseam, "_gh_on_path", return_value=True
         ), mock.patch.object(
-            statusgauges, "_gh_json", return_value=None
+            statusgauges.ghseam, "_gh_json", return_value=None
         ):
             _ref, _sha, problem = statusgauges._remote_head("owner/repo")
         self.assertEqual(

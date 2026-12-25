@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gameright.core import cli
 from gameright.doc.codemap import build_check
 from gameright.doc.codemapsync import build_sync
-from test_codemap import MAP, SCRIPTS, SRC_MAP, SRC_SCRIPTS, make_tree
+from codemapkit import MAP, SCRIPTS, SRC_MAP, SRC_SCRIPTS, make_tree
 
 
 def write(root: Path, rel: str) -> Path:

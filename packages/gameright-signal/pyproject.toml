@@ -55,7 +55,7 @@ where = ["src"]
 namespaces = true
 
 [tool.setuptools.package-data]
-"gameright.signal" = ["data/*.toml"]
+"gameright.signal" = ["data/*.toml", "data/*.json"]
 
 # The test suite's measured median duration in CI, in seconds
 # (medians over recent PR runs, the PR #258 measurement). ci.yml's

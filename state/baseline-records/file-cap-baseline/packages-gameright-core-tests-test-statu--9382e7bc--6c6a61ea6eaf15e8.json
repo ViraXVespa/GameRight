@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/tests/test_statusprsweep.py"
+  },
+  "after": [
+    "1402c7034a76d90767671c6e0dc5f2b6168397cb5363c1af60bede20931c1f10"
+  ],
+  "entry": null
+}

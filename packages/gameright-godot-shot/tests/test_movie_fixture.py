@@ -7,7 +7,7 @@ playtest gate uses. On a movie run the driver is told it is a
 movie and keeps the scene at the root: the gate engages on the
 scenario scene and again after the game's own mid-movie scene
 change, and the run's full engine output is kept beside the run
-log. The fake-Godot movie shapes are in test_shot2.py."""
+log. The fake-Godot movie shapes are in the test_shot2_*.py files."""
 from __future__ import annotations
 
 import io

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import unittest
 
-from test_statusclaim import (
+from statusclaimkit import (
     ME,
     OTHER,
     ROW_BODY,

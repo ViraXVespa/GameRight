@@ -1,0 +1,44 @@
+"""The doc group's command definitions (the changelog command is core's own).
+
+This package registers through the ``gameright.commands`` entry point
+(see this package's pyproject) — core discovers and merges these
+definitions with every other installed provider; nothing here is
+imported by core."""
+
+from __future__ import annotations
+
+from gameright.core.definitions import register_about
+from gameright.core.registry import Arg, Command, Registry
+
+from .. import roadmap_labels
+
+root_arg = Arg(
+    "root",
+    help="Tree to look in (default: the project tree the working directory is in).",
+)
+
+
+def register_code_map(registry: Registry) -> None:
+    registry.register(
+        Command(
+            name="code-map",
+            group="doc",
+            help="The design/code-map.md table: check coverage, print a row, patch a row, sync the map with the tree, sweep a system.",
+            handler="gameright.doc.codemap:code_map",
+            args=(
+                Arg(
+                    "action",
+                    kind="positional",
+                    help="What to do: diff live scripts against the map (check; a stale map is named as the landing sync's input, not a failure — a duplicate still fails), print one row (row), patch one row (patch), reconcile the map's ticks with the live tree mechanically (sync; the landing regeneration — a missing tick is removed, an unmapped file joins its folder's owner row, duplicates and ownerless files stand named for a decision), or print a coverage checklist (sweep).",
+                    choices=("check", "row", "patch", "sync", "sweep"),
+                ),
+                root_arg,
+                Arg("path", help="Row only: a script path or a system name to print the row for."),
+                Arg("system", help="Patch/sweep: the system row name (exact, else unique prefix or substring)."),
+                Arg("add", help="Patch: comma-separated live paths to add to the row (the demo's repeatable --add, respelled)."),
+                Arg("remove", help="Patch: comma-separated listed paths to remove from the row."),
+                Arg("rename", help="Patch: comma-separated old=new path renames within the row."),
+                Arg("dry-run", kind="flag", help="Patch/sync: print what would change; write nothing."),
+            ),
+        )
+    )

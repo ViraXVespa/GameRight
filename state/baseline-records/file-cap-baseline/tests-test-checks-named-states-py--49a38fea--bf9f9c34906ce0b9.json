@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "tests/test_checks_named_states.py"
+  },
+  "after": [
+    "900f77ff4b36f1ee669804904fc1d7b666aaf2db23ede13e735431f4c8b07616"
+  ],
+  "entry": {
+    "path": "tests/test_checks_named_states.py",
+    "bytes": 12690,
+    "raises": [
+      {
+        "from": null,
+        "to": 12684,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      },
+      {
+        "from": 12684,
+        "to": 12690,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
