@@ -1660,11 +1660,11 @@ class FfmpegVersionProbeTests(unittest.TestCase):
     as a guessed version."""
 
     def setUp(self):
-        self._saved = (clip._ffmpeg_version, clip._ffmpeg_version_probed)
-        clip._ffmpeg_version, clip._ffmpeg_version_probed = None, False
+        self._saved = (clip.formats._ffmpeg_version, clip.formats._ffmpeg_version_probed)
+        clip.formats._ffmpeg_version, clip.formats._ffmpeg_version_probed = None, False
 
     def tearDown(self):
-        clip._ffmpeg_version, clip._ffmpeg_version_probed = self._saved
+        clip.formats._ffmpeg_version, clip.formats._ffmpeg_version_probed = self._saved
 
     def _probe(self, stdout: str, returncode: int = 0):
         done = subprocess.CompletedProcess([], returncode, stdout=stdout, stderr="")
