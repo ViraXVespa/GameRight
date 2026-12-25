@@ -148,7 +148,7 @@ class DelegationTests(unittest.TestCase):
     boundary: each module's own default runner is run_gh."""
 
     def test_the_adapter_poll_source_delegates(self):
-        with mock.patch.object(github_live, "run_gh", return_value="{}") as fake:
+        with mock.patch.object(github_live.source, "run_gh", return_value="{}") as fake:
             self.assertEqual(github_live._subprocess_runner(["gh", "api", "x"]), "{}")
         fake.assert_called_once_with(["gh", "api", "x"])
 
