@@ -1732,10 +1732,10 @@ class PromoWipeEndCardVersionTests(unittest.TestCase):
         commands = []
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            with mock.patch.object(promo, "ffmpeg_version", return_value=version), \
-                    mock.patch.object(promo, "info", return_value=dict(self.INFO)), \
-                    mock.patch.object(promo, "_font", return_value=""), \
-                    mock.patch.object(promo, "_run", side_effect=commands.append):
+            with mock.patch("gameright.media.promo.wipe.ffmpeg_version", return_value=version), \
+                    mock.patch("gameright.media.promo.wipe.info", return_value=dict(self.INFO)), \
+                    mock.patch("gameright.media.promo.wipe._font", return_value=""), \
+                    mock.patch("gameright.media.promo.wipe._run", side_effect=commands.append):
                 result = promo.wipe(root / "a.mp4", root / "b.mp4", root / "o.mp4",
                                     end=("Title", "sub"), record=False)
         graph = next(cmd[cmd.index("-filter_complex") + 1] for cmd in commands)
