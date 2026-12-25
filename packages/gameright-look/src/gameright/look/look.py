@@ -35,6 +35,8 @@ the CLI; the handlers at the bottom are thin registry adapters.
 """
 from __future__ import annotations
 
+from gameright.core.protocolsrc import configured_owner
+
 import fnmatch
 import re
 from pathlib import Path
@@ -343,6 +345,7 @@ def func_lookup(root: Path, name: str, *, path: str | None = None, full: bool = 
                     f"No such file: {path} (under {root}).",
                     "Give a repo-relative .gd or .py path, or omit --path to search the tree.",
                 ],
+                status="FAIL",
                 fields={"name": name, "found": 0},
             )
         candidates = [target]
@@ -370,6 +373,7 @@ def func_lookup(root: Path, name: str, *, path: str | None = None, full: bool = 
                 "in .gd files and def/class in .py files.",
                 "Try `gameright look scripts` for the function inventory, or check the spelling.",
             ],
+            status="FAIL",
             fields={"name": name, "found": 0},
         )
     if len(found_in) > 1:
@@ -501,16 +505,13 @@ def route_card(
                 fields={"found": 0},
             )
         if not job_name or job_name not in jobs:
-            known = sorted(
-                f"{d}.{j}" for d, s in doors.items() if isinstance(s, dict)
-                for j in routes_jobs(s)[0]
-            )
+            owner = configured_owner(root)
             return Found(
                 lines=[
-                    f'No job "{job}" in routes.yaml.',
-                    "Jobs are named door.job. Known jobs: " + (", ".join(known) or "none"),
-                    "A job with no card is a new or undocumented area: plan it, do not guess.",
+                    f'error: unknown job "{job}" in routes.yaml.',
+                    f"No job card = a new or undocumented area: plan it and ask {owner}, never guess.",
                 ],
+                status="FAIL",
                 fields={"found": 0},
             )
         if digest:
@@ -546,12 +547,13 @@ def route_card(
 
     spec = doors.get(door)
     if not isinstance(spec, dict):
+        owner = configured_owner(root)
         return Found(
             lines=[
-                f'No door "{door}" in routes.yaml.',
-                "Doors: " + ", ".join(sorted(doors)),
-                "A door with no card is a new or undocumented system: plan it, do not guess.",
+                f'error: unknown door "{door}" in routes.yaml.',
+                f"No door = a new or undocumented system: plan it and ask {owner}, never guess.",
             ],
+            status="FAIL",
             fields={"found": 0},
         )
     jobs, jobs_problem = routes_jobs(spec)
@@ -643,6 +645,7 @@ def stat_paths(
                 "Stat names what exists; check the path, or use `gameright look xref` "
                 "to find where a name lives.",
             ],
+            status="FAIL",
             fields={"files": 0},
         )
     capped = files[: max(1, max_files)]

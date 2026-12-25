@@ -190,13 +190,14 @@ class CliBudgetTests(unittest.TestCase):
         self.assertIn("combat filler line 2 0", detail_lines)
         self.assertNotIn("combat filler line 2 0", kept)
 
-    def test_unknown_target_via_cli_is_info_and_exit_zero(self):
+    def test_unknown_target_via_cli_refuses_nonzero(self):
         code, output = self.run_cli(
             ["look", "context", "zzzqqq", "--root", str(self.root)]
         )
-        self.assertEqual(code, 0)
-        self.assertIn("No matches", output)
-        self.assertTrue(output.splitlines()[-1].startswith("RESULT INFO"))
+        self.assertNotEqual(code, 0)
+        self.assertIn("RESULT FAIL", output)
+        self.assertIn("matches=0", output)
+        self.assertIn("never guess", output)
 
 
 class DefaultRootTests(unittest.TestCase):
