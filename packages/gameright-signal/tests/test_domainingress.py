@@ -101,7 +101,7 @@ class IngressShapeTests(unittest.TestCase):
         self.assertEqual(out.flags, ("facepalm",))
 
     def test_display_read_names_one_table(self):
-        source = Path(domainingress.__file__).read_text(encoding="utf-8")
+        source = (Path(domainingress.__file__).parent / "author.py").read_text(encoding="utf-8")
         display = source[source.index("def display_texts"):]
         self.assertIn("FROM sanitized_texts", display)
         for other in ("journal", "issues", "workers", "deliveries"):
