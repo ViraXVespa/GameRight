@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/tests/test_cibaseline.py"
+  },
+  "after": [
+    "1c97b45216f353f59d6dee7769ae25d321d36d2c9c38dd4f7898992f8195a0fe"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_cibaseline.py",
+    "bytes": 15951,
+    "raises": [
+      {
+        "from": null,
+        "to": 15853,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 15853,
+        "to": 15951,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
