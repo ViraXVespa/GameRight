@@ -29,7 +29,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import sliceexpand, sliceplan
+from . import sliceexpand, slicemsg, sliceplan
 from .found import Found, _fail, _git, _pass, _root
 
 EXCLUDE_NAMES = ("session-plan.md", "session-context.md")
@@ -85,6 +85,17 @@ def build_open(root: Path, area: str, door: str, job: str, task: str,
     target = Path(path_arg).expanduser().resolve() if path_arg else root.parent / f"{root.name}-{area}"
     if target.exists():
         return _fail([f"slice open: {target} already stands; nothing was created."], error="path-stands")
+    door_map, _prov, note = sliceplan.read_map_checkout(root)
+    routes = sliceplan._routes(root)
+    problems = sliceplan.address_problems(root, door_map, routes, door, job)
+    if note and door_map is None:
+        problems.append(note)
+    if problems:
+        return _fail(
+            ["slice open: the address does not resolve against the carried map; nothing was created:"]
+            + [f"- {p}" for p in problems],
+            error="address-unresolved",
+        )
     code, _out, err = _git(root, "worktree", "add", "-b", branch, str(target), "HEAD")
     if code != 0:
         return _fail([f"slice open: git worktree add refused: {err.strip() or 'no reason given'}. "
@@ -108,7 +119,8 @@ def build_open(root: Path, area: str, door: str, job: str, task: str,
              "`gameright slice expand --check` in the worktree names why."]
     if added:
         lines.append(f"exclude: {', '.join(added)} recorded in the repo's .git/info/exclude.")
-    lines.append("Enter it and read session-plan.md first; the packet stands beside it.")
+    lines.append("")
+    lines.extend(slicemsg.open_first_message_lines(root, target, branch, door, job, task, packet.status == "PASS"))
     return _pass(lines, worktree=str(target), branch=branch,
                  packet="written" if packet.status == "PASS" else "failed")
 

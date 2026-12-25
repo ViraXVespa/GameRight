@@ -1,7 +1,8 @@
 # Conventions — GameRight
 
-Status: seed. These are the settled decisions the rebuild starts from;
-they grow as the tools land.
+Status: seed. These are the settled decisions this repository works under.
+Shared worker rules live in `protocol/worker.md` and the slice cycle in
+`protocol/slice-cycle.md` (single source of truth; not repeated here).
 
 ## Command surface
 

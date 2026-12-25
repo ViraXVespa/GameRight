@@ -2189,6 +2189,12 @@ def register(registry: Registry) -> None:
                 Arg("mode", help="Mode label stored in the card's identity."),
                 Arg("run", help="A flow run id to name in the card's identity; expand then cites that run record's step states as the Latest results' source."),
                 Arg("no-decides", kind="flag", help="Seed the card with decides: no — this slice decides nothing, so its Approach needs no weighing. The opt-out stands in the identity, in every packet."),
+                Arg("failed", kind="flag", help="Print actual failed runs from _logs/ as Did not work lines."),
+                Arg("handoff", kind="flag", help="Create or validate a survey handoff skeleton and print the owner launch command."),
+                Arg("from-task", help="Resume from a saved handoff task ID without repeating the survey."),
+                Arg("from-handoff", help="Resume from a saved handoff file path without repeating the survey."),
+                Arg("unit-done", kind="flag", help="Advance units:/done: progress in the named task file."),
+                Arg("unit", help="Specific unit name to mark done with --unit-done (defaults to next remaining unit)."),
             ),
         )
     )
@@ -2247,6 +2253,22 @@ def register(registry: Registry) -> None:
                 Arg("out", help="Write the packet to this file (relative to the root), e.g. session-context.md."),
                 Arg("only", help="Comma list of item ids or refs to expand (candidates too)."),
                 Arg("budget", type="int", default=60000, help="Characters of core bodies before the rest are listed only (default 60000)."),
+                Arg("all", kind="flag", help="Print the entire expanded packet whole to stdout without truncation."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="commit",
+            group="slice",
+            help="Commit staged slice work after verifying a passing gate newer than the edits (or recording --gate-skipped / --red-gate honestly). Refuses on main/master, refuses staged _logs/ or session cards, and never pushes.",
+            handler="gameright.core.slicecommit:commit_slice",
+            args=(
+                Arg("root", help="Worktree root to commit in (default: current tree)."),
+                Arg("message", help="Commit message text."),
+                Arg("message-file", help="Path to a file containing the commit message."),
+                Arg("gate-skipped", help="Honest reason why the prove gate was not run (recorded in commit trailer)."),
+                Arg("red-gate", help="Log path of a red gate run (recorded in commit trailer)."),
             ),
         )
     )

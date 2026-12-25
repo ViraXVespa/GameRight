@@ -417,6 +417,9 @@ CLASS: dict[str, Entry] = {
     "slice adjust": _down(
         "The slice adjust surface", "its card and delta-log writes"
     ),
+    "slice commit": _down(
+        "The slice commit surface", "its git commit writes"
+    ),
     "slice expand": _down(
         "The slice expand surface", "its packet writes"
     ),

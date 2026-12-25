@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from gameright.core import sliceadjust, sliceplan
-from slicetree import make_tree
+from slicetree import make_tree, make_worktree
 
 
 def _seed(root, **kw):
@@ -24,7 +24,7 @@ def _seed(root, **kw):
 
 class SeedTests(unittest.TestCase):
     def setUp(self):
-        self.root = make_tree()
+        self.root = make_worktree()
 
     def test_seed_writes_card_from_the_map(self):
         found = _seed(self.root)
@@ -72,7 +72,7 @@ class SeedTests(unittest.TestCase):
 
 class StartTests(unittest.TestCase):
     def setUp(self):
-        self.root = make_tree()
+        self.root = make_worktree()
 
     def _ctx(self, **args):
         base = dict(door="", job="", area="", mode="", task="", run="", no_decides=False,
@@ -99,6 +99,14 @@ class StartTests(unittest.TestCase):
         self.assertIn("Approach is the edit in the order to type it", out)
         self.assertIn("- door: core", out)
         self.assertEqual((self.root / "session-plan.md").read_bytes(), before)
+
+
+    def test_plan_refuses_outside_a_slice_worktree(self):
+        main = make_tree()
+        found = sliceplan.build_plan(main, "core", "slice", "", "", "", True, "", False, False, False)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields.get("error"), "not-a-worktree")
+        self.assertFalse((main / "session-plan.md").exists())
 
 
 if __name__ == "__main__":

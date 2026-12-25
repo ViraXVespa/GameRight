@@ -464,6 +464,7 @@ ACCESS: dict[str, object] = {
     "slice start": "write",
     "slice plan": "write",
     "slice adjust": "write",
+    "slice commit": "write",
     "slice expand": "write",
     # sweep — the public-surface sweep: about reads; surface
     # edits public surfaces when it applies an excision, so

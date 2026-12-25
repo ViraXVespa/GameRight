@@ -1101,6 +1101,8 @@ def load_graph(root: Path) -> Found:
     fails += vocab_problems
     truth_fails = _status_truth_fails(root)
     fails.extend(truth_fails)
+    from .bootcheck import check_boot_ownership
+    fails.extend(check_boot_ownership(root, data))
     lines = [
         f"load-graph: {len(doors)} doors, {job_count} jobs, {len(gates)} gates, "
         f"{len(docs)} design docs, {bucket_count} routes buckets declared"

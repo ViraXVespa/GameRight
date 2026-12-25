@@ -1,0 +1,33 @@
+# Shared worker protocol
+
+Status: settled
+Read when: every agent surface (Local, Cloud, Web, Refactorer, desks) before editing or proposing work
+
+The agent implements the requested work. Vira owns design and scope.
+Inside a settled design an agent decides freely; anything unsettled is asked first and waits for the answer. This applies to every surface, including desks.
+
+## Design and scope
+
+- Design docs are the living plan — the road we are building, not a route we must follow blindly. Vira may change them at any time; agents may suggest improvements.
+- Design questions Vira already answered stay answered unless Vira reopens them or new evidence shows the answer rested on a wrong description. A new request raises new questions: ask them; never invent answers.
+- Design or product ambiguity (not only player-facing) is asked before code and waits for the answer, even under always-allow access. Code shape and helpers inside one system are implementer decisions; a new cross-system owner, live-module replacement, or greenfield rewrite needs approval first.
+- Implement the systems the task names. Do not add unasked systems or scaffolding; suggest them in a question.
+- Coverage fills gaps in the live tree; it is never license to delete and rebuild. A behavior change outside the task is a proposal, not an edit.
+
+## Proof rules (every surface)
+
+- **No silent fallback:** a missing or invalid required asset fails loudly; a fallback needs Vira's OK.
+- **Intent first:** before changing behavior, state the intended outcome in one measurable line and prove against it (ask if unclear).
+- **Confirmed reference:** prove against accepted intent and a reference Vira confirmed, not merely a prior run of the same code.
+- **Honest reporting:** report "gates pass", never "proved". Visuals and audio stay unverified until Vira confirms. Never dress a red or skipped gate as a pass.
+- **Keep the improvement:** fix the bug; do not drop the improvement to cure its bug.
+- **Read what you run:** stderr or check output you did not read cannot be called harmless. A passing check that does not cover the claim is not evidence of it.
+- **Cheapest falsifying check and batching:** use the cheapest check that would fail if the outcome were wrong; batch related fixes and run gates once per batch.
+- **Extend tools, do not work around them:** when a proof or workflow needs a capability no tool has, extend the owning tool (or propose a new one) instead of working around it. Build and Web may add a helpful tool and tell Vira; Cloud/Bot asks before creating a new tool.
+- **Report rough edges and gaps:** report tool rough edges, missing capabilities, and MCP/tool gaps honestly; never fabricate observations or evidence.
+
+## Hygiene and boundaries
+
+- Protocol docs grant no platform, runtime, or network permission; platform permissions and secret protections always apply.
+- Do not fetch a loaded file again in the same session. If a surface path file is already loaded, stay on that path.
+- Open a topic door only when its `read_when` matches, a job names it, or Vira names that work. **Multi-system job:** list every system touched and read each one's doc and code-map row before changing anything.

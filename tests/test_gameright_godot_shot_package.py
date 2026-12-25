@@ -52,7 +52,7 @@ assert ids == [
     "shot gaps", "shot inspect", "shot movie", "shot ocr",
     "shot protocol-emit", "shot review", "shot show", "shot textsize",
     "shot timeline",
-    "shot tutorial",  "shot zoom",  "slice about",  "slice adjust",  "slice expand",  "slice open",  "slice plan",  "slice start",  "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",
+    "shot tutorial",  "shot zoom",  "slice about",  "slice adjust",  "slice commit",  "slice expand",  "slice open",  "slice plan",  "slice start",  "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",
     "status closure-sweep",  "status decisions-check",  "status dispatch",  "status dispatch-check",  "status figures-check",  "status friction-scrape",  "status gate-check", "status gates-check",  "status gauges-check",
     "status generate",  "status issue-event",  "status issue-route",  "status issue-sort",  "status lag-check",  "status landing-check",  "status landing-receipt",  "status mechanism-check",
     "status orient",  "status packet",  "status populate",  "status pr-sweep",  "status pr-verify",  "status receipts-check",  "status receipts-draft",  "status record-append",  "status report",  "status rows-check",

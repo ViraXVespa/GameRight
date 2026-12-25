@@ -71,15 +71,34 @@ stray_ok: [benchmarks, examples]
 # surface stands in this tree — the default session, whose
 # path file is the working conventions.
 boot:
+  owner: Vira
   agents: AGENTS.md
   paths:
     default: CONVENTIONS.md
+    local: protocol/surface-local.md
+    cloud: protocol/surface-cloud.md
+    web: protocol/surface-web.md
 
-# requires: what a surface reads with its path file — for
-# the default surface, the documentation index, which
-# routes the manuals a job may open.
+# surface_config: per-surface enforcement settings. Size-cap
+# enforcement stands enabled ONLY for Cloud / Bot / Refactorer
+# surfaces and is never shown to Local/Build or Web sessions.
+surface_config:
+  local:
+    size_enforcement: false
+  web:
+    size_enforcement: false
+  cloud:
+    size_enforcement: true
+  refactorer:
+    size_enforcement: true
+
+# requires: what each surface reads alongside its path file.
 requires:
-  default: [docs/README.md]
+  default: [protocol/worker.md, protocol/slice-cycle.md, docs/README.md]
+  local: [protocol/worker.md, protocol/slice-cycle.md, protocol/handoff.md]
+  cloud: [protocol/worker.md, protocol/slice-cycle.md]
+  web: [protocol/worker.md, protocol/web-phases.md, protocol/slice-cycle.md]
+
 
 # indexes: the tree's index surfaces — the docs index that
 # routes the manuals, the code map that routes the code, and
@@ -413,31 +432,42 @@ boot_max:
   default:
     - AGENTS.md
     - CONVENTIONS.md
+    - protocol/worker.md
+    - protocol/slice-cycle.md
     - docs/README.md
+  local:
+    - AGENTS.md
+    - protocol/surface-local.md
+    - protocol/worker.md
+    - protocol/slice-cycle.md
+    - protocol/handoff.md
+  cloud:
+    - AGENTS.md
+    - protocol/surface-cloud.md
+    - protocol/worker.md
+    - protocol/slice-cycle.md
+  web:
+    - AGENTS.md
+    - protocol/surface-web.md
+    - protocol/web-phases.md
+    - protocol/worker.md
+    - protocol/slice-cycle.md
+    - design/code-map.md
 
-# boot_budgets: byte caps for the boot read itself, in
-# the demo's limits, by role: the door — the agents file,
-# the chain's front door — under 4,096 bytes; a sibling
-# — a path file, a requires file — under 8,192; and no
-# boot file over the hard stop of 12,288 where a legal
-# split exists. The always-read core — every file a cold
-# start loads before any job routing — is the boot-core
-# set, budgeted at 32,768 bytes, and every file in it
-# carries its own budget above. No boot file stands
-# unbudgeted. The docs-size tiers in
-# design/prove_rules.yaml budget the manuals as
-# documents, and a tier banks the size a file already
-# has as its baseline, so a manual that arrives large
-# stands inside its budget permanently; that
-# banked-baseline form is the mechanism this section
-# supersedes for the boot read — the manuals keep their
-# tiers, as documents, and are not boot files.
 boot_budgets:
   files:
     AGENTS.md: 4096
     CONVENTIONS.md: 8192
     docs/README.md: 8192
+    design/code-map.md: 16384
+    protocol/worker.md: 8192
+    protocol/slice-cycle.md: 8192
+    protocol/handoff.md: 8192
+    protocol/surface-local.md: 8192
+    protocol/surface-cloud.md: 8192
+    protocol/surface-web.md: 8192
+    protocol/web-phases.md: 8192
   sets:
     boot-core:
       bytes: 32768
-      files: [AGENTS.md, CONVENTIONS.md, docs/README.md]
+      files: [AGENTS.md, CONVENTIONS.md, protocol/worker.md, protocol/slice-cycle.md, docs/README.md]

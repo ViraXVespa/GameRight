@@ -178,6 +178,8 @@ the decisions the owner still has to make.
 """
 from __future__ import annotations
 
+from gameright.core import protocolsrc
+
 import io
 import re
 import tempfile
@@ -437,7 +439,11 @@ def _agents_section(plan: _Plan) -> str:
         "touch the tree.\n"
         if plan.routes else ""
     )
+    owner_line = protocolsrc.ownership_line(protocolsrc.DEFAULT_OWNER)
     return f"""{STARTER_BEGIN}
+{owner_line}
+Inside a settled design an agent decides freely; anything unsettled is asked first and waits for the answer. This applies to every surface, including desks.
+
 ## Working in this repo — the design/protocol system
 
 | Who is acting | Recognize | Start from |
@@ -501,6 +507,7 @@ def _routes_text(plan: _Plan) -> str:
         ]
     out += [
         "boot:",
+        "  owner: the project owner",
         "  agents: AGENTS.md",
         "  paths:",
         "    default: protocol/work-cycle.md",
@@ -1858,7 +1865,10 @@ session would otherwise rediscover the hard way. Chat
 history is not storage; the task file is. The handoff shape
 is `protocol/handoff.md`.""",
     )
-    files["protocol/handoff.md"] = _protocol_doc(
+    files["protocol/agent-protocol.md"] = protocolsrc.render_doc("worker.md", protocolsrc.DEFAULT_OWNER)
+    files["protocol/work-cycle.md"] = protocolsrc.render_doc("slice-cycle.md", protocolsrc.DEFAULT_OWNER)
+    files["protocol/handoff.md"] = protocolsrc.render_doc("handoff.md", protocolsrc.DEFAULT_OWNER)
+    _legacy_handoff_unused = _protocol_doc(
         "Handoff",
         "surveying work, handing work off, or resuming someone else's work",
         """A handoff is a survey another session can resume from

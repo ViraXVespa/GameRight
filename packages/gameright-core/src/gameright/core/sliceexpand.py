@@ -160,7 +160,14 @@ def packet(root: Path, idx: si.Index, only: list[str], budget: int) -> tuple[str
     return "\n".join(out).rstrip() + "\n", skipped
 
 
-def build_expand(root: Path, check_only: bool, out_rel: str, only: list[str], budget: int) -> Found:
+def build_expand(
+    root: Path,
+    check_only: bool,
+    out_rel: str,
+    only: list[str],
+    budget: int,
+    all_out: bool = False,
+) -> Found:
     idx = load(root)
     if idx is None:
         return _fail(["no session-plan.md index here; `gameright slice plan` writes the seed first"],
@@ -172,24 +179,35 @@ def build_expand(root: Path, check_only: bool, out_rel: str, only: list[str], bu
         return _fail(body, **fields) if bad else _pass(body, **fields)
     text, skipped = packet(root, idx, only, budget)
     status_fail = "UNRESOLVED:" in text or "UNKNOWN id/ref:" in text
-    if out_rel:
-        (root / out_rel).write_text(text, encoding="utf-8")
-    fields = {"packet_lines": len(text.splitlines()), "skipped": len(skipped),
-              "chars": len(text), "wrote": out_rel or None}
-    # The packet is the command's body: it goes out whole, and
-    # the contract kit budgets stdout and stores the overflow
-    # where `gameright look output` reads it back — the same
-    # shape `look context`'s packet takes.
-    return _fail(text.splitlines(), **fields) if status_fail else _pass(text.splitlines(), **fields)
+    target_rel = out_rel if out_rel else ("" if (only or all_out) else "session-context.md")
+    if target_rel:
+        (root / target_rel).write_text(text, encoding="utf-8")
+    pkt_lines = text.splitlines()
+    fields = {"packet_lines": len(pkt_lines), "skipped": len(skipped),
+              "chars": len(text), "wrote": target_rel or None}
+    if all_out or only:
+        return _fail(pkt_lines, **fields) if status_fail else _pass(pkt_lines, **fields)
+    summary = [
+        f"packet: wrote {target_rel} ({len(pkt_lines)} lines, {len(text)} chars, {len(skipped)} skipped).",
+        "Pass --all to print the full packet to stdout, or --only ID to open one item.",
+    ]
+    if skipped:
+        summary.append("over budget: " + ", ".join(skipped))
+    if status_fail:
+        bad_lines = [ln for ln in pkt_lines if "UNRESOLVED:" in ln or "UNKNOWN id/ref:" in ln]
+        summary.extend(bad_lines)
+        return _fail(summary, **fields)
+    return _pass(summary, **fields)
 
 
 def expand(ctx) -> tuple[str, dict]:
-    """Handler for ``gameright slice expand``."""
+    """Handler for gameright slice expand."""
     args = ctx.args
     only = [t.strip() for t in str(getattr(args, "only", "") or "").split(",") if t.strip()]
     found = build_expand(
         _root(ctx), bool(getattr(args, "check", False)), str(getattr(args, "out", "") or ""),
         only, int(getattr(args, "budget", BUDGET) or BUDGET),
+        bool(getattr(args, "all", False)),
     )
     ctx.out.extend(found.lines)
     return found.status, found.fields

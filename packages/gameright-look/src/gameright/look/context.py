@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from gameright.core.protocolsrc import configured_owner
 from pathlib import Path
 
 from gameright.core.found import (
@@ -315,6 +316,7 @@ def build_packet(root, target: str, registry) -> Packet:
             f"Missing sources: {', '.join(packet.missing) if packet.missing else 'none'}",
             "Try a single distinctive word from a command name, route, "
             "codemap row, doc heading, or file name.",
+            f"Unknown target: ask {configured_owner(root)}, never guess.",
         ]
         packet.lines = lines
         return packet
@@ -377,4 +379,5 @@ def context(ctx) -> tuple[str, dict]:
     packet = build_packet(root, target, ctx.registry)
     ctx.out.extend(packet.lines)
     missing = ",".join(packet.missing) if packet.missing else "none"
-    return "INFO", {"target": target, "matches": packet.matches, "missing": missing}
+    status = "INFO" if packet.matches > 0 else "FAIL"
+    return status, {"target": target, "matches": packet.matches, "missing": missing}

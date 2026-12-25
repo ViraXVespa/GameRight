@@ -287,10 +287,10 @@ class FuncTests(TreeCase):
         self.assertEqual(found.status, "PASS")
         self.assertIn("return x + y", "\n".join(found.lines))
         missing = func_lookup(self.root, "nope")
-        self.assertEqual(missing.status, "INFO")
+        self.assertEqual(missing.status, "FAIL")
         self.assertIn('No declaration named "nope"', "\n".join(missing.lines))
         no_file = func_lookup(self.root, "strike", path="scripts/gone.gd")
-        self.assertEqual(no_file.status, "INFO")
+        self.assertEqual(no_file.status, "FAIL")
 
 
 class RouteTests(TreeCase):
@@ -344,13 +344,14 @@ class RouteTests(TreeCase):
         self.assertEqual(found.status, "FAIL", found.lines)
         self.assertIn('"jobs" must be a mapping', "\n".join(found.lines))
 
-    def test_unknown_door_and_job_degrade_to_info(self):
+    def test_unknown_door_and_job_refuse_with_fail(self):
         for kwargs in ({"door": "nope"}, {"job": "ui.nope"}):
             found = route_card(self.root, **kwargs)
-            self.assertEqual(found.status, "INFO")
-            self.assertIn("Known jobs:", "\n".join(found.lines)) if "job" in kwargs else None
-        no_routes = route_card(Path(self._tmp.name) / "empty")
-        self.assertEqual(no_routes.status, "INFO")
+            self.assertEqual(found.status, "FAIL")
+            self.assertEqual(found.fields["found"], 0)
+            joined = "\n".join(found.lines)
+            self.assertIn("never guess", joined)
+            self.assertNotIn("Known jobs:", joined)
 
     def test_unreadable_routes_fail_not_info(self):
         # Round-13 audit F1 (look half): a routes.yaml that does not
@@ -380,7 +381,7 @@ class StatTests(TreeCase):
         plain_folder = stat_paths(self.root, "scripts")
         self.assertIn("--glob", "\n".join(plain_folder.lines))
         missing = stat_paths(self.root, "gone.txt")
-        self.assertEqual(missing.status, "INFO")
+        self.assertEqual(missing.status, "FAIL")
 
 
 def git(root: Path, *argv: str) -> None:
@@ -449,10 +450,10 @@ class CliTests(TreeCase):
         self.assertEqual(code, 0)
         self.assertIn("door\tcombat", out)
 
-    def test_missing_target_via_cli_is_info_exit_zero(self):
+    def test_missing_target_via_cli_refuses_nonzero(self):
         code, out = self.run_cli(["look", "func", "nope", "--root", str(self.root)])
-        self.assertEqual(code, 0)
-        self.assertTrue(out.splitlines()[-1].startswith("RESULT INFO"))
+        self.assertNotEqual(code, 0)
+        self.assertIn("RESULT FAIL", out)
 
 
 if __name__ == "__main__":

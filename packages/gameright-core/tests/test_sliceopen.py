@@ -63,7 +63,8 @@ class OpenTests(unittest.TestCase):
     def test_open_refuses_an_unresolved_address(self):
         found = self._open(door="cor", job="")
         self.assertEqual(found.status, "FAIL")
-        self.assertEqual(found.fields.get("error"), "seed-failed")
+        self.assertEqual(found.fields.get("error"), "address-unresolved")
+        self.assertFalse(self.target.exists())
 
 
 if __name__ == "__main__":
