@@ -1341,7 +1341,7 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
     # human-read catalog and the generator earn it.
     if (
         (root / "generated" / generate.CATALOG_FILE).is_file()
-        and (root / generate.SOURCE_MODULE_REL).is_file()
+        and generate.carries_source(root)
     ):
         surfaces.add("registry")
 
