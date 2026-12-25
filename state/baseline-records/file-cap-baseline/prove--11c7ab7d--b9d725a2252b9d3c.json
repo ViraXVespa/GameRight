@@ -5,11 +5,11 @@
     "component": "prove"
   },
   "after": [
-    "fa710edc1aeffc236529e6cc1c089dbd73f6245083e29e6e7d65111baeb838ab"
+    "6b9b1e47f702b153f47e5ca06a3249d9b77d73c16d08e2319221df55ae1e42f3"
   ],
   "entry": {
     "component": "prove",
-    "bytes": 1564861,
+    "bytes": 1655460,
     "raises": [
       {
         "from": null,
@@ -37,8 +37,14 @@
       },
       {
         "from": 1564848,
-        "to": 1564861,
+        "to": 1655439,
         "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      },
+      {
+        "from": 1655439,
+        "to": 1655460,
+        "reason": "core's setup, changelog and registry modules split into pieces; the map ticks them as folders",
         "issue": "#1942"
       }
     ]

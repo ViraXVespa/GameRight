@@ -20,7 +20,7 @@
       {
         "from": 15853,
         "to": 15951,
-        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "reason": "core's setup, changelog and registry modules split into pieces; the map ticks them as folders",
         "issue": "#1942"
       }
     ]
