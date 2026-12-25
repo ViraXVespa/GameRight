@@ -161,6 +161,12 @@ def _changelog_lines(section: dict) -> list[str]:
                 f"in {UNRELEASED_REL}/, carrying the label every "
                 "pending entry carries"
             )
+        elif section["mode"] == "weekly":
+            lines.append(
+                f"the pool derives {section['derived']} — the "
+                "chain's end; the next entry takes its landing "
+                "week's next count at landing"
+            )
         else:
             lines.append(
                 f"the pool derives {section['derived']} — the "
@@ -171,6 +177,12 @@ def _changelog_lines(section: dict) -> list[str]:
             "the pool is empty, so no next label is derived: "
             f"the next entry's label is the current line "
             f"{section['current']} raised by its own bump"
+        )
+    elif section["mode"] == "weekly":
+        lines.append(
+            "the pool is empty, so no next label is derived: "
+            "the next entry's label is its landing week's "
+            "first count, assigned at landing"
         )
     else:
         lines.append(

@@ -11,7 +11,12 @@ The module writes only entry filenames, as one commit, and re-runs
 the change check's naming verdict before it writes. A pooled repo
 has nothing to assign, and landing there is refused. The
 version-labelled shape (issue #761) is the same act over a
-provisional label. A same-label slug rename is not this step's
+provisional label. The weekly shape (issue #1994) is the same
+act over the calendar: the label is the landing date's week
+under the repo's declared epoch, and the count one past the
+week's standing counts in the live chain — so a landing ahead
+of this one in the same week stands read, and the count it
+took is never taken twice. A same-label slug rename is not this step's
 act: the change check certifies it (``labelled_slug_renames``,
 issue #1294) — the removed and added names are the one entry,
 and a label that is dropped or changed is still a deletion.
@@ -31,6 +36,7 @@ The check's own words name that refusal.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from datetime import date
 from pathlib import Path
 
 from .changelog import (
@@ -44,7 +50,14 @@ from .changelog import (
     git_tags,
     parse_diff,
 )
-from .changelogpool import Entry, EntryError, Version, load_entries, read_mode
+from .changelogpool import (
+    Entry,
+    EntryError,
+    Version,
+    load_entries,
+    read_epoch,
+    read_mode,
+)
 from .found import _git
 
 
@@ -75,6 +88,9 @@ def plan_landing(
     base_pending: list[Entry],
     added: list[Entry],
     mode: str = "sequential",
+    *,
+    epoch: date | None = None,
+    today: date | None = None,
 ) -> LandingPlan:
     """Plan one landing against a chain read from a base ref.
 
@@ -82,13 +98,20 @@ def plan_landing(
     order — the caller passes them in filename order); each is
     folded into the standing chain as its step is computed, so
     two entries landing together chain off each other exactly as
-    they will stand. Pure: names and labels only, no tree.
+    they will stand. Pure: names and labels only, no tree — the
+    weekly mode's landing date is the caller's to pass (``today``,
+    defaulting to the date the plan is computed on), and its
+    epoch the repo's declaration, read by the caller.
 
     The mode states what a rename is: under the sequential
     mode a labelled entry's name is a claim, so a taken one is
     corrected; under the labelled mode (issue #761) the carried
     label is provisional — treated as unassigned — so the same
-    rename is the assignment itself.
+    rename is the assignment itself. The weekly mode (issue
+    #1994) stands with labelled: a carried label is provisional,
+    and the assignment is the calendar's — the landing week's
+    next count. A ``reset:`` declaration under the weekly mode
+    is a problem the plan names: the scheme carries none.
     """
     steps: list[LandingStep] = []
     standing = 0
@@ -96,12 +119,22 @@ def plan_landing(
     chain = list(base_pending)
     taken = {entry.name for entry in chain}
     for entry in added:
-        want = expected_label(base, chain, entry)
+        if mode == "weekly" and entry.reset is not None:
+            problems.append(
+                f"{entry.name}: the weekly scheme carries no "
+                "reset declarations — its line restarts by a new "
+                "epoch declared in changelog/epoch, never by an "
+                "entry"
+            )
+            continue
+        want = expected_label(
+            base, chain, entry, mode=mode, epoch=epoch, today=today
+        )
         new_name = f"{want}-{entry.slug}.md"
         if entry.unlabelled:
             kind = "assign"
         elif entry.label != want:
-            kind = "assign" if mode == "labelled" else "correct"
+            kind = "assign" if mode in ("labelled", "weekly") else "correct"
         else:
             standing += 1
             chain.append(entry)
@@ -144,7 +177,8 @@ class LandingOutcome:
 
 
 def land(
-    root: Path, base_ref: str, *, dry_run: bool = False
+    root: Path, base_ref: str, *, dry_run: bool = False,
+    today: date | None = None,
 ) -> LandingOutcome:
     """Run the landing step on the branch checked out at ``root``.
 
@@ -157,12 +191,23 @@ def land(
     EntryError, naming the refusal, when there is nothing sound
     to land: an unreadable base, a pooled repo, a malformed pool,
     a plan the check refuses, or a tree that is not the clean
-    branch checkout the step contracts for.
+    branch checkout the step contracts for. ``today`` is the
+    weekly mode's landing date (default: the date the step runs)
+    — the one clock the step reads, passed in so a caller can
+    name the day it lands on.
     """
     unreleased = root / UNRELEASED_REL
     derivation, mode_problem = read_mode(unreleased.parent)
     if mode_problem:
         raise EntryError(mode_problem)
+    epoch: date | None = None
+    if derivation == "weekly":
+        # The weekly assignment reads the repo's declared epoch;
+        # a declaration it cannot read refuses the landing
+        # plainly, as an unreadable mode does.
+        epoch, epoch_problem = read_epoch(unreleased.parent)
+        if epoch_problem:
+            raise EntryError(epoch_problem)
     if derivation == "pooled":
         raise EntryError(
             "landing assigns sequential chain numbers; this repo "
@@ -188,7 +233,10 @@ def land(
     added = [
         by_name[name] for name in sorted(added_names) if name in by_name
     ]
-    plan = plan_landing(base, base_entries, added, mode=derivation)
+    plan = plan_landing(
+        base, base_entries, added, mode=derivation,
+        epoch=epoch, today=today or date.today(),
+    )
     if plan.problems:
         raise EntryError("; ".join(plan.problems))
     if not plan.steps:
