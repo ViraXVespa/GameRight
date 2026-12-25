@@ -6,8 +6,8 @@ reports.
 
 The area axis is not here: `lane:` retired under the adoption
 ruling (2026-12-13) in favour of the derived row — those
-tests live in test_roadmap_rows.py, and one test below pins
-that lane: labels are simply not read any more.
+tests live in test_roadmap_rows_surface.py, and one test
+here pins that lane: labels are simply not read any more.
 """
 
 import json

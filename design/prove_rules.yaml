@@ -218,6 +218,9 @@ checks:
       - "benchmarks/runner/record.py|SUMMARY.md"
       - "benchmarks/runner/skillrecord.py|SKILLS-SUMMARY.md"
       - "packages/gameright-core/tests/test_cisetup.py|SUMMARY.md"
+      # a recorded corpus of real issue bodies: the record keeps
+      # the file names its authors wrote
+      - "packages/gameright-signal/tests/corpus_fixture.json|test_roadmap.py"
       - "tests/test_benchmark_record.py|SUMMARY.md"
       # And this file's own confession lines name the symbols in the
       # act of confessing them; that naming is deliberate in the same

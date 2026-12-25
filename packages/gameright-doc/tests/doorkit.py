@@ -9,7 +9,7 @@ and the `batch` door-batch packet.
 
 The fixtures stand in the settled shapes: routes data as
 core's routes reader parses it, the record grammar of
-test_roadmap_rows.py, and DD's live exception population —
+test_roadmap_rows_grammar.py, and DD's live exception population —
 `Row: none — door:story-scenes` — in miniature.
 """
 
