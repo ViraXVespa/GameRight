@@ -891,6 +891,11 @@ def _protocol_index(plan: _Plan) -> str:
         ("protocol/agent-protocol.md", "The core working law: authority, scope, open questions, honest reporting", "open"),
         ("protocol/work-cycle.md", "The work cycle and the context-break rule", "open"),
         ("protocol/handoff.md", "Survey, handoff and resume: the required fields", "open"),
+        ("protocol/pc-offload.md", "The local tool workflow: bounded reads, summaries, the staged script runner", "open"),
+        ("protocol/surface-local.md", "The Local / Build surface path", "open"),
+        ("protocol/surface-cloud.md", "The Cloud / Bot surface path", "open"),
+        ("protocol/surface-web.md", "The Web surface path", "open"),
+        ("protocol/web-phases.md", "The Web phases", "open"),
         ("protocol/prove.md", "The proof standard: the cheapest check that can falsify the claim", "open"),
         ("protocol/tools.md", "The tool facade: jobs, starting tools, ownership", "open"),
         ("protocol/doc-library.md", "Scripted document edits: the editors, idempotence, refusal before write", "open"),
@@ -1868,6 +1873,11 @@ is `protocol/handoff.md`.""",
     files["protocol/agent-protocol.md"] = protocolsrc.render_doc("worker.md", protocolsrc.DEFAULT_OWNER)
     files["protocol/work-cycle.md"] = protocolsrc.render_doc("slice-cycle.md", protocolsrc.DEFAULT_OWNER)
     files["protocol/handoff.md"] = protocolsrc.render_doc("handoff.md", protocolsrc.DEFAULT_OWNER)
+    files["protocol/pc-offload.md"] = protocolsrc.render_doc("pc-offload.md", protocolsrc.DEFAULT_OWNER)
+    files["protocol/surface-local.md"] = protocolsrc.render_doc("surface-local.md", protocolsrc.DEFAULT_OWNER)
+    files["protocol/surface-cloud.md"] = protocolsrc.render_doc("surface-cloud.md", protocolsrc.DEFAULT_OWNER)
+    files["protocol/surface-web.md"] = protocolsrc.render_doc("surface-web.md", protocolsrc.DEFAULT_OWNER)
+    files["protocol/web-phases.md"] = protocolsrc.render_doc("web-phases.md", protocolsrc.DEFAULT_OWNER)
     _legacy_handoff_unused = _protocol_doc(
         "Handoff",
         "surveying work, handing work off, or resuming someone else's work",

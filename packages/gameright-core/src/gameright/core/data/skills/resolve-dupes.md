@@ -1,6 +1,6 @@
 # Resolving duplicate definitions
 Skill: resolve-dupes
-Version: 2
+Version: 3
 Applies when: a prove or load check names a duplicate — `gameright prove dupes` reports a cluster, `gameright prove contracts` reports a duplicate id or tool name, or the dupes gate fails — and the duplication must be resolved, not just reported
 Summary: Speciate each named duplicate from evidence — a true copy with one live side, or a look-alike fork serving different callers — resolve the true copies at zero behaviour loss, name the forks and leave them standing, and prove both halves.
 Routes: local, cloud
@@ -13,3 +13,5 @@ Address: this work stands at `prove.static-checks` — resolve it with `gamerigh
 4. For a true dupe, judge the move before making it where the machinery offers the judge: `gameright prove extract --root <tree> --key <the cluster's key> --owner <the live file>` rules read-only on the measured duplication, the do-not-merge list, and the receiving owner's floor — a refusal is the answer, not an obstacle. Then make the move yourself: delete the dead definition, or re-point its remaining callers to the live side. The live side's behaviour does not change; if it would, you speciated wrong — go back to step 2.
 5. Prove the resolution: re-run the sweep — the resolved cluster is gone and the gate stands green; a fork's row, if it still prints, is the named fork standing as decided, not a leftover. Run the affected suites. If the dupe touched a served surface (a command registration, a catalogue), regenerate that surface with its own tool and re-run `gameright prove contracts` or `catalogs`; never hand-edit a generated surface into agreement.
 6. Report per cluster: the check's naming of it, the species and the evidence that decided it, the change made — or the fork's name and why it stands — and the closing verdicts.
+
+Extract flow: start only when the owner names extract, shared helpers or an owner route and hands over no staged reuse brief. Name the cluster and intended owner; wait if that is not explicit. Verify both bodies before moving, route call sites, keep the owner under its floor.
