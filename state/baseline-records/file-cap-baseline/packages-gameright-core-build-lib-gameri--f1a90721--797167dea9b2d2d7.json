@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/flowprove.py"
+  },
+  "after": [
+    "3bdcd9e3d055d50d4011f9fb6ef8f68fc9c076dd7ef9b207bbd1577c0b7729c2"
+  ],
+  "entry": null
+}

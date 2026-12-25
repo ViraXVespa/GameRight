@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "godot"
+  },
+  "after": [
+    "b03c558474457a2216373d52ed59f618c1d8592a6310f66f09336b72856d70fa"
+  ],
+  "entry": {
+    "component": "godot",
+    "bytes": 652897,
+    "raises": [
+      {
+        "from": null,
+        "to": 1096477,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

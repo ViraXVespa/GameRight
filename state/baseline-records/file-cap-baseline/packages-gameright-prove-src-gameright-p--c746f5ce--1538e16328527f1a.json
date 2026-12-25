@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/docssize.py"
+  },
+  "after": [
+    "ead4534a526830f7c7fdef42a40921158c8f7812b6b5d54674df1332e05f2417"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/docssize.py",
+    "bytes": 32379,
+    "raises": [
+      {
+        "from": null,
+        "to": 31072,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 31072,
+        "to": 32379,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

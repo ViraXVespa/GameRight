@@ -1,0 +1,20 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "protocol/filing.md"
+  },
+  "after": [],
+  "entry": {
+    "path": "protocol/filing.md",
+    "bytes": 11486,
+    "raises": [
+      {
+        "from": null,
+        "to": 11486,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

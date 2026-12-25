@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "benchmarks/fixtures/packs/landing/build_fixture.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "benchmarks/fixtures/packs/landing/build_fixture.py",
+    "bytes": 22886,
+    "raises": [
+      {
+        "from": null,
+        "to": 22886,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

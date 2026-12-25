@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "benchmarks/runner/skillrecord.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "benchmarks/runner/skillrecord.py",
+    "bytes": 13145,
+    "raises": [
+      {
+        "from": null,
+        "to": 13145,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

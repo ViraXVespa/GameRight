@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/drift.py"
+  },
+  "after": [
+    "e978adc67b273ab02829751a29576ffd9e7804920919d56102e83fb4b6b0a5b3"
+  ],
+  "entry": null
+}

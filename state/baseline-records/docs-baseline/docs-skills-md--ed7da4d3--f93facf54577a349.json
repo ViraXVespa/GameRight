@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/skills.md"
+  },
+  "after": [
+    "8baa9e9eee8620ce1433b3653d39e12ef55cfb7e9b305d3bda6f1118645b3d81"
+  ],
+  "entry": {
+    "path": "docs/skills.md",
+    "bytes": 55169,
+    "raises": [
+      {
+        "from": null,
+        "to": 53498,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 53498,
+        "to": 55169,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
