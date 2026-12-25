@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "protocol/closing-checks.md"
+  },
+  "after": [
+    "6fdbf3558466bffdc3da59b878ce6c5b1c26b5b25579c61bcebe53e7eb2d57ce"
+  ],
+  "entry": null
+}

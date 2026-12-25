@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "docs/prove.md"
+  },
+  "after": [
+    "46e7716cbb426b35c918c4d8663cfe7cda37d2100e18fc3a7ea932bb036ea423"
+  ],
+  "entry": null
+}
