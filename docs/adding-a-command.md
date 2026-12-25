@@ -21,7 +21,7 @@ definition. To add one:
    arguments, `ctx.out` the contract reporter, `ctx.registry`) and
    returns `(status, result_fields)`. Write body lines through
    `ctx.out.line(...)` — the contract kit
-   (`packages/gameright-core/src/gameright/core/contract.py`)
+   (`packages/gameright-core/src/gameright/core/contract/` package)
    enforces the stdout budget, sends overflow to a log file, prints the
    `RESULT` line last, and maps the status to the exit code.
 3. **Do not commit the derived surfaces.** `generated/mcp_tools.json`
