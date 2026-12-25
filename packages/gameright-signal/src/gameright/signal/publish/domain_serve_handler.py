@@ -1,0 +1,178 @@
+from __future__ import annotations
+import hashlib
+import hmac
+import json
+import threading
+import time
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from .. import privacy, prverdict, statefold
+from ..githubadapter import AdapterConfig
+from ..page import PAGE_HTML
+from ..tokens import TokenStore
+from .domain_serve import DomainServe
+from .receipts import ReceiptLatch, ViewerWindow
+from .domain_handler_reads import DomainHandlerReads
+from .domain_handler_writes import DomainHandlerWrites
+
+
+class DomainHandlerServe:
+    def __init__(self, domain: DomainServe, tokens: TokenStore, webhook_secret: str,
+                            config: AdapterConfig | None = None,
+                            view_scope: tuple[str, ...] | None = None,
+                            privacy_marks=None):
+        self.domain = domain; self.tokens = tokens; self.webhook_secret = webhook_secret; self.config = config; self.view_scope = view_scope; self.privacy_marks = privacy_marks
+        """The domain serve's handler (GR #1769; the separate
+        composition is GR #1813's cure): the domain routes
+        alone, over a :class:`DomainServe`. No journal stands
+        in this factory's closure and no route in it reaches
+        one — the feed and tail routes answer with the
+        retirement named, as a signpost, not a store. The
+        privacy censorship stands: a marked repo's content
+        strings never leave this process."""
+        self.config = self.config or AdapterConfig()
+        self.view_scope = tuple(self.view_scope) if self.view_scope else None
+
+        self.viewers = ViewerWindow()
+        self.refusals = ReceiptLatch()
+
+
+
+    def current_marks(self) -> privacy.PrivacyMarks:
+        if self.privacy_marks is None:
+            return privacy.EMPTY_MARKS
+        return self.privacy_marks()
+
+
+def make_domain_handler(domain: DomainServe, tokens: TokenStore, webhook_secret: str,
+                        config: AdapterConfig | None = None,
+                        view_scope: tuple[str, ...] | None = None,
+                        privacy_marks=None):
+    serve = DomainHandlerServe(domain, tokens, webhook_secret, config, view_scope, privacy_marks)
+    return type("Handler", (DomainHandler,), {"_serve": serve})
+
+
+def serve_domain(dsn: str, tokens_path: str, webhook_secret: str, host: str, port: int,
+                 config: AdapterConfig | None = None,
+                 view_scope: tuple[str, ...] | None = None,
+                 privacy_marks_path: str | None = None) -> None:
+    """The domain serve (GR #1769; the separate composition
+    is GR #1813's cure): a :class:`DomainServe` on the
+    deployment's Postgres database, the presentation
+    refresher standing in its process, and the domain
+    handler. No journal is opened here — the old system
+    does not stand in this process in any form: no event
+    store, no projection, no pumps over a retired store,
+    and no watch that could end this serve on a retired
+    store's word. A deployment that has not cut over runs
+    the journal serve (:func:`serve`) instead; the choice
+    is the deployment's declaration, made at the command
+    surface, and this process contains no road back."""
+    domain = DomainServe(dsn)
+    tokens = TokenStore(tokens_path)
+    # The privacy marks (GR #1471): a MarksFile over the
+    # deployment's derived marks, re-read as the census
+    # refresh rewrites it.
+    marks = privacy.MarksFile(privacy_marks_path) \
+        if privacy_marks_path else None
+    server = ThreadingHTTPServer(
+        (host, port),
+        make_domain_handler(domain, tokens, webhook_secret, config,
+                            view_scope, privacy_marks=marks))
+    stop = threading.Event()
+    domain.start_refresher(stop)
+    try:
+        server.serve_forever()
+    finally:
+        stop.set()
+        domain.close()
+
+
+def publish_event(base_url: str, token: str, event: dict) -> dict:
+    """The wrapper's client: publish one event to a deployment's
+    endpoint. The server stamps the ingress from the token."""
+    request = urllib.request.Request(
+        base_url.rstrip("/") + "/events",
+        data=json.dumps(event).encode("utf-8"),
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+class DomainHandler(BaseHTTPRequestHandler, DomainHandlerReads, DomainHandlerWrites):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *args):  # the domain rows are the log
+        pass
+
+    def _send(self, code: int, payload: dict, cors_origin: str = "*") -> None:
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Access-Control-Allow-Origin", cors_origin)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_page(self) -> None:
+        # The deployment's own page (GR #1556, page.py),
+        # rendered from this serve's own /state by the
+        # page itself — the one HTML answer this serve
+        # gives.
+        body = PAGE_HTML.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_OPTIONS(self) -> None:  # noqa: N802 - the server's own naming
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _agent(self) -> str | None:
+        header = self.headers.get("Authorization", "")
+        if header.startswith("Bearer "):
+            return self.__class__._serve.tokens.verify(header[len("Bearer "):].strip())
+        return None
+
+    def _viewer_identity(self) -> str:
+        # The source identity the transport forwards:
+        # the first X-Forwarded-For entry when a proxy
+        # set one, else the peer address.
+        forwarded = self.headers.get("X-Forwarded-For", "")
+        if forwarded.strip():
+            return forwarded.split(",")[0].strip()
+        return self.client_address[0]
+
+    def _body(self) -> bytes:
+        length = int(self.headers.get("Content-Length") or 0)
+        return self.rfile.read(length) if length else b""
+
+    def _refusal_receipt(self, key: str, detail: str) -> None:
+        """One refused delivery's receipt, in the
+        receipts rule's domain form (GR #1769): the
+        trigger fire the triggers standing derives its
+        failures from, latched per reason under the one
+        receipts rule. Best-effort at
+        the refusal point — the refusal's response
+        stands whether or not it lands."""
+        now = time.time()
+        suppressed = self.__class__._serve.refusals.earn(key, now)
+        if suppressed is None:
+            return
+        if suppressed:
+            detail += (f"; {suppressed} more refused "
+                       "inside the latch's hour")
+        try:
+            self.__class__._serve.domain.write_refusal("webhook", detail)
+        except Exception:
+            pass
+
