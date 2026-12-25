@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/patch.py"
+  },
+  "after": [
+    "1cf11199b72fdeb3ebe64b472685a39e9d0409ae74aecd871c17cf5e465b7a4c"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/patch.py",
+    "bytes": 19910,
+    "raises": [
+      {
+        "from": null,
+        "to": 19910,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

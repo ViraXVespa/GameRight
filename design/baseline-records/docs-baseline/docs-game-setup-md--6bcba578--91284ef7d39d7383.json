@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/game-setup.md"
+  },
+  "after": [
+    "2ab76c0cc673935272424d0c77e35baff15dfca5a1a153126f17c08a6db14e7e",
+    "9b8bc019a1e639347f570ced2e8f7c2cf63e0b837ad7352766f758caae9ba133"
+  ],
+  "entry": {
+    "path": "docs/game-setup.md",
+    "bytes": 15446,
+    "raises": [
+      {
+        "from": null,
+        "to": 15446,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 15446,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

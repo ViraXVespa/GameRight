@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/prune.py"
+  },
+  "after": [
+    "8525f1f36c6fb590fb98851649a62f2abc82b7b58d6760b84fefb7554faf0e89"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/prune.py",
+    "bytes": 12294,
+    "raises": [
+      {
+        "from": null,
+        "to": 12294,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

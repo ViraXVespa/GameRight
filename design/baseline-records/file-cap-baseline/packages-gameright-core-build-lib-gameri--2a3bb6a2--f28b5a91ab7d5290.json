@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/skillpacks.py"
+  },
+  "after": [
+    "2ddc834efefe1f591472b52a7958ad6a2d469629096cdbfe94d8125377e27ebf"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/build/lib/gameright/core/skillpacks.py",
+    "bytes": 21671,
+    "raises": [
+      {
+        "from": null,
+        "to": 21671,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

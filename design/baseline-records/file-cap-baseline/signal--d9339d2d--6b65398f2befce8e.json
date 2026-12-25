@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "1117e52836e39bd543785e95c93d911efd2da3acd16b65d9b0c890a94ed3141e"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3254928,
+    "raises": [
+      {
+        "from": null,
+        "to": 3254928,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

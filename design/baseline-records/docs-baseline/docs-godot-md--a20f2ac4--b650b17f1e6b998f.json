@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/godot.md"
+  },
+  "after": [
+    "51c4d698601b1cd04416120be922f4ac1f0a2f52e04688b236619b4f5536cf41"
+  ],
+  "entry": {
+    "path": "docs/godot.md",
+    "bytes": 12655,
+    "raises": [
+      {
+        "from": null,
+        "to": 12655,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

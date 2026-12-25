@@ -74,7 +74,8 @@ cache, the derivation winning), door (the tree's
 routes.yaml join), state (the consolidated
 vocabulary derived from the labels — ``blocked``,
 ``needs-design-decision``, ``awaiting-verdict``,
-``waiting-external``, ``claimed``, and buildable,
+``waiting-external``, ``claimed``, the posture
+states ``audit`` and ``blind``, and buildable,
 which is a derivation, never a label), desk and
 needs — prints the membership first, and only under
 ``--execute`` performs the route, in the claims
@@ -153,6 +154,8 @@ STATES = (
     "awaiting-verdict",
     "waiting-external",
     "claimed",
+    "audit",
+    "blind",
     "buildable",
 )
 
@@ -439,7 +442,11 @@ def derive_state(labels: list[str]) -> str:
     ruling 2026-12-16, carried from the
     placeholder's derivation): the state labels are
     the cross-repo spellings plus the claim's own
-    `claimed`; an issue carrying none of them is
+    `claimed` and the posture labels `audit` and
+    `blind` (issues #1603, #1607 — commissioned-form
+    work, an Audit investigation or a quarantined
+    run, which is never build work awaiting a seat);
+    an issue carrying none of them is
     buildable — a state this derivation answers by
     query, never a label anything writes. Where
     several state labels stand together, the first

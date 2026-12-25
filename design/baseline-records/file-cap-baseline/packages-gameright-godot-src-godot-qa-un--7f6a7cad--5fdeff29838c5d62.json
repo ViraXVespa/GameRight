@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-godot/src/godot_qa/unused.py"
+  },
+  "after": [
+    "4e30529e4ebf904f62732c8ae0b6304417784e0e03f9678c53beaa9387d2264d",
+    "61371c2eaed300df3010c25335bb4a42d9d9ceb7165b7b13b5502d625d69c46f"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/src/godot_qa/unused.py",
+    "bytes": 25625,
+    "raises": [
+      {
+        "from": null,
+        "to": 25625,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 25625,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

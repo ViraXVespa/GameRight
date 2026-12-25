@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/flowprove.py"
+  },
+  "after": [
+    "b8665ed5432ea7c2c5da356629421208c84292e75cccd1669ceb7bb9dd236834"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/flowprove.py",
+    "bytes": 43951,
+    "raises": [
+      {
+        "from": null,
+        "to": 43951,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

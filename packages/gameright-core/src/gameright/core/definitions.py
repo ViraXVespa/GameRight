@@ -1238,7 +1238,7 @@ def register(registry: Registry) -> None:
                 ),
                 Arg(
                     "state",
-                    help="Select on the derived state (the consolidated vocabulary: blocked, needs-design-decision, awaiting-verdict, waiting-external, claimed, buildable).",
+                    help="Select on the derived state (the consolidated vocabulary: blocked, needs-design-decision, awaiting-verdict, waiting-external, claimed, audit, blind, buildable).",
                 ),
                 Arg(
                     "desk",

@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/tunables.py"
+  },
+  "after": [
+    "e084d06a0f2ce4178414bf411952666eadd8d22a4087f7b467e32855f33efb23",
+    "fa3eb38d9a694d17da6c386a3e242ae8f59491b868d085e2f5af01cf5ff85bbb"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/tunables.py",
+    "bytes": 21780,
+    "raises": [
+      {
+        "from": null,
+        "to": 21780,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 21780,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

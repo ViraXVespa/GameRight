@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py"
+  },
+  "after": [
+    "d2971f63654dddb140421d4cd5d930d5349761f96a6fdbfeed5333412fef832d"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py",
+    "bytes": 11387,
+    "raises": [
+      {
+        "from": null,
+        "to": 11387,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

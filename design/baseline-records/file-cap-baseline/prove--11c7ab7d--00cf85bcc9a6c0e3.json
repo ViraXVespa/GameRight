@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "8a65f0f09d0beb8ffc14c21d0c3d6a89de701cd1005a16070a1383c6647ae4f7",
+    "e11ba4609db69915808537b43d26ddc979921a5c6c72d14c21a66a0983525b3a"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1494283,
+    "raises": [
+      {
+        "from": null,
+        "to": 1470444,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 1470444,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 1470444,
+        "to": 1494283,
+        "reason": "GR #1924's third merge-up, over GR #1730's landing (PR #1919): the derivation composes the branches' raise records over the standing fork; no side taken whole",
+        "issue": "#1924"
+      }
+    ]
+  }
+}

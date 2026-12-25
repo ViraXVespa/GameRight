@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/boardroute.py"
+  },
+  "after": [
+    "f839f70ce87a9913da7e0597dfcf2341cea4dc8bd4be768ff8e738c771275830"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/boardroute.py",
+    "bytes": 13674,
+    "raises": [
+      {
+        "from": null,
+        "to": 13674,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

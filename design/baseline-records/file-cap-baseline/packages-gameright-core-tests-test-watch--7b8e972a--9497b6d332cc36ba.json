@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_watchserve.py"
+  },
+  "after": [
+    "48f4ddcf4b2d071750823ab7cb90674c2c393226d32655b6ee7888bb0b4e4dc0"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_watchserve.py",
+    "bytes": 11792,
+    "raises": [
+      {
+        "from": null,
+        "to": 11792,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

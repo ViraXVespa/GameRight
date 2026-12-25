@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_doors.py"
+  },
+  "after": [
+    "ad09ee3d6be6fac580d7270626b084af138f2c23fbf56e00d346d44d43e93282"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap_doors.py",
+    "bytes": 19501,
+    "raises": [
+      {
+        "from": null,
+        "to": 19501,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

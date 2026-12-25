@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/flows.py"
+  },
+  "after": [
+    "81b23a53a4ccd002349d54304ceda953737bf3c34a7d2ee05a8e59032ee9ecea",
+    "baefe417a4c85129600d2e208116f1d0d290549fd01f700d2a6d9a2efa18d30d"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/flows.py",
+    "bytes": 37259,
+    "raises": [
+      {
+        "from": null,
+        "to": 37259,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": null,
+        "to": 37259,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

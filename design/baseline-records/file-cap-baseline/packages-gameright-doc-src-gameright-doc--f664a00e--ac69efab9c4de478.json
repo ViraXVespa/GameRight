@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/codemap.py"
+  },
+  "after": [
+    "52ee94312058c692ae8b1bbdb134fa8907ee0219dc8d40e980481c53bc3de338",
+    "e181559afca07f9829324a59cde020d7bde08cbb6da634e8ab9827c648032d3d"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/codemap.py",
+    "bytes": 55339,
+    "raises": [
+      {
+        "from": null,
+        "to": 55339,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 55339,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/prove.py"
+  },
+  "after": [
+    "534304414a815f1756285af4d68eeedc6a02ca0a143187e3104d19d9167933fb",
+    "de7e829f39b62a0db3082060a50df452c70732402755d77d51ec11c62a86dcc4"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/prove.py",
+    "bytes": 27082,
+    "raises": [
+      {
+        "from": null,
+        "to": 26611,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 26611,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 26611,
+        "to": 27082,
+        "reason": "GR #1924's third merge-up, over GR #1730's landing (PR #1919): the derivation composes the branches' raise records over the standing fork; no side taken whole",
+        "issue": "#1924"
+      }
+    ]
+  }
+}

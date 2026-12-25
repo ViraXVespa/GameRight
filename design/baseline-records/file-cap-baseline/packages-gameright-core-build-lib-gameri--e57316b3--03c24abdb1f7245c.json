@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/routestanding.py"
+  },
+  "after": [
+    "1362601668838417db64c511d5c620ed370ba8f190b7fbcceb1a48ab2593e10a"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/build/lib/gameright/core/routestanding.py",
+    "bytes": 12622,
+    "raises": [
+      {
+        "from": null,
+        "to": 12622,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

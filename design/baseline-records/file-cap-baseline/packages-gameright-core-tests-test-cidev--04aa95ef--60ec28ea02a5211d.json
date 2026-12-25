@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_cideviations.py"
+  },
+  "after": [
+    "5e0578934fbc8ba48aa93f68a29f5459c66f2fee85d4ec213baca2bfca993b6b",
+    "cb25e73de902db78a5e39745db21f752027fadfe4f0eb9360f4490e98d3b5481"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_cideviations.py",
+    "bytes": 23103,
+    "raises": [
+      {
+        "from": null,
+        "to": 23103,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": null,
+        "to": 23103,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

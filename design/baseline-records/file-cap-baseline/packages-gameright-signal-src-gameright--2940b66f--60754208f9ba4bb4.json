@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/captureshoot.py"
+  },
+  "after": [
+    "488dc00abe86822ffb247e87408a149468bf03b39f969aac302cf2af74251d2c",
+    "8db856d5a7c4296c9a97b461b8d271938e01478b87575801fc27ea75c86e795a"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/captureshoot.py",
+    "bytes": 12930,
+    "raises": [
+      {
+        "from": null,
+        "to": 12930,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 12930,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/drift.py"
+  },
+  "after": [
+    "53a1303f7c431bd45009c0b05a580edf731af6f593dd4e49da80b7850c2cd003",
+    "986633447ae83f8bab4b228ccf31e4add2aeba9136e724975f00929e824470e1"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/drift.py",
+    "bytes": 21171,
+    "raises": [
+      {
+        "from": null,
+        "to": 21171,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 21171,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

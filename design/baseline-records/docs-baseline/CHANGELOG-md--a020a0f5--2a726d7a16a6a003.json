@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "CHANGELOG.md"
+  },
+  "after": [
+    "aa4d917820e7eab226483d5c50621c7ae5d763c6337d18f15db7f857afce6f8f",
+    "ea8589cef12cd884042a4ecdd843d6e29d8ff7ec26c5979fe32027a809ec52a7"
+  ],
+  "entry": {
+    "path": "CHANGELOG.md",
+    "bytes": 915854,
+    "raises": [
+      {
+        "from": null,
+        "to": 915854,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": null,
+        "to": 915854,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

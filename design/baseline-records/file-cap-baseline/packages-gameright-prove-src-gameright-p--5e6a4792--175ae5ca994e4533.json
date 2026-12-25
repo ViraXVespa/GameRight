@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/jobrun.py"
+  },
+  "after": [
+    "d04101a3af9cfa26feb763d2c2a94a22f148f9f71590ca223c903cb4c6b13f26"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/jobrun.py",
+    "bytes": 16896,
+    "raises": [
+      {
+        "from": null,
+        "to": 16896,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

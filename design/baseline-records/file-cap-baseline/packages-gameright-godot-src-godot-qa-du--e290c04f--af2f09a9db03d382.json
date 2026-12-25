@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-godot/src/godot_qa/dupes.py"
+  },
+  "after": [
+    "ad4189d83e19ed736de134c713f29a609f22d8cceb27ee22417dd9c6bfb957b9",
+    "f564e0236c8c52d5d69072517ff84859af62d2a57db8c20a930cc1d3a0e7c9b4"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/src/godot_qa/dupes.py",
+    "bytes": 14748,
+    "raises": [
+      {
+        "from": null,
+        "to": 14748,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 14748,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

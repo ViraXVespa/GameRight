@@ -1,0 +1,47 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/mergeregen.py"
+  },
+  "after": [
+    "6a0b35148e374bb188d332d5269fe658c0dae32d6d5031d1f11bae360ecc3a02",
+    "b0696f6fbfc56b2131e83532b0179c3e5a2f4e0420cabcc94f37eb712ba95959"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/mergeregen.py",
+    "bytes": 32828,
+    "raises": [
+      {
+        "from": null,
+        "to": 31535,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 31535,
+        "to": 32804,
+        "reason": "GR #1956: the gate-pricing cure grew the core component past its recorded claims",
+        "issue": "#1956"
+      },
+      {
+        "from": 31535,
+        "to": 31559,
+        "reason": "GR #1943: the render-form cure grew the core and prove components past their recorded claims",
+        "issue": "#1943"
+      },
+      {
+        "from": 32804,
+        "to": 32828,
+        "reason": "Merge-up composition: the cured landings' recorded growth composing in shared components (mergeregen +24B under GR #1943's change; core/prove component totals)",
+        "issue": "#1956"
+      },
+      {
+        "from": null,
+        "to": 31535,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "docs/watch.md"
+  },
+  "after": [
+    "f07f5f5e77fd19e6526efe35f4934a94b6617992bd46695fa1b6bd479e31b3c2"
+  ],
+  "entry": {
+    "path": "docs/watch.md",
+    "bytes": 33035,
+    "raises": [
+      {
+        "from": null,
+        "to": 33035,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/baselinereport.py"
+  },
+  "after": [
+    "a3f85de8811b4ede60bee9ce3e37daf24283f63b9df35c45712b55404965b949",
+    "a8115f276f921173852d06a68060f4dcddebca959e2ae35c20b4dfe105e46024"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/baselinereport.py",
+    "bytes": 18183,
+    "raises": [
+      {
+        "from": null,
+        "to": 16133,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 16133,
+        "to": 18183,
+        "reason": "GR #1943: the render-form cure grew the core and prove components past their recorded claims",
+        "issue": "#1943"
+      },
+      {
+        "from": null,
+        "to": 16133,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-godot/build/lib/godot_qa/dupes.py"
+  },
+  "after": [
+    "2496b945fa321ffaf0843ca57ae1b6e5db368129b9c175f60047533dd0047c5a"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/build/lib/godot_qa/dupes.py",
+    "bytes": 14748,
+    "raises": [
+      {
+        "from": null,
+        "to": 14748,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

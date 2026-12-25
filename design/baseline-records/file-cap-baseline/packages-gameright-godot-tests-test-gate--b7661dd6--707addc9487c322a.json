@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-godot/tests/test_gates.py"
+  },
+  "after": [
+    "3f5a47959dfb24d791b0f1e56ec2780d50aebe2f4a36d4a42c18ce768e0677e9",
+    "c7330218307a52d2972cb6dac398b30bad8d2f23dfe1cc7886138c4632b69096"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/tests/test_gates.py",
+    "bytes": 46204,
+    "raises": [
+      {
+        "from": null,
+        "to": 46204,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": null,
+        "to": 46204,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

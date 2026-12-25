@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/sliceplan.py"
+  },
+  "after": [
+    "0417fabb04d6590d5b356e4defcebeb087da19d3f1c0b0753330236225de7daa"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/build/lib/gameright/core/sliceplan.py",
+    "bytes": 20064,
+    "raises": [
+      {
+        "from": null,
+        "to": 20064,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "6b65398f2befce8e42e7041abd1ed9a280568b881657010921821e35397c7c32",
+    "7bd15cc67ab9fde41932d6da5b5fb9c4b94a2ce76530e86d7a5f38110ccebdac"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3273884,
+    "raises": [
+      {
+        "from": null,
+        "to": 3254928,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 3273884,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

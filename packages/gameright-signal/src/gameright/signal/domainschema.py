@@ -971,7 +971,13 @@ _HISTORY_INDEXES: tuple[str, ...] = tuple(
 #: The derivations' home: claim standing read off the
 #: issue row, and claimability derived further through
 #: the assignments table — an issue stands can_claim
-#: when it is open, unclaimed, and unblocked, and the
+#: when it is open, unclaimed, and unblocked, carries
+#: no posture label (``audit``, ``blind`` — issues
+#: #1603/#1607: commissioned-form work, an Audit
+#: investigation or a quarantined run, which the
+#: assignment act's draw never seats; a commission's
+#: own claim is the write side's direct take, which
+#: never consults this view), and the
 #: assignment relation names its repository (an unbound
 #: entry names every repository). Both are expressions
 #: over the row and the relation, computed at read: no
@@ -987,6 +993,11 @@ SELECT i.id AS issue_id,
        (i.state = 'open'
         AND i.claimed_by IS NULL
         AND i.blocked_by IS NULL
+        AND NOT EXISTS (
+            SELECT 1 FROM issue_labels l
+            WHERE l.issue_id = i.id
+              AND l.label IN ('audit', 'blind')
+        )
         AND EXISTS (
             SELECT 1 FROM assignments a
             WHERE a.repository_id IS NULL

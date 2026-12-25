@@ -38,6 +38,33 @@ HOUSE_TZ = ZoneInfo("America/Chicago")
 TRIGGERS = ("on-merge", "on-finish", "on-gate-release")
 WAIT_LABELS = ("blocked", "needs-design-decision", "awaiting-verdict", "waiting-external")
 
+#: The posture labels (issues #1603, #1607): the second
+#: label family, naming not a wait but the worker's
+#: epistemic posture toward the work. ``audit`` is
+#: read-only investigation — its workers are Audit
+#: workers, drawing no seat against any pool; ``blind``
+#: is the input-quarantined run — the worker's only
+#: input is the minimal brief, and the issue's face is
+#: output until the run ends. Both are commissioned-form
+#: work: neither stands in any pool's draw, and neither
+#: derives as build work awaiting a seat. The spec is
+#: the canonical definition — name, colour, and the
+#: one-line meaning — exactly as the labels stand on
+#: the boards; a board reconciling its labels reads
+#: them from here.
+POSTURE_LABELS = {
+    "audit": (
+        "0e8a16",
+        "Worked read-only under the investigation protocol by Audit workers "
+        "(no slot drawn); ends at a filing",
+    ),
+    "blind": (
+        "5319e7",
+        "Blind protocol: worker input is the minimal brief only; "
+        "the face is output until the run ends",
+    ),
+}
+
 _FIELD_RE = re.compile(
     r"^\s*(?:[-*]\s*)?(?:"
     r"\*\*([A-Za-z][\w /-]*?):\*\*\s*"  # **Key:** value — colon inside the bold

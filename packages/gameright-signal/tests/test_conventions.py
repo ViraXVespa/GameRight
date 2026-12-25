@@ -12,6 +12,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.conventions import (  # noqa: E402
+    POSTURE_LABELS,
+    WAIT_LABELS,
     parse_claim,
     parse_decision_packet,
     parse_fields,
@@ -19,6 +21,24 @@ from gameright.signal.conventions import (  # noqa: E402
     parse_successor,
     parse_time,
 )
+
+
+class PostureLabelTests(unittest.TestCase):
+    """The posture family (issues #1603, #1607): the
+    canonical spec the derivations read — each label
+    with its colour and one-line meaning, standing
+    beside the wait family and never inside it."""
+
+    def test_the_family_is_audit_and_blind(self):
+        self.assertEqual(sorted(POSTURE_LABELS), ["audit", "blind"])
+
+    def test_each_spec_is_a_colour_and_a_meaning(self):
+        for name, (colour, meaning) in POSTURE_LABELS.items():
+            self.assertRegex(colour, r"^[0-9a-f]{6}$", name)
+            self.assertTrue(meaning.strip(), name)
+
+    def test_the_families_are_disjoint(self):
+        self.assertFalse(set(POSTURE_LABELS) & set(WAIT_LABELS))
 
 
 class ConventionsTests(unittest.TestCase):

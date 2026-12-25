@@ -34,7 +34,9 @@ states no pool, order, or issue of its own:
   the staffing evaluation's terms: open, unheld (the board's
   claim grammar — the ``claimed`` label or a live §3 claim),
   not stated by an open worker, carrying no wait label
-  (``WAIT_LABELS``), and standing under no open native
+  (``WAIT_LABELS``) and no posture label (``POSTURE_LABELS``
+  — audit, blind: commissioned-form work the pool never
+  draws), and standing under no open native
   blocker. An issue whose native links could not be read is
   never judged assignable — an unread reading is a bar named
   as unread, never a guessed pass (the board-state
@@ -93,7 +95,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .conventions import WAIT_LABELS, Successor, parse_successor
+from .conventions import POSTURE_LABELS, WAIT_LABELS, Successor, parse_successor
 from .envelope import Event, make_event
 from .router import ORCHESTRATOR, Signal
 
@@ -156,6 +158,10 @@ def bar_for(issue: PoolIssue) -> str:
         return f"held by {issue.held_by}"
     if issue.staffed:
         return "an open worker already states it"
+    postures = [label for label in issue.labels if label in POSTURE_LABELS]
+    if postures:
+        return (f"carries the posture label '{postures[0]}' — "
+                "commissioned-form work, not pool-drawn")
     waits = [label for label in issue.labels if label in WAIT_LABELS]
     if waits:
         return f"carries the wait label '{waits[0]}'"

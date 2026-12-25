@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/prverdict.py"
+  },
+  "after": [
+    "d4f46554ca54fcaac2c8267c0f4c38f2fae77aa36b876a208b9a72ee7e640b97"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/prverdict.py",
+    "bytes": 21705,
+    "raises": [
+      {
+        "from": null,
+        "to": 21705,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

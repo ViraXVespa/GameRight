@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainassign.py"
+  },
+  "after": [
+    "854f480f9db7d6ac6e0aa7c2c0808a8034cb67072d0d44aa998a161e3b02cb84",
+    "e96ea5e444dddf6165f21b7118e86df71b1f675bd8efd0fd6914d4708e9329bb"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainassign.py",
+    "bytes": 39275,
+    "raises": [
+      {
+        "from": null,
+        "to": 37295,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 37295,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      },
+      {
+        "from": 37295,
+        "to": 39275,
+        "reason": "GR #1924's merge-up over GR #1927's landing (PR #1936): the chain slice's growth on the merged tree, banked in the act that merges it",
+        "issue": "#1924"
+      }
+    ]
+  }
+}

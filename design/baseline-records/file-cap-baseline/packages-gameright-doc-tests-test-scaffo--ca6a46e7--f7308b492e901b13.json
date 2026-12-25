@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-doc/tests/test_scaffold.py"
+  },
+  "after": [
+    "f419223a5d7c2b1c033fdd8e424cd260386b99b9db954d6ae06500c6870d4779"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/tests/test_scaffold.py",
+    "bytes": 19515,
+    "raises": [
+      {
+        "from": null,
+        "to": 19515,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

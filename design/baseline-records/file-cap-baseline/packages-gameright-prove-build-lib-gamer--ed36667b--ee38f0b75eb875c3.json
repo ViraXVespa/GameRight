@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/diffprove.py"
+  },
+  "after": [
+    "a90e60578bc19e9ee4ac591e8a804df07b4a9c6e71f664ee2618200b0aa9feb6"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/diffprove.py",
+    "bytes": 33667,
+    "raises": [
+      {
+        "from": null,
+        "to": 33667,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "86668f6b90761690e8b599cde8cae8ad48ec99ea589affceb27d6555792e55c8"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 996582,
+    "raises": [
+      {
+        "from": null,
+        "to": 996582,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

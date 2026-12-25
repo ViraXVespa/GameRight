@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "0e107884241267db4e7d8159e86686456891088a9bd9531b9038b2b7f9315ffc",
+    "ba2426cd4ebaa85d53d2fc894c7619875fb77aaa3fc15e520d87a3e52efc69ee"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 999233,
+    "raises": [
+      {
+        "from": null,
+        "to": 996582,
+        "reason": "Grouping GR #1907: docs/signal.md gains the posture family's conventions account and the component guides grow with the label-machinery docs (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 999233,
+        "reason": "GR #1730's ingress route lands: the signal package gains domainingress and its tests, docs/signal.md gains the route's section",
+        "issue": "#1730"
+      }
+    ]
+  }
+}

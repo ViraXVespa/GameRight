@@ -1,0 +1,72 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "23a8a35e5a93e4237a8f3b8d6eaac277a92bcc75be559cca56da3d0b2a1db6d1",
+    "5ebb210fbbaee6e62ffad71c172add478750ec628c6dbb4069165a651716e491",
+    "c94a607781f5c39c10d7a9c23157200b5cff9d22bd4e24db0c205c1de0803e9d"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5765388,
+    "raises": [
+      {
+        "from": null,
+        "to": 5677103,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 5765336,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 5765336,
+        "to": 5765388,
+        "reason": "GR #1929's second merge-up composition: PR #1949's and PR #1941's landings composed with this slice; the selection-census specimens grew with the merged registry",
+        "issue": "#1929"
+      },
+      {
+        "from": 5765336,
+        "to": 5765816,
+        "reason": "GR #1943: the render-form cure grew the core and prove components past their recorded claims",
+        "issue": "#1943"
+      },
+      {
+        "from": 5765336,
+        "to": 5766452,
+        "reason": "GR #1952: the classify cure grew the core and prove components past their recorded claims",
+        "issue": "#1952"
+      },
+      {
+        "from": 5765336,
+        "to": 5770676,
+        "reason": "GR #1956: the gate-pricing cure grew the core component past its recorded claims",
+        "issue": "#1956"
+      },
+      {
+        "from": 5770676,
+        "to": 5772168,
+        "reason": "Merge-up composition: the cured landings' recorded growth composing in shared components (mergeregen +24B under GR #1943's change; core/prove component totals)",
+        "issue": "#1956"
+      },
+      {
+        "from": 5772168,
+        "to": 9208593,
+        "reason": "CI check-set slimming: the classify derivation and its pins, the generator's invocation form, the release-process independence guard",
+        "issue": "#1966"
+      },
+      {
+        "from": 5764226,
+        "to": 5764363,
+        "reason": "The MCP access classification carries the classify entry",
+        "issue": "#1966"
+      }
+    ]
+  }
+}

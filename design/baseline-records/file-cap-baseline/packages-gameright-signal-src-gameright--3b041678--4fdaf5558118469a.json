@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/github_webhook.py"
+  },
+  "after": [
+    "6793945b6bbde276992e372ba7d8636debe21e538045495f9b0775d04c38802e",
+    "bcd851b3bcaf3a24d572f160c431efce62bed35f300ad0b846fe28971da7b81a"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/github_webhook.py",
+    "bytes": 21085,
+    "raises": [
+      {
+        "from": null,
+        "to": 21085,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": null,
+        "to": 21085,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "docs/watch.md"
+  },
+  "after": [
+    "0bb638fa552b0ecef43d5d992e9f9ec32541d17b5f3aa2c31deda2378e3edaea",
+    "ff9b0dee36b554e313184cb7c1f142c19a1af02a0fc7099d38b03ac1df44e4dd"
+  ],
+  "entry": {
+    "path": "docs/watch.md",
+    "bytes": 33035,
+    "raises": [
+      {
+        "from": null,
+        "to": 28948,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 33035,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

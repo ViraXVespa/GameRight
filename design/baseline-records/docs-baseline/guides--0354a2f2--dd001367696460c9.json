@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "881a6cd7b4dd6da070eb91be2e076a1b6b65ca6b85b4347d02fba84c7df669c1"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 1001065,
+    "raises": [
+      {
+        "from": null,
+        "to": 1001065,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

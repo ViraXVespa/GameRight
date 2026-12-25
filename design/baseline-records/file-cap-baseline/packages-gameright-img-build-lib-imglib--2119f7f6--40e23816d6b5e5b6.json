@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-img/build/lib/imglib/geom.py"
+  },
+  "after": [
+    "94baea4fdc49d2ff7f0ec6bdbff5506faa05ce2e8522c6c24381e43d9044c46a"
+  ],
+  "entry": {
+    "path": "packages/gameright-img/build/lib/imglib/geom.py",
+    "bytes": 13415,
+    "raises": [
+      {
+        "from": null,
+        "to": 13415,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

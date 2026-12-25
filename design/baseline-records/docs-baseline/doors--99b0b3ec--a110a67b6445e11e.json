@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "doors"
+  },
+  "after": [
+    "a273ab2037a2ef16e19374334628e85088e1b9c24ed6ebf04c476aa4283cedc9"
+  ],
+  "entry": {
+    "component": "doors",
+    "bytes": 75049,
+    "raises": [
+      {
+        "from": null,
+        "to": 75049,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

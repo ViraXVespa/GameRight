@@ -1,0 +1,54 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_federation.py"
+  },
+  "after": [
+    "440ce0037979ccb25e0982b3848cac079e78b8b82d3cb13e76a313445ec05eee",
+    "7baf0158b3105e09373294fa0a855907718f8648df1df2a38cbab667502acd3a",
+    "f74806cfbf4d50be8b094f1139fb56407115f002af74ee2cd813965170fc4690"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_federation.py",
+    "bytes": 10822,
+    "raises": [
+      {
+        "from": null,
+        "to": 10770,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 10770,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 10770,
+        "to": 10822,
+        "reason": "GR #1929's second merge-up composition: PR #1949's and PR #1941's landings composed with this slice; the selection-census specimens grew with the merged registry",
+        "issue": "#1929"
+      },
+      {
+        "from": 10770,
+        "to": 10822,
+        "reason": "GR #1956: the gate-pricing cure grew the core component past its recorded claims",
+        "issue": "#1956"
+      },
+      {
+        "from": 10770,
+        "to": 10822,
+        "reason": "GR #1952: the classify cure grew the core and prove components past their recorded claims",
+        "issue": "#1952"
+      },
+      {
+        "from": 10770,
+        "to": 10822,
+        "reason": "GR #1943: the render-form cure grew the core and prove components past their recorded claims",
+        "issue": "#1943"
+      }
+    ]
+  }
+}

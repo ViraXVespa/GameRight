@@ -1,0 +1,66 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "2a6c51c1f45ab30181cac4cfca038edc8788551f6bd249c34f456963d088763a",
+    "38b6c3554b0ca35e4fd59e09bf2f5fb15b00c44361066524f90b3e6e041c668e",
+    "f57b954ebd7d10c977a4844d4b03d233bbd1ac022e949ea8fa445ccd1b6aada8"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1521303,
+    "raises": [
+      {
+        "from": null,
+        "to": 1497149,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 1497149,
+        "to": 1515432,
+        "reason": "GR #1900: the word-ban check \u2014 its module, manual section, and wiring grew the prove component and docs/prove.md past their recorded claims",
+        "issue": "#1900"
+      },
+      {
+        "from": 1497149,
+        "to": 1497586,
+        "reason": "GR #1952: the classify cure grew the core and prove components past their recorded claims",
+        "issue": "#1952"
+      },
+      {
+        "from": 1497149,
+        "to": 1503478,
+        "reason": "GR #1943: the render-form cure grew the core and prove components past their recorded claims",
+        "issue": "#1943"
+      },
+      {
+        "from": 1503478,
+        "to": 1503915,
+        "reason": "Merge-up composition: the cured landings' recorded growth composing in shared components (mergeregen +24B under GR #1943's change; core/prove component totals)",
+        "issue": "#1956"
+      },
+      {
+        "from": 1503915,
+        "to": 1519415,
+        "reason": "CI check-set slimming: the classify derivation and its pins, the generator's invocation form, the release-process independence guard",
+        "issue": "#1966"
+      },
+      {
+        "from": 1519415,
+        "to": 1521303,
+        "reason": "The classify dispatch pin grows the prove suite's test file",
+        "issue": "#1966"
+      },
+      {
+        "from": null,
+        "to": 1494283,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

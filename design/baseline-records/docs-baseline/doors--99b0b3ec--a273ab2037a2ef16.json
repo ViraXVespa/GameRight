@@ -1,0 +1,29 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "doors"
+  },
+  "after": [
+    "78400a3d3de7934d359377a3cc10d8df4e100be231cb2cd477b058fadd37ce68",
+    "e6f5be55599e6246f2d9e1681d00c21251b594c1150813b12404db67cbf65185"
+  ],
+  "entry": {
+    "component": "doors",
+    "bytes": 75049,
+    "raises": [
+      {
+        "from": null,
+        "to": 75067,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": null,
+        "to": 73900,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}
