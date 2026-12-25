@@ -153,7 +153,7 @@ class DelegationTests(unittest.TestCase):
         fake.assert_called_once_with(["gh", "api", "x"])
 
     def test_the_reconciler_live_source_delegates(self):
-        with mock.patch.object(sources_live, "run_gh", return_value='[{"n": 1}]') as fake:
+        with mock.patch.object(sources_live.github, "run_gh", return_value='[{"n": 1}]') as fake:
             self.assertEqual(sources_live._gh_json(["repos/x/issues"]), [{"n": 1}])
         fake.assert_called_once_with(
             ["gh", "api", "--paginate", "repos/x/issues"])
@@ -164,7 +164,7 @@ class DelegationTests(unittest.TestCase):
         fake.assert_called_once_with(["gh", "api", "x"])
 
     def test_the_privacy_derivation_delegates(self):
-        with mock.patch.object(privacy, "run_gh", return_value="true\n") as fake:
+        with mock.patch.object(privacy.marks, "run_gh", return_value="true\n") as fake:
             self.assertEqual(privacy.derive_marks([REPO]), {REPO: True})
         fake.assert_called_once_with(
             ["gh", "api", f"repos/{REPO}", "--jq", ".private"])

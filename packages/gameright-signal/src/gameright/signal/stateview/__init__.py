@@ -94,20 +94,20 @@ leans on jsonb and recursive CTEs throughout).
 """
 from __future__ import annotations
 
-from .stateview_helpers import TABLES_AND_HELPERS_SAMPLES as TABLES_AND_HELPERS_SAMPLES
-from .stateview_item_helpers import TABLES_AND_HELPERS_ITEMS as TABLES_AND_HELPERS_ITEMS
-from .stateview_facts import FACTS_AND_WALKS_EVENTS as FACTS_AND_WALKS_EVENTS
-from .stateview_stage import FACTS_AND_WALKS_STAGE as FACTS_AND_WALKS_STAGE
-from .stateview_lifecycle_walk import FACTS_AND_WALKS_LIFECYCLE as FACTS_AND_WALKS_LIFECYCLE
-from .stateview_gpu_walk import FACTS_AND_WALKS_GPU as FACTS_AND_WALKS_GPU
-from .stateview_channel import FACTS_AND_WALKS_CHANNEL as FACTS_AND_WALKS_CHANNEL
-from .stateview_items import ITEMS_AND_FIGURES as ITEMS_AND_FIGURES
-from .stateview_subjects_direct import SUBJECTS_DIRECT as SUBJECTS_DIRECT
-from .stateview_subjects_walks import SUBJECTS_WALKS as SUBJECTS_WALKS
-from .stateview_subjects_standing import SUBJECTS_STANDING as SUBJECTS_STANDING
-from .stateview_subjects_desks import SUBJECTS_DESKS as SUBJECTS_DESKS
-from .stateview_series import SERIES_AND_VIEW as SERIES_AND_VIEW
-from .stateview_initial import INITIAL_VIEW as INITIAL_VIEW
+from .helpers import TABLES_AND_HELPERS_SAMPLES as TABLES_AND_HELPERS_SAMPLES
+from .item_helpers import TABLES_AND_HELPERS_ITEMS as TABLES_AND_HELPERS_ITEMS
+from .facts import FACTS_AND_WALKS_EVENTS as FACTS_AND_WALKS_EVENTS
+from .stage import FACTS_AND_WALKS_STAGE as FACTS_AND_WALKS_STAGE
+from .lifecycle_walk import FACTS_AND_WALKS_LIFECYCLE as FACTS_AND_WALKS_LIFECYCLE
+from .gpu_walk import FACTS_AND_WALKS_GPU as FACTS_AND_WALKS_GPU
+from .channel import FACTS_AND_WALKS_CHANNEL as FACTS_AND_WALKS_CHANNEL
+from .items import ITEMS_AND_FIGURES as ITEMS_AND_FIGURES
+from .subjects_direct import SUBJECTS_DIRECT as SUBJECTS_DIRECT
+from .subjects_walks import SUBJECTS_WALKS as SUBJECTS_WALKS
+from .subjects_standing import SUBJECTS_STANDING as SUBJECTS_STANDING
+from .subjects_desks import SUBJECTS_DESKS as SUBJECTS_DESKS
+from .series import SERIES_AND_VIEW as SERIES_AND_VIEW
+from .initial import INITIAL_VIEW as INITIAL_VIEW
 
 TABLES_AND_HELPERS: tuple[str, ...] = (
     TABLES_AND_HELPERS_SAMPLES + TABLES_AND_HELPERS_ITEMS

@@ -64,13 +64,13 @@ class LinuxWaitTests(unittest.TestCase):
                 seen["timeout"] = timeout
                 return [(42, departure._POLLIN)]
 
-        original = departure._linux_start
-        departure._linux_start = lambda pid: None
+        original = departure.process_wait._linux_start
+        departure.process_wait._linux_start = lambda pid: None
         try:
             with _LinuxWait(pidfd_open, lambda: Poller()):
                 outcome, ident = departure._wait_linux(1234)
         finally:
-            departure._linux_start = original
+            departure.process_wait._linux_start = original
         self.assertEqual(outcome, "exited")
         self.assertEqual(ident, "1234")
         self.assertEqual(seen["pid"], 1234)
@@ -90,8 +90,8 @@ class LinuxWaitTests(unittest.TestCase):
         self.assertEqual((outcome, ident), ("gone", "9:gone"))
 
         starts = iter(("100", "200"))
-        original = departure._linux_start
-        departure._linux_start = lambda pid: next(starts)
+        original = departure.process_wait._linux_start
+        departure.process_wait._linux_start = lambda pid: next(starts)
         polled = {"n": 0}
 
         class Poller:
@@ -106,7 +106,7 @@ class LinuxWaitTests(unittest.TestCase):
             with _LinuxWait(lambda pid, flags=0: 7, lambda: Poller()):
                 outcome, ident = departure._wait_linux(5)
         finally:
-            departure._linux_start = original
+            departure.process_wait._linux_start = original
         self.assertEqual(outcome, "gone")
         self.assertEqual(ident, "5:gone")
         self.assertEqual(polled["n"], 0)
