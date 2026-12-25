@@ -1,6 +1,6 @@
 """The MCP server: ``gameright doc mcp`` serves the registry over stdio.
 
-GameRight's MCP surface used to be definitions only — ``generate.py``
+GameRight's MCP surface used to be definitions only — ``generate/``
 renders the tool list (``generated/mcp_tools.json``) from the same
 registry the CLI is built from, but nothing served it, so no agent
 harness could attach. This module is the server: JSON-RPC 2.0 over

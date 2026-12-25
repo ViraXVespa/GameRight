@@ -77,7 +77,7 @@ into a target tree:
   ``none``), recorded in ``SETUP_NOTES.md`` as data — a
   machine-kept block between the ``gameright-engine``
   markers (enginefact.py), beside the scenario block, in
-  the platform fact's form (platformfact.py, issue #946).
+  the platform fact's form (platformfact/, issue #946).
   The fact carries no module set and opens no steps: it
   is the tree's declaration of which engine it serves,
   read by the surfaces whose behaviour differs by engine

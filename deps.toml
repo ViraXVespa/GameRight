@@ -20,7 +20,7 @@
 # copy is bundled inside the core package
 # (packages/gameright-core/src/gameright/core/data/deps.toml) so the
 # declaration travels with an installed distribution too; a test in
-# packages/gameright-core/tests/test_deps.py keeps the two from drifting,
+# packages/gameright-core/tests/test_deps_manifest.py keeps the two from drifting,
 # and the same test's call-site guard scans each toolset's sources and
 # fails if a program is invoked that the owning toolset's manifest does
 # not declare — add the dep to that toolset's manifest in the same

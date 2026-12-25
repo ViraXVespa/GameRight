@@ -1,12 +1,12 @@
 """``gameright look summary``: a job's last run, in brief.
 
 This module carries ``summary`` (the sanctioned brief read of a job's
-run log — the demo's BOT.md mandates ``session.py summary`` as the
+run log — the demo's BOT.md mandates ``session module summary`` as the
 only sanctioned way to read run logs) plus the run-log layout parsing
 (index rows, stamps, the legacy fallback) that this read shares with
 its write-side counterpart, ``gameright doc prune`` (``gameright.doc.prune`` —
 the demo's ``clean`` reborn as automatic log pruning, housed in the
-doc group because it deletes). The rest of session.py is NOT ported:
+doc group because it deletes). The rest of session module is NOT ported:
 dump/share are
 superseded Grok-session archaeology, and py and scratch-server are
 dropped. The demo summary's slice/query modes (``--match``,
@@ -14,7 +14,7 @@ dropped. The demo summary's slice/query modes (``--match``,
 brief read is the command; the full log stays on disk and is only
 ever read in slices, never dumped.
 
-session.py's sibling slice.py — the demo's Build session
+session module's sibling slice.py — the demo's Build session
 machinery (open / start / plan / adjust / expand / gather-pick /
 commit over session-plan.md) — stood unported under the
 disposition recorded here with the session machinery's own

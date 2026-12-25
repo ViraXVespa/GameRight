@@ -1488,7 +1488,7 @@ def discover_default_branch(root: Path) -> str:
 
     The generated workflows' push triggers name the default
     branch, so the name is discovered, never presumed — the
-    changelog base discovery's discipline (changelog.py):
+    changelog base discovery's discipline (changelog/):
     the remote's own pointer first
     (``refs/remotes/origin/HEAD``), then the standing
     ``origin/main`` ref, then the checkout's own branch,

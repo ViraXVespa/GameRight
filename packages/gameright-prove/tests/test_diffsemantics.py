@@ -206,7 +206,7 @@ class DiffDriftTests(DiffRepoTests):
         write(self.root, "generated/mcp_tools.json", "{}\n")
         write(
             self.root,
-            "packages/gameright-core/src/gameright/core/generate.py",
+            "packages/gameright-core/src/gameright/core/generate/__init__.py",
             "# gen\n",
         )
         write(

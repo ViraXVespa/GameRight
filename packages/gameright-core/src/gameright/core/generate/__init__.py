@@ -1,7 +1,7 @@
 """Generate the MCP tool list and the catalog from the command registry.
 
 Redesign 2 from the tools audit — *one surface, generated twice*: commands
-are defined once in ``registry.py``; this module renders the two derived
+are defined once in ``registry/``; this module renders the two derived
 surfaces into ``generated/``:
 
 - ``mcp_tools.json`` — the MCP ``tools/list`` entries: one root per

@@ -19,7 +19,7 @@ from .stamps import producer_stamp, stamp_text
 #: surfaces are this generator's to regenerate at landing: an
 #: adopter tree carries the surfaces' consumers, never their
 #: source, and no landing machinery renders there.
-SOURCE_MODULE_REL = "packages/gameright-core/src/gameright/core/generate.py"
+SOURCE_MODULE_REL = "packages/gameright-core/src/gameright/core/generate/__init__.py"
 # Since generate became a package, its facade is the marker instead.
 SOURCE_PACKAGE_REL = "packages/gameright-core/src/gameright/core/generate/__init__.py"
 

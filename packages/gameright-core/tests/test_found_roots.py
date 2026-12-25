@@ -119,7 +119,7 @@ class DefaultRootTests(unittest.TestCase):
         self.assertEqual(list((bare / "sub").iterdir()), [])
 
     def test_the_codes_own_location_no_longer_matters(self):
-        # The installed shape, as in test_generate's F6 pins: the
+        # The installed shape, as in the generate tests' F6 pins: the
         # package's file sits in a fake site-packages with no marker
         # above it. Resolution ignores it — a marked tree under the
         # working directory still resolves...

@@ -404,7 +404,7 @@ def _cap_items(found: Found) -> tuple[list[str], list[str], list[str], list[str]
     The cap checks print machine rows — ``OVER\\t<size>\\t<rel>
     ...``, ``BAND\\t<size>\\t<rel> ...``, ``DUPE\\t<base>\\t<paths>``,
     ``STRAY\\t<rel>`` — and this is a consumer of those rows, the
-    way session.py consumes run-log rows: the checks' own output,
+    way session module consumes run-log rows: the checks' own output,
     reformatted for the worklist, never re-measured."""
     over: list[str] = []
     dupe: list[str] = []

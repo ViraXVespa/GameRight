@@ -30,7 +30,7 @@ table names only acting commands; a command absent from it is a
 read exactly when ACCESS says so, and *unclassified* otherwise.
 Unclassified is the safe direction, as it is for ACCESS: the gate
 stands an unclassified surface down, and the completeness read in
-``tests/test_readonly.py`` pins the table against the full
+the readonly tests pins the table against the full
 registry, so a new built-in command cannot ship unclassified —
 the same guard ACCESS carries, in the same shape.
 

@@ -3,7 +3,7 @@
 A definition carries the command's name, phase group, one-line help, its
 arguments, and a handler path (``"module:function"``, resolved lazily at
 dispatch time). The CLI parser, the MCP tool list, and the catalog document
-are all generated from these definitions — see ``generate.py`` — so the
+are all generated from these definitions — see ``generate/`` — so the
 three surfaces can never drift apart.
 
 The registry is *federated*: core registers its own definitions (see

@@ -13,7 +13,7 @@ needed the answer. The census's disposition: the engine
 recorded as a declared fact of the tree, beside the
 scenario block — this module is that record's home, in
 the same machine-kept form as the platform fact
-(platformfact.py, issue #946) and the scenario profile
+(platformfact/, issue #946) and the scenario profile
 (scenarioprofile.py, issue #556).
 
 The fact lives in ``SETUP_NOTES.md`` as a machine-kept
