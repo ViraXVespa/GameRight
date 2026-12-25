@@ -1,0 +1,106 @@
+from __future__ import annotations
+from dataclasses import dataclass
+from ..domainwrite import DOMAIN_CHANNEL, domain_payload
+from .screening import process_text
+
+
+@dataclass(frozen=True)
+class IngressReceipt:
+    """One receive act's record: the row it stands on,
+    the flags and screen classes its processing landed,
+    and the writes performed — empty when a redelivery
+    found its row standing and wrote nothing."""
+
+    row_id: int
+    source_ref: str
+    flags: tuple[str, ...]
+    screened: tuple[str, ...]
+    writes: tuple[str, ...]
+
+
+class AuthorIngress:
+    """The Author's ingress route over one Postgres
+    connection. One receive at a time: each call is one
+    input's transaction — its processing, its row, its
+    notice fired inside the transaction (delivered at
+    commit) — and a failure rolls the whole act back, so
+    an input lands whole or not at all. The connection
+    is the caller's; this module stands no store of its
+    own over it (the write side's form)."""
+
+    def __init__(self, db):
+        self.db = db
+
+    def receive(self, source_ref: str, raw_text: str) -> IngressReceipt:
+        """One piece of her input through the route: the
+        processing run, the processed text stored in
+        ``sanitized_texts`` under the ledger entry's ref,
+        and the domain channel noticed with the row's key
+        — in one transaction. A receive naming a ledger
+        entry whose row already stands returns that row's
+        receipt and writes nothing: the row is the record
+        of that entry's processing, and a redelivery is
+        not a second processing."""
+        processed = process_text(raw_text)
+        try:
+            row = self.db.execute(
+                "SELECT id, flags FROM sanitized_texts"
+                " WHERE source_ref = %s ORDER BY id LIMIT 1",
+                (source_ref,),
+            ).fetchone()
+            if row is not None:
+                self.db.commit()
+                return IngressReceipt(
+                    row_id=row[0], source_ref=source_ref,
+                    flags=tuple(row[1]), screened=processed.screened,
+                    writes=())
+            row_id = self.db.execute(
+                "INSERT INTO sanitized_texts (source_ref, body, flags)"
+                " VALUES (%s, %s, %s) RETURNING id",
+                (source_ref, processed.body, list(processed.flags)),
+            ).fetchone()[0]
+            self.db.execute(
+                "SELECT pg_notify(%s, %s)",
+                (DOMAIN_CHANNEL,
+                 domain_payload("sanitized_texts", row_id, source_ref)))
+            self.db.commit()
+        except Exception:
+            try:
+                self.db.rollback()
+            except Exception:
+                pass  # a lost connection has nothing to
+                # roll back; the original failure is the record
+            raise
+        return IngressReceipt(
+            row_id=row_id, source_ref=source_ref,
+            flags=processed.flags, screened=processed.screened,
+            writes=("sanitized_text.insert",))
+
+
+def display_texts(db, *, livestream_running: bool,
+                  limit: int = 20) -> list[dict]:
+    """The page's read of the route's output: the newest
+    stored texts, from ``sanitized_texts`` only — never
+    the source rows the texts were generated from — and
+    only while the livestream stands running. Off means
+    absent: with the mode off the read returns nothing,
+    and no placeholder stands in its place. The viewing
+    state is stated by the caller; this read sets
+    nothing and reads no other table."""
+    if not livestream_running:
+        return []
+    rows = db.execute(
+        "SELECT id, source_ref, body, flags, created_at"
+        " FROM sanitized_texts ORDER BY id DESC LIMIT %s",
+        (limit,),
+    ).fetchall()
+    return [
+        {
+            "id": row[0],
+            "source_ref": row[1],
+            "body": row[2],
+            "flags": list(row[3]),
+            "created_at": row[4].isoformat() if row[4] else None,
+        }
+        for row in rows
+    ]

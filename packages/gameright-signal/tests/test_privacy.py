@@ -312,7 +312,7 @@ class PrivacyCommandTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = str(Path(tmp) / "privacy-marks.json")
             stream = io.StringIO()
-            with mock.patch.object(privacy, "_gh_runner", fake_gh):
+            with mock.patch.object(privacy.marks, "_gh_runner", fake_gh):
                 code = cli.main(
                     ["signal", "privacy", "--repos",
                      f"{PRIVATE_REPO},ViraXVespa/GameRight",

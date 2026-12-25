@@ -1,0 +1,133 @@
+from __future__ import annotations
+import json
+from pathlib import Path
+from gameright.core.found import Found
+from ..githubadapter import AdapterConfig
+from ..setup import (
+    ONE_TOKEN_REASON, SETUP_STEPS, guided_root, load_deployment, run_setup,
+)
+from .common import _emit, _split
+
+
+def populate_cmd(ctx) -> tuple[str, dict]:
+    """Corpus population (GR #1772): the setup act's
+    initialization as an operator's command — the form
+    that completes a new server's setup after stand-up,
+    and the catch-up's home. Initialize the named repos
+    on the domain layer's Postgres database; under
+    --catch-up, close a standing repo's outage gap in
+    the watermark form (GR #1802); under --full, re-pull
+    a standing repo whole, the reconciliation of last
+    resort. The DSN comes from --dsn, from a deployment
+    that declares the domain layer (its declared
+    database is the domain layer's home), or from the
+    DSN environment variable; it is never printed."""
+    import os
+
+    from ..domaininit import (
+        DomainInitError, GhCorpusFetcher, initialize,
+        names_domain_database, render_manifest,
+    )
+    from ..setup import DSN_ENV, mask_dsn
+
+    deployment = getattr(ctx.args, "deployment", None)
+    config: dict = {}
+    adapter_config = AdapterConfig()
+    dsn = getattr(ctx.args, "dsn", None) or ""
+    repos = _split(getattr(ctx.args, "repo", None) or "")
+    if deployment:
+        config = load_deployment(deployment)
+        adapter_config = AdapterConfig(
+            repos=tuple(config.get("repos", [])),
+            principal_login=config.get("principal_login", ""),
+            claim_boards=dict(config.get("claim_boards", {})),
+        )
+        if not repos:
+            repos = [str(repo) for repo in config.get("repos", [])]
+        # The deployment's declared database is the
+        # domain layer's home where the deployment
+        # declares the domain layer (GR #1834): the
+        # declaration is the eligibility, stated in the
+        # domain layer's own terms — an undeclared
+        # deployment names no domain home here, whatever
+        # store its own layer stands on.
+        if not dsn and config.get("domain_init"):
+            dsn = str(config.get("domain", ""))
+    if not dsn:
+        dsn = os.environ.get(DSN_ENV, "")
+    if not repos:
+        return _emit(ctx, Found(
+            lines=["name the repo to populate (--repo owner/name), "
+                   "or a deployment (--deployment DIR) whose watched "
+                   "repos populate"],
+            status="FAIL", fields={"ok": False}))
+    try:
+        import psycopg
+    except ImportError:
+        return _emit(ctx, Found(
+            lines=["psycopg is not installed — the postgres extra "
+                   "is the cure (gameright-signal[postgres])"],
+            status="FAIL", fields={"ok": False}))
+    if not dsn or not names_domain_database(dsn):
+        return _emit(ctx, Found(
+            lines=["the domain layer stands on PostgreSQL: name its "
+                   "DSN (--dsn, a deployment declaring the domain "
+                   f"layer, or the {DSN_ENV} environment variable)"],
+            status="FAIL", fields={"ok": False}))
+    catch_up = bool(getattr(ctx.args, "catch_up", False))
+    full = bool(getattr(ctx.args, "full", False))
+    if catch_up and full:
+        return _emit(ctx, Found(
+            lines=["name one act, not both: --catch-up is the "
+                   "watermark form (the outage gap, bounded by "
+                   "the standing corpus's newest updated_at) and "
+                   "--full the re-pull of last resort (the corpus "
+                   "whole)"],
+            status="FAIL", fields={"ok": False}))
+    lines: list[str] = []
+    manifests: list[dict] = []
+    db = psycopg.connect(dsn)
+    try:
+        for repo in repos:
+            try:
+                manifest = initialize(
+                    db, repo, GhCorpusFetcher(), config=adapter_config,
+                    catch_up=catch_up, full=full)
+            except DomainInitError as refusal:
+                return _emit(ctx, Found(
+                    lines=[str(refusal)], status="FAIL",
+                    fields={"ok": False, "repo": repo}))
+            manifests.append(manifest)
+            lines.extend(render_manifest(manifest))
+        # The read layer stands as the act's last step
+        # (domaininit.apply_read_layer_or_refuse): the
+        # prepared presentation state is what the
+        # serve's state poll answers from, and an act
+        # that populates without standing it leaves the
+        # server half-initialized.
+        from ..domaininit import apply_read_layer_or_refuse
+
+        try:
+            apply_read_layer_or_refuse(db)
+        except DomainInitError as refusal:
+            return _emit(ctx, Found(
+                lines=[*lines, str(refusal)], status="FAIL",
+                fields={"ok": False, "reason": "read layer refused"}))
+        lines.append("read layer: standing views and prepared "
+                     "presentation state applied")
+    finally:
+        db.close()
+    out = getattr(ctx.args, "out", None)
+    if out:
+        Path(out).write_text(
+            json.dumps(manifests, indent=2) + "\n", encoding="utf-8")
+        lines.append(f"manifest written to {out}")
+    fields = {
+        "repos": len(manifests),
+        "acts": [m["act"] for m in manifests],
+        "requests_issued": sum(
+            m["cost"]["requests_issued"] for m in manifests
+            if m["act"] != "already-populated"),
+        "dsn": mask_dsn(dsn),
+    }
+    return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))

@@ -216,6 +216,10 @@ checks:
       - "benchmarks/runner/record.py|SUMMARY.md"
       - "benchmarks/runner/skillrecord.py|SKILLS-SUMMARY.md"
       - "packages/gameright-core/tests/test_cisetup.py|SUMMARY.md"
+      # a recorded corpus of real issue bodies: the record keeps
+      # the file names its authors wrote
+      - "packages/gameright-signal/tests/corpus_fixture.json|test_roadmap.py"
+      - "design/prove_rules.yaml|test_roadmap.py"
       - "tests/test_benchmark_record.py|SUMMARY.md"
       # And this file's own confession lines name the symbols in the
       # act of confessing them; that naming is deliberate in the same
@@ -226,6 +230,19 @@ checks:
       - "design/prove_rules.yaml|PROVE-SUMMARY.md"
       - "design/prove_rules.yaml|SKILLS-SUMMARY.md"
       - "design/prove_rules.yaml|state/benchmarks/results/SUMMARY.md"
+      # The signal splits (GR #1942): these fixture texts name the
+      # old file form deliberately — synthetic fixture trees and
+      # recorded claim bodies, not references a reader follows.
+      - "packages/gameright-prove/tests/test_diffsemantics.py|domainwrite.py"
+      - "packages/gameright-signal/tests/corpus_fixture.json|envelope.py"
+      - "packages/gameright-signal/tests/corpus_fixture.json|journal.py"
+      - "packages/gameright-signal/tests/corpus_fixture.json|sources.py"
+      - "tests/test_signaling_fit.py|statefold.py"
+      - "design/prove_rules.yaml|domainwrite.py"
+      - "design/prove_rules.yaml|envelope.py"
+      - "design/prove_rules.yaml|journal.py"
+      - "design/prove_rules.yaml|sources.py"
+      - "design/prove_rules.yaml|statefold.py"
       # The autorender's retirement (issue #1308): the removed
       # names stand deliberately where they stand — the assembled
       # changelog's history (never edited), the retirement's own

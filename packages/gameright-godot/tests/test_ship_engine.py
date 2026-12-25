@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
 from fakebin import executable_form  # noqa: E402
-from test_ship import ITCH_FAKE_GODOT, make_itch_tree  # noqa: E402
-from test_ship import TemplatesCase  # noqa: E402
+from test_ship_itch import ITCH_FAKE_GODOT, make_itch_tree  # noqa: E402
+from test_ship_itch import TemplatesCase  # noqa: E402
 
 from gameright.godot.ship import (  # noqa: E402
     _godot_templates_version,

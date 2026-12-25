@@ -1,0 +1,155 @@
+from __future__ import annotations
+import json
+import os
+import time
+from pathlib import Path
+from gameright.core.found import Found
+from ..doorresolve import resolve_stated_door
+from ..envelope import (
+    FLAG_CLEARANCES,
+    FLAG_SPECIES,
+    LINE_WORD_LIMIT,
+    PHASES,
+    door_refusal,
+    line_word_count,
+)
+from ..sources import WorkerRecord
+
+
+_ACTS = ("started", "finished", "flag-stopped", "flag-cleared")
+
+
+def run_emit(args) -> Found:
+    kind = str(getattr(args, "kind", "") or "")
+    if kind not in _ACTS:
+        return Found(
+            lines=[f"name the act: started, finished, flag-stopped "
+                   f"or flag-cleared (got {kind!r})"],
+            status="FAIL", fields={"ok": False})
+    worker_id = str(getattr(args, "worker", "") or "")
+    if not worker_id:
+        return Found(
+            lines=["name the worker (--worker ID)"],
+            status="FAIL", fields={"ok": False})
+    line = str(getattr(args, "line", "") or "")
+    if not line.strip():
+        return Found(
+            lines=["refused: this emission carries no viewer line — a wrapper "
+                   "emission without its line is incomplete (#951). Write the "
+                   "line in plain words (at most "
+                   f"{LINE_WORD_LIMIT}) and emit again."],
+            status="FAIL", fields={"ok": False, "reason": "no viewer line"})
+    phase = str(getattr(args, "phase", "") or "")
+    if phase and phase not in PHASES:
+        return Found(
+            lines=[f"refused: a worker's phase is one of "
+                   f"{', '.join(PHASES)}; this one names {phase!r}. State "
+                   "the step the work stands in, or state none."],
+            status="FAIL", fields={"ok": False, "reason": "phase not stated", "phase": phase})
+    door = str(getattr(args, "door", "") or "")
+    door_note = ""
+    if door:
+        refusal = door_refusal(door)
+        if refusal:
+            return Found(
+                lines=[f"refused: {refusal}."],
+                status="FAIL", fields={"ok": False, "reason": "door refused", "door": door})
+        stated = door
+        door, refusal, door_note = resolve_stated_door(
+            stated, str(getattr(args, "root", "") or ""))
+        if refusal:
+            return Found(
+                lines=[f"refused: {refusal}."],
+                status="FAIL", fields={"ok": False, "reason": "door unresolved", "door": stated})
+    words = line_word_count(line)
+    if words > LINE_WORD_LIMIT:
+        return Found(
+            lines=[f"refused: a viewer line is at most {LINE_WORD_LIMIT} words; "
+                   f"this one carries {words}. Shorten it in your own words — "
+                   "the line is never trimmed for you."],
+            status="FAIL", fields={"ok": False, "reason": "line over limit", "words": words})
+
+    flag: dict = {}
+    if kind == "flag-stopped":
+        species = str(getattr(args, "species", "") or "")
+        if species not in FLAG_SPECIES:
+            return Found(
+                lines=[f"refused: a flag stop states the flag's species — "
+                       f"one of {', '.join(FLAG_SPECIES)}; this one names "
+                       f"{species!r}. The species is the whole of what the "
+                       "record states about the flag — never its text."],
+                status="FAIL", fields={"ok": False, "reason": "species not stated", "species": species})
+        act_blocked = str(getattr(args, "act_blocked", "") or "")
+        if not act_blocked.strip():
+            return Found(
+                lines=["refused: a flag stop names the act the flag blocked "
+                       "(--act-blocked), in plain words — the read, the push, "
+                       "the install it stopped. A stop that does not say "
+                       "what it stopped is the silence this act exists to end."],
+                status="FAIL", fields={"ok": False, "reason": "act not stated"})
+        tree = str(getattr(args, "tree", "") or "")
+        if not tree.strip():
+            return Found(
+                lines=["refused: a flag stop names the tree the seat stood "
+                       "in (--tree) — a stop with no tree cannot be found "
+                       "again to be cleared."],
+                status="FAIL", fields={"ok": False, "reason": "tree not stated"})
+        flag = {"species": species, "act_blocked": act_blocked, "tree": tree}
+    elif kind == "flag-cleared":
+        clearance = str(getattr(args, "clearance", "") or "")
+        if clearance not in FLAG_CLEARANCES:
+            return Found(
+                lines=[f"refused: a clearance states its form — one of "
+                       f"{', '.join(FLAG_CLEARANCES)}; this one names "
+                       f"{clearance!r}. A stop closes only on a clearance "
+                       "the record holds."],
+                status="FAIL", fields={"ok": False, "reason": "clearance not stated", "clearance": clearance})
+        flag = {"clearance": clearance}
+
+    path = getattr(args, "file", None)
+    deployment = getattr(args, "deployment", None)
+    if not path and deployment:
+        path = str(Path(deployment) / "emissions.jsonl")
+    if not path:
+        return Found(
+            lines=["name the emissions file (--file PATH or --deployment DIR)"],
+            status="FAIL", fields={"ok": False})
+
+    now = time.time()
+    started_at = float(getattr(args, "started_at", 0.0) or now)
+    finished_at = None
+    if kind == "finished":
+        finished_at = float(getattr(args, "finished_at", 0.0) or now)
+    worker = WorkerRecord(
+        worker_id=worker_id,
+        sub_contact=str(getattr(args, "desk", "") or ""),
+        issue_ref=str(getattr(args, "issue", "") or ""),
+        state="finished" if kind == "finished" else "running",
+        started_at=started_at,
+        last_heartbeat=started_at,
+        finished_at=finished_at,
+        line=line,
+        label=str(getattr(args, "label", "") or "") if kind == "started" else "",
+        phase=phase,
+        door=door,
+        parent=str(getattr(args, "parent", "") or ""),
+        readonly=bool(getattr(args, "readonly", False)) if kind == "started" else False,
+    )
+    record = {"act": kind, "worker": worker.record_dict(),
+              "proof_ref": str(getattr(args, "proof", "") or "") if kind == "finished" else ""}
+    if kind in ("flag-stopped", "flag-cleared"):
+        record["flag"] = flag
+        record["at"] = now
+    target = Path(path)
+    with target.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(record, sort_keys=True) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    lines = [f"emitted {kind}: {worker_id} ({worker.issue_ref}) -> {target}"]
+    if door_note:
+        lines.append(door_note)
+    return Found(
+        lines=lines,
+        status="PASS", fields={"ok": True, "kind": kind, "worker": worker_id,
+                                "file": str(target), "door": door},
+    )

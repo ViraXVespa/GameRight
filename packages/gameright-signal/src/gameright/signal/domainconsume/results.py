@@ -1,0 +1,171 @@
+from __future__ import annotations
+
+"""The consumers' reads are the read layer's standing
+views and the domain tables they compose — never a
+journal, never a projection, never an outbound query.
+A notice whose payload cannot be read in the
+stated form is a dead letter: named in the
+cycle's result, never silently skipped, and the wake
+passes it (the anti-flattery rule the reconciler's
+disposition carried into the Realizer: verdicts fire
+on records, not on prose).
+
+What stands here is the consumers and their proofs
+only: no live consumer is swapped and no live database
+is touched — standing the deployment's processes over
+onto these forms, and standing the old layer's
+consumers down, is the cutover's act (GR #1769), as is
+the live subscription widening. GR #1730 stages from
+here: its ingress route builds on the write side and
+this consumption form, and its card carries the tie.
+The draft's four open questions stand open; this build
+settles none of them.
+- **The board router — re-homed as
+  :class:`BoardRouter`.** Its question — who a board
+  event reaches — is a query over the domain tables:
+  the holder join reads the issue row's claim columns
+  through the read layer's standing views, the owning
+  desk reads from the assignments table's relations
+  otherwise. The landed derivation's two disciplines
+  stand carried whole: the default (an unheld issue's
+  event is addressed to the owning desk and reads as
+  defaulted in its own refs — ``routed: no-holder``,
+  the join ``no-holder-fallback`` — never
+  indistinguishable from a held delivery) and the
+  refusal (a derivation yielding an empty desk refuses
+  by name and writes no row; an empty recipient is a
+  defect in the pass, not a delivery). Dedupe is the
+  outbox's standing read: a re-route of the same
+  movement finds its row standing undelivered, keyed
+  on the movement's own key in the row's refs, and
+  writes no second row. Two of the landed table's
+  clauses change their carrier, named here rather than
+  dropped silently: a comment is not state in this
+  layer and derives no routing (the write side's
+  stated form), and a merge's orchestrator copy has no
+  row to derive from — a desk that wants merge
+  deliveries states a wiring condition, which is this
+  design's answer to addressed standing interest.
+  closing frees; a pull request's standing reaches its
+  worker's desk on a merge and the owning desk
+"""
+from dataclasses import dataclass, field
+
+
+@dataclass
+class RouteResult:
+    """One router cycle's record: the deliveries
+    written (their outbox ids), the movements deduped
+    against a standing row, the notices that routed
+    nothing, the refusals (each named, no row written),
+    and the wake's dead letters."""
+
+    routed: list = field(default_factory=list)
+    deduped: int = 0
+    no_row: int = 0
+    refusals: list = field(default_factory=list)
+    dead_letters: list = field(default_factory=list)
+
+
+@dataclass
+class Correction:
+    """One divergence the pass corrected: its class,
+    the table and row it moved, and the ground the
+    correction fired on — the record the pass's verdict
+    stands on."""
+
+    kind: str
+    table: str
+    row_id: int
+    ground: str
+
+
+@dataclass
+class ReconcileResult:
+    """One pass's record: every correction it made,
+    named with its ground, and every standing condition
+    it fired, named by its key. An empty pass corrected
+    nothing, wrote nothing, and fired nothing."""
+
+    corrections: list = field(default_factory=list)
+    dead_letters: list = field(default_factory=list)
+    fired: list = field(default_factory=list)
+
+
+@dataclass
+class WiringResult:
+    """One wiring pass's record: the conditions that
+    fired (their trigger names), and the firings that
+    failed (each with its error — the same error its
+    trigger_fires row carries). A pass that matched
+    nothing records nothing: both stand empty."""
+
+    fired: list = field(default_factory=list)
+    failures: list = field(default_factory=list)
+    dead_letters: list = field(default_factory=list)
+
+
+@dataclass
+class Refilled:
+    """One freed seat the loop filled: the worker whose
+    finish freed it, the seat that took the refill, the
+    grouping it took whole (its umbrella's ref), the
+    members it stands on, and the Jobs the draw opened
+    — one per member, in the record's order."""
+
+    freed_worker: str
+    seated_worker: str
+    grouping_ref: str
+    member_refs: tuple
+    job_ids: tuple
+
+
+@dataclass
+class Unfilled:
+    """One freed seat the loop left standing, with the
+    reason named: its code and its plain words, the
+    same words its outbox row carries."""
+
+    freed_worker: str
+    reason: str
+    detail: str
+
+
+@dataclass
+class WakeDisposition:
+    """One discharge wake the cycle disposed (GR
+    #1890): the wake's row, the grouping it named, and
+    the disposition it ended in — acted where the
+    draw seated the grouping at this occasion, no-act
+    with its reason where the grouping stands."""
+
+    wake_id: int
+    grouping_ref: str
+    disposition: str
+    reason: str
+
+
+@dataclass
+class RefillResult:
+    """One refill cycle's record: the seats refilled,
+    the seats left standing with their named reasons,
+    the finishes that earned no row (each named, under
+    the refusal discipline), the re-wakes deduped
+    against a standing outcome, the notices that named
+    no exit, the discharge wakes the cycle disposed,
+    and the wake's dead letters."""
+
+    refilled: list = field(default_factory=list)
+    unfilled: list = field(default_factory=list)
+    refusals: list = field(default_factory=list)
+    deduped: int = 0
+    no_row: int = 0
+    discharges: list = field(default_factory=list)
+    dead_letters: list = field(default_factory=list)
+
+
+#: The board's priority vocabulary, as the issues carry
+#: it: a grouping wearing either label — on its
+#: umbrella or any member — stands priority work, and
+#: priority work alone takes the reserve seat.
+PRIORITY_LABELS = ("priority:high", "priority:critical")

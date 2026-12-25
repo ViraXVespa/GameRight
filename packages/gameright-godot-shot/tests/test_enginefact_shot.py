@@ -96,8 +96,8 @@ class PreflightBinaryTests(unittest.TestCase):
                 return True
             return real_is_file(path)
 
-        with mock.patch.object(
-            driver, "godot_binary", lambda arg: "C:\\tools\\godot.exe"
+        with mock.patch(
+            "gameright.godot_shot.driver.preflight.godot_binary", lambda arg: "C:\\tools\\godot.exe"
         ), mock.patch.object(Path, "is_file", is_file), mock.patch.object(
             driver.shutil, "which", lambda name: None
         ):

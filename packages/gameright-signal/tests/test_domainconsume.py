@@ -97,7 +97,7 @@ class DomainConsumeShapeTests(unittest.TestCase):
             self.assertEqual(cls.CHANNELS, (domainconsume.DOMAIN,))
 
     def test_imports_carry_no_reader_and_no_journal(self):
-        source = Path(domainconsume.__file__).read_text(encoding="utf-8")
+        source = "".join(piece.read_text(encoding="utf-8") for piece in sorted(Path(domainconsume.__file__).parent.glob("*.py")))
         imports = [
             line for line in source.splitlines()
             if line.startswith(("import ", "from "))
@@ -108,7 +108,7 @@ class DomainConsumeShapeTests(unittest.TestCase):
             self.assertNotIn(absent, whole)
 
     def test_no_cursor_no_delta_vocabulary(self):
-        source = Path(domainconsume.__file__).read_text(encoding="utf-8")
+        source = "".join(piece.read_text(encoding="utf-8") for piece in sorted(Path(domainconsume.__file__).parent.glob("*.py")))
         for absent in ("from_seq", "def follow(", "subscribe("):
             self.assertNotIn(absent, source)
 

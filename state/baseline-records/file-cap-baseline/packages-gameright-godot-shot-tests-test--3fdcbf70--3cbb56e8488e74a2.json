@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-godot-shot/tests/test_shot.py"
+  },
+  "after": [
+    "7879f44dea04383107d786653b4e51dded580da5a3e2668776c4fd1cbed431a9"
+  ],
+  "entry": null
+}

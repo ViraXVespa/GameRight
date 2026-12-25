@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-img/src/imglib/key.py"
+  },
+  "after": [
+    "fe2fde1dd8c95b62c5f042bc78c0fa658b69e3b2f154e35f725a12402f9dda63"
+  ],
+  "entry": null
+}

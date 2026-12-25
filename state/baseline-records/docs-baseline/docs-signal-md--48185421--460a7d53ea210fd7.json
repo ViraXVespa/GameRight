@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "docs/signal.md"
+  },
+  "after": [
+    "2b1e1b3e4e58cddc33f41cf61a204113cc30d1b92b76ceca072011370d710a2b"
+  ],
+  "entry": {
+    "path": "docs/signal.md",
+    "bytes": 173759,
+    "raises": [
+      {
+        "from": null,
+        "to": 173759,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

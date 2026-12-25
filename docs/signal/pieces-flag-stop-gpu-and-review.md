@@ -17,7 +17,7 @@
   flagged content: no field of the form can carry them,
   and the envelope refuses a stop outside the form
   (`worker.flag_stopped` / `worker.flag_cleared`, the
-  form's refusal in `envelope.py`). Both emission shapes
+  form's refusal in `envelope/`). Both emission shapes
   derive through the adapter's one conversion point, on
   the finish's own terms: a flag record missing its
   moment or its fields is refused where it died, never

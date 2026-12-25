@@ -1,7 +1,7 @@
 """The Resource Monitor's read (GR #1726): the fold over the
 resource queue system's own carriage.
 
-The queue system (``resourcequeue.py``) journals its lifecycle
+The queue system (``resourcequeue/``) journals its lifecycle
 as it moves; this module is the monitor face a consumer pulls
 at start — a prepared view over the journal's ``resource.*``
 events, not a re-read of the queues' record files. The fold is
