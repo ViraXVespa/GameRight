@@ -81,9 +81,9 @@ class StandDownTests(unittest.TestCase):
     def tree(self, posture, extra=None):
         files = {
             "SETUP_NOTES.md": notes(posture),
-            # A design/ folder is the project marker the
+            # A documentation/design/ folder is the project marker the
             # root resolution reads the tree by.
-            "design/status.yaml": "requesters: {}\n",
+            "documentation/design/status.yaml": "requesters: {}\n",
         }
         files.update(extra or {})
         tmp, root = make_tree(files)
@@ -93,7 +93,7 @@ class StandDownTests(unittest.TestCase):
     def test_claims_sweep_stands_down_under_local_git(self):
         root = self.tree(
             scenarioprofile.Posture("local-git", False),
-            {"design/status.yaml": "requesters: {}\n"},
+            {"documentation/design/status.yaml": "requesters: {}\n"},
         )
         _code, lines = run_cli(
             ["status", "claims-sweep", "--repo", "acme/widgets"],
@@ -140,7 +140,7 @@ class StandDownTests(unittest.TestCase):
     def test_read_only_claim_stands_down(self):
         root = self.tree(
             scenarioprofile.Posture("github", True),
-            {"design/status.yaml": "requesters: {}\n"},
+            {"documentation/design/status.yaml": "requesters: {}\n"},
         )
         _code, lines = run_cli(
             ["status", "claim", "--repo", "acme/widgets",
@@ -162,7 +162,7 @@ class PacketPostureTests(unittest.TestCase):
     def tree(self, posture):
         tmp, root = make_tree({
             "SETUP_NOTES.md": notes(posture),
-            "design/status.yaml": self.CONFIG,
+            "documentation/design/status.yaml": self.CONFIG,
         })
         self.addCleanup(tmp.cleanup)
         return root

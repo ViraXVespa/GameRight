@@ -257,14 +257,14 @@ class LayDownTests(unittest.TestCase):
         # setup doc names the placements.
         self.assertTrue((self.root / "CLAUDE.md").is_file())
         setup = (
-            self.root / "protocol/agent-claude-setup.md"
+            self.root / "documentation/protocol/agent-claude-setup.md"
         ).read_text(encoding="utf-8")
         self.assertIn("## Placed skills", setup)
         self.assertIn("`.claude/skills/`", setup)
         # The tree's own declaration carries the placement.
         _routes, profiles = declared_routes(
             parse_routes(
-                (self.root / "design/routes.yaml").read_text(encoding="utf-8")
+                (self.root / "documentation/design/routes.yaml").read_text(encoding="utf-8")
             )
         )
         claude = next(p for p in profiles if p.name == "claude")

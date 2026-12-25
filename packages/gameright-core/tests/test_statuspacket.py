@@ -16,6 +16,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+from gameright.core.doclayout import tree_path
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -112,13 +114,13 @@ def make_tree(files=None):
 
 
 def seed_state(root, marks):
-    path = root / "design" / "status-watermarks.json"
+    path = tree_path(root, "design/status-watermarks.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"version": 1, "watermarks": marks}), encoding="utf-8")
 
 
 def read_state(root):
-    path = root / "design" / "status-watermarks.json"
+    path = tree_path(root, "design/status-watermarks.json")
     return json.loads(path.read_text(encoding="utf-8"))["watermarks"]
 
 
@@ -872,12 +874,12 @@ class RoadmapReadTests(unittest.TestCase):
 
     def _config_with_checkout(self, target):
         (self.root / "design").mkdir(exist_ok=True)
-        (self.root / "design" / "status.yaml").write_text(
+        (tree_path(self.root, "design/status.yaml")).write_text(
             "checkouts:\n  acme/widgets: " + target + "\n", encoding="utf-8"
         )
 
     def test_section_from_configured_checkout(self):
-        (self.checkout / "design" / "roadmap.yaml").write_text(
+        (tree_path(self.checkout, "design/roadmap.yaml")).write_text(
             ROADMAP_SOURCE, encoding="utf-8"
         )
         self._config_with_checkout(str(self.checkout))
@@ -937,7 +939,7 @@ def make_git_checkout(base, roadmap_text=ROADMAP_SOURCE):
     repo = base / "gitcheckout"
     (repo / "design").mkdir(parents=True)
     _git(repo, "init", "-b", "main")
-    (repo / "design" / "roadmap.yaml").write_text(
+    (tree_path(repo, "design/roadmap.yaml")).write_text(
         roadmap_text, encoding="utf-8"
     )
     _git(repo, "add", "design/roadmap.yaml")
@@ -957,7 +959,7 @@ class CheckoutProvenanceTests(unittest.TestCase):
 
     def _packet_for(self, checkout):
         (self.root / "design").mkdir(exist_ok=True)
-        (self.root / "design" / "status.yaml").write_text(
+        (tree_path(self.root, "design/status.yaml")).write_text(
             "checkouts:\n  acme/widgets: " + str(checkout) + "\n",
             encoding="utf-8",
         )
@@ -991,7 +993,7 @@ class CheckoutProvenanceTests(unittest.TestCase):
         prov = statuspacket._checkout_provenance(repo)
         self.assertFalse(prov["roadmap_dirty"])
         # The roadmap file itself carrying uncommitted changes does.
-        source = repo / "design" / "roadmap.yaml"
+        source = tree_path(repo, "design/roadmap.yaml")
         source.write_text(
             source.read_text(encoding="utf-8") + "\n# edited\n",
             encoding="utf-8",
@@ -1015,7 +1017,7 @@ class CheckoutProvenanceTests(unittest.TestCase):
     def test_non_git_folder_is_unversioned_and_still_reads(self):
         checkout = self.root / "plain"
         (checkout / "design").mkdir(parents=True)
-        (checkout / "design" / "roadmap.yaml").write_text(
+        (tree_path(checkout, "design/roadmap.yaml")).write_text(
             ROADMAP_SOURCE, encoding="utf-8"
         )
         self.assertEqual(
@@ -1033,7 +1035,7 @@ class CheckoutProvenanceTests(unittest.TestCase):
         checkout = self.root / "broken-git"
         (checkout / "design").mkdir(parents=True)
         (checkout / ".git").mkdir()  # a .git that no probe can read
-        (checkout / "design" / "roadmap.yaml").write_text(
+        (tree_path(checkout, "design/roadmap.yaml")).write_text(
             ROADMAP_SOURCE, encoding="utf-8"
         )
         prov = statuspacket._checkout_provenance(checkout)
@@ -1168,14 +1170,14 @@ class GithubRoadmapTests(unittest.TestCase):
 
     def _write_config(self, text):
         (self.root / "design").mkdir(exist_ok=True)
-        (self.root / "design" / "status.yaml").write_text(
+        (tree_path(self.root, "design/status.yaml")).write_text(
             text, encoding="utf-8"
         )
 
     def _stale_checkout(self):
         checkout = self.root / "stale"
         (checkout / "design").mkdir(parents=True)
-        (checkout / "design" / "roadmap.yaml").write_text(
+        (tree_path(checkout, "design/roadmap.yaml")).write_text(
             ROADMAP_SOURCE, encoding="utf-8"
         )
         return checkout
@@ -1388,7 +1390,7 @@ class PacketDerivationTests(unittest.TestCase):
 
     def _write_config(self, text):
         (self.root / "design").mkdir(exist_ok=True)
-        (self.root / "design" / "status.yaml").write_text(
+        (tree_path(self.root, "design/status.yaml")).write_text(
             text, encoding="utf-8"
         )
 
@@ -1455,7 +1457,7 @@ class PacketDerivationTests(unittest.TestCase):
     def test_checkout_mode_labels_the_figure_source_state(self):
         checkout = self.root / "checkout"
         (checkout / "design").mkdir(parents=True)
-        (checkout / "design" / "roadmap.yaml").write_text(
+        (tree_path(checkout, "design/roadmap.yaml")).write_text(
             DERIVE_ROADMAP_SOURCE, encoding="utf-8"
         )
         self._write_config(
@@ -1511,7 +1513,7 @@ class PacketWindowTests(unittest.TestCase):
 
     def _write_config(self, text):
         (self.root / "design").mkdir(exist_ok=True)
-        (self.root / "design" / "status.yaml").write_text(
+        (tree_path(self.root, "design/status.yaml")).write_text(
             text, encoding="utf-8"
         )
 
@@ -1630,7 +1632,7 @@ class ConfigTests(unittest.TestCase):
         tmp, root = make_tree()
         self.addCleanup(tmp.cleanup)
         (root / "design").mkdir()
-        (root / "design" / "status-watermarks.json").write_text(
+        (tree_path(root, "design/status-watermarks.json")).write_text(
             "{not json", encoding="utf-8"
         )
         found, packet = run_packet(root, clean_gh(), repos_override=["acme/widgets"])
@@ -1951,7 +1953,7 @@ def stamp_gh(issues=DERIVE_BOARD_ISSUES, text=DERIVE_ROADMAP_SOURCE, **kwargs):
 
 
 def read_stamps(root):
-    path = root / "design" / "status-watermarks.json"
+    path = tree_path(root, "design/status-watermarks.json")
     return json.loads(path.read_text(encoding="utf-8")).get("stamps", {})
 
 
@@ -1973,7 +1975,7 @@ class PacketStampTests(unittest.TestCase):
         self.tmp, self.root = make_tree()
         self.addCleanup(self.tmp.cleanup)
         seed_state(self.root, {"default": {"acme/widgets": T0}})
-        (self.root / "design" / "status.yaml").write_text(
+        (tree_path(self.root, "design/status.yaml")).write_text(
             "read: github\n", encoding="utf-8"
         )
 
@@ -2023,7 +2025,7 @@ class PacketStampTests(unittest.TestCase):
         )
         self.assertEqual(stamp["derivation"]["state"], "live")
         state = json.loads(
-            (self.root / "design" / "status-watermarks.json").read_text(
+            (tree_path(self.root, "design/status-watermarks.json")).read_text(
                 encoding="utf-8"
             )
         )
@@ -2196,7 +2198,7 @@ class PacketStampTests(unittest.TestCase):
 
     def test_a_malformed_stamp_is_no_stamp(self):
         run_packet(self.root, stamp_gh(), repos_override=["acme/widgets"])
-        path = self.root / "design" / "status-watermarks.json"
+        path = tree_path(self.root, "design/status-watermarks.json")
         state = json.loads(path.read_text(encoding="utf-8"))
         state["stamps"]["default"]["acme/widgets"]["open_total"] = "many"
         path.write_text(json.dumps(state), encoding="utf-8")
@@ -2213,10 +2215,10 @@ class PacketStampTests(unittest.TestCase):
     def test_checkout_mode_stamps_and_reuses(self):
         checkout = self.root / "checkout"
         (checkout / "design").mkdir(parents=True)
-        (checkout / "design" / "roadmap.yaml").write_text(
+        (tree_path(checkout, "design/roadmap.yaml")).write_text(
             DERIVE_ROADMAP_SOURCE, encoding="utf-8"
         )
-        (self.root / "design" / "status.yaml").write_text(
+        (tree_path(self.root, "design/status.yaml")).write_text(
             "checkouts:\n  acme/widgets: " + str(checkout) + "\n",
             encoding="utf-8",
         )
@@ -2349,7 +2351,7 @@ class DoorAxisTests(unittest.TestCase):
 
     def _write_config(self, text):
         (self.root / "design").mkdir(exist_ok=True)
-        (self.root / "design" / "status.yaml").write_text(
+        (tree_path(self.root, "design/status.yaml")).write_text(
             text, encoding="utf-8"
         )
 
@@ -2462,10 +2464,10 @@ class DoorAxisTests(unittest.TestCase):
     def test_checkout_axis_from_the_configured_tree(self):
         checkout = self.root / "co"
         (checkout / "design").mkdir(parents=True)
-        (checkout / "design" / "routes.yaml").write_text(
+        (tree_path(checkout, "design/routes.yaml")).write_text(
             AXIS_ROUTES, encoding="utf-8"
         )
-        (checkout / "design" / "code-map.md").write_text(
+        (tree_path(checkout, "design/code-map.md")).write_text(
             AXIS_CODEMAP, encoding="utf-8"
         )
         self._write_config(
@@ -2753,8 +2755,7 @@ class DbReadTests(unittest.TestCase):
     never opens PostgreSQL and never calls gh."""
 
     def setUp(self):
-        self.tmp, self.root = make_tree({
-            "design/status.yaml": (
+        self.tmp, self.root = make_tree({"design/status.yaml": (
                 "read: db\n"
                 "db:\n"
                 "  deployment: \"C:/not/a/deployment\"\n"
@@ -2813,7 +2814,7 @@ class DbReadTests(unittest.TestCase):
         self.assertEqual(read_stamps(self.root), {})
 
     def test_a_missing_moment_fails_named_and_ignores_the_stamp(self):
-        path = self.root / "design" / "status-watermarks.json"
+        path = tree_path(self.root, "design/status-watermarks.json")
         state = json.loads(path.read_text(encoding="utf-8"))
         state["version"] = 3
         state["roadmaps"] = {

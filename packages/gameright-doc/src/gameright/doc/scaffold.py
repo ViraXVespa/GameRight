@@ -51,7 +51,7 @@ from pathlib import Path
 from . import docio
 from gameright.core.found import Found, _fail, _missing_root, _pass, _root, read_routes
 from gameright.core.starter import _DECIDED_SECTION, _run_cli
-from gameright.core.doclayout import tree_path
+from gameright.core.doclayout import tree_path, tree_rel
 
 DESIGN = "design"
 PROTOCOL = "protocol"
@@ -378,12 +378,12 @@ def _scaffold(root: Path, opts: dict) -> Found:
                 "cell or a quoted routes scalar, where those "
                 "break the shape."
             )
-    rel = f"{folder}/{name}.md"
+    rel = tree_rel(root, f"{folder}/{name}.md")
     title = str(opts.get("title") or "") or _title(name)
     index_rel = INDEX_REL[folder]
 
     # ---- the folder must be adopted, and its files readable --------
-    index_path = root / index_rel
+    index_path = tree_path(root, index_rel)
     if not index_path.is_file():
         raise _Refused(
             f"no {index_rel} under {root}: the {folder}/ folder is "
@@ -414,7 +414,7 @@ def _scaffold(root: Path, opts: dict) -> Found:
 
     # ---- the name must be free on every leg -------------------------
     taken: list[str] = []
-    if (root / rel).is_file():
+    if tree_path(root, rel).is_file():
         taken.append(f"the file {rel} already exists")
     if rel in routes_file.text:
         taken.append(f"{ROUTES_REL} already names {rel}")
@@ -559,7 +559,7 @@ def _scaffold(root: Path, opts: dict) -> Found:
     )
 
     legs = [
-        (rel, root / rel, doc_text, None),
+        (rel, tree_path(root, rel), doc_text, None),
         (ROUTES_REL, routes_path, routes_text, routes_file),
         (index_rel, index_path, index_text, index_file),
     ]

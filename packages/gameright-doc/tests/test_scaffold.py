@@ -9,6 +9,8 @@ drift machine the command exists to replace.
 import sys
 import tempfile
 import unittest
+
+from gameright.core.doclayout import relocate_text, tree_path
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -53,7 +55,7 @@ built), `open` (questions still the owner's to answer).
 
 | When the work is about… | File |
 |---|---|
-| project purpose, scope, principles | design/overview.md |
+| project purpose, scope, principles | documentation/design/overview.md |
 """
 
 DESIGN_INDEX_STATUS_TABLE = """# Design index
@@ -144,13 +146,13 @@ class TreeCase(unittest.TestCase):
         self._tmp.cleanup()
 
     def write(self, rel: str, text: str) -> Path:
-        path = self.root / rel
+        path = tree_path(self.root, rel)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(text.encode("utf-8"))
+        path.write_bytes(relocate_text(self.root, text).encode("utf-8"))
         return path
 
     def read(self, rel: str) -> str:
-        return (self.root / rel).read_text(encoding="utf-8")
+        return tree_path(self.root, rel).read_text(encoding="utf-8")
 
     def snapshot(self) -> dict[str, bytes]:
         return {
@@ -193,18 +195,18 @@ class DesignScaffoldTests(TreeCase):
         self.assertIn("# Quests\n", doc)
         self.assertIn("Status: current plan\n", doc)
         self.assertIn("Read when: quest structure, rewards\n", doc)
-        routes = self.read("design/routes.yaml")
+        routes = self.read("documentation/design/routes.yaml")
         self.assertIn(
-            "  quests:\n    file: design/quests.md\n"
+            "  quests:\n    file: documentation/design/quests.md\n"
             '    read_when: "quest structure, rewards"\n    jobs: {}\n',
             routes,
         )
         # The door lands inside the doors block, before gates:.
         self.assertLess(routes.index("  quests:"), routes.index("gates:"))
         index = self.read("design/README.md")
-        self.assertIn("| quest structure, rewards | design/quests.md |\n", index)
+        self.assertIn("| quest structure, rewards | documentation/design/quests.md |\n", index)
         # The pre-existing rows are untouched.
-        self.assertIn("| project purpose, scope, principles | design/overview.md |\n", index)
+        self.assertIn("| project purpose, scope, principles | documentation/design/overview.md |\n", index)
 
     def test_load_graph_passes_over_the_result(self):
         if "prove load-graph" not in COMMAND_IDS:
@@ -235,11 +237,11 @@ class DesignScaffoldTests(TreeCase):
         out = stream.getvalue()
         self.assertEqual(code, 0, out)
         self.assertIn("RESULT PASS", out)
-        self.assertIn("# Quests\n", self.read("design/quests.md"))
-        self.assertIn("  quests:\n", self.read("design/routes.yaml"))
+        self.assertIn("# Quests\n", self.read("documentation/design/quests.md"))
+        self.assertIn("  quests:\n", self.read("documentation/design/routes.yaml"))
         self.assertIn(
-            "| quest structure, rewards | design/quests.md |\n",
-            self.read("design/README.md"),
+            "| quest structure, rewards | documentation/design/quests.md |\n",
+            self.read("documentation/design/README.md"),
         )
 
     def test_default_read_when_is_a_stated_placeholder(self):
@@ -247,22 +249,22 @@ class DesignScaffoldTests(TreeCase):
         self.assertEqual(found.status, "PASS", found.lines)
         doc = self.read("design/quests.md")
         self.assertIn("Read when: <the triggers for Quests", doc)
-        routes = self.read("design/routes.yaml")
+        routes = self.read("documentation/design/routes.yaml")
         self.assertIn('read_when: "<the triggers for Quests', routes)
-        index = self.read("design/README.md")
-        self.assertIn("design/quests.md |", index)
+        index = self.read("documentation/design/README.md")
+        self.assertIn("documentation/design/quests.md |", index)
 
     def test_declared_kind_and_record_kind(self):
         found = build_new(self.root, {"name": "bench-notes", "kind": "record"})
         self.assertEqual(found.status, "PASS", found.lines)
-        self.assertIn("Status: record\n", self.read("design/bench-notes.md"))
+        self.assertIn("Status: record\n", self.read("documentation/design/bench-notes.md"))
 
     def test_status_table_index_takes_the_status_row(self):
         self.adopt(DESIGN_INDEX_STATUS_TABLE)
         found = build_new(self.root, {"name": "quests", "read_when": "quest structure"})
         self.assertEqual(found.status, "PASS", found.lines)
         index = self.read("design/README.md")
-        self.assertIn("| design/quests.md | quest structure | open |\n", index)
+        self.assertIn("| documentation/design/quests.md | quest structure | open |\n", index)
 
     def test_dry_run_writes_nothing(self):
         before = self.snapshot()
@@ -293,15 +295,15 @@ class ProtocolScaffoldTests(TreeCase):
         self.assertIn("Status: open — decided by <the project owner>, <YYYY-MM-DD>\n", doc)
         self.assertIn("Read when: reviewing a change before it lands\n", doc)
         self.assertIn("## Decided\n", doc)
-        routes = self.read("design/routes.yaml")
+        routes = self.read("documentation/design/routes.yaml")
         self.assertIn(
-            "  review_gates:\n    file: protocol/review-gates.md\n"
+            "  review_gates:\n    file: documentation/protocol/review-gates.md\n"
             "    when: reviewing_a_change_before_it_lands\n",
             routes,
         )
         self.assertLess(routes.index("  review_gates:"), routes.index("recipes:"))
         index = self.read("protocol/README.md")
-        self.assertIn("| protocol/review-gates.md | <Review gates: the checklist", index)
+        self.assertIn("| documentation/protocol/review-gates.md | <Review gates: the checklist", index)
         self.assertIn("| open |\n", index)
         # The classification table did not take the row.
         self.assertNotIn("review-gates", index.split("CI-derived")[1])
@@ -312,13 +314,13 @@ class ProtocolScaffoldTests(TreeCase):
             {"name": "freeze", "folder": "protocol", "lifecycle": "settled", "covers": "The freeze law"},
         )
         self.assertEqual(found.status, "PASS", found.lines)
-        self.assertIn("Status: settled —", self.read("protocol/freeze.md"))
-        self.assertIn("| protocol/freeze.md | The freeze law | settled |\n", self.read("protocol/README.md"))
+        self.assertIn("Status: settled —", self.read("documentation/protocol/freeze.md"))
+        self.assertIn("| documentation/protocol/freeze.md | The freeze law | settled |\n", self.read("documentation/protocol/README.md"))
 
     def test_gate_when_defaults_to_the_doc_name(self):
         found = build_new(self.root, {"name": "freeze", "folder": "protocol"})
         self.assertEqual(found.status, "PASS", found.lines)
-        self.assertIn("    when: freeze\n", self.read("design/routes.yaml"))
+        self.assertIn("    when: freeze\n", self.read("documentation/design/routes.yaml"))
 
 
 class RefusalTests(TreeCase):
@@ -347,11 +349,11 @@ class RefusalTests(TreeCase):
 
     def test_name_taken_as_index_row(self):
         self.write("design/quests.md", "# Quests\n")
-        (self.root / "design/quests.md").unlink()
+        tree_path(self.root, "design/quests.md").unlink()
         index = self.read("design/README.md").replace(
-            "| project purpose, scope, principles | design/overview.md |",
-            "| project purpose, scope, principles | design/overview.md |\n"
-            "| quest things | design/quests.md |",
+            "| project purpose, scope, principles | documentation/design/overview.md |",
+            "| project purpose, scope, principles | documentation/design/overview.md |\n"
+            "| quest things | documentation/design/quests.md |",
         )
         self.write("design/README.md", index)
         self.assert_refused_cleanly({"name": "quests"}, "already carries a row")
@@ -400,7 +402,7 @@ class UnadoptedTests(TreeCase):
 
     def test_missing_protocol_index_refuses(self):
         self.adopt()
-        (self.root / "protocol/README.md").unlink()
+        tree_path(self.root, "protocol/README.md").unlink()
         before = self.snapshot()
         found = build_new(self.root, {"name": "freeze", "folder": "protocol"})
         self.assertEqual(found.status, "FAIL")
@@ -409,7 +411,7 @@ class UnadoptedTests(TreeCase):
 
     def test_missing_routes_refuses(self):
         self.adopt()
-        (self.root / "design/routes.yaml").unlink()
+        tree_path(self.root, "design/routes.yaml").unlink()
         before = self.snapshot()
         found = build_new(self.root, {"name": "quests"})
         self.assertEqual(found.status, "FAIL")
@@ -463,17 +465,17 @@ class StarterTreeTests(TreeCase):
         # themselves, which are the row-keepers (routes names
         # them in its indexes: section instead).
         design_index = self.read("design/README.md")
-        for path in sorted((self.root / "design").rglob("*.md")):
+        for path in sorted(tree_path(self.root, "design").rglob("*.md")):
             rel = path.relative_to(self.root).as_posix()
-            if rel == "design/README.md" or rel.startswith(
-                ("design/tasks/", "design/refs/", "design/changelog/")
+            if rel == "documentation/design/README.md" or rel.startswith(
+                ("documentation/design/tasks/", "documentation/design/refs/", "documentation/design/changelog/")
             ):
                 continue
             self.assertIn(rel, design_index, f"{rel} carries no design index row")
-        protocol_index = self.read("protocol/README.md")
-        for path in sorted((self.root / "protocol").rglob("*.md")):
+        protocol_index = self.read("documentation/protocol/README.md")
+        for path in sorted(tree_path(self.root, "protocol").rglob("*.md")):
             rel = path.relative_to(self.root).as_posix()
-            if rel == "protocol/README.md":
+            if rel == "documentation/protocol/README.md":
                 continue
             self.assertIn(rel, protocol_index, f"{rel} carries no protocol index row")
 
@@ -483,7 +485,7 @@ class StarterTreeTests(TreeCase):
             self.root, {"name": "quests", "read_when": "quest structure, rewards"}
         )
         self.assertEqual(found.status, "PASS", found.lines)
-        self.assertIn("Status: current plan\n", self.read("design/quests.md"))
+        self.assertIn("Status: current plan\n", self.read("documentation/design/quests.md"))
         found = build_new(
             self.root,
             {

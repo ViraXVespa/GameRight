@@ -15,6 +15,7 @@ a cache that must agree with the record.
 """
 import sys
 import unittest
+from gameright.core.doclayout import tree_path
 from pathlib import Path
 from unittest import mock
 
@@ -365,7 +366,7 @@ class RowSurfaceTests(TreeCase):
         self.assertIn("— row: beta (predicted)", text)
 
     def test_no_codemap_degrades_the_axis_by_name(self):
-        (self.root / "design" / "code-map.md").unlink()
+        tree_path(self.root, "design/code-map.md").unlink()
         found = self.run_action("list", rows_gh(), triage="row")
         text = "\n".join(found.lines)
         self.assertIn("row: (none) (5)", text)

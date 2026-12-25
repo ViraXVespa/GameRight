@@ -3156,7 +3156,7 @@ def build_starter(root, *, topic: str = "first-topic",
                 standing.add(path)
     if standing:
         plan.standing = tuple(sorted(standing))
-        authored["protocol/README.md"] = _protocol_index(plan)
+        authored[relocate_rel(root_path, "protocol/README.md")] = relocate_text(root_path, _protocol_index(plan))
     section = relocate_text(root_path, _agents_section(plan))
 
     # An existing corpus the starter did not write: classify
@@ -3444,7 +3444,7 @@ def build_starter(root, *, topic: str = "first-topic",
                 if rel not in authored:
                     leftovers.add(rel)
         if not plan.cloud and (protocol_dir / "refactorer.md").is_file():
-            leftovers.add("protocol/refactorer.md")
+            leftovers.add(relocate_rel(root_path, "protocol/refactorer.md"))
         for path in sorted(protocol_dir.glob("*.md")):
             rel = _rel(root_path, path)
             if rel not in authored and _is_starter_path(canonical_rel(root_path, rel)):

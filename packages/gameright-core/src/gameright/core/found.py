@@ -92,6 +92,7 @@ def _tree_root_from(start: Path) -> Path | None:
         if (
             (parent / ".git").exists()
             or (parent / "design").is_dir()
+            or (parent / "documentation" / "design").is_dir()
             or (parent / "project.godot").is_file()
             or (
                 (parent / "CHANGELOG.md").is_file()

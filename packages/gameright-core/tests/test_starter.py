@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from gameright.core import cli
 from gameright.core.found import parse_routes, read_routes
+from gameright.core.doclayout import tree_path
 from gameright.core.mcp import command_writes
 from gameright.core.registry import load_registry
 from gameright.core.starter import build_starter, classify_tree
@@ -33,27 +34,27 @@ CORE_FILES = [
     "README.md",
     "ROADMAP.md",
     "roadmap-badge.json",
-    "design/README.md",
-    "design/overview.md",
-    "design/constraints.md",
-    "design/routes.yaml",
-    "design/prove_rules.yaml",
-    "design/first-topic.md",
-    "design/code-map.md",
-    "design/tunables.md",
-    "design/refs/README.md",
-    "design/benchmarks/README.md",
-    "design/roadmap.yaml",
-    "design/tasks/README.md",
-    "design/tasks/start-here.md",
-    "protocol/README.md",
-    "protocol/agent-protocol.md",
-    "protocol/work-cycle.md",
-    "protocol/handoff.md",
-    "protocol/prove.md",
-    "protocol/tools.md",
-    "protocol/doc-library.md",
-    "protocol/release.md",
+    "documentation/design/README.md",
+    "documentation/design/overview.md",
+    "documentation/design/constraints.md",
+    "documentation/design/routes.yaml",
+    "documentation/design/prove_rules.yaml",
+    "documentation/design/first-topic.md",
+    "documentation/design/code-map.md",
+    "documentation/design/tunables.md",
+    "documentation/design/refs/README.md",
+    "documentation/design/benchmarks/README.md",
+    "documentation/design/roadmap.yaml",
+    "documentation/design/tasks/README.md",
+    "documentation/design/tasks/start-here.md",
+    "documentation/protocol/README.md",
+    "documentation/protocol/agent-protocol.md",
+    "documentation/protocol/work-cycle.md",
+    "documentation/protocol/handoff.md",
+    "documentation/protocol/prove.md",
+    "documentation/protocol/tools.md",
+    "documentation/protocol/doc-library.md",
+    "documentation/protocol/release.md",
     "changelog/README.md",
     "SETUP_NOTES.md",
     ".github/workflows/gameright.yml",
@@ -114,12 +115,12 @@ class LayDownTests(unittest.TestCase):
         # one replaces it: the routes parser reads the last
         # declaration of a key.)
         build_starter(self.root)
-        routes_path = self.root / "design/routes.yaml"
+        routes_path = self.root / "documentation/design/routes.yaml"
         boot_files = [
             "AGENTS.md",
-            "protocol/work-cycle.md",
-            "protocol/agent-protocol.md",
-            "design/constraints.md",
+            "documentation/protocol/work-cycle.md",
+            "documentation/protocol/agent-protocol.md",
+            "documentation/design/constraints.md",
         ]
         caps = {
             rel: (self.root / rel).stat().st_size + 100 for rel in boot_files
@@ -138,9 +139,9 @@ class LayDownTests(unittest.TestCase):
             "  sets:",
             "    default_boot:",
             f"      bytes: {sum(caps.values()) + 1000}",
-            "      files: [AGENTS.md, protocol/work-cycle.md]",
+            "      files: [AGENTS.md, documentation/protocol/work-cycle.md]",
             "fetch_ban:",
-            "  design/overview.md:",
+            "  documentation/design/overview.md:",
             "    - a phrase the overview does not carry",
         ]
         routes_path.write_text(
@@ -149,7 +150,7 @@ class LayDownTests(unittest.TestCase):
         )
         code, out = run_cli(["prove", "load-graph", "--root", str(self.root)])
         self.assertEqual(code, 0, out)
-        overview = self.root / "design/overview.md"
+        overview = self.root / "documentation/design/overview.md"
         overview.write_text(
             overview.read_text(encoding="utf-8")
             + "\na phrase the overview does not carry\n",
@@ -161,7 +162,7 @@ class LayDownTests(unittest.TestCase):
 
     def test_routes_skeleton_keeps_the_role_taxonomy(self):
         build_starter(self.root)
-        data, problem = read_routes(self.root / "design/routes.yaml")
+        data, problem = read_routes(self.root / "documentation/design/routes.yaml")
         self.assertEqual(problem, "")
         for key in (
             "boot", "requires", "indexes", "doors", "gates", "recipes",
@@ -173,7 +174,7 @@ class LayDownTests(unittest.TestCase):
         # The budget declaration's shape is discoverable from the
         # skeleton itself (issue #187): commented out, so the laid
         # tree declares no budgets until its owner writes real ones.
-        routes_text = (self.root / "design/routes.yaml").read_text(encoding="utf-8")
+        routes_text = (self.root / "documentation/design/routes.yaml").read_text(encoding="utf-8")
         self.assertIn("# boot_budgets:", routes_text)
 
     def test_routes_skeleton_states_its_jobs_in_the_carried_form(self):
@@ -185,13 +186,13 @@ class LayDownTests(unittest.TestCase):
         # cloud route no charter stands in the tree, so the
         # standing-jobs section states its reason too.
         build_starter(self.root)
-        data, problem = read_routes(self.root / "design/routes.yaml")
+        data, problem = read_routes(self.root / "documentation/design/routes.yaml")
         self.assertEqual(problem, "")
         for door in ("overview", "first-topic"):
             self.assertIn("jobs", data["doors"][door], door)
             self.assertEqual(data["doors"][door]["jobs"], {}, door)
         self.assertEqual(data["worker_jobs"], {})
-        routes_text = (self.root / "design/routes.yaml").read_text(encoding="utf-8")
+        routes_text = (self.root / "documentation/design/routes.yaml").read_text(encoding="utf-8")
         self.assertIn("# jobs: none — one body, read whole", routes_text)
         self.assertIn("# jobs: none — a frame, not yet a design", routes_text)
         self.assertIn("# worker_jobs: the standing maintenance jobs stand", routes_text)
@@ -204,16 +205,16 @@ class LayDownTests(unittest.TestCase):
         # naming the charter — and the laid-down tree's own
         # routing check resolves them.
         build_starter(self.root, routes=["cloud"])
-        data, problem = read_routes(self.root / "design/routes.yaml")
+        data, problem = read_routes(self.root / "documentation/design/routes.yaml")
         self.assertEqual(problem, "")
         self.assertEqual(
             data["worker_jobs"],
             {
-                "size-sweep": "protocol/refactorer.md",
-                "extract": "protocol/refactorer.md",
-                "relocate": "protocol/refactorer.md",
-                "docs-sweep": "protocol/refactorer.md",
-                "warnscan": "protocol/refactorer.md",
+                "size-sweep": "documentation/protocol/refactorer.md",
+                "extract": "documentation/protocol/refactorer.md",
+                "relocate": "documentation/protocol/refactorer.md",
+                "docs-sweep": "documentation/protocol/refactorer.md",
+                "warnscan": "documentation/protocol/refactorer.md",
             },
         )
         code, out = run_cli(["prove", "load-graph", "--root", str(self.root)])
@@ -221,12 +222,12 @@ class LayDownTests(unittest.TestCase):
 
     def test_generated_surfaces_come_from_their_generators(self):
         build_starter(self.root)
-        tasks_index = (self.root / "design/tasks/README.md").read_text(encoding="utf-8")
+        tasks_index = (self.root / "documentation/design/tasks/README.md").read_text(encoding="utf-8")
         self.assertIn("<!-- tasks:begin -->", tasks_index)
         self.assertIn("start-here", tasks_index)
         readme = (self.root / "README.md").read_text(encoding="utf-8")
         self.assertIn("<!-- roadmap:begin -->", readme)
-        roadmap = (self.root / "design/roadmap.yaml").read_text(encoding="utf-8")
+        roadmap = (self.root / "documentation/design/roadmap.yaml").read_text(encoding="utf-8")
         self.assertIn("mode: milestones", roadmap)
 
     def test_ci_workflow_carries_the_load_graph_and_tasks_jobs(self):
@@ -255,7 +256,7 @@ class LayDownTests(unittest.TestCase):
         # The constitution is laid down under the cloud route
         # (issue #557 S2: it is the Cloud route's charter).
         build_starter(self.root, routes=["cloud"])
-        text = (self.root / "protocol/refactorer.md").read_text(encoding="utf-8")
+        text = (self.root / "documentation/protocol/refactorer.md").read_text(encoding="utf-8")
         self.assertIn("## The job table", text)
         self.assertIn("Builders never measure", text)
         blocks = [
@@ -290,7 +291,7 @@ class LayDownTests(unittest.TestCase):
         # adopters, with the Godot-specific rules marked as
         # Godot's.
         build_starter(self.root, modules=["refactor"])
-        text = (self.root / "protocol/refactor.md").read_text(encoding="utf-8")
+        text = (self.root / "documentation/protocol/refactor.md").read_text(encoding="utf-8")
         flat = " ".join(text.split())
         for phrase in (
             "## No new code",
@@ -308,12 +309,12 @@ class LayDownTests(unittest.TestCase):
 
     def test_prove_rules_laid_down_with_the_default_selection(self):
         # Issue #277 rides the starter (issue #274): a new
-        # adoption receives design/prove_rules.yaml declaring
+        # adoption receives documentation/design/prove_rules.yaml declaring
         # the default selection in full — the class mapping
         # and the docs-size limit the umbrella would otherwise
         # keep as built-in habits.
         build_starter(self.root)
-        data, problem = read_routes(self.root / "design/prove_rules.yaml")
+        data, problem = read_routes(self.root / "documentation/design/prove_rules.yaml")
         self.assertEqual(problem, "")
         checks = data["checks"]
         self.assertEqual(checks["contracts"]["classes"], ["drift"])
@@ -331,7 +332,7 @@ class LayDownTests(unittest.TestCase):
         # --force replaces it deliberately. (The constitution
         # rides the cloud route since issue #557 S2.)
         build_starter(self.root, routes=["cloud"])
-        for rel in ("protocol/refactorer.md", "design/prove_rules.yaml"):
+        for rel in ("documentation/protocol/refactorer.md", "documentation/design/prove_rules.yaml"):
             target = self.root / rel
             original = target.read_text(encoding="utf-8")
             target.write_text(original + "\nThe adopter's own line.\n", encoding="utf-8")
@@ -410,7 +411,7 @@ class LayDownTests(unittest.TestCase):
         build_starter(self.root)
         notes = self.root / "SETUP_NOTES.md"
         notes.write_text("# Edited notes\n", encoding="utf-8")
-        managed = self.root / "design/overview.md"
+        managed = self.root / "documentation/design/overview.md"
         managed.write_text("# My own overview\n", encoding="utf-8")
         found = build_starter(self.root, force=True)
         self.assertEqual(found.status, "PASS", found.lines)
@@ -439,39 +440,39 @@ class LayDownTests(unittest.TestCase):
     def test_absent_modules_leave_no_trace(self):
         build_starter(self.root)
         for rel in (
-            "protocol/load-graph.md", "protocol/worker.md",
-            "protocol/session-default.md", "protocol/refactor.md",
-            "design/tools-code-map.md", "design/archives.md",
+            "documentation/protocol/load-graph.md", "documentation/protocol/worker.md",
+            "documentation/protocol/session-default.md", "documentation/protocol/refactor.md",
+            "documentation/design/tools-code-map.md", "documentation/design/archives.md",
         ):
             self.assertFalse((self.root / rel).exists(), rel)
-        routes = (self.root / "design/routes.yaml").read_text(encoding="utf-8")
+        routes = (self.root / "documentation/design/routes.yaml").read_text(encoding="utf-8")
         self.assertNotIn("load-graph", routes)
-        index = (self.root / "protocol/README.md").read_text(encoding="utf-8")
+        index = (self.root / "documentation/protocol/README.md").read_text(encoding="utf-8")
         self.assertNotIn("session-", index)
 
     def test_each_module_lays_down_and_passes(self):
         cases = {
-            "graph": ({}, ["protocol/load-graph.md"]),
-            "sessions": ({}, ["protocol/session-default.md"]),
+            "graph": ({}, ["documentation/protocol/load-graph.md"]),
+            "sessions": ({}, ["documentation/protocol/session-default.md"]),
             "phases": ({}, [
-                "protocol/session-default.md",
-                "protocol/session-default-discuss.md",
-                "protocol/session-default-plan.md",
-                "protocol/session-default-implement.md",
-                "protocol/session-default-verify.md",
+                "documentation/protocol/session-default.md",
+                "documentation/protocol/session-default-discuss.md",
+                "documentation/protocol/session-default-plan.md",
+                "documentation/protocol/session-default-implement.md",
+                "documentation/protocol/session-default-verify.md",
             ]),
-            "worker": ({}, ["protocol/worker.md", "protocol/worker-jobs/README.md"]),
-            "language": ({"languages": ["python"]}, ["protocol/language-python.md"]),
-            "refactor": ({}, ["protocol/refactor.md"]),
-            "tools-code-map": ({}, ["design/tools-code-map.md"]),
-            "tool-catalogues": ({"tool_areas": ["build"]}, ["protocol/tools-build.md"]),
-            "machine": ({"machines": ["laptop"]}, ["protocol/machine-laptop.md"]),
-            "media": ({}, ["protocol/media-generation.md"]),
-            "coverage": ({}, ["protocol/coverage.md"]),
-            "freeze": ({}, ["protocol/freeze.md"]),
-            "archives": ({}, ["design/archives.md"]),
-            "automation": ({}, ["protocol/automation.md"]),
-            "skills": ({}, ["protocol/skills.md"]),
+            "worker": ({}, ["documentation/protocol/worker.md", "documentation/protocol/worker-jobs/README.md"]),
+            "language": ({"languages": ["python"]}, ["documentation/protocol/language-python.md"]),
+            "refactor": ({}, ["documentation/protocol/refactor.md"]),
+            "tools-code-map": ({}, ["documentation/design/tools-code-map.md"]),
+            "tool-catalogues": ({"tool_areas": ["build"]}, ["documentation/protocol/tools-build.md"]),
+            "machine": ({"machines": ["laptop"]}, ["documentation/protocol/machine-laptop.md"]),
+            "media": ({}, ["documentation/protocol/media-generation.md"]),
+            "coverage": ({}, ["documentation/protocol/coverage.md"]),
+            "freeze": ({}, ["documentation/protocol/freeze.md"]),
+            "archives": ({}, ["documentation/design/archives.md"]),
+            "automation": ({}, ["documentation/protocol/automation.md"]),
+            "skills": ({}, ["documentation/protocol/skills.md"]),
         }
         for module, (kwargs, files) in cases.items():
             with self.subTest(module=module):
@@ -498,17 +499,17 @@ class LayDownTests(unittest.TestCase):
             tool_areas=["build"],
         )
         self.assertEqual(found.status, "PASS", found.lines)
-        self.assertTrue((self.root / "design/navigation.md").is_file())
-        self.assertTrue((self.root / "protocol/session-web-verify.md").is_file())
-        self.assertTrue((self.root / "protocol/language-gdscript.md").is_file())
-        routes = (self.root / "design/routes.yaml").read_text(encoding="utf-8")
+        self.assertTrue((self.root / "documentation/design/navigation.md").is_file())
+        self.assertTrue((self.root / "documentation/protocol/session-web-verify.md").is_file())
+        self.assertTrue((self.root / "documentation/protocol/language-gdscript.md").is_file())
+        routes = (self.root / "documentation/design/routes.yaml").read_text(encoding="utf-8")
         self.assertIn("code_roots: [src]", routes)
 
     def test_phases_implies_sessions(self):
         found = build_starter(self.root, modules=["phases"])
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertTrue(any("includes the sessions module" in line for line in found.lines))
-        self.assertTrue((self.root / "protocol/session-default.md").is_file())
+        self.assertTrue((self.root / "documentation/protocol/session-default.md").is_file())
 
     def test_agents_md_merges_into_an_existing_file(self):
         (self.root / "AGENTS.md").write_text(
@@ -535,7 +536,7 @@ class LayDownTests(unittest.TestCase):
 
     def test_differing_file_refused_then_forced(self):
         build_starter(self.root)
-        target = self.root / "design/overview.md"
+        target = self.root / "documentation/design/overview.md"
         target.write_text("# My own overview\n", encoding="utf-8")
         found = build_starter(self.root)
         self.assertEqual(found.status, "FAIL")
@@ -561,7 +562,7 @@ class LayDownTests(unittest.TestCase):
         build_starter(self.root)
         (self.root / "scripts").mkdir()
         (self.root / "scripts/main.py").write_text("print('hi')\n", encoding="utf-8")
-        map_path = self.root / "design/code-map.md"
+        map_path = self.root / "documentation/design/code-map.md"
         map_path.write_text(
             map_path.read_text(encoding="utf-8") + "| Core loop | `scripts/main.py` |\n",
             encoding="utf-8",
@@ -727,7 +728,7 @@ class RouteGenerationTests(unittest.TestCase):
         self.root = Path(self._tmp.name)
 
     def _declared(self):
-        data, problem = read_routes(self.root / "design/routes.yaml")
+        data, problem = read_routes(tree_path(self.root, "design/routes.yaml"))
         self.assertEqual(problem, "")
         from gameright.core.routedecl import declared_routes
         return declared_routes(data)
@@ -740,11 +741,11 @@ class RouteGenerationTests(unittest.TestCase):
         found = build_starter(self.root)
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["routes"], "none")
-        self.assertFalse((self.root / "protocol/refactorer.md").exists())
+        self.assertFalse((self.root / "documentation/protocol/refactorer.md").exists())
         self.assertEqual(list((self.root / "protocol").glob("route-*.md")), [])
         self.assertEqual(list((self.root / "protocol").glob("agent-*-setup.md")), [])
-        for rel in ("AGENTS.md", "protocol/README.md",
-                    "design/routes.yaml", "SETUP_NOTES.md"):
+        for rel in ("AGENTS.md", "documentation/protocol/README.md",
+                    "documentation/design/routes.yaml", "SETUP_NOTES.md"):
             text = (self.root / rel).read_text(encoding="utf-8")
             self.assertNotIn("efactorer", text, rel)
         # The Recognize column stands even with no routes: the
@@ -756,15 +757,15 @@ class RouteGenerationTests(unittest.TestCase):
         found = build_starter(self.root, routes=["local"])
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["checks"], "5/5")
-        route_doc = (self.root / "protocol/route-local.md").read_text(encoding="utf-8")
+        route_doc = (self.root / "documentation/protocol/route-local.md").read_text(encoding="utf-8")
         self.assertIn("The Local route", route_doc)
         self.assertIn("worktree the user opened", route_doc)
         agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("| Who is acting | Recognize | Start from |", agents)
         self.assertIn("You can write the checkout where you run", agents)
-        self.assertIn("`protocol/route-local.md`", agents)
+        self.assertIn("`documentation/protocol/route-local.md`", agents)
         # Local alone carries no Refactorer fixture.
-        self.assertFalse((self.root / "protocol/refactorer.md").exists())
+        self.assertFalse((self.root / "documentation/protocol/refactorer.md").exists())
         routes, profiles = self._declared()
         self.assertEqual([r.name for r in routes], ["local"])
         self.assertEqual(profiles, [])
@@ -772,13 +773,13 @@ class RouteGenerationTests(unittest.TestCase):
     def test_cloud_renders_the_charter(self):
         found = build_starter(self.root, routes=["cloud"])
         self.assertEqual(found.status, "PASS", found.lines)
-        self.assertTrue((self.root / "protocol/refactorer.md").is_file())
-        route_doc = (self.root / "protocol/route-cloud.md").read_text(encoding="utf-8")
+        self.assertTrue((self.root / "documentation/protocol/refactorer.md").is_file())
+        route_doc = (self.root / "documentation/protocol/route-cloud.md").read_text(encoding="utf-8")
         self.assertIn("chartered maintenance role", route_doc)
-        self.assertIn("protocol/refactorer.md", route_doc)
+        self.assertIn("documentation/protocol/refactorer.md", route_doc)
         agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("The Refactorer (size and clutter work only)", agents)
-        data, problem = read_routes(self.root / "design/routes.yaml")
+        data, problem = read_routes(self.root / "documentation/design/routes.yaml")
         self.assertEqual(problem, "")
         self.assertIn("refactorer", data["gates"])
         # Cloud solo: no profile, so no setup docs.
@@ -787,10 +788,10 @@ class RouteGenerationTests(unittest.TestCase):
     def test_web_renders_the_emit_language(self):
         found = build_starter(self.root, routes=["web"])
         self.assertEqual(found.status, "PASS", found.lines)
-        route_doc = (self.root / "protocol/route-web.md").read_text(encoding="utf-8")
+        route_doc = (self.root / "documentation/protocol/route-web.md").read_text(encoding="utf-8")
         self.assertIn('"gates pass", not "proved"', route_doc)
         self.assertIn("cannot access or edit the", route_doc)
-        self.assertFalse((self.root / "protocol/refactorer.md").exists())
+        self.assertFalse((self.root / "documentation/protocol/refactorer.md").exists())
 
     def test_grok_profile_renders_its_files_and_setup_doc(self):
         found = build_starter(self.root, routes=["local"], agents=["grok-build"])
@@ -800,7 +801,7 @@ class RouteGenerationTests(unittest.TestCase):
         self.assertIn("frame, not a finished config", frame)
         self.assertIn("What this file is: Grok's project config", frame)
         self.assertIn("owner section", frame)
-        setup = (self.root / "protocol/agent-grok-build-setup.md").read_text(encoding="utf-8")
+        setup = (self.root / "documentation/protocol/agent-grok-build-setup.md").read_text(encoding="utf-8")
         self.assertIn("## What it may do without asking", setup)
         self.assertIn("## What it must ask for first", setup)
         self.assertIn("## The first message", setup)
@@ -831,9 +832,9 @@ class RouteGenerationTests(unittest.TestCase):
         found = build_starter(self.root, agents=["grok-bot"])
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["routes"], "cloud")
-        self.assertTrue((self.root / "protocol/route-cloud.md").is_file())
-        self.assertTrue((self.root / "protocol/refactorer.md").is_file())
-        self.assertTrue((self.root / "protocol/agent-grok-bot-setup.md").is_file())
+        self.assertTrue((self.root / "documentation/protocol/route-cloud.md").is_file())
+        self.assertTrue((self.root / "documentation/protocol/refactorer.md").is_file())
+        self.assertTrue((self.root / "documentation/protocol/agent-grok-bot-setup.md").is_file())
 
     def test_routed_rerun_is_idempotent(self):
         build_starter(self.root, routes=["local"], agents=["grok-build"])
@@ -852,20 +853,20 @@ class RouteGenerationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             plain = Path(tmp)
             build_starter(plain)
-            plain_routes = (plain / "design/routes.yaml").read_text(encoding="utf-8")
-        (self.root / "design/routes.yaml").write_text(plain_routes, encoding="utf-8")
+            plain_routes = (plain / "documentation/design/routes.yaml").read_text(encoding="utf-8")
+        (self.root / "documentation/design/routes.yaml").write_text(plain_routes, encoding="utf-8")
         found = build_starter(self.root, force=True)
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["left_standing"], 2)
         named = "\n".join(found.lines)
-        self.assertIn("left standing: protocol/refactorer.md", named)
-        self.assertIn("left standing: protocol/route-cloud.md", named)
-        self.assertTrue((self.root / "protocol/refactorer.md").is_file())
+        self.assertIn("left standing: documentation/protocol/refactorer.md", named)
+        self.assertIn("left standing: documentation/protocol/route-cloud.md", named)
+        self.assertTrue((self.root / "documentation/protocol/refactorer.md").is_file())
         # The protocol index stays truthful about what stands:
         # both files are indexed, marked as left standing, so
         # the tree still passes its own checks (5/5 above).
-        index = (self.root / "protocol/README.md").read_text(encoding="utf-8")
-        self.assertIn("protocol/refactorer.md", index)
+        index = (self.root / "documentation/protocol/README.md").read_text(encoding="utf-8")
+        self.assertIn("documentation/protocol/refactorer.md", index)
         self.assertIn("left standing", index)
 
     def test_custom_route_declared_in_the_tree_renders(self):
@@ -961,7 +962,7 @@ class SelfCreatedRootTests(unittest.TestCase):
         self.assertTrue(result.startswith("RESULT PASS"), result)
         self.assertIn("root_source=working-directory", result)
         # The starter tree stands in the directory itself.
-        for rel in ("AGENTS.md", "SETUP_NOTES.md", "design/routes.yaml"):
+        for rel in ("AGENTS.md", "SETUP_NOTES.md", "documentation/design/routes.yaml"):
             self.assertTrue((self.root / rel).is_file(), rel)
 
     @unittest.skipUnless(DOC_AVAILABLE, "the doc toolset is not installed")
@@ -979,7 +980,7 @@ class SelfCreatedRootTests(unittest.TestCase):
         self.assertNotIn("root_source", result)
         # The lay-down anchored at the marked ancestor, not
         # in the directory the command was run from.
-        self.assertTrue((self.root / "design" / "routes.yaml").is_file())
+        self.assertTrue((self.root / "documentation" / "design" / "routes.yaml").is_file())
         self.assertFalse((nested / "design").exists())
 
     def test_another_command_bare_in_an_empty_directory_still_refuses(self):

@@ -8,6 +8,14 @@
 
 version: 1
 
+# documentation: where this tree keeps its documentation folders.
+# container is the folder holding design, protocol and state; an
+# empty container keeps them at the tree root, which is where this
+# tree has always kept them. New trees laid down by `gameright
+# setup starter` use the default container, documentation/.
+documentation:
+  container: ""
+
 # ship: this repo's Pages site is the generated feature showcase
 # in site/ (tools/showcase.py, issue #145) — static content, not a
 # game build. Declaring it as the pages target's content source

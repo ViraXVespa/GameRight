@@ -19,6 +19,8 @@ import io
 import sys
 import tempfile
 import unittest
+
+from gameright.core.doclayout import tree_path
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -76,8 +78,8 @@ def make_tree(files: dict[str, str]) -> tuple[tempfile.TemporaryDirectory, Path]
 BASE_FILES = {
     "SETUP_NOTES.md": "# Setup notes\n\nThe record.\n",
     "CHANGELOG.md": "# Changelog\n",
-    "design/routes.yaml": "code_roots: [src]\n",
-    "design/code-map.md": "# Code map\n",
+    "documentation/design/routes.yaml": "code_roots: [src]\n",
+    "documentation/design/code-map.md": "# Code map\n",
     "src/app.py": "x = 1\n",
 }
 
@@ -543,7 +545,7 @@ class IntegrationTests(unittest.TestCase):
         # Change one input: the code map. Exactly the steps
         # reading it go stale (code-map check; load-graph
         # reads the design docs too).
-        map_path = root / "design" / "code-map.md"
+        map_path = tree_path(root, "design/code-map.md")
         map_path.write_text(
             map_path.read_text(encoding="utf-8") + "\nEdited.\n",
             encoding="utf-8",
