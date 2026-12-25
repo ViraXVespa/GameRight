@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "ROADMAP.md"
+  },
+  "after": [
+    "e496074c64316d8cd7980ef9b9069de93714611a25f3b46c55f6e24ff9547158"
+  ],
+  "entry": null
+}

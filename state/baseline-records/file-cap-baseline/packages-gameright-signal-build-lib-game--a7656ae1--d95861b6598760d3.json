@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/standing.py"
+  },
+  "after": [
+    "4614f06519d869fb98fa21fb97673facc7892279f09a00a90a961408fe8aad4a"
+  ],
+  "entry": null
+}

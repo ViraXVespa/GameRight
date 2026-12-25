@@ -601,9 +601,16 @@ def docs_size_cmd(ctx) -> tuple[str, dict]:
                 landing_with=landing_with,
             ),
         )
+    # The standalone listing judges under the tree's declared
+    # budgets, the same tiers the umbrella reads (issue #1942).
+    rules, rules_problem = prove_ruleset(_root(ctx))
+    entry = (rules or {}).get("docs-size", {}) if not rules_problem else {}
+    declared_limit = int(getattr(ctx.args, "limit", 0) or 0)
     found = docs_size(
         _root(ctx),
-        limit=int(getattr(ctx.args, "limit", DOCS_SIZE_BYTES) or DOCS_SIZE_BYTES),
+        limit=declared_limit or int(entry.get("limit", DOCS_SIZE_BYTES)),
+        tiers=tuple(entry.get("tiers", ()) or ()),
+        components=tuple(entry.get("components", ()) or ()),
         list_all=bool(getattr(ctx.args, "all", False)),
         baseline=getattr(ctx.args, "baseline", None),
         baseline_base=getattr(ctx.args, "baseline_base", None) or None,

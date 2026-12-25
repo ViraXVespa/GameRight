@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "manuals"
+  },
+  "after": [
+    "1fb565bf44f1bd862fb60438f1cb34af4c6375f1d2301a5e9b8cfb3ca926dae0"
+  ],
+  "entry": {
+    "component": "manuals",
+    "bytes": 112740,
+    "raises": [
+      {
+        "from": null,
+        "to": 111052,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 111052,
+        "to": 112740,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

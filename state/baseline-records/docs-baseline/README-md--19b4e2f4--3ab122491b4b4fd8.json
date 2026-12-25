@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "README.md"
+  },
+  "after": [
+    "e484e8aabc75a7cd332960c9c3e617841c60125e1c03f33c2363d6d33c0724e7"
+  ],
+  "entry": null
+}

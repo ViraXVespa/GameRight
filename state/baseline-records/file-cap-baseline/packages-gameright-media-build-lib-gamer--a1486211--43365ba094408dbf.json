@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-media/build/lib/gameright/media/promo.py"
+  },
+  "after": [
+    "29fb4fbefd52f0936c80aa58682bbe68a985339284da38e2b2427c90ebd17c66"
+  ],
+  "entry": null
+}

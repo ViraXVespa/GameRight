@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statuslanding.py"
+  },
+  "after": [
+    "01eea00f654fdbea90ebce569d2d9939f18a28454b11bb82eb77affbc149b4b6"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/statuslanding.py",
+    "bytes": 45664,
+    "raises": [
+      {
+        "from": null,
+        "to": 45601,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 45601,
+        "to": 45664,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

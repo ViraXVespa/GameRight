@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "tools/landing-run.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "tools/landing-run.py",
+    "bytes": 17488,
+    "raises": [
+      {
+        "from": null,
+        "to": 17488,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

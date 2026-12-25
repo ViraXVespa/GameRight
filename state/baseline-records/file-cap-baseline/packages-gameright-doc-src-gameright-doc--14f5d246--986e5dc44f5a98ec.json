@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap.py"
+  },
+  "after": [
+    "1dc0a94b9b4783516bb6033843a660764f1a9be76142bbf566241ad37717dd4d"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
+    "bytes": 249911,
+    "raises": [
+      {
+        "from": null,
+        "to": 249814,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 249814,
+        "to": 249911,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

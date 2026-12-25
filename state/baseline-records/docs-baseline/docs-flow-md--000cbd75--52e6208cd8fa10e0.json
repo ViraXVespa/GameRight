@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "docs/flow.md"
+  },
+  "after": [
+    "76ac2ce73b3bbb6624db256307138dd598f672c8d1cf707677447e6e57d55d57"
+  ],
+  "entry": null
+}

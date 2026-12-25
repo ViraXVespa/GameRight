@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "docs/sweep.md"
+  },
+  "after": [
+    "f13debb640006723a9ad6cd020cf99a7c023e9b7887b1ae1478d427dc6a4cc8e"
+  ],
+  "entry": null
+}

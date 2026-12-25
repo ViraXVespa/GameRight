@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/consolidate.py"
+  },
+  "after": [
+    "68f5e543e02d13a8bac4ac19a4bb00fdd7f06e64c4b97d6bc699b16839b4e580"
+  ],
+  "entry": null
+}

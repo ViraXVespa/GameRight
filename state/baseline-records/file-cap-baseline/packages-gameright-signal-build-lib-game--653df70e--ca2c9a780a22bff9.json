@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/captureshoot.py"
+  },
+  "after": [
+    "f979de3d3eea11cd2df591e005b016ae4a1d6304d94e02b3474aa16ee5e862a0"
+  ],
+  "entry": null
+}

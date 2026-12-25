@@ -3305,7 +3305,7 @@ class ProveRulesetTests(unittest.TestCase):
         # docs by kind, in first-match order.
         self.assertEqual(
             [name for name, _limit, _when in rules["docs-size"]["tiers"]],
-            ["record", "manual", "door", "guide"],
+            ["front", "index", "page", "subpage"],
         )
 
     def test_starter_ruleset_declares_exactly_the_defaults(self):
