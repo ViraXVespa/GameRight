@@ -1031,5 +1031,10 @@ def serve(
 def mcp(ctx: Context) -> tuple[str, dict]:
     """Handler for ``gameright doc mcp``: serve until stdin reaches EOF."""
     write = bool(getattr(ctx.args, "write", False))
+    if bool(getattr(ctx.args, "progressive", False)):
+        from .progressive.server import serve_progressive
+
+        serve_progressive(ctx.registry)
+        return "INFO", {"tools": 3, "progressive": True, "write": False}
     serve(ctx.registry, write=write)
     return "INFO", {"tools": len(ctx.registry.commands()), "write": write}
