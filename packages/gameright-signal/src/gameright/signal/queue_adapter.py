@@ -146,7 +146,7 @@ to the build:
   (America/Chicago), never as UTC.
 * **File boundaries.** This module is the differ:
   QueueAdapter and its derivation. The read model stands in
-  queue_model.py and the sources in queue_source/; both were
+  queue_model/ and the sources in queue_source/; both were
   split from this file at its own joints, and this module
   re-exports their names so the surface the spine and the tests
   consume is unchanged. The stated forms above stand here,
