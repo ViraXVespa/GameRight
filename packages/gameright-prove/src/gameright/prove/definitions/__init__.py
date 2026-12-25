@@ -32,7 +32,7 @@ from .docs_size import register_docs_size
 from .file_cap import register_file_cap
 from .baselines import register_baselines
 from .graphs import register_graphs
-from .selection import register_selection
+from .selection import register_load_audit, register_selection
 from .cases import register_cases
 from .prove import register_prove
 from .reports import register_reports
@@ -51,6 +51,7 @@ def register(registry: Registry) -> None:
     register_baselines(registry)
     register_graphs(registry)
     register_selection(registry)
+    register_load_audit(registry)
     register_cases(registry)
     register_prove(registry)
     register_reports(registry)

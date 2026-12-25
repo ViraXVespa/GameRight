@@ -348,6 +348,9 @@
       "package": "gameright-godot",
       "docs": "docs/godot.md"
     },
+    "prove load-audit": {
+      "produces": "An advisory read of one Build session log: what the session read before its first question, by kind, and which of those reads it never named again."
+    },
     "prove load-graph": {
       "produces": "Checks design/routes.yaml against the design docs both ways — routed docs exist, design docs are routed — and lists every mismatch it finds."
     },

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 231 commands · sha256: 2f1d3449717436c3c9f7ead47b2512479afc4a51c011a448d695c2e696ad3257
+Producer: gameright 0.3.9 · registry: 232 commands · sha256: 25446e020bcff9188e6bfce06cc5954655ea73466ea0ee056031b743addff0c2
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -374,6 +374,15 @@ Arguments:
 - `--timeout` (option, int, default 180) — Seconds allowed per Godot run (default 180).
 - `--no-static` (flag) — Skip the static load of every live script after the import.
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `gameright prove load-audit`
+
+Audit one Build session's reads before its first ask, from its chat_history.jsonl (restored from the demo's check load-audit): the reads by kind, which of them the session never named again, and where the slice start and route listing ran. An advisory report that ends INFO; a missing log says so and audits nothing. Reads only.
+
+Arguments:
+
+- `--session` (option, str) — Session folder holding chat_history.jsonl.
+- `--file` (option, str) — A chat_history.jsonl, named directly.
 
 ### `gameright prove load-graph`
 
@@ -1278,7 +1287,7 @@ Arguments:
 
 ### `gameright doc patch`
 
-Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.
+Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply, check.
 
 Arguments:
 
@@ -1366,13 +1375,13 @@ Arguments:
 
 ### `gameright doc task`
 
-Shared task files in design/tasks/: list, show, new, update, done, index, check.
+Shared task files in design/tasks/: list, show, new, update, done, compact, index, check.
 
 Arguments:
 
 - `action` (positional, str) — What to do with the tree's task files.
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
-- `--id` (option, str) — Task id (file name without .md): show/new/update/done.
+- `--id` (option, str) — Task id (file name without .md): show/new/update/done/compact.
 - `--owner` (option, str) — Task owner (new), or the owner to list (list). Any lowercase kebab name; a tree can declare its owners as task_owners in design/routes.yaml.
 - `--title` (option, str) — One-line title (new).
 - `--status` (option, str) — New status (update).
@@ -1387,7 +1396,7 @@ Arguments:
 
 ### `gameright doc tunable`
 
-The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.
+The numbers layer in design/tunables*.md: get, set, add, list, diff, range single rows.
 
 Arguments:
 
@@ -1398,7 +1407,10 @@ Arguments:
 - `--after` (option, str) — Existing key: the new row goes below its row (add).
 - `--system` (option, str) — Read only this system's file (default: every design/tunables*.md file). The vocabulary is the tree's own files: design/tunables.md is 'main', design/tunables-<name>.md is '<name>'.
 - `--verbose` (flag) — With get: every matching row with all its fields.
-- `--dry-run` (flag) — Report what would change; write nothing (set/add).
+- `--min` (option, str) — Range minimum (range).
+- `--max` (option, str) — Range maximum (range).
+- `--step` (option, str) — Range step, optional (range).
+- `--dry-run` (flag) — Report what would change; write nothing (set/add/range).
 
 ## setup — Set up a tree: generated wiring that puts the tools' checks to work.
 

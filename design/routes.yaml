@@ -183,6 +183,7 @@ doors:
     systems: [gameright-prove, affected selection, prove cases, baselines and sizes, static checks, diff semantics, triage, ruleset]
     jobs:
       static-checks: docs/prove/static-checks.md
+      load-audit: docs/prove/static-checks.md
       selection: docs/prove/affected-tests.md
       cases: docs/prove/cases.md
       triage: docs/prove/triage.md
