@@ -465,6 +465,25 @@ class ReformTests(unittest.TestCase):
                 verdict.problems,
             )
 
+    def test_an_accompanying_change_outside_the_pool_stands(self):
+        # Issue #1996: the verdict judges the pool alone — a fix
+        # the renames force elsewhere in the tree rides the
+        # re-form's own PR and is judged by its own checks.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_reform_repo(Path(tmp))
+            note = root / "docs" / "note.md"
+            note.parent.mkdir(parents=True)
+            note.write_text("A note.\n", encoding="utf-8")
+            git(root, "add", "-A")
+            git(root, "commit", "-qm", "a note stands", env=dated("2026-12-17"))
+            self.reform_branch(root, self.WHOLE)
+            note.write_text("A note, corrected.\n", encoding="utf-8")
+            git(root, "add", "-A")
+            git(root, "commit", "-qm", "the fix the renames forced")
+            verdict = check_against(root, "main")
+            self.assertTrue(verdict.ok, verdict.problems)
+            self.assertEqual(verdict.mode, "assignment")
+
     def test_a_partial_reform_is_named(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_reform_repo(Path(tmp))

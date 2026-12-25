@@ -960,18 +960,6 @@ def _pool_assignment_verdict(cs: ChangeSet) -> Verdict | None:
     )
 
 
-# The declaration acts a weekly re-form carries beside its renames:
-# the mode it leaves standing, the epoch it declares, and the
-# scheme's statement in the changelog's own summary. Any other
-# path outside the entry files takes the change out of the
-# re-form's shape, and the standing refusals speak for it.
-_WEEKLY_REFORM_PATHS = {
-    "changelog/mode",
-    "changelog/epoch",
-    "changelog/README.md",
-}
-
-
 def _weekly_reform_verdict(cs: ChangeSet) -> Verdict | None:
     """Judge a weekly re-form: a standing pool renamed whole to
     the names the weekly derivation computes (issue #1994).
@@ -987,17 +975,22 @@ def _weekly_reform_verdict(cs: ChangeSet) -> Verdict | None:
     the diff's own claims — the diff must be that derivation
     whole, every standing entry whose derived name differs
     renamed to it, contents byte-exact, slugs unchanged, the
-    whole pool or none of it, beside only the declaration acts
-    (``_WEEKLY_REFORM_PATHS``). An entry the history cannot date
-    derives its standing name, so no rename of it is required
-    and none is certified. A change set outside the shape's
-    outline at all — a modification among the entries, a path
-    outside the entry files and the declarations, no base ref
-    or no epoch to recompute against — returns None, and the
-    standing refusals speak for it. A stale-base re-form fails
-    the same comparison (its names are no longer the
-    derivation's over the moved base) and is cured by
-    re-deriving on the moved base, inside the re-form's own PR.
+    whole pool or none of it. The verdict judges the pool alone
+    (issue #1996): paths outside the entry files — the
+    declaration acts the adoption carries, a fix the renames
+    force elsewhere in the tree — stand outside it and are
+    judged by their own checks; the recomputation already names
+    every pool removal that lacks its derived rename, so no
+    protection stands on refusing them. An entry the history
+    cannot date derives its standing name, so no rename of it
+    is required and none is certified. A change set outside the
+    shape's outline at all — a modification among the entries,
+    no renames among them, no base ref or no epoch to recompute
+    against — returns None, and the standing refusals speak for
+    it. A stale-base re-form fails the same comparison (its
+    names are no longer the derivation's over the moved base)
+    and is cured by re-deriving on the moved base, inside the
+    re-form's own PR.
     """
     if cs.derivation != "weekly" or cs.base_ref is None:
         return None
@@ -1006,8 +999,6 @@ def _weekly_reform_verdict(cs: ChangeSet) -> Verdict | None:
     if cs.changelog_changed or not cs.removed:
         return None
     if any(status not in ("D", "A") for status, _p in cs.entry_pairs):
-        return None
-    if any(path not in _WEEKLY_REFORM_PATHS for path in cs.other_paths):
         return None
     deleted_names = {
         path.rsplit("/", 1)[-1]
