@@ -1,34 +1,10 @@
-"""The assignment-form board after GR #1729: the claim
-gate's hand acts are retired, and the ledger and the
-sweep read the journal's claim derivation.
-
-The act cases run `run_claim` end to end against a fake
-board behind the `gh` seam (`found._gh`): on an
-assignment-form board both the claim and the release
-decline with the retirement refusal and write nothing —
-no assignment, no comment, no journal append — and the
-journal leg is never even opened, the token leg having
-retired with the append it authenticated. The ledger
-cases judge `statusclaims.issue_ledger_assignment`
-directly over standing claims in the journal client's
-normalized shape; the sweep cases judge the assignment
-reconciliation over the sweep's own fake client. (The
-ledger's collision verdict stands in the vocabulary for
-the comment form; the derivation holds at most one
-claim per issue, so no case here hands the assignment
-reader two — that input is unproducible by construction
-and is proven at the journal layer instead, in the
-signal package's claiming suite.)
-"""
 from __future__ import annotations
-
 import json
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
-
 from gameright.core import (
     found,
     statusclaim,
@@ -38,10 +14,19 @@ from gameright.core import (
 )
 from gameright.core.statusclaim import run_claim
 
+
 NOW = datetime(2026, 12, 20, 12, 0, 0, tzinfo=timezone.utc)
+
+
 REPO = "acme/widgets"
+
+
 ME = "seat-one"
+
+
 OTHER = "seat-two"
+
+
 ROW_BODY = "The work itself.\n\nRow (predicted): gameright-core\n"
 
 
@@ -185,82 +170,6 @@ class RetiredActCase(unittest.TestCase):
         self.open_journal.assert_not_called()
 
 
-class RetiredActTests(RetiredActCase):
-    def test_a_claim_declines_and_writes_nothing(self):
-        self.board.add_issue(7, body=ROW_BODY)
-        run = self.act(7, batch="b1")
-        self.assert_retired(run, 7)
-
-    def test_a_release_declines_and_writes_nothing(self):
-        self.board.add_issue(7, body=ROW_BODY, assignees=["acme"])
-        run = self.act(7, release=True)
-        self.assert_retired(run, 7, assignees=["acme"])
-
-    def test_no_row_record_changes_nothing(self):
-        # The gate is retired, not relocated: an issue
-        # whose body carries no Row record gets the same
-        # refusal — the door leg retired with the acts.
-        self.board.add_issue(9, body="No record stands here.")
-        run = self.act(9)
-        self.assert_retired(run, 9)
-
-
-class LedgerTests(unittest.TestCase):
-    def entry(self, assignees, claims, comments=()):
-        return statusclaims.issue_ledger_assignment(
-            7, list(comments), assignees, claims, [], NOW)
-
-    def test_a_standing_hold_reads_standing(self):
-        entry = self.entry(
-            [{"login": "acme"}],
-            [standing(ME, NOW - timedelta(hours=1))],
-        )
-        self.assertEqual(entry["verdict"], "held")
-        self.assertEqual(entry["claims"][0]["state"], "standing")
-        self.assertEqual(entry["claims"][0]["agent"], ME)
-
-    def test_a_hold_stands_on_the_derivation_alone(self):
-        # The assignment field corroborates; it does not
-        # constitute. A derived hold with no assignment
-        # stands — the sweep's missing board half is its
-        # own reconciliation, not the hold's defect.
-        entry = self.entry(
-            [], [standing(ME, NOW - timedelta(hours=1))])
-        self.assertEqual(entry["verdict"], "held")
-        self.assertEqual(entry["claims"][0]["state"], "standing")
-        self.assertNotIn("assignment_fossil", entry)
-
-    def test_an_assignment_with_no_derived_hold_is_unrecorded(self):
-        entry = self.entry([{"login": "acme"}], [])
-        self.assertEqual(entry["claims"][0]["state"], "unrecorded")
-
-    def test_fresh_activity_without_a_hold_is_unrecorded(self):
-        # The windowed read's scan-bounded state retired
-        # with the window (GR #1729): fresh board
-        # activity cannot place a holder beyond the
-        # derivation, because the derivation has no
-        # beyond — the assignment reads unrecorded.
-        entry = self.entry(
-            [{"login": "acme"}], [],
-            comments=[{
-                "body": "work is moving",
-                "createdAt": stamp(NOW - timedelta(hours=1)),
-            }],
-        )
-        self.assertEqual(entry["claims"][0]["state"], "unrecorded")
-
-    def test_a_dead_hold_under_a_standing_assignment_is_a_fossil(self):
-        entry = self.entry(
-            [{"login": "acme"}],
-            [standing(ME, NOW - timedelta(hours=72))],
-        )
-        self.assertEqual(entry["claims"][0]["state"], "lapsed")
-        self.assertTrue(entry["assignment_fossil"])
-
-    def test_no_assignment_and_no_hold_is_no_entry(self):
-        self.assertIsNone(self.entry([], []))
-
-
 class SweepFakeGh:
     """The sweep's client seam, in memory, carrying the
     assignment acts the assignment form performs."""
@@ -326,56 +235,3 @@ def sweep_issue(number, labels=(), assignees=(), state="open"):
         "number": number, "state": state, "labels": list(labels),
         "comments": [], "assignees": [{"login": a} for a in assignees],
     }
-
-
-class AssignmentSweepTests(unittest.TestCase):
-    def sweep(self, gh, journal):
-        return statusclaimssweep.ClaimsSweep(
-            gh, dict(statusclaimssweep.DEFAULTS), NOW,
-            form="assignment", journal=journal, repo=REPO,
-        ).sweep()
-
-    def test_a_fossil_assignment_and_the_retired_pair_come_off(self):
-        gh = SweepFakeGh([
-            sweep_issue(7, labels=["claimed", "active"],
-                        assignees=["acme"]),
-        ])
-        journal = FakeJournal(
-            [standing(ME, NOW - timedelta(hours=72))])
-        results = self.sweep(gh, journal)
-        self.assertEqual(gh.unassigned, [(7, "acme")])
-        self.assertEqual(
-            gh.removed_labels, [(7, "claimed"), (7, "active")])
-        self.assertEqual(gh.posted, [])
-        self.assertIn("assignment-cleared", results[0][1])
-
-    def test_a_live_hold_keeps_its_assignment_and_gains_a_missing_one(self):
-        gh = SweepFakeGh([sweep_issue(7), sweep_issue(8, assignees=["acme"])])
-        journal = FakeJournal([
-            standing(ME, NOW - timedelta(hours=1), issue=7, seq=1),
-            standing(OTHER, NOW - timedelta(hours=1), issue=8, seq=2),
-        ])
-        self.sweep(gh, journal)
-        self.assertEqual(gh.assigned, [(7, "acme")])
-        self.assertEqual(gh.unassigned, [])
-        self.assertEqual(gh.posted, [])
-
-    def test_an_unrecorded_assignment_is_cleared_even_with_fresh_activity(self):
-        # The scan-bounded stay retired with the window:
-        # fresh board activity no longer shields an
-        # assignment the journal never effected — the
-        # derivation is whole, and the sweep clears the
-        # unrecorded assignment it names.
-        record = sweep_issue(7, assignees=["acme"])
-        record["comments"] = [{
-            "body": "work is moving",
-            "createdAt": stamp(NOW - timedelta(hours=1)),
-        }]
-        gh = SweepFakeGh([record])
-        results = self.sweep(gh, FakeJournal())
-        self.assertEqual(gh.unassigned, [(7, "acme")])
-        self.assertIn("assignment-cleared", results[0][1])
-
-
-if __name__ == "__main__":
-    unittest.main()

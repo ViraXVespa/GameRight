@@ -1,88 +1,13 @@
-"""The closure sweep (issue #638): the close-time
-outstanding-items enumeration over a fixture board.
-
-Every case runs against FakeBoard — an in-memory
-`gh` behind the family's seam (the claim act's
-fixture shape) — so no test touches a live board.
-The acceptance cases stand by name: a clean close
-(the empty sweep), a close with open linked issues,
-a close with carved-out limitations; beside them the
-declared un-ingested set and un-presented case, the
-landed and settled links that are not outstanding,
-the cross-referenced link, the unread sources that
-leave the sweep unverified, and the registration.
-"""
+from statusclosurekit import *  # noqa: F401,F403
 import io
-import json
-import sys
 import unittest
-from datetime import datetime, timezone
-from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
-
 from gameright.core import definitions, found, mcp, statusclosure
 from gameright.core.contract import Reporter
 from gameright.core.registry import Context, Registry
 from gameright.core.statusclosure import run_closure_sweep
-
-REPO = "acme/widgets"
-NOW = datetime(2026, 12, 15, 9, 0, 0, tzinfo=timezone.utc)
-
-
-def comment(body, login="vira", at="2026-12-14T10:00:00Z"):
-    return {"body": body, "author": {"login": login},
-            "createdAt": at}
-
-
-class FakeBoard:
-    """An in-memory board behind the `gh` seam: the
-    issue view, the timeline's cross-references, and
-    one API read per linked number."""
-
-    def __init__(self):
-        self.issues = {}
-        self.linked = {}
-        self.timelines = {}
-        self.fail = set()
-
-    def add_issue(self, number, body="", comments=(), state="OPEN"):
-        self.issues[number] = {
-            "title": f"issue {number}", "body": body,
-            "state": state,
-            "comments": [dict(c) for c in comments],
-            "labels": [],
-        }
-
-    def add_linked(self, number, title="linked", state="closed",
-                   pr=False, merged=False):
-        record = {"title": title, "state": state}
-        if pr:
-            record["pull_request"] = {
-                "merged_at": "2026-12-14T11:00:00Z" if merged else None
-            }
-        self.linked[number] = record
-
-    def __call__(self, *args):
-        if args[0] == "issue":
-            if "view" in self.fail:
-                return None
-            return json.dumps(self.issues[int(args[2])])
-        path = args[1]
-        number = int(path.split("issues/")[1].split("/")[0])
-        if "/timeline" in path:
-            if "timeline" in self.fail:
-                return None
-            return json.dumps([
-                {"event": "cross-referenced",
-                 "source": {"issue": {"number": n}}}
-                for n in self.timelines.get(number, [])
-            ])
-        record = self.linked.get(number)
-        return None if record is None else json.dumps(record)
+from statusclosurekit import FakeBoard, NOW, REPO, comment
 
 
 class SweepCase(unittest.TestCase):
