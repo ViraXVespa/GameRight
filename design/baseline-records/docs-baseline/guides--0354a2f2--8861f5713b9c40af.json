@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "205f0c6732bf41b6baa06a6e7a0b72ca3a6610a6e8c7f2255bc59ccaff2db33e"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 1016794,
+    "raises": [
+      {
+        "from": null,
+        "to": 1014572,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 1014572,
+        "to": 1016794,
+        "reason": "GR #1900: the word-ban check \u2014 its module, manual section, and wiring grew the prove component and docs/prove.md past their recorded claims",
+        "issue": "#1900"
+      }
+    ]
+  }
+}

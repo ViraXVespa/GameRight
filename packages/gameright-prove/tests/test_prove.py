@@ -2816,11 +2816,12 @@ class ProveRulesetTests(unittest.TestCase):
             any(line.startswith("check selftests:") for line in found.lines),
             found.lines,
         )
-        # 9, not the 5 of the pre-#546 selection: the change set
+        # 10, not the 5 of the pre-#546 selection: the change set
         # also selects the three diff-semantic checks and, since
-        # #843, floor-check on the .py trigger — none of which
-        # the one override touches.
-        self.assertEqual(found.fields["checks"], 9)
+        # #843, floor-check on the .py trigger — and, since
+        # #1900, word-ban on any non-empty change set — none of
+        # which the one override touches.
+        self.assertEqual(found.fields["checks"], 10)
         self.assertEqual(found.fields["ruleset"], PROVE_RULES_FILE)
         # The rest of the selection is untouched by the one override.
         self.assertIn("check catalogs: FAIL (drift)", found.lines)

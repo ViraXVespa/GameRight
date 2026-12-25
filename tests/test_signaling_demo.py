@@ -97,7 +97,7 @@ an export. These tests pin the promises the page now makes:
   stand housed in the monitor panel under the monitors
   (§6.2, below);
 - the door/job groupings stand on the page (#1162, the
-  step #1080's landing record denominated once the supply
+  step #1080's landing record named once the supply
   #1157 stood): a desk's workers banded by their standing
   door — the dispatch batch its desk stated on the
   lifecycle emissions, folded in the phase field's own
@@ -216,7 +216,7 @@ an export. These tests pin the promises the page now makes:
   activation is by her route alone, in the form she
   states when she states it, and its display discipline
   (live only, never retro-shown) stands as #1082
-  denominated it;
+  named it;
 - the tree's hierarchy is d3-hierarchy's, vendored and pinned
   in-tree and inlined by the generator (no CDN); the places
   are the page's own — the library's spread deals the
@@ -571,7 +571,7 @@ class SignalingPageTests(unittest.TestCase):
 
     def test_the_door_groupings_stand_on_the_page(self):
         # The grouping build (#1162), the step #1080's
-        # landing record denominated once the supply stood
+        # landing record named once the supply stood
         # (#1157): a worker's standing door folds from the
         # lifecycle movements that carry one, in the phase
         # field's own form — the newest statement on an open
@@ -589,7 +589,7 @@ class SignalingPageTests(unittest.TestCase):
         self.assertIn('" — stated by the dispatching desk"', page)
 
     def test_the_grouping_composes_door_first_then_phase(self):
-        # The composition (#1162, denominated in
+        # The composition (#1162, named in
         # docs/signal.md): door is the dispatch structure,
         # phase is the work's step — the layout's band is
         # the door's rank dealt over the phase band, so a
@@ -991,7 +991,7 @@ class SignalingPageTests(unittest.TestCase):
         # form is invented here. The display discipline
         # the mode carries where it stands on is #1082's
         # unchanged — live only, never retro-shown — and
-        # the denomination stands on the page for exactly
+        # the naming stands on the page for exactly
         # what the mode is: a viewing state, not a lock —
         # it gates this page's carrying, never the
         # journal's record.
@@ -1014,7 +1014,7 @@ class SignalingPageTests(unittest.TestCase):
         # joins the board's workers at the pop-up's supply.
         # The face reads the newest worker screen event — its
         # summary as the screen text, its refs' status title
-        # beside it — and ages it out denominatedly: within
+        # beside it — and ages it out as stated: within
         # fifteen minutes of the page's render clock (three
         # poll cycles at the poller's five-minute cadence) it
         # stands; past that it no longer stands as current.

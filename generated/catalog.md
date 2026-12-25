@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 225 commands · sha256: d8b8114a772a72a98f4e5f3fb134642b86e3fdde5604b938e58891bee2e53181
+Producer: gameright 0.3.9 · registry: 226 commands · sha256: 16e4535bc9a7380bfecade1d2ed99f443174dcdc51ab98f35322e40c1063cf87
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -510,6 +510,15 @@ Arguments:
 - `--out-md` (option, str) — Also write the findings as a Markdown document at this path.
 - `--timeout` (option, int, default 120) — Seconds allowed per Godot run (default 120).
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
+
+### `gameright prove word-ban`
+
+Census a tree's hand text against the banned word classes it declares (issue #1900): the classes stand in design/word-ban.toml — a name plus needles, each a literal or a list of fragments joined at load, so a public tree carries a class without the literal standing in it. An occurrence in judged text fails; ground a class reports (a standing card's terrain) is censused and printed without failing; the config's excluded terrains (banked records, shipped history, benchmark records, generated surfaces) are never read. A hit names its class and file only, never the string. A tree declaring no classes stands INFO, never a vacuous pass. Reads only.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--config` (option, str) — Banned-class config (default: design/word-ban.toml when it stands; a named config that cannot be read judges nothing).
 
 ## lint — Code hygiene writers: split, move, requal, blanks — they rewrite GDScript.
 
@@ -1723,7 +1732,7 @@ Arguments:
 - `--root` (option, str) — The tree the sorter's settings stand in: .github/issue-sort.yml under it (default: the working directory's tree).
 - `--row` (option, str) — Select on the derived row (a code-map row slug, e.g. smoke): the derivation record first, the row: cache label second.
 - `--door` (option, str) — Select on a door (design/routes.yaml), by its exception or its systems join.
-- `--state` (option, str) — Select on the derived state (the consolidated vocabulary: blocked, needs-design-decision, awaiting-verdict, waiting-external, claimed, audit, blind, buildable).
+- `--state` (option, str) — Select on the derived state (the consolidated vocabulary: blocked, needs-design-decision, awaiting-verdict, waiting-external, claimed, buildable).
 - `--desk` (option, str) — Select on the current desk: label.
 - `--needs` (option, str) — Select on a needs: label (e.g. gpu).
 - `--to-desk` (option, str) — The destination desk the batch is routed to. Required: a route's target is never guessed.
