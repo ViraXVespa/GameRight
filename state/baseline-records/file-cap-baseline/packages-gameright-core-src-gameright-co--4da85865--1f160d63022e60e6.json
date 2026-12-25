@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statusgatecheck.py"
+  },
+  "after": [
+    "8158090662e87f5c49723375ec97f0376831d5c8d41160c6ccb6305e21976dac"
+  ],
+  "entry": null
+}
