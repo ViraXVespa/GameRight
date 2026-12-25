@@ -95,8 +95,8 @@ foliage, thin dark lines, a soft-rimmed glow. Regenerate the set with
 `tests/golden/generate_golden.py` — only for intentional keyer
 changes, and review the diff when you do. The constants the keytest
 stands behind are recorded in the derivation records
-([matte](../../docs/img-keyer-constants.md),
-[key helpers](../../docs/img-keyer-plate-constants.md)).
+([matte](../../design/img-keyer-constants.md),
+[key helpers](../../design/img-keyer-plate-constants.md)).
 
 ## Provenance and licence
 
