@@ -674,7 +674,7 @@ class MovieTests(unittest.TestCase):
             raw = Path(td) / "raw"
             raw.mkdir()
             write_png(raw / "f00000000.png", solid(16, 16))
-            with mock.patch.object(record, "_media_clip", return_value=None):
+            with mock.patch.object(record.movie_flows, "_media_clip", return_value=None):
                 first, count, err = record.movie_cut(
                     raw, {"start": 0, "end": 0}, 30, Path(td) / "clip.mp4")
             self.assertEqual((first, count), (0, 0))
@@ -1207,7 +1207,7 @@ class TutorialTests(unittest.TestCase):
                 return real_load(path)
 
             stream = io.StringIO()
-            with mock.patch.object(record, "load_flow", side_effect=flaky_load):
+            with mock.patch("gameright.godot_shot.record.tutorial.load_flow", side_effect=flaky_load):
                 code = cli.main(
                     ["shot", "tutorial", "--root", td, "--run",
                      "--godot", str(fake)], stream=stream)
