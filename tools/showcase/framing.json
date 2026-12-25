@@ -456,6 +456,9 @@
     "ship notes": {
       "produces": "Copies the tree's version and changelog JSON into the site's data/ folder and writes the notes.js payload, reporting the files and the version label."
     },
+    "ship pages-hash": {
+      "produces": "One stable hash of the export inputs the tree declares, and how many files went into it, so a Pages build can skip an export when nothing game-affecting moved."
+    },
     "ship postexport": {
       "produces": "Stamps the export folder in place — build id from the binary, cache-busted shell, notes script, streamed music — and reports the build id; missing streamed music is a FAIL."
     },

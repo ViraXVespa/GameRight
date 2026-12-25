@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 233 commands · sha256: 4825f51c305ed703e5ed61cc70971978c4b332d3bd741d97891007b3c616cec2
+Producer: gameright 0.3.9 · registry: 234 commands · sha256: 95d3f67727c71831f660c5eea91c6072a2f0f6240c9d01f4928b2476ed0fe341
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1180,6 +1180,15 @@ Arguments:
 
 - `--root` (option, str) — Game tree to work on (default: the project tree the working directory is in).
 - `--site` (option, str) — Site folder to write data/ into (default: <root>/site).
+
+### `gameright ship pages-hash`
+
+Print a stable hash of the game-affecting export inputs, so a Pages build can skip a full Godot export when it has not moved (restored from the demo's release pages-hash, generalised: the inputs are declared in design/pages-hash.toml, else project.godot, export_presets.cfg and the code roots). --out writes the hash to a stamp file. A tree with no project.godot or no inputs says so and hashes nothing.
+
+Arguments:
+
+- `--root` (option, str) — Game tree to work on (default: the project tree the working directory is in).
+- `--out` (option, str) — Optional stamp file to write the hash to.
 
 ### `gameright ship postexport`
 

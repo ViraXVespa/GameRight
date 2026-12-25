@@ -291,6 +291,7 @@ doors:
     jobs:
       targets: docs/godot-ship/targets.md
       export: docs/godot-ship/ship-group.md
+      pages-hash: docs/godot-ship/ship-group.md
       adopting: docs/godot-ship/adopting-ship-in-a-new-game.md
   setup:
     file: docs/setup.md

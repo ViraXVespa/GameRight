@@ -1,0 +1,46 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/mcp.py"
+  },
+  "after": [
+    "bd9baa3a5f7fede7b01488c6218b8130146b7a5841b42d0223fec52f59b5ee31"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/mcp.py",
+    "bytes": 46904,
+    "raises": [
+      {
+        "from": null,
+        "to": 46470,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 46470,
+        "to": 46645,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      },
+      {
+        "from": 46645,
+        "to": 46743,
+        "reason": "restore the demo load-audit check and its registration",
+        "issue": "#1942"
+      },
+      {
+        "from": 46743,
+        "to": 46812,
+        "reason": "restore the demo lint hostify scan and its registration",
+        "issue": "#1942"
+      },
+      {
+        "from": 46812,
+        "to": 46904,
+        "reason": "restore the demo release pages-hash and its registration",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

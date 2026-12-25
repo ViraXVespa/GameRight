@@ -197,6 +197,7 @@ CLASS: dict[str, Entry] = {
     "ship export": _down("The ship export surface", "its export"),
     "ship mips": _form((("check", True),), "the check mode"),
     "ship notes": _down("The ship notes surface", "its notes writes"),
+    "ship pages-hash": _form((( "out", None),), "the hash read, no stamp written"),
     "ship postexport": _down(
         "The ship postexport surface", "its post-export acts"
     ),

@@ -120,6 +120,7 @@ GATE_SPECIMENS: dict[str, tuple[dict, dict]] = {
     "media sfx": ({}, {"dry_run": True}),
     "img compare": ({"heatmap": "h.png"}, {}),
     "ship mips": ({}, {"check": True}),
+    "ship pages-hash": ({"out": "stamp.txt"}, {}),
     "doc changelog": ({"action": "assemble"}, {"action": "check"}),
     "doc code-map": ({"action": "sync"}, {"action": "check"}),
     "doc mcp-fresh": ({"refresh": True}, {}),

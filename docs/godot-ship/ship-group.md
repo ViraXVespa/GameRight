@@ -84,3 +84,14 @@ gameright ship export --root ~/path/to/game-repo
 - `notes` — copy `scripts/data/version.json` and `changelog.json`
   onto a site as loose `data/` files plus a `data/notes.js` payload.
   **Pages target only**, refused on an itch tree the same way.
+
+## Export input hash: `gameright ship pages-hash`
+
+Restored from the demo's `release pages-hash`. It prints one stable
+hash of the files that affect the export, so a Pages build can skip a
+full Godot export when the hash has not moved. The inputs are
+declared in `design/pages-hash.toml` as `files`, `dirs` and `skip`;
+with no declaration they are `project.godot`, `export_presets.cfg` and
+every file under the tree's code roots. `--out FILE` writes the hash to
+a stamp file. A tree with no `project.godot`, a declaration that cannot
+be read, or no input files says so plainly and hashes nothing.
