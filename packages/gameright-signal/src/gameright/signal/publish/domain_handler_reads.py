@@ -1,0 +1,189 @@
+from __future__ import annotations
+import time
+import urllib.parse
+import urllib.request
+from .. import privacy, prverdict, statefold
+from .receipts import PAGE_ORIGIN
+
+
+class DomainHandlerReads:
+    def do_GET(self) -> None:  # noqa: N802 - the server's own naming
+        if self.path == "/" or self.path == "/page":
+            self._send_page()
+            return
+        if self.path == "/state" or self.path.startswith("/state?"):
+            # The prepared document (GR #1769): the
+            # read layer's standing state, served as it
+            # stands — the panels hold the document
+            # whole and discriminate by its shape (the
+            # GR #1732 page form). The sample lands in
+            # the domain samples table. A repo under the
+            # deployment's privacy marks has its rows'
+            # titles withheld by the privacy censorship.
+            served_at = time.time()
+            watching = self.__class__._serve.viewers.note(
+                self._viewer_identity(), served_at)
+            document = self.__class__._serve.domain.read_state()
+            presentation = dict(document["presentation"])
+            refreshed_at = presentation.get("refreshed_at")
+            if refreshed_at is not None and not isinstance(
+                    refreshed_at, str):
+                presentation["refreshed_at"] = (
+                    refreshed_at.isoformat())
+            marks = self.__class__._serve.current_marks()
+            for panel in ("issues", "pull_requests"):
+                for row in document["state"].get(panel) or []:
+                    repo = (f"{row.get('repo_owner')}/"
+                            f"{row.get('repo_name')}")
+                    if marks.marks_repo(repo):
+                        row["title"] = ""
+            payload = {
+                "envelope": statefold.STATE_ENVELOPE,
+                "served_at": served_at,
+                "state": document["state"],
+                "presentation": presentation,
+                "viewers": watching,
+                "view_scope": (
+                    list(self.__class__._serve.view_scope) if self.__class__._serve.view_scope else None),
+                # The sibling series read (GR #1818,
+                # the truth pass): the samples series
+                # beside the composed document, never
+                # inside it — the monitors' serving
+                # reads the layer's derived table, not
+                # a page-side accumulation.
+                "series": self.__class__._serve.domain.read_series(served_at),
+            }
+            self.__class__._serve.domain.note_sample(served_at, watching, document)
+            self._send(200, payload, cors_origin=PAGE_ORIGIN)
+            return
+        if self.path == "/feed" or self.path.startswith("/feed?"):
+            # The feed is the retired journal layer's
+            # read (GR #1769): this deployment stands on
+            # the domain layer, whose reads are /state
+            # and /pr-verdict. The refusal names the
+            # retirement rather than serving a stale
+            # fold — a signpost, not a store: no journal
+            # stands in this process to read.
+            self._send(410, {
+                "error": "the feed reads the retired journal "
+                         "layer — this deployment stands on "
+                         "the domain layer, whose reads are "
+                         "/state and /pr-verdict (GR #1769)"})
+            return
+        if self.path.startswith("/deliveries"):
+            # The outbox read on the domain deliveries
+            # table (GR #1769): the rows standing
+            # undelivered for one desk — the wake form's
+            # one question. Token-gated.
+            if self._agent() is None:
+                self._send(401, {"error": "a valid per-agent publish token is required"})
+                return
+            query = urllib.parse.parse_qs(
+                urllib.parse.urlparse(self.path).query)
+            desk = (query.get("desk") or [""])[0]
+            self._send(200, {
+                "deliveries": self.__class__._serve.domain.deliveries(desk or None)})
+            return
+        if self.path.startswith("/claims"):
+            # The claims read on the settled tables
+            # (GR #1769): the read layer's issue
+            # standing, composed at the serve — the
+            # GR #1729 derivation on its new home. A
+            # repo standing under the deployment's
+            # privacy marks contributes no claim rows.
+            if self._agent() is None:
+                self._send(401, {"error": "a valid per-agent publish token is required"})
+                return
+            claims = self.__class__._serve.domain.claims()
+            marks = self.__class__._serve.current_marks()
+            claims = [
+                claim for claim in claims
+                if not marks.marks_repo(claim["repo"])
+            ]
+            self._send(200, {
+                "claims": claims,
+                "span": {"standing_claims": len(claims)},
+            })
+            return
+        if self.path.startswith("/tail"):
+            if self._agent() is None:
+                self._send(401, {"error": "a valid per-agent publish token is required"})
+                return
+            # The tail is the retired journal layer's
+            # read (GR #1769) — see the feed's refusal.
+            self._send(410, {
+                "error": "the tail reads the retired journal "
+                         "layer — this deployment stands on "
+                         "the domain layer, whose reads are "
+                         "/state and /pr-verdict (GR #1769)"})
+            return
+        if self.path == "/pr-verdict" or self.path.startswith("/pr-verdict?"):
+            # The pr-verdict read (GR #1698, GR #1769):
+            # one PR's verdict composed from the read
+            # layer — the pull request row's checks, in
+            # pr-verify's standing output form. Open like
+            # the state read; a repo standing under the
+            # deployment's privacy marks is refused
+            # whole.
+            served_at = time.time()
+            query = urllib.parse.parse_qs(
+                urllib.parse.urlparse(self.path).query)
+            repo = (query.get("repo") or [""])[0]
+            pr_raw = (query.get("pr") or [""])[0]
+            issue_raw = (query.get("issue") or [""])[0]
+            parts = repo.split("/")
+            if len(parts) != 2 or not all(parts):
+                self._send(400, {"error": "the read names no repo — pass repo=OWNER/REPO"})
+                return
+            try:
+                pr_number = int(pr_raw)
+                if pr_number <= 0:
+                    raise ValueError
+            except ValueError:
+                self._send(400, {"error": "the read names no PR — pass pr=N, the PR's number"})
+                return
+            # An ``issue=`` parameter names the journal
+            # form's issue walk, which does not stand
+            # in this composition: the read layer's
+            # verdict is composed whole from the PR's
+            # own row. The parameter is refused in
+            # plain words (GR #1837) — never accepted
+            # and silently unused, the compat form the
+            # landed domain branch carried.
+            if issue_raw:
+                self._send(400, {
+                    "error": "this serve composes the verdict "
+                             "from the PR's own row — issue= "
+                             "names the journal form's walk, "
+                             "which does not stand here; pass "
+                             "repo= and pr="})
+                return
+            if self.__class__._serve.current_marks().marks_repo(repo):
+                self._send(403, {
+                    "error": f"the repo {repo} stands under the deployment's "
+                             "privacy marks — its verdict is not served"
+                })
+                return
+            answer = self.__class__._serve.domain.pr_verdict(
+                parts[0], parts[1], pr_number)
+            answer["served_at"] = served_at
+            self._send(200, answer, cors_origin=PAGE_ORIGIN)
+            return
+        if self.path == "/health":
+            # The domain layer's standing alone
+            # (GR #1813): this serve holds no journal,
+            # so its health states the live layer — its
+            # tables' presence and its presentation's
+            # generation. A layer that does not answer
+            # its bounded probe is refused named, in
+            # GR #1346's form.
+            try:
+                standing = self.__class__._serve.domain.health()
+            except Exception as exc:
+                self._send(503, {
+                    "error": f"the domain layer does not answer: {exc}",
+                })
+                return
+            self._send(200, {"domain": standing})
+            return
+        self._send(404, {"error": "no such route"})

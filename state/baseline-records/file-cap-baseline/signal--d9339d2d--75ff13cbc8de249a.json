@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "bae984bb242ec07879d21b3ab3833797f5ab9443ab51ddef016a5c9ddd83100f"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3484943,
+    "raises": [
+      {
+        "from": null,
+        "to": 5385841,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 3449072,
+        "to": 3477067,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      },
+      {
+        "from": 3477067,
+        "to": 3484943,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
