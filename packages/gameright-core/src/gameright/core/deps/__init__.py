@@ -56,6 +56,8 @@ The resolution functions take their host seams (``which``, ``exists``,
 of depending on the real machine's tools.
 """
 from __future__ import annotations
+
+import shutil  # noqa: F401  # the host seam tests patch as deps.shutil.which
 from .manifests import (
     MANIFEST_NAME as MANIFEST_NAME,  # noqa: F401
     KINDS as KINDS,  # noqa: F401
