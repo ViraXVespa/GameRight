@@ -199,12 +199,23 @@ def read_job_table(root: Path) -> tuple[list[tuple[str, str, tuple[str, ...]]], 
             f"the constitution at {CONSTITUTION_REL} cannot be read: "
             f"{detail}. Nothing was measured and nothing was recorded."
         )
-    table: dict | None = None
-    for block in _FENCE_RE.findall(text):
-        data = parse_routes(block)
-        if isinstance(data, dict) and isinstance(data.get("jobs"), dict):
-            table = data["jobs"]
-            break
+    def _jobs_table(body: str) -> dict | None:
+        for block in _FENCE_RE.findall(body):
+            data = parse_routes(block)
+            if isinstance(data, dict) and isinstance(data.get("jobs"), dict):
+                return data["jobs"]
+        return None
+
+    table = _jobs_table(text)
+    if table is None:
+        # The constitution's job table may stand on its topic page
+        # beside the front page, protocol/refactorer/the-job-table.md.
+        topic = path.parent / "refactorer" / "the-job-table.md"
+        if topic.is_file():
+            try:
+                table = _jobs_table(topic.read_text(encoding="utf-8-sig"))
+            except (OSError, UnicodeDecodeError):
+                table = None
     if table is None:
         return [], (
             f"the constitution at {CONSTITUTION_REL} carries no "

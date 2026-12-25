@@ -84,6 +84,10 @@ is `protocol/handoff.md`.""",
     )
     files["protocol/agent-protocol.md"] = protocolsrc.render_doc("worker.md", protocolsrc.DEFAULT_OWNER)
     files["protocol/work-cycle.md"] = protocolsrc.render_doc("slice-cycle.md", protocolsrc.DEFAULT_OWNER)
+    _cycle_topics = protocolsrc.resources.files("gameright.core").joinpath("data", "protocol", "slice-cycle")
+    for _topic in sorted(_cycle_topics.iterdir(), key=lambda p: p.name):
+        if _topic.name.endswith(".md"):
+            files[f"protocol/slice-cycle/{_topic.name}"] = _topic.read_text(encoding="utf-8").replace("{{owner}}", protocolsrc.DEFAULT_OWNER)
     files["protocol/handoff.md"] = protocolsrc.render_doc("handoff.md", protocolsrc.DEFAULT_OWNER)
     files["protocol/pc-offload.md"] = protocolsrc.render_doc("pc-offload.md", protocolsrc.DEFAULT_OWNER)
     files["protocol/surface-local.md"] = protocolsrc.render_doc("surface-local.md", protocolsrc.DEFAULT_OWNER)

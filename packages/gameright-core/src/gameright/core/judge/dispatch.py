@@ -127,7 +127,8 @@ def dispatch(command, handler, ctx) -> tuple[str, dict]:
         return "FAIL", {"error": "no-root"}
     if gated:
         fields = {**fields, **verdict_fields(identity)}
-    if command.id in ("prove file-cap", "prove docs-size", "prove script-cap", "prove baselines", "prove prove", "status bot-status"):
+    # #1942: sizes, by the surface.
+    if command.id in ("prove file-cap", "prove docs-size", "prove script-cap", "prove baselines"):
         try:
             from gameright.prove.surfacegate import quiet_for_surface
         except ImportError:

@@ -11,7 +11,7 @@ from .. import (
 )
 from .constants import CHANGELOG_README_REL, SETUP_NOTES_REL
 from .plan import _Plan
-from .protocol_index import _changelog_readme
+from .changelog_readme import _changelog_readme
 
 
 def _setup_notes(plan: _Plan) -> str:

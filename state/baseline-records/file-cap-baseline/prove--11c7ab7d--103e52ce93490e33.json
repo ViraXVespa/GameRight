@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "996866084092ad20c3cc015210aa9149233fe680191214c3faf60eb2d554cf67"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1557213,
+    "raises": [
+      {
+        "from": null,
+        "to": 2433894,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 1556683,
+        "to": 1557213,
+        "reason": "Size tracking repaired: the tests pinning the new readings grew baselined test files (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

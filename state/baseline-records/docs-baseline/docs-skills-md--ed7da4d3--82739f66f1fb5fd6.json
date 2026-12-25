@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "docs/skills.md"
+  },
+  "after": [
+    "f93facf54577a349f92108b2565918a2abb0a562d3729eda01713946bb42fc63"
+  ],
+  "entry": null
+}
