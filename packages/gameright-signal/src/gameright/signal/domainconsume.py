@@ -718,11 +718,13 @@ class Correction:
 @dataclass
 class ReconcileResult:
     """One pass's record: every correction it made,
-    named with its ground. An empty pass corrected
+    named with its ground, and every standing condition
+    it fired, named by its key. An empty pass corrected
     nothing, wrote nothing, and fired nothing."""
 
     corrections: list = field(default_factory=list)
     dead_letters: list = field(default_factory=list)
+    fired: list = field(default_factory=list)
 
 
 class DomainReconciler(WakeReread):
@@ -737,7 +739,29 @@ class DomainReconciler(WakeReread):
     fired inside the transaction, delivered at commit:
     the pass is an internal writer in the design's
     contained sense, and its corrections announce
-    themselves exactly as the ingress's writes do."""
+    themselves exactly as the ingress's writes do.
+
+    The standing-conditions slice (GR #1945–#1948,
+    GR #1951) extends the pass in its own form, in two
+    acts. The fifth correction closes a seat's row
+    from its observed end: a worker the surface member
+    reads finished while its row stands open is closed
+    by the pass itself — standing, Job, and claims in
+    the pass's transaction, the end's species as the
+    correction's ground — so no desk hand and no seat
+    act stands in the finish path. And the pass fires
+    the standing conditions the read layer derives
+    (heavy-job-overrun, census-disagreement,
+    quiet-seat-residue) to main through the wake
+    fabric: one wake row per standing instance, keyed
+    by the condition, its subject, and the moment the
+    ground dates from, so a condition that stands
+    across many passes fires once and a condition that
+    clears and stands again fires again. The census
+    condition's count form is evaluated here rather
+    than in the view, which stands before the prepared
+    panels it would count. Silence is the default: a
+    pass over a house in agreement fires nothing."""
 
     CHANNELS = (DOMAIN,)
 
@@ -867,14 +891,191 @@ class DomainReconciler(WakeReread):
                     f"finished; the started entry is failed as "
                     f"reconciled"))
 
+    def _close_unclosed_ends(self, result):
+        """The fifth correction (GR #1951): a seat
+        whose end stands observed in the surface
+        member while its row stands open is closed by
+        this pass — the worker's standing, its open
+        Job closed as finished at the observed end,
+        and its claims released, all in the pass's own
+        transaction, the observed end as the ground.
+        No desk hand and no seat act stands in the
+        path; an end the member has not observed is
+        not this correction's to invent."""
+        rows = self._rows(
+            "SELECT row_id, key, ground, since"
+            " FROM standing_conditions"
+            " WHERE condition = 'unclosed-end'"
+            " ORDER BY row_id")
+        for row in rows:
+            worker_id = int(row["row_id"])
+            changed = self.db.execute(
+                "UPDATE workers SET standing = 'finished',"
+                " current_item = NULL"
+                " WHERE id = %s AND standing = 'open'",
+                (worker_id,),
+            ).rowcount
+            if not changed:
+                continue
+            self._note("workers", worker_id, row["key"])
+            job = self._row(
+                "SELECT id FROM work_records"
+                " WHERE worker_id = %s AND finished_at IS NULL"
+                " ORDER BY started_at DESC LIMIT 1",
+                (worker_id,))
+            if job is not None:
+                self.db.execute(
+                    "UPDATE work_records SET finished_at = %s,"
+                    " outcome = 'finished', proof = %s"
+                    " WHERE id = %s",
+                    (row["since"],
+                     "closed by the reconciler from the"
+                     " observed end (GR #1951)",
+                     int(job["id"])),
+                )
+                self._note("work_records", int(job["id"]),
+                           row["key"])
+            held = self._rows(
+                "SELECT i.id, i.number, r.owner, r.name"
+                " AS repo_name FROM issues i"
+                " JOIN repositories r"
+                " ON r.id = i.repository_id"
+                " WHERE i.claimed_by = %s ORDER BY i.id",
+                (worker_id,))
+            for issue in held:
+                cleared = self.db.execute(
+                    "UPDATE issues SET claimed_by = NULL,"
+                    " claimed_at = NULL WHERE id = %s"
+                    " AND claimed_by = %s",
+                    (int(issue["id"]), worker_id),
+                ).rowcount
+                if cleared:
+                    self._note(
+                        "issues", int(issue["id"]),
+                        f"{issue['owner']}/{issue['repo_name']}"
+                        f"#{issue['number']}")
+            self._record(result, Correction(
+                "unclosed-end", "workers", worker_id,
+                row["ground"]))
+
+    #: The conditions the pass fires (GR #1945–#1947):
+    #: the read layer derives them; the pass carries
+    #: each standing instance to main through the wake
+    #: fabric, once. GR #1948's generated-class
+    #: condition stands retired by GR #1929's landing
+    #: and is not among them.
+    _FIRING_CONDITIONS = (
+        "heavy-job-overrun",
+        "census-disagreement",
+        "quiet-seat-residue",
+    )
+
+    def _fire_conditions(self, result):
+        rows = self._rows(
+            "SELECT condition, \"table\", row_id, key,"
+            " ground, since FROM standing_conditions"
+            " WHERE condition IN ('heavy-job-overrun',"
+            " 'census-disagreement', 'quiet-seat-residue')"
+            " ORDER BY condition, row_id")
+        instances = [dict(row) for row in rows]
+        counts = self._row(
+            "SELECT (SELECT count(*) FROM"
+            " presentation_workers) AS composed,"
+            " (SELECT count(*) FROM"
+            " standing_current_workers) AS standing,"
+            " (SELECT max(generation) FROM"
+            " presentation_refreshes) AS generation,"
+            " (SELECT max(refreshed_at) FROM"
+            " presentation_refreshes) AS refreshed,"
+            " ((SELECT max(refreshed_at) FROM"
+            " presentation_refreshes) < clock_timestamp()"
+            " - interval '300 seconds') AS past_bound")
+        if (counts is not None and counts["past_bound"]
+                and counts["composed"] != counts["standing"]):
+            # The census condition's count form (GR
+            # #1946), evaluated by the pass: the view
+            # stands before the prepared panels in the
+            # read layer's standing order, so the count
+            # comparison — composed panel against the
+            # standing set it prepares — is the pass's
+            # to make, past the same freshness bound.
+            instances.append({
+                "condition": "census-disagreement",
+                "table": "presentation_state",
+                "row_id": int(counts["generation"] or 0),
+                "key": "presentation-workers",
+                "ground": (
+                    f"the composed workers panel carries "
+                    f"{counts['composed']} rows; the standing"
+                    f" set carries {counts['standing']} — the"
+                    f" composition disagrees with the"
+                    f" database"),
+                "since": counts["refreshed"],
+            })
+        for instance in instances:
+            since = instance["since"]
+            since_iso = (since.isoformat()
+                         if since is not None else "")
+            if instance["key"] == "presentation":
+                # The freshness instance is the stale
+                # composition itself: movements landing
+                # behind it do not make it a new
+                # instance, or a dead refresher under an
+                # active house would fire per movement.
+                instance_key = f"generation:{instance['row_id']}"
+            elif instance["key"] == "presentation-workers":
+                instance_key = f"generation:{instance['row_id']}"
+            else:
+                instance_key = since_iso
+            already = self._row(
+                "SELECT id FROM wake_entries"
+                " WHERE kind = %s AND subject = %s"
+                " AND refs ->> 'condition' = %s"
+                " AND refs ->> 'instance' = %s",
+                (domainwake.KIND_STANDING_CONDITION,
+                 instance["key"], instance["condition"],
+                 instance_key))
+            if already is not None:
+                continue
+            worker_id = None
+            if instance["table"] == "workers":
+                worker_id = int(instance["row_id"])
+            elif instance["table"] == "resource_queue":
+                holder = self._row(
+                    "SELECT worker_id FROM resource_queue"
+                    " WHERE id = %s",
+                    (int(instance["row_id"]),))
+                if holder is not None:
+                    worker_id = holder["worker_id"]
+            refs = {
+                "condition": instance["condition"],
+                "table": instance["table"],
+                "row_id": int(instance["row_id"]),
+                "instance": instance_key,
+                "since": since_iso,
+                "ground": instance["ground"],
+            }
+            wake_id = domainwake.record_wake(
+                self.db, domainwake.KIND_STANDING_CONDITION,
+                instance["key"], worker_id=worker_id,
+                refs=refs)
+            self.db.execute(
+                "SELECT pg_notify(%s, %s)",
+                (domainwake.WAKE_CHANNEL,
+                 domainwake.wake_payload(
+                     wake_id, instance["key"])))
+            result.fired.append(instance["key"])
+
     def _act(self, notices, dead):
         result = ReconcileResult(dead_letters=list(dead))
 
         def cycle():
+            self._close_unclosed_ends(result)
             self._stale_claims(result)
             self._orphaned_jobs(result)
             self._stranded_worktrees(result)
             self._stranded_resources(result)
+            self._fire_conditions(result)
             return result
 
         return self._transact(cycle)
