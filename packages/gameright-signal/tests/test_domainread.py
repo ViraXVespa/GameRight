@@ -289,7 +289,7 @@ class DomainReadPostgresTests(unittest.TestCase):
             {"workers", "issues", "groupings", "pull_requests", "triggers",
              "flag_stops", "work_records", "resources", "figures",
              "relations", "conditions", "corrections",
-             "relay_entries", "wake_entries"},
+             "relay_entries", "wake_entries", "surface_observations"},
         )
         grouping = state["groupings"][0]
         self.assertEqual(grouping["number"], 1950)
