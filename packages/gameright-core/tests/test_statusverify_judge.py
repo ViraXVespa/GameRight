@@ -1,98 +1,15 @@
-"""The verification-evidence records (issue #526,
-design §2.3; incorporation slice 4): the claims
-grammar (units, the map-moving vocabulary, the
-evidence block in its dress forms), the judging
-(a rendered record at full strength, a flag record
-labelled weak permanently, an unrecorded claim, a
-malformed block, a figure the substrate's re-read
-disagrees with, a provenance that does not resolve,
-a substrate this machine cannot reach), the
-section's states (sound, weakened, defective,
-unverified — never a pass over an empty universe),
-and the handler's source resolution (--claims, the
-configured claims: list, the checkpoint default,
-and the refusal when nothing is named).
-
-No test touches the live coordination tree, the
-live boards, or the network: GitHub reads go
-through the module's ``_gh_json`` seam, patched
-here, and every claims source is a temporary file."""
-import io
-import sys
+from statusverifykit import *  # noqa: F401,F403
 import tempfile
 import unittest
-from datetime import datetime, timezone
 from pathlib import Path
-from types import SimpleNamespace
 from unittest import mock
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
-
 from gameright.core import definitions, mcp, statusverify
-from gameright.core.contract import Reporter
-from gameright.core.registry import Context, Registry
 from gameright.core.statusverify import (
     parse_claims,
     run_verify_check,
     split_units,
 )
-
-NOW = datetime(2026, 12, 13, 22, 0, 0, tzinfo=timezone.utc)
-
-ISSUE_URL = "https://github.com/ViraXVespa/GameRight/issues/526"
-ISSUE_PATH = "repos/ViraXVespa/GameRight/issues/526"
-PULL_URL = "https://github.com/ViraXVespa/GameRight/pull/530"
-PULL_PATH = "repos/ViraXVespa/GameRight/pulls/530"
-
-
-def fake_gh(bodies):
-    def _fake(*args):
-        return bodies.get(args[-1])
-
-    return _fake
-
-
-CLOSED_ISSUE_GH = fake_gh({ISSUE_PATH: {"state": "closed"}})
-MERGED_PULL_GH = fake_gh(
-    {PULL_PATH: {"state": "closed", "merged_at": "2026-12-13T18:25:00Z"}}
-)
-NO_GH = fake_gh({})
-
-
-def claim_text(
-    lead="The gate stands verified against the live registry.",
-    *,
-    substrate=None,
-    evidence=None,
-    provenance=None,
-    figure=None,
-    bold=False,
-):
-    lines = [f"- {lead}"]
-    fields = [
-        ("substrate", substrate),
-        ("evidence", evidence),
-        ("provenance", provenance),
-        ("figure", figure),
-    ]
-    for key, value in fields:
-        if value is None:
-            continue
-        label = f"**{key}:**" if bold else f"{key}:"
-        lines.append(f"  {label} {value}")
-    return "\n".join(lines) + "\n"
-
-
-def rendered_issue_claim(**overrides):
-    values = {
-        "substrate": f"the board at {ISSUE_URL}",
-        "evidence": "rendered",
-        "provenance": "read through gh by the desk, 2026-12-13T21:00:00Z",
-        "figure": "closed",
-    }
-    values.update(overrides)
-    return claim_text(**values)
+from statusverifykit import CLOSED_ISSUE_GH, ISSUE_URL, MERGED_PULL_GH, NOW, NO_GH, PULL_URL, claim_text, rendered_issue_claim
 
 
 class GrammarTests(unittest.TestCase):
@@ -140,7 +57,7 @@ class JudgeTests(unittest.TestCase):
         source.write_text(text, encoding="utf-8")
         for name, body in (extra_files or {}).items():
             (root / name).write_text(body, encoding="utf-8")
-        with mock.patch.object(statusverify, "_gh_json", gh):
+        with mock.patch.object(statusverify.judge, "_gh_json", gh):
             return run_verify_check([source], root, now=NOW)
 
     def test_a_rendered_record_passes_at_full_strength(self):
@@ -295,94 +212,3 @@ class JudgeTests(unittest.TestCase):
         )
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(section["state"], "unverified")
-
-
-class HandlerTests(unittest.TestCase):
-    def dispatch(self, args):
-        registry = Registry()
-        definitions.register(registry)
-        command = registry.get("status", "verify-check")
-        stream = io.StringIO()
-        out = Reporter(stream)
-        ctx = Context(command, args, out, registry)
-        status, fields = statusverify.verify_check(ctx)
-        return status, fields, out.buffered
-
-    def base_args(self, **overrides):
-        args = SimpleNamespace(root="", requester="", claims=[])
-        for key, value in overrides.items():
-            setattr(args, key, value)
-        return args
-
-    def test_the_command_is_registered_and_read_only(self):
-        registry = Registry()
-        definitions.register(registry)
-        command = registry.get("status", "verify-check")
-        self.assertFalse(mcp.command_writes(command, {}))
-
-    def test_the_claims_override_runs_without_a_config(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            source = root / "batch.md"
-            source.write_text(rendered_issue_claim(), encoding="utf-8")
-            with mock.patch.object(
-                statusverify, "_gh_json", CLOSED_ISSUE_GH
-            ):
-                status, fields, _lines = self.dispatch(
-                    self.base_args(
-                        root=str(root), claims=[str(source)]
-                    )
-                )
-        self.assertEqual(status, "PASS")
-        self.assertEqual(fields["state"], "sound")
-
-    def test_the_configured_claims_list_is_read(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "design").mkdir()
-            (root / "design" / "status.yaml").write_text(
-                "claims:\n  - the-batch.md\n", encoding="utf-8"
-            )
-            (root / "the-batch.md").write_text(
-                rendered_issue_claim(), encoding="utf-8"
-            )
-            with mock.patch.object(
-                statusverify, "_gh_json", CLOSED_ISSUE_GH
-            ):
-                status, fields, _lines = self.dispatch(
-                    self.base_args(root=str(root))
-                )
-        self.assertEqual(status, "PASS")
-        self.assertEqual(fields["claims"], 1)
-
-    def test_the_checkpoint_is_the_default_source(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "design").mkdir()
-            (root / "design" / "status.yaml").write_text(
-                "checkpoint: the-checkpoint.md\n", encoding="utf-8"
-            )
-            (root / "the-checkpoint.md").write_text(
-                rendered_issue_claim(), encoding="utf-8"
-            )
-            with mock.patch.object(
-                statusverify, "_gh_json", CLOSED_ISSUE_GH
-            ):
-                status, fields, _lines = self.dispatch(
-                    self.base_args(root=str(root))
-                )
-        self.assertEqual(status, "PASS")
-        self.assertEqual(fields["sources"], 1)
-
-    def test_no_source_named_anywhere_refuses(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            status, fields, lines = self.dispatch(
-                self.base_args(root=tmp)
-            )
-        self.assertEqual(status, "FAIL")
-        self.assertEqual(fields["error"], "no-claims-source")
-        self.assertTrue(any("refused" in line for line in lines))
-
-
-if __name__ == "__main__":
-    unittest.main()
