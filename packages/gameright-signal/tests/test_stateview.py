@@ -8,7 +8,7 @@ The Author's direction (2026-12-18 19:58 CST, on #1260's
 face): "You should have an SQL view that gets everything it
 needs as the first call." So on the Postgres backend — the
 deployment's — the state the page consumes was computed by
-one query at the journal (stateview.py's signal_state view
+one query at the journal (stateview/'s signal_state view
 and its functions) and served as the endpoint's first call;
 statefold remained the fixture's judge and the serving form
 on the local backends. This suite was the parity gate for

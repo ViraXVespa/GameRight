@@ -47,7 +47,7 @@ EXIT_USAGE = 2
 # from its own compressed help, the manual carrying
 # the full account —
 # each raise is recorded in
-# the about_lines ledger in statuspacket.py, and the pins that copied
+# the about_lines ledger in statuspacket/about.py, and the pins that copied
 # the numbers moved with it, named in their comments.
 DEFAULT_MAX_LINES = 44
 

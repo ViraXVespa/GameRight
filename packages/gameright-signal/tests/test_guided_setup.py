@@ -110,7 +110,7 @@ class GuidedSetupTests(unittest.TestCase):
                 port=8790, host=None, tz=None, flag_receiver=None,
                 journal_backend=None, journal_dsn=None),
             out=[])
-        with mock.patch.object(commands, "guided_root", return_value=default):
+        with mock.patch.object(commands.setup, "guided_root", return_value=default):
             status, fields = commands.setup_cmd(ctx)
         assert status == "PASS" and fields["ok"]
         assert (default / "deployment.json").is_file()

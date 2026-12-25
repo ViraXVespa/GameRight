@@ -130,8 +130,8 @@ under `tools/`, scenes and `project.godot` at the root, the dupes
 allow file at `tools/data/dupes_allow.json`, the unused hold file
 at `tools/data/unused_hold.json`. A different layout is
 configuration, not code: pass a `DupesConfig` / `UnusedConfig` to
-the checkers' `run()` (see the dataclasses in `dupes.py` and
-`unused.py`).
+the checkers' `run()` (see the dataclasses in the `dupes/` and
+`unused/` packages).
 
 ## Tests
 
@@ -140,10 +140,10 @@ pip install -e packages/gameright-godot     # or PYTHONPATH=packages/gameright-g
 python3 -m unittest discover -s packages/gameright-godot/tests
 ```
 
-- `test_gates.py` — the runtime gates: pure logic, degradation,
+- `test_gates_*.py` — the runtime gates: pure logic, degradation,
   dispatch, and (when a Godot binary is available) real headless
   runs on fixture projects.
-- `test_lint.py` — the hygiene writers: every refusal case asserts
+- `test_lint_*.py` — the hygiene writers: every refusal case asserts
   the whole tree is byte-for-byte unchanged afterwards.
 - `test_look.py` — the Godot third of look: scripts, scenes, facade.
 - `test_prove.py` — script-cap and the Godot half's dispatch.

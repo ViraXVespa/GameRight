@@ -1,0 +1,131 @@
+from __future__ import annotations
+
+"""- **The reconciler — re-homed as
+  :class:`DomainReconciler`.** What reconciliation
+  remains when relations and state arrive as signals is
+  the divergences no signal announces: the cross-row
+  standings the schema's own constraints cannot state.
+  The successor's set is closed and named — a claim
+  held by a worker who stands finished (the write
+  side's finish clears its claims in its own act since
+  GR #1823; this branch stands as the guard for a
+  finish that never lands on that path at all), a Job
+  standing open under a finished worker, a worktree
+  entry standing taken whose Job stands finished, a
+  resource entry standing started under a finished
+  worker. A wake on the
+  domain channel runs one pass over the four classes'
+  standing state; each correction is a state write in
+  the pass's own transaction, its notice fired inside
+  it (the internal writer's form — the pass is one of
+  the design's contained internal writers), and the
+  pass's result names every correction with its
+  ground. Each correction also persists as standing
+  state in the same transaction (GR #1822's noticing:
+  ``reconciler_corrections``, carried by the read
+  layer beside the conditions the branches picture),
+  so the reconciler's activity stands readable on the
+  record rather than living only in a pass's result. A pass finding nothing writes nothing and
+  fires nothing. Its per-issue polling half — the
+  whole-pool replay against GitHub that learned what
+  the relation events now deliver as signals — dies
+  with the subscription gap's cure: this module holds
+  no GitHub reader at all, and no consumer in this
+  layer polls a relation or a state the ingress
+  delivers as a signal.
+"""
+from ..domainwrite import DOMAIN_CHANNEL, domain_payload
+from .notices import DOMAIN, WakeReread
+from .results import ReconcileResult
+from .reconcile_checks import ReconcileChecks
+from .conditions import ConditionFiring
+
+
+class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
+    """The reconciler's successor: the divergences no
+    signal announces, corrected as state writes at the
+    wake.
+
+    The pass's set is closed — four cross-row standings
+    the schema's constraints cannot state. Each stands
+    as a query over the domain tables and a correction
+    in the pass's own transaction, its domain notice
+    fired inside the transaction, delivered at commit:
+    the pass is an internal writer in the design's
+    contained sense, and its corrections announce
+    themselves exactly as the ingress's writes do.
+
+    The standing-conditions slice (GR #1945–#1948,
+    GR #1951) extends the pass in its own form, in two
+    acts. The fifth correction closes a seat's row
+    from its observed end: a worker the surface member
+    reads finished while its row stands open is closed
+    by the pass itself — standing, Job, and claims in
+    the pass's transaction, the end's species as the
+    correction's ground — so no desk hand and no seat
+    act stands in the finish path. And the pass fires
+    the standing conditions the read layer derives
+    (heavy-job-overrun, census-disagreement,
+    quiet-seat-residue) to main through the wake
+    fabric: one wake row per standing instance, keyed
+    by the condition, its subject, and the moment the
+    ground dates from, so a condition that stands
+    across many passes fires once and a condition that
+    clears and stands again fires again. The census
+    condition's count form is evaluated here rather
+    than in the view, which stands before the prepared
+    panels it would count. Silence is the default: a
+    pass over a house in agreement fires nothing."""
+
+    CHANNELS = (DOMAIN,)
+
+    def _note(self, table, row_id, key):
+        self.db.execute(
+            "SELECT pg_notify(%s, %s)",
+            (DOMAIN, domain_payload(table, row_id, key)))
+
+    def _record(self, result, correction):
+        """One correction, recorded as it is made: the
+        pass's result names it, and the standing record
+        (``reconciler_corrections``) carries it — written
+        here, inside the pass's own transaction, so a
+        correction that stands unrecorded cannot happen
+        (GR #1822's noticing: the corrections persist as
+        standing state beside the conditions they
+        answer)."""
+        self.db.execute(
+            "INSERT INTO reconciler_corrections"
+            " (kind, table_name, row_id, ground)"
+            " VALUES (%s, %s, %s, %s)",
+            (correction.kind, correction.table,
+             correction.row_id, correction.ground),
+        )
+        result.corrections.append(correction)
+
+
+    #: The conditions the pass fires (GR #1945–#1947):
+    #: the read layer derives them; the pass carries
+    #: each standing instance to main through the wake
+    #: fabric, once. GR #1948's generated-class
+    #: condition stands retired by GR #1929's landing
+    #: and is not among them.
+    _FIRING_CONDITIONS = (
+        "heavy-job-overrun",
+        "census-disagreement",
+        "quiet-seat-residue",
+    )
+
+
+    def _act(self, notices, dead):
+        result = ReconcileResult(dead_letters=list(dead))
+
+        def cycle():
+            self._close_unclosed_ends(result)
+            self._stale_claims(result)
+            self._orphaned_jobs(result)
+            self._stranded_worktrees(result)
+            self._stranded_resources(result)
+            self._fire_conditions(result)
+            return result
+
+        return self._transact(cycle)

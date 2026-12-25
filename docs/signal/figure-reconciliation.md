@@ -56,7 +56,7 @@ by hand. The cures and the standing watch:
   has never spoken for.
 
 Over those derivations stands the pass itself
-(`gameright signal figcheck`, `figcheck.py`): on the
+(`gameright signal figcheck`, `figcheck/`): on the
 deployment's own cycle it compares each served figure
 against its primary derivation — the worker set against
 the runtime's live seat record (the worker-set check's

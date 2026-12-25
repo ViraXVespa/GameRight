@@ -67,7 +67,7 @@ pip install -e packages/gameright-img     # or PYTHONPATH=packages/gameright-img
 python3 -m unittest discover -s packages/gameright-img/tests
 ```
 
-- `test_img.py` — the surface: the missing-deps failure path
+- `test_img_*.py` — the surface: the missing-deps failure path
   (plain-words FAILs), missing inputs, CLI dispatch, and the
   golden-backed run of every command against the real keyer.
 - `test_selftest.py` — the library's own synthetic self-test, all checks.

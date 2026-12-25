@@ -13,7 +13,7 @@ finished, died. Two intake paths, deliberately redundant (§2):
   worker writes the event. The derivers below
   (``report_started`` / ``report_finished``) are that seam; the
   emission-log intake is its file form, reading the append file
-  ``sources.py`` states ("worker emissions through the
+  ``sources/`` states ("worker emissions through the
   file the dispatch/finish wrappers append to"). The shipped
   producer of that file is ``gameright signal emit``.
 - **Observed.** A poll over the runtime's own list (a
@@ -22,7 +22,7 @@ finished, died. Two intake paths, deliberately redundant (§2):
   wrapper never fired, a heartbeat that stopped, a worker that
   vanished from the list entirely.
 
-Emits §3.6-envelope events (envelope.py), ingress ``runtime``:
+Emits §3.6-envelope events (envelope/), ingress ``runtime``:
 
     worker.started            reported + observed
     worker.finished           reported (proof ref carried) +

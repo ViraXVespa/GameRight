@@ -1,0 +1,34 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "0cabfbd34c70fec3fc6da3a61f65ea9808ff596128e8ca46d211b35f486d8c00"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5926411,
+    "raises": [
+      {
+        "from": null,
+        "to": 9223311,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 5860908,
+        "to": 5862131,
+        "reason": "size tracking counts every carried file; the docs moved to topic pages in the landing beneath this change",
+        "issue": "#1942"
+      },
+      {
+        "from": 5862131,
+        "to": 5926411,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

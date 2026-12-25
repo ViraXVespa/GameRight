@@ -1,7 +1,7 @@
 ## The write side (GR #1765)
 
 The domain schema's tables stand written by the three
-ingress points and by nothing else (`domainwrite.py`).
+ingress points and by nothing else (`domainwrite/`).
 A write is an ordinary INSERT or UPDATE on the table's
 natural key; there is no generic event row behind it.
 Each signal lands in its own transaction, and the

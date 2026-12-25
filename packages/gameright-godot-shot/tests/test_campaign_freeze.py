@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from test_campaign import build_tree, fake_godot, recipe, run_cli, write_campaign
+from campaignkit import build_tree, fake_godot, recipe, run_cli, write_campaign
 
 
 class CampaignFreezeTests(unittest.TestCase):

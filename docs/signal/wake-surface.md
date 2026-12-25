@@ -3,7 +3,7 @@
 Nothing woke the orchestrator when the record
 changed, so the chain's own principle now applies to
 its orchestrator: the writes themselves wake main.
-The surface stands in `domainwake.py` —
+The surface stands in `domainwake/` —
 `wake_entries`, one row per event of the classes
 main's job turns on, written by the occasioning
 write in its own transaction: a blocker-class card

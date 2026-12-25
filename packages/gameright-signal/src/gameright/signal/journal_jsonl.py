@@ -3,7 +3,7 @@ per line, appended under an exclusive file lock with an fsync per
 append. The §13 measurement settled SQLite as the journal store;
 this is the export/interchange form — and a store in its own
 right for deployments that want a text file. Split from
-journal.py at the file cap: the two stores and the token store
+journal/ at the file cap: the two stores and the token store
 are separate joints behind one journal interface.
 """
 

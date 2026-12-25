@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-doc/tests/test_roadmap_packet_parity.py"
+  },
+  "after": [
+    "2e903c42b621302d88740435ac8c73ec7c7ad0f844928f89c6be54311245f7c1"
+  ],
+  "entry": null
+}

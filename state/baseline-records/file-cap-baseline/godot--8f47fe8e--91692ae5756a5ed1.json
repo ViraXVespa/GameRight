@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "godot"
+  },
+  "after": [
+    "11abe855cf6dc22df94b1140ee4be7cb383a37ee3db0c61e7a5a9355f0ea87cf"
+  ],
+  "entry": {
+    "component": "godot",
+    "bytes": 683490,
+    "raises": [
+      {
+        "from": null,
+        "to": 1096477,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 652897,
+        "to": 683490,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

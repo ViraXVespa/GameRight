@@ -1,6 +1,6 @@
 ## The Author's ingress route (GR #1730)
 
-The Author's own ingress stands in `domainingress.py`:
+The Author's own ingress stands in `domainingress/`:
 a separate route inside the livestream work, as the
 design of record carries it — her input processed into
 safe and condensed output, displayed only while the

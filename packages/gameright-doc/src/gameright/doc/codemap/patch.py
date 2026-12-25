@@ -1,0 +1,210 @@
+from __future__ import annotations
+import re
+from pathlib import Path
+from .. import docio
+from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root, code_roots
+from gameright.core.doclayout import tree_path
+from .format import MAP_REL, parse_rows, posix
+from .loading import _missing_map, _unreadable_map
+from .rewrite import _rewrite_row_line
+from .paths import add_path, format_row, remove_path, rename_path
+from .cm_rows import find_system, system_choices
+
+
+def _parse_rename(raw: str) -> tuple[str, str] | None:
+    old, _, new = raw.partition("=")
+    old, new = old.strip(), new.strip()
+    return (old, new) if old and new else None
+
+
+def _listed_path_problem(raw: str) -> str:
+    """Why a path may not be listed in the map, or '' when it may.
+
+    The map lists tree-relative paths inside the tree. An absolute
+    path, a path whose ``..`` steps climb out of the tree, or a path
+    under ``.git`` names something the map must never list — doc
+    patch refuses the same shapes for its write targets. The check
+    runs on the raw text: posix() strips a leading '/', which would
+    quietly rewrite /etc/passwd into a plausible in-tree path."""
+    p = raw.strip().strip("`").strip()
+    if not p:
+        return "the path is empty"
+    if p.startswith(("/", "\\")) or re.match(r"[A-Za-z]:[\\/]", p):
+        return f"{raw!r} is an absolute path; the map lists tree-relative paths"
+    parts = [seg for seg in p.replace("\\", "/").split("/") if seg not in ("", ".")]
+    if not parts:
+        return "the path is empty"
+    depth = 0
+    for seg in parts:
+        if seg == "..":
+            depth -= 1
+            if depth < 0:
+                return f"{raw!r} climbs out of the tree; the map lists paths inside it"
+        else:
+            depth += 1
+    if ".git" in parts:
+        return f"{raw!r} points under .git; the map never lists the VCS internals"
+    return ""
+
+
+def _unlistable(lines: list[str], fields0: dict, problem: str) -> Found:
+    """The patch refusal for a path the map may not list: the
+    whole patch is refused and the file is left exactly as it
+    was, whichever validation (an add, a rename target) named
+    the problem."""
+    lines.append(f"refused: {problem}. Nothing was written.")
+    return Found(
+        lines=lines,
+        status="FAIL",
+        fields={**fields0, "error": "unlistable-path"},
+    )
+
+
+def _no_rows_refusal(system: str, remedy: str) -> list[str]:
+    """The unknown-system lines when the map carries no rows at
+    all: the systems list would render empty, which reads as a
+    rendering bug (issue #585) — name the state and the
+    hand-authoring remedy instead (the first row is hand-authored
+    and the tools cannot create it; issue #539)."""
+    return [
+        f"No system row matches {system!r}: the code map has no rows.",
+        "Author the first row by hand in the map's table (one row "
+        f"per system, its paths ticked); {remedy}",
+    ]
+
+
+def build_patch(
+    root: Path,
+    system: str,
+    adds: list[str],
+    removes: list[str],
+    renames: list[str],
+    *,
+    dry_run: bool = False,
+) -> Found:
+    """Mutate one row: removes, then renames, then adds (the demo's
+    order). Writes only when the row actually changed and this is not
+    a dry run; the write restores the file's BOM and EOL."""
+    fields0: dict = {
+        "action": "patch",
+        "changed": 0,
+        "added": 0,
+        "removed": 0,
+        "renamed": 0,
+        "skipped": 0,
+        "failed": 0,
+        "dry_run": dry_run,
+    }
+    if not root.is_dir():
+        return _missing_root(root, "a code-map patch")
+    if not (adds or removes or renames):
+        return Found(
+            lines=[
+                "Nothing to do: pass at least one of --add, --remove, --rename.",
+                "Example: `gameright doc code-map patch --system Debug --add scripts/x.gd`.",
+            ],
+            status="FAIL",
+            fields={**fields0, "error": "no-ops"},
+        )
+    path = tree_path(root, MAP_REL)
+    if not path.is_file():
+        found = _missing_map(root, "patch")
+        found.fields = {**fields0, "found": 0, "error": "missing-code-map"}
+        return found
+    try:
+        doc = docio.read_text(path)
+    except (OSError, UnicodeDecodeError) as exc:
+        found = _unreadable_map(root, "patch", str(exc))
+        found.fields = {**fields0, "found": 0, "error": "unreadable-code-map"}
+        return found
+    text = doc.text
+    rows = parse_rows(text)
+    row = find_system(rows, system)
+    lines = [f"# code-map patch: {system}", f"root: {root}"]
+    if row is None:
+        if rows:
+            choices = ", ".join(system_choices(rows, system))
+            lines += [
+                f"No system row matches {system!r}.",
+                f"systems: {choices}",
+            ]
+        else:
+            lines += _no_rows_refusal(
+                system,
+                "patch maintains existing rows and cannot create "
+                "the first.",
+            )
+        return Found(
+            lines=lines,
+            status="FAIL",
+            fields={**fields0, "error": "unknown-system"},
+        )
+    lines.append(f"matched: {row.system}")
+    # Adds and rename targets are validated before anything mutates:
+    # a path the map may not list refuses the whole patch, and the
+    # file is left exactly as it was.
+    for p in adds:
+        problem = _listed_path_problem(p)
+        if problem:
+            return _unlistable(lines, fields0, problem)
+    for spec in renames:
+        parsed = _parse_rename(spec)
+        if parsed is not None:
+            problem = _listed_path_problem(parsed[1])
+            if problem:
+                return _unlistable(lines, fields0, problem)
+    live = row.live
+    added = removed = renamed = skipped = failed = 0
+    for p in removes:
+        live, resolved, action = remove_path(live, p)
+        if action == "removed":
+            removed += 1
+            lines.append(f"removed: {resolved}")
+        else:
+            failed += 1
+            lines.append(f"skip: {posix(p)} (not listed in this row)")
+    for spec in renames:
+        parsed = _parse_rename(spec)
+        if parsed is None:
+            failed += 1
+            lines.append(f"skip: {spec} (bad rename: want old=new)")
+            continue
+        live, resolved, token, action = rename_path(live, *parsed)
+        if action == "renamed":
+            renamed += 1
+            lines.append(f"renamed: {resolved} -> {token}")
+        else:
+            failed += 1
+            lines.append(f"skip: {posix(parsed[0])} (not listed in this row)")
+    for p in adds:
+        live, token, action = add_path(live, p)
+        if action == "added":
+            added += 1
+            lines.append(f"added: {posix(p)} as {token}")
+        else:
+            skipped += 1
+            lines.append(f"skip: {posix(p)} (already listed)")
+    changed = int(live != row.live)
+    if changed and not dry_run:
+        new_text = _rewrite_row_line(text, row.index, format_row(row.system, live))
+        if not new_text.endswith("\n"):
+            new_text += "\n"  # the demo's write ensured a trailing newline
+        docio.write_text(path, new_text, eol=doc.eol, bom=doc.bom)
+    lines.append(f"live: {live}")
+    lines.append("measure: mutate one code-map row; the rest of the map stays unread")
+    if dry_run and changed:
+        lines.append("dry run: nothing was written")
+    return Found(
+        lines=lines,
+        status="FAIL" if failed else "PASS",
+        fields={
+            **fields0,
+            "system": row.system,
+            "changed": changed,
+            "added": added,
+            "removed": removed,
+            "renamed": renamed,
+            "skipped": skipped,
+            "failed": failed,
+        },
+    )

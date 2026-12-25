@@ -9,7 +9,7 @@ composes it: `GET /pr-verdict?repo=OWNER/REPO&pr=N
 status pr-verify`'s standing output form, and the
 command's serve form (`--serve`, see the status
 manual) asks it, spending no GitHub API. The
-composition (`prverdict.py`) is a read of the journal
+composition (`prverdict/`) is a read of the journal
 at request time, in the one projection's family: it
 folds the PR's movements — the latest PR movement's
 refs lifted into a PR payload, the latest settlement

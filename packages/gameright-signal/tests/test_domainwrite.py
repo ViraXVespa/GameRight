@@ -82,7 +82,9 @@ class DomainWriteShapeTests(unittest.TestCase):
         )
 
     def test_module_imports_no_outbound_reader(self):
-        source = Path(domainwrite.__file__).read_text(encoding="utf-8")
+        source = "".join(
+            piece.read_text(encoding="utf-8")
+            for piece in sorted(Path(domainwrite.__file__).parent.glob("*.py")))
         for forbidden in ("github_live", "ghaccess", "subprocess",
                           "GhGitHubSource", "urllib"):
             self.assertNotIn(forbidden, source)

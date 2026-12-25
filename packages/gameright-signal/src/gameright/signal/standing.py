@@ -30,14 +30,14 @@ derivation's own past tense: the journal is the only
 source, and the rows are its projection, at append or at
 prime, never a second fold's.
 
-The claim rows stand among them (GR #1729, claiming.py):
+The claim rows stand among them (GR #1729, claiming/):
 a worker's start on an issue effects its claim in the
 append's transaction, and its closing movements release
 it — claiming as a derivation of the journal, where the
 typed claims ledger used to stand beside it.
 
 The worktree rows stand among them the same way
-(GR #1731, worktreepool.py): the pool's assignment
+(GR #1731, worktreepool/): the pool's assignment
 acts append their movements, and the projection
 derives each tree's standing — free, or held by the
 worker its assignment named, under its lease — so the
@@ -524,7 +524,7 @@ def project(db, event, seq: int, *, postgres: bool) -> list:
     not commit and does not read the events log.
 
     Returns the claim changes the event effected (GR #1729,
-    claiming.py): the append's caller owes each change its
+    claiming/): the append's caller owes each change its
     SQL notification — pg_notify on a Postgres journal,
     the in-process listeners on a SQLite one — once the
     transaction commits. Every other projection is silent
