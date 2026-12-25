@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 227 commands · sha256: 7fd08873f973d6f3c3a5dbfa06d513f13d1552e945270c7a738fd65eaaaf02bf
+Producer: gameright 0.3.9 · registry: 228 commands · sha256: d8c2c8c18287fccf65c73f2ea3140183ebb3ce51db65b5532b96e6be6194cec7
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2771,6 +2771,18 @@ Arguments:
 - `--refresh` (flag) — Re-seed the index and replay the logged adjustments. Keeps the sections above the marker.
 - `--clean` (flag) — With --refresh: drop the logged adjustments instead of replaying them.
 - `--dry-run` (flag) — Render the seed and report its size; write nothing.
+
+### `gameright slice py`
+
+Run a staged one-off script (part of the pc-offload interface): a script under _logs/agent-py/ runs with this interpreter from the tree root and is deleted afterward unless --keep-script; a script elsewhere is never deleted, and --cleanup outside _logs/agent-py/ is refused. Output is kept short on stdout and written whole to _logs/agent-py/. Reusable work belongs under an owning command with a catalogue row.
+
+Arguments:
+
+- `--root` (option, str) — Tree to run in (default: the project tree the working directory is in).
+- `--script` (option, str) — Python source file to run, usually staged under _logs/agent-py/.
+- `--keep-script` (flag) — Keep a staged script after the run.
+- `--cleanup` (flag) — Delete the script after the run (only scripts under _logs/agent-py/).
+- `--script-arg` (option, str, repeatable) — Arguments passed to the script.
 
 ### `gameright slice start`
 

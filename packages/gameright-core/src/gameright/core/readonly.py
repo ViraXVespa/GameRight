@@ -420,6 +420,9 @@ CLASS: dict[str, Entry] = {
     "slice commit": _down(
         "The slice commit surface", "its git commit writes"
     ),
+    "slice py": _down(
+        "The staged script runner", "its script runs and cleanup"
+    ),
     "slice expand": _down(
         "The slice expand surface", "its packet writes"
     ),

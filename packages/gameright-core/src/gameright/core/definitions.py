@@ -2272,3 +2272,18 @@ def register(registry: Registry) -> None:
             ),
         )
     )
+    registry.register(
+        Command(
+            name="py",
+            group="slice",
+            help="Run a staged one-off script (part of the pc-offload interface): a script under _logs/agent-py/ runs with this interpreter from the tree root and is deleted afterward unless --keep-script; a script elsewhere is never deleted, and --cleanup outside _logs/agent-py/ is refused. Output is kept short on stdout and written whole to _logs/agent-py/. Reusable work belongs under an owning command with a catalogue row.",
+            handler="gameright.core.slicepy:slice_py",
+            args=(
+                Arg("root", help="Tree to run in (default: the project tree the working directory is in)."),
+                Arg("script", help="Python source file to run, usually staged under _logs/agent-py/."),
+                Arg("keep-script", kind="flag", help="Keep a staged script after the run."),
+                Arg("cleanup", kind="flag", help="Delete the script after the run (only scripts under _logs/agent-py/)."),
+                Arg("script-arg", many=True, help="Arguments passed to the script."),
+            ),
+        )
+    )

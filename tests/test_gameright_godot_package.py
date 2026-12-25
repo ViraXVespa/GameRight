@@ -67,7 +67,7 @@ assert ids == [
     "prove warnscan", "setup about", "setup ci", "setup consolidate", "setup generate", "setup hooks", "setup install-check", "setup merge-driver", "setup proof", "setup starter",
     "setup verify",
     "ship about", "ship check", "ship export", "ship mips",
-    "ship notes",  "ship postexport",  "slice about",  "slice adjust",  "slice commit",  "slice expand",  "slice open",  "slice plan",  "slice start",  "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",
+    "ship notes",  "ship postexport",  "slice about",  "slice adjust",  "slice commit",  "slice expand",  "slice open",  "slice plan",  "slice py",  "slice start",  "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",
     "status closure-sweep",  "status decisions-check",  "status dispatch",  "status dispatch-check",  "status figures-check",  "status friction-scrape",  "status gate-check", "status gates-check",  "status gauges-check",
     "status generate",  "status issue-event",  "status issue-route",  "status issue-sort",  "status lag-check",  "status landing-check",  "status landing-receipt",  "status mechanism-check",
     "status orient",  "status packet",  "status populate",  "status pr-sweep",  "status pr-verify",  "status receipts-check",  "status receipts-draft",  "status record-append",  "status report",  "status rows-check",
