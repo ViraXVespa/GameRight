@@ -60,7 +60,7 @@
   desk worker's lifecycle whose item the board shows
   closed or merged receives its closing derivation: a
   derived `worker.finished` (provenance `derived`, ingress
-  `reconciler`, `workerclose.py`) keyed to the same item
+  `reconciler`, `workerclose/`) keyed to the same item
   and worker, its source key the lifecycle's identity, so
   the fold closes the record by its own matching and a
   re-derivation dedupes in the journal. Job holders and

@@ -1,7 +1,7 @@
 ## Consumption: wake-and-reread (GR #1768)
 
 The domain layer's consumers stand in
-`domainconsume.py`, in the one form this layer has: a
+`domainconsume/`, in the one form this layer has: a
 consumer LISTENs on the design's channels (the
 state-change channel `gameright_domain`, and the claims
 channel `gameright_claims` beside it), a notice wakes
