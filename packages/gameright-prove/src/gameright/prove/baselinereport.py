@@ -452,4 +452,13 @@ def baselines_report(
     fields.update(currency_fields)
     if currency_line is not None:
         lines.append(currency_line)
-    return Found(lines=lines, status="PASS" if clean else "FAIL", fields=fields)
+    status = "PASS" if clean else "FAIL"
+    if status == "PASS" and tally["raise"]:
+        # A baseline that reads RAISE is not current, whatever
+        # the gate's state: the read says so (issue #1942).
+        status = "INFO"
+        lines.append(
+            f"{tally['raise']} baseline(s) read RAISE: the read is "
+            "not a PASS while a baseline is not current."
+        )
+    return Found(lines=lines, status=status, fields=fields)
