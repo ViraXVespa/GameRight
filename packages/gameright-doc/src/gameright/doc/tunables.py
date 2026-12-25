@@ -58,7 +58,7 @@ MAIN_FILE = "tunables.md"
 # sorts after them, suffix-alphabetical, so a merged read over a
 # demo-shaped tree is byte-for-byte the read it has always been.
 PREFERRED_ORDER = ("combat", "world", "economy")
-ACTIONS = ("get", "set", "add", "list", "diff")
+ACTIONS = ("get", "set", "add", "list", "diff", "range")
 KEY_RE = re.compile(r"`([^`]+)`")
 SLASH_RE = re.compile(r"\s*/\s*")
 LIST_SHOWN = 40
@@ -405,6 +405,11 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
             rows=len(rows), conflicts=0,
         )
 
+    if action == "range":
+        from .tunablerange import tunable_range
+
+        return tunable_range(root, opts)
+
     # get / set / add all name a key.
     if not key:
         raise _Refused(f"tunable {action}: pass --key (example: `gameright doc tunable {action} --key move_speed`).")
@@ -516,5 +521,5 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
 
 def tunable(ctx) -> tuple[str, dict]:
     return _action_result(
-        ctx, build_tunable, ("key", "set", "after", "system", "verbose", "dry_run")
+        ctx, build_tunable, ("key", "set", "after", "system", "verbose", "dry_run", "min", "max", "step")
     )

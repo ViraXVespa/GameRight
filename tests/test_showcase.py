@@ -269,6 +269,7 @@ class ShowcaseFreshnessTests(unittest.TestCase):
             # validates the links against the tree — the scratch
             # tree carries the docs so the validation stands.
             shutil.copytree(ROOT / "docs", root / "docs")
+            shutil.copytree(ROOT / "protocol", root / "protocol")
             self.assertEqual(showcase.main(["--root", str(root)]), 0)
             first = {
                 rel: (root / "site" / rel).read_bytes()

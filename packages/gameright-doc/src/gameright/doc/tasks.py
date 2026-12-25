@@ -13,6 +13,7 @@ This is that lifecycle rebuilt on the registry:
     new      write a task file and refresh the index
     update   change status / needs, or replace one ``## `` section
     done     delete the file, unblock its dependants, refresh the index
+    compact  collapse done units and drop their tried/failed/baseline lines
     index    regenerate the README index block
     check    lint the task files (the demo's load-graph ran the same)
 
@@ -56,8 +57,8 @@ because this repo's changelog mechanics are entry files
 demo's resume/command lint (which validated a Build task's launch line
 against that repo's routes.yaml and tool table) is game-repo wiring,
 not task format; ``check`` here validates the format only.
-``task compact`` (the demo's slice-compaction pass) is slice tooling,
-not ported.
+``task compact`` (the demo's slice-compaction pass) lives in
+``taskcompact.py``.
 """
 from __future__ import annotations
 
@@ -78,7 +79,7 @@ KEYS = (
 )
 ID_RE = re.compile(r"[a-z0-9][a-z0-9-]*$")
 FILL = "<fill"
-ACTIONS = ("list", "show", "new", "update", "done", "index", "check")
+ACTIONS = ("list", "show", "new", "update", "done", "compact", "index", "check")
 
 
 class _Refused(Exception):
@@ -634,6 +635,11 @@ def _dispatch(root: Path, action: str, opts: dict, dry: bool) -> Found:
                 docio.write_text(cpath, _add_bullet(cbefore.text, bullet), eol=cbefore.eol, bom=cbefore.bom)
             write_index(root)
         return _pass(lines, id=tid, changed=0 if dry else 1, dry_run=dry)
+
+    if action == "compact":
+        from .taskcompact import task_compact
+
+        return task_compact(root, tid, dry)
 
     return _fail([f"unknown task action {action!r} (one of {', '.join(ACTIONS)})."], action=action, changed=0)
 

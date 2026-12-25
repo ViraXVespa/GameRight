@@ -145,4 +145,16 @@ def run_unit_done(root: Path, task_id: str, unit: str) -> Found:
         lines.append("For the next unit in this session: run `gameright slice plan --refresh --clean`, close the seed, and write the Approach before editing.")
     else:
         lines.append("All units in this task are complete.")
+    lines += _compact_after_unit_done(target)
     return _pass(lines, completed=completed, remaining=len(left))
+
+
+def _compact_after_unit_done(target: Path) -> list[str]:
+    """The demo's unit-done ran the task compaction pass; do the same
+    when the doc toolset is installed."""
+    try:
+        from gameright.doc.taskcompact import compact_file, report
+    except ImportError:
+        return []
+    old, new, _written = compact_file(target, dry=False)
+    return report(target.name, old, new, dry=False)[:1]

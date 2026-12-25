@@ -383,7 +383,9 @@ occurrence, idempotent — an already-applied edit is a skip),
 `--text-file`, or `--b64`; `--append` to append), `replace-file`
 (whole-file rewrite of an existing file, with added/removed line
 counts), and `apply` (a JSON plan of those ops, validated up front
-before anything is written). Safety is inherited from the demo's
+before anything is written), and `check` (the post-edit
+routing check: it runs `gameright prove load-graph` and reports
+its verdict). Safety is inherited from the demo's
 invariants: an edit that would leave a `.py` file uncompilable — or
 push its `from __future__` import off the first statement — is
 refused before writing; `.gd` text is normalized to tab indentation;
@@ -396,7 +398,7 @@ its GDScript function surgery is code editing, not doc editing.
 
 **`doc task`** is the task-file lifecycle over a tree's
 `design/tasks/`: `list`, `show`, `new`, `update` (status / needs /
-one `## ` section), `done`, `index`, `check`. The format is the
+one `## ` section), `done`, `compact`, `index`, `check`. The format is the
 demo's — one `<id>.md` per open task, header fields (id, owner,
 status, done-when, resume, needs), a generated README index between
 markers — and so are the rules `check` enforces: kebab ids equal to
@@ -422,14 +424,22 @@ automatic bullet into the game repo's legacy `design/changelog`
 files is now an opt-in, `done --changelog <file>`. The demo's
 resume/command lint (validated against that repo's routes and tool
 table) is game-repo wiring and is not ported; `check` validates the
-task format only, and `task compact` is slice tooling, left there.
+task format only. `compact` is the demo's compaction pass: it
+collapses each done unit's section into one line under
+`## Done units`, drops that unit's tried/failed/baseline lines,
+and keeps Vira's words, decisions and open questions;
+`--dry-run` prints the diff, and `slice start --unit-done` runs
+the same pass.
 
 **`doc tunable`** is the numbers layer in `design/tunables*.md`:
 `get` (a row by key or alias — exact, then substring, then
 token-set), `set` (one row's Live cell; exactly one match or it
 refuses, naming the candidates), `add` (a row below an anchor key's
 row, other cells `-`), `list` (every row, filterable by `--key`
-fragment or `--system`), and `diff` (the same key defined twice with
+fragment or `--system`), `range` (writes the row's range,
+`--min MIN --max MAX [--step STEP]`, into the table's `Range`
+column or its `Min`/`Max`/`Step` columns, and refuses when the
+Live value is a number outside the range), and `diff` (the same key defined twice with
 different Live values is drift and fails). Which files take part
 is the tree's own declaration, by filename alone: `design/tunables.md`
 is the `main` system, and every `design/tunables-<system>.md`
