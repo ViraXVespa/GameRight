@@ -904,6 +904,12 @@ def _protocol_index(plan: _Plan) -> str:
         ("AGENTS.md", "The root router: actor paths, the boot set, the need-to-file table", "open"),
         ("protocol/agent-protocol.md", "The core working law: authority, scope, open questions, honest reporting", "open"),
         ("protocol/work-cycle.md", "The work cycle and the context-break rule", "open"),
+        ("protocol/slice-cycle/1-understand.md", "The work cycle: 1. Understand (Gather)", "open"),
+        ("protocol/slice-cycle/2-prepare-and-implement.md", "The work cycle: 2. Prepare and implement", "open"),
+        ("protocol/slice-cycle/context-breaks.md", "The work cycle: context breaks", "open"),
+        ("protocol/slice-cycle/permissions-and-questions.md", "The work cycle: permissions and questions", "open"),
+        ("protocol/slice-cycle/3-verify.md", "The work cycle: 3. Verify", "open"),
+        ("protocol/slice-cycle/4-finish.md", "The work cycle: 4. Finish", "open"),
         ("protocol/handoff.md", "Survey, handoff and resume: the required fields", "open"),
         ("protocol/pc-offload.md", "The local tool workflow: bounded reads, summaries, the staged script runner", "open"),
         ("protocol/surface-local.md", "The Local / Build surface path", "open"),
@@ -1886,6 +1892,10 @@ is `protocol/handoff.md`.""",
     )
     files["protocol/agent-protocol.md"] = protocolsrc.render_doc("worker.md", protocolsrc.DEFAULT_OWNER)
     files["protocol/work-cycle.md"] = protocolsrc.render_doc("slice-cycle.md", protocolsrc.DEFAULT_OWNER)
+    _cycle_topics = protocolsrc.resources.files("gameright.core").joinpath("data", "protocol", "slice-cycle")
+    for _topic in sorted(_cycle_topics.iterdir(), key=lambda p: p.name):
+        if _topic.name.endswith(".md"):
+            files[f"protocol/slice-cycle/{_topic.name}"] = _topic.read_text(encoding="utf-8").replace("{{owner}}", protocolsrc.DEFAULT_OWNER)
     files["protocol/handoff.md"] = protocolsrc.render_doc("handoff.md", protocolsrc.DEFAULT_OWNER)
     files["protocol/pc-offload.md"] = protocolsrc.render_doc("pc-offload.md", protocolsrc.DEFAULT_OWNER)
     files["protocol/surface-local.md"] = protocolsrc.render_doc("surface-local.md", protocolsrc.DEFAULT_OWNER)
