@@ -1,39 +1,7 @@
-"""The changelog landing step: assignment at landing (issue #655).
-
-The sequential label is an auto-increment the machinery gives at
-landing (the Author's ruling, 2026-12-14), not a claim an authoring
-desk makes. An entry in flight carries its bump and prose under
-``next-<slug>.md``; this step, on the branch's clean checkout
-against the live base ref, assigns the chain's next number from
-the chain standing then. A claimed label the chain has taken is
-renamed here, prose and bump byte-identical, before the merge.
-The module writes only entry filenames, as one commit, and re-runs
-the change check's naming verdict before it writes. A pooled repo
-has nothing to assign, and landing there is refused. The
-version-labelled shape (issue #761) is the same act over a
-provisional label. A same-label slug rename is not this step's
-act: the change check certifies it (``labelled_slug_renames``,
-issue #1294) — the removed and added names are the one entry,
-and a label that is dropped or changed is still a deletion.
-
-Names already claimed are corrected here, not by a person after a
-red merged head: the rename touches the filename only, because an
-unreleased entry's name carries no content of its own. Placement
-stays the changelog family's: derivation lives in changelogpool and
-changelog, and this module is the consumer that writes at merge.
-The step refuses a plan the naming verdict would refuse, and it
-refuses a checkout that is not the clean branch it contracts for.
-A naming refusal stops the commit: the post-assignment tree is
-re-judged first, and the step writes nothing the check refuses.
-The check's own words name that refusal.
-"""
-
 from __future__ import annotations
-
 from dataclasses import dataclass, replace
 from pathlib import Path
-
-from .changelog import (
+from ..changelog import (
     UNRELEASED_REL,
     _base_pool,
     _git_text,
@@ -44,96 +12,9 @@ from .changelog import (
     git_tags,
     parse_diff,
 )
-from .changelogpool import Entry, EntryError, Version, load_entries, read_mode
-from .found import _git
-
-
-@dataclass(frozen=True)
-class LandingStep:
-    """One entry's landing outcome: its name before and after,
-    and which of the step's two acts it is — an assignment (the
-    entry carried no number, or, in a labelled repo, a
-    provisional label the machinery treats as unassigned) or a
-    correction (its claimed number was taken). An entry whose
-    name already stands is no step."""
-
-    old_name: str
-    new_name: str
-    label: Version
-    kind: str  # "assign" | "correct"
-
-
-@dataclass
-class LandingPlan:
-    steps: list[LandingStep]
-    standing: int  # added entries whose names already stand
-    problems: list[str]
-
-
-def plan_landing(
-    base: Version,
-    base_pending: list[Entry],
-    added: list[Entry],
-    mode: str = "sequential",
-) -> LandingPlan:
-    """Plan one landing against a chain read from a base ref.
-
-    ``added`` is the change set's own new entries (in landing
-    order — the caller passes them in filename order); each is
-    folded into the standing chain as its step is computed, so
-    two entries landing together chain off each other exactly as
-    they will stand. Pure: names and labels only, no tree.
-
-    The mode states what a rename is: under the sequential
-    mode a labelled entry's name is a claim, so a taken one is
-    corrected; under the labelled mode (issue #761) the carried
-    label is provisional — treated as unassigned — so the same
-    rename is the assignment itself.
-    """
-    steps: list[LandingStep] = []
-    standing = 0
-    problems: list[str] = []
-    chain = list(base_pending)
-    taken = {entry.name for entry in chain}
-    for entry in added:
-        want = expected_label(base, chain, entry)
-        new_name = f"{want}-{entry.slug}.md"
-        if entry.unlabelled:
-            kind = "assign"
-        elif entry.label != want:
-            kind = "assign" if mode == "labelled" else "correct"
-        else:
-            standing += 1
-            chain.append(entry)
-            continue
-        if new_name in taken:
-            problems.append(
-                f"{entry.name}: its landing name {new_name} is already "
-                "pending at the base — two entries cannot take one "
-                "chain step; the later one renames its slug"
-            )
-            continue
-        steps.append(LandingStep(entry.name, new_name, want, kind))
-        taken.add(new_name)
-        chain.append(replace(entry, name=new_name, label=want))
-    return LandingPlan(steps, standing, problems)
-
-
-def _added_entry_names(root: Path, base_ref: str) -> set[str] | None:
-    """The entry filenames a branch adds against its base ref,
-    from the three-dot diff the change check judges by. None when
-    git cannot read the range — an unreadable range must not
-    stand in as an empty change set."""
-    diff = _git_text(root, "diff", "--name-status", f"{base_ref}...HEAD")
-    if diff is None:
-        return None
-    return {
-        path.rsplit("/", 1)[-1]
-        for status, path in parse_diff(diff)
-        if status == "A"
-        and path.startswith(UNRELEASED_REL + "/")
-        and path.endswith(".md")
-    }
+from ..changelogpool import Entry, EntryError, Version, load_entries, read_mode
+from ..found import _git
+from .plan import LandingPlan, _added_entry_names, plan_landing
 
 
 @dataclass
@@ -263,6 +144,7 @@ def _verify_plan(root: Path, base_ref: str, plan: LandingPlan) -> None:
             "the landing plan does not pass the change check's own "
             "naming verdict: " + "; ".join(naming)
         )
+
 
 def labelled_slug_renames(
     removed: list[Entry], added: list[Entry],
