@@ -289,7 +289,7 @@ such move. The setting shapes the text by rendering
 it: every serve of a governed text under the tree
 reads the one form the recorded value shapes, with no
 conditional branch and no second file — the mechanism
-stands in [the skills manual](skills.md#settings-a-text-that-renders-from-the-trees-record).
+stands in [the skills manual](skills/settings.md#settings-a-text-that-renders-from-the-trees-record).
 A tree recording nothing behaves under the stated
 default, and a value outside true/false is refused in
 plain words, on the block's discipline.

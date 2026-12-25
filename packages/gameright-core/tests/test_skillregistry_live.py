@@ -61,8 +61,16 @@ def _live_inputs():
     corpus = (
         ROOT / "state" / "benchmarks" / "results" / "skills-coverage.jsonl"
     ).read_text(encoding="utf-8")
-    doc = (ROOT / "docs" / "skills.md").read_text(encoding="utf-8")
+    doc = _skills_doc()
     return skills, variants, packs, corpus, doc, pins
+
+
+def _skills_doc() -> str:
+    """The skills manual: its front page, docs/skills.md, and the
+    topic pages beside it under docs/skills/."""
+    front = ROOT / "docs" / "skills.md"
+    pages = [front] + sorted((ROOT / "docs" / "skills").glob("*.md"))
+    return "\n".join(p.read_text(encoding="utf-8") for p in pages)
 
 
 class LiveTypedMemberTests(unittest.TestCase):
@@ -79,7 +87,7 @@ class LiveTypedMemberTests(unittest.TestCase):
     def test_the_typed_store_stands_accounted(self):
         packs = load_packs()
         artefacts = load_member_store()
-        doc = (ROOT / "docs" / "skills.md").read_text(encoding="utf-8")
+        doc = _skills_doc()
         lines, failures = check_member_accounting(artefacts, packs, doc)
         print("\n" + "\n".join(lines))
         self.assertEqual(failures, [])

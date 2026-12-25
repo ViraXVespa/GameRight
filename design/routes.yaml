@@ -157,30 +157,30 @@ doors:
     read_when: the core package, the registry, or core's own commands
     systems: [gameright-core]
     jobs:
-      changelog: docs/core.md
-      mcp: docs/core.md
-      generation: docs/core.md
-      deps: docs/core.md
+      changelog: docs/core/changelog.md
+      mcp: docs/core/mcp.md
+      generation: docs/core/generate.md
+      deps: docs/core/deps.md
   doc:
     file: docs/doc.md
     read_when: the doc group or the design-document system
     systems: [gameright-doc]
     jobs:
-      design-docs: docs/doc.md
-      write-batch: docs/doc.md
-      code-map: docs/doc.md
-      roadmap: docs/doc.md
+      design-docs: docs/doc/design-documentation-system.md
+      write-batch: docs/doc/write-batch.md
+      code-map: docs/doc/code-map.md
+      roadmap: docs/doc/roadmap-modes-and-format.md
       guards: docs/doc.md
   prove:
     file: docs/prove.md
     read_when: the prove checks or the diff-driven umbrella
     systems: [gameright-prove]
     jobs:
-      static-checks: docs/prove.md
-      selection: docs/prove.md
-      cases: docs/prove.md
-      triage: docs/prove.md
-      ruleset: docs/prove.md
+      static-checks: docs/prove/static-checks.md
+      selection: docs/prove/affected-tests.md
+      cases: docs/prove/cases.md
+      triage: docs/prove/triage.md
+      ruleset: docs/prove/ruleset.md
   look:
     file: docs/look.md
     read_when: context packets or the find batch
@@ -237,17 +237,17 @@ doors:
     read_when: the signaling module, the journal, or movement signals
     systems: [gameright-signal]
     jobs:
-      journal: docs/signal.md
-      adapters: docs/signal.md
-      runtime: docs/signal.md
-      router: docs/signal.md
-      reconciler: docs/signal.md
-      measures: docs/signal.md
-      merge-regen: docs/signal.md
-      resource: docs/signal.md
+      journal: docs/signal/journal-record.md
+      adapters: docs/signal/pieces-adapters-and-runtime.md
+      runtime: docs/signal/pieces-adapters-and-runtime.md
+      router: docs/signal/pieces-router-reconciler-measures.md
+      reconciler: docs/signal/reconciler-noticing-and-launcher.md
+      measures: docs/signal/pieces-router-reconciler-measures.md
+      merge-regen: docs/signal/merge-event-regeneration.md
+      resource: docs/signal/resource-monitor.md
       setup-guide: protocol/signal-setup-guide.md
       grok-build-setup: protocol/signal-grok-build-setup.md
-      gh-access: docs/signal.md
+      gh-access: docs/signal/github-access-token.md
   slice:
     file: protocol/slice.md
     read_when: the slice worker protocol — session-plan cards, the context index, or the packet
@@ -287,8 +287,8 @@ doors:
     read_when: adopting GameRight on a project that already exists
     jobs:
       simple-route: docs/adopting.md
-      setup-record: docs/adopting.md
-      full-setup: docs/adopting.md
+      setup-record: docs/adopting/setup-record.md
+      full-setup: docs/adopting/full-setup.md
   game-setup:
     file: docs/game-setup.md
     read_when: setting up a game project to use GameRight
@@ -318,18 +318,18 @@ doors:
     file: docs/status.md
     read_when: status packets or watched-repo polling
     jobs:
-      packet: docs/status.md
-      report: docs/status.md
+      packet: docs/status/the-packet-field-by-field.md
+      report: docs/status/report.md
       watch: docs/watch.md
       sweep: docs/sweep.md
-      claims: docs/status.md
-      board-actors: docs/status.md
-      receipts: docs/status.md
-      gates: docs/status.md
-      cross-checks: docs/status.md
-      landing-check: docs/status.md
-      orient: docs/status.md
-      pr-verify: docs/status.md
+      claims: docs/status/claims-check.md
+      board-actors: docs/status/issue-sort.md
+      receipts: docs/status/receipts-check.md
+      gates: docs/status/gates-check.md
+      cross-checks: docs/status/active-check.md
+      landing-check: docs/status/landing-check.md
+      orient: docs/status/orient.md
+      pr-verify: docs/status/pr-verify.md
   filing:
     file: protocol/filing.md
     read_when: filing an issue — the board's filing form: families, waits, grouping, and the Acceptance head
@@ -377,10 +377,10 @@ doors:
     file: docs/skills.md
     read_when: the bundled agent skills — loading one, packs, or the task guides
     jobs:
-      loading: docs/skills.md
-      packs: docs/skills.md
-      step-languages: docs/skills.md
-      prove-skills: docs/skills.md
+      loading: docs/skills/loading-a-skill.md
+      packs: docs/skills/packs.md
+      step-languages: docs/skills/step-languages.md
+      prove-skills: docs/skills/prove-setup-skills.md
       task-guides: docs/skills.md
   agent-routes:
     file: docs/routes.md

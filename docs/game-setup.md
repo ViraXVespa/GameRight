@@ -153,7 +153,7 @@ established:
   demo's single folder. The shapes (both indexes, the
   protocol doc's Status line and Decided record, the
   closed status vocabulary) are specified in
-  [doc.md](doc.md#the-design-documentation-system).
+  [doc.md](doc/design-documentation-system.md#the-design-documentation-system).
 - **`tools/data/`** — the data files the Godot-side tools
   read: shot flows (`shot-flows/*.json` and
   `shot-flows/states.json`), the movie catalog (`movies.json`),
@@ -180,7 +180,7 @@ trace. A project can adopt the surfaces one at a time.
 A brand-new project gets the design/protocol/state half of this
 layout laid down in one run: `gameright setup starter` writes
 the folders' system, under the default `documentation/` container, (the shapes are specified in
-[doc.md](doc.md#the-design-documentation-system), the command
+[doc.md](doc/design-documentation-system.md#the-design-documentation-system), the command
 in [core.md](core.md)) — and, create-once, the two records
 above: `SETUP_NOTES.md` and the changelog scheme's local
 record, `changelog/README.md`.
