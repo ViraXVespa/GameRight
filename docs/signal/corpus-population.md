@@ -1,0 +1,139 @@
+## Corpus population at initialization (GR #1772)
+
+The domain tables stand populated at a signal server's
+initialization by the one act the GitHub boundary law
+reserves for bulk questions: the corpus pull
+(`domaininit.py`). One pass over two paginated
+endpoints — the repository's issues in all states, pull
+requests among them, and its issue comments whole — and
+the repository's design documents beside them (GR
+#1883: `design/roadmap.yaml`, `design/routes.yaml`,
+`design/code-map.md`, one contents request each): the
+status packet's db read draws the roadmap and the door
+counts from those rows, and a population landing none
+would stand the new server's read unable to answer. No
+per-question queries stand anywhere on the path, and no
+schedule repeats the pull. After initialization,
+currency is the signals' alone.
+
+The landing is the write side's own forms, not a path
+of the pull's: each corpus record lands as the delivery
+the ingress would have received for it, judged by
+`domainwrite`'s writer — a plain issue as an `issues`
+delivery, a pull request as a `pull_request` delivery,
+every comment in the order it was made as an
+`issue_comment` delivery against its issue's corpus
+record. The population therefore stands exactly as the
+signals would have stood it, and the relations the
+payloads carry — the claim movements the comments
+carry — land under the one derivation that judges both
+layers, in their own order. A comment whose issue
+stands outside the pulled corpus lands nothing and is
+counted, never guessed at.
+
+The manifest states the measured cost. The specimen
+pull the house ran by hand recorded a rate-counter
+delta of ~10 calls against ~53 pages fetched, and that
+figure stood unverified: a shared pool's counter moves
+for every consumer drawing on it, and its delta is not
+any one pull's cost. The shipped manifest counts what
+the pull itself does — every request issued, by
+endpoint and page, recorded as it is made — and states
+that count as the cost; the counter's before-and-after
+readings (two measurement calls, named as the
+measurement's own) stand beside it as the observation
+they are, and the specimen's figure is named in the
+manifest as superseded by the measurement. One change
+from the specimen makes the count possible: the
+specimen pulled with `gh api --paginate`, whose output
+merges the pages into a single array per endpoint, so
+no page count stands in its own output (its ~53 pages
+were arithmetic from the totals); the shipped fetcher
+requests each page explicitly, so every request is a
+counted fact of the act itself.
+
+The documents land through the documents writer
+(`domainwrite.upsert_repo_document`) on their
+(repository, path) key, and the manifest counts them
+landed beside the corpus's counts, with the documents
+the platform positively stated absent named as absent
+— a repository carrying no such document lands no row,
+which is the read's omission form. Their currency
+after initialization is a signal's: a push delivery to
+the repository's default branch that moves a design
+document is the standing trigger. The delivery names
+the paths it moved and carries no file body, so the
+serve reads exactly those documents through the same
+standing access, in the delivery's own handling, and
+the writer lands their new forms in the delivery's
+transaction; a removed document's row is removed with
+it, and a read that cannot answer refuses the
+delivery's write whole rather than land a sha without
+its body. A push to any other ref moves nothing. The
+watched repos' webhooks carry the `push` event for
+this; the widening is a deployment act the setup text
+names.
+
+The catch-up takes a watermark form (GR #1802). The
+outage case is bounded by the outage's length, so it
+is not a second full pull: the bound is the watermark
+— the newest `updated_at` the repo's landed corpus
+already stands at, read from the domain tables
+themselves at the catch-up's start (the issues table's
+standing maximum; the comments' landing is judged
+against the same instant). No new store stands for
+it: the corpus rows carry each record's own
+`updated_at`, landed monotonically by the write side's
+upserts beside the record's state, and the watermark
+is a fact read off them. A gap pull asks the two
+endpoints with `since=<watermark>` — the platform's
+own delta parameter — walked by the same Link-header
+form and counted the same way, and lands through the
+standing landing unchanged; the manifest states the
+bound it pulled under (the watermark read, the `since`
+asked, the requests issued). The documents carry no
+watermark and the platform states no delta for them,
+so the gap form re-reads the set whole beside the
+bound — three documents, three requests, counted in
+the same manifest. The bound is inclusive
+and the landing idempotent by natural key, so the
+boundary records re-land harmlessly — the overlap is
+the form's correctness margin — and the landing walks
+the corpus in `updated_at` order, so an act
+interrupted mid-landing leaves the watermark at a
+record that stands. What the form does not close,
+named: a hard deletion leaves no record to update,
+and a gap comment whose issue stands outside the gap
+is counted and lands nothing, under the standing
+rule. The full re-pull (`--full`) stands as the
+reconciliation of last resort for both, and where no
+watermark stands — a corpus landed before the tables
+carried `updated_at` — the catch-up refuses in plain
+words and names it as the cure.
+
+Initialization is the setup act's (GR #1834). Where
+a deployment declares `domain_init` in its
+deployment.json, its stand-up names the act as the
+remaining setup step, and the operator's
+`signal populate` command performs it — the schema
+stood on the deployment's Postgres database, the
+domain layer's home, each watched repo populated
+where it stands unpopulated, the read layer applied
+— at stand-up and after. A declaration on a
+deployment whose database is not Postgres is refused
+by setup in plain words, before anything is laid
+down, rather than honoured in part. Under
+`--catch-up` the same command closes a standing
+repo's outage gap in the watermark form above — the
+operator's explicit act — with `--full` beside it as
+the re-pull of last resort. The serve's startup runs
+no part of the act: the Author's sentence defines it
+whole — the serve polls the state, its steps are
+done, the page is ready — and it carries no repo
+considerations beyond the deployment's exclusions.
+An earlier form ran the initialization as the
+serve's first act, before the endpoint served;
+population is the one-time setup of a new server's
+data, not a step of serving, and GR #1834 struck it.
+Standing the capability up on the live deployment is
+the cutover's act (GR #1769), not this build's.

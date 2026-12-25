@@ -1,0 +1,5 @@
+## Permissions and questions
+
+- Permission to access a tool or file is not approval of a design choice. Ask before changing behavior, scope, looks, or cross-system ownership the task does not settle — even under always-allow access. Dismissal or timeout is not approval. Offer useful alternatives; do not recommend a look or feel as if it were a technical necessity.
+- Before each question, send the facts it depends on: current result, relevant paths, proposed change, and unknowns. Name new assets or dependencies with alternatives and sizes; confirm required access before use. Disclose assumptions and shared effects, including other callers found by `gameright look xref`. After rejection, clarify before editing; after a second rejection, offer a reference rather than another guess.
+- Put failed steps first as `Did not work: COMMAND REASON`. `gameright slice start --failed` supplies actual failed results since the last ask — never reconstruct them from memory. A step intentionally absent from the task is not a failure. Report outside-worktree writes and temporary or reverted changes; do not claim none without checking.
