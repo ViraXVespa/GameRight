@@ -221,6 +221,7 @@ checks:
       # a recorded corpus of real issue bodies: the record keeps
       # the file names its authors wrote
       - "packages/gameright-signal/tests/corpus_fixture.json|test_roadmap.py"
+      - "design/prove_rules.yaml|test_roadmap.py"
       - "tests/test_benchmark_record.py|SUMMARY.md"
       # And this file's own confession lines name the symbols in the
       # act of confessing them; that naming is deliberate in the same
