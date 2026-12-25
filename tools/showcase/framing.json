@@ -830,6 +830,12 @@
     },
     "setup pretool": {
       "produces": "The pre-tool denial hook registered under .grok/hooks/ with the project's on/off setting in design/pretool.json; --off and --on toggle it per project, --check reports, --uninstall removes only this tool's registration."
+    },
+    "slice gather-pick": {
+      "produces": "A local-model pick of the functions to inline for the slice; fails closed with the mechanical seed kept and a non-zero exit when no model answers."
+    },
+    "slice references": {
+      "produces": "A task-scoped visual reference grant: export copies reference images unchanged with a manifest, grant records exact images for one task for two hours, status reports it, revoke removes it."
     }
   },
   "status friction-scrape": {

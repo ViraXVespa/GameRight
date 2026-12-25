@@ -119,12 +119,12 @@ class SummaryTests(TreeCase):
         self.assertIn("index (newest first):", body)
         self.assertNotIn("verdict:", body)
 
-    def test_missing_job_lists_known_jobs_as_info(self):
+    def test_missing_job_lists_known_jobs_and_refuses(self):
         # The direct call the listing is rendered from: the fixture
         # tree's one known job is "demo".
         self.assertEqual(known_jobs(self.root), ["demo"])
         found = build_summary(self.root, "nope")
-        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.status, "FAIL")
         body = "\n".join(found.lines)
         self.assertIn('No runs recorded for job "nope"', body)
         self.assertIn("Jobs with a summary: demo", body)
@@ -135,7 +135,7 @@ class SummaryTests(TreeCase):
         bare = Path(self._tmp.name) / "bare"
         bare.mkdir()
         found = build_summary(bare, "demo")
-        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.status, "FAIL")
         self.assertIn("No _logs folder", "\n".join(found.lines))
 
     def test_legacy_summary_txt_is_the_fallback(self):
@@ -202,10 +202,10 @@ class CliTests(TreeCase):
         self.assertIn("# summary: demo", out)
 
     @requires_look
-    def test_missing_job_via_cli_is_info_exit_zero(self):
+    def test_missing_job_via_cli_refuses_non_zero(self):
         code, out = self.run_cli(["look", "summary", "nope", "--root", str(self.root)])
-        self.assertEqual(code, 0)
-        self.assertTrue(out.splitlines()[-1].startswith("RESULT INFO"))
+        self.assertNotEqual(code, 0)
+        self.assertTrue(out.splitlines()[-1].startswith("RESULT FAIL"))
 
 
 if __name__ == "__main__":

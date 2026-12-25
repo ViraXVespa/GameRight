@@ -174,7 +174,7 @@ def _no_runs(root: Path, job: str) -> Found:
         "A job appears here after a tool has written a run log for it "
         "(_logs/<job>/, one stamped summary per run).",
     ]
-    return Found(lines=lines, fields={"job": job, "found": 0})
+    return Found(lines=lines, status="FAIL", fields={"job": job, "found": 0, "error": "unknown-job"})
 
 
 def _fit(lines: list[str], sections: dict[str, list[str]]) -> list[str]:
@@ -225,7 +225,8 @@ def build_summary(
                 "this tree has none, so no job has recorded a run here.",
                 "Pass --root with a tree that carries run logs (a game repo does).",
             ],
-            fields={"job": job, "found": 0},
+            status="FAIL",
+            fields={"job": job, "found": 0, "error": "unknown-job"},
         )
     if not job:
         jobs = known_jobs(root)
