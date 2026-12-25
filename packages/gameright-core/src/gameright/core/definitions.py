@@ -2251,3 +2251,18 @@ def register(registry: Registry) -> None:
             ),
         )
     )
+    registry.register(
+        Command(
+            name="commit",
+            group="slice",
+            help="Commit staged slice work after verifying a passing gate newer than the edits (or recording --gate-skipped / --red-gate honestly). Refuses on main/master, refuses staged _logs/ or session cards, and never pushes.",
+            handler="gameright.core.slicecommit:commit_slice",
+            args=(
+                Arg("root", help="Worktree root to commit in (default: current tree)."),
+                Arg("message", help="Commit message text."),
+                Arg("message-file", help="Path to a file containing the commit message."),
+                Arg("gate-skipped", help="Honest reason why the prove gate was not run (recorded in commit trailer)."),
+                Arg("red-gate", help="Log path of a red gate run (recorded in commit trailer)."),
+            ),
+        )
+    )

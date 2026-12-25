@@ -34,7 +34,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from . import sliceindex as si, slicemsg
+from . import slicehandoff, sliceindex as si, slicemsg
 from .found import Found, _fail, _git, _pass, _root
 from .statusdoors import DoorMap, read_map_checkout
 
@@ -447,6 +447,29 @@ def start(ctx) -> tuple[str, dict]:
     root = _root(ctx)
     door = str(getattr(args, "door", "") or "")
     job = str(getattr(args, "job", "") or "")
+    task = str(getattr(args, "task", "") or "")
+    if bool(getattr(args, "failed", False)):
+        found = slicehandoff.run_failed(root)
+        ctx.out.extend(found.lines)
+        return found.status, found.fields
+    if bool(getattr(args, "handoff", False)):
+        found = slicehandoff.run_handoff(root, task, door)
+        ctx.out.extend(found.lines)
+        return found.status, found.fields
+    if bool(getattr(args, "unit_done", False)):
+        found = slicehandoff.run_unit_done(root, task, str(getattr(args, "unit", "") or ""))
+        ctx.out.extend(found.lines)
+        return found.status, found.fields
+    from_handoff = str(getattr(args, "from_handoff", "") or "")
+    from_task = str(getattr(args, "from_task", "") or "")
+    if from_handoff or from_task:
+        src = (
+            (Path(from_handoff) if Path(from_handoff).is_absolute() else root / from_handoff)
+            if from_handoff else slicehandoff._task_path(root, from_task)
+        )
+        found = slicehandoff.run_from_source(root, src)
+        ctx.out.extend(found.lines)
+        return found.status, found.fields
     path = plan_path(root)
     if path.is_file():
         text = path.read_text(encoding="utf-8-sig", errors="replace")
