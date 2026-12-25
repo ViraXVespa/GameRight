@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "docs/godot.md"
+  },
+  "after": [
+    "16643727468bd58f96da4acb8d1435571a1f26e2cadfdfb1e3de47a75c7be72e"
+  ],
+  "entry": null
+}

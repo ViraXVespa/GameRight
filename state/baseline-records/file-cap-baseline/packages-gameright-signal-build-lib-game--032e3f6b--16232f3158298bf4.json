@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/privacy.py"
+  },
+  "after": [
+    "37fa8fcbb08ae4524d07b7e989c01f8d3422dfff99f1df990fda339f734039da"
+  ],
+  "entry": null
+}

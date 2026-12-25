@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/game-setup.md"
+  },
+  "after": [
+    "6727a023007d5317a280ac0dfe785dbd0422766dac298e8ce7908238ebd51321"
+  ],
+  "entry": {
+    "path": "docs/game-setup.md",
+    "bytes": 15545,
+    "raises": [
+      {
+        "from": null,
+        "to": 15446,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 15446,
+        "to": 15545,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

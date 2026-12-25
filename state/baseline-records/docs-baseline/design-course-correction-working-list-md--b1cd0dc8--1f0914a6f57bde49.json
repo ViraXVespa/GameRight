@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "design/course-correction-working-list.md"
+  },
+  "after": [
+    "90279d885efe5363705956d23ee2ce7b11f7ea27955d2e9395e6c704e98ed347"
+  ],
+  "entry": null
+}

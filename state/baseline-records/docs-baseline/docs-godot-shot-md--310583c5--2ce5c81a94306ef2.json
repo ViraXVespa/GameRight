@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "docs/godot-shot.md"
+  },
+  "after": [
+    "5f7ddd7522119feb8121d7e3d4e29ebc5c71452751f99f756667ee146e94ea66"
+  ],
+  "entry": null
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "doors"
+  },
+  "after": [
+    "892bbc720e27a343e6aee3e78899b1c3584cd5f156516c70bc58216379c63043"
+  ],
+  "entry": {
+    "component": "doors",
+    "bytes": 19367,
+    "raises": [
+      {
+        "from": null,
+        "to": 75049,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

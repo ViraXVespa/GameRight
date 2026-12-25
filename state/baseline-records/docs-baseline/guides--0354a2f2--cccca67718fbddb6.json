@@ -1,0 +1,28 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "6cbe6fedcfc85f84564a89c0a834dd30e9bef34e84c6bfbb7ddecda823955cad"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 975005,
+    "raises": [
+      {
+        "from": null,
+        "to": 1021438,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 946757,
+        "to": 975005,
+        "reason": "size tracking counts every carried file; the docs moved to topic pages in the landing beneath this change",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

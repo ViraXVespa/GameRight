@@ -157,7 +157,8 @@ class GateOffReadTests(TreeTests):
     def test_raise_member_does_not_fail_the_read(self):
         sized(self.root, "src/big.py", 200)
         found = baselines_report(self.root)
-        self.assertEqual(found.status, "PASS", found.lines)
+        # A read is not a PASS while a baseline reads RAISE (#1942).
+        self.assertEqual(found.status, "INFO", found.lines)
         self.assertEqual(found.fields["file_cap"], "raise")
         self.assertEqual(found.fields["raise"], 1)
         self.assertEqual(found.fields["gate_off"], "file-cap")

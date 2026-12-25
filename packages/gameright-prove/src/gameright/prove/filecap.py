@@ -20,6 +20,7 @@ from gameright.core.found import (
     file_types,
 )
 
+from .trackedfiles import repo_files
 from .baselines import (
     FILE_CAP_BASELINE,
     _baseline_fields,
@@ -49,7 +50,20 @@ from .baselines import (
 
 
 def _typed_files(root: Path, roots: list[str], exts: tuple[str, ...]) -> list[Path]:
-    """Files of one type under the tree's code roots, sorted."""
+    """Files of one type the repository carries, sorted.
+
+    Every carried file of the type counts, wherever it lives
+    (tools/, benchmarks/, a root tests/), and an ignored file
+    such as a build copy never does (issue #1942). Where git
+    cannot list the tree, the walk over the code roots stands
+    as before."""
+    carried = repo_files(root)
+    if carried is not None:
+        return sorted(
+            root / rel
+            for rel in carried
+            if rel.lower().endswith(exts) and (root / rel).is_file()
+        )
     out: list[Path] = []
     for rel_root in roots:
         base = root / rel_root
@@ -338,7 +352,11 @@ def file_cap(
     ]
     header = (
         f"file-cap: {checked} file(s) of {len(types)} type(s) "
-        f"under {', '.join(roots)}"
+        + (
+            " carried by the repository"
+            if repo_files(root) is not None
+            else f" under {', '.join(roots)}"
+        )
     )
     if not (over_rows or dupe_rows):
         lines.append("no oversize files, no duplicate basenames")

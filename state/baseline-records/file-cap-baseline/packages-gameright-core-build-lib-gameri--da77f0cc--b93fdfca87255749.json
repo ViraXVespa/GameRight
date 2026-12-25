@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/watchqueue.py"
+  },
+  "after": [
+    "7996e02346f548d203d7f4f080a5e994e767c3bd275f27388a32a88f84a2c962"
+  ],
+  "entry": null
+}

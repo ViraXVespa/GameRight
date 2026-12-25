@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/prverdict.py"
+  },
+  "after": [
+    "eb2e6beea3b13af1bd85636a19bd345935e66c0ff090b264eeeb72faf6f18b7d"
+  ],
+  "entry": null
+}

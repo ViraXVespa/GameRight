@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "protocol/refactorer.md"
+  },
+  "after": [
+    "935bd0e589a6ff6e0f04e5a0d05c12b0623ad2b07d6652d072f148443a463d0c"
+  ],
+  "entry": null
+}

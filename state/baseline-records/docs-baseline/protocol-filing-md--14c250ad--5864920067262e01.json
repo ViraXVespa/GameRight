@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "protocol/filing.md"
+  },
+  "after": [
+    "ec6a06e8551f96e2d85904e101178baa721445cde782e7d01461978143048e9d"
+  ],
+  "entry": null
+}

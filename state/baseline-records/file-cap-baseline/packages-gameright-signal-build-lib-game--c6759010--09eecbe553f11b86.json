@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/build/lib/gameright/signal/runtimeadapter.py"
+  },
+  "after": [
+    "bada33f210730a4df40c73a3589206595008ec6ff9fcc9e1586c4ac22b1e0851"
+  ],
+  "entry": null
+}
