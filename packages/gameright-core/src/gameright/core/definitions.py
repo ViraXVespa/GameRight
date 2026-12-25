@@ -2189,6 +2189,12 @@ def register(registry: Registry) -> None:
                 Arg("mode", help="Mode label stored in the card's identity."),
                 Arg("run", help="A flow run id to name in the card's identity; expand then cites that run record's step states as the Latest results' source."),
                 Arg("no-decides", kind="flag", help="Seed the card with decides: no — this slice decides nothing, so its Approach needs no weighing. The opt-out stands in the identity, in every packet."),
+                Arg("failed", kind="flag", help="Print actual failed runs from _logs/ as Did not work lines."),
+                Arg("handoff", kind="flag", help="Create or validate a survey handoff skeleton and print the owner launch command."),
+                Arg("from-task", help="Resume from a saved handoff task ID without repeating the survey."),
+                Arg("from-handoff", help="Resume from a saved handoff file path without repeating the survey."),
+                Arg("unit-done", kind="flag", help="Advance units:/done: progress in the named task file."),
+                Arg("unit", help="Specific unit name to mark done with --unit-done (defaults to next remaining unit)."),
             ),
         )
     )

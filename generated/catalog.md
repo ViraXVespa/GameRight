@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 227 commands · sha256: 9f903200ac7d98ea265e2a0a7e983cc2f02f4eaf3115deb8c2db51a8b136d956
+Producer: gameright 0.3.9 · registry: 227 commands · sha256: 7fd08873f973d6f3c3a5dbfa06d513f13d1552e945270c7a738fd65eaaaf02bf
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2786,3 +2786,9 @@ Arguments:
 - `--mode` (option, str) — Mode label stored in the card's identity.
 - `--run` (option, str) — A flow run id to name in the card's identity; expand then cites that run record's step states as the Latest results' source.
 - `--no-decides` (flag) — Seed the card with decides: no — this slice decides nothing, so its Approach needs no weighing. The opt-out stands in the identity, in every packet.
+- `--failed` (flag) — Print actual failed runs from _logs/ as Did not work lines.
+- `--handoff` (flag) — Create or validate a survey handoff skeleton and print the owner launch command.
+- `--from-task` (option, str) — Resume from a saved handoff task ID without repeating the survey.
+- `--from-handoff` (option, str) — Resume from a saved handoff file path without repeating the survey.
+- `--unit-done` (flag) — Advance units:/done: progress in the named task file.
+- `--unit` (option, str) — Specific unit name to mark done with --unit-done (defaults to next remaining unit).

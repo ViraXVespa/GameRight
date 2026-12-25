@@ -49,7 +49,7 @@ def run_handoff(root: Path, task_id: str, door: str) -> Found:
             f"door: {addr}",
             "units: []",
             "done: []",
-            f"resume: gameright slice open --area {task_id or addr} --door {addr}{task_flag}",
+            f"resume: gameright slice open {task_id or addr} --door {addr}{task_flag}",
             "",
             "## Intent",
             "TODO: state the intended outcome in one measurable line.",
