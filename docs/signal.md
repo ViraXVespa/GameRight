@@ -54,6 +54,7 @@ sit:
   configuration — so it serves the desks a deployment's own
   host dispatches, and no one else.
 
+<<<<<<< HEAD
 ## Presence is automatic
 
 A desk stands on the board by being in the chain — there is
@@ -3371,3 +3372,50 @@ the live deployment — the cutover (GR #1769) stood the
 new layer up live, and wiring this route into the
 livestream work's own machinery is beyond this build,
 untouched.
+=======
+## Topic pages
+
+| Page | What it answers |
+| --- | --- |
+| [presence.md](signal/presence.md) | Presence is automatic |
+| [journal-record.md](signal/journal-record.md) | The journal is the record: the event envelope, the viewer line, the work label and the GUIP phase |
+| [board-doors-and-grouping.md](signal/board-doors-and-grouping.md) | A worker's door, the groupings the supply names, and the composition of a column |
+| [board-views.md](signal/board-views.md) | The level of detail, the lane head, the current-work view, tags, movement figures and the bottom panel |
+| [panel-system.md](signal/panel-system.md) | The panel system, the Workers monitor and the Board panel |
+| [triggers.md](signal/triggers.md) | The triggers view, triggers in the graph, routing, failed firings, receipts and fire-condition scope |
+| [trigger-census.md](signal/trigger-census.md) | The census of named triggers and the deployment-side producers |
+| [livestream-mode.md](signal/livestream-mode.md) | Livestream mode, recording, and the app screen's text on the board |
+| [standing-state.md](signal/standing-state.md) | The standing state the board is served, the Postgres backend, the legacy feed and connection supervision |
+| [pr-verdict-read.md](signal/pr-verdict-read.md) | The pr-verdict read (GR #1698) |
+| [typed-store.md](signal/typed-store.md) | The typed store (GR #1565) |
+| [claiming-at-the-trigger.md](signal/claiming-at-the-trigger.md) | Claiming at the trigger (GR #1729) |
+| [worktree-assignment-pool.md](signal/worktree-assignment-pool.md) | The worktree assignment pool (GR #1731, #1958) |
+| [github-access-token.md](signal/github-access-token.md) | The GitHub access token (GR #1586) |
+| [resource-monitor.md](signal/resource-monitor.md) | The Resource Monitor: one resource queue system (GR #1726) |
+| [pieces-adapters-and-runtime.md](signal/pieces-adapters-and-runtime.md) | The pieces: adapters and the worker runtime |
+| [pieces-surface-monitor.md](signal/pieces-surface-monitor.md) | The pieces: the Surface Monitor (GR #1724) |
+| [pieces-router-reconciler-measures.md](signal/pieces-router-reconciler-measures.md) | The pieces: the router, the reconciler, the measures and derived signals |
+| [pieces-staffing-and-board-reconciler.md](signal/pieces-staffing-and-board-reconciler.md) | The pieces: the staffing runner and the board-state reconciler |
+| [pieces-flags-and-unclosed-workers.md](signal/pieces-flags-and-unclosed-workers.md) | The pieces: the reconciler's flags as journal events, and the unclosed-worker cures |
+| [pieces-flag-stop-gpu-and-review.md](signal/pieces-flag-stop-gpu-and-review.md) | The pieces: the flag stop, the GPU lane's account and the review capture |
+| [surface-adapter.md](signal/surface-adapter.md) | The Surface Adapter (GR #1723) |
+| [surface-realizer.md](signal/surface-realizer.md) | The Surface Realizer (GR #1725) |
+| [conventions.md](signal/conventions.md) | The conventions |
+| [setup-shipped-surface.md](signal/setup-shipped-surface.md) | Setup is a shipped surface |
+| [reported-path-only-ingress.md](signal/reported-path-only-ingress.md) | The reported-path-only ingress |
+| [figure-reconciliation.md](signal/figure-reconciliation.md) | The figure reconciliation pass |
+| [merge-event-regeneration.md](signal/merge-event-regeneration.md) | The merge-event regeneration |
+| [write-side.md](signal/write-side.md) | The write side (GR #1765) |
+| [corpus-population.md](signal/corpus-population.md) | Corpus population at initialization (GR #1772) |
+| [consumption-wake-and-reread.md](signal/consumption-wake-and-reread.md) | Consumption: wake-and-reread (GR #1768) |
+| [shadow-discipline.md](signal/shadow-discipline.md) | The shadow discipline and the assignment record (GR #1187) |
+| [house-order.md](signal/house-order.md) | The house order (GR #1558) |
+| [reconciler-noticing-and-launcher.md](signal/reconciler-noticing-and-launcher.md) | The reconciler noticing and the launcher (GR #1822) |
+| [current-set.md](signal/current-set.md) | The current set (GR #1843) |
+| [domain-serve.md](signal/domain-serve.md) | The domain serve (GR #1769, GR #1813) |
+| [relay.md](signal/relay.md) | The relay (GR #1821) |
+| [wake-surface.md](signal/wake-surface.md) | The wake surface (GR #1855) |
+| [checks-carriage.md](signal/checks-carriage.md) | The checks carriage (GR #1852) |
+| [grok-build-driver-conformance.md](signal/grok-build-driver-conformance.md) | The Grok Build driver's conformance (GR #1851) |
+| [authors-ingress-route.md](signal/authors-ingress-route.md) | The Author's ingress route (GR #1730) |
+>>>>>>> origin/main

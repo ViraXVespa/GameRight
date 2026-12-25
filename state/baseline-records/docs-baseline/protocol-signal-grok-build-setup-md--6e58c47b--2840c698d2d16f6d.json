@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "protocol/signal-grok-build-setup.md"
+  },
+  "after": [
+    "2d0993f1936d8c69b4de429a430f339b6079d51d8272bff2d752a313bdc764c3"
+  ],
+  "entry": null
+}

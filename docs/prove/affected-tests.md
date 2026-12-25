@@ -1,0 +1,134 @@
+## Affected-test selection: `gameright prove affected-tests`
+
+Given a change set, select the tests the change actually touches
+(issue #844) — the coupled form of the placeholder every coupled
+tree carries as its local `tools/affected_tests.py`, whose
+answers (one tree's test tree, always-run set and guard registry,
+hard-coded) every adopter copies and drifts.
+
+```
+gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>]
+    [--pr] [--all] [--run] [--guard <name> | --guards] [--e2e-needed]
+    [--emit-ci <path>] [--suites-out <path>]
+    [--misses --failed-suites <a,b,...> [--misses-out <path>]]
+```
+
+- **The declaration** is the tree's `design/affected.yaml`, in
+  the routes subset shape: `test_roots`, `full_triggers` (paths
+  whose change selects the whole suite), `always_run` (tests
+  whose verdict depends on the tree as a whole), `no_tests`
+  (words and generated surfaces), `e2e` patterns, `guards`
+  (each guard's name mapped to the inputs that can stale it),
+  and the door keying (issue #1563): `suites` (a test root's
+  stated door/job addresses), `paths` (path patterns keyed to
+  addresses) and `always_suites` (suites the PR selection
+  unions whole). No declaration: the test roots are discovered
+  on disk and the standing defaults stand. A declaration that
+  cannot be read is refused in plain words, never silently
+  defaulted past, and a keying address the routes map does
+  not carry is refused the same way.
+- **The scope** is the tree's own tests: discovery does not
+  claim a `tests` directory inside a nested tree — a subtree
+  carrying its own project marks (its own `pyproject.toml` or
+  its own `design/` directory) that is not one of the tree's
+  packages or the tree root itself. A staged copy of another
+  project (a benchmark subject's `tree/`) has its own suite,
+  run in its own context; the selection names every nested
+  tree it passed over, so the scope stands on its face
+  (issue #914).
+- **The derivation** is the tree's own import graph: a changed
+  module selects the tests that reach it through the graph,
+  transitively, and every selected test is named with its
+  derivation — the changed file and the import chain reaching
+  it — so the selection can be judged, not trusted.
+- **The door keying** (issue #1563) answers where the graph
+  is silent. Suites are keyed by door/job from the routes
+  map: a suite's key is the door(s) `design/routes.yaml`
+  joins to its system (its package), derived from the map,
+  or the declaration's stated `suites:` addresses where the
+  tree states them — each address checked against the map at
+  the read, a `door.job` the map does not carry refused. A
+  changed file no test imports keys to its doors — by the
+  declaration's `paths:` patterns, by its package, by its
+  suite — and selects those doors' suites whole: a baseline,
+  a rules file or an unimported module earns its door's
+  suite instead of the corpus. The root suite keys to no
+  door: the map declares it doorless, a verdict on the whole
+  tree, and a tree carries it as an `always_suites` entry
+  when it wants that verdict on every PR.
+- **The safe default:** a full trigger, an unmapped path, or
+  a code change no test imports and no door keys selects the
+  whole suite; a new module with no test must not pass by
+  running nothing. Words-only changes select nothing of
+  their own.
+- **The modes** mirror the placeholder's: `--pr` unions the
+  always-run set, `--run` runs the selection in the suites'
+  own shape — grouped by test root, one fresh unittest child
+  per suite directory with that directory on the child's
+  path, so a selected test imports exactly as it does in its
+  own suite (issue #914) — `--guard`/`--guards` answer the guard gates, `--e2e-needed`
+  the e2e gate, and `--emit-ci` writes the generated GitHub
+  Actions workflow (the affected job plus one gated job per
+  declared guard) an adopter's CI runs instead of a copied
+  selector.
+- **The run plan** (issue #1563) is the spec the selection
+  serves: a pull request runs its partial selection only;
+  the full corpus runs on the default branch. The `--pr`
+  output states the plan at suite grain — the suites that
+  run, the always-run suites named apart — and its
+  **precision figure**: the selected suites that touch the
+  change (by the pure import reach, kept as the yardstick)
+  against the touched suites the plan covers, printed as
+  counts in the same bounded lines, so the plan's aim is
+  measured on its face. `--suites-out <path>` writes the
+  plan's suite directories for a board run to execute —
+  this repo's own CI runs exactly that list through its
+  aggregated suite runner, so the subset is the ordinary
+  path. On the branch, the full run is a **completion
+  loop**: a merge landing while a full run runs neither
+  interrupts it nor queues its own run — when the run
+  completes, it runs once more against the latest head if
+  merges landed under it, and not otherwise; at most one
+  in flight, at most one owed. And when a full run fails a
+  suite the merged range's selection never ran, the miss
+  is named a **selection defect** against the keying:
+  `--misses --base <last full head> --failed-suites <dirs>`
+  reads the range's selection and names the misses, and
+  the board files them against the map, not against the
+  change that landed — the loop that keeps the keying
+  honest.
+- **Standing verdicts** (issue #1652): the tests context
+  consumes the selection as its verdict source, and a
+  verdict already standing is not re-earned. On a pull
+  request this repo's CI reads the composed head before
+  the install chain: a commit's verdict stands when a
+  settled green `tests` run names the commit itself, when
+  its tree is byte-identical to a commit whose verdict
+  stands (the byte-identical re-push runs nothing again),
+  or when it is a clean composition — a merge introducing
+  no content of its own, every path standing exactly as
+  one of its two parents held it — of two parents whose
+  verdicts stand, read to a bounded depth. A merge-up of
+  two settled-green parents is the standing specimen: the
+  head carries no content a parent's round did not judge,
+  so the context reports in the trivial form (issue
+  #1416), the standing sentence on its face, and no suite
+  re-runs. Any read that cannot settle the question — a
+  parent unjudged, a merge carrying content of its own
+  (a spliced resolution is new content, and a side taken
+  whole is a composition the parents' verdicts do not
+  document), a history past the bounded read — closes the
+  road and the selection runs exactly as before: the
+  failure mode is a duplicate run, never a missed
+  verdict. The full corpus on the default branch is
+  untouched — a landing's verdict is earned on main,
+  under the completion loop.
+- **The generated workflow carries its provenance:** every
+  job it emits installs the latest published gameright at
+  run time, names the build it resolved on its face, and
+  asks that build whether it carries the selection command
+  before running it. A build predating the command stands
+  the job down named and green — the installed build, the
+  missing command, and the reason on the job's face — and
+  the job activates itself on the first run whose installed
+  release carries the command (issue #901).

@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "docs/signal-setup-guide.md"
+  },
+  "after": [
+    "403df4b7de9d27a2e37618a343074a8383de3eb3d3b2310020abb763c552049a"
+  ],
+  "entry": null
+}

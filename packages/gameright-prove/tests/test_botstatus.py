@@ -223,6 +223,9 @@ class RoutingTests(unittest.TestCase):
         from gameright.core.starter import _refactorer_doc
 
         write(root, "protocol/refactorer.md", _refactorer_doc())
+        # The starter constitution is over the protocol sub-page
+        # budget; these fixtures judge quietness, not doc budgets.
+        write(root, "design/prove_rules.yaml", "checks:\n  docs-size:\n    limit: 20000\n")
         write(root, "design/routes.yaml", "code_roots: [src]\n")
         write(root, "src/small.py", "x = 1\n")
 
@@ -530,6 +533,9 @@ class TaskQueueTests(unittest.TestCase):
         from gameright.core.starter import _refactorer_doc
 
         write(root, "protocol/refactorer.md", _refactorer_doc())
+        # The starter constitution is over the protocol sub-page
+        # budget; these fixtures judge quietness, not doc budgets.
+        write(root, "design/prove_rules.yaml", "checks:\n  docs-size:\n    limit: 20000\n")
         write(root, "design/routes.yaml", "code_roots: [src]\n")
         write(root, "src/small.py", "x = 1\n")
         write(root, "project.godot", "; a Godot project\n")

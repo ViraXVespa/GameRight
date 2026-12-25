@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "docs/status.md"
+  },
+  "after": [
+    "aeb71d106650e55874d680bc4104b9f093a948166390dd6451be66f8432d006d"
+  ],
+  "entry": null
+}

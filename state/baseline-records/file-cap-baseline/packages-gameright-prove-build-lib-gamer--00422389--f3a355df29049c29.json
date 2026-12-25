@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-prove/build/lib/gameright/prove/floorcheck.py"
+  },
+  "after": [
+    "414cb99b21a5d433d3957e8a186c34ac50b41903d0a5eac0a8b04d7f32f0c1f9"
+  ],
+  "entry": null
+}

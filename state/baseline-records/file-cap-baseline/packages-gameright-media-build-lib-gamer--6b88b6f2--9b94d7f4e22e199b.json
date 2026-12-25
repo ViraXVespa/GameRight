@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-media/build/lib/gameright/media/track.py"
+  },
+  "after": [
+    "c08dfa9fe9f7e371b9e170c3882a123a1348c83f27eacfc91f8824ea0d2c04f3"
+  ],
+  "entry": null
+}

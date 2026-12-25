@@ -1,0 +1,78 @@
+## The Resource Monitor: one resource queue system (GR #1726)
+
+The third ingress of the design of record (GR #1721) is the
+Resource Monitor: the configurable GameRight monitor for the
+resources the signal chain tracks — in the Author's words,
+"both the CPU and GPU queues should be the same general
+design, so they should both be separate config entries in a
+single resoure queue system in GameRight" ("resoure" as
+transmitted). The system stands in `gameright.signal.resourcequeue`,
+and it replaces the built state the series superseded: the
+GPU queue journaled by an outside poller deriving its
+lifecycle from its files after the fact, and the heavy-CPU
+queue standing in a house system that wrote nothing to the
+journal at all.
+
+**One design, resources as entries.** A queue config (a JSON
+document; the package ships the house's two entries in
+`data/resource-queues.json`) declares each resource as an
+entry: its name, its state directory, its cap (one by
+default), its enforcement setting, the job classes it
+accepts, and the journal its lifecycle is carried into.
+The GPU resource and the heavy-CPU resource are two entries
+of the one design; nothing in the engine knows either one's
+name. The design itself is the two house queues' shared
+shape, adopted: **submit / wait / status** over one JSON
+record per job (the record is the cross-seat truth), job ids
+of the form `YYYYMMDD-HHMMSS-slug-rand4`, a runner that
+admits queued jobs under the cap while every job's execution
+is a detached executor that writes its own record, and
+wait's exit codes in the laptop queue's discipline (0
+succeeded; the job's own code, or 1, on failure; 3 refused;
+2 on a timed-out or unknown wait).
+
+**Ready-to-run is the price of entry.** A submission carries
+its whole payload — its command, its declared class, its
+working directory — or the submit refuses it in plain words
+naming the bad value or the missing piece; preparation is
+not work that happens at the queue's head. Admission is by
+explicit declaration only: a job names its class, the entry's
+config names the classes it accepts, and whether each counts
+against the cap stands in the config as data — the gate class
+is the standing specimen, a class the config marks
+non-counting, admitted the moment the runner sees it and
+never waiting behind a capped tenant. Admission order is
+priority, then submission order; at the default priority the
+order is strict FIFO. Each entry's setting stands on its
+status face in both positions: with enforcement off, a
+submitted job is still recorded — its record stamps the
+mode — and runs at once; an entry whose declared enforcement
+is neither on nor off refuses submits, never silently
+defaults.
+
+**The carriage is the system's own.** A queue standing in
+this system journals its lifecycle as it moves — `resource.job_queued`,
+`resource.job_started`, `resource.job_finished`, `resource.job_failed`,
+`resource.job_refused`, ingress `resource-monitor` — instead of
+an outside poller deriving the same movements later. The
+queue's records remain its operational truth (a queue is its
+resource's guard, and a journal outage must never idle the
+resource), so a carriage failure is stamped on the job's
+record and named in the entry's status: visible, never
+silent, never blocking. The monitor's read is the fold over
+those events (`gameright.signal.resourcemonitor`, `gameright
+signal queue-monitor`): each resource's tenant, its waiting,
+its last terminal outcome and its last refusal, composed as
+the prepared view a consumer pulls at start, naming the
+basis it folded. The commands stand in the signal group:
+`queue-resources`, `queue-submit`, `queue-status`, `queue-wait`,
+`queue-run` (one runner pass; `--serve` keeps it standing),
+and `queue-monitor`.
+
+What this build does not do, named: the standing house
+queues are not cut over — the laptop queue and the heavy-job
+queue keep running their own machinery, and the GPU queue
+adapter above remains the read path for the laptop queue's
+movements until a cutover is commissioned as its own act.
+The shipped entries declare no journal; a deployment's own
+config names the journal its queues are carried into.
