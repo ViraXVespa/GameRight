@@ -64,7 +64,7 @@ assert ids == [
     "look facade", "look scenes", "look scripts",
     "prove build", "prove deps", "prove dupes", "prove extract", "prove format", "prove gd-load",
     "prove import", "prove script-cap", "prove smoke", "prove style", "prove unused",
-    "prove warnscan", "setup about", "setup ci", "setup consolidate", "setup generate", "setup hooks", "setup install-check", "setup merge-driver", "setup proof", "setup starter",
+    "prove warnscan", "setup about", "setup ci", "setup consolidate", "setup generate", "setup hooks", "setup install-check", "setup merge-driver", "setup pretool", "setup proof", "setup starter",
     "setup verify",
     "ship about", "ship check", "ship export", "ship mips",
     "ship notes",  "ship postexport",  "slice about",  "slice adjust",  "slice commit",  "slice expand",  "slice open",  "slice plan",  "slice py",  "slice start",  "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",

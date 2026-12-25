@@ -122,6 +122,21 @@ def register(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="pretool",
+            group="setup",
+            help="The pre-tool denial hook (#1370): registers python -m gameright.core.pretool as a PreToolUse hook under .grok/hooks/ and records the project's setting in design/pretool.json. The hook denies the default tools the pc-offload workflow replaces (directory grep, tree and root listings, git inventory, python -c, raw _logs/ reads, direct image reads) and points each denial at the repository command. --off turns it off for this project and --on turns it back on; --check reports the registration and setting and writes nothing; --uninstall removes only the registration this tool wrote.",
+            handler="gameright.core.pretoolsetup:pretool_setup",
+            args=(
+                Arg("root", help="Project tree to act on (default: the project tree the working directory is in)."),
+                Arg("on", kind="flag", help="Turn the hook on for this project."),
+                Arg("off", kind="flag", help="Turn the hook off for this project."),
+                Arg("check", kind="flag", help="Report the registration and the project setting; write nothing."),
+                Arg("uninstall", kind="flag", help="Remove the hook registration this tool wrote."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="hooks",
             group="setup",
             help="Generated files, regenerated at commit time (issue #1213): a pre-commit hook regenerates the generated surfaces a commit touches and stages what they change into the commit being made, so the surfaces ride the commit that causes them and no bot authors them after the fact. The surfaces are the merge driver's own declarations (the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site; the benchmark summaries stand outside the set, under their own retirement grade), a surface's inputs are its declared sources and its own outputs, and each triggered surface renders twice through the same dispatch the merge resolver and the verify read run and must settle. The hook's act refuses a commit — in plain words, naming the paths — whose triggered surfaces' inputs or outputs carry changes standing outside the commit (the renders read the working tree; the baselines derivation measures all of it), and a baselines derivation that measures growth beyond the change's recorded claims refuses the commit in the derivation's own words: a raise still takes its recorded, deliberate act before the commit, never a silent banking by the hook. With no flag, the install: the hook (a generated shim naming the installing interpreter, stamped with its version) is written into this clone's hooks directory — hooks are the clone's own, never committed — and refreshed on every run; an existing hook this tool did not write is never overwritten, and refuses the install in plain words. --check reads the installed hook against a fresh generation (current, missing, drifted or foreign) and writes nothing; --uninstall removes the hook this tool wrote and leaves any other exactly as it stands.",

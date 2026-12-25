@@ -250,6 +250,7 @@ CLASS: dict[str, Entry] = {
     ),
     "setup hooks": _form((("check", True),), "the hook check"),
     "setup merge-driver": _form((("list", True),), "the driver listing"),
+    "setup pretool": _form((("check", True),), "the hook check"),
     "setup proof": _form(
         (("record", False), ("run", False)), "the proof read, unrecorded"
     ),

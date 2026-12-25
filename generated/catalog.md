@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 228 commands · sha256: d8c2c8c18287fccf65c73f2ea3140183ebb3ce51db65b5532b96e6be6194cec7
+Producer: gameright 0.3.9 · registry: 229 commands · sha256: 57fcafdab5a6926a668670b8155f74a0d57fbd94230631ff008e33fee57880b0
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1468,6 +1468,18 @@ Arguments:
 - `--uninstall` (flag) — Remove the .gitattributes block and this clone's merge-driver config.
 - `--list` (flag) — Print the tree's declared generated paths and the surfaces owning them; write nothing.
 - `--resolve` (flag) — Regenerate every conflicted generated file from the merged tree and stage it (the default act, named for scripts).
+
+### `gameright setup pretool`
+
+The pre-tool denial hook (#1370): registers python -m gameright.core.pretool as a PreToolUse hook under .grok/hooks/ and records the project's setting in design/pretool.json. The hook denies the default tools the pc-offload workflow replaces (directory grep, tree and root listings, git inventory, python -c, raw _logs/ reads, direct image reads) and points each denial at the repository command. --off turns it off for this project and --on turns it back on; --check reports the registration and setting and writes nothing; --uninstall removes only the registration this tool wrote.
+
+Arguments:
+
+- `--root` (option, str) — Project tree to act on (default: the project tree the working directory is in).
+- `--on` (flag) — Turn the hook on for this project.
+- `--off` (flag) — Turn the hook off for this project.
+- `--check` (flag) — Report the registration and the project setting; write nothing.
+- `--uninstall` (flag) — Remove the hook registration this tool wrote.
 
 ### `gameright setup proof`
 
