@@ -12,12 +12,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from gameright.core import sliceadjust, sliceplan
-from slicetree import make_tree
+from slicetree import make_worktree
 
 
 class AdjustTests(unittest.TestCase):
     def setUp(self):
-        self.root = make_tree()
+        self.root = make_worktree()
         found = sliceplan.build_plan(self.root, "core", "slice", "", "", "", True, "", False, False, False)
         self.assertEqual(found.status, "PASS", found.lines)
 
@@ -70,7 +70,7 @@ class AdjustTests(unittest.TestCase):
             self.assertEqual(found.status, "FAIL", text[:20])
 
     def test_no_decides_card_needs_no_weighing(self):
-        other = make_tree()
+        other = make_worktree()
         sliceplan.build_plan(other, "core", "slice", "", "", "", False, "", False, False, False)
         found = sliceadjust.build_adjust(other, "approach", [], {"text": "just do it"})
         self.assertEqual(found.status, "PASS", found.lines)

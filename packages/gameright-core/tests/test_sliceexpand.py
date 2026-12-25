@@ -13,12 +13,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from gameright.core import sliceadjust, sliceexpand, sliceplan
-from slicetree import make_tree
+from slicetree import make_worktree
 
 
 class ExpandTests(unittest.TestCase):
     def setUp(self):
-        self.root = make_tree()
+        self.root = make_worktree()
         found = sliceplan.build_plan(self.root, "core", "slice", "", "", "", True, "", False, False, False)
         self.assertEqual(found.status, "PASS", found.lines)
 
@@ -28,7 +28,7 @@ class ExpandTests(unittest.TestCase):
         self.assertFalse((self.root / "session-context.md").exists())
 
     def test_packet_carries_bodies_candidates_and_card(self):
-        found = sliceexpand.build_expand(self.root, False, "", [], 60000)
+        found = sliceexpand.build_expand(self.root, False, "", [], 60000, all_out=True)
         self.assertEqual(found.status, "PASS", found.lines)
         text = "\n".join(found.lines)
         self.assertIn("The slice job doc names", text)                 # core body pasted
@@ -44,7 +44,7 @@ class ExpandTests(unittest.TestCase):
         self.assertIn("The core door doc.", "\n".join(found.lines))
 
     def test_over_budget_bodies_are_listed_not_dropped(self):
-        found = sliceexpand.build_expand(self.root, False, "", [], 10)
+        found = sliceexpand.build_expand(self.root, False, "", [], 10, all_out=True)
         text = "\n".join(found.lines)
         self.assertIn("over budget, open with `gameright slice expand --only", text)
         self.assertGreater(found.fields["skipped"], 0)
@@ -64,9 +64,9 @@ class ExpandTests(unittest.TestCase):
         self.assertTrue((self.root / "session-context.md").is_file())
 
     def test_named_run_without_record_is_named_not_an_error(self):
-        other = make_tree()
+        other = make_worktree()
         sliceplan.build_plan(other, "core", "slice", "", "", "", True, "run-9", False, False, False)
-        found = sliceexpand.build_expand(other, False, "", [], 60000)
+        found = sliceexpand.build_expand(other, False, "", [], 60000, all_out=True)
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertIn("run run-9: no record stands", "\n".join(found.lines))
 

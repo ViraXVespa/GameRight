@@ -53,3 +53,10 @@ def make_tree() -> Path:
     _git(root, "add", "-A")
     _git(root, "commit", "-q", "-m", "fixture")
     return root
+
+def make_worktree() -> Path:
+    """Create a linked slice worktree from make_tree() for plan/adjust/expand tests."""
+    main = make_tree()
+    wt = main.parent / f"{main.name}-wt"
+    _git(main, "worktree", "add", "-q", "-b", "slice/test", str(wt), "HEAD")
+    return wt

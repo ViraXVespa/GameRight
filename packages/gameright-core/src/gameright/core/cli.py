@@ -294,4 +294,6 @@ def main(
         ctx = Context(command, args, out, registry)
         return judge.dispatch(command, handler, ctx)
 
+    if command.id == "slice.expand" and getattr(args, "all", False):
+        return contract.run(body, stream=stream, store=store, label=command.id, max_lines=100_000, max_bytes=2_000_000)
     return contract.run(body, stream=stream, store=store, label=command.id)
