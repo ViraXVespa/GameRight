@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 238 commands · sha256: bb348dbed443274fc5c556daad5880b394fac1b464516e1c6fdaba8c7bb649ce
+Producer: gameright 0.3.9 · registry: 239 commands · sha256: ab2d332e9e53e88883bc1f530c174151b0e545234f9e6105806f12a3292f0b36
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -635,6 +635,19 @@ Arguments:
 Describe the shot phase group and list its commands.
 
 Arguments: none.
+
+### `gameright shot bake`
+
+Run declared bake steps (generalized from the demo's bake camp/ground/frames/soles): a JSON config declares each step's name, command or script, arguments, inputs and outputs. Lists steps, or runs one step, a group or all; fails when a declared output was not produced or a file outside the declared outputs changed.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
+- `step` (positional, str) — The step to run.
+- `--config` (option, str) — JSON config declaring the bake steps.
+- `--step-group` (option, str) — Run every step in this group, in declared order.
+- `--all` (flag) — Run every declared step, in declared order.
+- `--list` (flag) — List the declared steps and run nothing.
 
 ### `gameright shot bake-check`
 

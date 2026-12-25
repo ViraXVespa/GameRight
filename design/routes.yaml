@@ -245,6 +245,7 @@ doors:
     jobs:
       subjects: docs/godot-shot/subject-shapes.md
       curve: docs/godot-shot/curve.md
+      bake: docs/godot-shot/bake.md
       capture: docs/godot-shot/shot-group.md
       flows: docs/godot-shot/shot-group.md
       inspect: docs/godot-shot/shot-group.md

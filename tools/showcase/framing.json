@@ -480,6 +480,11 @@
         "shot-about"
       ]
     },
+    "shot bake": {
+      "produces": "Runs declared bake steps from a config, one step, a group or all, and fails when a declared output was not produced or a file outside the declared outputs changed; --list lists the steps.",
+      "package": "gameright-godot-shot",
+      "docs": "docs/godot-shot.md"
+    },
     "shot bake-check": {
       "produces": "Compares each committed bake PNG the tree declares in tools/data/bakes.json against the stamp in its light source and fails on any mismatch — the same mismatch the game itself crashes on."
     },

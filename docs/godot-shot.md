@@ -14,4 +14,4 @@ codec, never on imglib, by design.
 | Page | What it answers |
 | --- | --- |
 | [subject-shapes.md](godot-shot/subject-shapes.md) | Two subject shapes: what a shot subject must provide |
-| [shot-group.md](godot-shot/shot-group.md) | The shot group: gameright shot <capture|flow|flows|diff|crop|zoom|inspect|gaps|bake-check|ocr|textsize|movie|campaign|curve|timeline|fullmap|review|show|tutorial|about> |
+| [shot-group.md](godot-shot/shot-group.md) | The shot group: gameright shot <capture|flow|flows|diff|crop|zoom|inspect|gaps|bake-check|ocr|textsize|movie|bake|campaign|curve|timeline|fullmap|review|show|tutorial|about> |

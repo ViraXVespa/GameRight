@@ -186,6 +186,7 @@ ACCESS: dict[str, object] = {
     # shot — evidence production: captures and staged sheets write;
     # surveys and measurements read, unless they drive a capture.
     "shot about": "read",
+    "shot bake": lambda a: not _flag(a, "list"),  # runs bake steps that write their outputs; --list only lists
     "shot bake-check": "read",
     "shot campaign": lambda a: not _flag(a, "dry_run"),
     "shot capture": "write",
