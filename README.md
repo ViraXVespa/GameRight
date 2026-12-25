@@ -47,19 +47,79 @@ need arose building a game with agents, and a new
 one earns its place by being needed, not by completing a
 taxonomy.
 
+## Install
+
+```
+pip install --upgrade gameright          # everything, incl. the Godot toolsets
+pip install --upgrade gameright-look gameright-prove gameright-doc \
+            gameright-media gameright-img
+                               # generic toolsets only — the portable
+                               # path, for any engine (core comes with them)
+```
+
+All ten distributions are live on
+[PyPI](https://pypi.org/project/gameright/), on the one
+unified version line (the badge at the top shows the current
+release); the metapackage pins the other nine at the
+exact version, so the umbrella install is one tested combination.
+Install into a virtual environment that belongs to the
+project — [docs/install.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/install.md) states the
+environment rule and the pick-and-choose details. The generic path on a
+non-Godot project has its own page:
+[docs/non-godot.md](https://github.com/ViraXVespa/GameRight/blob/main/docs/non-godot.md).
+
+## See it work first
+
+[examples/sample-project/](https://github.com/ViraXVespa/GameRight/tree/main/examples/sample-project/) is a tiny
+fictional game project whose paperwork is kept the GameRight
+way. Clone this repo, `pip install --upgrade gameright`, and run these
+three commands in that folder:
+
+```
+gameright prove contracts
+gameright prove load-graph --root .
+gameright doc roadmap check
+```
+
+The tool checks itself, the project's routing checks itself,
+and the plan checks itself — each ends in a plain
+`RESULT PASS`. Two minutes, nothing of yours at risk.
+
 ## Topic pages
 
 | Page | What it answers |
 | --- | --- |
-| [where-it-came-from.md](README/where-it-came-from.md) | Where it came from |
-| [the-toolsets.md](README/the-toolsets.md) | The toolsets |
-| [how-the-tools-behave.md](README/how-the-tools-behave.md) | How the tools behave |
-| [install.md](README/install.md) | Install |
-| [setup.md](README/setup.md) | Setup |
-| [using-gameright-with-a-project.md](README/using-gameright-with-a-project.md) | Using GameRight with a project |
-| [see-it-work-first.md](README/see-it-work-first.md) | See it work first |
-| [try-it-in-your-game.md](README/try-it-in-your-game.md) | Try it in your game |
-| [token-efficiency-the-evidence-as-it-stands.md](README/token-efficiency-the-evidence-as-it-stands.md) | Token efficiency — the evidence, as it stands |
-| [roadmap.md](README/roadmap.md) | Roadmap |
-| [the-family.md](README/the-family.md) | The family |
-| [documentation.md](README/documentation.md) | Documentation |
+| [where-it-came-from.md](https://github.com/ViraXVespa/GameRight/blob/main/README/where-it-came-from.md) | Where it came from |
+| [the-toolsets.md](https://github.com/ViraXVespa/GameRight/blob/main/README/the-toolsets.md) | The toolsets |
+| [how-the-tools-behave.md](https://github.com/ViraXVespa/GameRight/blob/main/README/how-the-tools-behave.md) | How the tools behave |
+| [setup.md](https://github.com/ViraXVespa/GameRight/blob/main/README/setup.md) | Setup |
+| [using-gameright-with-a-project.md](https://github.com/ViraXVespa/GameRight/blob/main/README/using-gameright-with-a-project.md) | Using GameRight with a project |
+| [try-it-in-your-game.md](https://github.com/ViraXVespa/GameRight/blob/main/README/try-it-in-your-game.md) | Try it in your game |
+| [token-efficiency-the-evidence-as-it-stands.md](https://github.com/ViraXVespa/GameRight/blob/main/README/token-efficiency-the-evidence-as-it-stands.md) | Token efficiency — the evidence, as it stands |
+| [the-family.md](https://github.com/ViraXVespa/GameRight/blob/main/README/the-family.md) | The family |
+| [documentation.md](https://github.com/ViraXVespa/GameRight/blob/main/README/documentation.md) | Documentation |
+
+## Roadmap
+
+The plan lives in [`design/roadmap.yaml`](https://github.com/ViraXVespa/GameRight/blob/main/design/roadmap.yaml), the
+single source of truth; the block below is generated from it by
+`gameright doc roadmap render`, and the full roadmap is
+[ROADMAP.md](https://github.com/ViraXVespa/GameRight/blob/main/ROADMAP.md).
+
+![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/GameRight/main/roadmap-badge.json)
+
+<!-- roadmap:begin -->
+**127 of 134 pieces done (95%), and 0 in the holding pen (8 done), and 3 stretch items beyond the plan.**
+
+█████████░ 95%
+
+- P1 — The harness: 12 of 13 done (In Progress)
+- P2 — Portability in practice: 3 of 3 done (Done)
+- P3 — Reach and discovery: 0 of 0 done (Stretch)
+- P4 — The completion programme: 35 of 40 done (In Progress)
+- P5 — Signaling: 64 of 64 done (Done)
+- P6 — The ground-up reassessment: 13 of 14 done (In Progress)
+- Holding pen — 0 open (8 done), not yet assigned to a pillar
+
+Full roadmap: [ROADMAP.md](ROADMAP.md)
+<!-- roadmap:end -->
