@@ -40,7 +40,7 @@ One small HTTP service, standard library only:
   (GR #1729): the claims ledger's one question to the journal —
   who holds what — answered by the serve in a single response
   from the journal's claim derivation: the standing claims
-  the appends effected (claiming.py), with their ``span``:
+  the appends effected (claiming/), with their ``span``:
   the seq the derivation stands through, and how many claims
   stand — the composition carries its span and count so a
   short read names itself. Token-gated like the tail. The
@@ -56,7 +56,7 @@ One small HTTP service, standard library only:
   (a 503), never a partial composition.
 - ``GET /pr-verdict?repo=OWNER/REPO&pr=N[&issue=M]`` — one PR's
   verdict composed from the journal at the serve (GR #1698,
-  prverdict.py): the standing output form ``gameright status
+  prverdict/): the standing output form ``gameright status
   pr-verify`` prints, derived from the PR's own journal
   movements through the one judge, so a seat asks the serve
   and spends no GitHub API. Public like the feed; a repo
@@ -111,7 +111,7 @@ One small HTTP service, standard library only:
   Everyone behind one forwarded address collapses into one
   identity; the field names the count, never the identities.
 - ``GET /state`` — **the state-shaped read** (GR #1260): the
-  host computes the standing state (statefold.py — the page's
+  host computes the standing state (statefold/ — the page's
   own fold, run host-side) and serves it as one compact record:
   the subjects (items, workers, desks, the GPU channel), the
   triggers' latest records, the movement figures' counts, and
@@ -173,7 +173,7 @@ One small HTTP service, standard library only:
   acknowledgement.
 
 Every read form above passes through the privacy censorship
-(GR #1471, privacy.py) before it is sent, when the deployment
+(GR #1471, privacy/) before it is sent, when the deployment
 carries derived privacy marks: a repo GitHub reads as private
 stands present in the answers as a censored entry — its kinds,
 moments and counts stand, and none of its content strings
@@ -248,7 +248,7 @@ def _claims_answer(journal) -> tuple[list, dict]:
     in one response — the derivation at the source,
     shipped whole. The claims are the projection's rows
     (the append that triggers the work effects them;
-    claiming.py), not a window of the log folded at read
+    claiming/), not a window of the log folded at read
     time: there is no scan and no window, so no claim
     stands beyond the read's span. The span states the
     seq the derivation stands through — the journal's
@@ -895,7 +895,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
     # supplied as a callable returning the current marks
     # (a MarksFile over the deployment's marks file, so a
     # census refresh lands on the next serve). Every read
-    # form's answer passes through privacy.py's censorship
+    # form's answer passes through privacy/'s censorship
     # before it is sent: a marked repo's content strings
     # never leave this process, while its presence, kinds
     # and counts stand. None (no marks file) censors
@@ -1748,7 +1748,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             record; the patch since a cursor, with its wait;
             the long series; the point read. On the Postgres
             backend every form is the journal's own SQL view
-            and its functions (stateview.py) — one query
+            and its functions (stateview/) — one query
             returning the standing state whole; on the local
             backends the same forms are computed from the
             window read the feed serves, folded by statefold
@@ -2107,7 +2107,7 @@ def make_handler(journal, tokens: TokenStore, webhook_secret: str, config: Adapt
             if self.path == "/pr-verdict" or self.path.startswith("/pr-verdict?"):
                 # The pr-verdict read (GR #1698): one PR's
                 # verdict composed from the journal at the
-                # serve (prverdict.py), in pr-verify's
+                # serve (prverdict/), in pr-verify's
                 # standing output form — the route a seat
                 # asks instead of polling GitHub. Open like
                 # the state and feed reads; a repo standing

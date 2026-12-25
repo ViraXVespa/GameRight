@@ -1,7 +1,7 @@
 """The check-rollup vocabulary (plan §3.1): a PR head's CI
-state read from its check rollup, in ``sources.py``'s words.
+state read from its check rollup, in ``sources/``'s words.
 
-Split from github_live.py at the file cap (GR #957): the
+Split from github_live/ at the file cap (GR #957): the
 rollup word is the vocabulary both the live source's enrichment
 read and the poll differ speak, and it stands as its own joint
 beside them.
@@ -17,7 +17,7 @@ RED_CONCLUSIONS = frozenset(
 
 def checks_state(rollup: list[dict]) -> tuple[str, int]:
     """A PR head's CI state from its check rollup, in
-    ``sources.py``'s rollup vocabulary: (word, count).
+    ``sources/``'s rollup vocabulary: (word, count).
 
     The word is one of "failure", "success", "pending", "none"
     (``PRRecord.checks``). The count is the number of runs on the

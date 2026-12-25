@@ -1,0 +1,238 @@
+from __future__ import annotations
+
+"""**The GitHub ingress** is the boundary (GR #1722): state
+arrives inbound as webhook deliveries, and no writer in
+this module reads GitHub — outbound querying stands only
+in the boundary law's two cases (populating a new
+server; catching up after an outage), and neither is a
+write path here. The intake writes what each delivery
+carries:
+
+- ``issues`` — the issue row (title, state, milestone,
+"""
+import json
+from datetime import datetime, timezone
+from .payload import _stamp
+
+
+def ensure_repository(db, full_name: str) -> int:
+    """The repository row for "owner/name", standing or
+    created: the (owner, name) natural key is the
+    schema's own unique, and the upsert's no-op update
+    returns the standing row's id on either path."""
+    owner, _, name = str(full_name).partition("/")
+    row = db.execute(
+        "INSERT INTO repositories (owner, name) VALUES (%s, %s)"
+        " ON CONFLICT (owner, name) DO UPDATE SET name = EXCLUDED.name"
+        " RETURNING id",
+        (owner, name),
+    ).fetchone()
+    return int(row[0])
+
+
+def ensure_worker(db, name: str, *, kind: str = "") -> int:
+    """The worker row for a name, standing or created.
+    Workers carry no unique on the name — identity here
+    is the name the signal states, and the first row
+    standing under it is the worker it names."""
+    row = db.execute(
+        "SELECT id FROM workers WHERE name = %s ORDER BY id LIMIT 1",
+        (str(name),),
+    ).fetchone()
+    if row is not None:
+        return int(row[0])
+    row = db.execute(
+        "INSERT INTO workers (name, kind) VALUES (%s, %s) RETURNING id",
+        (str(name), kind),
+    ).fetchone()
+    return int(row[0])
+
+
+def _timestamptz(value: object) -> str | None:
+    """A delivery's moment as text PostgreSQL accepts, or
+    None when the delivery carries none. A zero epoch and
+    an empty string are absent — the column stays null,
+    and a later read that needs the moment fails named
+    rather than inventing one."""
+    if value is None or value is False:
+        return None
+    if isinstance(value, (int, float)):
+        if value <= 0:
+            return None
+        return datetime.fromtimestamp(
+            float(value), timezone.utc
+        ).strftime("%Y-%m-%dT%H:%M:%SZ")
+    text = str(value).strip()
+    if not text or text in {"0", "0.0"}:
+        return None
+    return text
+
+
+def upsert_issue(db, repository_id: int, issue: dict, *,
+                 with_labels: bool = True) -> int:
+    """The issue row for one issue record, on its
+    (repository, number) natural key: title, state, and
+    milestone updated in place. The relation columns
+    (``blocked_by``, ``parent_id``) and the claim columns
+    are their own writes' acts and are never clobbered
+    by a state write. Labels, where carried, replace the
+    row's set whole — a delivery states the issue's
+    labels as they stand, not a delta.
+
+    The window moments (GR #1845) land with the state.
+    ``opened_at`` is kept once it stands — a later
+    delivery that omits ``created_at`` does not wipe it.
+    ``closed_at`` follows the delivery: an open issue
+    clears it. ``body`` is written when the delivery
+    carries the key, and left standing when it does not,
+    so a bare ensure does not erase a body already read.
+
+    The record's own ``updated_at`` lands with it
+    (GR #1802), held monotonically — the greatest the
+    write side has seen for the record — so a delivery
+    carrying none, or an older one arriving after a
+    newer, never moves the row's stamp backwards: the
+    catch-up's watermark is read off these stamps, and
+    a stamp that could retreat would unbound the gap
+    it measures."""
+    milestone = (issue.get("milestone") or {}).get("title", "")
+    state = str(issue.get("state", "open"))
+    opened_at = _timestamptz(issue.get("created_at"))
+    closed_at = (
+        None if state == "open" else _timestamptz(issue.get("closed_at"))
+    )
+    body = str(issue.get("body") or "")
+    keep_body = "body" not in issue
+    row = db.execute(
+        "INSERT INTO issues (repository_id, number, title, state,"
+        " milestone, opened_at, closed_at, body, updated_at)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"
+        " ON CONFLICT (repository_id, number) DO UPDATE SET"
+        " title = EXCLUDED.title, state = EXCLUDED.state,"
+        " milestone = EXCLUDED.milestone,"
+        " opened_at = COALESCE(issues.opened_at, EXCLUDED.opened_at),"
+        " closed_at = EXCLUDED.closed_at,"
+        " body = CASE WHEN %s THEN issues.body ELSE EXCLUDED.body END,"
+        " updated_at = GREATEST(issues.updated_at, EXCLUDED.updated_at)"
+        " RETURNING id",
+        (repository_id, int(issue["number"]),
+         str(issue.get("title", "")), state,
+         str(milestone), opened_at, closed_at, body,
+         _stamp(issue.get("updated_at")), keep_body),
+    ).fetchone()
+    issue_id = int(row[0])
+    if with_labels and isinstance(issue.get("labels"), list):
+        db.execute("DELETE FROM issue_labels WHERE issue_id = %s", (issue_id,))
+        for label in issue["labels"]:
+            name = label.get("name") if isinstance(label, dict) else label
+            if name:
+                db.execute(
+                    "INSERT INTO issue_labels (issue_id, label)"
+                    " VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                    (issue_id, str(name)),
+                )
+    return issue_id
+
+
+def _replace_pr_files(db, pull_request_id: int, files: list) -> None:
+    """The pull request's file list, replaced whole. A
+    delivery states the paths as they stand. Each entry
+    is a path string or a mapping carrying ``path`` or
+    ``filename``."""
+    db.execute(
+        "DELETE FROM pull_request_files WHERE pull_request_id = %s",
+        (pull_request_id,),
+    )
+    for item in files:
+        if isinstance(item, dict):
+            path = item.get("path") or item.get("filename")
+        else:
+            path = item
+        if path:
+            db.execute(
+                "INSERT INTO pull_request_files (pull_request_id, path)"
+                " VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                (pull_request_id, str(path)),
+            )
+
+
+def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
+    """The pull request row for one PR record, on its
+    (repository, number) natural key: title, state, and
+    head updated in place; the checks jsonb is the check
+    write's own act and is never clobbered here — with
+    the one exception the head's own movement states
+    (GR #1899): a delivery that moves the row's head
+    turns the check set over, keeping only the facts
+    already attributed to the new head, because the set
+    is one head's runs and a verdict derived over
+    another head's runs is a verdict about nothing that
+    stands. A delivery naming no head states nothing
+    about the head and leaves the standing one.
+
+    The window moments (GR #1845) land with the state.
+    ``opened_at`` is kept once it stands. ``merged_at``
+    follows a delivery that speaks about the merge — a
+    carried ``merged_at``, a nested ``pull_request``
+    object, or a ``merged`` flag — and is left standing
+    when the delivery says nothing about it. An open
+    pull request clears the merge moment. A delivery
+    that carries ``files`` replaces the path list.
+
+    The record's own ``updated_at`` lands with it, held
+    monotonically, on the issue upsert's form
+    (GR #1802)."""
+    nested = pr.get("pull_request")
+    nested = nested if isinstance(nested, dict) else {}
+    merged_at = _timestamptz(pr.get("merged_at")) or _timestamptz(
+        nested.get("merged_at")
+    )
+    speaks_merge = (
+        "merged" in pr or "merged_at" in pr or "merged_at" in nested
+    )
+    merged = bool(pr.get("merged")) or merged_at is not None
+    state = "merged" if merged else str(pr.get("state", "open"))
+    if state == "open":
+        merged_at = None
+    opened_at = _timestamptz(pr.get("created_at"))
+    head = str((pr.get("head") or {}).get("sha", "") or pr.get("head_sha", ""))
+    turnover = None
+    if head:
+        standing = db.execute(
+            "SELECT head, checks FROM pull_requests"
+            " WHERE repository_id = %s AND number = %s",
+            (repository_id, int(pr["number"])),
+        ).fetchone()
+        if standing is not None and standing[0] and standing[0] != head:
+            turnover = {
+                check_name: fact
+                for check_name, fact in (standing[1] or {}).items()
+                if str(fact.get("head_sha") or "") == head
+            }
+    row = db.execute(
+        "INSERT INTO pull_requests (repository_id, number, title, state,"
+        " head, opened_at, merged_at, updated_at)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+        " ON CONFLICT (repository_id, number) DO UPDATE SET"
+        " title = EXCLUDED.title, state = EXCLUDED.state,"
+        " head = CASE WHEN EXCLUDED.head <> '' THEN EXCLUDED.head"
+        " ELSE pull_requests.head END,"
+        " opened_at = COALESCE(pull_requests.opened_at, EXCLUDED.opened_at),"
+        " merged_at = CASE WHEN %s THEN EXCLUDED.merged_at"
+        " ELSE pull_requests.merged_at END,"
+        " updated_at = GREATEST(pull_requests.updated_at,"
+        " EXCLUDED.updated_at)"
+        " RETURNING id",
+        (repository_id, int(pr["number"]), str(pr.get("title", "")),
+         state, head, opened_at, merged_at,
+         _stamp(pr.get("updated_at")), speaks_merge or state == "open"),
+    ).fetchone()
+    pull_request_id = int(row[0])
+    if turnover is not None:
+        db.execute(
+            "UPDATE pull_requests SET checks = %s::jsonb WHERE id = %s",
+            (json.dumps(turnover), pull_request_id),
+        )
+    if isinstance(pr.get("files"), list):
+        _replace_pr_files(db, pull_request_id, pr["files"])
+    return pull_request_id

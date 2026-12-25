@@ -1,0 +1,209 @@
+from __future__ import annotations
+
+"""**The per-surface writers** land the Surface Adapter's
+and Monitor's derivations (GR #1723, GR #1724) and the
+runtime adapter's lifecycle vocabulary — reported and
+observed alike, one writer for the one vocabulary — as
+writes on ``workers`` and ``work_records``:
+
+- ``worker.started`` stands the worker's row open (its
+  parent joined by name where the event names one) and
+  opens the Job — a work_records row — where the event
+  names an issue the domain tracks; a start naming no
+  tracked issue opens no Job, because the Job's item is
+  a foreign key, not a string. The started event's own
+  moment is the Job's natural key with its worker and
+  issue: a redelivered start opens nothing twice.
+- The desk join (GR #1817): where a started event
+  names no parent, the worker's parent is derived
+  from the event's own ``sub_contact`` — the fold's
+  derivation carried into the writer — joining a row
+  already standing under the desk's name; the
+  derivation mints no root and guesses no parent, and
+  it runs at the worker's close as well, so a seat
+  that landed parentless joins its desk when its
+  finish lands. The flat emission form carries no
+  parent field, and a desk join that depends on a
+  field one standing form cannot carry seats no
+  worker that form brings.
+"""
+from .. import claiming, domainwake
+from ..statefold import desk_name
+from .payload import _field, _ts
+from .upsert import ensure_repository, ensure_worker
+from .documents import issue_id_for
+
+
+class WorkerWrites:
+    def worker_event(self, event) -> list[str]:
+        """One lifecycle event from a surface's
+        derivation (the Monitor's, the Adapter's, the
+        runtime adapter's — reported or observed, the one
+        vocabulary), written: the worker's row, its Job,
+        its flag stops. Returns the writes performed."""
+        handler = {
+            "worker.started": self._worker_started,
+            "worker.finished": self._worker_closed,
+            "worker.departed": self._worker_closed,
+            "worker.died": self._worker_closed,
+            "worker.flag_stopped": self._worker_flag_stopped,
+            "worker.flag_cleared": self._worker_flag_cleared,
+        }.get(_field(event, "type"))
+        if handler is None:
+            return []
+        return self._transact(lambda: handler(event))
+
+    def _worker_issue(self, event) -> int | None:
+        """The domain issue one worker event names, or
+        None: the refs' issue_ref ("Repo#N", or "#N"
+        under the event's repo), resolved to the row the
+        GitHub ingress wrote. An untracked issue resolves
+        to nothing — the Job's item is a foreign key, not
+        a string."""
+        refs = _field(event, "refs") or {}
+        ref = str(refs.get("issue_ref") or "")
+        repo = str(_field(event, "repo") or "")
+        number = 0
+        if "#" in ref:
+            head, _, tail = ref.rpartition("#")
+            if head:
+                repo = head
+            if tail.isdigit():
+                number = int(tail)
+        elif ref.isdigit():
+            number = int(ref)
+        if not number and isinstance(refs.get("issue"), int):
+            number = int(refs["issue"])
+        if not repo or not number:
+            return None
+        repo_id = ensure_repository(self.db, repo)
+        return issue_id_for(self.db, repo_id, number)
+
+    def _parent_id(self, event, name: str) -> int | None:
+        """The worker's parent, as one event states it: the
+        refs' parent reference first — the explicit
+        statement, joined by name (and minted where it
+        stands nowhere, as the wrapper's word) — and where
+        the event names none, the desk derived from its
+        sub_contact (:meth:`_desk_parent_id`). Neither
+        stands, no parent: the worker lands as its own
+        root, as it landed before the derivation stood."""
+        refs = _field(event, "refs") or {}
+        parent = str(refs.get("parent") or "")
+        if parent and parent != name:
+            return ensure_worker(self.db, parent)
+        return self._desk_parent_id(event, name)
+
+    def _desk_parent_id(self, event, name: str) -> int | None:
+        """The worker's desk root, derived from the event's
+        own ``sub_contact`` where the event names no parent
+        of its own (GR #1817): the fold's derivation
+        (``statefold.desk_for`` — the event's sub_contact
+        first, a stamp in a retired name read as the
+        standing name through ``desk_name``) carried into
+        the writer, so one derivation judges both layers.
+        The flat emission form carries no parent field;
+        every publication carries its desk, and the desk
+        join must not depend on the field one standing
+        form cannot carry.
+
+        The join is to a row already standing under the
+        canonicalized name, and to no other: the derivation
+        mints no root and guesses no parent. A sub_contact
+        naming no standing row — a serve-stamped publisher
+        identity with no root under it, a desk with no
+        root yet — derives nothing, and the worker lands
+        parentless as it landed before this cure, the gap
+        standing named on GR #1817's face."""
+        desk = desk_name(str(_field(event, "sub_contact") or ""))
+        if not desk or desk == name:
+            return None
+        row = self.db.execute(
+            "SELECT id FROM workers WHERE name = %s ORDER BY id LIMIT 1",
+            (desk,),
+        ).fetchone()
+        return int(row[0]) if row is not None else None
+
+    def _worker_started(self, event) -> list[str]:
+        name = str(_field(event, "worker") or "")
+        if not name:
+            return []
+        refs = _field(event, "refs") or {}
+        parent_id = self._parent_id(event, name)
+        row = self.db.execute(
+            "SELECT id FROM workers WHERE name = %s ORDER BY id LIMIT 1",
+            (name,),
+        ).fetchone()
+        item = str(refs.get("issue_ref") or _field(event, "label") or "")
+        if row is None:
+            worker_id = int(self.db.execute(
+                "INSERT INTO workers (name, standing, current_item, parent_id)"
+                " VALUES (%s, 'open', %s, %s) RETURNING id",
+                (name, item or None, parent_id),
+            ).fetchone()[0])
+        else:
+            worker_id = int(row[0])
+            self.db.execute(
+                "UPDATE workers SET standing = 'open', current_item = %s,"
+                " parent_id = COALESCE(parent_id, %s) WHERE id = %s",
+                (item or None, parent_id, worker_id),
+            )
+        writes = ["worker.opened"]
+        self._note("workers", worker_id, name)
+        issue_id = self._worker_issue(event)
+        if issue_id is not None:
+            started = _ts(float(_field(event, "occurred_at") or 0.0))
+            standing = self.db.execute(
+                "SELECT id FROM work_records WHERE worker_id = %s"
+                " AND issue_id = %s AND started_at = %s",
+                (worker_id, issue_id, started),
+            ).fetchone()
+            if standing is None:
+                job_id = int(self.db.execute(
+                    "INSERT INTO work_records"
+                    " (worker_id, issue_id, desk, door, started_at)"
+                    " VALUES (%s, %s, %s, %s, %s) RETURNING id",
+                    (worker_id, issue_id,
+                     str(_field(event, "sub_contact") or ""),
+                     str(_field(event, "door") or ""), started),
+                ).fetchone()[0])
+                self._note("work_records", job_id, name)
+                writes.append("work_record.opened")
+        return writes
+
+    def _worker_closed(self, event) -> list[str]:
+        name = str(_field(event, "worker") or "")
+        if not name:
+            return []
+        worker_id = ensure_worker(self.db, name)
+        self.db.execute(
+            "UPDATE workers SET standing = 'finished', current_item = NULL,"
+            " parent_id = COALESCE(parent_id, %s) WHERE id = %s",
+            (self._parent_id(event, name), worker_id),
+        )
+        writes = ["worker.finished"]
+        self._note("workers", worker_id, name)
+        refs = _field(event, "refs") or {}
+        kind = str(_field(event, "type"))
+        outcome = {"worker.finished": "finished",
+                   "worker.departed": "departed",
+                   "worker.died": "died"}[kind]
+        at = float(_field(event, "occurred_at") or 0.0)
+        writes.extend(self._close_job(
+            worker_id, name, self._worker_issue(event), outcome, at,
+            str(refs.get("proof_ref") or "")))
+        writes.extend(self._claims_cleared_at_close(worker_id, name, at))
+        if kind == "worker.died":
+            # The wake surface's stopped class (GR
+            # #1855): a reported death lands the died
+            # standing here, and its wake row lands in
+            # the same transaction.
+            wake_id = domainwake.record_wake(
+                self.db, domainwake.KIND_WORKER_STOPPED,
+                f"{name} stands died",
+                worker_id=worker_id,
+                refs={"form": "reported",
+                      "door": str(_field(event, "door") or "")})
+            self._note_wake(wake_id, name)
+            writes.append("wake.worker-stopped")
+        return writes

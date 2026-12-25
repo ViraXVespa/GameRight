@@ -9,7 +9,7 @@ DepthDriver, WhatDwellsBelow, and GameRight — into the journal as
   subscribed set explicitly includes ``issue_comment`` and
   pull-request review comments, not only issue and PR state changes.
 - **Polling as reconciliation fallback only.** The poller derives
-  movement by diffing board snapshots read through ``sources.py``'s
+  movement by diffing board snapshots read through ``sources/``'s
   ``GitHubSource`` protocol — for webhook deliveries that were
   missed, and for the transitions webhooks do not carry (a PR
   turning conflicted, a check rollup settling). It is the fallback
@@ -46,7 +46,7 @@ comment still fires once. ``claim.released`` is derived on both
 derivations — a released claim is movement, not an absence.
 
 CI state comes from the PR's check rollup, read by the poller
-through the record's ``checks`` word (``sources.py``'s vocabulary:
+through the record's ``checks`` word (``sources/``'s vocabulary:
 success / failure / pending / none). Transitions into failure fire
 ``ci.red``; into success, ``ci.green``. A conflicted PR carries
 its checks state in its event, and a conflicted PR whose rollup
@@ -69,7 +69,7 @@ nothing, so the green's silence is by addressing, not
 by absence.
 
 Conformance notes (the ruling's execution, 2026-12-17): the poll
-path consumes ``sources.py``'s records (``IssueRecord``,
+path consumes ``sources/``'s records (``IssueRecord``,
 ``PRRecord``, ``CommentRecord``) through the ``GitHubSource``
 protocol, so the fixture board drives the adapter exactly as the
 live source does. ``PRRecord`` carries the rollup as a word, not a
@@ -78,9 +78,9 @@ states it — the zero case above; other CI events carry the
 rollup word as ``refs["checks_state"]``. The records carry no
 html_url, so poll-path refs name the issue/PR number without a
 URL; webhook refs keep the payload's. The module's live source
-(``GhCliSource``) returns ``sources.py`` records and populates the
+(``GhCliSource``) returns ``sources/`` records and populates the
 fields the derivations read — mergeable, the checks word, review
-comments — which ``sources.py``'s own ``GhGitHubSource`` leaves
+comments — which ``sources/``'s own ``GhGitHubSource`` leaves
 unset at this writing; the overlap is named on #952 for the desk
 and the spine seat to settle, and this source retires into theirs
 when it populates fully.
@@ -202,7 +202,7 @@ class Sink(Protocol):
 
 # ----------------------------------------------------------------
 # Comment derivation — one shape for both paths. The webhook path
-# feeds it payload records; the poll path feeds it sources.py
+# feeds it payload records; the poll path feeds it sources/
 # CommentRecords. The events are the face's either way.
 # ----------------------------------------------------------------
 
@@ -285,7 +285,7 @@ def _comment_events(
                 break
         if not claimed and parse_claim(body or "") is not None:
             # The §4.1 claim record is the shipped convention (the
-            # spine's conventions.py): on a comment board, a comment
+            # spine's conventions/): on a comment board, a comment
             # carrying a claim record IS a claim — the /claim marker
             # is the board's shorthand, not the only form. Keyed as
             # the marker form keys it, so a comment that somehow

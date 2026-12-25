@@ -202,7 +202,7 @@ whose face names its bar stands — a carried wait in the
 board's own terms (the #941 form after the desk's cure).
 
 **Compute and apply are separate, stated acts.** This
-module computes; the command (commands.py) reports the plan by
+module computes; the command (commands/) reports the plan by
 default and applies it only under ``--apply``: the reconcile
 set's label removals and act records, and the label/link
 flags posted on their faces. Each posted flag carries a

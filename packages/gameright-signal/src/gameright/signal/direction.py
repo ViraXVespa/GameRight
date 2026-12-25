@@ -4,7 +4,7 @@ One construction for the Author's direction, shared by every
 door that records one — the publish command's journal and
 endpoint paths, and a deployment's poller carrying its desks'
 emit records — so a direction keys and reads identically
-however it arrived. The envelope (``envelope.py``) names
+however it arrived. The envelope (``envelope/``) names
 and enforces the form; this module states the record's own
 shapes:
 

@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/staffing.py"
+  },
+  "after": [
+    "2b75606e0340fa1239377124fa2ce28f39f8f4b5ef6ca52bcebb398d615c0eb4"
+  ],
+  "entry": null
+}

@@ -1,5 +1,5 @@
 """The GitHub adapter's live source (github_live): gh reads
-in sources.py records, populating the derivation fields."""
+in sources/ records, populating the derivation fields."""
 from githubadapterkit import *  # noqa: F401,F403
 import unittest
 
@@ -9,7 +9,7 @@ NOW = ga.parse_ts("2026-12-17T06:00:00Z")
 
 class GhCliSourceTest(unittest.TestCase):
     """The live source's mapping, over a fake `gh` runner: records
-    out, in sources.py's shapes, with the fields the derivations
+    out, in sources/'s shapes, with the fields the derivations
     read populated. The board reads are the REST list endpoints
     (GR #957's cure); the derivation fields arrive by the per-PR
     enrichment read, bounded to open PRs and recent merges."""

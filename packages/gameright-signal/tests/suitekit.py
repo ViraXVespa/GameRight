@@ -56,7 +56,7 @@ OBSERVED_BUDGET = 60.0
 
 class _SnapshotQueueView:
     """The router's queue read (§3.7's timers) over the queue
-    fixture's current snapshot, in sources.py record shape."""
+    fixture's current snapshot, in sources/ record shape."""
 
     def __init__(self, source: DictQueueSource):
         self._source = source
