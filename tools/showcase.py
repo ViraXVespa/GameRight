@@ -9334,7 +9334,7 @@ function domainToRecord(state, data) {
       // The worker's own statement of its work in hand, in
       // the key's form (Repo#number): the item it names
       // stands where the corpus carries it.
-      const m = /^(.+)#(\d+)$/.exec(w.current_item);
+      const m = /^(.+)#(\\d+)$/.exec(w.current_item);
       if (m) {
         const num = Number(m[2]);
         const irow = (state.issues || []).find(i =>
