@@ -1195,9 +1195,9 @@ class SetupActPostgresTests(unittest.TestCase):
         with mock.patch.object(domaininit, "GhCorpusFetcher",
                                no_fetcher), \
             mock.patch.object(
-                commands, "serve_domain",
+                commands.setup, "serve_domain",
                 lambda *a, **k: served.append((a, k))), \
-            mock.patch.object(commands, "serve",
+            mock.patch.object(commands.setup, "serve",
                               lambda *a, **k: served.append("journal")):
             out = io.StringIO()
             with redirect_stdout(out):
