@@ -37,7 +37,7 @@ are imported lazily, per command, through ``_load_imglib``: an
 installed imglib wins; otherwise this checkout's
 ``packages/gameright-img/src`` — the src root this very module lives
 under, which carries the library beside the surface — is put on the
-path (the bridge-test convention in tests/test_gameright_img_package.py).
+path (the bridge-test convention of the root package tests).
 When the package or a dep is absent the command FAILs in plain words
 naming what is missing and the install command — never a traceback,
 never a silent skip.

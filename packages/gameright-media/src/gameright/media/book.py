@@ -1,6 +1,6 @@
 """``gameright media book``: the panel-book composer — piece 2
 of the panel-book package (issue #379), the generalisation of
-the Video A novel build's ``compose.py``. It paginates a book's
+the Video A novel build's composer script. It paginates a book's
 panels into comic pages and a PDF, and writes the shared data
 model (``gameright.media.panelbook``) back out in the strict
 shapes ``media animatic`` consumes, so a book flows

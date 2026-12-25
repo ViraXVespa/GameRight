@@ -127,7 +127,7 @@ class ExportAtomicityTests(TreeCase):
         exe = make_project(
             self.root, FAKE_GODOT_BLOCKING.replace("MARKER", repr(str(marker)))
         )
-        driver = harness / "driver.py"
+        driver = harness / "export_driver.py"
         driver.write_text(_EXPORT_DRIVER, encoding="utf-8")
         godot_src = str(Path(__file__).resolve().parents[1] / "src")
         core_src = str(Path(__file__).resolve().parents[2] / "gameright-core" / "src")
