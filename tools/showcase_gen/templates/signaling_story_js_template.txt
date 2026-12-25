@@ -1,0 +1,85 @@
+<script>
+(function () {
+  var NOTES = /*__NOTES__*/;
+  var panel = document.getElementById("note-panel");
+  var openFor = null;
+  function setExpanded(btn, value) {
+    if (btn && btn.hasAttribute("aria-expanded")) {
+      btn.setAttribute("aria-expanded", value);
+    }
+  }
+  function close() {
+    panel.classList.remove("open");
+    panel.hidden = true;
+    setExpanded(openFor, "false");
+    openFor = null;
+  }
+  function place(btn) {
+    panel.hidden = false;
+    var r = btn.getBoundingClientRect();
+    var w = Math.min(304, window.innerWidth - 24);
+    var left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12));
+    panel.style.left = left + "px";
+    panel.style.top = (r.bottom + 8) + "px";
+    panel.classList.remove("open");
+    void panel.offsetWidth;
+    panel.classList.add("open");
+    if (r.bottom + 8 + panel.offsetHeight > window.innerHeight - 12) {
+      panel.style.top = Math.max(12, r.top - panel.offsetHeight - 8) + "px";
+    }
+    openFor = btn;
+  }
+  function open(btn) {
+    if (openFor === btn) { close(); return; }
+    var noteKey = btn.getAttribute("data-note");
+    if (noteKey) {
+      var n = NOTES[noteKey];
+      if (!n) { return; }
+      panel.innerHTML = "";
+      var k = document.createElement("span");
+      k.className = "note-kicker";
+      k.textContent = n.kicker;
+      panel.appendChild(k);
+      panel.appendChild(document.createTextNode(n.text));
+      setExpanded(openFor, "false");
+      place(btn);
+      setExpanded(btn, "true");
+      return;
+    }
+    var src = null;
+    var refKey = btn.getAttribute("data-ref");
+    var termKey = btn.getAttribute("data-term");
+    if (refKey) { src = document.getElementById("ref-" + refKey); }
+    if (!src && termKey) { src = document.getElementById("term-" + termKey); }
+    if (!src) { return; }
+    setExpanded(openFor, "false");
+    panel.innerHTML = "";
+    Array.prototype.forEach.call(src.childNodes, function (node) {
+      panel.appendChild(node.cloneNode(true));
+    });
+    place(btn);
+    setExpanded(btn, "true");
+  }
+  document.querySelectorAll(".note-btn, .ref-btn, span.term").forEach(function (btn) {
+    btn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      open(btn);
+    });
+    if (btn.tagName === "SPAN") {
+      btn.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          open(btn);
+        }
+      });
+    }
+  });
+  document.addEventListener("click", function (ev) {
+    if (openFor && !panel.contains(ev.target)) { close(); }
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") { close(); }
+  });
+})();
+</script>
