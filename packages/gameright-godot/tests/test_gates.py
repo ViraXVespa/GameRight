@@ -543,7 +543,7 @@ class WarnscanDeadRunTests(unittest.TestCase):
 
     def _scan(self, **kw):
         dead = GodotRun(1, False, 3, "", "")
-        with mock.patch.object(gates_mod, "_run_godot", return_value=dead):
+        with mock.patch.object(gates_mod.runner, "_run_godot", return_value=dead):
             return warnscan(self.root, godot=self.fake_exe, timeout=10, **kw)
 
     def test_dead_import_run_fails_without_baseline(self):
@@ -591,7 +591,7 @@ class WarnscanScopedBaselineTests(unittest.TestCase):
                 return GodotRun(0, False, 1, import_text, "")
             return GodotRun(boot_exit, False, 1, boot_text, "")
 
-        with mock.patch.object(gates_mod, "_run_godot", side_effect=fake_run):
+        with mock.patch.object(gates_mod.runner, "_run_godot", side_effect=fake_run):
             return warnscan(root, godot=self.fake_exe, timeout=10, **kw)
 
     def _save(self, root, **scan_kw):
@@ -795,13 +795,13 @@ class WarnscanRunSelectionTests(unittest.TestCase):
             calls.append(argv)
             return results.pop(0)
 
-        with mock.patch.object(gates_mod, "_run_godot", side_effect=fake_run):
+        with mock.patch.object(gates_mod.runner, "_run_godot", side_effect=fake_run):
             found = warnscan(root, godot=self.fake_exe, timeout=10, **kw)
         return found, calls
 
     def _no_run_scan(self, root, **kw):
         with mock.patch.object(
-            gates_mod, "_run_godot", side_effect=AssertionError("ran Godot")
+            gates_mod.runner, "_run_godot", side_effect=AssertionError("ran Godot")
         ):
             return warnscan(root, godot=self.fake_exe, timeout=10, **kw)
 
