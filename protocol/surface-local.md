@@ -1,0 +1,22 @@
+# Local / Build surface path
+
+Status: protocol
+Read when: starting or resuming a Local / CLI implementation session that can write the checkout
+
+The agent implements the requested work. Vira owns design and scope.
+Inside a settled design an agent decides freely; anything unsettled is asked first and waits for the answer.
+
+Work in the Vira-opened worktree, never on `main`, and never force-push. Platform permissions and secret protections always apply.
+
+## Start or resume
+
+1. If the first message says a gather already refined the packet, do not run `gameright slice start`. First turn: read the named task file whole (when named) and run `gameright slice expand --all` (do not page it or file-read `session-context.md`).
+2. Otherwise run the `gameright slice start` command the first message names before any other read or memory lookup. If `slice start` refuses because this is not a slice worktree, stop and report; do not improvise a replacement checkout.
+3. Read `protocol/worker.md` and `protocol/slice-cycle.md` for shared law, context breaks, verification, and finish. Use `protocol/handoff.md` for survey handoffs and unit queues.
+4. Only Vira launches implementation sessions (`gameright slice open`). Never fork or launch a second implementation session, and never edit the main checkout.
+
+## Work and finish
+
+- Follow `protocol/slice-cycle.md` for Gather/Understand, Prepare/Implement, mandatory planned compact stops, Permissions/Questions, Verify, and Finish.
+- Keep `session-plan.md` current as facts land; change the index and Approach only via `gameright slice adjust`. Read run logs via `gameright look summary JOB`, never by opening `_logs/`.
+- Commit with `gameright slice commit` (which checks for a passing gate newer than edits and never pushes), then push with plain `git push` to the slice branch when authorized. Report outcomes, commands, rough edges, and evidence, then stop.
