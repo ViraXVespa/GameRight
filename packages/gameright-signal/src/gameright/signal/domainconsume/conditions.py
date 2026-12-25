@@ -1,0 +1,101 @@
+from __future__ import annotations
+from .. import (claiming, domainassign, domainorder,
+               domainshadow, domainwake)
+
+
+class ConditionFiring:
+    def _fire_conditions(self, result):
+        rows = self._rows(
+            "SELECT condition, \"table\", row_id, key,"
+            " ground, since FROM standing_conditions"
+            " WHERE condition IN ('heavy-job-overrun',"
+            " 'census-disagreement', 'quiet-seat-residue')"
+            " ORDER BY condition, row_id")
+        instances = [dict(row) for row in rows]
+        counts = self._row(
+            "SELECT (SELECT count(*) FROM"
+            " presentation_workers) AS composed,"
+            " (SELECT count(*) FROM"
+            " standing_current_workers) AS standing,"
+            " (SELECT max(generation) FROM"
+            " presentation_refreshes) AS generation,"
+            " (SELECT max(refreshed_at) FROM"
+            " presentation_refreshes) AS refreshed,"
+            " ((SELECT max(refreshed_at) FROM"
+            " presentation_refreshes) < clock_timestamp()"
+            " - interval '300 seconds') AS past_bound")
+        if (counts is not None and counts["past_bound"]
+                and counts["composed"] != counts["standing"]):
+            # The census condition's count form (GR
+            # #1946), evaluated by the pass: the view
+            # stands before the prepared panels in the
+            # read layer's standing order, so the count
+            # comparison — composed panel against the
+            # standing set it prepares — is the pass's
+            # to make, past the same freshness bound.
+            instances.append({
+                "condition": "census-disagreement",
+                "table": "presentation_state",
+                "row_id": int(counts["generation"] or 0),
+                "key": "presentation-workers",
+                "ground": (
+                    f"the composed workers panel carries "
+                    f"{counts['composed']} rows; the standing"
+                    f" set carries {counts['standing']} — the"
+                    f" composition disagrees with the"
+                    f" database"),
+                "since": counts["refreshed"],
+            })
+        for instance in instances:
+            since = instance["since"]
+            since_iso = (since.isoformat()
+                         if since is not None else "")
+            if instance["key"] == "presentation":
+                # The freshness instance is the stale
+                # composition itself: movements landing
+                # behind it do not make it a new
+                # instance, or a dead refresher under an
+                # active house would fire per movement.
+                instance_key = f"generation:{instance['row_id']}"
+            elif instance["key"] == "presentation-workers":
+                instance_key = f"generation:{instance['row_id']}"
+            else:
+                instance_key = since_iso
+            already = self._row(
+                "SELECT id FROM wake_entries"
+                " WHERE kind = %s AND subject = %s"
+                " AND refs ->> 'condition' = %s"
+                " AND refs ->> 'instance' = %s",
+                (domainwake.KIND_STANDING_CONDITION,
+                 instance["key"], instance["condition"],
+                 instance_key))
+            if already is not None:
+                continue
+            worker_id = None
+            if instance["table"] == "workers":
+                worker_id = int(instance["row_id"])
+            elif instance["table"] == "resource_queue":
+                holder = self._row(
+                    "SELECT worker_id FROM resource_queue"
+                    " WHERE id = %s",
+                    (int(instance["row_id"]),))
+                if holder is not None:
+                    worker_id = holder["worker_id"]
+            refs = {
+                "condition": instance["condition"],
+                "table": instance["table"],
+                "row_id": int(instance["row_id"]),
+                "instance": instance_key,
+                "since": since_iso,
+                "ground": instance["ground"],
+            }
+            wake_id = domainwake.record_wake(
+                self.db, domainwake.KIND_STANDING_CONDITION,
+                instance["key"], worker_id=worker_id,
+                refs=refs)
+            self.db.execute(
+                "SELECT pg_notify(%s, %s)",
+                (domainwake.WAKE_CHANNEL,
+                 domainwake.wake_payload(
+                     wake_id, instance["key"])))
+            result.fired.append(instance["key"])
