@@ -65,3 +65,16 @@ game content, not a generic gate. The dupes/unused hygiene checks
 the demo carried as read-only reports have landed as the godot-qa
 kit folded into this toolset — see "The godot-qa kit" at the end
 of this page. (The lint writers are the next section.)
+
+## `gameright prove release`: the release-mode proof
+
+The demo's gate release returns as `prove release`. `--config FILE` names a
+JSON config: `preset` (optional export preset, exported from the copy with
+`--export-release`), `drive` (optional drive script added as an autoload in
+the copy only), `args` (extra launch arguments), `marker` (output text the
+run must print) and `timeout` (seconds, default 240). The run passes when
+Godot exits 0, the marker appears and no script error is printed.
+
+Everything runs on a scratch copy; the caller's tree is never edited.
+Without a config, or without a Godot binary (`--godot`, `$GODOT_BIN`, PATH),
+it fails plainly and says nothing was run.

@@ -82,3 +82,19 @@ def register_chunk_finish(registry: Registry) -> None:
             ),
         )
     )
+
+
+def register_release(registry: Registry) -> None:
+    registry.register(
+        Command(
+            name="release",
+            group="prove",
+            help="Release-mode proof (restored from the demo's gate release): on a scratch copy of the tree, optionally export the configured release preset, launch Godot with the configured drive script and extra arguments, and pass only when the run exits 0, prints the expected marker and shows no script error. The caller's tree is never edited. Without Godot or config it fails plainly.",
+            handler="gameright.godot.release.cmd:release_cmd",
+            args=(
+                prove_root,
+                Arg("config", help="JSON config: preset, drive, args, marker, timeout."),
+                Arg("godot", help="Godot binary (default: $GODOT_BIN, PATH, or the pinned install)."),
+            ),
+        )
+    )

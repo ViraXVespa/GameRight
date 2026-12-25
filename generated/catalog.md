@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 237 commands · sha256: ede41351fe7df98581e05f6fcbd3e6dc77a9141aab0087a44fc1e9a03ed2df89
+Producer: gameright 0.3.9 · registry: 238 commands · sha256: bb348dbed443274fc5c556daad5880b394fac1b464516e1c6fdaba8c7bb649ce
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -448,6 +448,16 @@ Arguments:
 - `--main` (option, str) — The main-side ref the span's other count is read against (default: origin/main). The verdict does not rest on it.
 - `--timeout` (option, int, default 120) — Seconds allowed per selftest when selftests are selected (default 120).
 - `--gates` (flag) — Also run the Godot-runtime gate gd-load over the changed scripts.
+
+### `gameright prove release`
+
+Release-mode proof (restored from the demo's gate release): on a scratch copy of the tree, optionally export the configured release preset, launch Godot with the configured drive script and extra arguments, and pass only when the run exits 0, prints the expected marker and shows no script error. The caller's tree is never edited. Without Godot or config it fails plainly.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--config` (option, str) — JSON config: preset, drive, args, marker, timeout.
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, PATH, or the pinned install).
 
 ### `gameright prove script-cap`
 

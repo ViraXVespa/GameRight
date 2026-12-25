@@ -159,6 +159,7 @@ ACCESS: dict[str, object] = {
     "prove format": "read",
     "prove gd-load": "read",
     "prove import": "read",
+    "prove release": "read",  # runs on a scratch copy; the caller's tree is never edited
     "prove load-audit": "read",  # audits a session log of reads before its first ask; reads only
     "prove load-graph": "read",
     "prove mcp-parity": "read",  # judges this install's registry and the server over it; writes nothing

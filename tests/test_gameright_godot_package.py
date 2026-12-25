@@ -63,7 +63,7 @@ assert ids == [
     "lint about", "lint blanks", "lint hostify", "lint move", "lint requal", "lint split",
     "look facade", "look scenes", "look scripts",
     "prove build", "prove chunk-finish", "prove deps", "prove dupes", "prove extract", "prove format", "prove gd-load",
-    "prove import", "prove script-cap", "prove smoke", "prove chunk-finish", "prove style", "prove unused",
+    "prove import", "prove release", "prove script-cap", "prove smoke", "prove chunk-finish", "prove style", "prove unused",
     "prove warnscan", "setup about", "setup ci", "setup consolidate", "setup generate", "setup hooks", "setup install-check", "setup merge-driver", "setup pretool", "setup proof", "setup starter",
     "setup verify",
     "ship about", "ship check", "ship export", "ship mips",
