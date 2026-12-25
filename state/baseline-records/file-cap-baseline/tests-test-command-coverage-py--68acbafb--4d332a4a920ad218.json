@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "tests/test_command_coverage.py"
+  },
+  "after": [
+    "a4066e4cef18fbc6d788bf2ca3064161339176c437bc0e914b7df82e5bd6dace"
+  ],
+  "entry": {
+    "path": "tests/test_command_coverage.py",
+    "bytes": 11033,
+    "raises": [
+      {
+        "from": null,
+        "to": 11012,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      },
+      {
+        "from": 11012,
+        "to": 11033,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

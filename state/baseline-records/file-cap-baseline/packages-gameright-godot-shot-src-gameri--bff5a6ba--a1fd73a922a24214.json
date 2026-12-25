@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-godot-shot/src/gameright/godot_shot/flows.py"
+  },
+  "after": [
+    "fa46e82d4a0d8120f92e76210d8ab9e85ab11f671a0b8d24c0555aa02f6a0503"
+  ],
+  "entry": null
+}

@@ -199,11 +199,11 @@ pip install -e packages/gameright-godot-shot     # or PYTHONPATH=packages/gameri
 python3 -m unittest discover -s packages/gameright-godot-shot/tests
 ```
 
-- `test_shot.py` — the PNG codec, the pure builders (diff, crop,
+- `test_shot_*.py` — the PNG codec, the pure builders (diff, crop,
   inspect, flows, gaps, bake check), and the capture plumbing —
   including the tests that pin the `--gameright-shot-*` spellings
   `capture_argv` emits.
-- `test_shot2.py` — the second half of the monolith's suite: zoom
+- `test_shot2_*.py` — the second half of the monolith's suite: zoom
   and OCR analysis, the review staging, show sheets, the movie
   composition and marks, the fullmap stitch, textsize tables, and
   the tutorial manifest checks.
