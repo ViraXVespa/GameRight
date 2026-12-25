@@ -95,7 +95,8 @@ class DomainWakeShapeTests(unittest.TestCase):
         self.assertEqual(
             set(domainwake.KINDS),
             {"blocker-card", "outside-pr", "worker-stopped",
-             "seat-unrefilled", "grouping-discharged"},
+             "seat-unrefilled", "grouping-discharged",
+             "standing-condition"},
         )
 
 

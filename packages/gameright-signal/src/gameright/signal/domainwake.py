@@ -117,12 +117,14 @@ KIND_OUTSIDE_PR = "outside-pr"
 KIND_WORKER_STOPPED = "worker-stopped"
 KIND_SEAT_UNREFILLED = "seat-unrefilled"
 KIND_GROUPING_DISCHARGED = "grouping-discharged"
+KIND_STANDING_CONDITION = "standing-condition"
 KINDS = (
     KIND_BLOCKER_CARD,
     KIND_OUTSIDE_PR,
     KIND_WORKER_STOPPED,
     KIND_SEAT_UNREFILLED,
     KIND_GROUPING_DISCHARGED,
+    KIND_STANDING_CONDITION,
 )
 
 #: The dispositions a row can end in.
