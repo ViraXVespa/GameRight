@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 236 commands · sha256: 9c47ca890326c25bf20aa0f904071fddcd7e3dd277093491da552add57f94867
+Producer: gameright 0.3.9 · registry: 237 commands · sha256: ede41351fe7df98581e05f6fcbd3e6dc77a9141aab0087a44fc1e9a03ed2df89
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -686,6 +686,16 @@ Arguments:
 - `--box` (option, str, required) — Region to crop: X,Y,W,H in pixels.
 - `--zoom` (option, int, default 2) — Whole-number enlargement (default 2, max 16).
 - `--out` (option, str) — Output PNG (default: <name>.crop.png beside the source).
+
+### `gameright shot curve`
+
+Playtest curve (restored from the demo's perf curve): reads run records from a SQLite playtest db and prints the floor/cycle, weapon/skill, weapon/floor and combat-affix slices plus the level-gap histogram. Table, column, stat and weapon names come from a JSON config; the db path from the config or --db. Reads only.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
+- `--config` (option, str) — JSON config naming the db, table, body column, field names, death values, weapon skills and combat stats.
+- `--db` (option, str) — SQLite playtest db; overrides the config's db.
 
 ### `gameright shot diff`
 

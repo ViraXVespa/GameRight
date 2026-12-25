@@ -201,6 +201,7 @@ ACCESS: dict[str, object] = {
     "shot review": "write",
     "shot show": "write",
     "shot textsize": lambda a: bool(_value(a, "out")) or not _value(a, "from_dir"),
+    "shot curve": "read",  # reads a playtest db; reads only
     "shot timeline": lambda a: not (_flag(a, "list") or _flag(a, "dry_run")),
     "shot tutorial": lambda a: _flag(a, "run"),
     "shot zoom": "write",

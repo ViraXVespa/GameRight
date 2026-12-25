@@ -523,6 +523,11 @@
     "shot textsize": {
       "produces": "A per-screen table of on-screen text sizes in CSS px for each viewport; --gate fails any gated viewport with under-floor text."
     },
+    "shot curve": {
+      "produces": "A playtest curve read from a SQLite playtest db: floor/cycle, weapon/skill, weapon/floor and combat-affix slices plus the level-gap histogram, with names from a config.",
+      "package": "gameright-godot-shot",
+      "docs": "docs/godot-shot.md"
+    },
     "shot timeline": {
       "produces": "Records a declared timeline stage's frames with the movie maker, checks them against the declaration (count, size, no errors), writes a per-frame sha256 manifest beside them, and encodes the MP4."
     },

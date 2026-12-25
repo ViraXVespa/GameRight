@@ -3,6 +3,7 @@ from gameright.core.registry import Arg, Command, Registry
 from .review import _register_about, _register_record, _register_review
 from .flows import _register_bake_check, _register_flows, _register_gaps
 from .capture import _register_capture, _register_flow
+from .curve import register_curve
 from .images import _register_crop, _register_diff, _register_inspect, _register_ocr, _register_show, _register_zoom
 
 
@@ -21,3 +22,4 @@ def register(registry: Registry) -> None:
     _register_show(registry)
     _register_bake_check(registry)
     _register_about(registry)
+    register_curve(registry)
