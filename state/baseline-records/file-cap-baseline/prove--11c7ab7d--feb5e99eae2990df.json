@@ -9,7 +9,7 @@
   ],
   "entry": {
     "component": "prove",
-    "bytes": 1655435,
+    "bytes": 1655448,
     "raises": [
       {
         "from": null,
@@ -37,7 +37,7 @@
       },
       {
         "from": 1564848,
-        "to": 1655435,
+        "to": 1655448,
         "reason": "the split into packages adds each piece's own imports and facade lines",
         "issue": "#1942"
       }
