@@ -207,7 +207,7 @@ class WatchDriverSpecimens(unittest.TestCase):
             "GITHUB_STEP_SUMMARY": str(tmp / "summary.md"),
             "DISPATCH_PR": "",
         })
-        path = tmp / "driver.py"
+        path = tmp / "watch_driver.py"
         path.write_text(
             extract_driver(
                 (WORKFLOWS / "watch-reconcile.yml").read_text(encoding="utf-8")
