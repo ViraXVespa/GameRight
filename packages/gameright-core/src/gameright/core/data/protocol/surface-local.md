@@ -1,6 +1,6 @@
 # Local / Build surface path
 
-Status: protocol
+Status: settled
 Read when: starting or resuming a Local / CLI implementation session that can write the checkout
 
 The agent implements the requested work. {{owner}} owns design and scope.

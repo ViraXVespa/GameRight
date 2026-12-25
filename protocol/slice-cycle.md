@@ -1,6 +1,6 @@
 # Slice job cycle
 
-Status: protocol
+Status: settled
 Read when: any surface understands, implements, verifies, or finishes a slice or job
 
 The agent implements the requested work. Vira owns design and scope.
@@ -14,7 +14,7 @@ A **slice** is an Vira-opened worktree/session; a **unit** is one piece of its t
 - **Approach is a hypothesis.** If the Approach disagrees with the inlined code, trust the code, update the Approach with `gameright slice adjust approach`, then edit.
 - **No re-reads.** Do not re-read a core body the packet already holds. A symbol the packet lacks is one lookup of that symbol plus `gameright slice adjust` (`add-func`, `add-doc`, `add-file`, or `promote`) in the same turn; do not re-read the packet that turn. Open a candidate on demand (`gameright slice expand --only ID`) plus `promote` in that turn.
 - **Kept record vs index.** Change the index below `<!-- gathered -->` and the Approach only via `gameright slice adjust`. Update the kept heads as facts land: Outcome (one measurable line), Open questions (unanswered only), Changed files (edited paths), Latest results (replaced, not appended: decision, next action, result/log paths, running job id). Never paste a transcript of files read.
-- **Summaries only.** Read a run's RESULT via `gameright look summary JOB`; never open `_logs/` directly. `gameright look changed` is for earlier work, not an untouched first unit. Read `protocol/worker.md` once if task docs are missing.
+- **Summaries only.** Read a run's RESULT via `gameright look summary JOB`; never open `_logs/` directly. `gameright look changed` is for earlier work, not an untouched first unit. Read the shared worker protocol once if task docs are missing.
 - **Cause before fix.** For a bug or performance miss, separate reproduction from evidence of its cause. If the cause is unknown, instrument first.
 - **Q0.** An answered task needs no repeated opening questionnaire. Ask only for missing look, reference, or bounds, or a discovery that changes an earlier answer. Do not capture unrelated screens or read another session's memory inbox.
 

@@ -352,10 +352,14 @@
       "produces": "Checks design/routes.yaml against the design docs both ways — routed docs exist, design docs are routed — and lists every mismatch it finds."
     },
     "prove mcp-parity": {
-      "examples": ["prove-mcp-parity"]
+      "examples": [
+        "prove-mcp-parity"
+      ]
     },
     "prove word-ban": {
-      "examples": ["prove-word-ban"]
+      "examples": [
+        "prove-word-ban"
+      ]
     },
     "prove prove": {
       "produces": "Reads the change set, names the checks it picked and why, runs them, and ends in one verdict for the whole diff."
@@ -531,7 +535,9 @@
       "produces": "The GitHub access token's standing read (GR #1586): the host's access classified from gh auth status plus one bounded read per watched repo — standing (account named, watched repos read back), absent (no gh, or no authentication standing), rejected (GitHub refuses the read), or cannot-read naming the repo (absent there, or scoped under the watched set). The token component's verification act; the token's value is never read — the account login is the most it names.",
       "example": "gameright signal gh-access --deployment ./signaling"
     },
-    "signal capture-review": {"produces": "The signaling page's review capture set, taken in one run at the Author's screen target: the scene at its three standing depths, a worker's flyout, the monitor panel standing and expanded, and every trigger card in census order — each capture stamped with the build it was taken from, in one folder under the set's name, with a manifest naming what the set holds."},
+    "signal capture-review": {
+      "produces": "The signaling page's review capture set, taken in one run at the Author's screen target: the scene at its three standing depths, a worker's flyout, the monitor panel standing and expanded, and every trigger card in census order — each capture stamped with the build it was taken from, in one folder under the set's name, with a manifest naming what the set holds."
+    },
     "signal census": {
       "produces": "The lost-waits census over the named repos' live boards: every open item whose wait is declared somewhere but not carried on its face, counted and named — the reconciler's standing measurement, run on demand."
     },
@@ -567,7 +573,7 @@
       "produces": "A signaling deployment stood up from the package's own routes: the journal, the token file (hashes only), the inbox and the deployment config, the one publish token shown once, and the stand-up proved against itself — or, with no directory named, the steps."
     },
     "signal staffing": {
-      "produces": "The pool-staffing signal's one evaluation: each declared pool's open worker set folded from the journal against its standing order and its boards' buildable heads \u2014 firing once per episode, to the owning desk and the orchestrator, naming the heads standing unstaffed."
+      "produces": "The pool-staffing signal's one evaluation: each declared pool's open worker set folded from the journal against its standing order and its boards' buildable heads — firing once per episode, to the owning desk and the orchestrator, naming the heads standing unstaffed."
     },
     "signal tail": {
       "produces": "The journal read in order: each event's type, summary, provenance and ingress, dead letters named, and the hash chain's verdict over the whole journal."
@@ -706,7 +712,7 @@
       "produces": "A decision document's checkable factual claims, verified fresh against their live sources and each reported at its stated strength: verified, refuted with the deciding read named, or unverifiable with its reason. The claims are handed over in a claims file, one per line in their stated forms — a PyPI package's existence and current version (and the family under its stem) from PyPI's own record; a domain's registration state from the RDAP read, the registration read rather than a DNS-delegation read spent as one; a GitHub handle's existence from the account record itself; a count re-run under the method the claim itself states, its roots, globs and kind, where a count naming no method is unverifiable rather than wrong; a quotation read at its source file and compared. A line in no stated form is malformed and named, a source unreachable or answering in a form the check does not spend leaves its claim unverifiable — never refuted — and a claims file unread or empty is unverifiable, never a vacuous pass. The run passes only when every claim stands verified; it judges no argument, repairs nothing, re-reads every source on every run with one read per source, and writes nothing."
     },
     "status friction-scrape": {
-      "produces": "The friction scrape's shared ledger over the house pool: the entries no scrape has dispositioned (the pool's entries against the state file's consumed set, matched against the pool's own headings), the append hook's fire set beside them, and \u2014 on the consume act \u2014 dispositions recorded in the consumed set in its own form, validated before any write and never recorded twice, so the append trigger and the cadence backstop convert each entry exactly once."
+      "produces": "The friction scrape's shared ledger over the house pool: the entries no scrape has dispositioned (the pool's entries against the state file's consumed set, matched against the pool's own headings), the append hook's fire set beside them, and — on the consume act — dispositions recorded in the consumed set in its own form, validated before any write and never recorded twice, so the append trigger and the cadence backstop convert each entry exactly once."
     },
     "status seat-span": {
       "produces": "One seat's cycle record appended to the seat-span store (issue #1480): the seat's id, repo, issue, date and size class, its contention in its own words, its re-gate count, and the phase spans in whole seconds — setup, survey, build, cheap-gate prove and heavy-suite prove as separate figures, CI wait, landing — the total derived, never stored. The store resolves --store, then the seat_spans: path the deployment declares in its status config (layered like dispatch:), then seat-spans.d at the tree's root. A seat id that already stands is refused: first writing stands, a cycle is recorded once, by the seat that ran it, in its landing act.",
@@ -815,10 +821,13 @@
     },
     "sweep stale": {
       "produces": "The stale-string sweep: a declared list of retired terms — one per line, verbatim, matched literally and case-sensitively — against the surfaces the caller names, every standing occurrence reported with its surface and line. A clean set passes; any standing occurrence fails, and a surface that cannot be fetched is named in the report while the rest complete. The sweep reports; fixing a surface is the caller's act on the report."
+    },
+    "slice commit": {
+      "produces": "A local commit on the slice branch after verifying a passing gate newer than the edits (or recording --gate-skipped / --red-gate honestly). Refuses on main/master, refuses staged _logs/ or session cards, and never pushes."
     }
   },
   "status friction-scrape": {
-    "produces": "The friction scrape's shared ledger over the house pool: the entries no scrape has dispositioned (the pool's entries against the state file's consumed set, matched against the pool's own headings), the append hook's fire set beside them, and \u2014 on the consume act \u2014 dispositions recorded in the consumed set in its own form, validated before any write and never recorded twice, so the append trigger and the cadence backstop convert each entry exactly once."
+    "produces": "The friction scrape's shared ledger over the house pool: the entries no scrape has dispositioned (the pool's entries against the state file's consumed set, matched against the pool's own headings), the append hook's fire set beside them, and — on the consume act — dispositions recorded in the consumed set in its own form, validated before any write and never recorded twice, so the append trigger and the cadence backstop convert each entry exactly once."
   },
   "departments": {
     "doc": {

@@ -1,6 +1,6 @@
 # Shared worker protocol
 
-Status: protocol
+Status: settled
 Read when: every agent surface (Local, Cloud, Web, Refactorer, desks) before editing or proposing work
 
 The agent implements the requested work. Vira owns design and scope.

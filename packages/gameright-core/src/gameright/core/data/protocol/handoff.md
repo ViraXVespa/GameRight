@@ -1,6 +1,6 @@
 # Survey handoffs and unit queues
 
-Status: protocol
+Status: settled
 Read when: surveying several surfaces, saving a survey handoff, or resuming a unit queue
 
 The agent implements the requested work. {{owner}} owns design and scope.

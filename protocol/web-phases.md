@@ -1,6 +1,6 @@
 # Web / chat phases (Boot, Discuss, Plan, Emit, Test)
 
-Status: protocol
+Status: settled
 Read when: running a Web / chat session alongside `protocol/surface-web.md`
 
 The agent implements the requested work. Vira owns design and scope.

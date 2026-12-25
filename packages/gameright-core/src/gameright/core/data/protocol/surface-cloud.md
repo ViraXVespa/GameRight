@@ -1,6 +1,6 @@
 # Cloud / Bot surface path
 
-Status: protocol
+Status: settled
 Read when: running as a Cloud / Bot or Refactorer maintenance session over a branch and pull request
 
 The agent implements the requested work. {{owner}} owns design and scope.

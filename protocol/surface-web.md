@@ -1,6 +1,6 @@
 # Web / chat surface path
 
-Status: protocol
+Status: settled
 Read when: Web / chat session that cannot write the repository directly
 
 The agent implements the requested work. Vira owns design and scope.

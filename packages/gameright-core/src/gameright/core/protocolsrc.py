@@ -102,8 +102,10 @@ def check_protocol_sync(root: Path, owner: str | None = None) -> list[str]:
     """Return failure messages for any protocol doc that drifted from source."""
     who = owner if owner is not None else configured_owner(root)
     fails: list[str] = []
-    for name in available_docs():
-        rel = f"protocol/{name}"
+    has_starter_alias = (root / "protocol" / "agent-protocol.md").is_file()
+    pairs = [(f"protocol/{name}", name) for name in available_docs() if not (has_starter_alias and name == "worker.md")]
+    pairs += [("protocol/agent-protocol.md", "worker.md"), ("protocol/work-cycle.md", "slice-cycle.md")]
+    for rel, name in pairs:
         dest = root / rel
         if not dest.is_file():
             continue

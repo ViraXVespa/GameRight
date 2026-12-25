@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 226 commands · sha256: 16d1847b98a4afc76121d427e2a0d46a3529b6c1f0630e3fabee2811e249acb6
+Producer: gameright 0.3.9 · registry: 227 commands · sha256: 9f903200ac7d98ea265e2a0a7e983cc2f02f4eaf3115deb8c2db51a8b136d956
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2713,6 +2713,18 @@ Arguments:
 - `--batch-op` (option, str, repeatable) — batch: one op as a quoted string (repeatable); no stdin or file needed.
 - `--dry-run` (flag) — Apply the ops in memory only: no card write, no delta rows.
 
+### `gameright slice commit`
+
+Commit staged slice work after verifying a passing gate newer than the edits (or recording --gate-skipped / --red-gate honestly). Refuses on main/master, refuses staged _logs/ or session cards, and never pushes.
+
+Arguments:
+
+- `--root` (option, str) — Worktree root to commit in (default: current tree).
+- `--message` (option, str) — Commit message text.
+- `--message-file` (option, str) — Path to a file containing the commit message.
+- `--gate-skipped` (option, str) — Honest reason why the prove gate was not run (recorded in commit trailer).
+- `--red-gate` (option, str) — Log path of a red gate run (recorded in commit trailer).
+
 ### `gameright slice expand`
 
 Build the context packet from the session-plan index: the kept heads first (Approach leading), then the identity, then core bodies pasted whole inside the budget, then the candidates listed with their conditions and the route card. Sources are declared — they are the index, nothing else is read in; bodies past --budget characters are listed with the --only that opens them, never silently dropped; an item that no longer resolves stands in the packet as UNRESOLVED and fails the run. --check resolves every item and writes nothing, FAIL listing the bad ones; --only ID opens named items (candidates too) on demand; --out FILE writes the packet to a file. Where the card's identity names a flow run, the packet cites that run record's step states as the Latest results' standing source.
@@ -2724,6 +2736,7 @@ Arguments:
 - `--out` (option, str) — Write the packet to this file (relative to the root), e.g. session-context.md.
 - `--only` (option, str) — Comma list of item ids or refs to expand (candidates too).
 - `--budget` (option, int, default 60000) — Characters of core bodies before the rest are listed only (default 60000).
+- `--all` (flag) — Print the entire expanded packet whole to stdout without truncation.
 
 ### `gameright slice open`
 
