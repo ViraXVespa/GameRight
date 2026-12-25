@@ -13,7 +13,7 @@
 - **No DepthDriver.** DepthDriver is the content pipeline, a
   separate tool with its own setup; GameRight never vendors
   or requires it. The boundary is drawn in
-  [game-setup.md](../game-setup.md#5-where-depthdriver-begins).
+  [game-setup.md](../game-setup/where-depthdriver-begins.md#5-where-depthdriver-begins).
 - **No vendored copy of GameRight.** It stays installed
   tooling, kept at the latest published version.
 - **No surrender of your changelog's history** — see step 3.

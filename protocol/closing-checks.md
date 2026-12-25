@@ -175,7 +175,7 @@ those seven, the ones owed — and the excluded three are
 run directly, each session, leaving no entry.
 
 **The set follows the tree's scenario**
-([setup.md](../docs/setup.md#scenario-profiles-a-setup-carries-what-its-scenario-needs)):
+([setup.md](../docs/setup/scenario-profiles.md#scenario-profiles-a-setup-carries-what-its-scenario-needs)):
 a tree serving the shared profile adds the coordination
 verification steps — `status claims-check`, `status
 decisions-check`, `status gates-check` — as EXCLUDED

@@ -27,19 +27,19 @@ def _marked(text: str) -> str | None:
 
 class TryItPromptTests(unittest.TestCase):
     def test_prompt_present_once_in_each_home(self):
-        for rel in ("README.md", "docs/adopting/try-it-in-your-game.md"):
+        for rel in ("README/try-it-in-your-game.md", "docs/adopting/try-it-in-your-game.md"):
             text = (ROOT / rel).read_text(encoding="utf-8")
             self.assertIsNotNone(
                 _marked(text), f"{rel}: the try-it-prompt markers are missing or repeated"
             )
 
     def test_the_two_copies_are_identical(self):
-        readme = _marked((ROOT / "README.md").read_text(encoding="utf-8"))
+        readme = _marked((ROOT / "README/try-it-in-your-game.md").read_text(encoding="utf-8"))
         guide = _marked((ROOT / "docs/adopting/try-it-in-your-game.md").read_text(encoding="utf-8"))
         self.assertEqual(readme, guide)
 
     def test_prompt_points_at_the_adoption_guide(self):
-        prompt = _marked((ROOT / "README.md").read_text(encoding="utf-8"))
+        prompt = _marked((ROOT / "README/try-it-in-your-game.md").read_text(encoding="utf-8"))
         self.assertIn("docs/adopting.md", prompt)
         self.assertIn("pip install --upgrade gameright", prompt)
 
