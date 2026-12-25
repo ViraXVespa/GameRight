@@ -307,7 +307,7 @@ class OcrTests(unittest.TestCase):
     def test_missing_tesseract_fails_in_words(self):
         with tempfile.TemporaryDirectory() as td:
             png = write_png(Path(td) / "t.png", solid(10, 10))
-            with mock.patch.object(images, "tesseract_exe", return_value=""):
+            with mock.patch("gameright.godot_shot.images.ocr.tesseract_exe", return_value=""):
                 found = images.build_ocr([png])
             self.assertEqual(found.status, "FAIL")
             self.assertTrue(any("not installed" in ln for ln in found.lines))
