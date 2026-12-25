@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "5ac595e60350622a4fe7baf9169e8371c104bed9fa3a21ddf3edf0b977edabb2"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5860872,
+    "raises": [
+      {
+        "from": null,
+        "to": 9223311,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}
