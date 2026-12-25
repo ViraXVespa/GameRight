@@ -3,8 +3,8 @@
 
 The page's TRIGGERS table is the drawn set. Every name in
 the registry's seed is a row there, under a label that is
-not the raw key. The six specimens no longer name a chain
-that has landed as something else.
+not the raw key. No specimen names a chain that
+landed as something else.
 """
 
 from __future__ import annotations
@@ -19,10 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gameright.signal.typedstore import COMPONENT_SEED  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
-PAGE = (
-    ROOT / "tools" / "showcase_gen" / "templates"
-    / "signaling_body.txt"
-)
+PAGE = ROOT / "tools/showcase_gen/templates/signaling_body.txt"
 
 
 def _field(chunk: str, name: str) -> str:
