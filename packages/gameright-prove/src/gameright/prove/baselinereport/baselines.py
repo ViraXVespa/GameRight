@@ -1,0 +1,225 @@
+from __future__ import annotations
+from pathlib import Path
+from gameright.core.found import Found, _missing_root
+from .. import baselinejudge as _judge_mod
+from ..baselines import (
+    DOCS_BASELINE,
+    FILE_CAP_BASELINE,
+    GROWTH_LEDGER,
+    SCRIPT_CAP_BASELINE,
+    assemble_ledger as _assemble_ledger,
+    ledger_base_problems,
+)
+from ..ruleset import gate_off, PROVE_RULES_FILE, prove_ruleset
+from .ledger import _judge_currency, _ledger_report, _member_lines, _recorded_count
+
+
+def baselines_report(
+    root: Path,
+    *,
+    save: bool = False,
+    allowance: tuple[str, str] | None = None,
+    landing_with: str | None = None,
+    assemble_ledger: str | None = None,
+    ledger_base: str | None = None,
+    render: bool = False,
+) -> Found:
+    """The re-save operation over a tree's standing baselines:
+    classify every one, and under --save bank what is bankable,
+    refuse what raises without its pair, and re-judge every
+    save before calling it banked. Under landing_with the
+    save is the landing derivation instead (issue #735):
+    every judged baseline is re-derived over the merged tree
+    — current, bankable and raise alike, and one whose
+    working copy the merge left unreadable, whose claims the
+    derivation reads out of git — and only an unjudged
+    baseline (the check examined nothing) is not derived."""
+    if not root.is_dir():
+        return _missing_root(root, "baselines to judge")
+    if assemble_ledger is not None or ledger_base is not None:
+        return _ledger_report(
+            root, assemble_ref=assemble_ledger, base_ref=ledger_base
+        )
+    standing = _judge_mod.standing_members(root)
+    if not standing:
+        currency_fields, currency_line = _judge_currency(root)
+        lines = [
+            "No prove size baselines stand in this tree "
+            f"({FILE_CAP_BASELINE}, {DOCS_BASELINE}, "
+            f"{SCRIPT_CAP_BASELINE}): there is no recorded "
+            "debt for the re-save discipline to judge, so "
+            "nothing was examined and this is not a PASS."
+        ]
+        if currency_line is not None:
+            lines.append(currency_line)
+        return Found(
+            lines=lines,
+            fields={"baselines": 0, **currency_fields},
+        )
+    lines: list[str] = []
+    fields: dict = {"baselines": len(standing)}
+    if landing_with is not None:
+        fields["landing_with"] = landing_with
+    # The members whose owning check's gate the tree's
+    # ruleset stands down (issue #1751): their bankable /
+    # raise verdicts are measured, not blocking, in the
+    # read form. An unreadable ruleset stands no gate
+    # down — the docs member's own judge refuses over it
+    # as a defect in that case, in its own words.
+    rules, _rules_problem = prove_ruleset(root)
+    gate_offs = {
+        check
+        for check, _rel in standing
+        if gate_off(root, check)
+    }
+    gate_off_members: list[str] = []
+    measured: list[str] = []
+    tally = {"current": 0, "bankable": 0, "raise": 0, "defect": 0, "unjudged": 0}
+    saved = refused = 0
+    clean = True
+    for check, rel in standing:
+        judged = _judge_mod.judge(check, root)
+        verdict, counts = _judge_mod.classify(judged)
+        tally[verdict] += 1
+        key = check.replace("-", "_")
+        fields[key] = verdict
+        lines += _member_lines(check, rel, judged, verdict, counts)
+        if not save:
+            if verdict in ("bankable", "raise") and check in gate_offs:
+                gate_off_members.append(check)
+                lines.append(
+                    f"{check}: gate off by configuration "
+                    f"({PROVE_RULES_FILE}) — the verdict above "
+                    "is measured, not blocking; this "
+                    "baseline's non-currency does not fail "
+                    "the read."
+                )
+            else:
+                clean = clean and verdict == "current"
+            continue
+        if landing_with is None and verdict == "current":
+            lines.append(f"{check}: nothing to bank; no save run.")
+            continue
+        if verdict == "unjudged" or (
+            landing_with is None and verdict == "defect"
+        ):
+            lines.append(f"{check}: no save attempted — the baseline was not judged.")
+            clean = False
+            continue
+        pair = (
+            allowance
+            if verdict == "raise" or landing_with is not None
+            else None
+        )
+        result = _judge_mod.save(
+            check, root, pair, landing_with=landing_with
+        )
+        if result.status != "PASS":
+            if (
+                render
+                and check in gate_offs
+                and result.fields.get("error") == "baseline-raise-refused"
+            ):
+                # The render form (issue #1943): the gate
+                # stands down and the derivation refused on
+                # the raise alone — the growth is reported
+                # as a measurement, nothing is written, and
+                # the composed surface stands as the
+                # committed one stands.
+                measured.append(check)
+                fields[key] = "measured"
+                lines.append(
+                    f"{check}: the derivation refused the "
+                    "raise and nothing was written for this "
+                    "baseline:"
+                )
+                lines += [
+                    line
+                    for line in result.lines
+                    if not line.startswith(("OVER\t", "BAND\t", "DUPE\t"))
+                ]
+                lines.append(
+                    f"{check}: gate off by configuration "
+                    f"({PROVE_RULES_FILE}) — the growth above "
+                    "is measured, not blocking; this render "
+                    "does not refuse it."
+                )
+                continue
+            refused += 1
+            clean = False
+            fields[key] = "refused"
+            lines.append(
+                f"{check}: the re-save was refused and nothing "
+                "was written for this baseline:"
+            )
+            lines += [
+                line
+                for line in result.lines
+                if not line.startswith(("OVER\t", "BAND\t", "DUPE\t"))
+            ]
+            continue
+        saved += 1
+        wrote = [
+            line
+            for line in result.lines
+            if line.startswith(
+                ("baseline: wrote", "baseline: re-derived at landing")
+            )
+        ]
+        lines += wrote or [f"{check}: the re-save wrote {rel}."]
+        again, again_counts = _judge_mod.classify(_judge_mod.judge(check, root))
+        if again == "unjudged" and _recorded_count(root, rel) == 0:
+            # The save banked the baseline to empty (its last
+            # entry vanished) and the check now examines
+            # nothing, so it returns no baseline fields to
+            # classify. The written artefact is the evidence:
+            # nothing recorded, nothing standing over.
+            again = "current"
+            lines.append(
+                f"{check}: the banked baseline records no "
+                "entries and nothing stands over the cap."
+            )
+        if again != "current":
+            clean = False
+            fields[key] = "unverified"
+            lines.append(
+                f"{check}: the save reported success but the "
+                f"re-judgement reads {again.upper()} "
+                f"({again_counts['growth']} growth, "
+                f"{again_counts['stale']} stale) — the banked "
+                "state does not stand as recorded, so this "
+                "baseline is not verified."
+            )
+        else:
+            fields[key] = "banked"
+            lines.append(
+                f"{check}: re-judged after the save — CURRENT; "
+                "the banked sizes stand as recorded debt."
+            )
+            if landing_with is not None:
+                lines.append(
+                    f"{check}: the derivation stands "
+                    "idempotent — the writer verified it a "
+                    "fixed point before writing."
+                )
+    fields.update(tally)
+    if gate_off_members:
+        fields["gate_off"] = ",".join(gate_off_members)
+    if measured:
+        fields["measured"] = ",".join(measured)
+    if save:
+        fields.update({"saved": saved, "refused": refused})
+    currency_fields, currency_line = _judge_currency(root)
+    fields.update(currency_fields)
+    if currency_line is not None:
+        lines.append(currency_line)
+    status = "PASS" if clean else "FAIL"
+    if status == "PASS" and not save and tally["raise"]:
+        # A baseline that reads RAISE is not current, whatever
+        # the gate's state: the read says so (issue #1942).
+        status = "INFO"
+        lines.append(
+            f"{tally['raise']} baseline(s) read RAISE: the read is "
+            "not a PASS while a baseline is not current."
+        )
+    return Found(lines=lines, status=status, fields=fields)

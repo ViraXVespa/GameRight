@@ -1,0 +1,122 @@
+from __future__ import annotations
+from pathlib import Path
+from ..affecteddoors import (
+    _door_doc_addresses,
+    check_addresses,
+    door_universe,
+    doors_of,
+    package_doors,
+    path_addresses,
+    suite_keying,
+)
+from ..affectedmap import _import_graph, _match, _walk, module_name, test_module
+from .discover import Declaration, Selection
+from .declaration import _module_to_test_file, _reachability, all_test_files
+
+
+def select_affected(
+    root: Path, decl: Declaration, files: list[str], *, pr: bool = False
+) -> Selection:
+    changed = sorted(files)
+    all_tests = all_test_files(root, decl)
+    all_set = set(all_tests)
+    reverse = _import_graph(root)
+    touched, reached_files = _reachability(root, decl, reverse, changed, all_set)
+    for f in changed:
+        if any(_match(f, t) or f == t for t in decl.full_triggers):
+            return Selection(
+                {t: f"full trigger: {f}" for t in all_tests},
+                True,
+                f"full trigger: {f}",
+                changed,
+                touched,
+            )
+    selected: dict[str, str] = dict(touched)
+    # The door keying (issue #1563) answers where the import
+    # graph is silent: a changed file no test reaches keys to
+    # its doors, and the suites keyed to those doors stand as
+    # its verdict. A file no door keys either keeps the safe
+    # default below — the keying narrows what the map can
+    # judge, never what it cannot.
+    keying, _unkeyed = suite_keying(root, decl.test_roots, decl.suites)
+    by_package = package_doors(root)
+    doc_addresses = _door_doc_addresses(root)
+    unmapped: list[str] = []
+    for f in changed:
+        if f in all_set or f in reached_files:
+            continue
+        if any(_match(f, p) for p in decl.no_tests):
+            continue
+        addresses = path_addresses(
+            root,
+            f,
+            path_keys=decl.paths,
+            keying=keying,
+            by_package=by_package,
+            doc_addresses=doc_addresses,
+        )
+        doors = doors_of(addresses)
+        if not doors:
+            unmapped.append(f)
+            continue
+        for troot, suite_addresses in keying.items():
+            if not set(doors_of(suite_addresses)) & set(doors):
+                continue
+            for t in all_tests:
+                if t.startswith(troot + "/"):
+                    selected.setdefault(
+                        t,
+                        f"{f} keys to {', '.join(addresses)} (door keying, "
+                        "issue #1563); no test imports it, so its door's "
+                        "suite stands as its verdict",
+                    )
+    if unmapped:
+        return Selection(
+            {t: f"unmapped change: {unmapped[0]} — safe default, the whole suite" for t in all_tests},
+            True,
+            f"unmapped change: {', '.join(unmapped)}",
+            changed,
+            touched,
+        )
+    if not selected and any(
+        not any(_match(f, p) for p in decl.no_tests) for f in changed
+    ):
+        return Selection(
+            {t: "code changed with no test of its own — safe default, the whole suite" for t in all_tests},
+            True,
+            "code changed with no test of its own",
+            changed,
+            touched,
+        )
+    if pr:
+        test_set = set(all_tests)
+        for name in decl.always_run:
+            rel = name if name in test_set else _module_to_test_file(root, decl, name)
+            if rel:
+                selected.setdefault(rel, "always-run: its verdict depends on the tree as a whole")
+        for troot in decl.always_suites:
+            for t in all_tests:
+                if t.startswith(troot + "/"):
+                    selected.setdefault(
+                        t,
+                        "always-run suite: its verdict depends on the tree as a whole",
+                    )
+    return Selection(selected, False, "", changed, touched)
+
+
+def guard_needed(decl: Declaration, guard: str, files: list[str]) -> bool:
+    if any(
+        _match(f, t) or f == t for f in files for t in decl.full_triggers
+    ):
+        return True
+    return any(
+        _match(f, p) for f in files for p in decl.guards.get(guard, ())
+    )
+
+
+def needed_guards(decl: Declaration, files: list[str]) -> list[str]:
+    return sorted(g for g in decl.guards if guard_needed(decl, g, files))
+
+
+def e2e_needed(decl: Declaration, files: list[str]) -> bool:
+    return any(_match(f, p) for f in files for p in decl.e2e)
