@@ -188,6 +188,8 @@ doors:
       triage: docs/prove/triage.md
       ruleset: docs/prove/ruleset.md
       baselines: docs/prove/size-baselines.md
+      sizes: docs/prove/docs-size-and-file-cap.md
+      diff-semantics: docs/prove/facade-graph-selftests-and-prove.md
   look:
     file: docs/look.md
     read_when: context packets or the find batch
@@ -253,7 +255,19 @@ doors:
       router: docs/signal/pieces-router-reconciler-measures.md
       reconciler: docs/signal/reconciler-noticing-and-launcher.md
       measures: docs/signal/pieces-router-reconciler-measures.md
+      staffing: docs/signal/pieces-staffing-and-board-reconciler.md
+      surface-adapter: docs/signal/surface-adapter.md
+      surface-monitor: docs/signal/pieces-surface-monitor.md
+      surface-realizer: docs/signal/surface-realizer.md
+      domain-write: docs/signal/write-side.md
+      domain-consume: docs/signal/consumption-wake-and-reread.md
+      domain-serve: docs/signal/domain-serve.md
+      claiming: docs/signal/claiming-at-the-trigger.md
+      worktree-pool: docs/signal/worktree-assignment-pool.md
       merge-regen: docs/signal/merge-event-regeneration.md
+      pr-verdict: docs/signal/pr-verdict-read.md
+      page: docs/signal/standing-state.md
+      conventions: docs/signal/conventions.md
       resource: docs/signal/resource-monitor.md
       setup-guide: protocol/signal-setup-guide.md
       grok-build-setup: protocol/signal-grok-build-setup.md
