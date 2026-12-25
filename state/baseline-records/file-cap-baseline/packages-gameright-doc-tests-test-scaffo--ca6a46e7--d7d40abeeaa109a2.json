@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-doc/tests/test_scaffold.py"
+  },
+  "after": [
+    "1314ef42c5c2834f143d2ce203cc191853816cbb4e5b7522bcb79120ddc822ba"
+  ],
+  "entry": null
+}
