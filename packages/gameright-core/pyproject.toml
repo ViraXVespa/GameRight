@@ -48,7 +48,7 @@ namespaces = true
 # distribution every install includes, so the skills surface
 # exists on a core-only install exactly as on the full one.
 [tool.setuptools.package-data]
-"gameright.core" = ["data/deps.toml", "data/skills/*.md", "data/skill-packs/*.md", "data/hooks/*.md", "data/agents/*.md", "data/mcp-servers/*.md"]
+"gameright.core" = ["data/deps.toml", "data/skills/*.md", "data/skill-packs/*.md", "data/hooks/*.md", "data/agents/*.md", "data/mcp-servers/*.md", "data/protocol/*.md"]
 
 # The test suite's measured median duration in CI, in seconds
 # (medians over recent PR runs, the PR #258 measurement). ci.yml's

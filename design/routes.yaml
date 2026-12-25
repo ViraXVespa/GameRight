@@ -71,6 +71,7 @@ stray_ok: [benchmarks, examples]
 # surface stands in this tree — the default session, whose
 # path file is the working conventions.
 boot:
+  owner: Vira
   agents: AGENTS.md
   paths:
     default: CONVENTIONS.md
