@@ -108,3 +108,18 @@ clusters that package's direct modules). Cluster lines never affect
 the sweep's verdict. **Adding a cluster shape** for a new language
 is one shape function, one registry entry, and tests; a suffix with
 no registered shape simply gets no cluster lines.
+
+## Routing a split
+
+When you split `x.py` into a facade `x.py` and its pieces in
+`x/`, or into the package `x/`, change that system's row in
+`design/code-map.md` in the same commit: tick the folder
+(`x/`) where the row ticked `x.py`. Then confirm the row's
+door in `design/routes.yaml` still lists the row under
+`systems:`, and that the door's job still points at the
+manual page that covers it. Finish with
+`gameright doc code-map check`. The `status claims` row is
+the worked example: its claim modules that are still single
+files are ticked as `.py`, and `statusclaims/` and
+`statusclaimact/` as folders, under the status door's
+`claims` job.

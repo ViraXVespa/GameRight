@@ -67,3 +67,8 @@ against its own checkers before reporting — and for a tree
 that already has a corpus, its `--classify` worksheet is
 the migration's first step ([core.md](../core.md) carries the
 command's reference).
+- **Route the split** in the same commit: when `x.py` becomes
+  `x/`, change its code-map row's tick to the folder, confirm
+  the row's door and job in `design/routes.yaml` still point
+  at the right manual, and run `gameright doc code-map check`
+  (docs/doc/code-map.md, "Routing a split").
