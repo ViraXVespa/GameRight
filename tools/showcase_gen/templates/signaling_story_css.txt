@@ -1,0 +1,155 @@
+/* The story's design pass (GR #1571, the Author's direction of
+   2026-12-20): a dark ground in the signal family's own register
+   -- ember on coal -- and one text colour per voice. The voice
+   hues are the signal page's own desk hues (its DESK_TABLE:
+   main 45, DepthDriver 18, GameRight 152, WhatDwellsBelow 252),
+   lightened until each reads as text on coal; the Author, who
+   has no desk, takes magenta — #FF00FF, her own naming of
+   2026-12-20, standing as given. It measures 6.29:1 on coal,
+   6.17:1 on deep, 6.04:1 on the account ground and 5.93:1 on
+   panel — under the 7:1 floor every other colour below holds
+   against every ground it sits on. */
+:root {
+  --coal: #0a0a10; --panel: #12121c; --deep: #0d0d14;
+  --line: #343444; --ink: #e8e6df; --muted: #a9b4c8;
+  --va: #FF00FF; --vm: #f5c542; --vg: #5ed69f;
+  --vd: #f2814d; --vw: #ab9cf2;
+}
+body { background: var(--coal); color: var(--ink); }
+header.hero { background: var(--coal); color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  padding: 2.4rem 1.25rem 1.8rem; }
+header.hero h1 { color: #f5f2ea; }
+header.hero .wrap, main .wrap, footer .wrap { max-width: 42rem; }
+main { padding: 1.6rem 1.25rem 2.6rem; }
+footer { border-top: 1px solid var(--line); color: var(--muted); }
+footer a { color: var(--ink); }
+.va { color: var(--va); }
+.vm { color: var(--vm); }
+.vg { color: var(--vg); }
+.vd { color: var(--vd); }
+.vw { color: var(--vw); }
+.legend { line-height: 1.65; margin: 1.1rem 0 0; }
+.legend .vkey { font-weight: 650; white-space: nowrap; }
+.story section { margin: 0 0 2.6rem; }
+.story h2 { font-size: 1.45rem; margin: 0 0 .9rem; color: #f5f2ea; }
+.story h2 .chap { display: block; font-size: .78rem; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: .3rem; }
+.story p { line-height: 1.65; margin: 0 0 1rem; }
+.story ol.hops li, .story ul.verdicts li { line-height: 1.6;
+  margin-bottom: .55rem; }
+.story .tocome { color: var(--muted); }
+.kicker { font-size: .85rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted); margin: 0 0 .8rem; }
+.kicker a { color: var(--ink); }
+.figrow { display: flex; gap: 1.2rem; flex-wrap: wrap;
+  margin: 1.2rem 0; }
+.fig { flex: 1 1 15rem; margin: 0; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
+.fig svg { width: 100%; height: auto; display: block; }
+.fig figcaption { font-size: .92rem; line-height: 1.5;
+  color: #cfd6e4; margin-top: .7rem; }
+.figbar { display: flex; height: 2rem; border-radius: 6px;
+  overflow: hidden; background: var(--line); margin: 1.1rem 0 .5rem; }
+.figbar-fill { background: #e8764a; }
+.figbar-rest { flex: 1; }
+.figbar-key { font-size: .95rem; }
+.figbar-key .swatch { display: inline-block; width: .8rem;
+  height: .8rem; background: #e8764a; border-radius: 2px;
+  margin-right: .4rem; vertical-align: -1px; }
+details.depth { border: 1px solid var(--line); border-radius: 10px;
+  padding: .8rem 1rem; margin: 1.1rem 0 0; background: var(--deep);
+  color: var(--ink); }
+details.depth summary { cursor: pointer; font-weight: 600;
+  color: #c9cfda; line-height: 1.45; }
+details.depth p { margin-top: .8rem; }
+.story .para { line-height: 1.65; margin: 0 0 1rem; }
+.story figure.shot { margin: 1.2rem 0; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
+.story figure.shot img { width: 100%; height: auto; display: block;
+  border-radius: 6px; }
+.story figure.shot figcaption { font-size: .92rem; line-height: 1.5;
+  color: #cfd6e4; margin-top: .7rem; }
+details.term { display: inline; }
+details.term summary { display: inline; cursor: pointer;
+  color: var(--ink); border-bottom: 1px dotted var(--muted);
+  list-style: none; }
+details.term summary::-webkit-details-marker { display: none; }
+details.term .termdef { display: block; margin: .6rem 0 .8rem;
+  padding: .7rem .9rem; background: var(--deep); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px;
+  font-size: .95rem; line-height: 1.55; }
+/* Tappable terms (GR #1571): the term is a plain inline span,
+   so its text and the punctuation after it flow as ordinary
+   text. The native details element it replaces is an atomic
+   box in Chromium's line layout whatever its display, and a
+   comma after a term wrapped alone onto the next line -- the
+   Author's catch, 2026-12-20. The definition stands outside
+   the flow in a hidden .term-src template at the page's end
+   and opens in the shared overlay panel, with the edit notes
+   and the references. The details.term rules above stand for
+   the words page until its conversion lands on this same
+   mechanism. */
+span.term { cursor: pointer; color: var(--ink);
+  border-bottom: 1px dotted var(--muted); }
+span.term:hover, span.term:focus-visible {
+  border-bottom-color: var(--ink); }
+.term-src { display: none; }
+details.acct { border: 1px solid var(--line); border-left: 5px solid;
+  border-radius: 10px; padding: .8rem 1rem; margin: 1.1rem 0 0;
+  background: #101018; }
+details.acct summary { cursor: pointer; font-weight: 650;
+  line-height: 1.45; }
+details.acct p { margin-top: .8rem; }
+details.acct h3 { margin: 1rem 0 .4rem; font-size: 1.05rem; }
+details.acct ol.hops li { line-height: 1.6; margin-bottom: .55rem; }
+details.acct.va { color: var(--va); border-left-color: var(--va); }
+details.acct.vm { color: var(--vm); border-left-color: var(--vm); }
+details.acct.vg { color: var(--vg); border-left-color: var(--vg); }
+details.acct.vd { color: var(--vd); border-left-color: var(--vd); }
+details.acct.vw { color: var(--vw); border-left-color: var(--vw); }
+/* Edit notes (GR #1571, the Author's direction of 2026-12-20):
+   superscript [n] markers in the text open a chatbox-style
+   overlay saying what was edited at that spot and why. The
+   overlay moves no text; it opens with a brief flourish and
+   closes on any tap outside it. The standing panels take the
+   same flourish on opening. */
+@keyframes gr-note-in { from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); } }
+.note-btn { display: inline-block; padding: .55rem .3rem;
+  margin: -.55rem -.12rem; background: none; border: 0;
+  color: var(--muted); font: inherit; font-size: .72em;
+  line-height: 1; vertical-align: super; cursor: pointer; }
+.note-btn:hover, .note-btn:focus-visible { color: var(--ink); }
+/* Navigating references (GR #1571, the Author's direction of
+   2026-12-20): a named reference to the plan of record is a tap
+   target that opens the named text itself in the same overlay
+   as the edit notes — no reference points at invisible content. */
+.ref-btn { display: inline; padding: 0; background: none;
+  border: 0; border-bottom: 1px dotted var(--muted);
+  color: var(--ink); font: inherit; cursor: pointer; }
+.ref-btn:hover, .ref-btn:focus-visible {
+  border-bottom-color: var(--ink); }
+.ref-src { display: none; }
+#note-panel { position: fixed; z-index: 40;
+  width: min(19rem, calc(100vw - 24px));
+  max-height: 72vh; overflow-y: auto;
+  background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px;
+  padding: .8rem .95rem; font-size: .95rem; line-height: 1.55;
+  box-shadow: 0 10px 32px rgba(0,0,0,.55); }
+#note-panel p { margin: 0 0 .6rem; }
+#note-panel p:last-child { margin-bottom: 0; }
+#note-panel .ref-excerpt-note { color: var(--muted);
+  font-size: .88rem; }
+#note-panel.open { animation: gr-note-in .18s ease-out; }
+#note-panel .note-kicker { display: block; font-size: .72rem;
+  font-weight: 650; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: .35rem; }
+details[open] > .termdef, details.depth[open], details.acct[open] {
+  animation: gr-note-in .18s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #note-panel.open, details[open] > .termdef,
+  details.depth[open], details.acct[open] { animation: none; } }

@@ -1,0 +1,10 @@
+{
+    "1": { kicker: "Edit note 1 · the setup, added",
+      text: "This setup was added after the chapter first stood: the chapter had quoted the standard without the occasion that set it. Added on the Author’s direction, 2026-12-20, from the plan’s own record." },
+    "2": { kicker: "Edit note 2 · the naming",
+      text: "Through the story’s narration, the Author’s pronouns are replaced with “the Author”, and “main” is named “Main Chat” — on the Author’s direction, 2026-12-20. Quotations and the desks’ accounts keep their own words." },
+    "3": { kicker: "Edit note 3 · the colour",
+      text: "The Author’s text was cyan in the design as first landed. The Author chose magenta — #FF00FF — on 2026-12-20." },
+    "4": { kicker: "Edit note 4 · the attribution, corrected",
+      text: "This sentence first stood in the Author’s colour, as if the words were the Author’s. They are the plan’s own formulation of the declaration — the Author caught it on 2026-12-20, and the sentence is re-set as the record’s, in the narration’s voice." }
+  }
