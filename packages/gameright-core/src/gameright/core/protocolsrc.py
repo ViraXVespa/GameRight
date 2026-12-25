@@ -25,6 +25,7 @@ PROTOCOL_DOCS: tuple[str, ...] = (
     "surface-cloud.md",
     "surface-web.md",
     "web-phases.md",
+    "pc-offload.md",
 )
 
 
