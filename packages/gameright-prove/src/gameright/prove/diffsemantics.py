@@ -419,7 +419,9 @@ _GONE_LABELS = {
 }
 
 
-def _resolves_beside(files: set[str], mention_file: str, symbol: str) -> bool:
+def _resolves_beside(
+    files: set[str], folders: set[str], mention_file: str, symbol: str
+) -> bool:
     """Whether `symbol`, read as a path relative to the folder of
     `mention_file`, names a file or folder in the new tree. A
     relative link to a moved file is not a naming of the old path."""
@@ -427,10 +429,17 @@ def _resolves_beside(files: set[str], mention_file: str, symbol: str) -> bool:
     target = posixpath.normpath(posixpath.join(folder, symbol))
     if target in (".", "..") or target.startswith("../"):
         return False
-    if target in files:
-        return True
-    prefix = target.rstrip("/") + "/"
-    return any(f.startswith(prefix) for f in files)
+    return target in files or target.rstrip("/") in folders
+
+
+def _folders(files: set[str]) -> set[str]:
+    """Every folder of the new tree, from its file paths."""
+    out: set[str] = set()
+    for f in files:
+        parts = f.split("/")[:-1]
+        for i in range(1, len(parts) + 1):
+            out.add("/".join(parts[:i]))
+    return out
 
 
 @dataclass
@@ -529,13 +538,14 @@ def _drift_hits(diff: _Diff, gone: _Gone, allow: set) -> list[str]:
         rx = re.compile(
             rf"(?<![\w.-])(?<![\w.-]/){re.escape(symbol)}(?![\w-])"
         )
+        files = set(diff.files)
+        folders = _folders(files)
         for path in diff.files:
             if path == owner or not _in_scope(path):
                 continue
-            files = set(diff.files)
             for no, line in enumerate((diff.new_text(path) or "").splitlines(), 1):
                 if symbol in line and rx.search(line):
-                    if _resolves_beside(files, path, symbol):
+                    if _resolves_beside(files, folders, path, symbol):
                         continue
                     record(path, no, line)
     elif gone.what == "flag":
