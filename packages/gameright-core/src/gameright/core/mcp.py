@@ -176,6 +176,7 @@ ACCESS: dict[str, object] = {
     # lint — the GDScript hygiene writers; each has a read-only mode.
     "lint about": "read",
     "lint blanks": lambda a: not _flag(a, "dry_run"),
+    "lint hostify": "read",  # advisory scan of live .gd; reads only
     "lint move": lambda a: not (_flag(a, "dry_run") or _value(a, "list_cluster")),
     "lint requal": lambda a: not (_flag(a, "check") or _flag(a, "dry_run")),
     "lint split": lambda a: bool(_value(a, "plan"))

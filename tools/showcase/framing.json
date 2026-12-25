@@ -132,6 +132,9 @@
         "lint-blanks"
       ]
     },
+    "lint hostify": {
+      "produces": "An advisory list of hostify and := pitfalls in the live GDScript, by kind, with each hit named by file and line."
+    },
     "lint move": {
       "produces": "Git-moves the facade cluster and rewrites every reference to the old paths; the RESULT line counts the files moved and edited."
     },

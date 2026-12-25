@@ -232,6 +232,7 @@ doors:
       script-cap: docs/godot/script-cap.md
       runtime-gates: docs/godot/runtime-gates.md
       lint: docs/godot/lint.md
+      hostify: docs/godot/lint.md
       godot-qa: docs/godot/godot-qa-kit.md
   godot-shot:
     file: docs/godot-shot.md

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 232 commands · sha256: 25446e020bcff9188e6bfce06cc5954655ea73466ea0ee056031b743addff0c2
+Producer: gameright 0.3.9 · registry: 233 commands · sha256: 4825f51c305ed703e5ed61cc70971978c4b332d3bd741d97891007b3c616cec2
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -547,6 +547,14 @@ Arguments:
 - `--path` (option, str, repeatable) — File or folder to normalize (repeatable; default: the whole tree).
 - `--ext` (option, str, default md,py,gd) — Comma-separated suffixes to include (default md,py,gd).
 - `--dry-run` (flag) — Report what would change; write nothing.
+
+### `gameright lint hostify`
+
+Advisory hostify / := scan over live .gd under the tree's code roots (restored from the demo's lint hostify): lists SHADOW_HOST, INFER_LOAD, INFER_FAC, INFER_GET, MOTION_UNQUALIFIED, CORRUPT_NAME and HOST_TRAILING_COMMA hits. Ends INFO whatever it finds; a tree with no live .gd says so. Reads only.
+
+Arguments:
+
+- `--root` (option, str) — Tree to work in (default: the target file's project, found by walking up to project.godot).
 
 ### `gameright lint move`
 

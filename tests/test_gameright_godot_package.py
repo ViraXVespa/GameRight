@@ -60,7 +60,7 @@ assert ids == [
     "doc changelog", "doc mcp", "doc mcp-fresh", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand",
-    "lint about", "lint blanks", "lint move", "lint requal", "lint split",
+    "lint about", "lint blanks", "lint hostify", "lint move", "lint requal", "lint split",
     "look facade", "look scenes", "look scripts",
     "prove build", "prove deps", "prove dupes", "prove extract", "prove format", "prove gd-load",
     "prove import", "prove script-cap", "prove smoke", "prove style", "prove unused",
