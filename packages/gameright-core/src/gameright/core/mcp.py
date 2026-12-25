@@ -244,7 +244,7 @@ ACCESS: dict[str, object] = {
     "ship export": "write",
     "ship mips": lambda a: not _flag(a, "check"),
     "ship notes": "write",
-    "ship pages-hash": lambda a: not _value(a, "out"),  # reads unless --out writes a stamp
+    "ship pages-hash": lambda a: bool(_value(a, "out")),  # reads unless --out writes a stamp
     "ship postexport": "write",
     # doc — the doc writers are action-polymorphic: the read actions
     # (check / next / get / list / show / row) read, the rest write,
