@@ -214,7 +214,7 @@ class LabelUnitTests(unittest.TestCase):
         # machinery (agreement, dispute, taxonomy listing)
         # handles the new family with no per-family code.
         with mock.patch.object(
-            roadmap_labels, "FAMILIES",
+            roadmap_labels.families, "FAMILIES",
             roadmap_labels.FAMILIES + ("door",),
         ):
             labs = roadmap_labels.item_labels(
