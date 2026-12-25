@@ -5,7 +5,7 @@
     "path": "packages/gameright-core/tests/test_statusgauges.py"
   },
   "after": [
-    "8cf5ee0533fc74894da998266c0fe723355e00106e58ae58ea7d103d3b936fce"
+    "f610e10fe64561778a936f94d68292a8c24d938be624e1e971ac8c1da37ceb51"
   ],
   "entry": null
 }

@@ -5,11 +5,11 @@
     "component": "core"
   },
   "after": [
-    "5ac595e60350622a4fe7baf9169e8371c104bed9fa3a21ddf3edf0b977edabb2"
+    "0cabfbd34c70fec3fc6da3a61f65ea9808ff596128e8ca46d211b35f486d8c00"
   ],
   "entry": {
     "component": "core",
-    "bytes": 5906333,
+    "bytes": 5926411,
     "raises": [
       {
         "from": null,
@@ -19,8 +19,14 @@
       },
       {
         "from": 5860908,
-        "to": 5906333,
-        "reason": "splitting statuspacket and watchact into pieces adds import and facade lines, and re-pointed seam patches and path comments grew a few test files by a few bytes",
+        "to": 5862131,
+        "reason": "size tracking counts every carried file; the docs moved to topic pages in the landing beneath this change",
+        "issue": "#1942"
+      },
+      {
+        "from": 5862131,
+        "to": 5926411,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
         "issue": "#1942"
       }
     ]

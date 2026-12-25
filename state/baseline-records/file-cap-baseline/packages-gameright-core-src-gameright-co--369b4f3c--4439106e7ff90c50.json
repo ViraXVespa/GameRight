@@ -1,11 +1,11 @@
 {
   "baseline": "design/file-cap-baseline.json",
-  "kind": "restate",
+  "kind": "raise",
   "key": {
     "path": "packages/gameright-core/src/gameright/core/contract.py"
   },
   "after": [
-    "1d69f991f7197e8a6fc2bb9308f590309386bb9ce06452264c92edbfd800b59c"
+    "2d0837ee71b28e5817fd480152c7819c6613401e135dfc57b4209e5c96415ed4"
   ],
   "entry": {
     "path": "packages/gameright-core/src/gameright/core/contract.py",

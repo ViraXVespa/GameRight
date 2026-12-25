@@ -5,7 +5,7 @@
     "path": "packages/gameright-core/tests/test_statusclosure.py"
   },
   "after": [
-    "4019637913cc64a868994ba1cfbbe14281c45ff2654582c4a319dc120703ddf2"
+    "45b2e00b0e40a421d69810ad146a87a42d94e24cbd9b9fc9de6e4b2f2d950950"
   ],
   "entry": null
 }

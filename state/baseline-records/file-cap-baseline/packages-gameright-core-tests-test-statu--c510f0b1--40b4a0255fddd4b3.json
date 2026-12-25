@@ -5,7 +5,7 @@
     "path": "packages/gameright-core/tests/test_statusreport.py"
   },
   "after": [
-    "64bb840c279da822b10cd45a4b07e051631aa10cdb04166b32983dd6807d6194"
+    "1dbaa724ac22831c3e481fc82a45092e84899e79d0b1d428ff15e827eff75e9b"
   ],
   "entry": null
 }
