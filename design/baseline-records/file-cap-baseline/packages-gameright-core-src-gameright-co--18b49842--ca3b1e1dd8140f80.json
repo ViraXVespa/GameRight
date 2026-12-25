@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/routedrift.py"
+  },
+  "after": [
+    "1c43e337f43c38843113d55034f1f3033dad26607e4b278767d6c34023dd1f00",
+    "54ec45e54ec4b6f0800f3d703eb3cadf1238df0e8174716ca2c9369423dfc4f5"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/routedrift.py",
+    "bytes": 17908,
+    "raises": [
+      {
+        "from": null,
+        "to": 17908,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": null,
+        "to": 17908,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

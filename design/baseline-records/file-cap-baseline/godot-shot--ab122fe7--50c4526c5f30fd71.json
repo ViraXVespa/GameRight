@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "godot-shot"
+  },
+  "after": [
+    "6c223ac73d195d479269be36b7f2a0b5984cf4a7846c80be89e4a5cf35d213d2",
+    "841fd153e92ae7af30f14dfabd17e836446d0d7f0bb70653bbf2270fe3367f60"
+  ],
+  "entry": {
+    "component": "godot-shot",
+    "bytes": 531633,
+    "raises": [
+      {
+        "from": null,
+        "to": 531633,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 531633,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

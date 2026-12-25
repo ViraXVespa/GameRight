@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/cideviations.py"
+  },
+  "after": [
+    "21993cd573f704d0465efa682f0a865333ad93ba7b79bced7bf7f2d544408dab",
+    "da8387b3834d741e87edf98ce5e37120178f6b9c0ef6923d5086915d73b5a925"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/cideviations.py",
+    "bytes": 33641,
+    "raises": [
+      {
+        "from": null,
+        "to": 33641,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": null,
+        "to": 33641,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

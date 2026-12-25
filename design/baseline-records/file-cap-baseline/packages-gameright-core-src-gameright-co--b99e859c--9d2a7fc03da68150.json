@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py"
+  },
+  "after": [
+    "853300436b8aa3a276d0f2653ddeb794ad4c45de4d4990037248e53e922ec833",
+    "a62bc15e0341be4f7fce05625efcdbdbcf175a20d798a095b3617bf11df73bc9"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py",
+    "bytes": 11387,
+    "raises": [
+      {
+        "from": null,
+        "to": 11387,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": null,
+        "to": 11387,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

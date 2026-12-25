@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciform.py"
+  },
+  "after": [
+    "65e0e9865d0a2728beeffd818f6eff0ab8508394aeac2aa602a4f8115257336a"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/build/lib/gameright/core/ciform.py",
+    "bytes": 15307,
+    "raises": [
+      {
+        "from": null,
+        "to": 15307,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

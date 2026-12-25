@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "docs/signal.md"
+  },
+  "after": [
+    "0fb874637809c987a270cc5b1d80b1b5acfba6e8ec30ac0e49524244974d78e1"
+  ],
+  "entry": {
+    "path": "docs/signal.md",
+    "bytes": 166453,
+    "raises": [
+      {
+        "from": null,
+        "to": 166453,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

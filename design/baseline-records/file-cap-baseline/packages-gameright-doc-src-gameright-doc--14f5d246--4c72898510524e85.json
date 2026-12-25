@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap.py"
+  },
+  "after": [
+    "0ac70b8fb86ab3e64d970b8aa1e6ed5ab65432f3604449d0004f278d87368eca",
+    "3abcbde42e7be6dbc53028b92ca59a6570096d4777c07f3b0dd8dbc22776ba3f"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/src/gameright/doc/roadmap.py",
+    "bytes": 249814,
+    "raises": [
+      {
+        "from": null,
+        "to": 249814,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": null,
+        "to": 249814,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

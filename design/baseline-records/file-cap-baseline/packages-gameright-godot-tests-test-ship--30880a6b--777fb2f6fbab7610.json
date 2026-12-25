@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-godot/tests/test_ship.py"
+  },
+  "after": [
+    "2c90f8cc7583f470cde9f659b3ce7c756bee0df1f872ecebf237f6c8fe8e3631",
+    "ca69440cce8131b43a7490bf0fe90efe5f059da13ee759b5243163fc8975bb8d"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/tests/test_ship.py",
+    "bytes": 46633,
+    "raises": [
+      {
+        "from": null,
+        "to": 46633,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": null,
+        "to": 46633,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

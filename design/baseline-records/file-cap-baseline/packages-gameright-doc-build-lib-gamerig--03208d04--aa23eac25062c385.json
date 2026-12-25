@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/scaffold.py"
+  },
+  "after": [
+    "bc1fa3be136472262382555bd2f32db580c74d25d09e844d5bc6a51ecbd51e0e"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/scaffold.py",
+    "bytes": 25773,
+    "raises": [
+      {
+        "from": null,
+        "to": 25773,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

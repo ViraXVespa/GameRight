@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "4829db1d14ccdc16385f7d71adf5e786b8b12e3bd6d7e12e7ee0b989a106afbe",
+    "4945321811439586dbad7c00387d595b8c2437f5ee32002f17c8ee473da5baae"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3390992,
+    "raises": [
+      {
+        "from": null,
+        "to": 3311952,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 3390992,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      }
+    ]
+  }
+}

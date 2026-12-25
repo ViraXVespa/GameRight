@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/build/lib/gameright/core/judge.py"
+  },
+  "after": [
+    "8ddb7c3021975f14131051f71af53ee3b03f8e4937b1d4b3dbf51f77b188c1b8"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/build/lib/gameright/core/judge.py",
+    "bytes": 15248,
+    "raises": [
+      {
+        "from": null,
+        "to": 15248,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

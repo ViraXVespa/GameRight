@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/drift.py"
+  },
+  "after": [
+    "67c60644a9e0161f14727526e856ca0aa4c84c20d97c90c979e1e3b845a79016"
+  ],
+  "entry": {
+    "path": "packages/gameright-doc/build/lib/gameright/doc/drift.py",
+    "bytes": 21171,
+    "raises": [
+      {
+        "from": null,
+        "to": 21171,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

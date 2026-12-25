@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_statusfigures.py"
+  },
+  "after": [
+    "a2d2d929ab182feb4e57ca0962fbdee7753f5ab423efa19e34b2f6d4526d7094",
+    "b2c960588d2eabaab1e91b944c1b7705cfb5dd9042b2b820b3a4a1d502fd638e"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_statusfigures.py",
+    "bytes": 14781,
+    "raises": [
+      {
+        "from": null,
+        "to": 14781,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": null,
+        "to": 14781,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-prove/tests/test_prove.py"
+  },
+  "after": [
+    "b7cbf40bcfb5fec05cea42e4b106c2a4567ad3445bdd583d2a1015023b964f6d",
+    "de6018fd56a1186162ce7bad6c8afc1136321f457df34cf2a06d3857a24af9c1"
+  ],
+  "entry": {
+    "path": "packages/gameright-prove/tests/test_prove.py",
+    "bytes": 135269,
+    "raises": [
+      {
+        "from": null,
+        "to": 135198,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 135198,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 135198,
+        "to": 135269,
+        "reason": "GR #1900: the word-ban check \u2014 its module, manual section, and wiring grew the prove component and docs/prove.md past their recorded claims",
+        "issue": "#1900"
+      }
+    ]
+  }
+}

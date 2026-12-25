@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/mcp.py"
+  },
+  "after": [
+    "7a9e24662dbefeb72b2c63a929443072a2ae527b6a66bb3a8a8da7d3abfd90a4",
+    "8bd41b6a849da6003fc0a9b48c71e469796226dc091fb386aaa686a184e29488"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/mcp.py",
+    "bytes": 46361,
+    "raises": [
+      {
+        "from": null,
+        "to": 46185,
+        "reason": "Grouping GR #1907: the merge-up composes the landed slices' baseline growth with this slice's docs growth (GR #1603, GR #1607)",
+        "issue": "#1907"
+      },
+      {
+        "from": null,
+        "to": 46224,
+        "reason": "GR #1929: the watch course \u2014 its module, tests, and wiring grew the baselined files past their recorded claims",
+        "issue": "#1929"
+      },
+      {
+        "from": 46224,
+        "to": 46361,
+        "reason": "The MCP access classification carries the classify entry",
+        "issue": "#1966"
+      }
+    ]
+  }
+}
