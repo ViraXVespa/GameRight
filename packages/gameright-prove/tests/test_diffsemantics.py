@@ -155,6 +155,43 @@ class DiffDriftTests(DiffRepoTests):
             found.lines,
         )
 
+    def test_relative_link_to_the_moved_file_is_not_drift(self):
+        write(self.root, "benchmarks/README.md", "# Benchmarks\n")
+        write(self.root, "state/README.md", "# State\n")
+        self.commit()
+        (self.root / "state/benchmarks").mkdir(parents=True)
+        (self.root / "benchmarks/README.md").rename(
+            self.root / "state/benchmarks/README.md"
+        )
+        write(
+            self.root,
+            "state/README.md",
+            "# State\n\nSee [benchmarks/README.md](benchmarks/README.md).\n",
+        )
+        found = diff_drift(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_relative_mention_that_resolves_to_nothing_fails(self):
+        write(self.root, "benchmarks/README.md", "# Benchmarks\n")
+        write(self.root, "notes/README.md", "# Notes\n")
+        self.commit()
+        (self.root / "benchmarks/README.md").unlink()
+        write(self.root, "state/benchmarks/README.md", "# Benchmarks\n")
+        write(
+            self.root,
+            "notes/README.md",
+            "# Notes\n\nSee [benchmarks/README.md](benchmarks/README.md).\n",
+        )
+        found = diff_drift(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any(
+                line.startswith("DRIFT") and "notes/README.md" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
     def test_an_untracked_generated_output_is_not_a_removal(self):
         # Issue #1747: a declared generated surface's output
         # the change set untracks changed form — committed
