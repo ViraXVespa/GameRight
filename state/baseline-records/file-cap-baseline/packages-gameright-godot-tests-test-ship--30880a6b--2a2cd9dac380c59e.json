@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-godot/tests/test_ship.py"
+  },
+  "after": [
+    "2c347969d2271fe176b38c994ecfa1eef30878e6c32f5a2ee970ca377ae498db"
+  ],
+  "entry": null
+}

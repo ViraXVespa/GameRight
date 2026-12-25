@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-godot/tests/test_lint.py"
+  },
+  "after": [
+    "f66282c5834a1ad0fb4cceb0779cec7e49d9eb58a3a4c5dfab4f5c35e787d6aa"
+  ],
+  "entry": null
+}
