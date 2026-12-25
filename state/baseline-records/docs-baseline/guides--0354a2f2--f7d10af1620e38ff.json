@@ -5,11 +5,11 @@
     "component": "guides"
   },
   "after": [
-    "cccca67718fbddb686ba924b46b60eae6be9d919b4455ff9e4b5429c30aa07a2"
+    "f19c35332f267de069128ffab06eaba7b4a664f6961a6f877bd2b38f821dcaf4"
   ],
   "entry": {
     "component": "guides",
-    "bytes": 975023,
+    "bytes": 1141594,
     "raises": [
       {
         "from": null,
@@ -25,7 +25,13 @@
       },
       {
         "from": 975005,
-        "to": 975023,
+        "to": 1141592,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      },
+      {
+        "from": 1141592,
+        "to": 1141594,
         "reason": "the split into packages adds each piece's own imports and facade lines",
         "issue": "#1942"
       }

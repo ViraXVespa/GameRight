@@ -5,7 +5,7 @@
     "path": "packages/gameright-core/src/gameright/core/contract.py"
   },
   "after": [
-    "2d0837ee71b28e5817fd480152c7819c6613401e135dfc57b4209e5c96415ed4"
+    "4439106e7ff90c50027921ffa3cf1161bf9d95284225901eae54036d7a02c63b"
   ],
   "entry": null
 }
