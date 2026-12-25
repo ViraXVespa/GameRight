@@ -275,6 +275,14 @@ def main(
     if not getattr(args, "command", None):
         return _list_commands(registry, args.group, contract.Reporter(stream))
 
+    _SLICE_ADJUST_OPS = ("add-func", "add-file", "add-doc", "add-names", "rem", "rem-func", "rem-file", "rem-doc", "promote", "demote", "set-condition", "batch", "report", "approach")
+    if args.group == "slice" and args.command == "adjust":
+        op_tokens = getattr(args, "op", None) or []
+        if op_tokens and op_tokens[0] not in _SLICE_ADJUST_OPS:
+            parser.error(
+                f"argument op: invalid choice: {op_tokens[0]!r} "
+                f"(choose from {', '.join(_SLICE_ADJUST_OPS)})"
+            )
     command = registry.get(args.group, args.command)
     handler = _resolve_handler(command)
     root = log_root if log_root is not None else Path.cwd() / "_logs"

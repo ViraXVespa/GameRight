@@ -2247,6 +2247,7 @@ def register(registry: Registry) -> None:
                 Arg("out", help="Write the packet to this file (relative to the root), e.g. session-context.md."),
                 Arg("only", help="Comma list of item ids or refs to expand (candidates too)."),
                 Arg("budget", type="int", default=60000, help="Characters of core bodies before the rest are listed only (default 60000)."),
+                Arg("all", kind="flag", help="Print the entire expanded packet whole to stdout without truncation."),
             ),
         )
     )
