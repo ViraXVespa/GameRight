@@ -1,0 +1,45 @@
+## The Surface Adapter (GR #1723)
+
+The new signal system's per-surface app (the design of
+record, GR #1721), in the Author's naming: the app as a
+whole is the **Surface Adapter**; its ingestion part is the
+Surface Monitor; its outbound part — uniform NOTIFY events
+converted into predictable agentic responses from the
+configured surface — is the Surface Realizer. Her
+distillation places the same step on both sides of the
+journal: Surface Input -> Made ingestible -> Logged to
+Journal; Journal Event -> Made ingestible -> Surface
+Processes NOTIFY — and the made-ingestible step is the
+swappable drivers.
+
+`surfaceadapter` is that app: one process per surface, its
+governing logics — the poll cycle's shape, the cursor's
+keeping, the notify cycle's shape — identical on every
+surface, and its per-surface difference carried entirely by
+its drivers. An ingestion driver reads its surface's input
+and makes each record an envelope event; a realization
+driver makes a journal event into the surface's notice.
+A new surface is added by writing its drivers and
+registering their factory, never by forking the app.
+
+The first driver set is Muse's (`musedriver`): its
+sessions stand as folders under one root —
+`agent-<agent_id>/sessions/<session_id>.jsonl` — and its
+ingestion driver reads new transcript lines past a per-file
+byte cursor, making each record ingestible as a
+`surface.record` event keyed by the record's own identity,
+so the same record read twice keys identically. What a
+record means — the lifecycle the Monitor derives from
+session data — is GR #1724's build on the ingestion
+driver's shape; the response machinery that answers a
+notice is GR #1725's build on the notice form. The second
+driver set is Grok Build's (`grokdriver`, GR #1749): the
+Monitor's Grok driver standing under the same interface,
+its records made ingestible in the same form and its
+factory registered beside Muse's, so the app polls the
+Grok store as it polls Muse's sessions; it carries the
+ingestion half only, no realization driver standing for
+the surface yet. The process
+form stands as `gameright signal adapter` (one cycle), and
+the module's `main` with `--interval` stands as the
+per-surface process.
