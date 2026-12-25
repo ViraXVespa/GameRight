@@ -284,24 +284,24 @@ class StarterLayDownTests(unittest.TestCase):
 
     def test_human_example_lays_down_an_operator_doc(self):
         self._lay_down(agents=["human-operator"])
-        operator_doc = self.root / "protocol/operator-human-operator.md"
+        operator_doc = self.root / "documentation/protocol/operator-human-operator.md"
         self.assertTrue(operator_doc.is_file())
         self.assertFalse(
-            (self.root / "protocol/agent-human-operator-setup.md").is_file()
+            (self.root / "documentation/protocol/agent-human-operator-setup.md").is_file()
         )
         text = operator_doc.read_text(encoding="utf-8")
         self.assertIn("You are the operator", text)
-        declaration = (self.root / "design/routes.yaml").read_text(
+        declaration = (self.root / "documentation/design/routes.yaml").read_text(
             encoding="utf-8"
         )
         self.assertIn("operator: human", declaration)
         agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("You, the human operator (human-operator, Local)",
                       agents)
-        index = (self.root / "protocol/README.md").read_text(
+        index = (self.root / "documentation/protocol/README.md").read_text(
             encoding="utf-8"
         )
-        self.assertIn("protocol/operator-human-operator.md", index)
+        self.assertIn("documentation/protocol/operator-human-operator.md", index)
 
     def test_laid_down_human_tree_is_drift_current(self):
         self._lay_down(agents=["human-operator"])
@@ -312,7 +312,7 @@ class StarterLayDownTests(unittest.TestCase):
 
     def test_hand_edit_of_the_operator_doc_is_drift(self):
         self._lay_down(agents=["human-operator"])
-        path = self.root / "protocol/operator-human-operator.md"
+        path = self.root / "documentation/protocol/operator-human-operator.md"
         text = path.read_text(encoding="utf-8")
         path.write_text(
             text.replace("You are the operator", "You are the boss"),
@@ -322,7 +322,7 @@ class StarterLayDownTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "route-surface-stale")
         self.assertIn(
-            "protocol/operator-human-operator.md differs",
+            "documentation/protocol/operator-human-operator.md differs",
             "\n".join(found.lines),
         )
 

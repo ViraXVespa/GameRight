@@ -133,7 +133,7 @@ class StarterProfileTests(unittest.TestCase):
         for module in ("sessions", "worker", "automation"):
             self.assertIn(module, found.fields["modules"])
         # The modules' files stand in the tree.
-        self.assertTrue((self.root / "protocol/work-cycle.md").is_file())
+        self.assertTrue((self.root / "documentation/protocol/work-cycle.md").is_file())
         self.assertTrue(any(
             line.startswith("scenario: the shared profile is recorded")
             for line in found.lines
@@ -210,12 +210,12 @@ class StarterProfileTests(unittest.TestCase):
         # above is the finishing checks' verdict on it).
         self.assertEqual(changed.fields["left_standing"], 3)
         named = "\n".join(changed.lines)
-        for rel in ("protocol/automation.md", "protocol/session-default.md",
-                    "protocol/worker.md"):
+        for rel in ("documentation/protocol/automation.md", "documentation/protocol/session-default.md",
+                    "documentation/protocol/worker.md"):
             self.assertIn(f"left standing: {rel}", named)
             self.assertTrue((self.root / rel).is_file(), rel)
-        index = (self.root / "protocol/README.md").read_text(encoding="utf-8")
-        self.assertIn("protocol/worker.md", index)
+        index = (self.root / "documentation/protocol/README.md").read_text(encoding="utf-8")
+        self.assertIn("documentation/protocol/worker.md", index)
         self.assertIn("left standing", index)
         after = self.notes()
         self.assertEqual(scenarioprofile.parse_scenario(after), "solo")
@@ -235,7 +235,7 @@ class StarterProfileTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["scenario"], "solo")
         self.assertEqual(found.fields["routes"], "local")
-        self.assertTrue((self.root / "protocol/route-local.md").is_file())
+        self.assertTrue((self.root / "documentation/protocol/route-local.md").is_file())
         self.assertEqual(
             scenarioprofile.parse_scenario(self.notes()), "solo",
         )
@@ -330,7 +330,7 @@ class CiProfileTests(unittest.TestCase):
     def test_shared_with_the_declaration_wires_the_coordination_jobs(self):
         tmp, root = make_tree({
             "SETUP_NOTES.md": notes_with_scenario("shared"),
-            "design/status.yaml": "requesters: {}\n",
+            "documentation/design/status.yaml": "requesters: {}\n",
         })
         self.addCleanup(tmp.cleanup)
         surfaces, problems = detect_surfaces(root)
@@ -358,7 +358,7 @@ class CiProfileTests(unittest.TestCase):
     def test_solo_with_the_declaration_wires_no_coordination_job(self):
         tmp, root = make_tree({
             "SETUP_NOTES.md": notes_with_scenario("solo"),
-            "design/status.yaml": "requesters: {}\n",
+            "documentation/design/status.yaml": "requesters: {}\n",
         })
         self.addCleanup(tmp.cleanup)
         surfaces, problems = detect_surfaces(root)
@@ -369,7 +369,7 @@ class CiProfileTests(unittest.TestCase):
     def test_an_unreadable_scenario_block_is_a_problem(self):
         tmp, root = make_tree({
             "SETUP_NOTES.md": notes_with_scenario("bogus"),
-            "design/status.yaml": "requesters: {}\n",
+            "documentation/design/status.yaml": "requesters: {}\n",
         })
         self.addCleanup(tmp.cleanup)
         _surfaces, problems = detect_surfaces(root)

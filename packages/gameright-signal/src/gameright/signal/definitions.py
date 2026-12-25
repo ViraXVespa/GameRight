@@ -28,7 +28,7 @@ def register(registry: Registry) -> None:
         "setup_cmd",
         args=(
             Arg("root", help="Deployment directory to lay down."),
-            Arg("guided", kind="flag", help="The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, the one publish token placed beside the deployment where its readers read it, and the walk's next steps printed in order."),
+            Arg("guided", kind="flag", help="The guided form (issue #1556), the one the guide (protocol/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, the one publish token placed beside the deployment where its readers read it, and the walk's next steps printed in order."),
             Arg("repos", help="Comma-separated repos to watch, e.g. owner/repo,owner/repo."),
             Arg("agents", help="The deployment's one publish-token name (default: orchestrator; guided, with none named: muse). More than one name is refused: one token per deployment, and a surface names itself with --desk and --worker."),
             Arg("port", type="int", default=8790, help="Endpoint port (default 8790)."),

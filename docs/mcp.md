@@ -3,7 +3,7 @@
 What a host needs in order to launch GameRight's MCP server
 and tell that it answered. The server's behavior is
 [core.md](core.md) (`gameright doc mcp`). Grok Build's
-project file is [grok-build.md](grok-build.md). Running the
+project file is [grok-build.md](../protocol/grok-build.md). Running the
 server from a GameRight checkout, rather than from the
 published package, is [mcp-checkout.md](mcp-checkout.md).
 
@@ -55,7 +55,7 @@ step is
 This page never carries a value.
 
 A permission allow, folder trust, or other host rule is that
-host's page. Grok Build's is [grok-build.md](grok-build.md).
+host's page. Grok Build's is [grok-build.md](../protocol/grok-build.md).
 
 ## Prove it answers
 

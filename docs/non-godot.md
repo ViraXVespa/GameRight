@@ -109,8 +109,8 @@ and what they read is documents, not engine files:
   and [game-setup.md](game-setup.md) §3 walks through adopting
   it.
 - **`protocol/`** — the project's working rules (procedures,
-  checklists, standing discipline), the second folder of the
-  prescribed two-folder layout in
+  checklists, standing discipline), one folder of the
+  prescribed layout in
   [doc.md](doc.md#the-design-documentation-system) (carried
   in GameRight 0.1.6 and later; older releases prescribe
   `design/` only). No generic

@@ -14,7 +14,7 @@ That page is Grok Bot: an outside actor, reported-path-only,
 no session files the house can read. Build and Bot are two
 actors. Do not copy the Bot's declaration onto this desk.
 
-The contract is [signal.md](signal.md). This page is the
+The contract is [signal.md](../docs/signal.md). This page is the
 path in. Pick the one corner that is true, do that corner's
 verify, and stop. The other three do not apply.
 

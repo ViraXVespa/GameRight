@@ -48,7 +48,7 @@ system to reconcile the PR itself:
   generator cannot emit, or the emission cannot settle
   — is flagged like any other valid issue;
 - union a conflict on the benchmark rows files
-  (``benchmarks/results/*.jsonl``) mechanically (issue
+  (``state/benchmarks/results/*.jsonl``) mechanically (issue
   #739): the rows files are append-only — every recorder
   add appends rows after the standing ones — so a
   conflict where both sides only appended over the base
@@ -187,6 +187,7 @@ from . import (
     watchverdict,
 )
 from .found import git_stand_down, github_stand_down, read_only_stand_down
+from .doclayout import tree_path
 
 # The baselines the landing re-derivation recomputes,
 # by the check that owns each one's save (#661's set:
@@ -216,7 +217,7 @@ CODE_MAP_REL = "design/code-map.md"
 # The benchmark results (issue #739): the rows files the
 # tree's recorders append to, under the one directory
 # every recorder reads and writes.
-BENCHMARK_RESULTS_REL = "benchmarks/results"
+BENCHMARK_RESULTS_REL = "state/benchmarks/results"
 # The growth ledger (issue #760): the append-only
 # record of every upward baseline move, at its
 # design-carried path. A checkout that does not carry
@@ -737,7 +738,7 @@ def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[st
     root = Path(checkout).expanduser()
     derived: list[str] = []
     skipped: list[str] = []
-    design = root / "design"
+    design = tree_path(root, 'design')
     if not design.is_dir():
         return derived, skipped, None
     cli = platformfact.sibling_program("gameright")
@@ -745,13 +746,13 @@ def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[st
     # The baselines standing in this tree: the file form's
     # JSONs, and — the records form (issue #1747) — every
     # baseline whose decision records stand under
-    # design/baseline-records/, its JSON an unversioned fold
+    # state/baseline-records/, its JSON an unversioned fold
     # that may not stand in the checkout at all. The save
     # for a records baseline appends its records and
     # materializes the fold, the same landing discipline in
     # the form the tree carries.
     standing = {path.name for path in design.glob("*-baseline.json")}
-    records_root = design / "baseline-records"
+    records_root = tree_path(root, "state") / "baseline-records"
     if records_root.is_dir():
         for folder in records_root.iterdir():
             if folder.is_dir() and any(folder.glob("*.json")):
@@ -947,7 +948,7 @@ def default_sync_map(checkout) -> tuple[int, str | None]:
     rather than pushing past it. A tree with no map
     reconciles trivially: (0, None), no dispatch."""
     root = Path(checkout).expanduser()
-    if not (root / CODE_MAP_REL).is_file():
+    if not (tree_path(root, CODE_MAP_REL)).is_file():
         return 0, None
     cli = platformfact.sibling_program("gameright")
     program = [str(cli)] if cli.exists() else ["gameright"]
@@ -1085,7 +1086,7 @@ def default_assemble_ledger(checkout, landing_base: str) -> tuple[list[str], str
     ([], None), no dispatch: the mechanism serves
     repos that declare one."""
     root = Path(checkout).expanduser()
-    if not (root / LEDGER_REL).is_file():
+    if not (tree_path(root, LEDGER_REL)).is_file():
         return [], None
     cli = platformfact.sibling_program("gameright")
     program = [str(cli)] if cli.exists() else ["gameright"]

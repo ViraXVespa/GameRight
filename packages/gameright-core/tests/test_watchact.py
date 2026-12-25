@@ -895,7 +895,7 @@ class DefaultReemitShotTests(unittest.TestCase):
             self.assertIn("not idempotent", refusal)
 
 
-ROWS_REL = "benchmarks/results/packs.jsonl"
+ROWS_REL = "state/benchmarks/results/packs.jsonl"
 BASE_ROWS = '{"run": "base-1"}\n{"run": "base-2"}\n'
 
 

@@ -25,6 +25,7 @@ from gameright.core import platformfact
 from gameright.core.found import _subset_scan_problem, parse_routes
 
 from .ruleset import FAILURE_CLASSES, PROVE_CHECK_NAMES
+from gameright.core.doclayout import tree_path
 
 
 PROVE_CASES_FILE = "design/prove_cases.yaml"
@@ -435,7 +436,7 @@ def prove_cases(root: Path) -> tuple[list[Case] | None, str]:
     malformed file gives cases None and a plain-words problem:
     the reads refuse over it rather than judge a declaration
     the tree did not make."""
-    path = root / PROVE_CASES_FILE
+    path = tree_path(root, PROVE_CASES_FILE)
     if not path.exists():
         return None, ""
     if not path.is_file():
@@ -501,7 +502,7 @@ def _cm_vocabulary(root: Path) -> tuple[list[str] | None, bool]:
     case can stand for. Read in this module's light form,
     like the carried grammar's read below: rows whose
     first cell is no CM- ID are not rows of the map."""
-    path = root / CM_MAP_FILE
+    path = tree_path(root, CM_MAP_FILE)
     if not path.is_file():
         return None, False
     try:
@@ -543,7 +544,7 @@ def code_map_vocabulary(root: Path) -> tuple[list[str] | None, bool]:
     tree carrying its map in the CM- grammar instead
     (design/codemap.md, issue #1473) reads its vocabulary
     from that table's row IDs."""
-    path = root / CODE_MAP_FILE
+    path = tree_path(root, CODE_MAP_FILE)
     if not path.is_file():
         return _cm_vocabulary(root)
     try:

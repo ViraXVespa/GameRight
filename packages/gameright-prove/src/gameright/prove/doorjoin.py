@@ -41,6 +41,7 @@ from gameright.core.found import read_routes, routes_jobs
 
 from .cases import Case, _slugify
 from .ruleset import CHECK_JOBS, CHECK_SYSTEMS
+from gameright.core.doclayout import tree_path
 
 ROUTES_FILE = "design/routes.yaml"
 
@@ -59,7 +60,7 @@ def routes_join(root: Path) -> dict[str, tuple[str, ...]]:
     declaration order, from the tree's design/routes.yaml.
     Empty when the tree carries no readable routes, or no door
     declares a systems list."""
-    data, problem = read_routes(root / ROUTES_FILE)
+    data, problem = read_routes(tree_path(root, ROUTES_FILE))
     if problem or not isinstance(data, dict):
         return {}
     doors = data.get("doors")
@@ -117,7 +118,7 @@ def routes_jobs_by_door(root: Path) -> dict[str, tuple[str, ...]]:
     names that defect on its own surface, and a stamp is
     never asserted past a declaration this read cannot use.
     Empty when the tree carries no readable routes."""
-    data, problem = read_routes(root / ROUTES_FILE)
+    data, problem = read_routes(tree_path(root, ROUTES_FILE))
     if problem or not isinstance(data, dict):
         return {}
     doors = data.get("doors")

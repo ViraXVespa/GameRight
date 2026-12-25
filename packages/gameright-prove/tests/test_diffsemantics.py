@@ -78,6 +78,17 @@ class DiffDriftTests(DiffRepoTests):
             found.lines,
         )
 
+    def test_root_changelog_naming_a_removed_function_is_history(self):
+        self._lib_and_user()
+        write(self.root, "CHANGELOG.md", "- helper_token was the old entry point.\n")
+        write(
+            self.root,
+            "user_mod.py",
+            "import lib_mod\n\n\nVALUE = lib_mod.keep_me()\n",
+        )
+        write(self.root, "lib_mod.py", "def keep_me():\n    return 2\n")
+        self.assertEqual(diff_drift(self.root).status, "PASS")
+
     def test_removed_function_named_nowhere_passes(self):
         self._lib_and_user()
         write(
@@ -139,6 +150,43 @@ class DiffDriftTests(DiffRepoTests):
         self.assertTrue(
             any(
                 line.startswith("DRIFT") and "thing_data.json" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_relative_link_to_the_moved_file_is_not_drift(self):
+        write(self.root, "samples/guide_page.md", "# Guide\n")
+        write(self.root, "state/README.md", "# State\n")
+        self.commit()
+        (self.root / "state/samples").mkdir(parents=True)
+        (self.root / "samples/guide_page.md").rename(
+            self.root / "state/samples/guide_page.md"
+        )
+        write(
+            self.root,
+            "state/README.md",
+            "# State\n\nSee [samples/guide_page.md](samples/guide_page.md).\n",
+        )
+        found = diff_drift(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_relative_mention_that_resolves_to_nothing_fails(self):
+        write(self.root, "samples/guide_page.md", "# Guide\n")
+        write(self.root, "notes/README.md", "# Notes\n")
+        self.commit()
+        (self.root / "samples/guide_page.md").unlink()
+        write(self.root, "state/samples/guide_page.md", "# Guide\n")
+        write(
+            self.root,
+            "notes/README.md",
+            "# Notes\n\nSee [samples/guide_page.md](samples/guide_page.md).\n",
+        )
+        found = diff_drift(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any(
+                line.startswith("DRIFT") and "notes/README.md" in line
                 for line in found.lines
             ),
             found.lines,
@@ -346,7 +394,7 @@ class DiffStaleTests(DiffRepoTests):
         )
         write(
             self.root,
-            "design/baseline-records/docs-baseline/"
+            "state/baseline-records/docs-baseline/"
             "domainwrite.py--aaaa.json",
             '{\n  "baseline": "design/docs-baseline.json",\n'
             '  "kind": "resolve",\n'
@@ -375,7 +423,7 @@ class DiffStaleTests(DiffRepoTests):
         )
         write(
             self.root,
-            "design/baseline-records/docs-baseline/"
+            "state/baseline-records/docs-baseline/"
             "domainwrite.py--aaaa.json",
             '{\n  "baseline": "design/docs-baseline.json",\n'
             '  "kind": "resolve",\n'

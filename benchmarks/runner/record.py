@@ -106,8 +106,8 @@ from recordvalidate import (
 )
 
 HERE = Path(__file__).resolve().parent
-RESULTS = HERE.parent / "results" / "results.jsonl"
-SUMMARY = HERE.parent / "results" / "SUMMARY.md"
+RESULTS = HERE.parent.parent / "state" / "benchmarks" / "results" / "results.jsonl"
+SUMMARY = HERE.parent.parent / "state" / "benchmarks" / "results" / "SUMMARY.md"
 
 # Names the pre-split module exposed, re-exported so consumers
 # that load record.py by path keep working unchanged.

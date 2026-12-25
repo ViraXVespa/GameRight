@@ -174,7 +174,7 @@ the PATH resolves to is the one that serves.
 
 The host-neutral entry and the check that it answered are
 [mcp.md](mcp.md). Grok Build's project file is
-[grok-build.md](grok-build.md). A server that must be this
+[grok-build.md](../protocol/grok-build.md). A server that must be this
 checkout, not the published package, is
 [mcp-checkout.md](mcp-checkout.md).
 
@@ -788,9 +788,9 @@ gameright setup install-check                  # judge this environment's instal
 gameright setup install-check --expect 0.3.2   # …against a named version
 ```
 
-## `gameright setup starter`: the design/protocol system, laid down
+## `gameright setup starter`: the design/protocol/state system, laid down
 
-[doc.md](doc.md)'s design-documentation system — the two folders,
+[doc.md](doc.md)'s design-documentation system — the folders,
 the indexes, the routes, the status discipline — as a lay-down
 instead of a hand-authoring exercise (issue #139). One run writes
 the minimal core into a target tree: the slim `AGENTS.md` router
@@ -860,7 +860,7 @@ gameright setup starter --classify            # worksheet only, writes nothing
 
 ## `gameright setup proof`: not re-running what is already proved
 
-The closing checks ([closing-checks.md](closing-checks.md))
+The closing checks ([closing-checks.md](../protocol/closing-checks.md))
 are deterministic functions of what they read, so a
 verdict can stand while its inputs stand — and a returning
 session should not pay to re-run what is already proved.

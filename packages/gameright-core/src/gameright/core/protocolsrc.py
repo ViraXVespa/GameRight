@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from importlib import resources
 from pathlib import Path
+from .doclayout import relocate_text, tree_path, tree_rel
 
 DEFAULT_OWNER = "the project owner"
 OWNERSHIP_LINE = "The agent implements the requested work. {owner} owns design and scope."
@@ -31,7 +32,7 @@ PROTOCOL_DOCS: tuple[str, ...] = (
 
 def configured_owner(root: Path) -> str:
     """Read boot.owner from design/routes.yaml, or DEFAULT_OWNER."""
-    routes_path = root / "design" / "routes.yaml"
+    routes_path = tree_path(root, 'design') / "routes.yaml"
     if not routes_path.is_file():
         return DEFAULT_OWNER
     in_boot = False
@@ -92,7 +93,8 @@ def sync_protocol_docs(root: Path, owner: str | None = None) -> list[str]:
     rendered = render_all(root, owner)
     written: list[str] = []
     for rel, text in rendered.items():
-        dest = root / rel
+        dest = tree_path(root, rel)
+        text = relocate_text(root, text)
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(text, encoding="utf-8", newline="\n")
         written.append(rel)
@@ -103,18 +105,18 @@ def check_protocol_sync(root: Path, owner: str | None = None) -> list[str]:
     """Return failure messages for any protocol doc that drifted from source."""
     who = owner if owner is not None else configured_owner(root)
     fails: list[str] = []
-    has_starter_alias = (root / "protocol" / "agent-protocol.md").is_file()
+    has_starter_alias = (tree_path(root, 'protocol') / "agent-protocol.md").is_file()
     pairs = [(f"protocol/{name}", name) for name in available_docs() if not (has_starter_alias and name == "worker.md")]
     pairs += [("protocol/agent-protocol.md", "worker.md"), ("protocol/work-cycle.md", "slice-cycle.md")]
     for rel, name in pairs:
-        dest = root / rel
+        dest = tree_path(root, rel)
         if not dest.is_file():
             continue
         actual = dest.read_text(encoding="utf-8-sig", errors="replace").replace("\r\n", "\n")
-        expected = render_doc(name, who).replace("\r\n", "\n")
+        expected = relocate_text(root, render_doc(name, who)).replace("\r\n", "\n")
         if actual != expected:
             fails.append(
-                f"protocol sync drift: {rel} differs from packaged data/protocol/{name} "
+                f"protocol sync drift: {tree_rel(root, rel)} differs from packaged data/protocol/{name} "
                 f"(owner={who}); regenerate from the single source rather than hand-editing"
             )
     return fails

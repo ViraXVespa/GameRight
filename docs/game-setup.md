@@ -54,7 +54,7 @@ ordered path, each step's page named:
    tool as shipped (adopting.md states the discipline); a
    host that cannot attach MCP servers at all is a fact to
    record in the setup record, not a step to skip silently.
-6. **Run the closing checks** — [closing-checks.md](closing-checks.md)
+6. **Run the closing checks** — [closing-checks.md](../protocol/closing-checks.md)
    carries the set, self-contained, every expectation
    stated in place for a new tree and an existing repo
    alike. The expectations that surprise on a new tree:
@@ -141,9 +141,10 @@ established:
   discipline, with its own `README.md` index. (The
   `protocol/` prescription is carried in GameRight 0.1.6 and
   later; older releases prescribe `design/` only.) It is the second
-  folder of the two-folder split the design-documentation
+  folder of the split the design-documentation
   system prescribes — `design/` holds what the project *is*,
-  `protocol/` holds how agents work on it, and the two never
+  `protocol/` holds how agents work on it, `state/` holds
+  where the project stands now, and the kinds never
   mix in one file. No command reads `protocol/` today — the
   checkers and context packets cover the `design/` surfaces —
   so the folder is held true by its index and its readers; it
@@ -176,9 +177,9 @@ A tree that lacks a piece degrades in plain words: the checks
 and lookups that need it report INFO with exit 0, never a stack
 trace. A project can adopt the surfaces one at a time.
 
-A brand-new project gets the design/protocol half of this
+A brand-new project gets the design/protocol/state half of this
 layout laid down in one run: `gameright setup starter` writes
-the two folders' system (the shapes are specified in
+the folders' system, under the default `documentation/` container, (the shapes are specified in
 [doc.md](doc.md#the-design-documentation-system), the command
 in [core.md](core.md)) — and, create-once, the two records
 above: `SETUP_NOTES.md` and the changelog scheme's local

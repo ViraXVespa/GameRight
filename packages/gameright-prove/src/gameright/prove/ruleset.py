@@ -10,6 +10,7 @@ from pathlib import Path
 from gameright.core.found import Found, _subset_scan_problem, parse_routes
 
 from .docssize import DOCS_SIZE_BYTES
+from gameright.core.doclayout import tree_path
 
 
 # --------------------------------------------------------------------------
@@ -647,7 +648,7 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
     but unreadable or malformed file gives ruleset None and a
     plain-words problem: the umbrella refuses over it rather than
     run a selection the tree did not declare."""
-    path = root / PROVE_RULES_FILE
+    path = tree_path(root, PROVE_RULES_FILE)
     if not path.exists():
         return None, ""
     if not path.is_file():

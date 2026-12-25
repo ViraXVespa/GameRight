@@ -14,6 +14,7 @@ test_roadmap_rows.py, and DD's live exception population —
 """
 import sys
 import unittest
+from gameright.core.doclayout import tree_path
 from pathlib import Path
 from unittest import mock
 
@@ -108,7 +109,7 @@ def doors_gh():
     prs = [
         {
             "number": 601,
-            "files": [{"path": "design/scenes.md"}],
+            "files": [{"path": "documentation/design/scenes.md"}],
             "closingIssuesReferences": [{"number": 61}],
         },
         {
@@ -116,7 +117,7 @@ def doors_gh():
             "files": [
                 {"path": "src/alpha/a.py"},
                 {"path": "src/alpha/b.py"},
-                {"path": "design/beta-guide.md"},
+                {"path": "documentation/design/beta-guide.md"},
             ],
             "closingIssuesReferences": [{"number": 65}],
         },
@@ -497,7 +498,7 @@ class DoorSurfaceTests(TreeCase):
         )
 
     def test_no_routes_degrades_the_door_axis_by_name(self):
-        (self.root / "design" / "routes.yaml").unlink()
+        tree_path(self.root, "design/routes.yaml").unlink()
         found = self.run_action("list", doors_gh(), triage="door")
         text = "\n".join(found.lines)
         self.assertIn("door: (none) (6)", text)
@@ -544,7 +545,7 @@ class BatchTests(TreeCase):
         text = "\n".join(found.lines)
         self.assertIn("# door-batch packet: row alpha", text)
         self.assertIn(
-            "door: alpha-guide — design/alpha-guide.md "
+            "door: alpha-guide — documentation/design/alpha-guide.md "
             "(join declared in design/routes.yaml)",
             text,
         )
@@ -578,7 +579,7 @@ class BatchTests(TreeCase):
         found = self.run_action("batch", doors_gh(), row="nowhere")
         self.assertEqual(found.status, "FAIL")
         self.assertIn("no row 'nowhere'", "\n".join(found.lines))
-        (self.root / "design" / "routes.yaml").unlink()
+        tree_path(self.root, "design/routes.yaml").unlink()
         found = self.run_action("batch", doors_gh(), row="alpha")
         self.assertEqual(found.status, "FAIL")
         self.assertIn(

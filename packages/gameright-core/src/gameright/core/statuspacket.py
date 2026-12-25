@@ -166,6 +166,7 @@ from .found import (
     _yaml_scalar,
     parse_routes,
 )
+from .doclayout import tree_path
 
 CONFIG_REL = "design/status.yaml"
 STATE_REL = "design/status-watermarks.json"
@@ -876,7 +877,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
     one input the watch stands on, so a broken one is reported,
     never silently defaulted past."""
     config = Config()
-    path = root / CONFIG_REL
+    path = tree_path(root, CONFIG_REL)
     if not path.exists():
         return config, []
     try:
@@ -1768,7 +1769,7 @@ def _load_state_file(root: Path) -> tuple[dict | None, str]:
     be read or is not the state's shape is a problem, never a
     silent reset — resetting would quietly widen every window the
     state exists to bound."""
-    path = root / STATE_REL
+    path = tree_path(root, STATE_REL)
     if not path.exists():
         return {}, ""
     try:
@@ -1936,7 +1937,7 @@ def save_state(
         data, _problem = _load_state_file(root)
         raw = data.get("stamps", {}) if isinstance(data, dict) else {}
         stamps = raw if isinstance(raw, dict) else {}
-    path = root / STATE_REL
+    path = tree_path(root, STATE_REL)
     path.parent.mkdir(parents=True, exist_ok=True)
     body = (
         json.dumps(
@@ -2885,7 +2886,7 @@ def _roadmap_section(
             f"roadmap not read for {repo}: the configured checkout "
             f"{checkout} is not a directory"
         ), False
-    source = checkout / "design" / "roadmap.yaml"
+    source = tree_path(checkout, 'design') / "roadmap.yaml"
     if not source.exists():
         return None, "", False
     try:
@@ -3683,7 +3684,7 @@ def _stamp_reuse_probed(
         if not checkout.is_absolute():
             checkout = root / checkout
         checkout = checkout.resolve()
-        source = checkout / "design" / "roadmap.yaml"
+        source = tree_path(checkout, 'design') / "roadmap.yaml"
         if not checkout.is_dir() or not source.exists():
             return None
         try:

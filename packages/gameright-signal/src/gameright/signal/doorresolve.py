@@ -49,6 +49,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from gameright.core.found import read_routes, routes_jobs
+from gameright.core.doclayout import tree_path
 
 ROUTES_FILE = "design/routes.yaml"
 
@@ -72,7 +73,7 @@ def declared_doors(root: Path) -> tuple[dict[str, dict] | None, str]:
     file at all — no map stands, a different state from a
     map that stands and cannot be read: that returns
     (None, problem), the problem in plain words."""
-    routes_path = root / ROUTES_FILE
+    routes_path = tree_path(root, ROUTES_FILE)
     if not routes_path.is_file():
         return None, ""
     data, problem = read_routes(routes_path)
@@ -154,4 +155,4 @@ def resolve_stated_door(stated: str, root_arg: str = "") -> tuple[str, str, str]
     door, refusal = resolve_door(stated, doors)
     if refusal:
         return "", refusal, ""
-    return door, "", f"door {door}: resolved against {root / ROUTES_FILE}"
+    return door, "", f"door {door}: resolved against {tree_path(root, ROUTES_FILE)}"

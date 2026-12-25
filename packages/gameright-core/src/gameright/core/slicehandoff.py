@@ -7,6 +7,7 @@ from pathlib import Path
 from . import slicemsg
 from .found import Found, _fail, _pass
 from .protocolsrc import configured_owner
+from .doclayout import tree_path
 
 
 def run_failed(root: Path) -> Found:
@@ -32,7 +33,7 @@ def _task_path(root: Path, task_id: str) -> Path:
     p = Path(task_id)
     if p.is_absolute() or "/" in task_id or task_id.endswith(".md"):
         return p if p.is_absolute() else (root / p)
-    return root / "design" / "tasks" / f"{task_id}.md"
+    return tree_path(root, 'design') / "tasks" / f"{task_id}.md"
 
 
 def run_handoff(root: Path, task_id: str, door: str) -> Found:
@@ -144,4 +145,16 @@ def run_unit_done(root: Path, task_id: str, unit: str) -> Found:
         lines.append("For the next unit in this session: run `gameright slice plan --refresh --clean`, close the seed, and write the Approach before editing.")
     else:
         lines.append("All units in this task are complete.")
+    lines += _compact_after_unit_done(target)
     return _pass(lines, completed=completed, remaining=len(left))
+
+
+def _compact_after_unit_done(target: Path) -> list[str]:
+    """The demo's unit-done ran the task compaction pass; do the same
+    when the doc toolset is installed."""
+    try:
+        from gameright.doc.taskcompact import compact_file, report
+    except ImportError:
+        return []
+    old, new, _written = compact_file(target, dry=False)
+    return report(target.name, old, new, dry=False)[:1]

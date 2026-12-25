@@ -30,6 +30,7 @@ from gameright.core.found import (
     _rel,
     _tree_root_or_refuse,
 )
+from gameright.core.doclayout import tree_path
 
 # Per-section caps. Together with MAX_PACKET_BYTES they keep the full
 # packet ≲12 KB — the detail file included — versus the ~152 KB manual
@@ -221,10 +222,10 @@ def build_packet(root, target: str, registry) -> Packet:
     readme_path = _first_existing(root, ["README.md"]) if root_ok else None
     conventions_path = _first_existing(root, ["CONVENTIONS.md"]) if root_ok else None
     design_docs: list[Path] = []
-    if root_ok and (root / "design").is_dir():
+    if root_ok and (tree_path(root, 'design')).is_dir():
         design_docs = sorted(
             path
-            for path in (root / "design").rglob("*.md")
+            for path in (tree_path(root, 'design')).rglob("*.md")
             if path != codemap_path
         )
 

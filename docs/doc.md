@@ -41,9 +41,13 @@ code, and the release record in sync:
 - **`protocol/`** holds how agents work in and around the
   repo: operating procedures, machine protocols, checklists,
   and standing working rules — the changelog mechanics, the
-  worker discipline, the diagnosis playbooks. It is the
-  second folder of the two-folder split described below, and
-  the half this system used to leave undescribed.
+  worker discipline, the diagnosis playbooks. It is one
+  folder of the split described below.
+- **`state/`** holds where the project stands now and how
+  that differs from the design of record, plus benchmark
+  results and the recorded size baselines
+  (`state/baseline-records/`). A state page describes the
+  present; it is not a history of changes.
 - **`changelog/unreleased/`** holds one entry per change,
   each declaring its bump and whether it ships; the version
   is derived, never hand-written, and a release assembles the
@@ -54,7 +58,7 @@ code, and the release record in sync:
   per run, read back in brief by `gameright look summary`
   and kept under a size budget by `doc prune` below.
 
-### The two folders: design/ and protocol/
+### The folders: design/, protocol/ and state/
 
 **Version floor: the `protocol/` half of this system is
 carried in GameRight 0.1.6 and later.** Adopters pinning an
@@ -62,16 +66,34 @@ older release (0.1.5 and earlier) get the `design/` half
 only — those releases' docs contain no `protocol/`
 prescription.
 
-The system's core rule is a split. Two top-level folders,
-strictly separated:
+The system's core rule is a split. Three folders, strictly
+separated, one kind of document each:
 
-- **`design/`** holds the settled designs for the project
-  itself — what it is, how its parts are shaped, and why.
-- **`protocol/`** holds how agents work in and around the
-  repo — operating procedures, machine protocols, working
+- **`design/`** holds the settled record — what the project
+  is, how its parts are shaped, and why.
+- **`protocol/`** holds agent procedures, step by step —
+  operating procedures, machine protocols, working
   discipline.
+- **`state/`** holds where the project stands now and where
+  that differs from the design of record, plus benchmark
+  results. It is not a history.
 
-The two never mix in one file: a design doc describes the
+The human-readable manuals stay in **`docs/`**.
+
+The folders are configurable. A tree declares them in the
+`documentation:` block of its routes file: `container` is the
+folder holding design, protocol and state, and each folder
+can be renamed. The default container is `documentation/`,
+which is where `gameright setup starter` lays a new tree's
+folders down. A tree that declares nothing is detected: a
+`documentation/` folder holding any of the three uses the
+default container, and a top-level `design/` or `protocol/`
+keeps the older top-level layout working unchanged. This
+repo declares an empty container, so its folders stand at
+the root. The paths in these manuals are written in that
+top-level form.
+
+The kinds never mix in one file: a design doc describes the
 project; a protocol doc describes how agents work. Every
 filing question is answered by that one test — *does this
 doc describe the project, or how work on it is done?* A doc
@@ -87,8 +109,8 @@ record this prescription is drawn from.
 Each folder has a `README.md` index — the front door a
 fresh session reads after the root file. The repo-root
 `AGENTS.md` stays slim: it carries the working rules in
-seed form and points at the two indexes in one short
-section — three sentences naming both folders, what each
+seed form and points at the folder indexes in one short
+section — three sentences naming the folders, what each
 holds, and the never-mix rule; nothing else about the
 folders goes in the root file. Detail grows in the folders,
 by decisions, not by drift.
@@ -230,7 +252,7 @@ generated/         the catalog surfaces, generated, never
 [game-setup.md](game-setup.md) walks through adopting the
 layout from a game project's side; most of it is engine-free,
 and [non-godot.md](non-godot.md) covers the portable path.
-[adopting.md](adopting.md) covers adding the two folders to
+[adopting.md](adopting.md) covers adding the folders to
 a project that already exists — its step 4 for the surfaces,
 its full-setup tier for the split adopted wholesale — a tier
 it defines for a non-Godot, Python-package project as well
@@ -361,7 +383,9 @@ occurrence, idempotent — an already-applied edit is a skip),
 `--text-file`, or `--b64`; `--append` to append), `replace-file`
 (whole-file rewrite of an existing file, with added/removed line
 counts), and `apply` (a JSON plan of those ops, validated up front
-before anything is written). Safety is inherited from the demo's
+before anything is written), and `check` (the post-edit
+routing check: it runs `gameright prove load-graph` and reports
+its verdict). Safety is inherited from the demo's
 invariants: an edit that would leave a `.py` file uncompilable — or
 push its `from __future__` import off the first statement — is
 refused before writing; `.gd` text is normalized to tab indentation;
@@ -374,7 +398,7 @@ its GDScript function surgery is code editing, not doc editing.
 
 **`doc task`** is the task-file lifecycle over a tree's
 `design/tasks/`: `list`, `show`, `new`, `update` (status / needs /
-one `## ` section), `done`, `index`, `check`. The format is the
+one `## ` section), `done`, `compact`, `index`, `check`. The format is the
 demo's — one `<id>.md` per open task, header fields (id, owner,
 status, done-when, resume, needs), a generated README index between
 markers — and so are the rules `check` enforces: kebab ids equal to
@@ -400,14 +424,22 @@ automatic bullet into the game repo's legacy `design/changelog`
 files is now an opt-in, `done --changelog <file>`. The demo's
 resume/command lint (validated against that repo's routes and tool
 table) is game-repo wiring and is not ported; `check` validates the
-task format only, and `task compact` is slice tooling, left there.
+task format only. `compact` is the demo's compaction pass: it
+collapses each done unit's section into one line under
+`## Done units`, drops that unit's tried/failed/baseline lines,
+and keeps Vira's words, decisions and open questions;
+`--dry-run` prints the diff, and `slice start --unit-done` runs
+the same pass.
 
 **`doc tunable`** is the numbers layer in `design/tunables*.md`:
 `get` (a row by key or alias — exact, then substring, then
 token-set), `set` (one row's Live cell; exactly one match or it
 refuses, naming the candidates), `add` (a row below an anchor key's
 row, other cells `-`), `list` (every row, filterable by `--key`
-fragment or `--system`), and `diff` (the same key defined twice with
+fragment or `--system`), `range` (writes the row's range,
+`--min MIN --max MAX [--step STEP]`, into the table's `Range`
+column or its `Min`/`Max`/`Step` columns, and refuses when the
+Live value is a number outside the range), and `diff` (the same key defined twice with
 different Live values is drift and fails). Which files take part
 is the tree's own declaration, by filename alone: `design/tunables.md`
 is the `main` system, and every `design/tunables-<system>.md`

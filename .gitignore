@@ -8,7 +8,7 @@ dist/
 
 # Derived files, unversioned as instances (issue #1747): the
 # baselines' JSON is the generated fold of the decision
-# records under design/baseline-records/; the MCP catalogue
+# records under state/baseline-records/; the MCP catalogue
 # is generated from the registry; the site is rendered from
 # tools/showcase/. Each materializes wherever it is read —
 # CI, a fresh clone, the pages deploy — and no merge ever

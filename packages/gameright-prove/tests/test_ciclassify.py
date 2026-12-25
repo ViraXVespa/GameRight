@@ -45,7 +45,7 @@ class ClassifyTests(unittest.TestCase):
     def test_records_only_change_stands_the_suites_down(self):
         result = classify(
             self.root, event="pull_request", base_ref="main",
-            changed=["design/baseline-records/file-cap-baseline/"
+            changed=["state/baseline-records/file-cap-baseline/"
                      "core--a--b.json"])
         self.assertFalse(result.tests)
         self.assertFalse(result.wheels)
@@ -151,7 +151,7 @@ class DispatchTests(unittest.TestCase):
             code, _lines = self.run_cli(
                 ["prove", "classify", "--root", str(root),
                  "--files",
-                 "design/baseline-records/file-cap-baseline/x.json",
+                 "state/baseline-records/file-cap-baseline/x.json",
                  "--event", "pull_request", "--base", "main"],
                 {"GITHUB_OUTPUT": str(output),
                  "GITHUB_STEP_SUMMARY": str(summary)})

@@ -279,7 +279,7 @@ certification pass counts under the same discipline as any
 acceptance batch: its ground truths stand reference-run
 before it runs, and the pass certifies only if at least
 90% of its stated attempts stand measured — the rule
-and its stated form stand in benchmarks/README.md
+and its stated form stand in state/benchmarks/README.md
 (*Certification passes: the measured-share rule*).
 
 ## Settings: a text that renders from the tree's record
@@ -992,7 +992,7 @@ And a batch certifies nothing unless the share of its
 attempts that stand measured — completed or failed on
 the work, stopped attempts not counted — meets the
 measured-share bar the benchmark protocol states
-(90%; benchmarks/README.md, *Certification passes: the
+(90%; state/benchmarks/README.md, *Certification passes: the
 measured-share rule*): a batch whose attempts mostly
 stopped measured the environment, not the operation.
 ADE's rehearse command — one full loop per
@@ -1127,7 +1127,7 @@ loadable and unaccounted for; the check prints its census
 (skills by class, pinned and unpinned) in one run.
 Whether a new skill *earns* its place is measured, not
 assumed: the skills programme keeps a benchmark corpus
-(`benchmarks/results/skills.jsonl`, with its rendered
+(`state/benchmarks/results/skills.jsonl`, with its rendered
 summary) recording with-skill and without-skill runs of the
 operations the skills cover — tokens, steps, extra reads and
 completion — so a skill that does not streamline its

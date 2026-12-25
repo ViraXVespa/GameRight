@@ -47,14 +47,14 @@ def register(registry: Registry) -> None:
         Command(
             name="patch",
             group="doc",
-            help="Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.",
+            help="Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply, check.",
             handler="gameright.doc.patch:patch",
             args=(
                 Arg(
                     "action",
                     kind="positional",
                     help="The edit to make.",
-                    choices=("replace", "ensure-line", "set-read-when", "write", "replace-file", "apply"),
+                    choices=("replace", "ensure-line", "set-read-when", "write", "replace-file", "apply", "check"),
                 ),
                 root_arg,
                 Arg("file", help="File to edit, relative to the root (replace/ensure-line/set-read-when/write/replace-file)."),
@@ -98,17 +98,17 @@ def register(registry: Registry) -> None:
         Command(
             name="task",
             group="doc",
-            help="Shared task files in design/tasks/: list, show, new, update, done, index, check.",
+            help="Shared task files in design/tasks/: list, show, new, update, done, compact, index, check.",
             handler="gameright.doc.tasks:task",
             args=(
                 Arg(
                     "action",
                     kind="positional",
                     help="What to do with the tree's task files.",
-                    choices=("list", "show", "new", "update", "done", "index", "check"),
+                    choices=("list", "show", "new", "update", "done", "compact", "index", "check"),
                 ),
                 root_arg,
-                Arg("id", help="Task id (file name without .md): show/new/update/done."),
+                Arg("id", help="Task id (file name without .md): show/new/update/done/compact."),
                 Arg("owner", help="Task owner (new), or the owner to list (list). Any lowercase kebab name; a tree can declare its owners as task_owners in design/routes.yaml."),
                 Arg("title", help="One-line title (new)."),
                 Arg("status", help="New status (update).", choices=("open", "active", "blocked")),
@@ -127,14 +127,14 @@ def register(registry: Registry) -> None:
         Command(
             name="tunable",
             group="doc",
-            help="The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.",
+            help="The numbers layer in design/tunables*.md: get, set, add, list, diff, range single rows.",
             handler="gameright.doc.tunables:tunable",
             args=(
                 Arg(
                     "action",
                     kind="positional",
                     help="What to do with the tunables rows.",
-                    choices=("get", "set", "add", "list", "diff"),
+                    choices=("get", "set", "add", "list", "diff", "range"),
                 ),
                 root_arg,
                 Arg("key", help="Tunable key or alias (get/set/add), or a key fragment to filter by (list)."),
@@ -142,7 +142,10 @@ def register(registry: Registry) -> None:
                 Arg("after", help="Existing key: the new row goes below its row (add)."),
                 Arg("system", help="Read only this system's file (default: every design/tunables*.md file). The vocabulary is the tree's own files: design/tunables.md is 'main', design/tunables-<name>.md is '<name>'."),
                 Arg("verbose", kind="flag", help="With get: every matching row with all its fields."),
-                Arg("dry-run", kind="flag", help="Report what would change; write nothing (set/add)."),
+                Arg("min", help="Range minimum (range)."),
+                Arg("max", help="Range maximum (range)."),
+                Arg("step", help="Range step, optional (range)."),
+                Arg("dry-run", kind="flag", help="Report what would change; write nothing (set/add/range)."),
             ),
         )
     )

@@ -16,7 +16,7 @@ chain — a deployment serving on your machine, your Muse
 enrolled and emitting, its first movement read back from
 the journal, and the chain on its page.
 
-The contract the walk stands up is [signal.md](signal.md) —
+The contract the walk stands up is [signal.md](../docs/signal.md) —
 that is the reference, and it is written for a reader who
 already runs the system. This guide is the path in. The
 other walk in this family,
@@ -347,4 +347,4 @@ repo's owner:
 - The reference for everything this walk stood up —
   the envelope, the event registry, the derivations,
   the runtime path a deployment grows next — is
-  [signal.md](signal.md).
+  [signal.md](../docs/signal.md).

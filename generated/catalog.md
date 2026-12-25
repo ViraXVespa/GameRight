@@ -2624,7 +2624,7 @@ Stand up a signaling deployment from the package's own routes (with no --root an
 Arguments:
 
 - `--root` (option, str) — Deployment directory to lay down.
-- `--guided` (flag) — The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, the one publish token placed beside the deployment where its readers read it, and the walk's next steps printed in order.
+- `--guided` (flag) — The guided form (issue #1556), the one the guide (protocol/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, the one publish token placed beside the deployment where its readers read it, and the walk's next steps printed in order.
 - `--repos` (option, str) — Comma-separated repos to watch, e.g. owner/repo,owner/repo.
 - `--agents` (option, str) — The deployment's one publish-token name (default: orchestrator; guided, with none named: muse). More than one name is refused: one token per deployment, and a surface names itself with --desk and --worker.
 - `--port` (option, int, default 8790) — Endpoint port (default 8790).

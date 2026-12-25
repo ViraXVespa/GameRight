@@ -137,6 +137,7 @@ from gameright.core.found import (
 )
 
 from .prove import DOCS_SIZE_BYTES, docs_size, file_cap, prove_ruleset
+from gameright.core.doclayout import tree_path
 
 CONSTITUTION_REL = "protocol/refactorer.md"
 STATE_REL = "design/bot-status.json"
@@ -182,7 +183,7 @@ def read_job_table(root: Path) -> tuple[list[tuple[str, str, tuple[str, ...]]], 
     the one input this report routes by, so a broken one is
     refused, never replaced with a built-in copy.
     """
-    path = root / CONSTITUTION_REL
+    path = tree_path(root, CONSTITUTION_REL)
     if not path.is_file():
         return [], (
             f"no Refactorer constitution at {CONSTITUTION_REL} under "
@@ -264,7 +265,7 @@ def _head(root: Path) -> tuple[str, str]:
 
 
 def _read_state(root: Path) -> dict | None:
-    path = root / STATE_REL
+    path = tree_path(root, STATE_REL)
     if not path.is_file():
         return None
     try:
@@ -286,7 +287,7 @@ def _wake_line(root: Path, head: str, state: dict | None, *, dry_run: bool) -> s
     short = head[:12]
     if state is None:
         verb = "would be recorded" if dry_run else "recorded"
-        if (root / STATE_REL).is_file():
+        if (tree_path(root, STATE_REL)).is_file():
             return (
                 f"wake: the recorded state at {STATE_REL} could not "
                 "be read as a measurement record, so this run is "
@@ -322,7 +323,7 @@ def _wake_line(root: Path, head: str, state: dict | None, *, dry_run: bool) -> s
 
 def _write_state(root: Path, head: str, branch: str) -> str:
     """Record this measurement's HEAD; returns "" or the problem."""
-    path = root / STATE_REL
+    path = tree_path(root, STATE_REL)
     payload = {
         "head": head,
         "branch": branch,
@@ -672,7 +673,7 @@ def _measure_warnscan(tree: _Tree) -> JobMeasure:
             "Godot project's run output, and this tree has no "
             "Godot run to scan",
         )
-    baseline = root / WARN_BASELINE_REL
+    baseline = tree_path(root, WARN_BASELINE_REL)
     if not baseline.is_file():
         return JobMeasure(
             "items",
@@ -741,7 +742,7 @@ def _measure_task_queue(root: Path) -> QueueMeasure:
     read through the doc toolset's own loader — the rows are
     the surface's, reformatted for the worklist, never
     re-parsed here (the _cap_items discipline)."""
-    if not (root / TASKS_REL).is_dir():
+    if not (tree_path(root, TASKS_REL)).is_dir():
         return QueueMeasure(
             "not-adopted",
             "not adopted — this tree has no design/tasks/ "

@@ -56,6 +56,7 @@ from gameright.core.found import _rel, _walk
 
 from .cases import CASE_ORIGINS, PROVE_CASES_FILE, Case
 from .ruleset import FAILURE_CLASSES
+from gameright.core.doclayout import tree_path
 
 
 PROVE_LEDGER_FILE = "design/prove-ledger.jsonl"
@@ -243,7 +244,7 @@ def append_rows(root: Path, rows: list[LedgerRow]) -> str:
     problem. The ledger is created on first append."""
     if not rows:
         return ""
-    path = root / PROVE_LEDGER_FILE
+    path = tree_path(root, PROVE_LEDGER_FILE)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as handle:
@@ -271,7 +272,7 @@ def read_ledger(root: Path) -> tuple[list[LedgerRow] | None, str]:
     use means the record itself is damaged, and reading a
     partial ledger would judge cases against verdicts that
     may not be the latest."""
-    path = root / PROVE_LEDGER_FILE
+    path = tree_path(root, PROVE_LEDGER_FILE)
     if not path.exists():
         return None, ""
     if not path.is_file():

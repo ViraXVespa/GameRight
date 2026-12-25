@@ -20,6 +20,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NamedTuple
+from .doclayout import tree_path
 
 # Directories no lookup ever descends into: VCS internals, generated or
 # cached output, and run logs. The demo skipped its archives the same way.
@@ -91,6 +92,7 @@ def _tree_root_from(start: Path) -> Path | None:
         if (
             (parent / ".git").exists()
             or (parent / "design").is_dir()
+            or (parent / "documentation" / "design").is_dir()
             or (parent / "project.godot").is_file()
             or (
                 (parent / "CHANGELOG.md").is_file()
@@ -661,7 +663,7 @@ def _routes_data(root: Path) -> tuple[dict | None, str]:
     A present-but-broken file comes back as the problem
     read_routes names — reported by the consumer, never silently
     defaulted past."""
-    routes_path = root / "design" / "routes.yaml"
+    routes_path = tree_path(root, 'design') / "routes.yaml"
     if not routes_path.exists():
         return None, ""
     return read_routes(routes_path)
@@ -1268,7 +1270,7 @@ def file_types(root: Path) -> tuple[list[FileType], str]:
     if not isinstance(data, dict) or "file_types" not in data:
         return defaults, ""
     try:
-        text = (root / "design" / "routes.yaml").read_text(encoding="utf-8-sig")
+        text = (tree_path(root, 'design') / "routes.yaml").read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError):
         return [], "design/routes.yaml cannot be read for its file_types"
     dupes = _duplicate_file_type_names(text)
@@ -1474,7 +1476,7 @@ def file_components(root: Path) -> tuple[list[FileComponent], str]:
     if not isinstance(data, dict) or "file_components" not in data:
         return [], ""
     try:
-        text = (root / "design" / "routes.yaml").read_text(encoding="utf-8-sig")
+        text = (tree_path(root, 'design') / "routes.yaml").read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError):
         return [], "design/routes.yaml cannot be read for its file_components"
     dupes = _duplicate_section_names(text, "file_components")

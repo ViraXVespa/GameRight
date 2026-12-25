@@ -135,6 +135,7 @@ from typing import NamedTuple
 
 from . import docio
 from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root, code_roots
+from gameright.core.doclayout import tree_path
 
 MAP_REL = "design/code-map.md"
 CM_MAP_REL = "design/codemap.md"
@@ -699,7 +700,7 @@ def _unreadable_map(root: Path, action: str, detail: str) -> Found:
 
 
 def _load_rows(root: Path) -> tuple[list[Row], str] | None:
-    path = root / MAP_REL
+    path = tree_path(root, MAP_REL)
     if not path.is_file():
         return None
     try:
@@ -763,7 +764,7 @@ def build_cm_check(root: Path) -> Found:
     rows it read and refuses a malformed row by name."""
     if not root.is_dir():
         return _missing_root(root, "a code-map check")
-    path = root / CM_MAP_REL
+    path = tree_path(root, CM_MAP_REL)
     try:
         text = docio.read_text(path).text
     except (OSError, UnicodeDecodeError) as exc:
@@ -833,7 +834,7 @@ def build_check(root: Path) -> Found:
     except _MapUnreadable as exc:
         return _unreadable_map(root, "check", str(exc))
     if loaded is None:
-        if (root / CM_MAP_REL).is_file():
+        if (tree_path(root, CM_MAP_REL)).is_file():
             return build_cm_check(root)
         return _missing_map(root, "check")
     rows, _text = loaded
@@ -1115,7 +1116,7 @@ def build_patch(
             status="FAIL",
             fields={**fields0, "error": "no-ops"},
         )
-    path = root / MAP_REL
+    path = tree_path(root, MAP_REL)
     if not path.is_file():
         found = _missing_map(root, "patch")
         found.fields = {**fields0, "found": 0, "error": "missing-code-map"}
@@ -1346,7 +1347,7 @@ def build_sweep(root: Path, system: str = "") -> Found:
             for rel in shape(root, p):
                 if rel != p:
                     lines.append(f"  cluster: {rel}")
-        design = root / "design" / f"{r.system.lower().replace(' ', '-')}.md"
+        design = tree_path(root, 'design') / f"{r.system.lower().replace(' ', '-')}.md"
         if design.is_file():
             lines.append(f"  design: {design.relative_to(root).as_posix()}")
         lines.append("")

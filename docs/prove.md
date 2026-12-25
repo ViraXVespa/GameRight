@@ -442,7 +442,7 @@ only the derivation's inputs differ.
 A baseline may instead stand in the records form
 (issue #1747): its decisions version as individual
 append-only record files under
-`design/baseline-records/<baseline>/` — one file per
+`state/baseline-records/<baseline>/` — one file per
 decision, naming its entry, the digests of the record(s)
 it succeeds, and the entry's whole standing form after
 the decision — and the baseline JSON becomes their
@@ -1442,7 +1442,7 @@ banned classes the tree declares, in the same class form
 The classes stand in `design/word-ban.toml`:
 
 ```toml
-excludes = ["design/baseline-records/*", "CHANGELOG.md"]
+excludes = ["state/baseline-records/*", "CHANGELOG.md"]
 
 [[class]]
 name = "the banned word family"

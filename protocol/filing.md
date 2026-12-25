@@ -11,9 +11,9 @@ witness, never state. The native-fields discipline (plan
 step 80) and the Acceptance head at birth (step 81) complete
 against this document; the desks adopt the form on their
 boards as it lands. The claim grammar the filing later
-moves under stands in [status.md](status.md); the
+moves under stands in [status.md](../docs/status.md); the
 reconciler that judges the form stands in
-[signal.md](signal.md).
+[signal.md](../docs/signal.md).
 
 ## The filing act
 
@@ -32,7 +32,7 @@ the same act — nothing about its state is cured later:
   (`Dependents: #1461, #1514`) — the declaration the
   reconciler reads against the native blocked-by
   links, whose `dependents-unwired` flag (GR #1517)
-  stands in [signal.md](signal.md) beside the
+  stands in [signal.md](../docs/signal.md) beside the
   reconciler's other flags;
 - a **`## Acceptance` head** in the body (its own section
   below);

@@ -15,7 +15,7 @@ doors:
     systems: [gameright-core]
     jobs:
       changelog: docs/core.md
-      slice: docs/slice.md
+      slice: protocol/slice.md
 """
 
 CODEMAP = """| System | Live files |
@@ -38,12 +38,13 @@ def make_tree() -> Path:
     root = Path(tempfile.mkdtemp(prefix="slice-tree-"))
     (root / "design").mkdir()
     (root / "docs").mkdir()
+    (root / "protocol").mkdir()
     (root / "src").mkdir()
     (root / "design" / "routes.yaml").write_text(ROUTES, encoding="utf-8")
     (root / "design" / "code-map.md").write_text(CODEMAP, encoding="utf-8")
     (root / "docs" / "core.md").write_text(
         "# Core\n\nThe core door doc.\n\n## Rules\n\nBe careful.\n", encoding="utf-8")
-    (root / "docs" / "slice.md").write_text(JOB_DOC, encoding="utf-8")
+    (root / "protocol" / "slice.md").write_text(JOB_DOC, encoding="utf-8")
     (root / "docs" / "extra.md").write_text("# Extra\n\nextra body\n", encoding="utf-8")
     (root / "src" / "alpha.py").write_text(
         "def alpha_fn():\n    return 1\n\n\ndef beta_fn():\n    return 2\n", encoding="utf-8")

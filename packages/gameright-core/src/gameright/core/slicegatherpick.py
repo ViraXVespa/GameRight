@@ -17,6 +17,7 @@ import urllib.request
 from pathlib import Path
 
 from .found import Found, _fail, _root
+from .doclayout import tree_path
 
 CONFIG = Path("design") / "gather.json"
 DEFAULT_ENDPOINT = "http://127.0.0.1:11434/api/chat"
@@ -92,8 +93,8 @@ def pick(root: Path, endpoint: str, model: str, task: str, dry: bool, complete=N
     if not scripts:
         return _fail([f"slice gather-pick: the card names no readable script; {STAYS}."], error="nothing-offered")
     task_text = ""
-    if task and (root / "design" / "tasks" / f"{task}.md").is_file():
-        task_text = (root / "design" / "tasks" / f"{task}.md").read_text(encoding="utf-8-sig", errors="replace")
+    if task and (tree_path(root, 'design') / "tasks" / f"{task}.md").is_file():
+        task_text = (tree_path(root, 'design') / "tasks" / f"{task}.md").read_text(encoding="utf-8-sig", errors="replace")
     try:
         raw = (complete or ask_model)(endpoint, model, task_text, scripts)
     except (urllib.error.URLError, OSError, ValueError, TimeoutError) as exc:

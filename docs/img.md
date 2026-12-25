@@ -9,8 +9,8 @@ commands. The library itself — its modules, its golden keying
 regression, and its provenance — is documented in the
 [package README](../packages/gameright-img/README.md). The keyer's
 tuned constants have their own
-derivation records ([matte](img-keyer-constants.md),
-[key helpers](img-keyer-plate-constants.md)).
+derivation records ([matte](../design/img-keyer-constants.md),
+[key helpers](../design/img-keyer-plate-constants.md)).
 
 ## The img group: `gameright img <key|remap|matte|compare|info|about>`
 

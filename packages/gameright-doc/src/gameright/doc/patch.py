@@ -48,7 +48,7 @@ from pathlib import Path
 from . import docio
 from gameright.core.found import Found, _action_result, _fail, _missing_root, _pass, _rel
 
-ACTIONS = ("replace", "ensure-line", "set-read-when", "write", "replace-file", "apply")
+ACTIONS = ("replace", "ensure-line", "set-read-when", "write", "replace-file", "apply", "check")
 _WRITE_OPS = ("replace", "ensure-line", "set-read-when", "write", "replace-file")
 
 
@@ -391,6 +391,23 @@ def op_apply(root: Path, plan_text: str, *, dry_run: bool) -> Found:
     return _pass(lines, ops=len(ops), changed=changed, dry_run=dry_run)
 
 
+def op_check(root: Path) -> Found:
+    """The demo's post-edit routing check: run prove load-graph."""
+    try:
+        from gameright.prove.loadgraph import load_graph
+    except ImportError:
+        return _fail(
+            ["patch check runs gameright prove load-graph, and the "
+             "gameright-prove package is not installed here."],
+            action="check",
+        )
+    found = load_graph(root)
+    lines = ["patch check: gameright prove load-graph"] + list(found.lines)
+    fields = dict(found.fields)
+    fields["action"] = "check"
+    return Found(status=found.status, lines=lines, fields=fields)
+
+
 def build_patch(root: Path, action: str, opts: dict) -> Found:
     """Run one patch action against ``root``; refusals become FAIL results."""
     if not root.is_dir():
@@ -431,6 +448,8 @@ def build_patch(root: Path, action: str, opts: dict) -> Found:
             except (OSError, UnicodeDecodeError):
                 raise _Refused(f"plan file {plan_arg} is not readable UTF-8 text.") from None
             return op_apply(root, plan_text, dry_run=bool(opts.get("dry_run")))
+        if action == "check":
+            return op_check(root)
     except (_Refused, docio.WriteError) as exc:
         return _fail([str(exc)], action=action, changed=0)
     return _fail([f"unknown patch action {action!r} (one of {', '.join(ACTIONS)})."], action=action, changed=0)

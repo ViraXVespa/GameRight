@@ -79,6 +79,7 @@ from __future__ import annotations
 import ast
 import functools
 import json
+import posixpath
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -95,6 +96,12 @@ _SKIP_PARTS = ("changelog", "archives", "baseline-records")
 
 
 def _in_scope(path: str) -> bool:
+    """Whether a file is read for drift: a text file outside the
+    history folders (changelog, archives) and the baseline
+    records. The root CHANGELOG.md is history too, like the
+    changelog/ folder, so it is out of scope."""
+    if path == "CHANGELOG.md":
+        return False
     return path.endswith(_TEXT_EXTS) and not any(
         part in _SKIP_PARTS for part in path.split("/")
     )
@@ -412,6 +419,29 @@ _GONE_LABELS = {
 }
 
 
+def _resolves_beside(
+    files: set[str], folders: set[str], mention_file: str, symbol: str
+) -> bool:
+    """Whether `symbol`, read as a path relative to the folder of
+    `mention_file`, names a file or folder in the new tree. A
+    relative link to a moved file is not a naming of the old path."""
+    folder = posixpath.dirname(mention_file)
+    target = posixpath.normpath(posixpath.join(folder, symbol))
+    if target in (".", "..") or target.startswith("../"):
+        return False
+    return target in files or target.rstrip("/") in folders
+
+
+def _folders(files: set[str]) -> set[str]:
+    """Every folder of the new tree, from its file paths."""
+    out: set[str] = set()
+    for f in files:
+        parts = f.split("/")[:-1]
+        for i in range(1, len(parts) + 1):
+            out.add("/".join(parts[:i]))
+    return out
+
+
 @dataclass
 class _Gone:
     what: str
@@ -508,11 +538,15 @@ def _drift_hits(diff: _Diff, gone: _Gone, allow: set) -> list[str]:
         rx = re.compile(
             rf"(?<![\w.-])(?<![\w.-]/){re.escape(symbol)}(?![\w-])"
         )
+        files = set(diff.files)
+        folders = _folders(files)
         for path in diff.files:
             if path == owner or not _in_scope(path):
                 continue
             for no, line in enumerate((diff.new_text(path) or "").splitlines(), 1):
                 if symbol in line and rx.search(line):
+                    if _resolves_beside(files, folders, path, symbol):
+                        continue
                     record(path, no, line)
     elif gone.what == "flag":
         for path in diff.files:

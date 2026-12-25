@@ -185,7 +185,7 @@ class AffectedTests(unittest.TestCase):
         # generated surfaces — baseline records, the
         # materialized baselines, and generated/.
         for pattern in (
-            "design/baseline-records/",
+            "state/baseline-records/",
             "design/*-baseline.json",
             "generated/",
         ):

@@ -24,6 +24,7 @@ from gameright.core.found import (
 )
 
 from .docssize import DOC_SKIP_PREFIXES
+from gameright.core.doclayout import tree_path, under
 
 
 # --------------------------------------------------------------------------
@@ -39,7 +40,7 @@ from .docssize import DOC_SKIP_PREFIXES
 # required to be routed: the protocol index is their front door
 # (docs/doc.md), so the "doc not routed" failure below stays a
 # design-only rule.
-_ROUTE_REF_RE = re.compile(r"(?:design|docs|protocol)/[\w./-]+\.md")
+_ROUTE_REF_RE = re.compile(r"(?<![\w.-])(?:[\w.-]+/)?(?:design|docs|protocol)/[\w./-]+\.md")
 
 
 # --------------------------------------------------------------------------
@@ -249,8 +250,8 @@ def _status_vocabulary_problems(
     its own standing is its table."""
     problems: list[str] = []
     notes: list[str] = []
-    kinds, design_lifecycle = _index_vocabulary(root / "design" / "README.md")
-    _, protocol_lifecycle = _index_vocabulary(root / "protocol" / "README.md")
+    kinds, design_lifecycle = _index_vocabulary(tree_path(root, 'design') / "README.md")
+    _, protocol_lifecycle = _index_vocabulary(tree_path(root, 'protocol') / "README.md")
 
     def read(rel: str) -> str:
         return (root / rel).read_text(encoding="utf-8-sig", errors="replace")
@@ -402,7 +403,7 @@ _NEGATE_LINE_RE = re.compile(
 
 # The doc paths a boot doc can cite: the routed folders, in the
 # same shape _ROUTE_REF_RE existence-checks in the routes text.
-_CITE_RE = re.compile(r"(?:design|docs|protocol)/[\w./-]+\.md")
+_CITE_RE = re.compile(r"(?<![\w.-])(?:[\w.-]+/)?(?:design|docs|protocol)/[\w./-]+\.md")
 
 
 def _stem_token(token: str) -> str:
@@ -972,7 +973,7 @@ def _status_truth_fails(root: Path) -> list[str]:
 
     protocol_vocab = vocabularies.get("protocol") or vocabularies.get("design") or set()
     not_started = protocol_vocab & _NOT_STARTED_WORDS
-    protocol_dir = root / "protocol"
+    protocol_dir = tree_path(root, 'protocol')
     if not_started and protocol_dir.is_dir():
         for path in sorted(protocol_dir.rglob("*.md")):
             rel = _rel(root, path)
@@ -1012,7 +1013,7 @@ def load_graph(root: Path) -> Found:
     columns use only the declared words (issue #178)."""
     if not root.is_dir():
         return _missing_root(root, "routes")
-    routes_path = root / "design" / "routes.yaml"
+    routes_path = tree_path(root, 'design') / "routes.yaml"
     if not routes_path.exists():
         return Found(
             lines=[
@@ -1024,11 +1025,11 @@ def load_graph(root: Path) -> Found:
             fields={"found": 0},
         )
     docs: list[str] = []
-    design_dir = root / "design"
+    design_dir = tree_path(root, 'design')
     if design_dir.is_dir():
         for path in sorted(design_dir.rglob("*.md")):
             rel = _rel(root, path)
-            if not rel.startswith(DOC_SKIP_PREFIXES):
+            if not under(root, rel, *DOC_SKIP_PREFIXES):
                 docs.append(rel)
     if not routes_path.is_file():
         return Found(

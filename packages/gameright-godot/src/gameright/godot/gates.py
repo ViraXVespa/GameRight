@@ -74,6 +74,7 @@ from pathlib import Path
 from gameright.core import enginefact
 from gameright.core.deps import find_program
 from gameright.core.found import Found, _git, _missing_root, _rel, _root, _walk, parse_routes
+from gameright.core.doclayout import tree_path
 
 DEFAULT_GATE_TIMEOUT = 180
 DEFAULT_SMOKE_TIMEOUT = 120
@@ -1308,7 +1309,7 @@ def smokes(
     if exe is None:
         return _no_godot("smoke")
 
-    routes_path = root / "design" / "routes.yaml"
+    routes_path = tree_path(root, 'design') / "routes.yaml"
     routes: dict = {}
     if routes_path.is_file():
         routes = parse_routes(routes_path.read_text(encoding="utf-8-sig", errors="replace"))

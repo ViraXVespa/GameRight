@@ -85,6 +85,7 @@ from .starter import (
     _refactorer_doc,
     _route_files,
 )
+from .doclayout import relocate_rel, relocate_text, tree_path
 
 ROUTES_REL = "design/routes.yaml"
 REFACTORER_REL = "protocol/refactorer.md"
@@ -125,7 +126,7 @@ def check_route_drift(root) -> Found:
     if not root_path.is_dir():
         return _missing_root(root_path, "a tree to check the route files in")
 
-    routes_file = root_path / ROUTES_REL
+    routes_file = tree_path(root_path, ROUTES_REL)
     data: dict | None = None
     declared: list[Route] = []
     profiles: list[Profile] = []
@@ -260,6 +261,13 @@ def check_route_drift(root) -> Found:
     frame_paths = {
         path for profile in profiles for path, _what in profile.files
     }
+    # The layout: rendered paths and the paths they name follow
+    # where this tree keeps its documentation folders.
+    expected = {
+        relocate_rel(root_path, rel): relocate_text(root_path, text)
+        for rel, text in expected.items()
+    }
+    why = {relocate_rel(root_path, rel): w for rel, w in why.items()}
 
     lines: list[str] = []
     counts = {"current": 0, "drifted": 0, "missing": 0, "leftover": 0}
@@ -280,7 +288,7 @@ def check_route_drift(root) -> Found:
     )
 
     # The AGENTS.md starter section's route-derived lines.
-    canonical_lines = _route_lines(_agents_section(plan))
+    canonical_lines = _route_lines(relocate_text(root_path, _agents_section(plan)))
     agents_path = root_path / AGENTS_REL
     if not agents_path.is_file():
         lines.append(

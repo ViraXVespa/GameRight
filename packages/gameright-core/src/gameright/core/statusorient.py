@@ -111,6 +111,7 @@ from .rulings import ruling_line, rulings_section
 from .statuslanding import LANDING_REL, parse_declaration
 from .statuspacket import _iso, load_config, resolve_watch
 from .statusreport import _resolve
+from .doclayout import tree_path, tree_rel
 
 CHANGELOG_REL = "CHANGELOG.md"
 CHANGELOG_DIR_REL = "changelog"
@@ -306,10 +307,10 @@ def _baseline_fact(root: Path, rel: str) -> dict:
             name = rel.rsplit("/", 1)[-1]
             if name.endswith(".json"):
                 name = name[: -len(".json")]
-            folder = root / BASELINE_RECORDS_REL / name
+            folder = tree_path(root, f"{BASELINE_RECORDS_REL}/{name}")
             return {
                 "state": "records",
-                "source": f"{BASELINE_RECORDS_REL}/{name}",
+                "source": tree_rel(root, f"{BASELINE_RECORDS_REL}/{name}"),
                 "records": len(list(folder.glob("*.json"))),
             }
         return {"state": "absent", "source": rel}
@@ -328,7 +329,7 @@ def _baseline_fact(root: Path, rel: str) -> dict:
 
 def _prove_section(root: Path) -> dict:
     section: dict = {"state": "default", "problems": []}
-    ruleset_path = root / RULESET_REL
+    ruleset_path = tree_path(root, RULESET_REL)
     if ruleset_path.is_file():
         try:
             text = ruleset_path.read_text(encoding="utf-8")
@@ -397,7 +398,7 @@ def _prove_section(root: Path) -> dict:
             section["problems"].append(
                 f"{fact['source']}: {fact['problem']}"
             )
-    cases_path = root / CASES_REL
+    cases_path = tree_path(root, CASES_REL)
     if cases_path.is_file():
         try:
             data = parse_routes(cases_path.read_text(encoding="utf-8"))

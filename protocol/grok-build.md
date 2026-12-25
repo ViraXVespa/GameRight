@@ -14,7 +14,7 @@ restate the queue.
 3. The issue you are about to claim, the whole face.
 4. The tree's boot: [README.md](../README.md),
    [CONVENTIONS.md](../CONVENTIONS.md), and
-   [docs/README.md](README.md).
+   [docs/README.md](../docs/README.md).
 5. The tool catalogue, before writing a script or lookup
    from scratch: [generated/catalog.md](../generated/catalog.md),
    or `gameright <group> about` for one group.
@@ -24,9 +24,9 @@ restate the queue.
    serve, and says which. Do not proceed on a version that
    read did not return.
 
-The generic registration is [mcp.md](mcp.md). The checkout
-install is [mcp-checkout.md](mcp-checkout.md). What the
-server does is [core.md](core.md).
+The generic registration is [mcp.md](../docs/mcp.md). The checkout
+install is [mcp-checkout.md](../docs/mcp-checkout.md). What the
+server does is [core.md](../docs/core.md).
 
 ## The project file
 
@@ -46,10 +46,10 @@ allow = ["MCPTool(gameright__*)"]
 `python -m gameright doc mcp` is the server. Which tree that
 is depends on which `python`:
 
-- Published package: install per [install.md](install.md).
+- Published package: install per [install.md](../docs/install.md).
   The `python` on `PATH` is that install, and the file above
   serves it.
-- This checkout: [mcp-checkout.md](mcp-checkout.md). The same
+- This checkout: [mcp-checkout.md](../docs/mcp-checkout.md). The same
   file. The `python` on `PATH` holds the editable install, so
   the server is this tree.
 
@@ -88,8 +88,8 @@ started with.
 
 ## Prove the attachment
 
-Follow [mcp.md](mcp.md). For a checkout, also follow the path
-check on [mcp-checkout.md](mcp-checkout.md). Doctor passing
+Follow [mcp.md](../docs/mcp.md). For a checkout, also follow the path
+check on [mcp-checkout.md](../docs/mcp-checkout.md). Doctor passing
 means Grok could start the process. The path check means the
 process is this tree.
 
@@ -100,7 +100,7 @@ this page can start:
 
 - Claim on the issue before working, with
   `gameright status claim`. The act and the row record it
-  requires are [status.md](status.md) ("The claim act").
+  requires are [status.md](../docs/status.md) ("The claim act").
   Skip an issue that is already claimed, blocked, or gated.
 - Build to the issue's face. Where the face needs a design
   decision or the Author's word, mark

@@ -49,6 +49,7 @@ from pathlib import Path
 
 from . import docio
 from gameright.core.found import Found, _action_result, _fail, _missing_root, _pass
+from gameright.core.doclayout import tree_path
 
 MAIN_FILE = "tunables.md"
 # The demo's systems keep their shipped relative order in a merged
@@ -57,7 +58,7 @@ MAIN_FILE = "tunables.md"
 # sorts after them, suffix-alphabetical, so a merged read over a
 # demo-shaped tree is byte-for-byte the read it has always been.
 PREFERRED_ORDER = ("combat", "world", "economy")
-ACTIONS = ("get", "set", "add", "list", "diff")
+ACTIONS = ("get", "set", "add", "list", "diff", "range")
 KEY_RE = re.compile(r"`([^`]+)`")
 SLASH_RE = re.compile(r"\s*/\s*")
 LIST_SHOWN = 40
@@ -207,7 +208,7 @@ def discover_systems(root: Path) -> list[tuple[str, str]]:
     its system whether or not routes or any other file mentions it.
     File names in a directory are unique and the name→system mapping
     is one-to-one, so no system can be declared twice."""
-    design = root / "design"
+    design = tree_path(root, 'design')
     found: dict[str, str] = {}
     if design.is_dir():
         for entry in design.iterdir():
@@ -272,7 +273,7 @@ def _read_docs(
     docs: list[tuple[Path, str]] = []
     unreadable: list[tuple[Path, str]] = []
     for name in names:
-        path = root / "design" / name
+        path = tree_path(root, 'design') / name
         if path.is_file():
             try:
                 docs.append((path, docio.read_text(path).text))
@@ -321,7 +322,7 @@ def _any_exists(root: Path, names: list[str]) -> bool:
     """The tunables layer is present when any discovered file is a
     file — a tree whose only tunables doc is tunables-ai.md has a
     numbers layer, whatever tunables.md's absence says."""
-    return any((root / "design" / name).is_file() for name in names)
+    return any((tree_path(root, 'design') / name).is_file() for name in names)
 
 
 def _no_tunables(anchor: str, root: Path, **fields: object) -> Found:
@@ -403,6 +404,11 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
             [f"tunables agree: {len(rows)} row(s), {len(by_key)} key(s), {dupes} consistent duplicate(s), no drift"],
             rows=len(rows), conflicts=0,
         )
+
+    if action == "range":
+        from .tunablerange import tunable_range
+
+        return tunable_range(root, opts)
 
     # get / set / add all name a key.
     if not key:
@@ -515,5 +521,5 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
 
 def tunable(ctx) -> tuple[str, dict]:
     return _action_result(
-        ctx, build_tunable, ("key", "set", "after", "system", "verbose", "dry_run")
+        ctx, build_tunable, ("key", "set", "after", "system", "verbose", "dry_run", "min", "max", "step")
     )

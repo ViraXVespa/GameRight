@@ -10,6 +10,8 @@ import json
 import sys
 import tempfile
 import unittest
+
+from gameright.core.doclayout import relocate_text, tree_path
 from pathlib import Path
 from unittest import mock
 
@@ -157,9 +159,9 @@ class TreeCase(unittest.TestCase):
         self._tmp.cleanup()
 
     def write(self, rel: str, text: str) -> Path:
-        path = self.root / rel
+        path = tree_path(self.root, rel)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(text.encode("utf-8"))
+        path.write_bytes(relocate_text(self.root, text).encode("utf-8"))
         return path
 
     def roadmap(self, action, **opts):
@@ -187,7 +189,7 @@ class TreeCase(unittest.TestCase):
             return self.roadmap("render", **opts)
 
     def source_text(self) -> str:
-        return (self.root / "design/roadmap.yaml").read_text(encoding="utf-8")
+        return tree_path(self.root, "design/roadmap.yaml").read_text(encoding="utf-8")
 
 
 class MissingAndInitTests(TreeCase):

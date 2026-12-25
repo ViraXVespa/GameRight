@@ -80,8 +80,8 @@ class RouteDriftTests(unittest.TestCase):
 
         self.assertEqual(found.fields["current"], 6 + len(load_skills()))
         named = "\n".join(found.lines)
-        self.assertIn("protocol/route-local.md", named)
-        self.assertIn("protocol/refactorer.md", named)
+        self.assertIn("documentation/protocol/route-local.md", named)
+        self.assertIn("documentation/protocol/refactorer.md", named)
         self.assertIn(".grok/config.toml", named)
 
     def test_check_via_the_cli_writes_nothing(self):
@@ -131,7 +131,7 @@ class RouteDriftTests(unittest.TestCase):
     def test_edited_route_file_is_drift(self):
         self._lay_down(routes=["local"])
         self._edit(
-            "protocol/route-local.md",
+            "documentation/protocol/route-local.md",
             "Never work on the main branch",
             "Work on the main branch whenever",
         )
@@ -139,7 +139,7 @@ class RouteDriftTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL", found.lines)
         self.assertEqual(found.fields["drifted"], 1)
         self.assertIn(
-            "protocol/route-local.md differs", "\n".join(found.lines)
+            "documentation/protocol/route-local.md differs", "\n".join(found.lines)
         )
 
     def test_filled_owner_section_stays_current(self):
@@ -198,19 +198,19 @@ class RouteDriftTests(unittest.TestCase):
 
     def test_deleted_rendered_file_is_missing(self):
         self._lay_down(routes=["local", "cloud"], agents=["grok-build"])
-        (self.root / "protocol/route-local.md").unlink()
+        (self.root / "documentation/protocol/route-local.md").unlink()
         found = check_route_drift(self.root)
         self.assertEqual(found.status, "FAIL", found.lines)
         self.assertEqual(found.fields["error"], "route-surface-missing")
         self.assertEqual(found.fields["missing"], 1)
         self.assertIn(
-            "No file at protocol/route-local.md", "\n".join(found.lines)
+            "No file at documentation/protocol/route-local.md", "\n".join(found.lines)
         )
 
     def test_route_removed_from_the_declaration_leaves_leftovers(self):
         self._lay_down(routes=["local", "cloud"])
         self._edit(
-            "design/routes.yaml",
+            "documentation/design/routes.yaml",
             "  routes:\n    local:\n    cloud:\n",
             "  routes:\n    local:\n",
         )
@@ -218,8 +218,8 @@ class RouteDriftTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL", found.lines)
         self.assertEqual(found.fields["leftover"], 2)
         named = "\n".join(found.lines)
-        self.assertIn("protocol/route-cloud.md stands in the tree", named)
-        self.assertIn("protocol/refactorer.md stands in the tree", named)
+        self.assertIn("documentation/protocol/route-cloud.md stands in the tree", named)
+        self.assertIn("documentation/protocol/refactorer.md stands in the tree", named)
 
     def test_profile_removed_leaves_its_frame_and_setup_doc(self):
         # The setup doc is found by its path family; the frame
@@ -228,7 +228,7 @@ class RouteDriftTests(unittest.TestCase):
         import re
 
         self._lay_down(routes=["local"], agents=["grok-build"])
-        routes_yaml = self.root / "design/routes.yaml"
+        routes_yaml = self.root / "documentation/design/routes.yaml"
         text = routes_yaml.read_text(encoding="utf-8")
         text = re.sub(
             r"  profiles:\n(?:    .*\n|      .*\n|        .*\n|          .*\n)+",
@@ -249,7 +249,7 @@ class RouteDriftTests(unittest.TestCase):
         self.assertIn(".grok/config.toml carries the frame", named)
         self.assertIn("the grok-build profile", named)
         self.assertIn(
-            "protocol/agent-grok-build-setup.md stands in the tree", named
+            "documentation/protocol/agent-grok-build-setup.md stands in the tree", named
         )
         self.assertIn(
             ".grok/skills/oversized-files/SKILL.md carries the "
@@ -263,7 +263,7 @@ class RouteDriftTests(unittest.TestCase):
         # starter's rule); the check reads the same effective
         # declaration, so the tree still reads current.
         self._lay_down(agents=["grok-bot"])
-        routes_yaml = self.root / "design/routes.yaml"
+        routes_yaml = self.root / "documentation/design/routes.yaml"
         text = routes_yaml.read_text(encoding="utf-8")
         self.assertIn("    cloud:\n", text)
         routes_yaml.write_text(
@@ -371,7 +371,7 @@ class RouteCiSurfaceTests(unittest.TestCase):
         design.mkdir(parents=True, exist_ok=True)
         (design / "routes.yaml").write_text(
             "version: 1\n\nboot:\n  agents: AGENTS.md\n  paths:\n"
-            "    default: protocol/work-cycle.md\n" + boot_extra,
+            "    default: documentation/protocol/work-cycle.md\n" + boot_extra,
             encoding="utf-8",
         )
 

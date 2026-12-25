@@ -238,9 +238,9 @@ Set up GameRight in this game repo.
 
 "Token-efficient" above is a claim this project tests in the
 open, negative results included — the full record, per run,
-stands in the benchmark rows under `benchmarks/results/`,
+stands in the benchmark rows under `state/benchmarks/results/`,
 under the protocol in
-[`benchmarks/README.md`](https://github.com/ViraXVespa/GameRight/blob/main/benchmarks/README.md), which also
+[`state/benchmarks/README.md`](https://github.com/ViraXVespa/GameRight/blob/main/state/benchmarks/README.md), which also
 states the publication rule: a number is quotable only when its
 cell has at least three runs per arm on a current version.
 What the evidence supports today, in the audit's qualified

@@ -39,6 +39,7 @@ import re
 from pathlib import Path
 
 from .found import _rel, _walk
+from .doclayout import relocate_rel, tree_path
 
 # The two frame shapes' claims of origin (routegen renders
 # both): a comment frame's head names its profile in the
@@ -144,10 +145,10 @@ def _route_lines(section: str) -> list[str]:
     lines: list[str] = []
     for line in section.splitlines():
         if line.startswith("| ") and (
-            "`protocol/route-" in line
-            or "`protocol/agent-" in line
-            or "`protocol/operator-" in line
-            or "`protocol/refactorer.md`" in line
+            "protocol/route-" in line
+            or "protocol/agent-" in line
+            or "protocol/operator-" in line
+            or "protocol/refactorer.md`" in line
         ):
             lines.append(line)
         elif line.startswith("**") and " addendum.** " in line:
@@ -167,7 +168,7 @@ def _standing_leftovers(
     standing anywhere whose profile is no longer rendered
     there."""
     leftovers: dict[str, str | None] = {}
-    protocol_dir = root / "protocol"
+    protocol_dir = tree_path(root, 'protocol')
     if protocol_dir.is_dir():
         for pattern in ("route-*.md", "agent-*-setup.md", "operator-*.md"):
             for path in sorted(protocol_dir.glob(pattern)):
@@ -175,8 +176,9 @@ def _standing_leftovers(
                 if rel not in expected:
                     leftovers[rel] = None
         refactorer = protocol_dir / "refactorer.md"
-        if "protocol/refactorer.md" not in expected and refactorer.is_file():
-            leftovers["protocol/refactorer.md"] = None
+        charter = relocate_rel(root, "protocol/refactorer.md")
+        if charter not in expected and refactorer.is_file():
+            leftovers[charter] = None
     for dirpath, filenames in _walk(root):
         for name in filenames:
             path = dirpath / name

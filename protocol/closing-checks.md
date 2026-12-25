@@ -2,8 +2,8 @@
 
 Part of [GameRight](../README.md). Both setup routes end
 here: a brand-new project taking
-[game-setup.md](game-setup.md)'s route and an existing repo
-following [adopting.md](adopting.md) run the same closing
+[game-setup.md](../docs/game-setup.md)'s route and an existing repo
+following [adopting.md](../docs/adopting.md) run the same closing
 set to prove the setup is done. The set lives on this page
 alone — each check names the step it proves, and where a
 brand-new tree and an existing repo answer differently,
@@ -175,7 +175,7 @@ those seven, the ones owed — and the excluded three are
 run directly, each session, leaving no entry.
 
 **The set follows the tree's scenario**
-([setup.md](setup.md#scenario-profiles-a-setup-carries-what-its-scenario-needs)):
+([setup.md](../docs/setup.md#scenario-profiles-a-setup-carries-what-its-scenario-needs)):
 a tree serving the shared profile adds the coordination
 verification steps — `status claims-check`, `status
 decisions-check`, `status gates-check` — as EXCLUDED

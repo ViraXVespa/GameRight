@@ -155,6 +155,7 @@ from .changelogpool import (
     read_mode,
 )
 from .found import _gh_json, _git, _root, git_stand_down
+from .doclayout import tree_path
 
 
 # The version-heading shapes derivation recognizes in a CHANGELOG.md:
@@ -676,7 +677,7 @@ def _load_banned_classes(root: Path) -> tuple[BannedClass, ...]:
     applies: the census's own check owns the
     declaration's validity, and this read never refuses
     over it."""
-    path = root / "design" / "word-ban.toml"
+    path = tree_path(root, 'design') / "word-ban.toml"
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):

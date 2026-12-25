@@ -132,6 +132,7 @@ import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+from .doclayout import tree_path
 
 DECLARATIONS_REL = "design/ci-deviations.toml"
 WORKFLOW_REL = ".github/workflows/gameright.yml"
@@ -178,7 +179,7 @@ def read_deviations(root: Path) -> tuple[list[Deviation], list[str]]:
     the check refuses on the record it cannot read
     rather than judging against half of it.
     """
-    path = root / DECLARATIONS_REL
+    path = tree_path(root, DECLARATIONS_REL)
     if not path.is_file():
         return [], []
     try:
@@ -745,7 +746,7 @@ def read_remainders(root: Path) -> tuple[list[Remainder], list[str]]:
     on the record it cannot read rather than judging
     against half of it.
     """
-    path = root / DECLARATIONS_REL
+    path = tree_path(root, DECLARATIONS_REL)
     if not path.is_file():
         return [], []
     try:

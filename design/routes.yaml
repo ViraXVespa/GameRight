@@ -8,6 +8,14 @@
 
 version: 1
 
+# documentation: where this tree keeps its documentation folders.
+# container is the folder holding design, protocol and state; an
+# empty container keeps them at the tree root, which is where this
+# tree has always kept them. New trees laid down by `gameright
+# setup starter` use the default container, documentation/.
+documentation:
+  container: ""
+
 # ship: this repo's Pages site is the generated feature showcase
 # in site/ (tools/showcase.py, issue #145) — static content, not a
 # game build. Declaring it as the pages target's content source
@@ -107,8 +115,9 @@ requires:
 indexes:
   topics: docs/README.md
   live: design/code-map.md
-  working-list: design/course-correction-working-list.md
+  working-list: state/course-correction-working-list.md
   freeze-pull-generate: design/freeze-pull-generate.md
+  coupling: design/coupling.md
 
 # doors: one per manual in docs/ — the manual is the room the
 # README's table opens onto, and the door is how the tools name
@@ -199,8 +208,8 @@ doors:
       remap: docs/img.md
       matte: docs/img.md
       compare: docs/img.md
-      matte-constants: docs/img-keyer-constants.md
-      plate-constants: docs/img-keyer-plate-constants.md
+      matte-constants: design/img-keyer-constants.md
+      plate-constants: design/img-keyer-plate-constants.md
   godot:
     file: docs/godot.md
     read_when: the Godot toolset or the godot-qa kit
@@ -236,19 +245,19 @@ doors:
       measures: docs/signal.md
       merge-regen: docs/signal.md
       resource: docs/signal.md
-      setup-guide: docs/signal-setup-guide.md
-      grok-build-setup: docs/signal-grok-build-setup.md
+      setup-guide: protocol/signal-setup-guide.md
+      grok-build-setup: protocol/signal-grok-build-setup.md
       gh-access: docs/signal.md
   slice:
-    file: docs/slice.md
+    file: protocol/slice.md
     read_when: the slice worker protocol — session-plan cards, the context index, or the packet
     systems: [gameright-core]
     jobs:
-      open: docs/slice.md
-      start: docs/slice.md
-      plan: docs/slice.md
-      adjust: docs/slice.md
-      expand: docs/slice.md
+      open: protocol/slice.md
+      start: protocol/slice.md
+      plan: protocol/slice.md
+      adjust: protocol/slice.md
+      expand: protocol/slice.md
   godot-ship:
     file: docs/godot-ship.md
     read_when: the ship group, web export, or post-export stamping
@@ -264,7 +273,7 @@ doors:
       starter: docs/setup.md
       scenarios: docs/setup.md
       ci-checks: docs/setup.md
-      closing-checks: docs/closing-checks.md
+      closing-checks: protocol/closing-checks.md
   install:
     file: docs/install.md
     read_when: installing the metapackage or a single toolset
@@ -322,13 +331,13 @@ doors:
       orient: docs/status.md
       pr-verify: docs/status.md
   filing:
-    file: docs/filing.md
+    file: protocol/filing.md
     read_when: filing an issue — the board's filing form: families, waits, grouping, and the Acceptance head
     jobs:
-      families: docs/filing.md
-      waits: docs/filing.md
-      grouping: docs/filing.md
-      acceptance: docs/filing.md
+      families: protocol/filing.md
+      waits: protocol/filing.md
+      grouping: protocol/filing.md
+      acceptance: protocol/filing.md
   flow:
     file: docs/flow.md
     read_when: the GUIP flow as data — declaring steps, toggles, owners, and step language

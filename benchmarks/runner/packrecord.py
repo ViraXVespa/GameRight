@@ -118,7 +118,7 @@ import sys
 from datetime import date as date_cls
 from pathlib import Path
 
-RESULTS = Path(__file__).resolve().parent.parent / "results"
+RESULTS = Path(__file__).resolve().parents[2] / "state" / "benchmarks" / "results"
 ROWS_FILE = "packs.jsonl"
 SUMMARY_FILE = "PACKS-SUMMARY.md"
 
@@ -525,7 +525,7 @@ def render_summary(rows: list[dict]) -> str:
         "performance on trees like the fixtures, not on a real "
         "adopter's repo. Standing annotation: the 2026-12-17 "
         "(0.3.4) pass's lc-3 grades rest on a substituted basis "
-        "— see benchmarks/README.md, The pack programme.",
+        "— see state/benchmarks/README.md, The pack programme.",
         "",
     ]
     runs = [r for r in rows if r.get("kind") == "pack-run"]
