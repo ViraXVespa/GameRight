@@ -5,7 +5,7 @@ small, self-contained viewer that reads the deployment's own
 ``/state`` and renders the chain it serves — the journal's
 standing, the desks and the workers standing under them, and
 the latest movement with its lines. It is the page the guided
-setup's walk ends on (``docs/signal-setup-guide.md``): a new
+setup's walk ends on (``protocol/signal-setup-guide.md``): a new
 operator's chain, rendered by their own deployment, with no
 house surface and no other install in the path.
 

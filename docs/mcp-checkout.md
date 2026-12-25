@@ -4,7 +4,7 @@ For someone working on GameRight itself. The server has to be
 this checkout, not the package published on PyPI. The
 published install and the host-neutral registration are
 [mcp.md](mcp.md). Grok Build's project file is
-[grok-build.md](grok-build.md).
+[grok-build.md](../protocol/grok-build.md).
 
 ## Install this tree
 
@@ -40,7 +40,7 @@ install above. That command loads this tree. There is no
 second copy of the repo.
 
 Grok Build records that command in `.grok/config.toml`. The
-file is on [grok-build.md](grok-build.md). Any other host
+file is on [grok-build.md](../protocol/grok-build.md). Any other host
 uses the same command in the entry [mcp.md](mcp.md)
 describes.
 

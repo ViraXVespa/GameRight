@@ -32,7 +32,7 @@ class SeedTests(unittest.TestCase):
         text = (self.root / "session-plan.md").read_text(encoding="utf-8")
         self.assertIn("- door: core", text)
         self.assertIn("- job: core.slice", text)
-        self.assertIn("`docs/slice.md`", text)          # job doc in core
+        self.assertIn("`protocol/slice.md`", text)          # job doc in core
         self.assertIn("`src/alpha.py`", text)           # key file as names
         self.assertIn("when: the change touches door-wide rules", text)  # door doc candidate
         self.assertIn("src/missing.py", text)           # unresolved named in the identity

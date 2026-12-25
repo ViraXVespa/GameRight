@@ -1817,7 +1817,7 @@ config names the journal its queues are carried into.
   record naming a row or door the map does not declare.
   The flag set extends once more to the filing axis
   (#1413): the Acceptance birth check the filing form
-  (docs/filing.md) states — an open filing past the grace
+  (protocol/filing.md) states — an open filing past the grace
   window whose body carries no `## Acceptance` head, or
   whose head stands empty, draws `filing-no-acceptance`,
   journal-carried on the grouping forms' precedent (#1368),
@@ -2186,7 +2186,7 @@ otherwise), the operator's `gameright signal populate
 and `signal serve` runs the domain serve ("The domain serve"
 below). The setup account that follows — the printed steps,
 the guided form, and
-[signal-setup-guide.md](signal-setup-guide.md) — is the
+[signal-setup-guide.md](../protocol/signal-setup-guide.md) — is the
 journal form, the prior generation, standing whole for the
 deployments that have not cut over.
 
@@ -2201,7 +2201,7 @@ Webhook secret and declarations (timezone, flag receiver)
 stand with them. `gameright signal setup --guided` makes
 the guide's choices — one machine, the local surface, that
 one token placed, the next steps in order — and
-[signal-setup-guide.md](signal-setup-guide.md) walks the
+[signal-setup-guide.md](../protocol/signal-setup-guide.md) walks the
 stand-up step by step to the deployment's own page — the
 endpoint serves a small viewer at `/` rendering the chain
 it serves, from its own state record. The printed steps also name the GitHub

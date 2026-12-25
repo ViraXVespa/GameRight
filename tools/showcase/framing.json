@@ -909,7 +909,7 @@
       "who": "For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it."
     },
     "slice": {
-      "docs": "docs/slice.md",
+      "docs": "protocol/slice.md",
       "package": "gameright-core",
       "situation": 1,
       "who": "For agents starting a piece of work in a tree that carries the map: one door.job's work stands on a session-plan card seeded from the tree's own routes and code map before the work begins — kept heads the session writes its state into, over a context index only the tools maintain — and the context packet is built from that index on demand, bounded by construction, instead of the tree re-read whole every session."

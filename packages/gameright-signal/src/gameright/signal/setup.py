@@ -39,7 +39,7 @@ GitHub webhook (a step only the repo's owner can perform — the
 output names the exact URL, secret and event set to register).
 
 **The guided form (GR #1556).** ``--guided`` is the form the
-guide (``docs/signal-setup-guide.md``) walks a new operator
+guide (``protocol/signal-setup-guide.md``) walks a new operator
 through: a single-machine deployment whole, with the choices
 the guide states made by the act — the deployment directory
 (:func:`guided_root`) when none is named, the local surface
@@ -149,7 +149,7 @@ SETUP_STEPS = [
     "   deployment names its holder — set either with --tz / --flag-receiver at\n"
     "   setup, or by editing deployment.json).\n"
     "   New operators take the guided form instead: --guided makes the choices\n"
-    "   the guide (docs/signal-setup-guide.md) states — a single-machine\n"
+    "   the guide (protocol/signal-setup-guide.md) states — a single-machine\n"
     "   deployment in ~/signal-deployment when --root names none, the local\n"
     "   surface enrolled as 'muse' when --agents names none, the one publish\n"
     "   token placed beside the deployment for its readers — and prints the\n"
@@ -476,7 +476,7 @@ def run_setup(
         first = GUIDED_LOCAL_AGENT if GUIDED_LOCAL_AGENT in issued else sorted(issued)[0]
         lines.append("")
         lines.append("Guided stand-up — the walk's next steps, in order")
-        lines.append("(docs/signal-setup-guide.md walks each of these):")
+        lines.append("(protocol/signal-setup-guide.md walks each of these):")
         lines.append(f"  1. Serve the deployment (foreground — background it with your shell")
         lines.append("     or service manager):")
         lines.append(f"       gameright signal serve --deployment {base}")

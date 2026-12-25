@@ -242,7 +242,7 @@ standing state; the exception is named per run, never a
 default, and the standing deployment names none.
 
 **The filing axis — the Acceptance birth check (issue
-#1413).** The filing form (docs/filing.md) carries one more
+#1413).** The filing form (protocol/filing.md) carries one more
 required piece of state, checked by this same family: a
 filing's body carries a `## Acceptance` head — its done-when,
 a checkable completion statement — and a filing without one
@@ -675,7 +675,7 @@ def _grouping_pass(issues: list[BoardIssue], plan: BoardPlan, now: float,
 
 
 #: The Acceptance head's own line: a level-2 heading naming
-#: it, in the filing form's stated shape (docs/filing.md).
+#: it, in the filing form's stated shape (protocol/filing.md).
 _ACCEPTANCE_HEAD_RE = re.compile(r"(?i)^\s{0,3}##\s+Acceptance\s*#*\s*$")
 
 #: A heading of the same or a higher level ends the head's

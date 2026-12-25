@@ -245,19 +245,19 @@ doors:
       measures: docs/signal.md
       merge-regen: docs/signal.md
       resource: docs/signal.md
-      setup-guide: docs/signal-setup-guide.md
-      grok-build-setup: docs/signal-grok-build-setup.md
+      setup-guide: protocol/signal-setup-guide.md
+      grok-build-setup: protocol/signal-grok-build-setup.md
       gh-access: docs/signal.md
   slice:
-    file: docs/slice.md
+    file: protocol/slice.md
     read_when: the slice worker protocol — session-plan cards, the context index, or the packet
     systems: [gameright-core]
     jobs:
-      open: docs/slice.md
-      start: docs/slice.md
-      plan: docs/slice.md
-      adjust: docs/slice.md
-      expand: docs/slice.md
+      open: protocol/slice.md
+      start: protocol/slice.md
+      plan: protocol/slice.md
+      adjust: protocol/slice.md
+      expand: protocol/slice.md
   godot-ship:
     file: docs/godot-ship.md
     read_when: the ship group, web export, or post-export stamping
@@ -273,7 +273,7 @@ doors:
       starter: docs/setup.md
       scenarios: docs/setup.md
       ci-checks: docs/setup.md
-      closing-checks: docs/closing-checks.md
+      closing-checks: protocol/closing-checks.md
   install:
     file: docs/install.md
     read_when: installing the metapackage or a single toolset
@@ -331,13 +331,13 @@ doors:
       orient: docs/status.md
       pr-verify: docs/status.md
   filing:
-    file: docs/filing.md
+    file: protocol/filing.md
     read_when: filing an issue — the board's filing form: families, waits, grouping, and the Acceptance head
     jobs:
-      families: docs/filing.md
-      waits: docs/filing.md
-      grouping: docs/filing.md
-      acceptance: docs/filing.md
+      families: protocol/filing.md
+      waits: protocol/filing.md
+      grouping: protocol/filing.md
+      acceptance: protocol/filing.md
   flow:
     file: docs/flow.md
     read_when: the GUIP flow as data — declaring steps, toggles, owners, and step language

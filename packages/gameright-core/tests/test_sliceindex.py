@@ -21,7 +21,7 @@ TEXT = """### Identity
 
 ### Core
 
-- C1 doc `docs/slice.md` - job doc
+- C1 doc `protocol/slice.md` - job doc
 - C2 func `src/alpha.py:alpha_fn` (L1-2) - the entry
 
 ### Candidates
@@ -54,7 +54,7 @@ class IndexFormTests(unittest.TestCase):
         idx = si.parse(TEXT)
         self.assertEqual(idx.next_id(True), "C4")
         self.assertEqual(idx.next_id(False), "K4")
-        self.assertIs(idx.find("docs/slice.md"), idx.find("C1"))
+        self.assertIs(idx.find("protocol/slice.md"), idx.find("C1"))
 
     def test_split_and_join_plan(self):
         kept, gathered = si.split_plan("# Session plan\n\n## Outcome\n\nx\n\n" + si.MARKER + "\n\n" + TEXT)

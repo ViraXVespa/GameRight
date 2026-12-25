@@ -54,7 +54,7 @@ ordered path, each step's page named:
    tool as shipped (adopting.md states the discipline); a
    host that cannot attach MCP servers at all is a fact to
    record in the setup record, not a step to skip silently.
-6. **Run the closing checks** — [closing-checks.md](closing-checks.md)
+6. **Run the closing checks** — [closing-checks.md](../protocol/closing-checks.md)
    carries the set, self-contained, every expectation
    stated in place for a new tree and an existing repo
    alike. The expectations that surprise on a new tree:

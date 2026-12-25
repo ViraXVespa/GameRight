@@ -127,7 +127,7 @@ stages behind both.
   actually declared — run, not read.
 - **Steps 80 and 81 — the native-fields and Acceptance-head
   disciplines** · **complete** · the completion read ran
-  2026-12-19 (the GameRight desk): `docs/filing.md` stands
+  2026-12-19 (the GameRight desk): `protocol/filing.md` stands
   in the tree carrying both clauses — the discipline whole,
   and the Acceptance head's required form with its birth
   check as the document's second clause — and the landed

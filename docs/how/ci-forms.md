@@ -15,4 +15,4 @@ The CI forms system treats a project's CI workflow the way the rest of GameRight
 
 CI forms are the carrier: they take [prove](prove.md) and [setup](setup.md) into a consumer repo's GitHub Actions, so the checks prove runs and the setup setup generated actually execute on every pull request. [Watch](watch.md) then reads the state those runs produce.
 
-**Deeper:** [docs/closing-checks.md](../../docs/closing-checks.md)
+**Deeper:** [protocol/closing-checks.md](../../protocol/closing-checks.md)

@@ -40,7 +40,7 @@ server does is in [core.md](core.md).
   project that already exists: the copy-paste prompt for your
   agent, the incremental steps, the state file by file, and
   the opt-in full setup.
-- [closing-checks.md](closing-checks.md) — the closing
+- [closing-checks.md](../protocol/closing-checks.md) — the closing
   checks both setup routes end with: the set itself, each
   check's expectation stated in place, and the proof record
   that keeps a returning session from re-running what is
@@ -52,7 +52,7 @@ server does is in [core.md](core.md).
 - [status.md](status.md) — status packets: polling watched
   repos (issues, PRs, roadmap progress) into one report-ready
   packet, windowed per requester, rolling or archived.
-- [filing.md](filing.md) — the board's filing form: families
+- [filing.md](../protocol/filing.md) — the board's filing form: families
   as sub-issue membership, waits as native blocked-by links,
   grouping in the milestone field, the prose substitutes the
   reconciler flags, and the required Acceptance head.
@@ -92,7 +92,7 @@ Generic tooling (any project):
   `gameright prove deps` and `gameright doc mcp`.
 - [mcp.md](mcp.md) — register the MCP server on any host, and
   tell that it answered.
-- [grok-build.md](grok-build.md) — Grok Build's project file,
+- [grok-build.md](../protocol/grok-build.md) — Grok Build's project file,
   doctor check, and lane brief.
 - [look.md](look.md) — `gameright-look`: context packets and
   the find batch.
@@ -113,17 +113,17 @@ Generic tooling (any project):
   of movement events) as the prior generation standing for
   uncut deployments; the router that turns movement into
   signals, and the reconciler.
-- [signal-grok-self-setup.md](signal-grok-self-setup.md) —
+- [signal-grok-self-setup.md](../protocol/signal-grok-self-setup.md) —
   setting yourself up as an outside ingress: the walk for
   an agent on its own machine (written for Grok Bot) — the
   reported-path-only declaration, the publish form, the
   cheap reads, and the stall timer's terms.
-- [signal-grok-build-setup.md](signal-grok-build-setup.md) —
+- [signal-grok-build-setup.md](../protocol/signal-grok-build-setup.md) —
   Grok Build on the chain: a local desk with no
   Orchestrator, sessions under `~/.grok/sessions`, and
   the four placements (this PC or a remote server, your
   host or someone else's).
-- [slice.md](slice.md) — the worker protocol in
+- [slice.md](../protocol/slice.md) — the worker protocol in
   `gameright-core`: a slice's session-plan card seeded from
   the carried map, its tool-maintained context index, and
   the packet built from the index.

@@ -14,4 +14,4 @@ The slice system is the centre the README names: the discipline the whole harnes
 
 The index is seeded from the [design-doc system's](design-doc.md) map of the project — the doc system is where the project's knowledge is maintained as data, and the slice index is that knowledge in working form. The packet the slice system builds is what a session works from, so every other system's commands are exercised inside the frame this one sets.
 
-**Deeper:** [docs/slice.md](../../docs/slice.md) · [docs/flow.md](../../docs/flow.md) · [docs/job-cycle.md](../../docs/job-cycle.md)
+**Deeper:** [protocol/slice.md](../../protocol/slice.md) · [docs/flow.md](../../docs/flow.md) · [docs/job-cycle.md](../../docs/job-cycle.md)

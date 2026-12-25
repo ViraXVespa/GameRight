@@ -9,7 +9,7 @@ is the companion page written from the new-project angle: what
 a game repo that adopts GameRight from day one looks like —
 and its opening section is the ordered route a brand-new
 project follows, which points to
-[closing-checks.md](closing-checks.md) for the closing
+[closing-checks.md](../protocol/closing-checks.md) for the closing
 checks, with the new-tree expectations stated in place
 there.)
 
@@ -1255,7 +1255,7 @@ once, on purpose. No code moves.
 ## Check your adoption
 
 The closing set is shared by both routes and lives on
-its own page: [closing-checks.md](closing-checks.md)
+its own page: [closing-checks.md](../protocol/closing-checks.md)
 carries the checks — each with its expectation stated in
 place, for an existing repo and for a brand-new tree
 where the two differ — and the proof record that keeps a

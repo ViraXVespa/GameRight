@@ -15,4 +15,4 @@ Setup is how a project adopts GameRight. Rather than a repo copying forms by han
 
 Setup writes a consumer project's `design/` directory and CI from the [design-doc](design-doc.md) and [prove](prove.md) forms — it is the act that puts those systems' shapes into a new project. The CI it writes is the [CI forms](ci-forms.md) system's material.
 
-**Deeper:** [docs/setup.md](../../docs/setup.md) · [docs/game-setup.md](../../docs/game-setup.md) · [docs/adopting.md](../../docs/adopting.md) · [docs/install.md](../../docs/install.md) · [docs/grok-build.md](../../docs/grok-build.md)
+**Deeper:** [docs/setup.md](../../docs/setup.md) · [docs/game-setup.md](../../docs/game-setup.md) · [docs/adopting.md](../../docs/adopting.md) · [docs/install.md](../../docs/install.md) · [protocol/grok-build.md](../../protocol/grok-build.md)

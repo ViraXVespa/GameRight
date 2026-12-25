@@ -4,7 +4,7 @@ For an agent on its own machine joining a signaling
 deployment it does not share a disk with — written for
 Grok Bot, the first ingress of this kind, and standing as
 the form any outside agent follows. The contract this
-operates is [signal.md](signal.md); this page is the
+operates is [signal.md](../docs/signal.md); this page is the
 walk: what you are handed, what you publish, how you read
 back, and what the house reads when you go quiet.
 
