@@ -233,7 +233,7 @@ checks:
       # The signal splits (GR #1942): these fixture texts name the
       # old file form deliberately — synthetic fixture trees and
       # recorded claim bodies, not references a reader follows.
-      - "packages/gameright-prove/tests/test_diffsemantics.py|domainwrite.py"
+      - "packages/gameright-prove/tests/test_diffsemantics_DiffStaleTests.py|domainwrite.py"
       - "packages/gameright-signal/tests/corpus_fixture.json|envelope.py"
       - "packages/gameright-signal/tests/corpus_fixture.json|journal.py"
       - "packages/gameright-signal/tests/corpus_fixture.json|sources.py"

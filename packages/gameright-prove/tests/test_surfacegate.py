@@ -132,7 +132,7 @@ class UmbrellaTests(SurfaceCase):
     def run_on(self, surface):
         failing = Found(lines=list(self.WORDS), status="FAIL", fields={})
         with self.on(surface=surface), mock.patch(
-                "gameright.prove.diffprove.load_graph", return_value=failing):
+                "gameright.prove.diffproverun.stage3.load_graph", return_value=failing):
             return prove_diff(self.root, timeout=60)
 
     def test_an_enforcing_surface_is_blocked_by_the_page(self):

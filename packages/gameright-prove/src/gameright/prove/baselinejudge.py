@@ -7,7 +7,7 @@ vs standing size), and a named save protocol. The shape audit
 stated it mechanical, in the class of the type case
 attach-and-verify-mcp (issue #717): deterministic comparisons
 carried as agent prose. This module is the classification half
-of the mechanization — baselinereport.py carries the report
+of the mechanization — baselinereport/ carries the report
 and the save — and it performs the comparisons itself: for
 every baseline that stands in the tree it runs the owning
 check's own judgement and classifies every entry from the

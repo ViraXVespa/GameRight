@@ -1,0 +1,179 @@
+from __future__ import annotations
+import json
+from pathlib import Path
+from .fold import _parse_record_texts, fold_records
+from .record import _record_files_in, _record_texts_at_ref, record_digest
+
+
+def fold_baseline(
+    root: Path, rel: str
+) -> tuple[list | None, dict, str]:
+    """(payload, heads, problem) — the fold of the records
+    standing in the tree for the baseline at rel. A None
+    payload with an empty problem means no records stand:
+    the baseline stands in its file form, and the fold has
+    nothing to say."""
+    files = _record_files_in(root, rel)
+    if not files:
+        return None, {}, ""
+    texts: list[tuple[str, str]] = []
+    for path in files:
+        try:
+            texts.append((path.name, path.read_text(encoding="utf-8-sig")))
+        except OSError as exc:
+            return None, {}, (
+                f"{rel}: the record {path.name} could not be "
+                f"read: {exc}"
+            )
+    records, problem = _parse_record_texts(texts, source=rel)
+    if problem:
+        return None, {}, problem
+    assert records is not None
+    return fold_records(records, source=rel)
+
+
+def fold_baseline_at_ref(
+    root: Path, rel: str, ref: str
+) -> tuple[list | None, str]:
+    """(payload, problem) — the fold of the records
+    standing for the baseline at a git ref. A None payload
+    with an empty problem means no records stand at the
+    ref: the ref's baseline stands in its file form."""
+    texts, problem = _record_texts_at_ref(root, rel, ref)
+    if problem:
+        return None, problem
+    if texts is None:
+        return None, ""
+    records, parse_problem = _parse_record_texts(texts, source=rel)
+    if parse_problem:
+        return None, parse_problem
+    assert records is not None
+    payload, _heads, fold_problem = fold_records(records, source=rel)
+    return payload, fold_problem
+
+
+def payload_text(payload: list) -> str:
+    """The canonical text of a folded baseline: the whole
+    payload rendered expanded, the writers' historical
+    output when no standing form stands to preserve."""
+    if not payload:
+        return "[]\n"
+    return json.dumps(payload, indent=2) + "\n"
+
+
+def materialize(root: Path, rel: str) -> str:
+    """Write the baseline file at rel as the fold of its
+    records — the materialization every reader that needs
+    a file standing receives. Returns a problem in plain
+    words, or "" when the file stands folded. No records
+    standing is a problem: there is nothing to materialize,
+    and the file form is not this function's to invent."""
+    payload, _heads, problem = fold_baseline(root, rel)
+    if problem:
+        return problem
+    if payload is None:
+        return (
+            f"{rel}: no decision records stand for this "
+            "baseline, so there is no fold to materialize"
+        )
+    target = root / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(payload_text(payload), encoding="utf-8")
+    return ""
+
+
+def _decision_kind(old: dict | None, new: dict | None) -> str:
+    """The kind a payload move records: a new entry banks,
+    a vanished one is removed, a growth whose raises list
+    grew is a raise, a fall is a shrink, anything else a
+    restate of the standing form."""
+    if old is None:
+        return "bank"
+    if new is None:
+        return "remove"
+    old_raises = old.get("raises") if isinstance(old.get("raises"), list) else []
+    new_raises = new.get("raises") if isinstance(new.get("raises"), list) else []
+    if len(new_raises) > len(old_raises):
+        return "raise"
+    old_bytes = old.get("bytes")
+    new_bytes = new.get("bytes")
+    if (
+        isinstance(old_bytes, int)
+        and isinstance(new_bytes, int)
+        and new_bytes < old_bytes
+    ):
+        return "shrink"
+    old_paths = old.get("paths")
+    new_paths = new.get("paths")
+    if (
+        isinstance(old_paths, list)
+        and isinstance(new_paths, list)
+        and len(new_paths) < len(old_paths)
+    ):
+        return "shrink"
+    if (
+        isinstance(old_bytes, int)
+        and isinstance(new_bytes, int)
+        and new_bytes > old_bytes
+    ) or (
+        isinstance(old_paths, list)
+        and isinstance(new_paths, list)
+        and len(new_paths) > len(old_paths)
+    ):
+        return "raise"
+    return "restate"
+
+
+def _resolved_entry(
+    key: tuple[str, str], entries: list[dict]
+) -> dict:
+    """The standing form a fork's resolution carries: the
+    least form under which every head's claim still stands
+    (issue #1874). The judged value is the greatest any
+    head claims — a size entry's recorded bytes, a
+    component's total, a dupe's path set grown to the union
+    of every head's paths — the fullest claim's record is
+    the operative one for the keys beyond the judged ones
+    (the landing derivation's carry rule, _landing_carry in
+    baselines.py, applied within one tree), and the raise
+    records are every head's, in head-digest order, deduped
+    by their canonical form: every claim of every side
+    stands, once."""
+    kind, name = key
+    if kind == "dupe":
+        judged: dict = {
+            "paths": sorted(
+                {path for entry in entries for path in entry.get("paths") or []}
+            )
+        }
+        weight = lambda entry: len(entry.get("paths") or [])  # noqa: E731
+    else:
+        weight = lambda entry: (  # noqa: E731
+            entry.get("bytes") if isinstance(entry.get("bytes"), int) else -1
+        )
+        judged = {}
+    primary = max(entries, key=weight)
+    if kind != "dupe":
+        judged = {"bytes": primary.get("bytes")}
+    resolved: dict = {kind: name}
+    resolved.update(judged)
+    extras: dict = {}
+    for entry in entries:
+        for field, value in entry.items():
+            if field not in (kind, "bytes", "paths", "raises"):
+                extras.setdefault(field, value)
+    for field, value in primary.items():
+        if field not in (kind, "bytes", "paths", "raises"):
+            extras[field] = value
+    resolved.update(extras)
+    raises: list = []
+    seen: set[str] = set()
+    for entry in entries:
+        for raise_record in entry.get("raises") or []:
+            digest = record_digest(raise_record)
+            if digest not in seen:
+                seen.add(digest)
+                raises.append(raise_record)
+    if raises:
+        resolved["raises"] = raises
+    return resolved
