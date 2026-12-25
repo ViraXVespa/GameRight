@@ -50,6 +50,7 @@ from .wordban import word_ban
 from .loadgraph import load_graph
 from .ruleset import SIZE_CHECKS, gate_off as gate_off_for, PROVE_RULES_FILE, prove_ruleset
 from .selftests import _negative_timeout, selftests_run
+from .surfacegate import surface_quiet
 
 
 # --------------------------------------------------------------------------
@@ -664,6 +665,15 @@ def prove_diff(
             empty.fields["cases"] = len(universe)
         return empty
 
+    # A surface declared not to enforce sizes is not shown the
+    # size checks (issue #1942): they ran and recorded, and only
+    # an instrument that could not judge still speaks. Every
+    # other check stands whole.
+    if surface_quiet(root):
+        plan = [
+            (name, found) for name, found in plan
+            if name not in SIZE_CHECKS or "error" in found.fields
+        ]
     lines = [
         f"prove: {len(changed)} changed path(s) in the {scope}, "
         f"{len(plan)} check(s) selected"
