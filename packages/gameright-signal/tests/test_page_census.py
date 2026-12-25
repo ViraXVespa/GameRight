@@ -3,7 +3,7 @@
 
 The page's TRIGGERS table is the drawn set. Every name in
 the registry's seed is a row there, under a label that is
-not the raw key. No specimens name a chain that
+not the raw key. No specimen names any chain that
 landed as anything else.
 """
 
