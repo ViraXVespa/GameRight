@@ -1135,3 +1135,30 @@ operation is a measured fact, not an opinion. Runs are
 measured per skill × route served, and each row records the
 route it exercised; rows from before the route dimension
 carry none and stand unrewritten.
+
+## The local tool workflow
+
+**pc-offload** carries the default tool workflow for a Local / Build
+task (issue #1942): the whole-packet first read, the catalogue and MCP
+commands that replace tree inventories, bounded summary reads instead
+of raw `_logs/`, the staged one-off script runner, and isolated image
+review. Its runner habits stand in `protocol/pc-offload.md`. It ships
+unmeasured: a deliberate standalone, named here.
+
+## Bot maintenance skills
+
+These carry the Bot's maintenance flows (issue #1942), generalized from the
+demo's Bot docs and the local maintenance skills. Each ships unmeasured: a
+deliberate standalone, named here.
+
+- **bot-constitution** — the Bot's workspace, boot, prove and report rules.
+- **doc-facade** — splitting an oversized topic door into a facade and siblings.
+- **relocate** — an owner-named move of a facade and its helpers.
+- **reuse-brief** — the owner-named slice of the staged reuse brief.
+- **named-opt-item** — exactly one owner-named optimization item.
+- **unused-chunk** — one disjoint unused-sweep chunk.
+- **system-pass** — organizing one system end to end.
+- **promo-shots** — before and after promo clips, drafted for the owner's approval.
+
+The size skill's rules join **oversized-files**, and the extract flow joins
+**resolve-dupes**.

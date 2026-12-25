@@ -412,6 +412,9 @@ gates:
   refactorer:
     file: protocol/refactorer.md
     when: a refactorer job runs over this tree
+  pc-offload:
+    file: protocol/pc-offload.md
+    when: a Local / Build session picks its tool workflow
 
 # No two routed surfaces on this tree must never be read
 # together, and no doc carries a banned fetch phrase: both

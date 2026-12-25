@@ -1,6 +1,6 @@
 # Handling an oversized file
 Skill: oversized-files
-Version: 3
+Version: 4
 Applies when: a file-cap check names a file over the size floor its project declares, or a size sweep is chartered
 Summary: Bring an over-cap file under its floor by moving whole functions behind a facade — no behaviour change, proved before and after.
 Routes: local, cloud, web
@@ -18,3 +18,5 @@ A file is oversized only against the cap its own project declares: read the cap 
 7. Report. Every file cut: path, bytes before and after. What still stands over the floor or target, named — including any function left whole under step 4.
 
 Not a defect: a file under its floor is not split for cleanliness, and outside a chartered sweep a file in the sweep band is left alone. Never split to satisfy a number the project has not declared.
+
+Size sweeps for the Bot: read only this skill, the bot-constitution skill and the project's refactor rules. Files left over a floor by builders are expected input, not a missed split. Split files over the floor first; one size PR may batch the sweep band too.

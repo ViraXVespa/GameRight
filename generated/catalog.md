@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 227 commands · sha256: 7fd08873f973d6f3c3a5dbfa06d513f13d1552e945270c7a738fd65eaaaf02bf
+Producer: gameright 0.3.9 · registry: 229 commands · sha256: 57fcafdab5a6926a668670b8155f74a0d57fbd94230631ff008e33fee57880b0
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1469,6 +1469,18 @@ Arguments:
 - `--list` (flag) — Print the tree's declared generated paths and the surfaces owning them; write nothing.
 - `--resolve` (flag) — Regenerate every conflicted generated file from the merged tree and stage it (the default act, named for scripts).
 
+### `gameright setup pretool`
+
+The pre-tool denial hook (#1370): registers python -m gameright.core.pretool as a PreToolUse hook under .grok/hooks/ and records the project's setting in design/pretool.json. The hook denies the default tools the pc-offload workflow replaces (directory grep, tree and root listings, git inventory, python -c, raw _logs/ reads, direct image reads) and points each denial at the repository command. --off turns it off for this project and --on turns it back on; --check reports the registration and setting and writes nothing; --uninstall removes only the registration this tool wrote.
+
+Arguments:
+
+- `--root` (option, str) — Project tree to act on (default: the project tree the working directory is in).
+- `--on` (flag) — Turn the hook on for this project.
+- `--off` (flag) — Turn the hook off for this project.
+- `--check` (flag) — Report the registration and the project setting; write nothing.
+- `--uninstall` (flag) — Remove the hook registration this tool wrote.
+
 ### `gameright setup proof`
 
 The setup proof record in SETUP_NOTES.md (issue #539): the closing checks' verdicts stand while their inputs stand, so a returning session does not re-run what is already proved. --check recomputes each closing check's input fingerprint without running any check and renders per step PROVED (skip), STALE (naming the changed input group), FAILED (a recorded failure is never skipped), UNRECORDED, EXCLUDED (prove deps and the step-2 lookups, named in docs/adopting.md) or ABSENT (not in this install); --record runs only the STALE, FAILED and UNRECORDED steps and rewrites the machine-kept block between the gameright-proof markers. --run runs the closing set whole (issue #730): the owed recorded steps run and are recorded as --record runs them, PROVED steps stand on their recorded verdicts, and the EXCLUDED steps run with the set — prove deps, the two lookups on the session's --name/--keyword choices, and a shared tree's coordination steps — every verdict printed as rendered, closing PASS when every step that took part rendered healthy and FAIL naming the steps that did not. The installed gameright version is an input to every step: a version change invalidates the whole record. The closing set follows the scenario recorded in SETUP_NOTES.md (issue #556): a tree serving the shared profile adds the coordination verification steps (status claims-check, status decisions-check, status gates-check) as EXCLUDED steps — always re-run, never skipped — and a solo tree's set never carries them. The three modes do not combine. With no flag, the read (--check) runs.
@@ -2771,6 +2783,18 @@ Arguments:
 - `--refresh` (flag) — Re-seed the index and replay the logged adjustments. Keeps the sections above the marker.
 - `--clean` (flag) — With --refresh: drop the logged adjustments instead of replaying them.
 - `--dry-run` (flag) — Render the seed and report its size; write nothing.
+
+### `gameright slice py`
+
+Run a staged one-off script (part of the pc-offload interface): a script under _logs/agent-py/ runs with this interpreter from the tree root and is deleted afterward unless --keep-script; a script elsewhere is never deleted, and --cleanup outside _logs/agent-py/ is refused. Output is kept short on stdout and written whole to _logs/agent-py/. Reusable work belongs under an owning command with a catalogue row.
+
+Arguments:
+
+- `--root` (option, str) — Tree to run in (default: the project tree the working directory is in).
+- `--script` (option, str) — Python source file to run, usually staged under _logs/agent-py/.
+- `--keep-script` (flag) — Keep a staged script after the run.
+- `--cleanup` (flag) — Delete the script after the run (only scripts under _logs/agent-py/).
+- `--script-arg` (option, str, repeatable) — Arguments passed to the script.
 
 ### `gameright slice start`
 

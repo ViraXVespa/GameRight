@@ -824,6 +824,12 @@
     },
     "slice commit": {
       "produces": "A local commit on the slice branch after verifying a passing gate newer than the edits (or recording --gate-skipped / --red-gate honestly). Refuses on main/master, refuses staged _logs/ or session cards, and never pushes."
+    },
+    "slice py": {
+      "produces": "A staged one-off script run from the tree root: a script under _logs/agent-py/ is deleted after the run unless --keep-script, a script elsewhere is never deleted, and --cleanup outside _logs/agent-py/ is refused. The output is kept short on stdout and written whole to _logs/agent-py/."
+    },
+    "setup pretool": {
+      "produces": "The pre-tool denial hook registered under .grok/hooks/ with the project's on/off setting in design/pretool.json; --off and --on toggle it per project, --check reports, --uninstall removes only this tool's registration."
     }
   },
   "status friction-scrape": {

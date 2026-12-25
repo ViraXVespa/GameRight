@@ -153,7 +153,7 @@ class BundledSkillsTests(unittest.TestCase):
 
     def test_oversized_files_is_v3_and_claims_all_three_routes(self):
         skill = next(s for s in load_skills() if s.name == "oversized-files")
-        self.assertEqual(skill.version, 3)
+        self.assertEqual(skill.version, 4)
         self.assertEqual(skill.routes, ROUTES)
 
     def test_flow_prove_is_the_reduced_contract(self):
@@ -321,7 +321,7 @@ class HandlerTests(unittest.TestCase):
         ctx, out = _ctx("oversized-files")
         status, fields = skills_mod.skills(ctx)
         self.assertEqual(status, "PASS")
-        self.assertEqual(fields["version"], 3)
+        self.assertEqual(fields["version"], 4)
         skill = next(s for s in load_skills() if s.name == "oversized-files")
         self.assertEqual("\n".join(out.buffered), "\n".join(skill.text.splitlines()))
 

@@ -250,6 +250,7 @@ CLASS: dict[str, Entry] = {
     ),
     "setup hooks": _form((("check", True),), "the hook check"),
     "setup merge-driver": _form((("list", True),), "the driver listing"),
+    "setup pretool": _form((("check", True),), "the hook check"),
     "setup proof": _form(
         (("record", False), ("run", False)), "the proof read, unrecorded"
     ),
@@ -419,6 +420,9 @@ CLASS: dict[str, Entry] = {
     ),
     "slice commit": _down(
         "The slice commit surface", "its git commit writes"
+    ),
+    "slice py": _down(
+        "The staged script runner", "its script runs and cleanup"
     ),
     "slice expand": _down(
         "The slice expand surface", "its packet writes"

@@ -298,6 +298,7 @@ ACCESS: dict[str, object] = {
     # `merge-driver` resolves and installs — both write — except
     # a --list run, which only prints the declarations.
     "setup merge-driver": lambda a: not _flag(a, "list"),
+    "setup pretool": lambda a: not _flag(a, "check"),
     "setup proof": lambda a: _flag(a, "record") or _flag(a, "run"),
     "setup starter": lambda a: not _flag(a, "classify"),
     # `verify` is the verify-only read over the generated
@@ -465,6 +466,7 @@ ACCESS: dict[str, object] = {
     "slice plan": "write",
     "slice adjust": "write",
     "slice commit": "write",
+    "slice py": "write",
     "slice expand": "write",
     # sweep — the public-surface sweep: about reads; surface
     # edits public surfaces when it applies an excision, so

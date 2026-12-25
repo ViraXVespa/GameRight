@@ -12,6 +12,7 @@ def start_card_lines(root: Path, mode: str = "implement") -> list[str]:
     lines = [
         ownership_line(owner),
         "Inside a settled design you decide freely; anything unsettled is asked first and waits for the answer.",
+        "DEFAULT: load the existing repository pc-offload skill once after this command (protocol/pc-offload.md owns its runner habits).",
         "IN A WORKTREE: this directory is the slice; do not create another. This tool is the first command; later runs report saved progress.",
     ]
     if mode == "survey":
