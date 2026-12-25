@@ -539,7 +539,7 @@ def _routes_text(plan: _Plan) -> str:
         "  protocol: protocol/README.md",
         "  live: design/code-map.md",
         "  numbers: design/tunables.md",
-        "  benchmarks: design/benchmarks/README.md",
+        "  benchmarks: state/benchmarks/README.md",
     ]
     if plan.has("graph"):
         out.append("  graph: protocol/load-graph.md")
@@ -760,7 +760,7 @@ built), `open` (questions still the owner's to answer).
 | design/tunables.md | The numbers layer |
 | design/roadmap.yaml | The plan (the source; rendered as `ROADMAP.md`) |
 | design/tasks/ | One file per open task, with a generated index |
-| design/benchmarks/README.md | Measured records and their provenance rules |
+| state/benchmarks/README.md | Measured records and their provenance rules |
 | design/refs/README.md | The task-reference convention |
 {extra_foundation}
 ## Topics
@@ -803,7 +803,7 @@ def _classification_rows(plan: _Plan) -> list[tuple[str, str, str]]:
         ("design/code-map.md", "tool-maintained", "new system rows written into the table; membership by `doc code-map patch`, in the same change as the code"),
         ("design/tunables.md", "tool-maintained", "`doc tunable set/add`, one row at a time"),
         ("design/refs/README.md", "authored", "the project"),
-        ("design/benchmarks/README.md", "authored", "the project; the records it indexes are measured, not written from memory"),
+        ("state/benchmarks/README.md", "authored", "the project; the records it indexes are measured, not written from memory"),
         ("design/roadmap.yaml", "tool-maintained", "`doc roadmap` (init / pillar / milestone / add / set)"),
         ("ROADMAP.md", "generated", "`doc roadmap render` — never edited by hand"),
         ("roadmap-badge.json", "generated", "`doc roadmap render` — never edited by hand"),
@@ -1789,13 +1789,13 @@ and from the doc checks: they are evidence, not design. When
 the task finishes, delete its refs folder with it — a refs
 folder whose task is gone is litter.
 """
-    files["design/benchmarks/README.md"] = """# Benchmarks
+    files["state/benchmarks/README.md"] = """# Benchmarks
 
 Status: index
 Read when: recording a measurement, or comparing one against an earlier record
 
 Measured records live here, one file per measured subject
-(`design/benchmarks/<subject>.md`). A record states what was
+(`state/benchmarks/<subject>.md`). A record states what was
 measured and carries its provenance: the date, the machine,
 the commit, the version, the environment, and the method.
 
@@ -2717,7 +2717,7 @@ def _validate(plan_args: dict) -> str | None:
 # its module is not re-selected), never foreign corpus.
 _STARTER_PATH_RES = tuple(re.compile(p) for p in (
     r"design/(README|overview|constraints|code-map|tunables|tools-code-map|archives)\.md",
-    r"design/benchmarks/README\.md",
+    r"state/benchmarks/README\.md",
     r"design/refs/README\.md",
     r"protocol/(README|agent-protocol|work-cycle|handoff|prove|tools|doc-library|release"
     r"|refactorer|load-graph|worker|refactor|media-generation|coverage|freeze|automation|skills)\.md",

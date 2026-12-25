@@ -788,9 +788,9 @@ gameright setup install-check                  # judge this environment's instal
 gameright setup install-check --expect 0.3.2   # …against a named version
 ```
 
-## `gameright setup starter`: the design/protocol system, laid down
+## `gameright setup starter`: the design/protocol/state system, laid down
 
-[doc.md](doc.md)'s design-documentation system — the two folders,
+[doc.md](doc.md)'s design-documentation system — the folders,
 the indexes, the routes, the status discipline — as a lay-down
 instead of a hand-authoring exercise (issue #139). One run writes
 the minimal core into a target tree: the slim `AGENTS.md` router

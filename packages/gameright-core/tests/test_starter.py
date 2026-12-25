@@ -43,7 +43,7 @@ CORE_FILES = [
     "documentation/design/code-map.md",
     "documentation/design/tunables.md",
     "documentation/design/refs/README.md",
-    "documentation/design/benchmarks/README.md",
+    "documentation/state/benchmarks/README.md",
     "documentation/design/roadmap.yaml",
     "documentation/design/tasks/README.md",
     "documentation/design/tasks/start-here.md",

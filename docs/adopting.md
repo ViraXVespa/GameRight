@@ -421,7 +421,7 @@ starts paying rent as soon as it exists. A repo that adopts
 none of them loses nothing from steps 1–3.
 
 **Or lay the whole system down at once.** The surfaces below
-plus the `protocol/` folder are one prescribed system
+plus the `protocol/` and `state/` folders are one prescribed system
 ([doc.md](doc.md#the-design-documentation-system)), and
 `gameright setup starter` lays that system down in one run —
 the route to take when you want the system, not the surfaces.
@@ -970,7 +970,7 @@ What full setup adds, concretely, for an existing repo:
   lived in `docs/`, in the repo root, or beside the code are
   superseded by their `design/` locations; links and
   references are updated in the same change.
-- **The two-folder split is adopted wholesale** in the same
+- **The folder split is adopted wholesale** in the same
   pass: the docs that govern how agents work — procedures,
   checklists, standing rules, wherever they lived, including
   interleaved among the design docs — move under `protocol/`,
@@ -1105,9 +1105,9 @@ What full setup adds, concretely, for a Python-package
 repo:
 
 - **The docs move; the code does not.** All design docs
-  move under `design/` and are routed, and the two-folder
+  move under `design/` and are routed, and the folder
   split is adopted wholesale — `protocol/` for the working
-  rules, both indexes in [doc.md](doc.md#the-design-documentation-system)'s
+  rules, `state/` for where the project stands now, the indexes in [doc.md](doc.md#the-design-documentation-system)'s
   shapes, the slim root `AGENTS.md` pointer — exactly as in
   the Godot tier above. The code stays in its packaged
   layout: a Python package's layout is load-bearing (the

@@ -100,7 +100,7 @@ Generic tooling (any project):
   and the diff-driven umbrella.
 - [doc.md](doc.md) — `gameright-doc`: patch, task, tunable,
   code-map, prune — and the design-documentation system the
-  group serves: the `design/` + `protocol/` two-folder split,
+  group serves: the `design/` / `protocol/` / `state/` folder split,
   the index and document shapes, and the layout the other
   pages adopt from.
 - [media.md](media.md) — `gameright-media`: clip edits and
