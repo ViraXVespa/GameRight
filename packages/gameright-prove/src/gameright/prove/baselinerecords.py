@@ -13,7 +13,7 @@ journal/projection move applied to files:
 - **The records are the journal.** A baseline's decisions —
   an entry banked, raised, shrunk, restated, discharged —
   version as individual append-only record files under
-  ``design/baseline-records/<baseline>/``, one file per
+  ``state/baseline-records/<baseline>/``, one file per
   decision, so a new record never collides with a standing
   one. A record names its entry (its ``path`` / ``dupe`` /
   ``component`` key), the digests of the record(s) it
@@ -73,26 +73,31 @@ import re
 import subprocess
 from pathlib import Path
 
-RECORDS_REL = "design/baseline-records"
+from gameright.core.doclayout import tree_rel
+
+RECORDS_REL = "state/baseline-records"
 
 _RECORD_KINDS = ("bank", "raise", "shrink", "restate", "remove", "resolve")
 _KEY_NAMES = ("path", "dupe", "component")
 
 
-def records_dir_rel(rel: str) -> str:
+def records_dir_rel(rel: str, root: Path | None = None) -> str:
     """The records directory a baseline's decisions stand
     in, tree-relative: the baseline's own filename without
     its suffix, under the records root."""
     name = Path(rel).name
     if name.endswith(".json"):
         name = name[: -len(".json")]
-    return f"{RECORDS_REL}/{name}"
+    placed = f"{RECORDS_REL}/{name}"
+    if root is None:
+        return placed
+    return tree_rel(root, placed)
 
 
 def _record_files_in(root: Path, rel: str) -> list[Path]:
     """The record files standing in the tree for a baseline,
     sorted by name so every read walks them in one order."""
-    folder = root / records_dir_rel(rel)
+    folder = root / records_dir_rel(rel, root)
     if not folder.is_dir():
         return []
     return sorted(folder.glob("*.json"))
@@ -135,7 +140,7 @@ def _record_texts_at_ref(
     in the thousands, and the per-record form priced a
     derivation in tens of minutes of process spawns for
     the identical texts."""
-    folder = records_dir_rel(rel)
+    folder = records_dir_rel(rel, root)
     code, _ = _git_lines(
         root, ["rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"]
     )
@@ -625,7 +630,7 @@ def cure_forks(root: Path, rel: str) -> tuple[list[str], str]:
             filename,
             record,
         )
-    folder = root / records_dir_rel(rel)
+    folder = root / records_dir_rel(rel, root)
     written: list[str] = []
     for (kind, name), chain in sorted(by_key.items()):
         named = {
@@ -707,7 +712,7 @@ def cure_forks(root: Path, rel: str) -> tuple[list[str], str]:
             target.write_text(
                 json.dumps(record, indent=2) + "\n", encoding="utf-8"
             )
-            written.append(f"{records_dir_rel(rel)}/{filename}")
+            written.append(f"{records_dir_rel(rel, root)}/{filename}")
     return written, ""
 
 
@@ -753,7 +758,7 @@ def append_records(
                 if isinstance(entry.get(key_name), str) and entry.get(key_name):
                     new_by_key[(key_name, entry[key_name])] = entry
                     break
-    folder = root / records_dir_rel(rel)
+    folder = root / records_dir_rel(rel, root)
     written: list[str] = []
     for key in sorted(set(old_by_key) | set(new_by_key)):
         old = old_by_key.get(key)
@@ -775,5 +780,5 @@ def append_records(
             target.write_text(
                 json.dumps(record, indent=2) + "\n", encoding="utf-8"
             )
-            written.append(f"{records_dir_rel(rel)}/{filename}")
+            written.append(f"{records_dir_rel(rel, root)}/{filename}")
     return cured + written, ""

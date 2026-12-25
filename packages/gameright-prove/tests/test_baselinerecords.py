@@ -28,10 +28,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-godot" / "src"))
 
 from gameright.prove import baselinerecords, baselines
+from gameright.core.doclayout import tree_path
 from gameright.prove.filecap import file_cap
 
 CAP = "design/file-cap-baseline.json"
-RECORDS = "design/baseline-records/file-cap-baseline"
+RECORDS = "state/baseline-records/file-cap-baseline"
 
 
 def write(root: Path, rel: str, text: str) -> Path:
@@ -47,7 +48,7 @@ def record(root: Path, rel: str, rec: dict) -> str:
     filename = baselinerecords.record_filename(rec)
     write(
         root,
-        f"{baselinerecords.records_dir_rel(rel)}/{filename}",
+        f"{baselinerecords.records_dir_rel(rel, root)}/{filename}",
         json.dumps(rec, indent=2) + "\n",
     )
     return filename
@@ -143,7 +144,7 @@ class FoldTests(unittest.TestCase):
         self.assertIn("resolve", problem)
         # The cure: one record chaining from both heads.
         records = []
-        folder = self.root / RECORDS
+        folder = tree_path(self.root, RECORDS)
         for path in sorted(folder.glob("*.json")):
             records.append((path.name, json.loads(path.read_text())))
         _payload, _h, problem = baselinerecords.fold_records(records, source=CAP)
@@ -250,7 +251,7 @@ class CureForksTests(unittest.TestCase):
         reasons = [r["reason"] for r in payload[0]["raises"]]
         self.assertEqual(reasons, ["left growth", "right growth"])
         # The written record is a resolve chaining both heads.
-        folder = self.root / RECORDS
+        folder = tree_path(self.root, RECORDS)
         resolve = [
             json.loads(p.read_text())
             for p in folder.glob("*.json")
@@ -801,7 +802,7 @@ class MergeCycleTests(unittest.TestCase):
         self.assertEqual(saved.status, "PASS", saved.lines)
 
     def _resolve_records(self):
-        folder = self.root / baselinerecords.records_dir_rel(CAP)
+        folder = self.root / baselinerecords.records_dir_rel(CAP, self.root)
         found = []
         for path in sorted(folder.glob("*.json")):
             if json.loads(path.read_text(encoding="utf-8"))["kind"] == "resolve":

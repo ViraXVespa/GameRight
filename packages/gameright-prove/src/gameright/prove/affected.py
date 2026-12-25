@@ -89,7 +89,7 @@ DEFAULT_NO_TESTS = (
     "changelog/",
     ".gitignore",
     "LICENSE",
-    "design/baseline-records/",
+    "state/baseline-records/",
     "design/*-baseline.json",
     "generated/",
 )

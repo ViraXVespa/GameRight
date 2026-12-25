@@ -78,6 +78,17 @@ class DiffDriftTests(DiffRepoTests):
             found.lines,
         )
 
+    def test_root_changelog_naming_a_removed_function_is_history(self):
+        self._lib_and_user()
+        write(self.root, "CHANGELOG.md", "- helper_token was the old entry point.\n")
+        write(
+            self.root,
+            "user_mod.py",
+            "import lib_mod\n\n\nVALUE = lib_mod.keep_me()\n",
+        )
+        write(self.root, "lib_mod.py", "def keep_me():\n    return 2\n")
+        self.assertEqual(diff_drift(self.root).status, "PASS")
+
     def test_removed_function_named_nowhere_passes(self):
         self._lib_and_user()
         write(
@@ -346,7 +357,7 @@ class DiffStaleTests(DiffRepoTests):
         )
         write(
             self.root,
-            "design/baseline-records/docs-baseline/"
+            "state/baseline-records/docs-baseline/"
             "domainwrite.py--aaaa.json",
             '{\n  "baseline": "design/docs-baseline.json",\n'
             '  "kind": "resolve",\n'
@@ -375,7 +386,7 @@ class DiffStaleTests(DiffRepoTests):
         )
         write(
             self.root,
-            "design/baseline-records/docs-baseline/"
+            "state/baseline-records/docs-baseline/"
             "domainwrite.py--aaaa.json",
             '{\n  "baseline": "design/docs-baseline.json",\n'
             '  "kind": "resolve",\n'

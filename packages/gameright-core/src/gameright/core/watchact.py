@@ -746,13 +746,13 @@ def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[st
     # The baselines standing in this tree: the file form's
     # JSONs, and — the records form (issue #1747) — every
     # baseline whose decision records stand under
-    # design/baseline-records/, its JSON an unversioned fold
+    # state/baseline-records/, its JSON an unversioned fold
     # that may not stand in the checkout at all. The save
     # for a records baseline appends its records and
     # materializes the fold, the same landing discipline in
     # the form the tree carries.
     standing = {path.name for path in design.glob("*-baseline.json")}
-    records_root = design / "baseline-records"
+    records_root = tree_path(root, "state") / "baseline-records"
     if records_root.is_dir():
         for folder in records_root.iterdir():
             if folder.is_dir() and any(folder.glob("*.json")):

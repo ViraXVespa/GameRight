@@ -424,7 +424,7 @@ class VerifyTests(unittest.TestCase):
                     "    dupes: off\n"
                 ),
                 "src/big.py": "# " + "x" * 147 + "\n",
-                f"design/baseline-records/file-cap-baseline/{filename}": (
+                f"state/baseline-records/file-cap-baseline/{filename}": (
                     json.dumps(record, indent=2) + "\n"
                 ),
             }

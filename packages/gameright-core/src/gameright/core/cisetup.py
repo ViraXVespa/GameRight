@@ -378,12 +378,12 @@ BASELINE_RELS = (
 
 # The baselines' records form (issue #1747): a baseline's
 # decisions may stand as individual record files under this
-# root — design/baseline-records/<baseline name>/*.json —
+# root — state/baseline-records/<baseline name>/*.json —
 # with the baseline JSON as their generated fold. The prove
 # package's baselinerecords module is the form's authority;
 # the directory convention is restated here for detection,
 # on the BASELINE_RELS precedent.
-BASELINE_RECORDS_REL = "design/baseline-records"
+BASELINE_RECORDS_REL = "state/baseline-records"
 
 
 def baseline_records_stand(root: Path, rel: str) -> bool:
@@ -592,7 +592,7 @@ BASELINES_NOTE = (
     "baselines: the tree carries prove size baselines, and no "
     "job of their own was wired for them (issue #873) — a "
     "baseline's decisions stand as append-only records under "
-    "design/baseline-records/ and its JSON file is their "
+    "state/baseline-records/ and its JSON file is their "
     "generated fold (issue #1747), unversioned and materialized "
     "wherever a reader stands, so no PR-time job judges a "
     "branch copy's freshness on its own and no merge ever "

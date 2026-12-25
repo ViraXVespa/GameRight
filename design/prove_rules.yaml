@@ -245,9 +245,6 @@ checks:
       - "design/prove_rules.yaml|.github/workflows/gameright-autorender.yml"
       - "design/prove_rules.yaml|test_autorender_run.py"
       - "design/prove_rules.yaml|test_cisetup_autorender.py"
-      # The unknown-job summary refusal (issue #1942): the renamed test
-      # is still named by a released changelog entry, which is history.
-      - "CHANGELOG.md|test_missing_job_lists_known_jobs_as_info"
   diff-claim:
     classes: [claim]
   diff-stale:

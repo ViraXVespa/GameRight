@@ -11,7 +11,7 @@
 # and specimens), the generated surfaces (derived content,
 # judged at their sources), and the tools' own log store.
 excludes = [
-  "design/baseline-records/*",
+  "state/baseline-records/*",
   "CHANGELOG.md",
   "benchmarks/*",
   "state/benchmarks/*",
