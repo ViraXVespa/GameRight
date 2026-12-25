@@ -346,7 +346,7 @@ class HandlerTests(unittest.TestCase):
         # entries raised it (issue #961); 36 since figures-check's entry
         # raised it (issue #1046; the board-organization actors'
         # entries raised it before, issue #841; the raises are
-        # recorded in the about_lines ledger in statuspacket.py).
+        # recorded in the about_lines ledger in statuspacket/about.py).
         # 44 since the seat-span pair's entries raised it
         # (issue #1480).
         self.assertLessEqual(len(out.buffered), 44)

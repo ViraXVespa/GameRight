@@ -248,7 +248,7 @@ class SweepCase(unittest.TestCase):
         # and generate entries raised them before, issue #961;
         # figures-check's entry before that, issue #1046;
         # the raises are
-        # recorded in the about_lines ledger in statuspacket.py).
+        # recorded in the about_lines ledger in statuspacket/about.py).
         self.assertLessEqual(len(out.buffered), 44)
         self.assertLessEqual(
             sum(len(l.encode("utf-8")) + 1 for l in out.buffered),

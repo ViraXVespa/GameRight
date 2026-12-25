@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/tests/test_statusreport.py"
+  },
+  "after": [
+    "bd0deb2fdf23c403a77dfc4ead2a14d78603ef4c18c91b13f8d5471adf4725c0"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_statusreport.py",
+    "bytes": 26329,
+    "raises": [
+      {
+        "from": null,
+        "to": 26322,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 26322,
+        "to": 26329,
+        "reason": "splitting statuspacket and watchact into pieces adds import and facade lines, and re-pointed seam patches and path comments grew a few test files by a few bytes",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

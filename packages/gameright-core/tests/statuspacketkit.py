@@ -1,3 +1,13 @@
+"""``gameright status packet`` tests (issue #148): packet shape,
+watermark discipline, requester profiles, output modes, the
+roadmap summary read, and degradation honesty.
+
+Every GitHub read is fixture output injected by patching the
+module's gh seams (_gh / _gh_on_path) — the patch-the-seam
+precedent from the roadmap drift read's tests — so no test ever
+touches the network. Windows are pinned by passing build_packet
+an explicit run instant.
+"""
 import base64
 import json
 import re

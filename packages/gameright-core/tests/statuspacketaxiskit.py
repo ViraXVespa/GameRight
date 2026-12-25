@@ -124,7 +124,7 @@ _DB_CODEMAP = """\
 
 | System | Live files |
 | --- | --- |
-| status — the status packet | `packages/gameright-core/src/gameright/core/statuspacket.py` |
+| status — the status packet | `packages/gameright-core/src/gameright/core/statuspacket/__init__.py` |
 """
 
 
