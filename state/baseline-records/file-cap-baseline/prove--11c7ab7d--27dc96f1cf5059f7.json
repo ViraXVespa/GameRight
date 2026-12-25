@@ -44,7 +44,7 @@
       {
         "from": 1655439,
         "to": 1655451,
-        "reason": "the ruleset test names the code-map docs-size tier",
+        "reason": "the code map gains a row per split system and its routing notes; signal gains its own jobs",
         "issue": "#1942"
       }
     ]
