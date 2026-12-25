@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "0cabfbd34c70fec3fc6da3a61f65ea9808ff596128e8ca46d211b35f486d8c00",
+    "d5aeec3b8dcaaa39b70b06043a724cb4643cd04d030b0651e5813c50e110ec79"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5906333,
+    "raises": [
+      {
+        "from": null,
+        "to": 9223311,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 5860908,
+        "to": 5862131,
+        "reason": "size tracking counts every carried file; the docs moved to topic pages in the landing beneath this change",
+        "issue": "#1942"
+      },
+      {
+        "from": 5860908,
+        "to": 5906333,
+        "reason": "splitting statuspacket and watchact into pieces adds import and facade lines, and re-pointed seam patches and path comments grew a few test files by a few bytes",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
