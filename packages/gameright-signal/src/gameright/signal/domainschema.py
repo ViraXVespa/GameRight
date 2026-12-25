@@ -140,6 +140,21 @@ rewritten, so no twin stands beside them; the read
 layer derives each worker's standing observation
 (newest movement, current act, lifecycle state) from
 the rows as they stand.
+
+The standing-conditions amendment (GR #1945–#1948,
+GR #1951) joins in the same forms: the wake table's
+kind set gains ``standing-condition`` — the
+reconciler's firing for a condition that stands in
+the read layer's conditions view past its bound —
+and its object rule learns the one kind that names
+no single row: a census disagreement's object is the
+composition itself, carried in the row's subject and
+refs, so a standing-condition row may stand with no
+object reference where every other kind carries
+exactly one. The widening lands on a standing
+database by the constraint amendment below, which
+replaces the two checks in their widened, named
+form; on a fresh database the spec states them.
 """
 
 from __future__ import annotations
@@ -613,11 +628,15 @@ TABLES: tuple[TableSpec, ...] = (
             ("disposed_at", "TIMESTAMPTZ"),
         ),
         "constraints": (
-            "CHECK (kind IN ('blocker-card', 'outside-pr',"
+            "CONSTRAINT wake_entries_kind_check"
+            " CHECK (kind IN ('blocker-card', 'outside-pr',"
             " 'worker-stopped', 'seat-unrefilled',"
-            " 'grouping-discharged'))",
-            "CHECK (num_nonnulls(issue_id, pull_request_id,"
-            " worker_id) = 1)",
+            " 'grouping-discharged', 'standing-condition'))",
+            "CONSTRAINT wake_entries_object_check"
+            " CHECK (num_nonnulls(issue_id, pull_request_id,"
+            " worker_id) = 1 OR (kind = 'standing-condition'"
+            " AND num_nonnulls(issue_id, pull_request_id,"
+            " worker_id) <= 1))",
             "CHECK (disposition IS NULL OR"
             " disposition IN ('acted', 'no-act'))",
             "CHECK ((disposition IS NULL) = (disposed_at IS NULL))",
@@ -1076,6 +1095,54 @@ BEGIN
 END $$""",
 )
 
+#: The standing-condition kind, carried onto a schema
+#: that already stands (GR #1945–#1948, GR #1951), in
+#: the wake migration's own form: the kind check
+#: widened where its standing definition does not yet
+#: name the kind, and the object check widened beside
+#: it — a standing-condition row whose occasion is the
+#: composition itself carries no object reference,
+#: where every other kind carries exactly one. Each
+#: check is found by its definition, never by an
+#: assumed name; on a fresh database both widened
+#: checks already stand and this changes nothing.
+_WAKE_CONDITION_MIGRATION: tuple[str, ...] = (
+    """DO $$
+DECLARE cname TEXT; cdef TEXT;
+BEGIN
+    SELECT conname, pg_get_constraintdef(oid) INTO cname, cdef
+    FROM pg_constraint
+    WHERE conrelid = 'wake_entries'::regclass AND contype = 'c'
+      AND pg_get_constraintdef(oid) LIKE '%blocker-card%';
+    IF cname IS NOT NULL AND cdef NOT LIKE '%standing-condition%' THEN
+        EXECUTE format(
+            'ALTER TABLE wake_entries DROP CONSTRAINT %I', cname);
+        ALTER TABLE wake_entries ADD CONSTRAINT wake_entries_kind_check
+            CHECK (kind IN ('blocker-card', 'outside-pr',
+                'worker-stopped', 'seat-unrefilled',
+                'grouping-discharged', 'standing-condition'));
+    END IF;
+END $$""",
+    """DO $$
+DECLARE cname TEXT; cdef TEXT;
+BEGIN
+    SELECT conname, pg_get_constraintdef(oid) INTO cname, cdef
+    FROM pg_constraint
+    WHERE conrelid = 'wake_entries'::regclass AND contype = 'c'
+      AND pg_get_constraintdef(oid) LIKE '%num_nonnulls%';
+    IF cname IS NOT NULL AND cdef NOT LIKE '%standing-condition%' THEN
+        EXECUTE format(
+            'ALTER TABLE wake_entries DROP CONSTRAINT %I', cname);
+        ALTER TABLE wake_entries
+            ADD CONSTRAINT wake_entries_object_check
+            CHECK (num_nonnulls(issue_id, pull_request_id,
+                worker_id) = 1 OR (kind = 'standing-condition'
+                AND num_nonnulls(issue_id, pull_request_id,
+                worker_id) <= 1));
+    END IF;
+END $$""",
+)
+
 #: The schema's statements, in standing order: the live
 #: tables in dependency order, the cross-reference
 #: joined, the indexes, the twins with their closing
@@ -1106,6 +1173,7 @@ SCHEMA_STATEMENTS: tuple[str, ...] = (
        ISSUE_CLAIM_VIEW)
     + _WORKERS_DIED_MIGRATION
     + _WAKE_KIND_MIGRATION
+    + _WAKE_CONDITION_MIGRATION
 )
 
 

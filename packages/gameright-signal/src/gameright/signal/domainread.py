@@ -798,6 +798,70 @@ JOIN workers w ON w.id = a.root_worker_id
 LEFT JOIN repositories r ON r.id = a.repository_id""",
     ),
     (
+        # The Surface Monitor's standing observation
+        # stands before the conditions view in this
+        # tuple: the conditions' unclosed-end branch
+        # (GR #1951) reads it, and a view's references
+        # must stand before it is created.
+        # The Surface Monitor's standing observation
+        # (GR #1957): one row per observed worker — its
+        # last movement (the newest observation of any
+        # kind), its current act (the newest screen, or
+        # activity where no screen stands), and its
+        # lifecycle state read off the newest lifecycle
+        # observation: finished where a finish stands
+        # latest, standing where a start does, observed
+        # where movements stand with no lifecycle row
+        # yet. The desk, label, and issue reference ride
+        # the newest started observation, where one
+        # stands. This is the member the page's dynamic
+        # components read: a seat's status as an
+        # observation, not a stamp.
+        "standing_surface_observations",
+        """CREATE OR REPLACE VIEW standing_surface_observations AS
+SELECT w.worker AS worker,
+       w.last_movement_at AS last_movement_at,
+       CASE life.kind
+           WHEN 'finished' THEN 'finished'
+           WHEN 'started' THEN 'standing'
+           ELSE 'observed'
+       END AS state,
+       life.occurred_at AS state_at,
+       act.summary AS current_act,
+       act.occurred_at AS current_act_at,
+       started.label AS label,
+       started.desk AS desk,
+       started.issue_ref AS issue_ref
+FROM (
+    SELECT worker, MAX(occurred_at) AS last_movement_at
+    FROM surface_observations
+    GROUP BY worker
+) w
+LEFT JOIN LATERAL (
+    SELECT kind, occurred_at
+    FROM surface_observations
+    WHERE worker = w.worker
+      AND kind IN ('started', 'finished')
+    ORDER BY occurred_at DESC, id DESC
+    LIMIT 1
+) life ON true
+LEFT JOIN LATERAL (
+    SELECT summary, occurred_at
+    FROM surface_observations
+    WHERE worker = w.worker
+      AND kind IN ('screen', 'activity')
+    ORDER BY occurred_at DESC, id DESC
+    LIMIT 1
+) act ON true
+LEFT JOIN LATERAL (
+    SELECT label, desk, issue_ref
+    FROM surface_observations
+    WHERE worker = w.worker AND kind = 'started'
+    ORDER BY occurred_at DESC, id DESC
+    LIMIT 1
+) started ON true""",
+    ),
+    (
         # The noticing's conditions (GR #1822): one row
         # per standing instance — the condition's name
         # in the audit's plain words, the table and row
@@ -823,7 +887,32 @@ LEFT JOIN repositories r ON r.id = a.repository_id""",
         # inside a standing order's window, naming work
         # outside its pool — nonconformance as a
         # derivation over the standing state, in the
-        # same noticing form.
+        # same noticing form. The standing-conditions
+        # slice (GR #1945–#1948, GR #1951) adds four
+        # branches in the same form: a heavy-cpu queue
+        # entry standing started past its class's bound
+        # (heavy-job-overrun — the job's age as the
+        # system's fact, not a discovery); the composed
+        # census standing unrefreshed past its bound
+        # behind the domain's movement
+        # (census-disagreement — its count form is
+        # evaluated by the reconciler's pass, since this
+        # view stands before the prepared panels it
+        # would count); a seat quiet past the family's
+        # bound whose row states no ground — the
+        # local-course remainder, which states no wait
+        # (quiet-seat-residue, GR #1947's narrowed role:
+        # the residue the machinery missed, GR #1950
+        # its ground truth); and a seat whose end stands
+        # observed in the surface member while its row
+        # stands open (unclosed-end — the close the
+        # reconciler performs under GR #1951, standing
+        # here as the machinery-owed record until the
+        # pass closes it). GR #1948's generated-class
+        # condition stands retired by GR #1929's
+        # landing and is deliberately absent: the
+        # automated course carries that class now, and
+        # the retirement stands recorded on its card.
         "standing_conditions",
         """CREATE OR REPLACE VIEW standing_conditions AS
 SELECT 'stale-claim' AS condition, 'issues' AS "table",
@@ -959,7 +1048,95 @@ WHERE j.finished_at IS NULL
   AND NOT EXISTS (
       SELECT 1 FROM issue_labels l
       WHERE l.label = ANY(o.exceptions)
-        AND l.issue_id IN (i.id, i.parent_id))""",
+        AND l.issue_id IN (i.id, i.parent_id))
+UNION ALL
+SELECT 'heavy-job-overrun', 'resource_queue', q.id,
+       'heavy-cpu:' || q.kind || ':' || q.id::text,
+       'the ' || q.kind || ' job on the heavy-cpu queue'
+       || ' (entry ' || q.id::text || ') has run '
+       || (floor(extract(epoch FROM (clock_timestamp()
+           - q.started_at)) / 60)::int)::text
+       || ' minutes, past its class bound of '
+       || (CASE q.kind WHEN 'media' THEN 60
+                        WHEN 'gate' THEN 10
+                        ELSE 30 END)::text
+       || ' minutes; the job stands started',
+       q.started_at
+FROM resource_queue q
+WHERE q.queue = 'heavy-cpu' AND q.state = 'started'
+  AND q.started_at < clock_timestamp() - (CASE q.kind
+      WHEN 'media' THEN interval '60 minutes'
+      WHEN 'gate' THEN interval '10 minutes'
+      ELSE interval '30 minutes' END)
+UNION ALL
+SELECT 'census-disagreement', 'presentation_state',
+       COALESCE((SELECT max(generation)
+                 FROM presentation_refreshes), 0),
+       'presentation',
+       'the domain last moved at '
+       || (SELECT max(t) FROM (
+               SELECT max(lower(sys_period)) AS t FROM workers
+               UNION ALL
+               SELECT max(lower(sys_period)) FROM issues
+               UNION ALL
+               SELECT max(lower(sys_period))
+                   FROM pull_requests
+               UNION ALL
+               SELECT max(GREATEST(started_at,
+                   COALESCE(finished_at, started_at)))
+                   FROM work_records) m)::text
+       || '; the composition last refreshed at '
+       || COALESCE((SELECT max(refreshed_at)
+                    FROM presentation_refreshes)::text,
+                   'never')
+       || ' — the composed census stands unrefreshed'
+       || ' past its bound behind the domain''s movement',
+       (SELECT max(t) FROM (
+           SELECT max(lower(sys_period)) AS t FROM workers
+           UNION ALL
+           SELECT max(lower(sys_period)) FROM issues
+           UNION ALL
+           SELECT max(lower(sys_period)) FROM pull_requests
+           UNION ALL
+           SELECT max(GREATEST(started_at, COALESCE(finished_at, started_at))) FROM work_records) m)
+FROM (SELECT 1 AS one) anchor
+WHERE (SELECT max(t) FROM (
+           SELECT max(lower(sys_period)) AS t FROM workers
+           UNION ALL
+           SELECT max(lower(sys_period)) FROM issues
+           UNION ALL
+           SELECT max(lower(sys_period)) FROM pull_requests
+           UNION ALL
+           SELECT max(GREATEST(started_at, COALESCE(finished_at, started_at))) FROM work_records) m)
+      > COALESCE((SELECT max(refreshed_at)
+                  FROM presentation_refreshes),
+                 '-infinity'::timestamptz)
+        + interval '300 seconds'
+UNION ALL
+SELECT 'quiet-seat-residue', 'workers', w.id, w.name,
+       'the seat ' || w.name || ' stands open, quiet since '
+       || mv.last_movement::text
+       || ', with no ground on its row — its quiet reads'
+       || ' as the local-course remainder, the ground that'
+       || ' states no wait; the row stands open past the'
+       || ' family''s quiet bound',
+       mv.last_movement
+FROM workers w
+JOIN standing_worker_movements mv ON mv.worker_id = w.id
+JOIN standing_workers sw ON sw.id = w.id
+WHERE w.standing = 'open' AND mv.stale
+  AND (sw.quiet_kind IS NULL OR sw.quiet_kind = 'local-course')
+UNION ALL
+SELECT 'unclosed-end', 'workers', w.id, w.name,
+       'the seat ' || w.name || '''s end stands observed'
+       || ' — the surface member reads it finished at '
+       || so.last_movement_at::text
+       || ' — while its row stands open; the close is'
+       || ' machinery-owed (GR #1951)',
+       so.last_movement_at
+FROM workers w
+JOIN standing_surface_observations so ON so.worker = w.name
+WHERE w.standing = 'open' AND so.state = 'finished'""",
     ),
     (
         # The noticing's other half: the reconciler's
@@ -1011,65 +1188,6 @@ SELECT d.id,
        d.path, d.body, d.sha, d.read_at
 FROM repo_documents d
 JOIN repositories r ON r.id = d.repository_id""",
-    ),
-    (
-        # The Surface Monitor's standing observation
-        # (GR #1957): one row per observed worker — its
-        # last movement (the newest observation of any
-        # kind), its current act (the newest screen, or
-        # activity where no screen stands), and its
-        # lifecycle state read off the newest lifecycle
-        # observation: finished where a finish stands
-        # latest, standing where a start does, observed
-        # where movements stand with no lifecycle row
-        # yet. The desk, label, and issue reference ride
-        # the newest started observation, where one
-        # stands. This is the member the page's dynamic
-        # components read: a seat's status as an
-        # observation, not a stamp.
-        "standing_surface_observations",
-        """CREATE OR REPLACE VIEW standing_surface_observations AS
-SELECT w.worker AS worker,
-       w.last_movement_at AS last_movement_at,
-       CASE life.kind
-           WHEN 'finished' THEN 'finished'
-           WHEN 'started' THEN 'standing'
-           ELSE 'observed'
-       END AS state,
-       life.occurred_at AS state_at,
-       act.summary AS current_act,
-       act.occurred_at AS current_act_at,
-       started.label AS label,
-       started.desk AS desk,
-       started.issue_ref AS issue_ref
-FROM (
-    SELECT worker, MAX(occurred_at) AS last_movement_at
-    FROM surface_observations
-    GROUP BY worker
-) w
-LEFT JOIN LATERAL (
-    SELECT kind, occurred_at
-    FROM surface_observations
-    WHERE worker = w.worker
-      AND kind IN ('started', 'finished')
-    ORDER BY occurred_at DESC, id DESC
-    LIMIT 1
-) life ON true
-LEFT JOIN LATERAL (
-    SELECT summary, occurred_at
-    FROM surface_observations
-    WHERE worker = w.worker
-      AND kind IN ('screen', 'activity')
-    ORDER BY occurred_at DESC, id DESC
-    LIMIT 1
-) act ON true
-LEFT JOIN LATERAL (
-    SELECT label, desk, issue_ref
-    FROM surface_observations
-    WHERE worker = w.worker AND kind = 'started'
-    ORDER BY occurred_at DESC, id DESC
-    LIMIT 1
-) started ON true""",
     ),
 )
 
@@ -1269,8 +1387,9 @@ _RESTATE_PANELS: tuple[str, ...] = (
 READ_ACTS: tuple[tuple[str, ...], ...] = (
     ((_NOTIFY_FUNCTION,),)
     + tuple((_notify_trigger(table),) for table in NOTIFIED_TABLES)
+    + ((_REFRESH_TABLE,),)
     + tuple((sql,) for _, sql in _PANEL_VIEWS)
-    + ((STANDING_STATE_VIEW,), (_REFRESH_TABLE,))
+    + ((STANDING_STATE_VIEW,),)
     + tuple(
         (
             (
