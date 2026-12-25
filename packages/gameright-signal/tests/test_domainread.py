@@ -460,6 +460,7 @@ class DomainReadPostgresTests(unittest.TestCase):
                 ("stranded-resource", "gpu"),
                 ("died-unexpectedly", "gr-died"),
                 ("died-unexpectedly", "gr-lifeless"),
+                ("quiet-seat-residue", "gr-lifeless"),
             },
         )
         # Each ground states the form the instance
@@ -516,7 +517,7 @@ class DomainReadPostgresTests(unittest.TestCase):
             census["reconciler"]["conditions"],
             {"stale-claim": 2, "orphaned-job": 1,
              "stranded-worktree": 1, "stranded-resource": 1,
-             "died-unexpectedly": 2},
+             "died-unexpectedly": 2, "quiet-seat-residue": 1},
         )
         self.assertEqual(census["workers"]["died"], 1)
 
