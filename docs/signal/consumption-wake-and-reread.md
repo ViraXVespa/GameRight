@@ -1,0 +1,137 @@
+## Consumption: wake-and-reread (GR #1768)
+
+The domain layer's consumers stand in
+`domainconsume.py`, in the one form this layer has: a
+consumer LISTENs on the design's channels (the
+state-change channel `gameright_domain`, and the claims
+channel `gameright_claims` beside it), a notice wakes
+it, and it re-reads current state through the read
+layer's standing views and acts. There is no cursor to
+keep and no interval to poll on — the notice names the
+row it announces, the state stands current in the
+tables, and silence wakes nothing: a consumer with
+nothing pending does nothing. This is the form GR
+#1757's intent names — the wake is the standing act,
+organized around no backend's bound, with no pushless
+refusal standing anywhere in the layer.
+
+The board router's question — who a board event
+reaches — is a query over the domain tables: the
+holder join reads the issue row's claim columns
+through the standing views, the owning desk reads from
+the assignments table's relations, and a delivery is a
+row in the outbox (the `deliveries` table), written in
+the router's own transaction. A claim movement reaches
+the holder's desk on a take and the owning desk on a
+release; an issue standing closed routes a
+prerequisite delivery to each dependent the closing
+frees; a pull request's standing reaches its worker's
+desk on a merge and the owning desk otherwise. The
+landed derivation's disciplines stand carried whole:
+the default (an unheld issue's event is addressed to
+the owning desk and reads as defaulted in its own
+refs — `routed: no-holder`, the join
+`no-holder-fallback`), the refusal (a derivation
+yielding an empty desk refuses by name and writes no
+row), and dedupe (a re-route of one movement finds its
+row standing undelivered and writes no second). A
+comment is not state in this layer and derives no
+routing; a desk that wants merge deliveries states a
+wiring condition.
+
+The reconciler's successor corrects the divergences no
+signal announces — the cross-row standings the
+schema's constraints cannot state. Its set is closed:
+a claim held by a worker who stands finished (the
+finish itself clears claims since GR #1823 — the
+branch stands as the guard for the roads that
+remain), a Job standing open under a finished worker,
+a worktree entry standing taken whose Job stands
+finished, a resource entry standing started under a
+finished worker. A wake runs one pass; each
+correction is a state write in the pass's own
+transaction with its notice fired inside it, and the
+pass's result names every correction with its ground.
+The corrections persist as they occur — the noticing
+below. A pass finding nothing writes nothing. The
+per-issue polling half —
+the whole-pool replay against GitHub — has no
+successor: the relation events arrive as signals, and
+no consumer in this layer holds a GitHub reader.
+
+The wiring consumer's act stands as data: a `triggers`
+row whose config names a watch (a standing view's row
+by its natural key, and a field's expected standing)
+and a delivery (the desk, kind, and summary the firing
+announces in the outbox). A wake re-reads each standing
+condition; where one stands met and unfired for that
+standing, the consumer fires — the outbox row and the
+trigger's success stamp in one transaction, the fired
+standing recorded on the trigger's config so the same
+standing never fires twice. A failed firing is a
+`trigger_fires` row carrying its error, the success
+stamp left unwritten so a later wake retries; a pass
+that matched nothing records nothing.
+
+The seat-refill loop (GR #1826) closes the path the
+three consumers left open — from a worker's finish to
+the refill of its seat, which until this build stood
+prod-driven. The refill consumer wakes on the domain
+channel; a notice naming a workers row that stands
+finished is a freed seat, and the cycle draws the next
+prepared grouping for the freed seat's desk and for
+the line its finish closed — the door and the resource
+gate standing on the Job the finish closed. The draw
+is triage's product (the Author's settlement,
+2026-12-22: prepared grouping assignments as part of
+triage): a grouping is authored once on the board —
+an umbrella issue whose sub-issues are its members —
+and the layer derives its grouping view from that
+record in the chain's standing one-way form
+(`standing_groupings` in the read layer;
+`staged_grouping` and `assign_grouping_in` in
+`domainassign.py`). One source of truth, per her
+ruling on the revision: no grouping is authored in
+the layer, and no loose card is drawn — the draw
+takes the first grouping standing for the desk in the
+record's order, whole: every member standing open
+claimed, a tree per member, the line's gate taken
+once, a Job per member, the members' acts standing or
+falling together. Its readiness is read off its own
+record: an umbrella carrying triage's unready naming
+(the label `grouping:unready`) stands unready, and
+the refill names it and fills nothing past it —
+unreadiness is triage's unfinished work, never the
+refill's discovery. A waiting seat is a worker under
+the desk standing open, holding no open Job and no
+claim, seated in standing order, one refill per freed
+seat. The outcome stands as a delivery in the outbox,
+addressed to the desk: `seat.refilled` (the seated
+worker, the grouping, its members, their Jobs, their
+trees) or `seat.unfilled` with the reason named — no
+seat waiting; no grouping standing for the desk; the
+head grouping standing unready; the reserve held (the
+cap's last seat refills only when the grouping stands
+priority, by the board's priority vocabulary standing
+on its umbrella or any member); or the draw's own leg
+(the desk's holds at the cap, a member standing
+blocked or otherwise unclaimable in its own right, a
+member's preparation incomplete — the member named,
+and nothing filled past the grouping — no gate entry
+standing, a concurrent take). The relay's parked
+state composes by its standing form (GR #1821): a
+closing worker carrying the relay flag triggers no
+refill, and a parked worker is never a candidate. A
+re-wake of the same finish dedupes against the
+standing outcome row; a finish no desk's relation
+names writes no row and stands named in the cycle's
+result. The loop is notice-driven like its siblings:
+a finish whose notice no listener stood for leaves
+its seat to the desk's hand.
+
+What this build does not carry: the live deployment's
+cutover (GR #1769 — no live consumer is swapped and no
+live database is touched here; standing the
+deployment's processes over onto these forms is the
+cutover's act), and GR #1730's ingress route, which
+stages from this build and the write side.
