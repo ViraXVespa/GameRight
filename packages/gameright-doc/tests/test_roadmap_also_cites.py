@@ -16,6 +16,15 @@ from gameright.doc.roadmap import (
 from roadmapkit import FakeGh, README, TreeCase, gh_issue
 
 
+# ---------------------------------------------------------------------------
+# "also cites #N" prose citations (#268): DepthDriver's recorded
+# convention — model v3's `issue:` field named one issue, so an
+# item's further citations stand as an "also cites #N" line in its
+# want. Derivation reads the whole citation: a primary issue
+# closed with an also-cited issue still open does NOT derive done.
+# ---------------------------------------------------------------------------
+
+
 ALSO_SOURCE = """\
 milestones:
   M1: Core
