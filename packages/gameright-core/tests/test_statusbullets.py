@@ -258,7 +258,7 @@ class GatherTests(unittest.TestCase):
         # nothing.
         gh = mock.Mock(return_value=json.dumps([]))
         with mock.patch.object(found, "_gh", gh), mock.patch.object(
-            statuspacket, "_gh_on_path", lambda: True
+            statuspacket.ghseam, "_gh_on_path", lambda: True
         ), mock.patch.object(
             statustool, "_pypi_read",
             lambda dist: {"latest": statustool.__version__,

@@ -130,7 +130,7 @@ def _current_published(dist):
 def patched(gh):
     return (
         mock.patch.object(found, "_gh", gh),
-        mock.patch.object(statuspacket, "_gh_on_path", lambda: True),
+        mock.patch.object(statuspacket.ghseam, "_gh_on_path", lambda: True),
         mock.patch.object(statustool, "_pypi_read", _current_published),
     )
 
@@ -175,7 +175,7 @@ def run_populate(root, gh, finish=FINISH, **kwargs):
     kwargs.setdefault("requester", "hub")
     gh_patch, path_patch, pypi_patch = patched(gh)
     finish_patch = mock.patch.object(
-        statuspacket, "_read_finish", lambda now: finish
+        statuspacket.clocks, "_read_finish", lambda now: finish
     )
     with gh_patch, path_patch, pypi_patch, finish_patch:
         return build_populate(root, **kwargs)

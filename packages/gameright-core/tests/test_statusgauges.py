@@ -163,7 +163,7 @@ def _current_published(dist):
 def patched(gh):
     return (
         mock.patch.object(found, "_gh", gh),
-        mock.patch.object(statuspacket, "_gh_on_path", lambda: True),
+        mock.patch.object(statuspacket.ghseam, "_gh_on_path", lambda: True),
         mock.patch.object(statusgauges, "_gh_on_path", lambda: True),
         mock.patch.object(statustool, "_pypi_read", _current_published),
     )
