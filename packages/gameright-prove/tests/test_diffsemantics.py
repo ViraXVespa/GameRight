@@ -156,31 +156,31 @@ class DiffDriftTests(DiffRepoTests):
         )
 
     def test_relative_link_to_the_moved_file_is_not_drift(self):
-        write(self.root, "benchmarks/README.md", "# Benchmarks\n")
+        write(self.root, "samples/guide_page.md", "# Guide\n")
         write(self.root, "state/README.md", "# State\n")
         self.commit()
-        (self.root / "state/benchmarks").mkdir(parents=True)
-        (self.root / "benchmarks/README.md").rename(
-            self.root / "state/benchmarks/README.md"
+        (self.root / "state/samples").mkdir(parents=True)
+        (self.root / "samples/guide_page.md").rename(
+            self.root / "state/samples/guide_page.md"
         )
         write(
             self.root,
             "state/README.md",
-            "# State\n\nSee [benchmarks/README.md](benchmarks/README.md).\n",
+            "# State\n\nSee [samples/guide_page.md](samples/guide_page.md).\n",
         )
         found = diff_drift(self.root)
         self.assertEqual(found.status, "PASS", found.lines)
 
     def test_relative_mention_that_resolves_to_nothing_fails(self):
-        write(self.root, "benchmarks/README.md", "# Benchmarks\n")
+        write(self.root, "samples/guide_page.md", "# Guide\n")
         write(self.root, "notes/README.md", "# Notes\n")
         self.commit()
-        (self.root / "benchmarks/README.md").unlink()
-        write(self.root, "state/benchmarks/README.md", "# Benchmarks\n")
+        (self.root / "samples/guide_page.md").unlink()
+        write(self.root, "state/samples/guide_page.md", "# Guide\n")
         write(
             self.root,
             "notes/README.md",
-            "# Notes\n\nSee [benchmarks/README.md](benchmarks/README.md).\n",
+            "# Notes\n\nSee [samples/guide_page.md](samples/guide_page.md).\n",
         )
         found = diff_drift(self.root)
         self.assertEqual(found.status, "FAIL")
