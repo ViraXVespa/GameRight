@@ -1,87 +1,8 @@
-"""The extract gate: one named extraction proposal, judged against
-the demo's gated flow (design/grok-bot-extract.md).
-
-The demo's extract work was never a code-moving command; it was a
-gated job. The User named a cluster and an owner route, and the
-flow refused to proceed until each gate stood: the duplication was
-measured (not eyeballed), the pair was not one the curated
-do-not-merge list keeps separate, and an existing owner would stay
-under the ship floor with the moved code inside it. GameRight
-carried the detection half (the dupes sweep and its allow gate)
-but none of the gates around an actual extraction; this module is
-those gates, as a read-only judge. It moves nothing: a PASS is a
-ruling that the named extraction may proceed, and the moving is
-still the cutter's own work (the split tooling, the code map, the
-prove run the constitution prescribes).
-
-The gates, in the order judged, each with the read that judges it:
-
-1. Proposal shape — exactly one receiving owner is named: an
-   existing file (`owner`) or a module to create (`new_module`),
-   inside the tree. Both, neither, a missing owner, or an
-   already-existing "new" module refuse before anything is swept.
-2. Measured duplication — the cluster is named by the key the
-   dupes sweep gives it, and the row must clear the same
-   near-identical bar the dupes gate applies (every `run` row,
-   plus any kind at or over the gate score). A key naming no row,
-   or a row under the bar, refuses: look-alikes that fail the
-   near-identical test are how unlike flows get merged.
-   A gated row the allow file confesses is not refused — it is
-   reported as what it is, a resolved duplicate (status INFO,
-   the confession's why quoted): the confession is one of the
-   extract job's two legitimate end states, not a failure.
-3. Do-not-merge — the cluster's files must not span both files
-   of a pair the tree's do-not-merge list keeps separate. A hit
-   refuses, quoting the row's why; only a User override of that
-   specific row opens the extraction.
-4. The receiving owner's floor — the moved body (measured from
-   the first copy's span, in bytes) landing in the owner must
-   leave the owner under the floor. An owner that already holds
-   a copy of the cluster does not grow: its own copy is the one
-   that stays. A new module is judged on the moved body alone.
-   The floor is the demo's ship floor (10,000 bytes); the caller
-   (the prove bridge) passes its own cap as `limit`.
-
-The flow's User gate is the command's shape: nothing here sweeps
-or routes until a named cluster and a named owner are handed to
-it, which is the demo's "do not start this flow unless the User
-named extract" carried as an interface.
-"""
 from __future__ import annotations
-
 from pathlib import Path
-
-from . import dupes, dupes_gate
-from .model import DataFileError, Report
-
-# The demo's ship floor (BOT.md, SHIP_BYTES): a live script at or
-# over this many bytes fails the script cap. The bridge passes
-# gameright.godot.prove's SCRIPT_CAP_BYTES, which is this number.
-SHIP_FLOOR = 10_000
-
-
-def _span_bytes(root: Path, where: str) -> int:
-    """The byte size of one copy: the lines its span names in its
-    file, terminators included. Spans are the dupes rows' own
-    (file, first line, last line), 1-based and inclusive."""
-    f, a, b = dupes_gate._span(where)
-    lines = (root / f).read_bytes().splitlines(keepends=True)
-    return sum(len(line) for line in lines[a - 1 : b])
-
-
-def _fail(lines: list[str], fields: dict) -> Report:
-    return Report(checker="extract", status="FAIL", counts={}, rows=[], lines=lines, fields=fields)
-
-
-def _inside(root: Path, rel: str) -> Path | None:
-    """The path `rel` names under `root`, or None when it escapes
-    the tree (the lint writers' refusal, applied to a read)."""
-    p = (root / rel).resolve()
-    try:
-        p.relative_to(root.resolve())
-    except ValueError:
-        return None
-    return p
+from .. import dupes, dupes_gate
+from ..model import DataFileError, Report
+from .shape import SHIP_FLOOR, _fail, _proposal_shape, _span_bytes
 
 
 def run(
@@ -124,57 +45,10 @@ def run(
             fields={"error": "no-proposal"},
         )
 
-    # Gate 1 — the proposal's shape, before any sweep.
-    if owner and new_module:
-        return _fail(
-            [
-                head,
-                f"refused: both an owner ({owner}) and a new module ({new_module}) are "
-                "named. An extraction routes a cluster to exactly one receiving owner; "
-                "name one of them.",
-            ],
-            {"error": "two-owners", "key": key},
-        )
-    if not owner and not new_module:
-        return _fail(
-            [
-                head,
-                "refused: no receiving owner is named. The extract flow routes a "
-                "cluster to one owner — an existing file, or a new module in its "
-                "owner's stem folder. Name one; the flow does not choose for you.",
-            ],
-            {"error": "no-owner", "key": key},
-        )
-    owner_rel = owner or new_module
-    owner_path = _inside(root, owner_rel)
-    if owner_path is None:
-        return _fail(
-            [
-                head,
-                f"refused: {owner_rel} resolves outside the tree. The receiving "
-                "owner must live in the tree the cluster was measured in.",
-            ],
-            {"error": "owner-outside-tree", "key": key, "owner": owner_rel},
-        )
-    if owner and not owner_path.is_file():
-        return _fail(
-            [
-                head,
-                f"refused: the owner {owner} is not a file in this tree. If it is "
-                "to be created by the extraction, name it as the new module instead.",
-            ],
-            {"error": "owner-missing", "key": key, "owner": owner},
-        )
-    if new_module and owner_path.exists():
-        return _fail(
-            [
-                head,
-                f"refused: the new module {new_module} already exists. An existing "
-                "file is an existing owner — name it as the owner, so its size "
-                "counts against the floor.",
-            ],
-            {"error": "module-exists", "key": key, "owner": new_module},
-        )
+    shaped = _proposal_shape(root, head, key, owner, new_module)
+    if isinstance(shaped, Report):
+        return shaped
+    owner_path, owner_rel = shaped
 
     # The measured sweep every remaining gate reads from.
     rows = dupes.find(root, lang, min_lines, min_block, min_run, min_clone, config)
@@ -340,4 +214,3 @@ def run(
             "limit": limit,
         },
     )
-
