@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "docs/watch.md"
+  },
+  "after": [
+    "a47cd29225cc9f210deb262e08327c66750c076ae9ab46e495c972c729036e83"
+  ],
+  "entry": null
+}

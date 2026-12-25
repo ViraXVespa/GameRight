@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-media/build/lib/gameright/media/clip.py"
+  },
+  "after": [
+    "50680e7b9341fb581099f9955c548641faf17a04359205f50c1960aedacb2dfe"
+  ],
+  "entry": null
+}

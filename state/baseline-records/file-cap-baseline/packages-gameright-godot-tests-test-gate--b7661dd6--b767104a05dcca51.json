@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-godot/tests/test_gates.py"
+  },
+  "after": [
+    "f5a68877da0d7233e80711abc4f2f35cb8e5b2674089b2515cf014a2ea728a00"
+  ],
+  "entry": {
+    "path": "packages/gameright-godot/tests/test_gates.py",
+    "bytes": 46254,
+    "raises": [
+      {
+        "from": null,
+        "to": 46204,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 46204,
+        "to": 46254,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

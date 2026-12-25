@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/tests/test_humanoperator.py"
+  },
+  "after": [
+    "e058e28103627d0b1762d5755e9b23d067115993afa9b76f186fcedd558aab79"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_humanoperator.py",
+    "bytes": 13635,
+    "raises": [
+      {
+        "from": null,
+        "to": 13537,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 13537,
+        "to": 13635,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

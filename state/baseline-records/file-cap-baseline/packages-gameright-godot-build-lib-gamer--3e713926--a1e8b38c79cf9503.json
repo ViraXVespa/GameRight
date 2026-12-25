@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/look.py"
+  },
+  "after": [
+    "60c6f09e02a9c1b3b7edf30eb9e2032d74b78d9996a0c7804f57f748cfc8c217"
+  ],
+  "entry": null
+}

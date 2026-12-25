@@ -87,7 +87,7 @@ from .baselines import (
     assemble_ledger as _assemble_ledger,
     ledger_base_problems,
 )
-from .ruleset import PROVE_RULES_FILE, prove_ruleset
+from .ruleset import gate_off, PROVE_RULES_FILE, prove_ruleset
 
 _HEADS = {
     "current": (
@@ -309,7 +309,7 @@ def baselines_report(
     gate_offs = {
         check
         for check, _rel in standing
-        if rules is not None and rules.get(check, {}).get("gate") == "off"
+        if gate_off(root, check)
     }
     gate_off_members: list[str] = []
     measured: list[str] = []
@@ -452,4 +452,13 @@ def baselines_report(
     fields.update(currency_fields)
     if currency_line is not None:
         lines.append(currency_line)
-    return Found(lines=lines, status="PASS" if clean else "FAIL", fields=fields)
+    status = "PASS" if clean else "FAIL"
+    if status == "PASS" and not save and tally["raise"]:
+        # A baseline that reads RAISE is not current, whatever
+        # the gate's state: the read says so (issue #1942).
+        status = "INFO"
+        lines.append(
+            f"{tally['raise']} baseline(s) read RAISE: the read is "
+            "not a PASS while a baseline is not current."
+        )
+    return Found(lines=lines, status=status, fields=fields)

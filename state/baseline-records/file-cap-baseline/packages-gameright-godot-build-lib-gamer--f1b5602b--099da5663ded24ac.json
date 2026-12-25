@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-godot/build/lib/gameright/godot/gates.py"
+  },
+  "after": [
+    "55cd2b6e4b944a6d7a1f478ac17fe173d7f97a412c7f5e12f6becfbabc986650"
+  ],
+  "entry": null
+}

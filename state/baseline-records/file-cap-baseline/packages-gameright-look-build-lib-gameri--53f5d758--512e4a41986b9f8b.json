@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-look/build/lib/gameright/look/context.py"
+  },
+  "after": [
+    "32aadafaab535b93fbb06716c126cc57ddae6fb82538290a6e5bf606b2563acf"
+  ],
+  "entry": null
+}

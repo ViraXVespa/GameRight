@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "docs/game-setup.md"
+  },
+  "after": [
+    "6adda67a96fd04bebe53cce15202048ac0e3f66fc30130068af02f589754c049"
+  ],
+  "entry": null
+}

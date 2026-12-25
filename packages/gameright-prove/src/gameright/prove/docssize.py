@@ -13,7 +13,8 @@ import re
 from pathlib import Path
 
 from gameright.core.found import Found, _missing_root, _rel
-from gameright.core.doclayout import tree_path, under
+from gameright.core.doclayout import canonical_rel, doc_dir, under
+from .trackedfiles import repo_files
 
 from .baselines import (
     DOCS_BASELINE,
@@ -46,27 +47,58 @@ DOC_SKIP_PREFIXES = ("design/changelog/", "design/refs/", "design/tasks/")
 
 
 def _doc_files(root: Path) -> list[Path]:
+    """The docs the sweep judges: the root's Markdown files and
+    every Markdown file under the four documentation folders the
+    layout resolver places (design, protocol, state, docs) and
+    under .grok/skills. Only files the repository carries count,
+    and the exempt files (the changelog and generated files,
+    ROADMAP.md among them) are left out (issue #1942)."""
+    bases = ["design", "protocol", "state", "docs"]
+    folders = [doc_dir(root, kind) for kind in bases]
     out: list[Path] = list(root.glob("*.md"))
-    for base in ("design", "docs", ".grok/skills"):
-        folder = tree_path(root, base) if base == "design" else root / base
+    for folder in folders + [root / ".grok/skills"]:
         if folder.is_dir():
             out += list(folder.rglob("*.md"))
+    carried = repo_files(root)
     result = []
-    for path in out:
-        if path.is_file() and not under(root, _rel(root, path), *DOC_SKIP_PREFIXES):
-            result.append(path)
-    return sorted(set(result))
+    for path in set(out):
+        if not path.is_file():
+            continue
+        rel = _rel(root, path)
+        if carried is not None and rel not in carried:
+            continue
+        if under(root, rel, *DOC_SKIP_PREFIXES) or _doc_exempt(root, rel):
+            continue
+        result.append(path)
+    return sorted(result)
 
 
-def _doc_tier(tiers: tuple, rel: str) -> tuple[str, int] | None:
+def _doc_exempt(root: Path, rel: str) -> bool:
+    """Whether rel is a changelog or generated file, which no
+    docs budget judges."""
+    canon = canonical_rel(root, rel)
+    name = canon.rsplit("/", 1)[-1]
+    return (
+        name == "CHANGELOG.md"
+        or canon == "ROADMAP.md"
+        or canon.startswith("generated/")
+        or canon.startswith("changelog/")
+    )
+
+
+def _doc_tier(tiers: tuple, rel: str, root: Path | None = None) -> tuple[str, int] | None:
     """The (name, limit) of the first declared tier whose path
     patterns match rel, or None when no tier claims the doc.
 
     First declared match wins: the declaration order is the
     semantics, so a specific tier named before a broad one
     judges the docs they share."""
+    canon = canonical_rel(root, rel) if root is not None else rel
     for name, tier_limit, patterns in tiers:
-        if any(fnmatch.fnmatchcase(rel, pattern) for pattern in patterns):
+        if any(
+            fnmatch.fnmatchcase(rel, pattern) or fnmatch.fnmatchcase(canon, pattern)
+            for pattern in patterns
+        ):
             return name, tier_limit
     return None
 
@@ -226,7 +258,7 @@ def docs_size(
         )
     judged = []
     for size, rel in rows:
-        match = _doc_tier(tiers, rel)
+        match = _doc_tier(tiers, rel, root)
         tier_name, budget = match if match is not None else ("default", limit)
         judged.append((size, rel, tier_name, budget))
     over_rows = [row for row in judged if row[0] >= row[3]]

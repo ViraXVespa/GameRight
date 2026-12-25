@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "CHANGELOG.md"
+  },
+  "after": [
+    "770651d9ee57a1d302d41e9d255e433bc0ee4273a7f8c44bf59362f330fbbbde"
+  ],
+  "entry": null
+}

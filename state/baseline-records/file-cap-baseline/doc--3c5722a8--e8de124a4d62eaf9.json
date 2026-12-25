@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "doc"
+  },
+  "after": [
+    "0eab479f49609b848bbf010692a35e1f405ee666f661911c68e547be00aff2a9"
+  ],
+  "entry": {
+    "component": "doc",
+    "bytes": 951976,
+    "raises": [
+      {
+        "from": null,
+        "to": 1465906,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 947545,
+        "to": 951976,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

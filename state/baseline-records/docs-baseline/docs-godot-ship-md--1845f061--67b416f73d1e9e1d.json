@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "docs/godot-ship.md"
+  },
+  "after": [
+    "a756735099c345990c4f010a8ef3b7d64a4586d7031e7281ec67238f6c65bc8b"
+  ],
+  "entry": null
+}

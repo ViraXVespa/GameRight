@@ -1,0 +1,11 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "docs/adopting.md"
+  },
+  "after": [
+    "eb26671c46a416777240d20aac90c3f80ff43446480cb14270587c2c8f247759"
+  ],
+  "entry": null
+}
