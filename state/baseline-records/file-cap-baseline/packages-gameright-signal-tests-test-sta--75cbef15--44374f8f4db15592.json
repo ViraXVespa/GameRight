@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_stateview.py"
+  },
+  "after": [
+    "371c2420f82c5e1b6468b733c5ae0353bd6edb08c2c6dfff3f2a23c54dc2e5a4",
+    "6a9c99e9fa8e9477cea6674bb1bf14c129e8d884d4198a177ccc7434290c9340",
+    "74fc0c63ec3e43d43551ddf7a75197c0aaa1c93721690ec6de6082579a2e023d"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_stateview.py",
+    "bytes": 35235,
+    "raises": [
+      {
+        "from": null,
+        "to": 35235,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

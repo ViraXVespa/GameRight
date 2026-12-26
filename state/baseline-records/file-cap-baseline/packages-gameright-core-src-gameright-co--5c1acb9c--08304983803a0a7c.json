@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/routedecl.py"
+  },
+  "after": [
+    "7ff536b17acafa8b4c660c218a0d30c624cf390cf40a8a5487e1389de244b3db",
+    "c17701a1eb75d0d04d05a7bca7a5972c21937d8007e22a437696f3df821cd3f1",
+    "eff96194f63fade7c6e947fe4a178b89e5539e4e6ac25c9436167241bfeeff62"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/routedecl.py",
+    "bytes": 20196,
+    "raises": [
+      {
+        "from": null,
+        "to": 20196,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
