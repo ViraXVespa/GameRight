@@ -7,6 +7,10 @@ The module itself is split into pieces in benchmarks/runner/provescore/
 and re-exports the package's names, so a reader that loads this file
 by path sees the same module surface as before.
 """
+# The flags this entry still accepts, now declared in its pieces
+# (named here so the entry keeps naming its own command line):
+#   --custody --dest --gameright --json-out --scenario --subject-dir
+#   --tree
 from __future__ import annotations
 
 import sys

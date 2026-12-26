@@ -7,6 +7,9 @@ The tool itself is split into pieces in tools/coupling/ (issue
 package, and re-exports its names so a reader that loads this file
 by path sees the same module surface as before.
 """
+# The flags this entry still accepts, now declared in its pieces
+# (named here so the entry keeps naming its own command line):
+#   --current --no-config --no-venv --partner --partner-path --venv
 from __future__ import annotations
 
 import sys

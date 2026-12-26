@@ -226,7 +226,12 @@ checks:
       # the file names its authors wrote
       - "packages/gameright-signal/tests/corpus_fixture.json|test_roadmap.py"
       - "design/prove_rules.yaml|test_roadmap.py"
-      - "tests/test_benchmark_record.py|SUMMARY.md"
+      # The root test splits (GR #1942): a recorded capture of a
+      # real issue's state keeps the test file name its author
+      # wrote, the same way the corpus fixture does.
+      - "packages/gameright-signal/tests/landing_pool.py|test_signaling_demo.py"
+      - "design/prove_rules.yaml|test_signaling_demo.py"
+      - "tests/benchmarkrecordkit.py|SUMMARY.md"
       # And this file's own confession lines name the symbols in the
       # act of confessing them; that naming is deliberate in the same
       # way, stated here rather than exempted in the judge.

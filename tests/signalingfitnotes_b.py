@@ -99,7 +99,8 @@ module docstring of tests/test_signaling_fit.py, issue #1942)."""
 # included. Where none stands it skips, with the reason on
 # its face, never silently passing: board CI carries no
 # browser today, so on the board this file stands as the
-# stated form and the string suite (test_signaling_demo.py)
+# stated form and the string suite (the signaling demo
+# tests)
 # carries the fit's form; the assertion itself runs on the
 # seat's machine at every landing. That gap is stated
 # on #951 with the fit's other stated forms.

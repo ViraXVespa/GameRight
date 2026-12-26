@@ -7,6 +7,10 @@ The tool itself is split into pieces in tools/landing_run/ (issue
 package, and re-exports its names so a reader that loads this file
 by path sees the same module surface as before.
 """
+# The flags this entry still accepts, now declared in its pieces
+# (named here so the entry keeps naming its own command line):
+#   --gameright --gh --notes-file --poll --pr --pypi-base --release
+#   --repo --root --settle-timeout
 from __future__ import annotations
 
 import sys

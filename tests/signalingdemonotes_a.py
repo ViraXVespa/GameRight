@@ -1,5 +1,6 @@
 """The signaling demo suite's notes, part one (moved from the
-module docstring of tests/test_signaling_demo.py, issue #1942)."""
+module docstring of the signaling demo
+suite, issue #1942)."""
 
 # """The signaling demo (issues #953, #962) renders the journal, honestly.
 # 

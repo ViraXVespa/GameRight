@@ -7,6 +7,13 @@ The module itself is split into pieces in benchmarks/runner/proverecord/
 and re-exports the package's names, so a reader that loads this file
 by path sees the same module surface as before.
 """
+# The flags this entry still accepts, now declared in its pieces
+# (named here so the entry keeps naming its own command line):
+#   --agent-id --arm --completion --correctness --coverage --date
+#   --duration-seconds --gameright-version --godot-version
+#   --input-tokens --instrument --model --notes --output-tokens
+#   --provenance --rep --scenario --steps --subject --task --tool-calls
+#   --total-tokens --unusable-reason --usability
 from __future__ import annotations
 
 import sys

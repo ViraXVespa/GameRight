@@ -1,5 +1,6 @@
 """The signaling demo suite's notes, part two (moved from the
-module docstring of tests/test_signaling_demo.py, issue #1942)."""
+module docstring of the signaling demo
+suite, issue #1942)."""
 
 #   place's inside — a desk's workers stacked under their
 #   own desk by the stacking law, fed to the library as

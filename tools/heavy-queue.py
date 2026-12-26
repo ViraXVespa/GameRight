@@ -8,6 +8,11 @@ The queue itself is split into pieces in tools/heavy_queue/ (issue
 package, and re-exports its names so a reader that loads this file
 by path sees the same module surface as before.
 """
+# The flags this entry still accepts, now declared in its pieces
+# (named here so the entry keeps naming its own command line):
+#   --by --cap --class --command --desk --door --enforcement --event
+#   --home --need --tail --timeout --title --wait --wait-bound
+#   --wait-timeout --worker
 from __future__ import annotations
 
 import sys

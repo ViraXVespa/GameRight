@@ -7,6 +7,14 @@ The module itself is split into pieces in benchmarks/runner/packrecord/
 and re-exports the package's names, so a reader that loads this file
 by path sees the same module surface as before.
 """
+# The flags this entry still accepts, now declared in its pieces
+# (named here so the entry keeps naming its own command line):
+#   --agent-id --arm --bleed --completion --configuration --date
+#   --downstream --fixture --gameright-version --graded-of
+#   --graded-scored --input-tokens --instrument --interactions --member
+#   --members --model --modifications --notes --out --output-tokens
+#   --pack --pack-version --provenance --reads --route --steering
+#   --steps --stops --subject --subject-kind --tool-calls --total-tokens
 from __future__ import annotations
 
 import sys

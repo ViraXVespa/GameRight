@@ -7,6 +7,10 @@ The tool itself is split into pieces in tools/receipts_collect/ (issue
 package, and re-exports its names so a reader that loads this file
 by path sees the same module surface as before.
 """
+# The flags this entry still accepts, now declared in its pieces
+# (named here so the entry keeps naming its own command line):
+#   --batch-out --gameright --gh --pending --repo --verify-only
+#   --watermark
 from __future__ import annotations
 
 import sys

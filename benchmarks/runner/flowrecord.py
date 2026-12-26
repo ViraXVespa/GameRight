@@ -7,6 +7,13 @@ The module itself is split into pieces in benchmarks/runner/flowrecord/
 and re-exports the package's names, so a reader that loads this file
 by path sees the same module surface as before.
 """
+# The flags this entry still accepts, now declared in its pieces
+# (named here so the entry keeps naming its own command line):
+#   --agent-id --arm --completion --date --duration-seconds --g-scenario
+#   --gameright-version --input-tokens --instrument --model --notes
+#   --output-tokens --pipeline --provenance --quality-checks
+#   --quality-verdict --reads-beyond-packet --steps --subject --task
+#   --tool-calls --total-tokens --unusable-reason --usability
 from __future__ import annotations
 
 import sys
