@@ -1,0 +1,46 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "370531c11da9cbd1da4b161358ebc565fa8935fa69d51677d57862fcd38e9d28"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1674160,
+    "raises": [
+      {
+        "from": null,
+        "to": 1665397,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      },
+      {
+        "from": 1665397,
+        "to": 1665406,
+        "reason": "Re-derive baselines after #2003 merge",
+        "issue": "#1942"
+      },
+      {
+        "from": 1665406,
+        "to": 1667380,
+        "reason": "GR #1841's machinery act: wordban.py gains the class reason \u2014 the loader carries it and a failure prints it \u2014 the file's growth is this act's own code",
+        "issue": "#1841"
+      },
+      {
+        "from": 1667380,
+        "to": 1674047,
+        "reason": "design restoration (#2066): core and prove grew for flat facade-sibling design index and four-folder boundary support",
+        "issue": "#2066"
+      },
+      {
+        "from": 1674047,
+        "to": 1674160,
+        "reason": "harness restoration (#2066): prove grew for the .grok pretool hook tests and harness restoration",
+        "issue": "#2066"
+      }
+    ]
+  }
+}
