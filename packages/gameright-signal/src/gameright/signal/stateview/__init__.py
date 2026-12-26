@@ -42,7 +42,7 @@ lines.py as a SQL function), the lifecycle matching (#1222)
 and the GPU aliasing (#1179) as recursive walks carrying the
 fold's state, the standing subjects as latest-per-group
 reads, the series as samples over the lifecycle and item
-intervals. The parity fixture (test_stateview.py) holds the
+intervals. The parity fixture (test_stateview_1.py) holds the
 view's record and statefold's record to the same output on
 the same corpus, view by view: statefold remains the
 fixture's judge and the serving form for the journal's

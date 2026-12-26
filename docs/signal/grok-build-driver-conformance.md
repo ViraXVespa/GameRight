@@ -4,7 +4,7 @@ The Grok Build driver (`gameright.signal.grokdriver`)
 runs nowhere in the live system — no runner, unit, or
 charge in the deployment wires it, on either
 consumption path. The conformance leg
-(`tests/test_grokdriver_conformance.py`) keeps the
+(`tests/test_grokdriver_conformance_1.py`) keeps the
 comparison against the final schemas current until
 the day the wiring is stood up: it stages the
 driver's fixture store, runs the Monitor and the

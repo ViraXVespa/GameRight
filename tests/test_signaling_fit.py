@@ -1,6 +1,6 @@
 """The fit suite's parity corpus builder, kept under the name
 tests/test_signaling_fit.py because packages/gameright-signal/tests/
-test_stateview.py lifts the parity builders from this file and
+test_stateview_1.py lifts the parity builders from this file and
 tests/signalingfitparity.py (issue #1942 split the rest of the suite)."""
 from __future__ import annotations
 

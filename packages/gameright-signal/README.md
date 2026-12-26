@@ -313,7 +313,7 @@ backend. The #983 discipline carries over in Postgres form: the
 dedupe check, the chain head's re-read and the insert run in one
 transaction, appends serialized across processes by a
 transaction-scoped advisory lock. The contract specimens
-(`tests/test_journal_postgres.py`) run against a real server
+(`tests/test_journal_postgres_1.py` and its sibling files) run against a real server
 wherever `GAMERIGHT_TEST_POSTGRES_DSN` names one the run may
 create a scratch database on — append/read/tail/count, dedupe,
 tamper evidence, chain parity with SQLite over the same history,
