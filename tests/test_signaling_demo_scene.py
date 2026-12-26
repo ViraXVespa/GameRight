@@ -1,0 +1,154 @@
+from signalingdemokit import *  # noqa: F401,F403
+from signalingdemokit import SignalingPageFixture
+
+class SignalingDemoSceneTests(SignalingPageFixture):
+    def test_the_current_work_stands_in_the_scene_and_its_flyouts(self):
+        # Her direction (#1081, 2026-12-17 16:09 CST):
+        # "There's no way to view what's currently being
+        # worked on. That should fit in those panels as
+        # well..." — in the re-derived form (§6.3, #1207)
+        # the current work stands in the scene itself: the
+        # open set as nodes, each worker's work read in its
+        # flyout — the worker's own viewer line, its desk,
+        # its phase named with the kind of read it is, its
+        # door where one was stated — and a finished worker
+        # stands nowhere: dissolved into its work, in no
+        # list and on no node.
+        page = self._page()
+        self.assertNotIn('id="working-wrap"', page)
+        self.assertNotIn("function workLineFor", page)
+        self.assertIn("function workerPanelBody", page)
+        self.assertIn("d.workers.filter(w => w.open)", page)
+        self.assertIn('const past = linePastLabel(n.label, face.line);',
+                      page)
+        self.assertIn('if (past) box.appendChild('
+                      'el("span", "vline", past));', page)
+        self.assertIn('"Phase: " + PHASE_WORDS[ph.phase]', page)
+        self.assertIn('" — stated by the worker"', page)
+        self.assertIn('"Door: " + door', page)
+        self.assertIn('"Now: " + face.activity', page)
+
+    def test_the_movement_figures_read_the_journal_only(self):
+        # Her direction (#1081): "issues per hour/prs per
+        # hour. Things like that." The figures stand housed
+        # in the monitor panel under the monitors (§6.2,
+        # #1207 — #1165's housing carried into the
+        # derivation), and they are rates the journal states
+        # from its own events — the counted kinds stated in
+        # the page, the window stated (the last hour; the
+        # last day for the whole row when the hour holds no
+        # counted movement), every figure's label naming
+        # its window, and an empty journal stating no
+        # figures at all.
+        page = self._page()
+        self.assertIn('id="figstrip"', page)
+        self.assertIn("function movementFigures", page)
+        self.assertIn("movementFigures(events, now)", page)
+        self.assertIn("FIG_HOUR_MS = 60 * 60 * 1000", page)
+        self.assertIn("FIG_DAY_MS = 24 * FIG_HOUR_MS", page)
+        for label in ("Issues per hour", "PRs per hour",
+                      "Landings per hour", "Started per hour",
+                      "Finished per hour"):
+            self.assertIn('label: "' + label + '"', page)
+        for kind in ('"issue opened"', '"pr opened"',
+                     '"pr merged"', '"worker started"',
+                     '"worker finished"'):
+            self.assertIn(kind, page)
+        self.assertIn('" · last hour"', page)
+        self.assertIn('" · last day"', page)
+        self.assertIn("if (!events.length) return [];", page)
+        self.assertIn("figstrip.hidden = figures.length === 0", page)
+        panel = page.split('<div id="monitorpanel" hidden>', 1)[1].split(
+            '<div class="legend"', 1)[0]
+        self.assertLess(panel.index('id="monitorsrow"'),
+                        panel.index('id="figstrip"'))
+
+    def test_the_stacking_law_arranges_the_whole_sequence(self):
+        # Her rendering (#1177, 2026-12-18: "Here's a vague
+        # rendering of how the workers should stack
+        # depending on their count"): a desk's whole banded
+        # sequence — every worker under the desk, in the
+        # composition's order, door first then phase —
+        # arranges in its place by the drawing's rows for
+        # its whole count, each row centered on the desk's
+        # axis. The composition decides the order the
+        # sequence stands in; the law arranges the whole
+        # count there, and neither overrides the other.
+        # Every entry carries the sequence's own cell — one
+        # cell per sequence, never a band's — so the pitch
+        # walk reads rows within the sequence alone. The
+        # drawn table stands in the page: the taper at 10,
+        # the taper with its last row doubled at 11, the
+        # pair at 2, balanced rows between.
+        page = self._page()
+        self.assertIn("function stackRowsFor", page)
+        self.assertIn("if (count === 10) return [4, 3, 2, 1];", page)
+        self.assertIn("if (count === 11) return [4, 3, 2, 2];", page)
+        self.assertIn("if (count === 2) return [1, 1];", page)
+        self.assertIn("stackRowsFor(entries.length)", page)
+        self.assertIn('entries[k].stackCell = "seq:" +', page)
+        self.assertIn("nd.stackCell = en.stackCell;", page)
+        self.assertIn("(c - (width - 1) / 2) * STACK_STEP", page)
+        self.assertIn("p.stackCell === c.stackCell &&", page)
+
+    def test_the_flyout_anchors_under_the_fit(self):
+        # The flyout's anchor under the fit (#951): the
+        # node's screen place is computed from its layout
+        # place under the current fit — the tree box's rect,
+        # the fit's translation, the place scaled by the
+        # fit's scale — so the panel opens at the node as
+        # drawn, at any depth of fit, still clamped inside
+        # the viewport.
+        page = self._page()
+        self.assertIn("function anchorPanel", page)
+        self.assertIn("getBoundingClientRect()", page)
+        self.assertIn("f.tx + n.x * f.s", page)
+        self.assertIn("f.ty + n.y * f.s", page)
+
+    def test_desks_stand_by_existence(self):
+        # Her ruling (GR #1436, superseding #951's
+        # work-in-hand presence): a desk stands because it
+        # exists — the fold carries the house's declared
+        # population (HOUSE_DESKS, the desks with chats in
+        # the house) and no other, each standing drawn
+        # while the house runs, working or not; a desk
+        # whose last worker finishes stands drawn, empty.
+        # The Desks monitor counts the population (§6.2,
+        # #1207) — the count and the drawing read the same
+        # set. A desk's in-hand work shows on its face in
+        # the tree, in the item's own short form — not
+        # only in its flyout.
+        page = self._page()
+        self.assertIn("const HOUSE_DESKS", page)
+        self.assertIn("for (const name of HOUSE_DESKS)", page)
+        self.assertIn("function deskStands", page)
+        self.assertIn("function deskStands(d, ownItems) {\n"
+                      "  return true;\n}", page)
+        self.assertIn("function itemOpen", page)
+        self.assertIn("if (!deskStands(d, ownItems) && !vw.length)",
+                      page)
+        self.assertIn("openItems: ownItems.filter(itemOpen)", page)
+        self.assertIn("function itemShortForm", page)
+        self.assertIn('"tlabel deskitem"', page)
+        self.assertIn("{ desks: standingDesks, workers: workerTotal }",
+                      page)
+        self.assertIn("desks: counts.desks", page)
+
+    def test_workers_carry_a_number_tag(self):
+        # Her direction (#951, 2026-12-17: "can we get little
+        # #NNNN labels (we don't need repo labels since that's
+        # color coded) by the workers"): every worker carries
+        # a small standing tag with its issue number only —
+        # no repo prefix, the desk's colour carrying the repo.
+        # A worker whose record carries no reference stands
+        # with an empty tag — the gap shown as a gap, never a
+        # label or a title fragment in the tag's place (her
+        # word, #1179: labels are "just being #NNNN labels");
+        # the tag never invents a number.
+        page = self._page()
+        self.assertIn("function workerTag", page)
+        self.assertIn('return m ? "#" + m[1] : "";', page)
+        self.assertIn('"tlabel tag"', page)
+        self.assertIn(".tlabel.tag {", page)
+        self.assertIn("tagText: tag,", page)
+        self.assertNotIn("tagText: tag || face.name", page)
