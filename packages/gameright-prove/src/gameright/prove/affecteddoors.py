@@ -4,12 +4,9 @@ The import graph (``affectedmap``) says which tests reach a
 changed module; it cannot key the rest of a change set — the
 baseline a growth declaration banks, the rules a door's checks
 read, the data files a suite consumes. Those files stood
-unmapped, and the derivation's safe default made every change
-that carried one select the whole suite: on a real pull
-request the selection was the corpus, and the partial run the
-spec stands on (the Author's, 2026-12-20: "It's supposed to
-test the partial on the PR and the full on main") never
-spared anything.
+unmapped, and the safe default made every change carrying one
+select the whole suite, so the partial PR run never spared
+anything.
 
 The keying here is the tree's own door system, read from
 ``design/routes.yaml`` the way ``doorjoin`` reads it for the
