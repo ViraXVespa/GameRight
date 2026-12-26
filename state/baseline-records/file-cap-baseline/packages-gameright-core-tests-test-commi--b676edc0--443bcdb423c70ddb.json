@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/tests/test_commitrender.py"
+  },
+  "after": [
+    "718f1e6ff190971089b44d0b7fc157a8df42517905ca8810876426a24ed2c8be",
+    "fe450439c17ab0593ba2bedf6fd2d78e91cab74fa2dbc590e55f6706b654208a"
+  ],
+  "entry": null
+}

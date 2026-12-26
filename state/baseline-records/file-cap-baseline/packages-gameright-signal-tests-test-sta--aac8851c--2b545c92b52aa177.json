@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_statefold.py"
+  },
+  "after": [
+    "5fc710fe8e2d52763b76006992980c260e06fc531ef9034dd16cf5abae41500e",
+    "e81d40c20a7c1c472e6dccd046fb7f8f3a406343c630e9eeb3305243c68134cb"
+  ],
+  "entry": null
+}

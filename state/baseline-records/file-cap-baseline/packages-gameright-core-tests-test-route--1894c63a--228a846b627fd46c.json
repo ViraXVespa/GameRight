@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/tests/test_routedrift.py"
+  },
+  "after": [
+    "4394cf7f7c24e96d23c6edd0665bdd12e2cf9ddd021d99d43b70389756eb1b01",
+    "eb86277a640029096646f400ec9297f9376a9cf934bfa517adc01694ed4a8385"
+  ],
+  "entry": null
+}

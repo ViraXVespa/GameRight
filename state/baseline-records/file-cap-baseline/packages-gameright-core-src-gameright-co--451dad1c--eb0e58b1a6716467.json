@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/flowrun.py"
+  },
+  "after": [
+    "524001e6e2c19fdd068850e67bb7dd49a1b5714899e995b95cf38fe2e6797198",
+    "771206b9810f8d89185f680960d536ff41329fd3dbaff1cffafc1d2c856a893f"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/flowrun.py",
+    "bytes": 43247,
+    "raises": [
+      {
+        "from": null,
+        "to": 43247,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

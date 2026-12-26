@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py"
+  },
+  "after": [
+    "41a5fe50b3e1f35f030d0346fcee7d9702f67e4189a26555af01d7525473abf8",
+    "4239a078c155f38a5264bf6083ce6d6ab5fd109ac56631fab3c28989da1d3d88"
+  ],
+  "entry": null
+}
