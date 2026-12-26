@@ -1,0 +1,77 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "0ae654a1bc0a1b6c207b493241e00d268ca1aa005106dcdb4a08b16075f73aaa",
+    "af5a78035663f7ff9a09dac33a38eb2ac8343145b25654b52b5ffbd8b44f3c3f"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 986741,
+    "raises": [
+      {
+        "from": null,
+        "to": 1021438,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 946757,
+        "to": 975005,
+        "reason": "size tracking counts every carried file; the docs moved to topic pages in the landing beneath this change",
+        "issue": "#1942"
+      },
+      {
+        "from": 975005,
+        "to": 1141592,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      },
+      {
+        "from": 975928,
+        "to": 984172,
+        "reason": "Restore missing demo tools",
+        "issue": "#1942"
+      },
+      {
+        "from": 984162,
+        "to": 984164,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      },
+      {
+        "from": 984164,
+        "to": 984178,
+        "reason": "Re-derive baselines after #2003 merge",
+        "issue": "#1942"
+      },
+      {
+        "from": 984178,
+        "to": 985743,
+        "reason": "Re-derive baselines after #1987 merge",
+        "issue": "#1942"
+      },
+      {
+        "from": 985743,
+        "to": 986741,
+        "reason": "GR #2035 carries four local-only records into the repo: two protocol pages, a design record, and the publishing bar \u2014 deliberate doc growth, recorded on the issue",
+        "issue": "#2035"
+      },
+      {
+        "from": 985743,
+        "to": 986086,
+        "reason": "the doc-accuracy cure course (GR #2036): the front-door docs restated for the domain layer, standing-state framed, current-set restated \u2014 the guides component's growth is this change's own text",
+        "issue": "#2036"
+      },
+      {
+        "from": 986086,
+        "to": 986526,
+        "reason": "GR #1841's machinery act: the word-ban check's own doc and the filing protocol's banned-family line \u2014 the guides component's growth is this act's text",
+        "issue": "#1841"
+      }
+    ]
+  }
+}

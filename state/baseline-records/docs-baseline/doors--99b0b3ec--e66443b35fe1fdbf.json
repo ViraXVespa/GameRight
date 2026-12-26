@@ -1,0 +1,14 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "doors"
+  },
+  "after": [
+    "f10e5d890deedfe60f6f34dd2d3db1c5a99fd3c7bab451fc49789a188345488a"
+  ],
+  "entry": {
+    "component": "doors",
+    "bytes": 19374
+  }
+}

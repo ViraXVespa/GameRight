@@ -6,6 +6,11 @@ _logs/
 build/
 dist/
 
+# The CI dependency cache the workflows restore into the
+# workspace (issue #2007): the board's own artifact, never
+# a change — an untracked sweep reads it as one otherwise.
+.apt-cache/
+
 # Derived files, unversioned as instances (issue #1747): the
 # baselines' JSON is the generated fold of the decision
 # records under state/baseline-records/; the MCP catalogue

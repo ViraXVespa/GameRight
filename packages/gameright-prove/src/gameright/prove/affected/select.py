@@ -38,7 +38,7 @@ def select_affected(
     # its verdict. A file no door keys either keeps the safe
     # default below — the keying narrows what the map can
     # judge, never what it cannot.
-    keying, _unkeyed = suite_keying(root, decl.test_roots, decl.suites)
+    keying, unkeyed = suite_keying(root, decl.test_roots, decl.suites)
     by_package = package_doors(root)
     doc_addresses = _door_doc_addresses(root)
     unmapped: list[str] = []
@@ -57,7 +57,31 @@ def select_affected(
         )
         doors = doors_of(addresses)
         if not doors:
-            unmapped.append(f)
+            # A path standing in a doorless suite — the root
+            # suite the map declares a verdict on the whole
+            # tree, or a suite no door governs — keys to that
+            # suite itself (issue #2007): the suite's own
+            # files are its own to judge, and the safe
+            # default's corpus was the price of the map
+            # having no door to name for them. The longest
+            # root containing the path is its home, as the
+            # run plan reads it.
+            home = max(
+                (t for t in unkeyed if f == t or f.startswith(t + "/")),
+                key=len,
+                default=None,
+            )
+            if home is None:
+                unmapped.append(f)
+                continue
+            for t in all_tests:
+                if t.startswith(home + "/"):
+                    selected.setdefault(
+                        t,
+                        f"{f} stands in {home}, a suite no door keys; "
+                        "its own suite stands as its verdict "
+                        "(doorless keying, issue #2007)",
+                    )
             continue
         for troot, suite_addresses in keying.items():
             if not set(doors_of(suite_addresses)) & set(doors):

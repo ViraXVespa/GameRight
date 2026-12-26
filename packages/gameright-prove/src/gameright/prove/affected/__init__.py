@@ -43,7 +43,10 @@ tree's own structure and declaration instead:
   (``affecteddoors``, issue #1563) answers with the suites
   of the doors the file keys to, so a baseline, a rules
   file or an unimported module earns its door's suite
-  instead of the corpus.
+  instead of the corpus. A file standing in a doorless
+  suite — the root suite the map declares a verdict on
+  the whole tree — keys to that suite itself (issue
+  #2007): its own files are its own suite's to judge.
 - **The safe default** is the placeholder's: a full trigger,
   an unmapped path, or a code change no test imports and no
   door keys selects the whole suite. Words-only changes

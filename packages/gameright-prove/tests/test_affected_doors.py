@@ -5,8 +5,10 @@ joins two packages to two doors: a suite's key derives from
 that join, a declaration's stated addresses are judged
 against the map (a door or job the map does not carry is
 refused in plain words), a changed file no test imports
-selects its door's suite instead of the corpus, a file no
-door keys keeps the whole-suite safe default, the run
+selects its door's suite instead of the corpus, a file
+standing in the doorless root suite selects that suite
+itself, a file no key of any kind reaches keeps the
+whole-suite safe default, the run
 plan's precision figure reads selected suites against
 touched suites with the always-run suite named apart, and
 the main-side miss read names a failing suite the merged
@@ -132,6 +134,22 @@ class DoorKeyingTests(unittest.TestCase):
         found = self.select(["mystery.bin"])
         self.assertTrue(found.fields["full_suite"])
         self.assertTrue(any("unmapped" in line for line in found.lines))
+
+    def test_file_standing_in_the_doorless_suite_selects_that_suite(self):
+        # Issue #2007: a path standing in the root suite — a
+        # test file the change removes, a fixture the suite
+        # reads — keys to no door, the map declaring the
+        # suite doorless; it selects its own suite, not the
+        # corpus the safe default charged for it.
+        for path in ("tests/test_removed.py", "tests/fixture.json"):
+            found = self.select([path])
+            self.assertFalse(found.fields["full_suite"], path)
+            self.assertEqual(found.fields["selected"], 1, path)
+            listing = next(
+                line for line in found.lines
+                if line.strip().startswith("tests.test_root")
+            )
+            self.assertIn("doorless", listing)
 
     def test_address_the_map_does_not_carry_is_refused(self):
         for bad in ("[nope-door]", "[beta-door.nope]"):

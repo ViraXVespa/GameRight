@@ -55,7 +55,11 @@ always_suites: [tests]
 # generated job's own read; the benchmark subjects and the
 # sample project are fixtures other machinery judges (their
 # readers stand in the always-run root suite); the site is
-# assembled output.
+# assembled output. The roadmap badge is a generated
+# surface standing at the root; the benchmark results are
+# banked records, like the baselines; the CI cache is the
+# board's own artifact, restored into the workspace and
+# swept up as untracked — never a change (issue #2007).
 no_tests:
   - docs/
   - "*.md"
@@ -63,11 +67,14 @@ no_tests:
   - .gitignore
   - LICENSE
   - generated/
+  - roadmap-badge.json
   - state/baseline-records/
+  - state/benchmarks/results/
   - "design/*-baseline.json"
   - site/
   - benchmarks/
   - examples/
+  - .apt-cache/
 
 # paths: the keying for what the import graph cannot reach.
 # The design baselines and rules are the prove door's
@@ -82,4 +89,5 @@ no_tests:
 paths:
   "design/*.json": [prove]
   "design/*.yaml": [prove]
+  "design/*.toml": [prove]
   "tools/": [core]

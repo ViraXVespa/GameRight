@@ -1,0 +1,14 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "manuals"
+  },
+  "after": [
+    "b928bfa36171ed72550c0e5a07ce5d05176867ca8483417c5b4305259f744a6f"
+  ],
+  "entry": {
+    "component": "manuals",
+    "bytes": 4941
+  }
+}

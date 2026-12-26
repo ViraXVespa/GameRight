@@ -30,10 +30,18 @@ read, never asserted past it:
   package keys to that package's doors, a path under a test
   root to that suite's doors, a door's own doc files to
   their door (a job's doc to its ``door.job``).
+- **A file standing in a doorless suite keys to that
+  suite itself** (issue #2007): the root suite's own files
+  — a test the change removes, a fixture the suite reads —
+  name no door, the map declaring the suite doorless, but
+  they are not unmapped: their home suite is their judge,
+  and the longest root containing the path is the home the
+  derivation reads.
 - **The fallback is the safe default, unchanged:** a file no
-  door keys and no test reaches still selects the whole
-  suite. The keying narrows the changes the map can judge;
-  it never talks the derivation out of a change it cannot.
+  door keys, standing in no doorless suite, and no test
+  reaches still selects the whole suite. The keying narrows
+  the changes the map can judge; it never talks the
+  derivation out of a change it cannot.
 
 Selection stays the import graph's where the graph speaks
 (a changed module selects the tests that reach it). The

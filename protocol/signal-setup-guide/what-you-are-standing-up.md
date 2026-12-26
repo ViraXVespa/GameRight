@@ -1,8 +1,9 @@
 ## What you are standing up
 
-*The prior generation: the journal form, standing for
-deployments that have not cut over. A new setup stands up
-the domain system ("Two generations" above).*
+*The prior generation: the journal form, whose serve
+stands retired (GR #2024). A new setup stands up the
+domain system ("Two generations" above); this walk
+stands as the journal form's record.*
 
 Three pieces, all on your machine:
 
