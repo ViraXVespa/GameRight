@@ -50,7 +50,7 @@
       {
         "from": 1655451,
         "to": 1665397,
-        "reason": "restore the demo load-audit check and its registration",
+        "reason": "Restore missing demo tools",
         "issue": "#1942"
       }
     ]

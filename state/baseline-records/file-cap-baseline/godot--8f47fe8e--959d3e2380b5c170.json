@@ -5,7 +5,7 @@
     "component": "godot"
   },
   "after": [
-    "d652f01d59b4aed3777104458115cd4fb16e86f4bd338b23087a2b5fb79495fd"
+    "e6caabf130f6b64a1b75792bd18629cab5b4e65fd5de8122b72582c4dc840bd7"
   ],
   "entry": {
     "component": "godot",
@@ -25,26 +25,8 @@
       },
       {
         "from": 683486,
-        "to": 690354,
-        "reason": "restore the demo lint hostify scan and its registration",
-        "issue": "#1942"
-      },
-      {
-        "from": 690354,
-        "to": 698489,
-        "reason": "restore the demo release pages-hash and its registration",
-        "issue": "#1942"
-      },
-      {
-        "from": 698489,
-        "to": 721942,
-        "reason": "unused chunk flags and chunk-finish restored from the demo",
-        "issue": "#1942"
-      },
-      {
-        "from": 721942,
         "to": 732358,
-        "reason": "prove release restored from the demo gate release",
+        "reason": "Restore missing demo tools",
         "issue": "#1942"
       }
     ]

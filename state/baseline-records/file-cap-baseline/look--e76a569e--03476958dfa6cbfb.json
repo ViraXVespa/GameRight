@@ -2,31 +2,31 @@
   "baseline": "design/file-cap-baseline.json",
   "kind": "raise",
   "key": {
-    "component": "godot-shot"
+    "component": "look"
   },
   "after": [
-    "c46ae6c6cda0ccac6cc12b21a20b0fcfa95ec28e4e17eb45d580e38360e29e2c"
+    "5a62044b9a3327e9703bb94d01a79921ecfaeb925b91da1dd2352cd46d4486e4"
   ],
   "entry": {
-    "component": "godot-shot",
-    "bytes": 571531,
+    "component": "look",
+    "bytes": 97441,
     "raises": [
       {
         "from": null,
-        "to": 822116,
+        "to": 147971,
         "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
         "issue": "#1907"
       },
       {
-        "from": 531633,
-        "to": 557597,
+        "from": 94240,
+        "to": 97166,
         "reason": "the split into packages adds each piece's own imports and facade lines",
         "issue": "#1942"
       },
       {
-        "from": 557597,
-        "to": 571531,
-        "reason": "shot curve restored from the demo perf curve",
+        "from": 97166,
+        "to": 97441,
+        "reason": "Restore missing demo tools",
         "issue": "#1942"
       }
     ]

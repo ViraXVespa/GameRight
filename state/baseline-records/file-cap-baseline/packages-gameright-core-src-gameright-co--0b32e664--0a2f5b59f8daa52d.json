@@ -5,11 +5,11 @@
     "path": "packages/gameright-core/src/gameright/core/readonly.py"
   },
   "after": [
-    "dff3167c85b03033d6be625622ec3ff201297ac11290c0f7b0a1443e33989d99"
+    "8ced8d1101ed3afd2e8417c9c3031bc85c59fb21723697b10a2966cf4060add1"
   ],
   "entry": {
     "path": "packages/gameright-core/src/gameright/core/readonly.py",
-    "bytes": 24395,
+    "bytes": 24472,
     "raises": [
       {
         "from": null,
@@ -25,20 +25,8 @@
       },
       {
         "from": 24022,
-        "to": 24106,
-        "reason": "restore the demo release pages-hash and its registration",
-        "issue": "#1942"
-      },
-      {
-        "from": 24106,
-        "to": 24196,
-        "reason": "restore the demo media keytest and its registration",
-        "issue": "#1942"
-      },
-      {
-        "from": 24196,
-        "to": 24395,
-        "reason": "unused chunk flags and chunk-finish restored from the demo",
+        "to": 24472,
+        "reason": "Restore missing demo tools",
         "issue": "#1942"
       }
     ]

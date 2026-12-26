@@ -2,31 +2,31 @@
   "baseline": "design/file-cap-baseline.json",
   "kind": "raise",
   "key": {
-    "path": "packages/gameright-core/tests/test_readonly.py"
+    "path": "packages/gameright-core/src/gameright/core/definitions.py"
   },
   "after": [
-    "c0a18b22d9a5947ce8a4dc5cfce8ab28c631fc1e4e51d8552e826ad21d00f1a9"
+    "89174cf3a486b7de9e99d7398aeeb4c5ff0d251d74dc96cec535a7da44f4a55e"
   ],
   "entry": {
-    "path": "packages/gameright-core/tests/test_readonly.py",
-    "bytes": 19490,
+    "path": "packages/gameright-core/src/gameright/core/definitions.py",
+    "bytes": 176248,
     "raises": [
       {
         "from": null,
-        "to": 19395,
+        "to": 169145,
         "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
         "issue": "#1907"
       },
       {
-        "from": 19395,
-        "to": 19439,
+        "from": 169145,
+        "to": 175960,
         "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
         "issue": "#1942"
       },
       {
-        "from": 19439,
-        "to": 19490,
-        "reason": "restore the demo release pages-hash and its registration",
+        "from": 175960,
+        "to": 176248,
+        "reason": "Restore missing demo tools",
         "issue": "#1942"
       }
     ]

@@ -2,31 +2,31 @@
   "baseline": "design/file-cap-baseline.json",
   "kind": "raise",
   "key": {
-    "component": "godot"
+    "component": "godot-shot"
   },
   "after": [
-    "e6caabf130f6b64a1b75792bd18629cab5b4e65fd5de8122b72582c4dc840bd7"
+    "c46ae6c6cda0ccac6cc12b21a20b0fcfa95ec28e4e17eb45d580e38360e29e2c"
   ],
   "entry": {
-    "component": "godot",
-    "bytes": 690354,
+    "component": "godot-shot",
+    "bytes": 582755,
     "raises": [
       {
         "from": null,
-        "to": 1096477,
+        "to": 822116,
         "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
         "issue": "#1907"
       },
       {
-        "from": 652897,
-        "to": 683490,
+        "from": 531633,
+        "to": 557597,
         "reason": "the split into packages adds each piece's own imports and facade lines",
         "issue": "#1942"
       },
       {
-        "from": 683486,
-        "to": 690354,
-        "reason": "restore the demo lint hostify scan and its registration",
+        "from": 557597,
+        "to": 582755,
+        "reason": "Restore missing demo tools",
         "issue": "#1942"
       }
     ]

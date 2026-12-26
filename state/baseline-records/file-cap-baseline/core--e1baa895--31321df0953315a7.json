@@ -5,11 +5,11 @@
     "component": "core"
   },
   "after": [
-    "6aaed718684a520b48b3a8ecc7f1341f605a4ab40088d22f6a0d97f61444abc3"
+    "93b001ead49c9af6e3104c5c7e55010766b8181a9f6665b3d5a77f25c1b6f08e"
   ],
   "entry": {
     "component": "core",
-    "bytes": 5926805,
+    "bytes": 5988289,
     "raises": [
       {
         "from": null,
@@ -31,20 +31,8 @@
       },
       {
         "from": 5926411,
-        "to": 5926509,
-        "reason": "restore the demo load-audit check and its registration",
-        "issue": "#1942"
-      },
-      {
-        "from": 5926509,
-        "to": 5926578,
-        "reason": "restore the demo lint hostify scan and its registration",
-        "issue": "#1942"
-      },
-      {
-        "from": 5926578,
-        "to": 5926805,
-        "reason": "restore the demo release pages-hash and its registration",
+        "to": 5988289,
+        "reason": "Restore missing demo tools",
         "issue": "#1942"
       }
     ]
