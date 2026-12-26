@@ -5,7 +5,7 @@ import subprocess
 from .github import _gh_json
 
 class GhBoardActs:
-    """The board-state reconciler's live hand (boardstate.py):
+    """The board-state reconciler's live hand (boardstate/):
     the native blocked-by read and the two board acts its apply
     form performs, all through the gh CLI. A failed blocked-by
     read raises; the reconciler's reader turns that into an
