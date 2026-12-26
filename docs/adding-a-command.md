@@ -58,5 +58,5 @@ definition. To add one:
    showcase check fails. If the command writes only under some
    argument, classify that in core's `readonly.py` and add its
    specimen to `GATE_SPECIMENS` in
-   `packages/gameright-core/tests/test_readonly.py`: one call that
+   `packages/gameright-core/tests/readonlykit.py`: one call that
    writes and one that reads.
