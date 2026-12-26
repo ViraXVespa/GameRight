@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/boardstate.py"
+  },
+  "after": [
+    "a8c7f2b1273fba655fcd697a3b9b7a7c30d8c8886869cce2f62a762279a4c4f8"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/boardstate.py",
+    "bytes": 50397,
+    "raises": [
+      {
+        "from": null,
+        "to": 50397,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

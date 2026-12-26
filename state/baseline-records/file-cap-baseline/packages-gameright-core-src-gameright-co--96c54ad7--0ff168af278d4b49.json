@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/mergeregen.py"
+  },
+  "after": [
+    "97b2a96609b9dfbd0e9654d956adba5b755626ad3b72fc79795db125c3d5640f"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/mergeregen.py",
+    "bytes": 32828,
+    "raises": [
+      {
+        "from": null,
+        "to": 32828,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

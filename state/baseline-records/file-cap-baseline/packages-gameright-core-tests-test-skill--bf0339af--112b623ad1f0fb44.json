@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_skillpacks.py"
+  },
+  "after": [
+    "53187fd1502a16b6168099c90f46805a9c3b5c11d59fccdb5d096947adf3781e",
+    "a7741a676fd6d648594e7e4a4fbb13a34b9142f06465f8b1d8655589dba13ec0"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_skillpacks.py",
+    "bytes": 18856,
+    "raises": [
+      {
+        "from": null,
+        "to": 18856,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 18856,
+        "reason": "Split first 25 oversized signal test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

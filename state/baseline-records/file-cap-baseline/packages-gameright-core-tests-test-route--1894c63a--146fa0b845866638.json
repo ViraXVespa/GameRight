@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_routedrift.py"
+  },
+  "after": [
+    "adae17815d80b424e25c80ebd389857af95a7e85ce3873d197c3f0531e8031e0",
+    "c93f8149b2b8c49e2ebff3f83761b291efdaf198027336df08f56a5910354fd1"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_routedrift.py",
+    "bytes": 17102,
+    "raises": [
+      {
+        "from": null,
+        "to": 17102,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 17102,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

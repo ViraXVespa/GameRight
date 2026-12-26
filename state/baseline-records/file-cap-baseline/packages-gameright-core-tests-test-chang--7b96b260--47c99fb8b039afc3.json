@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_changelog_weekly.py"
+  },
+  "after": [
+    "20e9f33021c411c0a2037ead118a939dc7585061ec4e172102e270288ffe70de",
+    "3ea972d252cd08a0e5113c612cbb3d08b336d29a4c7cea9e731b100bf9b64192"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_changelog_weekly.py",
+    "bytes": 20279,
+    "raises": [
+      {
+        "from": null,
+        "to": 20279,
+        "reason": "Split first 25 oversized signal test files under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 20279,
+        "reason": "Split remaining benchmarks, root tests, and tools under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

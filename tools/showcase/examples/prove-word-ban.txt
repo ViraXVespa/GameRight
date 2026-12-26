@@ -2,12 +2,12 @@ word-ban: 1693 text file(s) censused against 1 class(es); 301 set aside.
   reported, not judged here: docs/signal.md — 11 occurrence(s): the banned word family
   reported, not judged here: packages/gameright-signal/tests/corpus_fixture.json — 7 occurrence(s): the banned word family
   reported, not judged here: packages/gameright-signal/tests/test_direction.py — 2 occurrence(s): the banned word family
-  reported, not judged here: packages/gameright-signal/tests/test_domainingress.py — 1 occurrence(s): the banned word family
-  reported, not judged here: packages/gameright-signal/tests/test_domainrelay.py — 1 occurrence(s): the banned word family
-  reported, not judged here: packages/gameright-signal/tests/test_domainwrite.py — 1 occurrence(s): the banned word family
-  reported, not judged here: packages/gameright-signal/tests/test_flagemit.py — 2 occurrence(s): the banned word family
   reported, not judged here: packages/gameright-signal/tests/test_journal_postgres_2.py — 2 occurrence(s): the banned word family
   reported, not judged here: packages/gameright-signal/tests/test_journal_postgres_3.py — 6 occurrence(s): the banned word family
+  reported, not judged here: packages/gameright-signal/tests/test_domainingress_1.py — 1 occurrence(s): the banned word family
+  reported, not judged here: packages/gameright-signal/tests/test_domainrelay_1.py — 1 occurrence(s): the banned word family
+  reported, not judged here: packages/gameright-signal/tests/test_domainwrite_1.py — 1 occurrence(s): the banned word family
+  reported, not judged here: packages/gameright-signal/tests/test_flagemit_1.py — 2 occurrence(s): the banned word family
   reported, not judged here: packages/gameright-signal/tests/test_staffingwake.py — 2 occurrence(s): the banned word family
 Clean in judged hand text; 36 occurrence(s) on reported ground, above.
 RESULT PASS checked=1693 hits=0 files=0 reported=36 classes=1 judged_by=gameright-prove judge_version=0.3.9 judge_via=installed

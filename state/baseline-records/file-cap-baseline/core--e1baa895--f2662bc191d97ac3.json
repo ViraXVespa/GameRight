@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "31d06e3a6afce70dd05752a6dc812281d759f5d3a2436b803fab6238d8cc397d"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 6000502,
+    "raises": [
+      {
+        "from": null,
+        "to": 6000502,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

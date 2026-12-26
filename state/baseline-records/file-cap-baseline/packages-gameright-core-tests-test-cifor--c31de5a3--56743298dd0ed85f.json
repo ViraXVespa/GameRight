@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_ciform.py"
+  },
+  "after": [
+    "3fff7632e1f7060ac5f43dda18ed5018532ef8f79e0df90e8c5a9dcd393953af"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_ciform.py",
+    "bytes": 31953,
+    "raises": [
+      {
+        "from": null,
+        "to": 31953,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
