@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_gpuaccount.py"
+  },
+  "after": [
+    "0df20804482ff7065b45e6bc6f934292da3efef7ec8dedfc8a7ed1e73f6ea84a",
+    "7714fec6a77da67628f10ac859e30808078db0563d63b548ddc587df59fb0e0d"
+  ],
+  "entry": null
+}
