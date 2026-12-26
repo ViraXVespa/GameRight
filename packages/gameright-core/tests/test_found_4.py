@@ -23,7 +23,7 @@ from gameright.core.found import (
 class RouteBucketTests(unittest.TestCase):
     """Issue #187: the routes buckets (conflicts_with / boot_max /
     fetch_ban / boot_budgets) read through found, on the
-    task_owners discipline: undeclared — no routes file, no key,
+    the `task_owners` key discipline: undeclared — no routes file, no key,
     an empty {} — is None and judges nothing; a broken declaration
     is a problem in plain words, never a silent default."""
 

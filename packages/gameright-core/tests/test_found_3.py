@@ -93,7 +93,7 @@ class StrayOkTests(unittest.TestCase):
 
 class TaskOwnersTests(unittest.TestCase):
     """Issue #163: the task owners a tree declares in design/routes.yaml
-    (top-level task_owners) are the only owners doc task enforces.
+    (the top-level `task_owners` key) are the only owners doc task enforces.
     Undeclared means None — any well-shaped name is the project's
     own business; a broken declaration is a problem, never a silent
     default."""
