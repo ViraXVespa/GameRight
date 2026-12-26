@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/tests/test_generate_3.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_generate_3.py",
+    "bytes": 14695,
+    "raises": [
+      {
+        "from": null,
+        "to": 14695,
+        "reason": "Cause layer of GR #2027: the job-index build (GR #1811) grows generate/render.py, its specimen tests and the AGENTS.md doors line; the code-map ambiguity cure (GR #2021) grows codemap/check.py past the cap. Splits stand held under the standing park; the growth is banked on the record with its owners named.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}
