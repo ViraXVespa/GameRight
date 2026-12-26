@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_cli_dispatch.py"
+  },
+  "after": [
+    "f224c629fc2ee6e2e9b0438de89f9e327d963b3b095e22df062085882a74aa68"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_cli_dispatch.py",
+    "bytes": 17199,
+    "raises": [
+      {
+        "from": null,
+        "to": 17199,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
