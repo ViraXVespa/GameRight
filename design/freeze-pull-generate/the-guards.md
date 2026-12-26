@@ -17,6 +17,18 @@ Read when: freeze-pull-generate: the guards
 - **The render commit's check is the render workflow's own green.**
   Its content is generated output of a tree whose sources passed the
   required checks at their PR; branch protection's required set is
-  unchanged, and the render identity's direct push is the one path
-  the record shows it taking (the retired auto-render workflow's
-  specimens stand in the packet, Q6).
+  unchanged. What the record's specimens show about the commit path
+  is narrower than the design's intent (the-decision.md): all ten
+  "Regenerate surfaces (gameright setup ci)" commits on main
+  2026-12-17→19 arrived through merge commits — none stands in
+  main's first-parent chain — and every one's check runs are
+  `pull_request` events, on PR heads that reached main through
+  their PRs' merges. No specimen shows a CI identity pushing a
+  render commit directly to protected main. A consumer of this
+  form prices its commit path against branch protection as it
+  stands on its own repo: a direct push whose tip lacks the
+  required status checks will be declined (GH006), and where a
+  required context is producible only by a `pull_request` event,
+  no direct push can ever carry the full set — DepthDriver's
+  `claim-check` is that specimen, and its cure moved the render
+  to serve time (DD #2549; the question stands at GR #1403 (3)).
