@@ -5,7 +5,7 @@
     "component": "core"
   },
   "after": [
-    "93b001ead49c9af6e3104c5c7e55010766b8181a9f6665b3d5a77f25c1b6f08e"
+    "24a45a384c2deda7adb8bdfd38c6406483d5422cdee6721a20658a71477e224c"
   ],
   "entry": {
     "component": "core",
@@ -31,6 +31,12 @@
       },
       {
         "from": 5926411,
+        "to": 5973882,
+        "reason": "Split remaining benchmarks, root tests, and tools under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": 5973882,
         "to": 5986095,
         "reason": "Split first 24 oversized core test files under 10KB",
         "issue": "#1942"
