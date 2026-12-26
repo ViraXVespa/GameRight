@@ -11,7 +11,7 @@ consumer answers, where a waiting seat stands for the
 draw, it first computes the standing experiment's
 would-be seating — the draw's own in-transaction acts
 over the staged read, under a savepoint the cycle
-always rolls back (`domainshadow.py`). The guarantee
+always rolls back (`domainshadow/`). The guarantee
 is the rollback's, not a promise beside it: no claim
 pair stamped, no worktree or gate entry taken, no Job
 opened, no grouping consumed, and no delivery a desk

@@ -1,0 +1,60 @@
+from __future__ import annotations
+from gameright.core.definitions import register_about
+from gameright.core.registry import Arg, Command, Registry
+
+
+HANDLERS = "gameright.signal.commands"
+
+
+def _cmd(name: str, help_text: str, handler: str, args: tuple = ()) -> Command:
+    return Command(name=name, group="signal", help=help_text, handler=f"{HANDLERS}:{handler}", args=args)
+
+
+def _register_0(registry: Registry) -> None:
+    register_about(registry, "signal")
+    registry.register(_cmd(
+        "setup",
+        "Stand up a signaling deployment from the package's own routes (with no --root and no --guided: print the steps).",
+        "setup_cmd",
+        args=(
+            Arg("root", help="Deployment directory to lay down."),
+            Arg("guided", kind="flag", help="The guided form (issue #1556), the one the guide (protocol/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface enrolled as 'muse' when --agents names none, the one publish token placed beside the deployment where its readers read it, and the walk's next steps printed in order."),
+            Arg("repos", help="Comma-separated repos to watch, e.g. owner/repo,owner/repo."),
+            Arg("agents", help="The deployment's one publish-token name (default: orchestrator; guided, with none named: muse). More than one name is refused: one token per deployment, and a surface names itself with --desk and --worker."),
+            Arg("port", type="int", default=8790, help="Endpoint port (default 8790)."),
+            Arg("host", help="Endpoint host (default 127.0.0.1)."),
+            Arg("tz", help="The deployment's display timezone, an IANA name (default: UTC; signal times render in it)."),
+            Arg("flag-receiver", help="The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk)."),
+            Arg("journal-backend", help="Journal store: postgres, the flagship store (issue #1091), or sqlite, the afterthought backend for a small standalone deployment."),
+            Arg("journal-dsn", help="The Postgres DSN (with --journal-backend postgres); may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Written to deployment.json; never printed."),
+            Arg("domain-init", kind="flag", help="Declare the domain layer (issue #1772): the deployment serves on the domain layer, its data stood by the setup act's initialization — the operator's populate command at stand-up, which setup's output names; the serve's startup takes no part in it — it polls the state and the page is ready (issue #1834). Recorded as deployment.json's domain_init; a deployment whose database is not Postgres cannot honour it and setup refuses in plain words."),
+        ),
+    ))
+    registry.register(_cmd(
+        "populate",
+        "Corpus population at signal server initialization (issue #1772): the GitHub ingress's initialization act — one pass over the repository's two paginated endpoints (issues in all states, pull requests among them; issue comments whole), landing the corpus on the domain tables through the write side's own forms, with a manifest stating the measured cost. The boundary law's two cases are its whole charter: populate a new server (the default act, where the repo stands unpopulated), or catch up after an outage (--catch-up, the watermark form: only the records updated since the standing corpus's newest updated_at, GR #1802). The full re-pull (--full) stands inside the outage case as its reconciliation of last resort — the only form that sees a hard deletion. No per-question queries stand anywhere on the path, and no schedule repeats the pull.",
+        "populate_cmd",
+        args=(
+            Arg("repo", help="The repo to populate, owner/name (without --deployment: the one repo; with --deployment and none named: every watched repo that stands unpopulated)."),
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home, and its claim boards judge the population's claim movements."),
+            Arg("catch-up", kind="flag", help="Catch up after an outage — the watermark form (issue #1802): pull only the records updated at or after the standing corpus's newest updated_at (the gap), landing them through the write side's own forms; the manifest states the bound it pulled under. The operator's explicit act. Where no watermark stands (a corpus landed before the tables carried updated_at), the act refuses in plain words and names the full re-pull as the cure."),
+            Arg("full", kind="flag", help="Pull the corpus whole even where the repo stands populated — the full re-pull, the reconciliation of last resort: the only form that sees a hard deletion, and the cure where no watermark stands. The operator's explicit act; not the catch-up's shape."),
+            Arg("out", help="Write the manifest as JSON to this path (the lines print either way)."),
+        ),
+    ))
+    registry.register(_cmd(
+        "relay-ask",
+        "The relay (issue #1821): a worker that hits something it cannot understand to continue asks instead of despawning. One call, one transaction — the entry written to the relay table, the worker's own row flagged with the entry's id (direction_requested in the read layer), the notice fired at commit — and then the call's second half: it LISTENs and hangs until the answer's write wakes it, prints the answer as its own return, and clears its flag in the act of resuming. No polling stands in the path. The wait is re-enterable: the state lives in the row, not the call — a cut call re-fires the ask against the same entry (--relay-id, or the standing flag itself), and an answer that landed meanwhile returns immediately. --no-wait writes the ask and returns with the entry standing; --timeout bounds the wait at the caller's bound, the platform's, never the machinery's.",
+        "relay_ask_cmd",
+        args=(
+            Arg("worker", required=True, help="The asking worker's name — the row the flag stands on."),
+            Arg("target", required=True, help="The worker the entry targets: a desk root, or the worker the question is for."),
+            Arg("message", help="The question, stated (a fresh ask refuses without one; a re-attach reads the standing entry's)."),
+            Arg("relay-id", type="int", help="Re-attach to a standing entry by its id: the entry returns as it stands, answered or waiting."),
+            Arg("no-wait", kind="flag", help="Write the ask and return with the entry standing — the wait re-enters by re-firing the ask."),
+            Arg("timeout", type="float", help="The wait's bound in seconds (default: no bound). Reaching it cuts the call, never the wait: the entry and the flag stand."),
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
+        ),
+    ))
