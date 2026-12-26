@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "benchmarks/runner/flowrecord.py"
+  },
+  "after": [
+    "a120546b0c25caee9d57f6af654fadf4c35c746edc826878780966ef97c51511"
+  ],
+  "entry": null
+}

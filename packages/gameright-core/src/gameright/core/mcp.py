@@ -159,6 +159,8 @@ ACCESS: dict[str, object] = {
     "prove format": "read",
     "prove gd-load": "read",
     "prove import": "read",
+    "prove release": "read",  # runs on a scratch copy; the caller's tree is never edited
+    "prove load-audit": "read",  # audits a session log of reads before its first ask; reads only
     "prove load-graph": "read",
     "prove mcp-parity": "read",  # judges this install's registry and the server over it; writes nothing
     "prove message-scan": "read",
@@ -169,12 +171,14 @@ ACCESS: dict[str, object] = {
     "prove smoke": "read",
     "prove style": "read",
     "prove triage": "read",
-    "prove unused": "read",
+    "prove unused": lambda a: bool(_value(a, "plan_out")),  # reads unless --plan-out writes the chunk plan block
+    "prove chunk-finish": lambda a: bool(_value(a, "plan_out")),  # reads unless --plan-out writes the chunk plan block
     "prove word-ban": "read",  # censuses a tree's hand text against its declared banned classes; reads only
     "prove warnscan": lambda a: bool(_value(a, "save_baseline")),
     # lint — the GDScript hygiene writers; each has a read-only mode.
     "lint about": "read",
     "lint blanks": lambda a: not _flag(a, "dry_run"),
+    "lint hostify": "read",  # advisory scan of live .gd; reads only
     "lint move": lambda a: not (_flag(a, "dry_run") or _value(a, "list_cluster")),
     "lint requal": lambda a: not (_flag(a, "check") or _flag(a, "dry_run")),
     "lint split": lambda a: bool(_value(a, "plan"))
@@ -182,6 +186,7 @@ ACCESS: dict[str, object] = {
     # shot — evidence production: captures and staged sheets write;
     # surveys and measurements read, unless they drive a capture.
     "shot about": "read",
+    "shot bake": lambda a: not _flag(a, "list"),  # runs bake steps that write their outputs; --list only lists
     "shot bake-check": "read",
     "shot campaign": lambda a: not _flag(a, "dry_run"),
     "shot capture": "write",
@@ -198,6 +203,7 @@ ACCESS: dict[str, object] = {
     "shot review": "write",
     "shot show": "write",
     "shot textsize": lambda a: bool(_value(a, "out")) or not _value(a, "from_dir"),
+    "shot curve": "read",  # reads a playtest db; reads only
     "shot timeline": lambda a: not (_flag(a, "list") or _flag(a, "dry_run")),
     "shot tutorial": lambda a: _flag(a, "run"),
     "shot zoom": "write",
@@ -234,6 +240,7 @@ ACCESS: dict[str, object] = {
     "img compare": lambda a: bool(_value(a, "heatmap")),
     "img info": "read",
     "img key": "write",
+    "img keytest": lambda a: _flag(a, "make_truth"),  # reads unless --make-truth rewrites the truths
     "img matte": "read",
     "img remap": "write",
     # ship — exports and publishing write; mips only in its check mode reads.
@@ -242,6 +249,7 @@ ACCESS: dict[str, object] = {
     "ship export": "write",
     "ship mips": lambda a: not _flag(a, "check"),
     "ship notes": "write",
+    "ship pages-hash": lambda a: bool(_value(a, "out")),  # reads unless --out writes a stamp
     "ship postexport": "write",
     # doc — the doc writers are action-polymorphic: the read actions
     # (check / next / get / list / show / row) read, the rest write,
@@ -1027,5 +1035,10 @@ def serve(
 def mcp(ctx: Context) -> tuple[str, dict]:
     """Handler for ``gameright doc mcp``: serve until stdin reaches EOF."""
     write = bool(getattr(ctx.args, "write", False))
+    if bool(getattr(ctx.args, "progressive", False)):
+        from .progressive.server import serve_progressive
+
+        serve_progressive(ctx.registry)
+        return "INFO", {"tools": 3, "progressive": True, "write": False}
     serve(ctx.registry, write=write)
     return "INFO", {"tools": len(ctx.registry.commands()), "write": write}

@@ -517,6 +517,11 @@ def register(registry: Registry) -> None:
                     kind="flag",
                     help="Allow write commands; without it the server is read-only and write commands refuse plainly.",
                 ),
+                Arg(
+                    "progressive",
+                    kind="flag",
+                    help="Serve the Build-facing progressive door instead: three read-only tools, lookup, check and protocol, each running an existing command. Always read-only.",
+                ),
             ),
         )
     )

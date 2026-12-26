@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/tests/test_changelog_weekly.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_changelog_weekly.py",
+    "bytes": 20279,
+    "raises": [
+      {
+        "from": null,
+        "to": 20279,
+        "reason": "Restore missing demo tools",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

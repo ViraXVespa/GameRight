@@ -55,6 +55,46 @@ def _register_hygiene(registry: Registry) -> None:
             args=(
                 prove_root,
                 Arg("limit", type="int", default=24, help="Max finding rows printed; the counts always cover all (default 24)."),
+                Arg("paths", many=True, help="Chunk globs (repeat, or comma separated): print only the rows inside the chunk, GDScript and Python, and save the chunk view to _logs/unused-funcs/unused-chunk.json."),
+                Arg("baseline", help="With --paths: diff the chunk's counts and rows against a chunk view saved earlier (an unused-chunk.json)."),
+                Arg("plan-out", help="With --paths and --chunk N: write or replace the chunk's marked plan block in this file."),
+                Arg("chunk", help="Chunk number or label for the plan block markers."),
+            ),
+        )
+    )
+
+
+def register_chunk_finish(registry: Registry) -> None:
+    registry.register(
+        Command(
+            name="chunk-finish",
+            group="prove",
+            help="Finish an unused-sweep chunk (restored from the demo's check chunk-finish): run the unused sweep, plus script-cap, gd-load, file-cap and code-map check when the changed set needs them, and prove unless --no-prove; a failing phase reruns once. GDScript and Python. Never commits.",
+            handler="gameright.godot.prove.chunkfinish:chunk_finish_cmd",
+            args=(
+                prove_root,
+                Arg("paths", many=True, help="Chunk globs passed to the unused sweep's chunk view."),
+                Arg("baseline", help="With --paths: chunk view saved earlier, passed to the sweep."),
+                Arg("plan-out", help="With --paths and --chunk N: when every phase is green, write the chunk's plan block there."),
+                Arg("chunk", help="Chunk number or label for the plan block."),
+                Arg("base", help="Diff base for the changed set (default: origin/main, else main, else HEAD)."),
+                Arg("no-prove", kind="flag", help="Skip prove (quick loop; the final finish includes it)."),
+            ),
+        )
+    )
+
+
+def register_release(registry: Registry) -> None:
+    registry.register(
+        Command(
+            name="release",
+            group="prove",
+            help="Release-mode proof (restored from the demo's gate release): on a scratch copy of the tree, optionally export the configured release preset, launch Godot with the configured drive script and extra arguments, and pass only when the run exits 0, prints the expected marker and shows no script error. The caller's tree is never edited. Without Godot or config it fails plainly.",
+            handler="gameright.godot.release.cmd:release_cmd",
+            args=(
+                prove_root,
+                Arg("config", help="JSON config: preset, drive, args, marker, timeout."),
+                Arg("godot", help="Godot binary (default: $GODOT_BIN, PATH, or the pinned install)."),
             ),
         )
     )

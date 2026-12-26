@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "benchmarks/runner/skillrecord.py"
+  },
+  "after": [
+    "b4f48b82defd0fa6ee2de23a814113dcad01c681636cad33d7da9cb30e24f00a"
+  ],
+  "entry": null
+}
