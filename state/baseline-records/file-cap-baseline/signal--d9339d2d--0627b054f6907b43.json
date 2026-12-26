@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "9e4d31090ac7c58997d793a44e31f2e497a121b329c153cfec6f3c899dc9eef0"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3525558,
+    "raises": [
+      {
+        "from": null,
+        "to": 3525560,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

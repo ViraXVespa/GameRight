@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/contract.py"
+  },
+  "after": [
+    "2c95475d2d35b4c6a7439a2236fc3c3bf5603be28d651bcf865cc91d59270bce",
+    "2df9da591af846cdf84d79e21632b7f46382644d9de9c4871e689f1ebc498a7f"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/contract.py",
+    "bytes": 10773,
+    "raises": [
+      {
+        "from": null,
+        "to": 10771,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 10773,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

@@ -78,7 +78,7 @@ class AssemblePacketTests(unittest.TestCase):
         self.assertIn("kaput", problem)
 
     def test_a_missing_builder_is_a_problem_naming_the_toolset(self):
-        with mock.patch.object(flowrun, "_look_builder", return_value=None):
+        with mock.patch.object(flowrun.flow_runs_rel, "_look_builder", return_value=None):
             _text, _t, _m, problem = self.assemble(builder=None)
         self.assertIn("gameright-look", problem)
 
@@ -117,7 +117,7 @@ class AssemblyRunTests(unittest.TestCase):
     def test_a_missing_builder_records_a_failed_step(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = write_tree(Path(tmp), ASSEMBLY)
-            with mock.patch.object(flowrun, "_look_builder", return_value=None):
+            with mock.patch.object(flowrun.flow_runs_rel, "_look_builder", return_value=None):
                 status, lines, fields, _r = run_gather(
                     root, ASSEMBLY, packet_builder=None
                 )

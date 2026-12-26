@@ -1,0 +1,13 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/sliceadjust.py"
+  },
+  "after": [
+    "97024b4dcdc95ffa36271e6e879eece7105d057835534e0ea98f763237f0dc38",
+    "a5022227d9077d3c49440006bf90ea19784a81f97f00a957e949919df23bb123",
+    "aacc9cf3a15238156e7bb5c68b732214d83b1be73efb87cf08ad0118174ea963"
+  ],
+  "entry": null
+}

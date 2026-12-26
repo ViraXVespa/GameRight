@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/setupproof.py"
+  },
+  "after": [
+    "12a610af19222a9ceae5b5ab1b8632a96821fc77b8d34f9ec1ce97ac371b7c2b",
+    "a186c64f64631f0e43fadc0269238de36669e9c80580d45f7cd2d7162a6169ce"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/setupproof.py",
+    "bytes": 31330,
+    "raises": [
+      {
+        "from": null,
+        "to": 31330,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 31328,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

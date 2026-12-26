@@ -3,7 +3,7 @@
 The contract, carried over from the demo's tools and kept deliberately small:
 
 - Body output stays inside a hard budget (lines and bytes). Overflow is not
-  printed; the full body goes to the output store (``outputstore.py``)
+  printed; the full body goes to the output store (``outputstore/``)
   when the dispatch attached one — the caller is served the head, the
   stated verdict lines and the tail, plus a handle to page the
   whole — or to an overflow file when only a path was given, and one

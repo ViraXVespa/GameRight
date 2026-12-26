@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_boardroute.py"
+  },
+  "after": [
+    "e2cdbcaa5ac1656637a9ab00124c1a8b83d82ed357ce46052d6bf347ee177b6b",
+    "e3de53586f7c30432150888654fd5feb25af4219b01dd86f94f9e31311125cea"
+  ],
+  "entry": null
+}

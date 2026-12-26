@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/agentroutes.py"
+  },
+  "after": [
+    "7425a33631438e4790a26a7453977cdf23f25ad259852f296682c0bcf0c67c38",
+    "c9a6a7514b5756640685fc00f347738db24c286d9c965aff07fb0b525766b2ed"
+  ],
+  "entry": null
+}
