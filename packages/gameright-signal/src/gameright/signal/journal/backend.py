@@ -1,16 +1,13 @@
 from __future__ import annotations
 import re
 from pathlib import Path
-from .sqlite import SqliteJournal
 
 
 #: The leading keywords of a psycopg keyword conninfo — the DSN's
 #: second stated form (``host=… dbname=…``), the form
 #: ``conninfo.make_conninfo`` itself produces. A journal reference
-#: opening with one of these assignments names the Postgres store
-#: as surely as a ``postgres://`` URI does; before the cure the
-#: conninfo form fell through to the JSONL store — a silent
-#: misroute on setup's own path, which opens through here.
+#: opening with one of these assignments names PostgreSQL as
+#: surely as a ``postgres://`` URI does.
 _CONNINFO_HEADS = (
     "host", "hostaddr", "port", "dbname", "user", "password",
     "passfile", "connect_timeout", "options", "application_name",
@@ -30,11 +27,11 @@ def journal_backend_for(target: str | Path) -> str:
     ``"sqlite"`` or ``"jsonl"`` — read from the reference alone,
     no store opened. A Postgres DSN in either of psycopg's forms
     (a ``postgres://``/``postgresql://`` URI, or a keyword conninfo
-    opening with a known assignment) names the Postgres store; a
-    ``.db``/``.sqlite``/``.sqlite3`` path the settled SQLite store;
-    any other path the JSONL store. The store is the deployment's
-    declared choice (§13 item 1); ``open_journal`` opens what this
-    verdict names."""
+    opening with a known assignment) names PostgreSQL; a
+    ``.db``/``.sqlite``/``.sqlite3`` path the SQLite store; any
+    other path the JSONL store. Since GR #2037 the verdict names
+    a store that stands archived; it stands here as the shape
+    the dispatch's refusal and the surviving readers name."""
     text = str(target)
     if text.startswith(("postgres://", "postgresql://")) or _CONNINFO_HEAD.match(text):
         return "postgres"
@@ -44,19 +41,27 @@ def journal_backend_for(target: str | Path) -> str:
 
 
 def open_journal(path: str | Path):
-    """Open the journal the deployment declares, as
-    ``journal_backend_for`` names it: the Postgres backend
-    (GR #1091) for a DSN in either form, the settled SQLite store
-    for a ``.db``/``.sqlite`` path, the JSONL store otherwise.
-    The interface is identical either way."""
+    """Refuse the open, in contract form (GR #2037).
+
+    Every journal store stands archived out of the live tree —
+    the SQLite and JSONL stores, and the journal's Postgres
+    store with them — preserved on the archive branch
+    ``archive/journal-stores-2037``. The system's store is the
+    domain layer on PostgreSQL; a deployment's database is
+    read by the domain commands, and no journal opens here.
+    The refusal names the store the reference names, never
+    the reference itself (it may be a DSN)."""
     backend = journal_backend_for(path)
     if backend == "postgres":
-        from ..journal_postgres import PostgresJournal
-
-        return PostgresJournal(str(path))
-    p = Path(path)
-    if backend == "sqlite":
-        return SqliteJournal(p)
-    from ..journal_jsonl import JsonlJournal
-
-    return JsonlJournal(p)
+        raise ValueError(
+            "the journal's Postgres store stands archived "
+            "(GR #2037): the domain layer on PostgreSQL is the "
+            "system's store, and a deployment's database is "
+            "read by the domain commands"
+        )
+    raise ValueError(
+        f"the {backend} journal store stands archived "
+        "(GR #2037): the domain layer on PostgreSQL is the "
+        "system's store, and no journal opens from a file "
+        "reference"
+    )
