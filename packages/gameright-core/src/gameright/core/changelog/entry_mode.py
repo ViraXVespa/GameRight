@@ -164,6 +164,45 @@ def _entry_mode_problems(cs: ChangeSet, problems: list[str], renames, positions)
                     "in changelog/epoch, never by an entry"
                 )
                 continue
+            if not entry.unlabelled:
+                # A carried label the base pool already holds under
+                # another entry is not a position-to-be but a
+                # collision (issue #2067): two branches derived one
+                # count off one chain head, the first has landed,
+                # and this branch's merge-up carried its count into
+                # a pool that now holds it — merged, the change
+                # lands the count twice. The standing judge names
+                # a doubled count only on the landed tree, after
+                # the second merge has written it, so the diff
+                # check names it here, where the merge can still
+                # be refused, and prescribes the cure: the landing
+                # step re-run against the current base, which
+                # re-derives the count from the live chain. A label
+                # the base does not hold, and a versionless working
+                # name, claim nothing the base can contradict and
+                # judge by position-to-be as they always have.
+                holder = next(
+                    (
+                        other
+                        for other in cs.base_pending
+                        if other.name != entry.name
+                        and other.label == entry.label
+                    ),
+                    None,
+                )
+                if holder is not None:
+                    problems.append(
+                        f"{entry.name}: the count {entry.label} "
+                        "this entry carries already stands taken "
+                        f"in the base pool by {holder.name} — two "
+                        "branches derived one count off one chain "
+                        "head and the first has landed, so this "
+                        "change would land the count twice. Re-run "
+                        "the landing step (doc changelog land) "
+                        "against the current base: it re-derives "
+                        "the count from the live chain and renames "
+                        "this entry to the name it assigns"
+                    )
             if cs.epoch is not None:
                 positions[entry.name] = expected_label(
                     cs.base, cs.base_pending, entry,
