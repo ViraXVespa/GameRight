@@ -118,6 +118,16 @@ class CensusTests(unittest.TestCase):
         found = word_ban(self.root, None)
         self.assertEqual(found.status, "FAIL")
 
+    def test_a_failure_prints_the_class_reason(self):
+        config = CONFIG + 'reason = "say named instead"\n'
+        make_tree(self.root, config)
+        write(self.root, "tests/test_a.py", f"# the record {PAST} the supply\n")
+        found = word_ban(self.root, None)
+        self.assertEqual(found.status, "FAIL")
+        joined = "\n".join(found.lines)
+        self.assertIn("say named instead", joined)
+        self.assertNotIn(STEM, joined.lower())
+
     def test_no_config_stands_info(self):
         bare = Path(self._tmp.name) / "bare"
         bare.mkdir()
@@ -150,6 +160,18 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(len(classes), 1)
         self.assertEqual(classes[0].needles, (STEM,))
         self.assertEqual(classes[0].reports, ("packages/*/tests/*", "docs/manual.md"))
+
+    def test_reason_defaults_empty_and_reads_when_present(self):
+        classes, _, problems = self.load(CONFIG)
+        self.assertEqual(problems, [])
+        self.assertEqual(classes[0].reason, "")
+        classes, _, problems = self.load(CONFIG + 'reason = "a plain why"\n')
+        self.assertEqual(problems, [])
+        self.assertEqual(classes[0].reason, "a plain why")
+
+    def test_a_non_string_reason_is_a_problem(self):
+        _, _, problems = self.load(CONFIG + "reason = 3\n")
+        self.assertTrue(problems)
 
     def test_a_class_without_a_name_refuses(self):
         _, _, problems = self.load('[[class]]\nneedles = ["x"]\n')
