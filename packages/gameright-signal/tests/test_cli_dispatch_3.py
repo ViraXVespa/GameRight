@@ -9,8 +9,10 @@ class CliDispatch_part3:
         """The resource queue system (GR #1726) driven through
         the CLI surface: the entries listed, a job submitted,
         admitted by a runner pass, waited on to its outcome,
-        the queue's face read, and the monitor's fold read off
-        the journal the carriage wrote."""
+        and the queue's face read. (The monitor's fold read
+        off the carriage journal stood as the last leg until
+        GR #2037 archived the carriage's store; the fold is
+        judged in the resource-monitor suite.)"""
         logs = self.tmp_path / "logs"
         config = self.tmp_path / "queues.json"
         config.write_text(json.dumps({"resources": [{
@@ -42,12 +44,6 @@ class CliDispatch_part3:
 
         code, out = _run(["signal", "queue-run", *base], logs)
         self.assertEqual(code, 0, out)
-
-        code, out = _run(["signal", "queue-monitor", "--journal",
-                          str(self.tmp_path / "journal.db"),
-                          "--resource", "gpu"], logs)
-        self.assertEqual(code, 0, out)
-        self.assertIn("last finished", out)
 
         code, out = _run(["signal", "queue-submit", *base, "--title", "bad",
                           "--by", "seat", "--job-class", "nope",
