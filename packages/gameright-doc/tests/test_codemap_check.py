@@ -115,14 +115,52 @@ class CheckTests(TreeCase):
         # Issue #734: an unmapped script is derived staleness —
         # the landing sync's input, named as a note. The check
         # fails only what regeneration cannot take (a duplicate,
-        # an unreadable input).
+        # an unreadable input). The specimen map narrows Beta
+        # to its subfolder: the kit map's scripts/ is claimed
+        # by Alpha and Beta both, which is issue #2021's
+        # ambiguous case (tested below), not this one — here
+        # scripts/ has exactly one claimant, so the stray and
+        # the unlisted beta.gd are both derivable notes.
+        make_tree(
+            self.root,
+            map_text=MAP.replace(
+                "`scripts/beta.gd`, `scripts/beta/` (`scripts/beta/beta_run.gd`)",
+                "`scripts/beta/beta_run.gd`",
+            ),
+        )
         stray = self.root / "scripts" / "stray.gd"
         stray.write_text("extends Node\n", encoding="utf-8")
         found = build_check(self.root)
         self.assertEqual(found.status, "PASS")
-        self.assertEqual(found.fields["unmapped"], 1)
+        self.assertEqual(found.fields["unmapped"], 2)
+        self.assertEqual(found.fields["ambiguous"], 0)
         self.assertIn("UNMAPPED scripts/stray.gd", found.lines)
         self.assertTrue(any(line.startswith("note:") for line in found.lines))
+
+    def test_unmapped_script_in_a_folder_two_rows_claim_fails(self):
+        # Issue #2021: the kit map's scripts/ is claimed by
+        # Alpha and Beta both, so a new script there is a file
+        # the landing sync cannot place — it stands with the
+        # owner named as a decision. The check fails it with
+        # the rows named, as it fails a duplicate; calling it
+        # a regeneration note certified a placement the
+        # machinery never makes.
+        stray = self.root / "scripts" / "stray.gd"
+        stray.write_text("extends Node\n", encoding="utf-8")
+        found = build_check(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["unmapped"], 1)
+        self.assertEqual(found.fields["ambiguous"], 1)
+        self.assertTrue(
+            any(
+                line.startswith("AMBIGUOUS scripts/stray.gd")
+                and "Alpha" in line
+                and "Beta" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+        self.assertFalse(any(line.startswith("note:") for line in found.lines))
 
     def test_missing_listed_file_is_a_regeneration_note(self):
         (self.root / "scripts" / "beta.gd").unlink()

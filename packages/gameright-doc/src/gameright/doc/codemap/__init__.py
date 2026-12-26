@@ -128,6 +128,7 @@ only place rows are parsed for coverage or mutated.
 """
 from __future__ import annotations
 from .check import (
+    ambiguous_scripts,  # noqa: F401
     build_check,  # noqa: F401
     build_cm_check,  # noqa: F401
     unplaceable_scripts,  # noqa: F401
