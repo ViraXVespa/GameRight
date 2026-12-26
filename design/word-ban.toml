@@ -24,7 +24,7 @@ excludes = [
 # recorded). The packages' tests are GR #1841's census
 # ground: they carry the family's words as specimens under
 # test, censused and reported under that card, never failed
-# here. Every other surface is judged — docs/signal.md and
+# here. Every other surface is judged — design/signal.md and
 # the docs/signal/ pages included, since GR #1841's
 # machinery act. The replacements are the family's
 # declared plain forms: the changelog check reads them to

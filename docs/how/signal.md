@@ -1,7 +1,7 @@
 # How GameRight Works — The Signal System
 
 
-The signal system a new setup stands up is the domain system, the current generation ([docs/signal.md](../../docs/signal.md), "The domain serve"): standing records on PostgreSQL — the flagship store — written by the write side as movement happens and answered by the read layer's prepared views. There is no fold to keep honest against a second account: the tables are the record, and every view of the present is composed from them.
+The signal system a new setup stands up is the domain system, the current generation ([design/signal.md](../../design/signal.md), "The domain serve"): standing records on PostgreSQL — the flagship store — written by the write side as movement happens and answered by the read layer's prepared views. There is no fold to keep honest against a second account: the tables are the record, and every view of the present is composed from them.
 
 ## Features
 
@@ -21,4 +21,4 @@ The signal package also carries staffing files (`staffing.py`, `staffingwake.py`
 
 The journal form — an append-only event journal with ingress adapters, a router, and folded current-state views — is the generation the domain system replaced. Its account stands in the manual's pages as history; the standing composition contains no journal, and journal-bound reads answer with the retirement named.
 
-**Deeper:** [docs/signal.md](../../docs/signal.md)
+**Deeper:** [design/signal.md](../../design/signal.md)
