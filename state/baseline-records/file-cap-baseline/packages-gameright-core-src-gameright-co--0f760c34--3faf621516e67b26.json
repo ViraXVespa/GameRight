@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/starter.py"
+  },
+  "after": [
+    "9638e54763d571ba0b2d0e9204adadc70a8ca240acb4ed8d44a3738a9964fa2e"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/starter.py",
+    "bytes": 168919,
+    "raises": [
+      {
+        "from": null,
+        "to": 168919,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

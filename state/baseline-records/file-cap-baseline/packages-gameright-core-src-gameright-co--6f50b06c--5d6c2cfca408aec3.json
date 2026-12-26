@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/setupproof.py"
+  },
+  "after": [
+    "62a9d488beccc67dd1c6355f2bb52c9739b32c2dd934c1e958e3e1ead44380e3",
+    "9a35944bc499768968b13ffcc1e22f8b2242af00e53b271452be00f2ad46eadc",
+    "a50e846fed820f9d65f7bbefc98d669fe4e097651c848afb67636f7c49a0b07a"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/setupproof.py",
+    "bytes": 31330,
+    "raises": [
+      {
+        "from": null,
+        "to": 31330,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "img"
+  },
+  "after": [
+    "28ed7c1e4b03a2e8714cbe05e132f1758da1576b43cf4aa0a0edea4b8fa2cc84",
+    "6121eb04f4608f742ccc1b3f881072a4c625fd4549c42719d00085a261f256b8",
+    "ee2fb741f1b844275cdef3a0326ef732504d6a817174e1aa143dd1c497a631c9"
+  ],
+  "entry": {
+    "component": "img",
+    "bytes": 184561,
+    "raises": [
+      {
+        "from": null,
+        "to": 184561,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
