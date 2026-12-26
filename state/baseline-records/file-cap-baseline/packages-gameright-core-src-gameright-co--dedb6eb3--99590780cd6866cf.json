@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/flowprove.py"
+  },
+  "after": [
+    "d1755a60688ea07a71bb185f451966be2f9306767924bda431b0bd0ae522db1d"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/flowprove.py",
+    "bytes": 43951,
+    "raises": [
+      {
+        "from": null,
+        "to": 43951,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

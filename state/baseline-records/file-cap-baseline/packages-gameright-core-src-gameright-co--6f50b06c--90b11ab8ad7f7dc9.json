@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/setupproof.py"
+  },
+  "after": [
+    "90eb3c83ad3f6525ba1389b9fb3a1b6775b2e81b319002d44ecc837f4ee60b04"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/setupproof.py",
+    "bytes": 31330,
+    "raises": [
+      {
+        "from": null,
+        "to": 31330,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

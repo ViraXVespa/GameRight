@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_health.py"
+  },
+  "after": [
+    "3d05769ce8d73356761e55126c51c2d12b0b9355fc9ba043179023cff2f2f687",
+    "ab60958791ca9b117a9f135e20c266659575685d6cd62703d1623a6559ec30e4"
+  ],
+  "entry": null
+}

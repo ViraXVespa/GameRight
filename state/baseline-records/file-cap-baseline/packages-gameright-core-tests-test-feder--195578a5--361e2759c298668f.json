@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_federation.py"
+  },
+  "after": [
+    "8d35a946e9884a34ee7c172dd60e9c7c767192dc83e05eca947681ce3b333936"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_federation.py",
+    "bytes": 10994,
+    "raises": [
+      {
+        "from": null,
+        "to": 10994,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

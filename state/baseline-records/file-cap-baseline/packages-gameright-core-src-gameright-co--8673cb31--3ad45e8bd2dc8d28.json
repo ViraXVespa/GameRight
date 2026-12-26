@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/skillpackload.py"
+  },
+  "after": [
+    "5340c5f483d96c7e9eeb25dd30045ec308c8ccf25c3c225bd3a9df3d77c3bf93",
+    "ff7491055940367e6da1cb6879965c588a3d4a474044fc63ae37828d2a27422b"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/skillpackload.py",
+    "bytes": 17836,
+    "raises": [
+      {
+        "from": null,
+        "to": 17836,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

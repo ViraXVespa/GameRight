@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_statefold.py"
+  },
+  "after": [
+    "0d695f55657a72f4df55df751cd9deb79e18874e8dad219077ad68712fa8838f",
+    "548d57d0aebcfd57fc412fb152e5f70865bda979673c9438670c218db5980801"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_statefold.py",
+    "bytes": 54968,
+    "raises": [
+      {
+        "from": null,
+        "to": 54968,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 54968,
+        "reason": "Add Python AST outline/split helper and tighten oversized-files skill (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

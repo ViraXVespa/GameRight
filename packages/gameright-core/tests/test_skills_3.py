@@ -36,7 +36,7 @@ class HandlerTests(unittest.TestCase):
         ctx, out = _ctx("oversized-files")
         status, fields = skills_mod.skills(ctx)
         self.assertEqual(status, "PASS")
-        self.assertEqual(fields["version"], 4)
+        self.assertEqual(fields["version"], 5)
         skill = next(s for s in load_skills() if s.name == "oversized-files")
         self.assertEqual("\n".join(out.buffered), "\n".join(skill.text.splitlines()))
 

@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/routedecl.py"
+  },
+  "after": [
+    "142f359c43dba83f6a9e81389e4f8b17a40b96d6b370581c1e3abf6666363f7c",
+    "bb34cc08e3ac620ef8fc71265bb381def6c374bf0cd4044b0042e5c240e31613"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/routedecl.py",
+    "bytes": 20196,
+    "raises": [
+      {
+        "from": null,
+        "to": 20196,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 20196,
+        "reason": "Add Python AST outline/split helper and tighten oversized-files skill (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

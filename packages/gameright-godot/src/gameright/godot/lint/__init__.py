@@ -101,3 +101,4 @@ from .split import (
 )
 from .split_build import build_split  # noqa: F401
 from .hostify import hostify  # noqa: E402,F401
+from .pysplit import pysplit  # noqa: F401

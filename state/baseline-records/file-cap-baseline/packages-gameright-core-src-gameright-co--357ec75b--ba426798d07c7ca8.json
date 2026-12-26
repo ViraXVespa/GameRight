@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/cisetup.py"
+  },
+  "after": [
+    "b1eb6af9b0f0f3d8c7e841f32c1a400d31d0e9129c696bfa9f3cf5c6708b7eb4",
+    "c0a062ae8968b1e99553358f7225cf3e78f077361c392ca71b192b0bb3b7e859"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/cisetup.py",
+    "bytes": 109457,
+    "raises": [
+      {
+        "from": null,
+        "to": 109457,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

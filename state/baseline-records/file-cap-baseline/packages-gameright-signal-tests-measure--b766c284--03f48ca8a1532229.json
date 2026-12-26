@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/tests/measure_s13_settlement.py"
+  },
+  "after": [
+    "1ae3298b1929067150c59f2f6b61df2332f5c0022ab52f110a54022bd7b17b36",
+    "f2b3eb0a873896ace0ce53def9beda90578829b8de2d6656ccd5aff20aa9c8c8"
+  ],
+  "entry": null
+}

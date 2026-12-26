@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "godot"
+  },
+  "after": [
+    "86f3d04c3bc37a0ab05347b59c34bef237e416db186b35b0894ffbedc1234fb5",
+    "c155fdec1ca7d3c91dc6748cba8f8a672e2f92ed1455a44a3e7d20567df021ac"
+  ],
+  "entry": {
+    "component": "godot",
+    "bytes": 780904,
+    "raises": [
+      {
+        "from": null,
+        "to": 732358,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 780904,
+        "reason": "Add Python AST outline/split helper and tighten oversized-files skill (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

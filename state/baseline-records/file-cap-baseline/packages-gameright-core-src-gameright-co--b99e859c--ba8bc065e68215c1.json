@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py"
+  },
+  "after": [
+    "5ddfbb286e361f4cdd2d4aa85672e8c6ba294c043153886db26a75ce8c90f9c4",
+    "bfbcfcff5fd5749adf5e37f6a2a708daba1d026733cd0a8577631ec047f30fc0"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py",
+    "bytes": 13348,
+    "raises": [
+      {
+        "from": null,
+        "to": 13348,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_journal_postgres.py"
+  },
+  "after": [
+    "242753ceb87b6d7da8ce6797ebfc72eae83bf55ab7fd5545415e59af82b5f7d5",
+    "4bee131b61beee535cb4be8db05c09a7f19d94a050b0b7255eb9afe23f4f3604"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_journal_postgres.py",
+    "bytes": 28026,
+    "raises": [
+      {
+        "from": null,
+        "to": 28026,
+        "reason": "Add Python AST outline/split helper and tighten oversized-files skill (Refs #1942)",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 28026,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

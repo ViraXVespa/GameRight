@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/agentroutes.py"
+  },
+  "after": [
+    "137767a232ca4fed8feccff0753b558446c3c8503aa2025a2de58ddb4d8f0ace",
+    "c9a6a7514b5756640685fc00f347738db24c286d9c965aff07fb0b525766b2ed"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/agentroutes.py",
+    "bytes": 10797,
+    "raises": [
+      {
+        "from": null,
+        "to": 10797,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

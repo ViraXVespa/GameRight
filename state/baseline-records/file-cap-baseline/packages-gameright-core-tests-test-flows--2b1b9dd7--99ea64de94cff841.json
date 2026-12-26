@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/tests/test_flowstops.py"
+  },
+  "after": [
+    "3ed4b4179723d1ea868b0bbe3b416132a4292996f056eacb462a2a71491a5b56",
+    "c6f33e2e7dd07c60311419c2f979ccbab4d4a0a5848d5d278e768a7b798a1684"
+  ],
+  "entry": null
+}

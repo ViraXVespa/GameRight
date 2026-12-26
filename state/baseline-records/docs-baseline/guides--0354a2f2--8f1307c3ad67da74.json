@@ -1,0 +1,58 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "62d8452552aa2d96c2c0aabf6ee9c9eeea85642f38098f1c4b8bf1e1a43d8886"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 985743,
+    "raises": [
+      {
+        "from": null,
+        "to": 1021438,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 946757,
+        "to": 975005,
+        "reason": "size tracking counts every carried file; the docs moved to topic pages in the landing beneath this change",
+        "issue": "#1942"
+      },
+      {
+        "from": 975005,
+        "to": 1141592,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      },
+      {
+        "from": 975928,
+        "to": 984172,
+        "reason": "Restore missing demo tools",
+        "issue": "#1942"
+      },
+      {
+        "from": 984162,
+        "to": 984164,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      },
+      {
+        "from": 984164,
+        "to": 984178,
+        "reason": "Re-derive baselines after #2003 merge",
+        "issue": "#1942"
+      },
+      {
+        "from": 984178,
+        "to": 985743,
+        "reason": "Re-derive baselines after #1987 merge",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

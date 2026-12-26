@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py"
+  },
+  "after": [
+    "3c5c7fcec431858977f778dfc359b94fc9b30461c13044aa0cd4d6b670619cb5"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/githubadapter.py",
+    "bytes": 30405,
+    "raises": [
+      {
+        "from": null,
+        "to": 30405,
+        "reason": "Add Python AST outline/split helper and tighten oversized-files skill (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

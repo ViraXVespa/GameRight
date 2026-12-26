@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/flowsteps.py"
+  },
+  "after": [
+    "190becfd27eb1b6bec6d5e1f68e63960959a633fe053af63607572a310ad8ed1",
+    "384c885eec9866ace97d1e013c645b7f93b86a83f984124b2939c2f5c443fa0c"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/flowsteps.py",
+    "bytes": 44073,
+    "raises": [
+      {
+        "from": null,
+        "to": 44073,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

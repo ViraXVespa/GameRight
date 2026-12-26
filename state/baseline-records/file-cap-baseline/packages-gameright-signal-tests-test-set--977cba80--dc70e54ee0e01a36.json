@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_setup_publish.py"
+  },
+  "after": [
+    "8eea2c091a22024a327b656b2825b9843513e9d833a67ca145e1d4668946620d"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_setup_publish.py",
+    "bytes": 12463,
+    "raises": [
+      {
+        "from": null,
+        "to": 12463,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

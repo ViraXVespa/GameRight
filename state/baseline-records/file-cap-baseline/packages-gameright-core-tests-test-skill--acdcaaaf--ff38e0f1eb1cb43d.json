@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_skillplace.py"
+  },
+  "after": [
+    "8112d470379d8cecd8bc15e72cf033d503080c531f380d50fe279c5c8c6d1f02"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_skillplace.py",
+    "bytes": 13356,
+    "raises": [
+      {
+        "from": null,
+        "to": 13356,
+        "reason": "Add Python AST outline/split helper and tighten oversized-files skill (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

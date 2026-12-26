@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_mcp.py"
+  },
+  "after": [
+    "aad1b535f90bcb96a5f3e1a9d4a2a2e66f903ec924f07ef30c6c762b4b3e586e",
+    "ccaa494e80b54edebe65ba6b42374039e50f31b817dc039cdf0c76f18954821c"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_mcp.py",
+    "bytes": 19326,
+    "raises": [
+      {
+        "from": null,
+        "to": 19326,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 19326,
+        "reason": "Add Python AST outline/split helper and tighten oversized-files skill (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

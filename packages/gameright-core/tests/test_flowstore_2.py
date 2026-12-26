@@ -167,7 +167,7 @@ class FormatDisciplineTests(unittest.TestCase):
         )
         status, fields = skills_mod.skills(ctx)
         self.assertEqual(status, "PASS")
-        self.assertEqual(fields["version"], 4)
+        self.assertEqual(fields["version"], 5)
         self.assertIn("Summary:", "\n".join(out.buffered))
 
 

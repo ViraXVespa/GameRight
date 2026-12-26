@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "godot-shot"
+  },
+  "after": [
+    "69bff14ab728f4303799946c4cfb277693af8146aeaa148b370321a9a90cc1b7",
+    "d07fdd00ee0fefa5c50cc17a27da379ab2ef7aaa98220aafd18e95d7b145e5dc",
+    "f3a568cb48739b49d1a855dbad93ca921dfa0ab5e79f585a32d58a7bd6ad073f"
+  ],
+  "entry": {
+    "component": "godot-shot",
+    "bytes": 582755,
+    "raises": [
+      {
+        "from": null,
+        "to": 582755,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

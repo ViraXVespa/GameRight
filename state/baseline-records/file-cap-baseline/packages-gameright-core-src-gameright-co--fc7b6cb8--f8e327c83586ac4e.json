@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/judge.py"
+  },
+  "after": [
+    "5a9d2aef21d26c74fd59b6c6ee738ce2ebd84fa9eebcf8e79aa7327230d657a7"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/judge.py",
+    "bytes": 15834,
+    "raises": [
+      {
+        "from": null,
+        "to": 15834,
+        "reason": "Add Python AST outline/split helper and tighten oversized-files skill (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

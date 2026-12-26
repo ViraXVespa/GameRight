@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "godot"
+  },
+  "after": [
+    "42e0e86b3f019e67501fe7b3fdd2eebed0f3b808520e848cdbe4a5eb966a4b36"
+  ],
+  "entry": {
+    "component": "godot",
+    "bytes": 780904,
+    "raises": [
+      {
+        "from": null,
+        "to": 732358,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": 732358,
+        "to": 780904,
+        "reason": "Re-derive baselines after #1999 merge and pysplit docs",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

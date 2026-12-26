@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/mcp.py"
+  },
+  "after": [
+    "09a35d46f7b7a0bd9f161bb22dd74f3ce0179f0aa91b7d7f56b35e63a809774e",
+    "7e6bc56aa25607484bf9eacda1bef53518d956a3ed39c3111b5b53fc6629aa23"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/mcp.py",
+    "bytes": 47786,
+    "raises": [
+      {
+        "from": null,
+        "to": 47703,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      },
+      {
+        "from": 47703,
+        "to": 47786,
+        "reason": "Re-derive baselines after #2003 merge",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

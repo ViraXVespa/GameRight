@@ -1,6 +1,6 @@
 # Named optimization item
 Skill: named-opt-item
-Version: 1
+Version: 2
 Applies when: the owner names one optimization item id
 Summary: Implement exactly one owner-named optimization task file, finish it in the same PR, then stop.
 Routes: local, cloud
@@ -14,7 +14,7 @@ Items are task files under `design/tasks/` (for example `opt-<N>.md`), read and 
 5. Inventory first: do not edit until the duplication or shape the item describes is real and listed. Dead-code items: `gameright prove unused` as a report first; review before any apply.
 6. Implement only that item, in the owner or module it names. No new systems, no player-facing design, no invented extras. Touched files stay under the floor the project declares.
 7. Finish it in the same PR: write the changelog entry first, then `gameright doc task done <id>`.
-8. Prove: the Bot prove list.
+8. Prove: the Bot prove list, once after the batch of edits; read only RESULT lines, detail only on FAIL.
 9. Ship and stop: commit, push plainly, open one PR. Never push `main`; never merge.
 
 Report: item id, inventory findings, paths changed, verdicts, PR URL, remaining open item ids.

@@ -50,7 +50,7 @@ class RefusedRouteTests(unittest.TestCase):
 
     def test_verify_and_merge_is_v5_carrying_the_command_and_the_read(self):
         carrier = _carrier()
-        self.assertEqual(carrier.version, 5)
+        self.assertEqual(carrier.version, 6)
         self.assertIn("status pr-verify", carrier.text)
         self.assertIn("get_check_runs", carrier.text)
 

@@ -38,6 +38,7 @@ EARLY: dict[str, Entry] = {
     "lint move": _form(_DRY, _DRY_FORM),
     "lint requal": _form((("check", True),), "the check mode"),
     "lint split": _form(_DRY, _DRY_FORM),
+    "lint pysplit": _form(_DRY, _DRY_FORM),
     # shot — the capture and render writers stand down; the
     # argument-decided commands take their read forms. textsize's
     # transform clears its output image only: a call in its

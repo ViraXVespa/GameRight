@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/tests/test_judge.py"
+  },
+  "after": [
+    "1b3bff889f90474091af94df68aeb1d80d599f9713ac6d3a0e4b8d65569a1265",
+    "24871f5f0a45ca9fa3df346f955a1a7f4fe848bab58a8c49bdf7b90a5daece72"
+  ],
+  "entry": null
+}

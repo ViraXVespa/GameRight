@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/ciworkflow.py"
+  },
+  "after": [
+    "8a4e03f5729fbb037b3d80456a41322342e09c3192f6379211174baab6d01841",
+    "e69df35d9e7387a0b500fa9b03cc32c43f774e872e70d1798252081c59e2dcce"
+  ],
+  "entry": null
+}

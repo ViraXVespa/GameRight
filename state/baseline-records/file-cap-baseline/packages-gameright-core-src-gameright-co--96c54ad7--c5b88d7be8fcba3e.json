@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/mergeregen.py"
+  },
+  "after": [
+    "2aaa7e7436cafe8a65e011289e2185e7c68a20c46cbcd5d241346dc6ff548d58",
+    "87788325506f29d61b424159ab40048ec07adfc80ce99339679e33002e360317",
+    "b7ee76a55077e7de90ae2ba2597bb5912620758900082575ec1cd3ae5b783789"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/mergeregen.py",
+    "bytes": 32828,
+    "raises": [
+      {
+        "from": null,
+        "to": 32828,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

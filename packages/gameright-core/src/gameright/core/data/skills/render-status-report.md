@@ -1,11 +1,11 @@
 # Rendering a status report from the packet
 Skill: render-status-report
-Version: 5
+Version: 6
 Applies when: a status report is owed for a hub — the watched repos' movement since the last report must be rendered from the packet machinery, not from memory or re-derivation
 Summary: Produce a hub's status report from the packet machinery, under the requester profile its commissioning names — one run, its window spent exactly once, every line carrying the packet's provenance, gaps named as gaps, the tool section's version sentence riding it.
 Routes: local, cloud
 
-Address: `status.report` — resolve it (`gameright look route --job status.report`); its packet stands at `status.packet`.
+Address: `status.report` — resolve it (`gameright look route --job status.report`) only on FAIL or for a flag; its packet stands at `status.packet`.
 
 One run, one report: a packet run advances the requester's watermarks, so its window exists exactly once — never run it speculatively, nor twice for one report: the second run re-windows the deltas and the first window is gone. A `--dry-run` writes and moves nothing: a preview, never a report.
 

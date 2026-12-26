@@ -61,3 +61,30 @@ corrupted name, a trailing comma after `host`) and lists each hit by
 file and line. It only reports: it ends INFO whatever it finds and
 writes nothing. A tree with no live `.gd`, or a code-roots declaration
 that cannot be read, says so plainly and scans nothing.
+
+## Python outline and split: `gameright lint pysplit`
+
+The Python counterpart of `lint split`, for planning a split without
+reading the file body and for slicing it mechanically.
+
+- `--outline FILE.py` lists every top-level unit: kind, key, line range,
+  exact bytes and the same-file names it uses, with each class method
+  under its class. It flags `__file__` / `.parents[` uses and any unit
+  at or over the cap.
+- `--plan PLAN.json` applies a plan (`{"file", "kind": "source"|"test",
+  "pieces": {stem: [keys]}, "facade", "exports", "kit", "kit_names",
+  "classes", "wrapper"}`). A source file becomes a package `x/` whose
+  `__init__.py` re-exports every public name and every underscore name
+  the repo imports, reads as an attribute, patches or the plan lists;
+  a test file splits flat into the named `test_*` files plus an optional
+  kit imported with `from <kit> import *`. A class split into mixins
+  gets the mixins before its existing bases. Every piece is sliced by
+  line range from the original, so comments and formatting survive. A
+  script under `tools/` or `benchmarks/` keeps a thin wrapper at its
+  original path (`"wrapper": false` turns that off). `--dry-run` renders
+  and checks without writing; `--force` overwrites existing targets;
+  `--cap` sets the byte cap (default 10000). Pieces still at or over
+  the cap, unassigned units, cycles and pieces that would import their
+  facade fail the run before anything is written.
+- `--refs OLD_PATH` lists every tracked or untracked file still naming
+  the old path or its dotted module form.

@@ -176,8 +176,8 @@ class HandlerRouteTests(unittest.TestCase):
         status, fields = skills_mod.skills(ctx)
         self.assertEqual(status, "PASS")
         body = "\n".join(out.buffered)
-        self.assertIn("oversized-files (v4) — routes: local, cloud, web", body)
-        self.assertIn("flow-understand (v4) — routes: local, cloud", body)
+        self.assertIn("oversized-files (v5) — routes: local, cloud, web", body)
+        self.assertIn("flow-understand (v5) — routes: local, cloud", body)
 
     def test_the_route_filter_shows_only_skills_serving_it(self):
         ctx, out = _ctx(route="web")
@@ -208,7 +208,7 @@ class HandlerRouteTests(unittest.TestCase):
         status, fields = skills_mod.skills(ctx)
         self.assertEqual(status, "PASS")
         self.assertEqual(fields["form"], "base")
-        self.assertEqual(fields["version"], 4)
+        self.assertEqual(fields["version"], 5)
 
     def test_a_route_the_skill_does_not_serve_is_refused_in_plain_words(self):
         ctx, out = _ctx("flow-understand", route="web")

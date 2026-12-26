@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_flagemit.py"
+  },
+  "after": [
+    "265e5bdc9d752a7cfcf4a90eb6bad05e33f4039a9156265e0d47cbefd269ba0c",
+    "8cdef594ce907c0a5df8d9107916381eae6142e782a6185cf2ee2f2b06bbb1e1"
+  ],
+  "entry": null
+}

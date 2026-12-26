@@ -96,6 +96,7 @@ GATE_SPECIMENS: dict[str, tuple[dict, dict]] = {
     "lint move": ({}, {"dry_run": True}),
     "lint requal": ({}, {"check": True}),
     "lint split": ({"plan": "plan.json"}, {}),
+    "lint pysplit": ({"plan": "plan.json"}, {"dry_run": True}),
     "shot campaign": ({"dry_run": False}, {"dry_run": True}),
     "shot diff": ({"out": "o.png"}, {}),
     "shot movie": ({}, {"dry_run": True}),

@@ -1,11 +1,11 @@
 # Gather — agent (one gather over the mapped context)
 Skill: flow-gather-agent
-Version: 2
+Version: 3
 Applies when: a flow run reaches the gather step run by an agent session — the step's language is flow-gather-agent
 Summary: One gather over the project's mapped context — the packet trusted, bodies never re-read, lookups never repeated — producing the packet the flow runs on.
 Routes: local, cloud
 
-Address: this step stands at `job-cycle.gather` — resolve it with `gameright look route --job job-cycle.gather` and read the manual it names.
+Address: this step stands at `job-cycle.gather` — resolve it with `gameright look route --job job-cycle.gather` and read the manual it names only on FAIL or for a flag.
 
 1. Read the assignment once. It stays the assignment; a plan or a survey handoff does not replace it.
 2. Refine the question before gathering: the systems the work touches, the outcome it turns on. A route card or a file inventory is navigation, not source review.

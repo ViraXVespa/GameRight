@@ -118,7 +118,7 @@ class RenderTests(unittest.TestCase):
         # The provenance comment names skill, version, form, profile.
         self.assertIn(
             "Placed by `gameright setup starter` from the bundled "
-            "skill `oversized-files` (v4, the base form) for the "
+            "skill `oversized-files` (v5, the base form) for the "
             "`p` profile",
             text,
         )

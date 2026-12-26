@@ -1,11 +1,11 @@
 # Understand, terse
 Skill: flow-understand-terse
-Version: 4
+Version: 5
 Applies when: a flow run's understand step selects the terse variant of its language
 Summary: The understand discipline in its shortest form: outcome first, cause separated from symptom, instrument before fixing.
 Routes: local, cloud
 
-Address: `job-cycle.understand` — resolve it (`gameright look route --job job-cycle.understand`) before writing the approach.
+Address: `job-cycle.understand` — resolve it (`gameright look route --job job-cycle.understand`) before writing the approach, only on FAIL or for a flag.
 
 Outcome first, in one measurable line a check can judge — that line opens the approach. A reproduction is not evidence of cause: with the cause unidentified, instrument first (the cheapest missing signal, shipping behaviour unchanged), then fix what the evidence names, never the loudest suspect.
 

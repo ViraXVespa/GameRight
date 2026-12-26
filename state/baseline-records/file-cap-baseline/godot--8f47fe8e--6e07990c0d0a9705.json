@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "godot"
+  },
+  "after": [
+    "725507320fc9d8a319a8ef6fdd24b23896ab78182ca5d8e9c6fcecbfd2bb8140",
+    "dc57261bb669e582bf00ae17bb9d2ad93397a501135c4371e7d453f612f0a930"
+  ],
+  "entry": {
+    "component": "godot",
+    "bytes": 780904,
+    "raises": [
+      {
+        "from": null,
+        "to": 732358,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      },
+      {
+        "from": 732358,
+        "to": 780904,
+        "reason": "Re-derive baselines after #1987 merge",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
