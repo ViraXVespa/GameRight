@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "benchmarks/runner/campaign.py"
+  },
+  "after": [
+    "afd01536917a2fb89bd695699aa6bb4ae816a2971d686396e98829d9343fee52"
+  ],
+  "entry": null
+}

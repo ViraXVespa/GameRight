@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "benchmarks/runner/recordvalidate.py"
+  },
+  "after": [
+    "34e18924dff5e7057a34cf5939552a75267d5be5f18d506b4234b6663deef929"
+  ],
+  "entry": null
+}
