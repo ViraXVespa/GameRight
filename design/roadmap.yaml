@@ -21,7 +21,11 @@
 # — the Author's directive to complete everything planned, fix
 # the rough edges, and run every Muse-runnable benchmark
 # before the handover to Grok — tracked here line by line so
-# this roadmap is the programme's true shape. P3 stays the
+# this roadmap is the programme's true shape. The handover has
+# since happened: the Grok restoration closed 2026-12-26 and
+# Grok Bot stood down, and the programme's lines that remain
+# open stand open on their own facts — the handover line itself
+# (grok-handover) among them, as the Author's call. P3 stays the
 # stretch pillar: while P4's plan work stands open, P3's items
 # count as beyond the plan, which is where the gated listings
 # work in fact sits.
@@ -32,10 +36,18 @@
 # line from the family's own milestone, so the status flow's
 # roadmap read shows the family's state. Its items are grouped
 # by body of work (core, deployment, reader, page, supply,
-# journal, staffing, router, claims, queue, assignment,
-# release, shadow, roadmap). The shadow run's item cites #1065,
-# whose milestone is the dated shadow-run milestone; it stands
-# in this pillar by family grouping.
+# domain, router, claims, queue, assignment, release, shadow,
+# roadmap). The pillar's first generation was the journal
+# build; the domain generation succeeded it at the 2026-12-22
+# cutover — PostgreSQL the standing store, the journal retired
+# as the standing system — and the pillar's lines now span both
+# generations, the journal-era lines standing as their closed
+# record and the domain generation's lines (the cutover, the
+# design of record, the page programme, the packet legs, the
+# journal retirement) standing at the pillar's end. The shadow
+# run's item cites #1065, whose milestone is the dated
+# shadow-run milestone; it stands in this pillar by family
+# grouping.
 
 mode: pillars
 
@@ -208,15 +220,20 @@ items:
       harness vocabulary (exit / result / expect / shot); routing lives on
       the case; shots flows are a case kind; coverage reads four zeros — no
       uncovered areas, no unrouted cases, no unproved cases, no unreached
-      shot states without a skip reason. Slices: S1 (declaration + coverage
-      read), S2 (the runner + verdict ledger) and S3 (shot cases) have
-      landed; S4 derivation, S5 the setup skills and S6 the Full setup
-      benchmark remain. S6 is the programme's proof at the publication bar:
-      a Godot
-      subject and a non-Godot Python control brought to full coverage by an
-      unaided agent, correctness proved both ways with scoring keys in
-      scorer custody, cost recorded with the instrument named, scenario
-      profiles measured as a dimension of the run.
+      shot states without a skip reason. Slices: all six have landed — S1
+      (declaration + coverage read), S2 (the runner + verdict ledger), S3
+      (shot cases), S4 derivation, S5 the setup skills and S6 the Full
+      setup benchmark, which ran in full: 18 of 18 runs complete, 99 of 99
+      custody mutations caught, the four zeros read on every run. S6 is the
+      programme's proof at the publication bar: a Godot subject and a
+      non-Godot Python control brought to full coverage by an unaided
+      agent, correctness proved both ways with scoring keys in scorer
+      custody, cost recorded with the instrument named, scenario profiles
+      measured as a dimension of the run. One remainder stands outside the
+      programme: the released-version re-run of the S6 matrix, owed to the
+      first release carrying the completed skills coverage series (#583);
+      the handover line waits for it, and its record stands on #545's
+      face.
   - id: round3-gdload-token
     title: "prove gd-load: the RESULT token names the missing project file (trace X)"
     pillar: P4
@@ -239,11 +256,13 @@ items:
       design/flow.yaml, removable and testable in isolation; step language
       is a bundled skill, and an experiment can select variants without
       editing the declaration; project steps route in beside the harness's
-      own. Slices: S1 (declaration + flow check) and S2 (the step-language
-      store) have landed; S3 the two core Gather arms, S4 the
+      own. Slices: all six have landed — S1 (declaration + flow check), S2
+      (the step-language store), S3 the two core Gather arms, S4 the
       Understand/Implement runners and test rig, S5 the Prove binding and
-      S6 the benchmark matrix remain. S6 is the programme's proof at the
-      publication bar, landed before Jan 1, 2027: three subjects, per-step
+      S6 the benchmark matrix, which ran complete: 99 rows validated,
+      every runnable cell at n≥3, zero underscoping drift in 90 runs. S6
+      is the programme's proof at the publication bar, landed before
+      Jan 1, 2027: three subjects, per-step
       toggle arms, the four-scenario Gather settlement (disabled / no
       packet / session-plan flow / GameRight flow), language-variant deltas,
       medians at n≥3, rows into state/benchmarks/results/flow.jsonl, underscoping
@@ -701,7 +720,7 @@ items:
       The family builds under this umbrella: its beats (#952, #953, #962)
       stand closed and the pillar's landed work stands across its groups; the
       umbrella closes when the family completes.
-    status: in-progress
+    status: done
     group: core
     want: >-
       Workers report movement to an append-only journal; the desks and the
@@ -1077,7 +1096,7 @@ items:
     title: MCP parity for the triage and signal operations — every CLI op carries an MCP op, checked in prove
     pillar: P5
     issue: 1191
-    status: planned
+    status: done
     group: claims
     want: >-
       MCP parity for the triage and signal operations: every CLI op carries an
@@ -1096,7 +1115,7 @@ items:
     title: "Heavy-queue spillover: CPU suites overflow to the laptop queue under a core budget"
     pillar: P5
     issue: 1190
-    status: planned
+    status: done
     group: queue
     want: >-
       Heavy-queue spillover: CPU suites overflow to the laptop queue under a
@@ -1105,7 +1124,7 @@ items:
     title: Programmatic assignment for the GameRight pool — shadow first, then live on the evidence
     pillar: P5
     issue: 1187
-    status: planned
+    status: done
     group: assignment
     want: >-
       Programmatic assignment for the GameRight pool: on a landing, the first
@@ -1201,7 +1220,7 @@ items:
     title: Generated files regenerate at commit time; CI checks, never authors
     pillar: P6
     issue: 1213
-    status: planned
+    status: done
     group: ci
     want: >-
       Generated files regenerate at commit time through a pre-commit hook and
@@ -1220,7 +1239,7 @@ items:
     title: The status packet carries the door axis
     pillar: P6
     issue: 1228
-    status: planned
+    status: done
     group: roadmap
     want: >-
       The packet's work lines carry their door.job address, so a packet read
@@ -1229,7 +1248,7 @@ items:
     title: The signal door supply chain states the map's doors in shipped code
     pillar: P6
     issue: 1229
-    status: planned
+    status: done
     group: supply
     want: >-
       The signal door field resolves from the carried map through the journal
@@ -1238,7 +1257,7 @@ items:
     title: The reconciler's grouping axis re-points at the map and narrows
     pillar: P6
     issue: 1230
-    status: planned
+    status: done
     group: roadmap
     want: >-
       The reconciler's grouping flags read the map's doors, and its scope
@@ -1247,7 +1266,7 @@ items:
     title: Retire the benchmark summaries' standing form
     pillar: P6
     issue: 1231
-    status: planned
+    status: done
     group: ci
     want: >-
       The five benchmark summaries' standing form retires: the record the
@@ -1256,7 +1275,7 @@ items:
     title: "Map gap: the status door carries no jobs for landing-check, orient, or pr-verify"
     pillar: P6
     issue: 1266
-    status: planned
+    status: done
     group: roadmap
     want: >-
       The map names jobs for the status door's landing-check, orient, and
@@ -1275,7 +1294,7 @@ items:
     title: The roadmap read against the board's live open set, re-cut to the programme
     pillar: P6
     issue: 1277
-    status: planned
+    status: done
     group: roadmap
     want: >-
       The roadmap stands read against the board's live state and re-cut so its
@@ -1284,7 +1303,7 @@ items:
     title: "Design question: should the claims grammar's door slot bind to routes.yaml's doors?"
     pillar: P5
     issue: 1200
-    status: planned
+    status: done
     group: claims
     want: >-
       The claims grammar's address aspect is settled against the carried map:
@@ -1306,7 +1325,7 @@ items:
     title: The finish gate is unenforced in production
     pillar: P5
     issue: 1205
-    status: planned
+    status: done
     group: supply
     want: >-
       A worker's finish is checked against its proof packet; proof-less
@@ -1315,7 +1334,7 @@ items:
     title: The studio flag adapter was never built
     pillar: P5
     issue: 1206
-    status: planned
+    status: done
     group: supply
     want: >-
       The journal carries a flag kind, so smoke flags ride the signal system
@@ -1324,7 +1343,7 @@ items:
     title: "Signal-chain audit: the recorded-but-not-executed cluster"
     pillar: P5
     issue: 1208
-    status: planned
+    status: done
     group: core
     want: >-
       The audit's recorded-but-not-executed pieces — the question manager, the
@@ -1334,7 +1353,7 @@ items:
     title: Utilize the vertical space; the monitor area is one area
     pillar: P5
     issue: 1234
-    status: planned
+    status: done
     group: page
     want: >-
       The scene uses the frame's vertical space, and what was three monitors
@@ -1343,7 +1362,7 @@ items:
     title: Reposition and zoom the graph area, in the Theoviralogy graph's form
     pillar: P5
     issue: 1239
-    status: planned
+    status: done
     group: page
     want: >-
       The graph area can be repositioned and zoomed, so the scene's layout can
@@ -1352,7 +1371,7 @@ items:
     title: Actively test and ungate the actuators, one by one
     pillar: P5
     issue: 1248
-    status: planned
+    status: done
     group: router
     want: >-
       Each actuator is actively tested against the scripted movement suite;
@@ -1362,7 +1381,7 @@ items:
     title: "GPU staging's remainders: the idle signal names an owner; the ordering clause made reachable"
     pillar: P5
     issue: 1251
-    status: planned
+    status: done
     group: supply
     want: >-
       The none-staged critical signal names an owner, and the
@@ -1371,7 +1390,7 @@ items:
     title: Scope the router's prerequisite dependents read
     pillar: P5
     issue: 1259
-    status: planned
+    status: done
     group: router
     want: >-
       The prerequisite row's dependents read is scoped, so a delivery pass is
@@ -1380,7 +1399,7 @@ items:
     title: Serve the page its standing state, not the whole journal
     pillar: P5
     issue: 1260
-    status: planned
+    status: done
     group: page
     want: >-
       The host computes the standing state and serves it compactly; the
@@ -1390,7 +1409,7 @@ items:
     title: The trigger routing lines state the router as building — it has landed
     pillar: P5
     issue: 1269
-    status: planned
+    status: done
     group: page
     want: >-
       The census rows for the webhooks and the router state the router as it
@@ -1399,7 +1418,7 @@ items:
     title: Show the triggers' routing on the graph itself
     pillar: P5
     issue: 1270
-    status: planned
+    status: done
     group: page
     want: >-
       Each trigger point's routing class is visible on the graph at scene
@@ -1408,7 +1427,7 @@ items:
     title: The card shows the label and the line's remainder, not the opening twice
     pillar: P5
     issue: 1271
-    status: planned
+    status: done
     group: page
     want: >-
       Where the label is the line's own opening, the card shows the label and
@@ -1417,7 +1436,7 @@ items:
     title: capture-review serves only the legacy feed form — the staged page captures nothing
     pillar: P5
     issue: 1278
-    status: planned
+    status: done
     group: page
     want: >-
       The standing capture command takes the page's whole review set against
@@ -1426,7 +1445,7 @@ items:
     title: Worker identity is not canonical in the state
     pillar: P5
     issue: 1282
-    status: planned
+    status: done
     group: page
     want: >-
       The workers list holds each seat once, under its canonical identity;
@@ -1435,7 +1454,7 @@ items:
     title: Boot recovery on a hook, not the half-hour cron
     pillar: P5
     issue: 1283
-    status: planned
+    status: done
     group: deployment
     want: >-
       The six deployment units are restored within minutes of a VM
@@ -1494,7 +1513,7 @@ items:
     title: "status pr-verify: print the judged per-check table"
     pillar: P1
     issue: 1236
-    status: planned
+    status: done
     want: >-
       pr-verify prints the per-check table it judged — name, status, and
       conclusion per run.
@@ -1502,8 +1521,75 @@ items:
     title: prove's subset rules reader takes a list item whole
     pillar: P1
     issue: 1254
-    status: planned
+    status: done
     want: >-
       The subset rules reader reads a list item's marker, not the whole line
       trailing comment and all, so a confession line can carry the release
       check's marker.
+  - id: signal-domain-generation
+    title: "The domain generation: the PostgreSQL layer, the cutover, and the page's domain life"
+    pillar: P5
+    issue: 1769, 1818
+    status: done
+    group: domain
+    want: >-
+      The journal generation's replacement, landed whole: the domain layer on
+      PostgreSQL as the flagship store, the cutover that retired the journal
+      as the standing system (GR #1769), and the page repointed from the
+      journal feed to the served standing state (GR #1818). The generation
+      these builds founded is the one the pillar's standing programmes stand
+      on.
+  - id: signal-design-of-record
+    title: "The signal design of record: the domain design and its standing open questions"
+    pillar: P5
+    issue: 1721, 1760
+    status: planned
+    group: domain
+    want: >-
+      The design records stand open by design: #1721 carries the design of
+      record for the new signal system, and #1760 the locked SQL design, whose
+      four questions — raw intake, history retention, logical decoding, and
+      the afterthought backends' inheritance — stand open inside the draft, to
+      be answered as design and never built past. (The afterthought question
+      was answered by the Author's 2026-12-26 archive ruling; the journal
+      retirement line below carries that act.)
+  - id: signal-page-to-spec
+    title: "The signal page, brought to spec: the Author's and Grok Build's programme"
+    pillar: P5
+    issue: 2020
+    status: planned
+    group: page
+    want: >-
+      The blanket programme (GR #2020, with its twenty sub-issues): the live
+      page audited against the Author's design and brought to spec — the scene
+      fold that renders no root workers, the Surface Monitor's unstood runner,
+      the composed members reading empty, the missing doors/jobs axis, the
+      megabyte state, and the journal relic cures — worked by the Author and
+      Grok Build. The trial gate (GR #1390) runs when she says the page is
+      ready.
+  - id: signal-packet-legs
+    title: "The status packet's remaining legs: two-repo counting and the door axis"
+    pillar: P5
+    issue: 1917, 1918
+    status: planned
+    group: supply
+    want: >-
+      The packet's db read cannot yet count two repos — 2,807 corpus rows
+      carry no opened_at (GR #1917) — and its door axis reads null in db mode
+      and states no ground (GR #1918). The last two legs of the
+      finely-tuned-machine course: the system, handed to any agent surface,
+      runs its boards through Issues triage and necessary information triggers
+      alone.
+  - id: signal-journal-retirement
+    title: "The journal generation retired whole: the composition and its remaining stores"
+    pillar: P5
+    issue: 2024, 2037
+    status: planned
+    group: domain
+    want: >-
+      On the Author's 2026-12-26 rulings: the journal composition retired from
+      the publish layer (GR #2024 — GR #1813's two-composition acceptance
+      overruled by the ruling), and every non-PostgreSQL implementation
+      archived out of the live tree with the journal's own Postgres store
+      beside them (GR #2037), leaving the domain layer the one standing
+      implementation of the system's store.
