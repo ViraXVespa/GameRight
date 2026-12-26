@@ -9,7 +9,7 @@ Inside a settled design an agent decides freely; anything unsettled is asked fir
 ## Boot and routing
 
 1. Read `protocol/worker.md` for shared worker law and proof rules, and `protocol/slice-cycle.md` for the shared slice cycle (batching, context breaks, verification, honest reporting).
-2. For Refactorer maintenance sweeps, read `protocol/refactorer.md` and run `gameright status bot-status` to pick one queued job. One flow, one branch, one open Bot PR; never push `main`, never force-push shared branches, and never merge a PR.
+2. For maintenance sweeps, run `gameright status bot-status` to pick one queued job. One flow, one branch, one open Bot PR; never push `main`, never force-push shared branches, and never merge a PR.
 3. Size-cap enforcement is enabled on this surface only (declared in `design/routes.yaml` under `surface_config`). Builders and Web sessions never see size-cap enforcement.
 
 ## Work and finish

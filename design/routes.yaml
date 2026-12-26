@@ -315,11 +315,11 @@ doors:
     read_when: the slice worker protocol — session-plan cards, the context index, or the packet
     systems: [slice]
     jobs:
-      open: protocol/slice/open-and-start.md
-      start: protocol/slice/open-and-start.md
-      plan: protocol/slice/the-card.md
-      adjust: protocol/slice/adjust-bodies-are-bought-every-change-is-logged.md
-      expand: protocol/slice/expand-the-packet-from-the-index.md
+      open: protocol/slice.md
+      start: protocol/slice.md
+      plan: protocol/slice.md
+      adjust: protocol/slice.md
+      expand: protocol/slice.md
   godot-ship:
     file: docs/godot-ship.md
     read_when: the ship group, web export, or post-export stamping
@@ -337,7 +337,7 @@ doors:
       starter: docs/setup/starting-a-project.md
       scenarios: docs/setup/scenario-profiles.md
       ci-checks: docs/setup/checks-in-ci.md
-      closing-checks: protocol/closing-checks/the-checks.md
+      closing-checks: protocol/closing-checks.md
   install:
     file: docs/install.md
     read_when: installing the metapackage or a single toolset
@@ -400,10 +400,10 @@ doors:
     file: protocol/filing.md
     read_when: filing an issue — the board's filing form: families, waits, grouping, and the Acceptance head
     jobs:
-      families: protocol/filing/families-stand-as-sub-issue-membership.md
-      waits: protocol/filing/waits-stand-as-blocked-by-links.md
-      grouping: protocol/filing/grouping-stands-in-the-milestone-field.md
-      acceptance: protocol/filing/the-acceptance-head.md
+      families: protocol/filing-fields.md
+      waits: protocol/filing-fields.md
+      grouping: protocol/filing-fields.md
+      acceptance: protocol/filing.md
   flow:
     file: docs/flow.md
     read_when: the GUIP flow as data — declaring steps, toggles, owners, and step language
@@ -477,11 +477,11 @@ doorless_systems: [root suite]
 # stated in the charter. Named by their function, as one
 # standing-jobs class.
 worker_jobs:
-  size-sweep: protocol/refactorer.md
-  extract: protocol/refactorer.md
-  relocate: protocol/refactorer.md
-  docs-sweep: protocol/refactorer.md
-  warnscan: protocol/refactorer.md
+  size-sweep: protocol/surface-cloud.md
+  extract: protocol/surface-cloud.md
+  relocate: protocol/surface-cloud.md
+  docs-sweep: protocol/surface-cloud.md
+  warnscan: protocol/surface-cloud.md
 
 # gates: the standing charters a session runs under — the
 # maintenance charter, whose job table stands in the
@@ -494,7 +494,7 @@ skills:
 
 gates:
   refactorer:
-    file: protocol/refactorer.md
+    file: protocol/surface-cloud.md
     when: a refactorer job runs over this tree
   pc-offload:
     file: protocol/pc-offload.md
