@@ -4,8 +4,7 @@ from pathlib import Path
 
 def _deployment_config(
     *,
-    domain_init: bool,
-    journal_ref: str,
+    dsn: str,
     tokens_path: Path,
     inbox_path: Path,
     repos: list[str],
@@ -15,20 +14,20 @@ def _deployment_config(
     port: int,
     webhook_secret: str,
 ) -> dict:
-    """The deployment.json record setup writes."""
+    """The deployment.json record setup writes: a domain
+    deployment's record, the only form that stands (GR #2037).
+    A record carrying a "journal" key instead declares the
+    archived journal form: the serve and the journal commands
+    refuse it in contract form — the deployment does not
+    declare the domain layer, and no journal opens from it."""
     config = {
-        # The deployment's declared store, under its own
-        # layer's name (GR #1837): a journal deployment's
-        # journal reference under "journal" (a path, or a
-        # DSN where its journal stands on Postgres); a
-        # domain-declared deployment's database under
-        # "domain" — the domain layer's home named as the
-        # domain's, and no journal declared beside it: on
-        # such a deployment there is no journal for a key
-        # to name, and the domain serve reads its home
+        # The deployment's database, under its own layer's
+        # name (GR #1837): the domain layer's home named as
+        # the domain's, and no journal declared beside it —
+        # on a domain deployment there is no journal for a
+        # key to name, and the domain serve reads its home
         # from "domain" alone.
-        **({"domain": journal_ref} if domain_init
-           else {"journal": journal_ref}),
+        "domain": dsn,
         "tokens": str(tokens_path),
         "inbox": str(inbox_path),
         "repos": repos,
@@ -38,21 +37,17 @@ def _deployment_config(
         # repo; an absent repo is read by comment, the §4.0
         # default. An "assignment" board (issue #1460) carries
         # its claims in the issue's assignment field, its
-        # holders in the journal's claim events, and derives
-        # no claim events in the adapter.
+        # holders in the domain layer's claim records, and
+        # derives no claim events in the adapter.
         "claim_boards": {},
-        # The domain layer's declaration (issue #1772):
-        # where a deployment declares this, it serves on
-        # the domain layer. Its data stands by the setup
-        # act's initialization — the operator's populate
-        # command at stand-up, named in this act's output
-        # below — and the serve's startup carries none of
-        # it (GR #1834): the serve polls the state the
-        # initialization stood, and the page is ready.
-        # Undeclared (the default), the deployment serves
-        # on the journal layer exactly as it did before
-        # the domain layer.
-        "domain_init": bool(domain_init),
+        # The domain layer's declaration (issue #1772): the
+        # deployment serves on the domain layer. Its data
+        # stands by the setup act's initialization — the
+        # operator's populate command at stand-up, named in
+        # this act's output — and the serve's startup carries
+        # none of it (GR #1834): the serve polls the state
+        # the initialization stood, and the page is ready.
+        "domain_init": True,
         # The deployment's own declarations (the house-ism sweep's
         # cure, #951): the display timezone signal times render in
         # (UTC until a deployment declares its own), and the

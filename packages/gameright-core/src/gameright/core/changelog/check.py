@@ -39,7 +39,11 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     standing pool whole to the names its landing history derives
     under the weekly scheme — renames only, judged against the
     derivation recomputed over the base ref's own history (see
-    ``_weekly_reform_verdict``). A release change set deletes pending entries and
+    ``_weekly_reform_verdict``). A targeted renumber renames the
+    later landing of each of a set of doubled counts to the
+    week's next free count, under a Corrections entry naming the
+    collisions — judged on its own claim, beside the re-form
+    (see ``_weekly_targeted_renumber_verdict``). A release change set deletes pending entries and
     changes CHANGELOG.md; it may leave pending only entries labelled
     for a later version — the labelled next pool (issue #152; a
     restart, which redraws the version line, still consumes the whole

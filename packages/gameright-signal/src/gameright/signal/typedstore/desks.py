@@ -42,13 +42,9 @@ class TypedStoreDesks:
         params = (desk, chat, kind, summary,
                   json.dumps(refs or {}, sort_keys=True), float(at))
         with self._lock:
-            if self._pg:
-                row = self._exec(sql + " RETURNING id", params).fetchone()
-                self._commit()
-                return int(row[0])
-            cur = self._exec(sql, params)
+            row = self._exec(sql + " RETURNING id", params).fetchone()
             self._commit()
-            return int(cur.lastrowid)
+            return int(row[0])
 
     def undelivered(self, desk: str | None = None) -> list[dict]:
         sql = ("SELECT id, desk, chat_id, kind, summary, refs, created_at"

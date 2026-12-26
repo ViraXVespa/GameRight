@@ -15,19 +15,14 @@ from .common import _emit, _journal_for
 def _remote_publish_found(result: dict):
     """The report of one endpoint answer (issue #1853).
 
-    A journal serve answers with a seq and an inserted flag.
     A domain serve answers with the writes it performed and
-    any type that has no domain home, and that answer carries
-    no seq. An answer in neither shape is named and refused.
-    The client used to read ``seq`` unconditionally and die
-    after the serve had already accepted the write."""
-    if isinstance(result, dict) and "seq" in result:
-        return Found(
-            lines=[f"published at seq {result['seq']} "
-                   f"(inserted: {result['inserted']})"],
-            status="PASS",
-            fields={"seq": result["seq"], "inserted": result["inserted"]},
-        )
+    any type that has no domain home. The journal serve's
+    answer — a seq and an inserted flag — stands retired
+    with its composition (GR #2024) and its stores
+    (GR #2037); an answer in that shape is refused below
+    with the rest. The client used to read ``seq``
+    unconditionally and die after the serve had already
+    accepted the write."""
     if isinstance(result, dict) and "writes" in result:
         writes = [str(item) for item in result.get("writes") or []]
         unmapped = [str(item) for item in result.get("unmapped") or []]
@@ -42,8 +37,8 @@ def _remote_publish_found(result: dict):
     keys = ", ".join(sorted(result)) if isinstance(result, dict) \
         else type(result).__name__
     return Found(
-        lines=["refused: the publish answer is neither a journal seq "
-               f"nor a domain write ({keys})"],
+        lines=["refused: the publish answer is not a domain "
+               f"write ({keys})"],
         status="FAIL",
         fields={"ok": False, "reason": "unreadable publish answer"},
     )

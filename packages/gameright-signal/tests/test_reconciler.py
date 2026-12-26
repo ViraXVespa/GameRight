@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.envelope import make_event  # noqa: E402
-from gameright.signal.journal import SqliteJournal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.reconciler import Reconciler  # noqa: E402
 from gameright.signal.sources import FixtureGitHub, IssueRecord, PRRecord  # noqa: E402
 import unittest
@@ -43,14 +43,14 @@ class ReconcilerTests(unittest.TestCase):
         self._tmpdir.cleanup()
 
     def test_reconcile_flags_proofless_and_stale(self):
-        journal = SqliteJournal(self.tmp_path / "j.db")
+        journal = FakeJournal(self.tmp_path / "j.db")
         report = Reconciler(journal, gh(), [R]).reconcile(now=2000.0)
         assert report.proofless_closures == [(R, 1)]  # #2 carries its proof: not flagged
         assert report.stale_faces == [(R, 3, "blocked by #2, which is closed")]
         journal.close()
 
     def test_reconcile_corrects_a_contradicted_journal(self):
-        journal = SqliteJournal(self.tmp_path / "j.db")
+        journal = FakeJournal(self.tmp_path / "j.db")
         journal.append(make_event(
             "pr.merged", occurred_at=1500.0, observed_at=1500.0, provenance="observed",
             source_key="github:test:pr:9:merged", source_record={"number": 9},
@@ -63,7 +63,7 @@ class ReconcilerTests(unittest.TestCase):
         journal.close()
 
     def test_completion_and_count_claims_are_board_states(self):
-        journal = SqliteJournal(self.tmp_path / "j.db")
+        journal = FakeJournal(self.tmp_path / "j.db")
         reconciler = Reconciler(journal, gh(), [R])
         verdict = reconciler.verify_completion_claim(R)
         assert not verdict.carried and verdict.board_numbers["board_open"] == 1

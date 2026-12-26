@@ -1,8 +1,39 @@
 from __future__ import annotations
 import json
 import os
+import re
 from pathlib import Path
 from .watch import Watch
+
+
+#: The leading keywords of a psycopg keyword conninfo — the
+#: DSN's second stated form (``host=… dbname=…``). A reference
+#: opening with one of these assignments names PostgreSQL as
+#: surely as a ``postgres://`` URI does. The shape check stands
+#: here, in the reader's own module (GR #2037): the domain
+#: read's validator names the DSN's shape itself, and no
+#: journal dispatch is consulted for it.
+_CONNINFO_HEADS = (
+    "host", "hostaddr", "port", "dbname", "user", "password",
+    "passfile", "connect_timeout", "options", "application_name",
+    "sslmode", "sslcert", "sslkey", "sslrootcert", "service",
+    "target_session_attrs", "load_balance_hosts", "channel_binding",
+    "gssencmode", "krbsrvname",
+)
+
+
+_CONNINFO_HEAD = re.compile(
+    r"^(?:" + "|".join(_CONNINFO_HEADS) + r")\s*=", re.IGNORECASE
+)
+
+
+def _is_postgres_dsn(text: str) -> bool:
+    """True when the reference names PostgreSQL, by its shape
+    alone: a ``postgres://``/``postgresql://`` URI, or a keyword
+    conninfo opening with a known assignment."""
+    return text.startswith(("postgres://", "postgresql://")) or bool(
+        _CONNINFO_HEAD.match(text)
+    )
 
 
 class DbReadError(Exception):
@@ -34,11 +65,7 @@ def _deployment_domain(deployment: str) -> tuple[str, str]:
     if not isinstance(domain, str) or not domain.strip():
         return "", (f"the deployment at {deployment} names no "
                     "domain database")
-    try:
-        from gameright.signal.journal import journal_backend_for
-    except ImportError:
-        return "", "the domain read layer is not installed"
-    if journal_backend_for(domain.strip()) != "postgres":
+    if not _is_postgres_dsn(domain.strip()):
         return "", (
             f"the deployment at {deployment} is not on PostgreSQL"
         )

@@ -5,32 +5,34 @@ The system stands up from this package's own routes alone — no
 house knowledge, no chat context. `gameright signal setup` performs
 the whole stand-up:
 
-1. lays down a deployment directory: the journal (Postgres, the
-   flagship store of GR #1091, where the deployment declares
-   it — or SQLite, the afterthought store for a small
-   standalone deployment), the token file,
-   the signal inbox, and a `deployment.json` carrying the
-   deployment's own configuration (repos watched, endpoint
-   host/port, the webhook secret, the journal's declared store);
+1. lays down a deployment directory: the token file, the signal
+   inbox, and a `deployment.json` carrying the deployment's own
+   configuration (repos watched, endpoint host/port, the webhook
+   secret, and the deployment's database — the domain layer's
+   home, a Postgres DSN recorded under "domain");
 2. issues the deployment's one publish token — shown once, in this
    command's output, and stored only as a hash;
 3. generates the deployment's webhook secret;
-4. proves the stand-up against itself: appends a
-   `deployment.started` event, reads it back, and verifies the
-   journal's chain — a setup that cannot do this has not stood up.
+4. proves the deployment's database answers — a plain connect
+   and close, standing no schema and landing no corpus — before
+   anything is laid down: a database that does not answer is a
+   named refusal with nothing written.
 
-Where the deployment declares the domain layer (`--domain-init`,
-GR #1772), the stand-up names one more setup step (GR #1834):
-the initialization — the domain schema stood on the deployment's
-Postgres database, each watched repo populated where it stands
-unpopulated, the read layer applied — performed by the
-operator's `signal populate` command at stand-up, in the form
-the new-server case takes. Population is the one-time setup of
-a new server's data and stands in the setup act, on the
-operator's side of the line; no serve start performs any part
-of it, and a declaration this act cannot honour (a deployment
-whose database is not Postgres) is refused here in plain
-words, before anything is laid down.
+The domain layer (`--domain-init`, GR #1772) is the one
+deployment form that stands (GR #2037): the journal deployment
+form stands archived with its stores, and a stand-up that does
+not declare the domain layer is refused in contract form (the
+guided form declares it itself). The stand-up names one more
+setup step (GR #1834): the initialization — the domain schema
+stood on the deployment's Postgres database, each watched repo
+populated where it stands unpopulated, the read layer applied —
+performed by the operator's `signal populate` command at
+stand-up, in the form the new-server case takes. Population is
+the one-time setup of a new server's data and stands in the
+setup act, on the operator's side of the line; no serve start
+performs any part of it, and a declaration this act cannot
+honour (a deployment whose database is not Postgres) is refused
+here in plain words, before anything is laid down.
 
 What setup does not do: choose your transport (the endpoint is
 transport-agnostic; the house reaches it through a Tailscale

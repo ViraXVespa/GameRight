@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 240 commands · sha256: c32f6f47ea14c76bd717d6a3dbe4b8236f0d0e982f98b8a113fc4ef73f1f3bce
+Producer: gameright 0.3.9 · registry: 240 commands · sha256: 652cf63072113e4d69bba8204068a72ff7484d2462a62715d1adf91be81a0983
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -2738,9 +2738,8 @@ Arguments:
 - `--host` (option, str) — Endpoint host (default 127.0.0.1).
 - `--tz` (option, str) — The deployment's display timezone, an IANA name (default: UTC; signal times render in it).
 - `--flag-receiver` (option, str) — The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk).
-- `--journal-backend` (option, str) — Journal store: postgres, the flagship store (issue #1091), or sqlite, the afterthought backend for a small standalone deployment.
-- `--journal-dsn` (option, str) — The Postgres DSN (with --journal-backend postgres); may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Written to deployment.json; never printed.
-- `--domain-init` (flag) — Declare the domain layer (issue #1772): the deployment serves on the domain layer, its data stood by the setup act's initialization — the operator's populate command at stand-up, which setup's output names; the serve's startup takes no part in it — it polls the state and the page is ready (issue #1834). Recorded as deployment.json's domain_init; a deployment whose database is not Postgres cannot honour it and setup refuses in plain words.
+- `--journal-dsn` (option, str) — The deployment's Postgres DSN — the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Written to deployment.json under "domain"; never printed. (The argument keeps the name it carried while the database stood declared as a journal; the journal stores stand archived, GR #2037.)
+- `--domain-init` (flag) — Declare the domain layer (issue #1772) — the one deployment form that stands (GR #2037): the deployment serves on the domain layer, its data stood by the setup act's initialization — the operator's populate command at stand-up, which setup's output names; the serve's startup takes no part in it — it polls the state and the page is ready (issue #1834). Recorded as deployment.json's domain_init; a deployment whose database is not Postgres cannot honour it and setup refuses in plain words. The guided form declares the layer itself.
 
 ### `gameright signal staffing`
 

@@ -23,6 +23,18 @@ files deleted. When a release PR merges, CI places the tag. The full
 format and rules live in
 [changelog/README.md](../../changelog/README.md).
 
+Under the weekly derivation, the change check also guards the
+parallel landing race (issue #2067): a new entry carrying a count
+the base pool already holds under another entry is named as a
+collision in the diff-scoped check — before the merge can land the
+count twice — with the landing step's re-run against the current
+base prescribed as the cure. And a landed doubling is corrected by
+a **targeted renumber** (issue #2069): the later landing of each
+doubled count renamed to the week's next free count, contents
+byte-identical, under a Corrections entry naming the collisions —
+judged on its own claim beside the weekly re-form, which stands
+untouched for change sets that claim the whole pool's recomputation.
+
 A version may stand **reserved** (issue #1327): `changelog/reservations`
 declares it as data — the version, the reason, the board conditions
 that lift it, and the issue a lift by the Author's word stands on.

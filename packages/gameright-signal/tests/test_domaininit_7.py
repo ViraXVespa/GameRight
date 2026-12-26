@@ -1,14 +1,10 @@
 from __future__ import annotations
 from domaininitkit import *  # noqa: F401,F403
-import io
 import json
 import os
 import unittest
-from contextlib import redirect_stdout
 from pathlib import Path
-from unittest import mock
-from gameright.signal import domaininit  # noqa: E402
-from domaininitkit import DSN_ENV, FixtureFetcher, REPO
+from domaininitkit import DSN_ENV, REPO
 from test_domaininit_8 import SetupActPostgres_part2
 
 
@@ -24,10 +20,10 @@ class SetupActPostgresTests(unittest.TestCase, SetupActPostgres_part2):
     none of it itself; setup refuses the declaration
     where the deployment's database is not Postgres,
     before anything is laid down; setup without the
-    declaration initializes nothing; the operator's
-    populate performs the act whole on the domain
-    layer's own database, and meets a journal-opened
-    database with the read layer's plain refusal; and
+    declaration is refused in contract form (the
+    journal form stands archived, GR #2037); the
+    operator's populate performs the act whole on the
+    domain layer's own database; and
     a serve start over an uninitialized database
     stands nothing — no schema, no read layer, no
     pull — the uninitialized state being the setup
@@ -101,7 +97,7 @@ class SetupActPostgresTests(unittest.TestCase, SetupActPostgres_part2):
 
         found = setup_mod.run_setup(
             self._root, [REPO], ["muse"],
-            journal_backend="postgres", journal_dsn=self.dsn,
+            journal_dsn=self.dsn,
             domain_init=True)
         self.assertEqual(found.status, "PASS")
         self.assertTrue(found.fields["domain_init"])
@@ -128,42 +124,13 @@ class SetupActPostgresTests(unittest.TestCase, SetupActPostgres_part2):
         self.assertIn("  domain:", text)
         self.assertNotIn("  journal:", text)
 
-    def test_populate_refuses_the_read_layer_on_a_journal_opened_database(self):
-        from gameright.core import cli
-        from gameright.signal.journal import open_journal
-
-        # A journal has opened this database: its
-        # projection stands as tables under the read
-        # layer's view names (GR #1769's one-schema
-        # collision). The population lands; the read
-        # layer's standing is refused in plain words,
-        # never as the driver's raw error.
-        journal = open_journal(self.dsn)
-        journal.close()
-        fetcher = FixtureFetcher()
-        with mock.patch.object(
-            domaininit, "GhCorpusFetcher", lambda: fetcher
-        ):
-            out = io.StringIO()
-            with redirect_stdout(out):
-                code = cli.main(["signal", "populate", "--repo", REPO,
-                                 "--dsn", self.dsn])
-        self.assertEqual(code, 1)
-        text = out.getvalue()
-        self.assertIn("the read layer cannot stand on this database",
-                      text)
-        self.assertIn("RESULT FAIL", text)
-        # The refusal's precision: the corpus stands
-        # landed, as the refusal states.
-        self.assertEqual(
-            self._one("SELECT count(*) FROM issues")[0], 4)
-
     def test_setup_refuses_the_declaration_on_a_non_postgres_database(self):
         from gameright.signal import setup as setup_mod
 
         found = setup_mod.run_setup(
             self._root, [REPO], ["muse"],
-            journal_backend="sqlite", domain_init=True)
+            journal_dsn=str(Path(self._root) / "journal.db"),
+            domain_init=True)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["reason"],
                          "domain_init on a non-Postgres deployment")
@@ -172,20 +139,20 @@ class SetupActPostgresTests(unittest.TestCase, SetupActPostgres_part2):
         self.assertFalse(
             (Path(self._root) / "deployment.json").exists())
 
-    def test_setup_without_the_declaration_initializes_nothing(self):
+    def test_setup_without_the_declaration_is_refused(self):
         from gameright.signal import setup as setup_mod
 
+        # The journal deployment form stands archived
+        # (GR #2037): a stand-up that does not declare the
+        # domain layer is refused in contract form, and
+        # nothing is laid down — no journal-form record
+        # stands for a later command to misread.
         found = setup_mod.run_setup(
             self._root, [REPO], ["muse"],
-            journal_backend="postgres", journal_dsn=self.dsn)
-        self.assertEqual(found.status, "PASS")
-        self.assertFalse(found.fields["domain_init"])
+            journal_dsn=self.dsn)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["reason"],
+                         "domain layer not declared")
         self.assertEqual(self._domain_tables_standing(), 0)
-        # A journal deployment's key form stands as it
-        # stood (GR #1837): its journal reference under
-        # "journal", and no domain database declared.
-        config = json.loads(
-            (Path(self._root) / "deployment.json")
-            .read_text(encoding="utf-8"))
-        self.assertEqual(config["journal"], self.dsn)
-        self.assertNotIn("domain", config)
+        self.assertFalse(
+            (Path(self._root) / "deployment.json").exists())

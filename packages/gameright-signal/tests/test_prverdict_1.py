@@ -6,14 +6,14 @@ from pathlib import Path
 from gameright.signal import prverdict  # noqa: E402
 from gameright.signal.envelope import make_event  # noqa: E402
 from gameright.signal.github_webhook import events_from_webhook  # noqa: E402
-from gameright.signal.journal import SqliteJournal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 from prverdictkit import CONFIG, GREEN_RUNS, NOW, RED_RUNS, REPO, SHA, SHA2, SUITES, check_run_payload, checks_facts, issue_payload, pr_payload
 
 
 class CompositionTest(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
-        self.journal = SqliteJournal(Path(self._tmpdir.name) / "journal.db")
+        self.journal = FakeJournal(Path(self._tmpdir.name) / "journal.db")
 
     def tearDown(self):
         self.journal.close()
@@ -148,7 +148,7 @@ class PollShapeRecordTest(unittest.TestCase):
 
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
-        self.journal = SqliteJournal(Path(self._tmpdir.name) / "journal.db")
+        self.journal = FakeJournal(Path(self._tmpdir.name) / "journal.db")
 
     def tearDown(self):
         self.journal.close()

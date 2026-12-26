@@ -1,0 +1,40 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "c0825e5d4a21ac9d43f524170ff02fc080457dcf75c10ee43cd913493deca353"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1669953,
+    "raises": [
+      {
+        "from": null,
+        "to": 1665397,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      },
+      {
+        "from": 1665397,
+        "to": 1665406,
+        "reason": "Re-derive baselines after #2003 merge",
+        "issue": "#1942"
+      },
+      {
+        "from": 1665406,
+        "to": 1667380,
+        "reason": "GR #1841's machinery act: wordban.py gains the class reason \u2014 the loader carries it and a failure prints it \u2014 the file's growth is this act's own code",
+        "issue": "#1841"
+      },
+      {
+        "from": 1667380,
+        "to": 1669953,
+        "reason": "the weekly changelog check gains the collision prevention and the targeted-renumber shape: the new verdict module, the landing-indices gather, and the shapes' fixtures",
+        "issue": "#2067"
+      }
+    ]
+  }
+}

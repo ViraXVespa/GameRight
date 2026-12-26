@@ -28,7 +28,7 @@ from .gitread import _base_pool, _package_version, git_tags
 from .banned import _load_banned_classes
 from .versions import base_from, parse_diff
 from .entrytexts import entry_texts
-from .weeklyderived import _weekly_derived_names
+from .weeklyderived import _weekly_derived_names, _weekly_landing_indices
 
 
 def gather_changeset(
@@ -142,12 +142,19 @@ def gather_changeset(
             base_changelog = _read_changelog(changelog_path)
 
     base_derived: dict[str, str] = {}
+    base_landing: dict[str, int] = {}
     if derivation == "weekly" and base_ref and epoch is not None:
         # The re-form judge's recomputation, gathered with the
         # base pool it derives over (issue #1994): each base
         # entry's weekly name from the base ref's own history.
         base_derived = _weekly_derived_names(
             root, base_ref, base_entries, epoch
+        )
+        # The landing positions from the same walk (issue
+        # #2069): which entries the history can date at all,
+        # and in what order they landed.
+        base_landing = _weekly_landing_indices(
+            root, base_ref, base_entries
         )
 
     touched: list[Entry] = []
@@ -220,4 +227,5 @@ def gather_changeset(
         epoch=epoch,
         today=date.today(),
         base_derived=base_derived,
+        base_landing=base_landing,
     )

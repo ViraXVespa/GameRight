@@ -1,6 +1,6 @@
 from __future__ import annotations
 from runtimeadapterkit import *  # noqa: F401,F403
-from gameright.signal.journal import open_journal
+from fakejournalkit import FakeJournal
 from gameright.signal.runtimeadapter import CommandRuntimeSource, RuntimeAdapter
 from runtimeadapterkit import fixture, rec
 
@@ -67,7 +67,7 @@ def test_cross_path_identity_reported_key_equals_observed_key():
 
 
 def test_both_paths_into_one_journal_fire_once(tmp_path):
-    journal = open_journal(str(tmp_path / "j.sqlite"))
+    journal = FakeJournal()
     reported = RuntimeAdapter().report_started(rec(), now=110.0)
     assert journal.append(reported).inserted
     source = fixture()

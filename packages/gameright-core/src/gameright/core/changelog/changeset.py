@@ -79,6 +79,13 @@ class ChangeSet:
     # computed at gather from the base ref's own history (see
     # _weekly_derived_names): the re-form judge's recomputation,
     # standing beside the base pool it derives over
+    base_landing: dict[str, int] = field(default_factory=dict)  # under
+    # the weekly mode, each datable base entry's landing position
+    # (see _weekly_landing_indices): the first-parent commit index
+    # of its landing, gathered with base_derived — an entry the
+    # history cannot date is absent, which the derived map alone
+    # cannot state (a dated entry standing at its derived position
+    # reads the same there)
 
 
 @dataclass
@@ -101,6 +108,11 @@ class Verdict:
     # held (issue #1212)
     held_names: list[str] = field(default_factory=list)  # the held
     # entries' names, for the handler to name them as held
+    assigned_note: str | None = None  # the assigning shape's own
+    # account of its judgement, when it is not the pool
+    # assignment's (issue #2069): the handler prints it in place
+    # of the assignment note, so a verdict never wears another
+    # shape's story
 
 
 def _is_entry_path(path: str) -> bool:

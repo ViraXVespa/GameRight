@@ -2,6 +2,12 @@
 derivation of the journal, managed through SQL
 notifications.
 
+Standing note (GR #2037): the journal stores this design
+was written against stand archived — the account below is
+the design's record. The derivation's rules stand in this
+module as pure folds; their standing home is the domain
+layer on PostgreSQL, whose append path carries them.
+
 The design of record (the Author's answer to GR #1716's
 Question 6, verbatim): "Claiming should happen
 programmatically when a journal event triggers work on an

@@ -26,7 +26,7 @@ from gameright.signal.convert import (  # noqa: E402
 from gameright.signal.github_webhook import events_from_webhook  # noqa: E402
 from gameright.signal.githubadapter import AdapterConfig, _issue_poll_events  # noqa: E402
 from gameright.signal.sources import CommentRecord, IssueRecord  # noqa: E402
-from gameright.signal.typedstore import TypedStore  # noqa: E402
+from faketypedstorekit import FakeTypedStore  # noqa: E402
 
 R = "ViraXVespa/GameRight"
 T0 = 1_000_000.0
@@ -74,7 +74,7 @@ class RegistryTests(unittest.TestCase):
 class BoundaryTablingTests(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
-        self.store = TypedStore(Path(self._tmpdir.name) / "journal.db")
+        self.store = FakeTypedStore()
 
     def tearDown(self):
         self.store.close()

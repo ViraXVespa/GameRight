@@ -22,6 +22,7 @@ from ..changelogpool import (
 from .changeset import ChangeSet, Verdict
 from .assignment import _pool_assignment_verdict
 from .weeklyreform import _weekly_reform_verdict
+from .weeklyrenumber import _weekly_targeted_renumber_verdict
 from .release_scope import _release_pending_scope
 
 
@@ -110,6 +111,15 @@ def _removed_renames(cs: ChangeSet, problems: list[str]):
     renames: dict[str, Entry] = {}
     if cs.removed:
         if cs.derivation == "weekly":
+            # The targeted renumber (issue #2069) is tried first:
+            # its claim is an outline the re-form never carries
+            # (renames plus a Corrections entry), so a change set
+            # that claims it is judged on its own terms and one
+            # that does not falls through to the re-form
+            # untouched.
+            renumber = _weekly_targeted_renumber_verdict(cs)
+            if renumber is not None:
+                return renumber
             reform = _weekly_reform_verdict(cs)
             if reform is not None:
                 return reform

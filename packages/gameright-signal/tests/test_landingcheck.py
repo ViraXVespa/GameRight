@@ -25,7 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.signal.journal import open_journal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.landingcheck import (  # noqa: E402
     CLOSED, FORM_MERGED_STANDING, KIND, MERGED, NAMED, NONE,
     OPEN, SWEEP, UNREADABLE, ScrapRecord, emit_landing_flags,
@@ -169,7 +169,7 @@ class EmissionTests(unittest.TestCase):
         flag = self.flag()
         emission, _state = emit_landing_flags([flag], {}, NOW, DESKS)
         with tempfile.TemporaryDirectory() as td:
-            journal = open_journal(str(Path(td) / "journal.jsonl"))
+            journal = FakeJournal()
             for event in emission.events:
                 journal.append(event)
             read = journal.read()

@@ -4,7 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from gameright.signal.journal import SqliteJournal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.runtimeadapter import RuntimeAdapter  # noqa: E402
 from emitcommandkit import FIXTURE_ROUTES, _run, _standing_in
 from test_emit_command_2 import EmitCommand_part2
@@ -156,7 +156,7 @@ class EmitCommandTests(unittest.TestCase, EmitCommand_part2):
         self.assertEqual(events[0].door, "signal")
         self.assertEqual(events[1].door, "signal")
 
-        journal = SqliteJournal(self.tmp_path / "journal.db")
+        journal = FakeJournal(self.tmp_path / "journal.db")
         for event in events:
             journal.append(event)
         stored = [event for _seq, event in journal.read().events]
