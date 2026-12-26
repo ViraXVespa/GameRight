@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "172e6af11e3025ced0f8339f3e12318e3b840c5f7099af2c42f0d8565711e05f"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1665397,
+    "raises": [
+      {
+        "from": null,
+        "to": 1665397,
+        "reason": "Add Python AST outline/split helper and tighten oversized-files skill (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
