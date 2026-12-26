@@ -114,7 +114,7 @@ class CliDispatchTests(unittest.TestCase, CliDispatch_part2, CliDispatch_part3):
         assert code != 0 and "name the repos" in out
 
         # The board-state reconciler refuses plainly the same way
-        # (its behaviour over boards is test_boardstate.py's ground).
+        # (its behaviour over boards is test_boardstate_1.py's ground).
         code, out = _run(["signal", "board-reconcile"], logs)
         assert code != 0 and "name the repos" in out
 
