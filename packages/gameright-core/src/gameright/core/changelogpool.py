@@ -32,6 +32,22 @@ What a labelled pool derives as is its chain's end, as a
 sequential pool's is; what differs is where a label is judged —
 never in flight, and on a landed tree against the chain the
 standing entries themselves form.
+**Weekly** (a per-repo opt-in; the Author's ruling, 2026-12-25
+— issue #1994): an entry's label reads the calendar, not the
+bump chain — ``0.<week>.<count>``, the second number the week,
+incrementing weekly, the third the count of landings within
+that week. Week 1 is the seven-day span beginning on the
+repo's declared epoch (``changelog/epoch`` — see below); an
+entry landing in week *w* takes the count one past the highest
+standing in that week, read from the live chain at landing as
+the sequential assignment is. In flight an entry claims no
+number, as under labelled; on a landed tree the standing labels
+are judged against the scheme itself — each week's counts
+contiguous from 1, no gap, no duplicate. Bumps stay declared
+on entries (they speak at assembly, as the record of what each
+change was); under this mode they never move a label. What a
+weekly pool derives as is its chain's end, as a sequential
+pool's is.
 
 The mode is declared in ``changelog/mode`` beside the changelog
 (one ``mode: pooled`` line); no declaration means sequential. An
@@ -81,6 +97,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 BUMPS = ("patch", "minor", "major")  # in rising order of weight
@@ -278,8 +295,8 @@ def load_entries(
     Returns (entries, problems): files that are not entries (README,
     .gitkeep) are skipped; files that look like entries but do not parse
     come back as problem strings, never an exception. A versionless
-    working name is an entry only under the sequential and labelled
-    modes — the default, declared above the mode section because this
+    working name is an entry only under the sequential, labelled
+    and weekly modes — the default, declared above the mode section because this
     signature is evaluated before it; in a pooled pool, whose entries
     name the derived version, a working name comes back as a problem
     instead.
@@ -370,10 +387,13 @@ def next_version(base: Version, entries: list[Entry]) -> Version | None:
 
 # --- derivation modes -------------------------------------------------
 
-MODES = ("sequential", "pooled", "labelled")
+MODES = ("sequential", "pooled", "labelled", "weekly")
 DEFAULT_MODE = "sequential"
 MODE_NAME = "mode"  # the declaration file, in the changelog folder
-_MODE_SHAPE = "'mode: sequential', 'mode: pooled' or 'mode: labelled'"
+_MODE_SHAPE = (
+    "'mode: sequential', 'mode: pooled', 'mode: labelled' "
+    "or 'mode: weekly'"
+)
 
 
 def parse_mode_declaration(text: str) -> str:
@@ -393,7 +413,7 @@ def parse_mode_declaration(text: str) -> str:
         if not sep or key.strip() != "mode":
             raise EntryError(
                 f"changelog/mode: cannot read the line {line!r} — the "
-                f"file holds one declaration line, {_MODE_SHAPE}"
+                f"file holds one declaration line, one of {_MODE_SHAPE}"
             )
         if declared is not None:
             raise EntryError("changelog/mode declares the mode twice")
@@ -404,8 +424,8 @@ def parse_mode_declaration(text: str) -> str:
         )
     if declared not in MODES:
         raise EntryError(
-            f"changelog/mode: mode must be 'sequential', 'pooled' "
-            f"or 'labelled', not {declared!r}"
+            f"changelog/mode: mode must be one of {_MODE_SHAPE}, "
+            f"not {declared!r}"
         )
     return declared
 
@@ -427,6 +447,104 @@ def read_mode(changelog_dir: Path) -> tuple[str, str | None]:
         return parse_mode_declaration(text), None
     except EntryError as exc:
         return DEFAULT_MODE, str(exc)
+
+
+# --- the weekly epoch (issue #1994) -------------------------------------
+
+EPOCH_NAME = "epoch"  # the declaration file, in the changelog folder
+_EPOCH_SHAPE = "'epoch: YYYY-MM-DD'"
+
+
+def parse_epoch_declaration(text: str) -> date:
+    """The epoch a ``changelog/epoch`` declaration names, in the
+    mode declaration's grammar: ``key: value`` lines, blank lines
+    and ``#`` comments free, exactly one line declaring ``epoch``,
+    its value an ISO calendar date — the first day of week 1 in
+    a weekly pool. Anything else raises EntryError — an unreadable
+    declaration refuses plainly, never derives from a default."""
+    declared: str | None = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, sep, value = line.partition(":")
+        if not sep or key.strip() != "epoch":
+            raise EntryError(
+                f"changelog/epoch: cannot read the line {line!r} — "
+                f"the file holds one declaration line, {_EPOCH_SHAPE}"
+            )
+        if declared is not None:
+            raise EntryError("changelog/epoch declares the epoch twice")
+        declared = value.strip()
+    if declared is None:
+        raise EntryError(
+            f"changelog/epoch declares no epoch: it must hold "
+            f"{_EPOCH_SHAPE}"
+        )
+    try:
+        return date.fromisoformat(declared)
+    except ValueError:
+        raise EntryError(
+            f"changelog/epoch: the epoch must be a calendar date "
+            f"({_EPOCH_SHAPE}), not {declared!r}"
+        ) from None
+
+
+def read_epoch(changelog_dir: Path) -> tuple[date | None, str | None]:
+    """The epoch a changelog folder declares, as (epoch, problem).
+
+    Only the weekly mode reads it, and the weekly scheme has no
+    epoch to fall back to: no declaration file, or one present
+    but unreadable or malformed, comes back as a problem string,
+    so callers surface it instead of deriving silently."""
+    path = changelog_dir / EPOCH_NAME
+    if not path.is_file():
+        return None, (
+            "changelog/epoch declares no epoch: the weekly mode "
+            f"reads its week 1 from {_EPOCH_SHAPE} in that file, "
+            "and there is no default to derive from"
+        )
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return None, f"changelog/epoch is not readable: {exc}"
+    try:
+        return parse_epoch_declaration(text), None
+    except EntryError as exc:
+        return None, str(exc)
+
+
+def week_number(epoch: date, day: date) -> int:
+    """The weekly scheme's week containing ``day``: week 1 is the
+    seven-day span beginning on the epoch, each later week the
+    next span. A day before the epoch stands outside the scheme
+    and raises EntryError — the scheme names no week for it."""
+    delta = (day - epoch).days
+    if delta < 0:
+        raise EntryError(
+            f"{day} stands before the weekly epoch {epoch} — the "
+            "scheme names no week for a landing before its week 1"
+        )
+    return delta // 7 + 1
+
+
+def weekly_label(epoch: date, day: date, pending: list[Entry]) -> Version:
+    """The label a landing on ``day`` takes in a weekly pool:
+    ``0.<week>.<count>``, the count one past the highest count
+    standing in that week among ``pending`` (the chain as it
+    stands when the entry lands), 1 when the week stands empty.
+    Only scheme labels count — a standing label outside the
+    scheme (a non-zero major) is the standing judgement's to
+    name, never the assignment's to build on."""
+    week = week_number(epoch, day)
+    counts = [
+        entry.label.patch
+        for entry in pending
+        if entry.label is not None
+        and entry.label.major == 0
+        and entry.label.minor == week
+    ]
+    return Version(0, week, max(counts, default=0) + 1)
 
 
 # --- the entries requirement (issue #1216) ------------------------------

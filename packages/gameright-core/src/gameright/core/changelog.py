@@ -30,11 +30,17 @@ independent semver:
   newest heading in ``CHANGELOG.md`` (the reviewed, ordered
   record of releases; the ``v*`` tags are placed from it, and
   are the fallback while the changelog has no version heading
-  yet); or **labelled**, also declared in ``changelog/mode``,
+  yet); **labelled**, also declared in ``changelog/mode``,
   where the repo's standing convention names every entry for a
   version label, its own landing position in the version line,
   but the label is the landing step's assignment, never the
-  author's claim (issue #761) — and the ``next`` suggestion,
+  author's claim (issue #761); or **weekly**, also declared,
+  where an entry's label reads the calendar — ``0.<week>.
+  <count>``, the week incrementing weekly from the repo's
+  declared epoch (``changelog/epoch``) and the count its
+  landing's order within the week, the landing step's
+  assignment as under labelled (issue #1994) — and the
+  ``next`` suggestion,
   which prints what the pool's arithmetic would propose, as
   advice the releaser may read: it names nothing and gates
   nothing. An entry's filename is a label, not a promise: the
@@ -131,7 +137,7 @@ import re
 import subprocess
 import tomllib
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from .changelogpool import (
@@ -152,7 +158,10 @@ from .changelogpool import (
     parse_mode_declaration,
     parse_version,
     read_entries_toggle,
+    read_epoch,
     read_mode,
+    week_number,
+    weekly_label,
 )
 from .found import _gh_json, _git, _root, git_stand_down
 from .doclayout import tree_path
@@ -333,16 +342,25 @@ def derive_version(
     base: Version, entries: list[Entry], mode: str
 ) -> Version | None:
     """The version a pool's arithmetic proposes, under a derivation
-    mode: pooled is ``next_version``; sequential and labelled are
-    the chain's end — in a labelled pool each entry's label is its
-    own landing position, so the line the pool stands on ends
+    mode: pooled is ``next_version``; sequential, labelled and
+    weekly are the chain's end — in a labelled pool each entry's
+    label is its own landing position, and in a weekly pool its
+    landing week and count, so the line the pool stands on ends
     at its highest label, as a sequential chain does. A declared
-    reset wins in every mode. The figure is the ``next``
+    reset wins in every mode but weekly, whose scheme carries
+    none. The figure is the ``next``
     suggestion and the entry chain's own arithmetic — advice
     beside the name, never the name: a release takes the version
     its releaser states (issue #1192)."""
     if mode == "pooled":
         return next_version(base, entries)
+    if mode == "weekly":
+        labels = [
+            entry.label for entry in entries if entry.label is not None
+        ]
+        if not labels:
+            return None
+        return max(labels, key=lambda v: (v.major, v.minor, v.patch))
     return sequential_version(entries)
 
 
@@ -355,10 +373,32 @@ def chain_head(base: Version, pending: list[Entry]) -> Version:
     return head if head is not None else base
 
 
-def expected_label(base: Version, pending: list[Entry], entry: Entry) -> Version:
-    """The label a new entry must carry in a sequential changelog:
+def expected_label(
+    base: Version,
+    pending: list[Entry],
+    entry: Entry,
+    *,
+    mode: str = "sequential",
+    epoch: date | None = None,
+    today: date | None = None,
+) -> Version:
+    """The label a new entry must carry: in a sequential changelog,
     the standing chain head raised by the entry's own bump — or
-    its declared reset target, which a restart entry names."""
+    its declared reset target, which a restart entry names. In a
+    weekly changelog (issue #1994) the label reads the calendar
+    instead: the landing date's week under the declared epoch,
+    and the count one past the week's standing counts, computed
+    over ``pending`` — the chain as it stands when the entry
+    lands. A weekly derivation without its epoch is a refusal,
+    never a default."""
+    if mode == "weekly":
+        if epoch is None:
+            raise EntryError(
+                "a weekly derivation needs the repo's declared "
+                "epoch (changelog/epoch); there is no default "
+                "to derive from"
+            )
+        return weekly_label(epoch, today or date.today(), pending)
     if entry.reset is not None:
         return entry.reset
     return apply_bump(chain_head(base, pending), entry.bump)
@@ -374,11 +414,19 @@ def _derivation_scope(
     under the sequential mode they renumber the chain when they
     land. The line names the remedy for the part anchoring cures:
     derive against the base ref the change check judges."""
-    consequence = (
-        "renumber the chain — and a label derived here with it"
-        if mode in ("sequential", "labelled")
-        else "move the derived version"
-    )
+    if mode == "weekly":
+        consequence = (
+            "take counts ahead of it in its landing week — a "
+            "weekly label is assigned at landing, from the chain "
+            "standing then, so no count derived here can be "
+            "claimed"
+        )
+    else:
+        consequence = (
+            "renumber the chain — and a label derived here with it"
+            if mode in ("sequential", "labelled")
+            else "move the derived version"
+        )
     if base_ref:
         return (
             f"scope: derived from the pool at {base_ref} plus this "
@@ -515,6 +563,17 @@ class ChangeSet:
     # check's per-change entry requirement — entry mode raises none
     # of its own problems — while deliberate changelog acts (a
     # release, a pool assignment) judge as themselves either way
+    epoch: date | None = None  # the weekly scheme's declared epoch
+    # (changelog/epoch, issue #1994), read from the new tree under
+    # the weekly mode; None in every other mode
+    today: date | None = None  # the date a derivation is computed
+    # at, gathered with the change set: a weekly position-to-be is
+    # the label the landing step would assign on this date
+    base_derived: dict[str, str] = field(default_factory=dict)  # under
+    # the weekly mode, each base entry's derived weekly name,
+    # computed at gather from the base ref's own history (see
+    # _weekly_derived_names): the re-form judge's recomputation,
+    # standing beside the base pool it derives over
 
 
 @dataclass
@@ -901,6 +960,126 @@ def _pool_assignment_verdict(cs: ChangeSet) -> Verdict | None:
     )
 
 
+def _weekly_reform_verdict(cs: ChangeSet) -> Verdict | None:
+    """Judge a weekly re-form: a standing pool renamed whole to
+    the names the weekly derivation computes (issue #1994).
+
+    A repo adopting the weekly mode renames its standing pool to
+    the scheme in one act — each entry to the name its own
+    landing record derives (see ``_weekly_derived_names``,
+    gathered into ``cs.base_derived`` over the base ref). That
+    act is neither an ordinary change (it deletes entries) nor
+    a release (CHANGELOG.md stands unchanged), so it is judged
+    as its own shape, in the pool assignment's form (issue
+    #857): the verdict is a recomputation, never a reading of
+    the diff's own claims — the diff must be that derivation
+    whole, every standing entry whose derived name differs
+    renamed to it, contents byte-exact, slugs unchanged, the
+    whole pool or none of it. The verdict judges the pool alone
+    (issue #1996): paths outside the entry files — the
+    declaration acts the adoption carries, a fix the renames
+    force elsewhere in the tree — stand outside it and are
+    judged by their own checks; the recomputation already names
+    every pool removal that lacks its derived rename, so no
+    protection stands on refusing them. An entry the history
+    cannot date derives its standing name, so no rename of it
+    is required and none is certified. A change set outside the
+    shape's outline at all — a modification among the entries,
+    no renames among them, no base ref or no epoch to recompute
+    against — returns None, and the standing refusals speak for
+    it. A stale-base re-form fails the same comparison (its
+    names are no longer the derivation's over the moved base)
+    and is cured by re-deriving on the moved base, inside the
+    re-form's own PR.
+    """
+    if cs.derivation != "weekly" or cs.base_ref is None:
+        return None
+    if cs.epoch is None or not cs.base_derived:
+        return None
+    if cs.changelog_changed or not cs.removed:
+        return None
+    if any(status not in ("D", "A") for status, _p in cs.entry_pairs):
+        return None
+    deleted_names = {
+        path.rsplit("/", 1)[-1]
+        for status, path in cs.entry_pairs
+        if status == "D"
+    }
+    added_names = {
+        path.rsplit("/", 1)[-1]
+        for status, path in cs.entry_pairs
+        if status == "A"
+    }
+    if deleted_names != {entry.name for entry in cs.removed}:
+        return None
+    if len(cs.entry_pairs) != len(deleted_names) + len(added_names):
+        return None
+    problems: list[str] = []
+    expected = {
+        old: new
+        for old, new in cs.base_derived.items()
+        if new != old
+    }
+    for old, new in sorted(expected.items()):
+        if old not in deleted_names:
+            problems.append(
+                f"{old}: the weekly re-form the derivation computes "
+                f"over the base ref renames this standing entry to "
+                f"{new}, but this change does not carry the rename "
+                "— a re-form renames the whole standing pool or "
+                "none of it"
+            )
+        elif new not in added_names:
+            problems.append(
+                f"{old}: the re-form names it {new}, but this "
+                "change does not carry the rename under that name "
+                "— the re-form is the recomputation over "
+                f"{cs.base_ref}, never the diff's own claim; "
+                "re-derive on the moved base if the base has moved"
+            )
+    for name in sorted(deleted_names - set(expected)):
+        problems.append(
+            f"{name}: this change deletes a standing entry the "
+            "weekly derivation does not rename — a re-form "
+            "renames the standing pool, it deletes nothing else"
+        )
+    for name in sorted(added_names - set(expected.values())):
+        problems.append(
+            f"{name}: this change renames an entry to a name the "
+            "weekly derivation over the base chain does not "
+            "compute — the re-form is the recomputation over "
+            f"{cs.base_ref}, never the diff's own claim"
+        )
+    if not problems:
+        for old, new in sorted(expected.items()):
+            before = cs.base_entry_texts.get(old)
+            after = cs.pending_entry_texts.get(new)
+            if before is None or after is None:
+                problems.append(
+                    f"{old}: the rename to {new} cannot be "
+                    "certified byte-exact — one side's text could "
+                    "not be read; a re-form is certified on the "
+                    "entries' bytes, never on their names alone"
+                )
+            elif before != after:
+                problems.append(
+                    f"{old}: its contents changed under the rename "
+                    f"to {new} — a re-form renames an entry, it "
+                    "never edits one; the prose and bump stand "
+                    "byte-identical"
+                )
+    version = derive_version(cs.base, cs.pending, cs.derivation)
+    ships = any(entry.ship for entry in cs.pending) if cs.pending else None
+    return Verdict(
+        ok=not problems,
+        mode="assignment",
+        problems=problems,
+        version=version,
+        ships=ships,
+        assigned=len(expected) if not problems else 0,
+    )
+
+
 def check_changeset(cs: ChangeSet) -> Verdict:
     """Validate one change set against the scheme's rules.
 
@@ -911,7 +1090,11 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     in the body). A pool assignment deletes standing working entries
     and adds their numbered names — renames only, judged against the
     landing planner's recomputation over the base chain (see
-    ``_pool_assignment_verdict``). A release change set deletes pending entries and
+    ``_pool_assignment_verdict``). A weekly re-form renames a
+    standing pool whole to the names its landing history derives
+    under the weekly scheme — renames only, judged against the
+    derivation recomputed over the base ref's own history (see
+    ``_weekly_reform_verdict``). A release change set deletes pending entries and
     changes CHANGELOG.md; it may leave pending only entries labelled
     for a later version — the labelled next pool (issue #152; a
     restart, which redraws the version line, still consumes the whole
@@ -1006,6 +1189,10 @@ def check_changeset(cs: ChangeSet) -> Verdict:
         )
     renames: dict[str, Entry] = {}
     if cs.removed:
+        if cs.derivation == "weekly":
+            reform = _weekly_reform_verdict(cs)
+            if reform is not None:
+                return reform
         assignment = _pool_assignment_verdict(cs)
         if assignment is not None:
             return assignment
@@ -1138,6 +1325,32 @@ def check_changeset(cs: ChangeSet) -> Verdict:
                 positions[entry.name] = expected_label(
                     cs.base, cs.base_pending, entry
                 )
+        if cs.derivation == "weekly":
+            for entry in cs.touched:
+                if entry.name not in cs.added_names or entry.name in renames:
+                    continue  # a standing entry keeps its landed label
+                # A weekly repo's new entry claims no number, as a
+                # labelled repo's does: the check judges it by its
+                # position-to-be — the label the landing step would
+                # assign today against the standing chain — and
+                # records that position on the verdict. The count
+                # is computed at landing, from the chain standing
+                # then, so a landing ahead of this one in the same
+                # week moves the position and no rename cycle can
+                # arise from it (issue #1994).
+                if entry.reset is not None:
+                    problems.append(
+                        f"{entry.name}: the weekly scheme carries "
+                        "no reset declarations — a version line "
+                        "under it restarts by a new epoch declared "
+                        "in changelog/epoch, never by an entry"
+                    )
+                    continue
+                if cs.epoch is not None:
+                    positions[entry.name] = expected_label(
+                        cs.base, cs.base_pending, entry,
+                        mode="weekly", epoch=cs.epoch, today=cs.today,
+                    )
     version = derive_version(cs.base, cs.pending, cs.derivation)
     ships = any(entry.ship for entry in cs.pending) if cs.pending else None
     return Verdict(
@@ -1243,6 +1456,107 @@ def standing_label_problems(entries: list[Entry]) -> list[str]:
                 "the rename is the correction's whole content, its "
                 "prose and bump byte-identical"
             )
+    return problems
+
+
+def standing_weekly_problems(entries: list[Entry]) -> list[str]:
+    """Judge a weekly pool's standing labels on a landed tree.
+
+    The local check's half of the weekly mode (issue #1994): in
+    flight no label is judged, so the standing record is judged
+    here, where it stands. The scheme the labels are held against
+    is the calendar's own arithmetic, readable from the pool
+    alone: every label stands on the scheme's line (``0.<week>.
+    <count>``, week from 1), and within each week the counts
+    stand contiguous from 1 — no gap, no duplicate — because the
+    landing step assigns each count exactly once, from the live
+    chain. A label outside the scheme, a count taken twice, and
+    a count no entry stands under are each a hand-carried number
+    standing where an assignment belongs, and are named. A
+    versionless working entry standing in the pool was merged
+    without its landing step, and is named the same way the
+    release scope names one; an entry carrying a ``reset:``
+    declaration stands outside the scheme, which restarts its
+    line by a new epoch, never by an entry; an entry standing
+    without a ``kind:`` header is named here too, as the
+    labelled judge names it. Pure: entries in, problem strings
+    out.
+    """
+    problems: list[str] = []
+    for entry in entries:
+        if entry.unlabelled:
+            problems.append(
+                f"{entry.name}: a versionless working entry standing "
+                "in the pool — its number is assigned by its landing "
+                "step (doc changelog land) before it merges; one "
+                "standing in the pool was merged without it"
+            )
+        if entry.kind is None:
+            problems.append(
+                f"{entry.name}: a standing entry without a 'kind:' "
+                "header — written before the Keep-a-Changelog "
+                "category existed. Classify it: read its summary, "
+                "name the kind of change it records (added, changed, "
+                "deprecated, removed, fixed, security), and add the "
+                "line to its header; an unclassified entry cannot "
+                "be assembled"
+            )
+        if entry.reset is not None:
+            problems.append(
+                f"{entry.name}: the entry declares reset: "
+                f"{entry.reset} — the weekly scheme carries no "
+                "reset declarations; its line restarts by a new "
+                "epoch declared in changelog/epoch, never by an "
+                "entry"
+            )
+    labelled = [entry for entry in entries if not entry.unlabelled]
+    for entry in labelled:
+        label = entry.label
+        if label.major != 0 or label.minor < 1:
+            problems.append(
+                f"{entry.name}: the label {label} stands outside "
+                "the weekly scheme — a weekly label reads "
+                "0.<week>.<count>, its week from 1, assigned by "
+                "the landing step from the entry's landing date; "
+                "a number outside the scheme is a hand-carried "
+                "number standing where an assignment belongs"
+            )
+    weeks: dict[int, list[Entry]] = {}
+    for entry in labelled:
+        if entry.label.major == 0 and entry.label.minor >= 1:
+            weeks.setdefault(entry.label.minor, []).append(entry)
+    for week, group in sorted(weeks.items()):
+        ordered = sorted(
+            group, key=lambda e: (e.label.patch, e.name)
+        )
+        expected = 1
+        seen: set[int] = set()
+        for entry in ordered:
+            count = entry.label.patch
+            if count in seen:
+                problems.append(
+                    f"{entry.name}: the count 0.{week}.{count} "
+                    "stands taken by another entry in week "
+                    f"{week} — the landing step assigns each "
+                    "count in a week exactly once, from the live "
+                    "chain; two entries under one count are a "
+                    "collision no landing step computed"
+                )
+                continue
+            seen.add(count)
+            if count > expected:
+                missing = ", ".join(
+                    f"0.{week}.{c}" for c in range(expected, count)
+                )
+                problems.append(
+                    f"{entry.name}: week {week}'s counts jump "
+                    f"from 0.{week}.{expected - 1} to "
+                    f"0.{week}.{count} — {missing} stand(s) "
+                    "unassigned in the record; a weekly pool's "
+                    "counts stand contiguous from 1, each the "
+                    "landing step's assignment at its landing"
+                )
+            expected = max(expected, count + 1)
     return problems
 
 
@@ -1847,6 +2161,92 @@ def _package_version(root: Path) -> Version | None:
     return read_version_file(pyproject)
 
 
+def _weekly_derived_names(
+    root: Path, base_ref: str, base_entries: list[Entry], epoch: date
+) -> dict[str, str]:
+    """Each base entry's weekly name, derived from the base ref's
+    own history (issue #1994): an entry's landing is the
+    first-parent commit that added its file — an entry that
+    arrived under another name is followed through the rename
+    records to its original add — its date is that commit's date
+    as the commit itself states it (the wall date in the offset
+    it carries), its week the span that date falls in under the
+    epoch, and its count its order among the week's landings
+    (first-parent order; entries landing in one commit in
+    filename order, the landing step's own convention). An entry
+    whose landing the history cannot date maps to its standing
+    name: the re-form judge requires no rename of it and refuses
+    one, since a name it cannot recompute is not its to certify.
+    A history git cannot read maps every entry the same way —
+    the re-form shape then never certifies, and the standing
+    refusals speak for the change."""
+    by_name = {entry.name: entry for entry in base_entries}
+    derived = {entry.name: entry.name for entry in base_entries}
+    adds = _git_text(
+        root, "log", base_ref, "--first-parent",
+        "--diff-merges=first-parent", "--diff-filter=A",
+        "--format=COMMIT%x09%cI", "--name-only", "--",
+        UNRELEASED_REL + "/",
+    )
+    if adds is None:
+        return derived
+    commits: list[tuple[str, list[str]]] = []
+    current: tuple[str, list[str]] | None = None
+    for line in adds.splitlines():
+        if line.startswith("COMMIT\t"):
+            current = (line.split("\t", 1)[1], [])
+            commits.append(current)
+        elif line.strip() and current is not None:
+            current[1].append(line.rsplit("/", 1)[-1])
+    landing: dict[str, tuple[int, str]] = {}
+    for index, (stamp, names) in enumerate(reversed(commits)):
+        for name in sorted(names):
+            if name not in landing:
+                landing[name] = (index, stamp)
+    renames_raw = _git_text(
+        root, "log", base_ref, "--first-parent",
+        "--diff-merges=first-parent", "--diff-filter=R", "-M",
+        "--format=COMMIT%x09%cI", "--name-status", "--",
+        UNRELEASED_REL + "/",
+    )
+    renames: dict[str, str] = {}
+    if renames_raw is not None:
+        for line in renames_raw.splitlines():
+            if line.startswith("R"):
+                parts = line.split("\t")
+                if len(parts) == 3:
+                    renames.setdefault(
+                        parts[2].rsplit("/", 1)[-1],
+                        parts[1].rsplit("/", 1)[-1],
+                    )
+    resolved: dict[str, tuple[int, str]] = {}
+    for name in by_name:
+        if name in landing:
+            resolved[name] = landing[name]
+            continue
+        seen = name
+        guard = 0
+        while seen in renames and renames[seen] != seen and guard < 100:
+            seen = renames[seen]
+            guard += 1
+            if seen in landing:
+                resolved[name] = landing[seen]
+                break
+    counts: dict[int, int] = {}
+    ordered = sorted(
+        resolved.items(), key=lambda item: (item[1][0], item[0])
+    )
+    for name, (_index, stamp) in ordered:
+        try:
+            day = datetime.fromisoformat(stamp).date()
+            week = week_number(epoch, day)
+        except (ValueError, EntryError):
+            continue
+        counts[week] = counts.get(week, 0) + 1
+        derived[name] = f"0.{week}.{counts[week]}-{by_name[name].slug}.md"
+    return derived
+
+
 def gather_changeset(
     root: Path, diff_text: str, base_ref: str | None
 ) -> ChangeSet:
@@ -1876,6 +2276,14 @@ def gather_changeset(
     # (issue #1216): the verdict judges the change under the
     # requirement the tree it lands in records.
     entries_required, entries_problem = read_entries_toggle(unreleased.parent)
+    # The weekly scheme's epoch is the new tree's declaration too
+    # (issue #1994): read under the weekly mode only — the other
+    # modes never consult it, and a tree standing in one is not
+    # held to a declaration it does not use.
+    epoch: date | None = None
+    epoch_problem: str | None = None
+    if derivation == "weekly":
+        epoch, epoch_problem = read_epoch(unreleased.parent)
     # The gather loads the pool under two jurisdictions (issue
     # #872). The corpus the verdict derives over is read under
     # the standing-record tolerance — the read _base_pool gives
@@ -1911,6 +2319,8 @@ def gather_changeset(
         problems.append(mode_problem)
     if entries_problem:
         problems.append(entries_problem)
+    if epoch_problem:
+        problems.append(epoch_problem)
     if own_names:
         # The change's own entries stand in the pool as their
         # strict parses (the tolerant read of a kind-less own
@@ -1949,6 +2359,15 @@ def gather_changeset(
         changelog_path = root / CHANGELOG_REL
         if changelog_path.is_file():
             base_changelog = _read_changelog(changelog_path)
+
+    base_derived: dict[str, str] = {}
+    if derivation == "weekly" and base_ref and epoch is not None:
+        # The re-form judge's recomputation, gathered with the
+        # base pool it derives over (issue #1994): each base
+        # entry's weekly name from the base ref's own history.
+        base_derived = _weekly_derived_names(
+            root, base_ref, base_entries, epoch
+        )
 
     touched: list[Entry] = []
     added_names: set[str] = set()
@@ -2053,6 +2472,9 @@ def gather_changeset(
         pending_entry_texts=pending_entry_texts,
         standing_problems=standing_problems,
         entries_required=entries_required,
+        epoch=epoch,
+        today=date.today(),
+        base_derived=base_derived,
     )
 
 
@@ -2627,6 +3049,11 @@ def changelog(ctx) -> tuple[str, dict]:
             # judged (issue #761): in flight they are provisional,
             # so the standing record answers for them here.
             problems = [*problems, *standing_label_problems(entries)]
+        if _derivation == "weekly":
+            # A landed tree is where a weekly repo's labels are
+            # judged (issue #1994): in flight they are provisional,
+            # so the standing record answers for them here.
+            problems = [*problems, *standing_weekly_problems(entries)]
         for problem in problems:
             ctx.out.line(f"problem: {problem}")
         ctx.out.line(f"pending entries: {len(entries)} (all well-formed)"
