@@ -1,0 +1,14 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "doors"
+  },
+  "after": [
+    "e66443b35fe1fdbf187bee0d95bca3f436ffe795a14d8bf439f2c4adc705c23b"
+  ],
+  "entry": {
+    "component": "doors",
+    "bytes": 19258
+  }
+}
