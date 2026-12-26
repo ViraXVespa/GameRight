@@ -1,38 +1,32 @@
 {
-  "baseline": "design/file-cap-baseline.json",
-  "kind": "raise",
+  "baseline": "design/docs-baseline.json",
+  "kind": "shrink",
   "key": {
-    "component": "core"
+    "component": "guides"
   },
   "after": [
-    "93b001ead49c9af6e3104c5c7e55010766b8181a9f6665b3d5a77f25c1b6f08e"
+    "f82247131a4a1ff5b0faaec5b0dd02f8ef32e59f94ead8a5c42eabdc36e109bc"
   ],
   "entry": {
-    "component": "core",
-    "bytes": 5988560,
+    "component": "guides",
+    "bytes": 975928,
     "raises": [
       {
         "from": null,
-        "to": 9223311,
+        "to": 1021438,
         "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
         "issue": "#1907"
       },
       {
-        "from": 5860908,
-        "to": 5862131,
+        "from": 946757,
+        "to": 975005,
         "reason": "size tracking counts every carried file; the docs moved to topic pages in the landing beneath this change",
         "issue": "#1942"
       },
       {
-        "from": 5862131,
-        "to": 5926411,
+        "from": 975005,
+        "to": 1141592,
         "reason": "the split into packages adds each piece's own imports and facade lines",
-        "issue": "#1942"
-      },
-      {
-        "from": 5926411,
-        "to": 5988560,
-        "reason": "core's setup, changelog and registry modules split into pieces; the map ticks them as folders",
         "issue": "#1942"
       }
     ]

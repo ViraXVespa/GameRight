@@ -26,7 +26,7 @@
       {
         "from": 60040,
         "to": 60058,
-        "reason": "core's setup, changelog and registry modules split into pieces; the map ticks them as folders",
+        "reason": "Core setup/CI/changelog/registry splits and code-map updates",
         "issue": "#1942"
       }
     ]

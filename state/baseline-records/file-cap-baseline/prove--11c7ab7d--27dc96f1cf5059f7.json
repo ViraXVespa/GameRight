@@ -9,7 +9,7 @@
   ],
   "entry": {
     "component": "prove",
-    "bytes": 1655460,
+    "bytes": 1655451,
     "raises": [
       {
         "from": null,
@@ -43,8 +43,8 @@
       },
       {
         "from": 1655439,
-        "to": 1655460,
-        "reason": "core's setup, changelog and registry modules split into pieces; the map ticks them as folders",
+        "to": 1655451,
+        "reason": "the code map gains a row per split system and its routing notes; signal gains its own jobs",
         "issue": "#1942"
       }
     ]
