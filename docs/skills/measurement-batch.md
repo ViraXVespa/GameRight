@@ -4,7 +4,7 @@
 design judgement (issue #752): how an acceptance batch
 for an operation — a skill, a pack, a procedure — is
 designed before it is run. The recorder mechanizes the
-rows (`benchmarks/runner/skillrecord.py`); what the rows
+rows (`state/benchmarks/runner/skillrecord.py`); what the rows
 measure is judgement the skills programme's batches
 re-derived by hand, fifteen times in the #583 series
 alone: a genuine fixture rehearsed end to end before

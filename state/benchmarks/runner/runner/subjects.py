@@ -65,7 +65,7 @@ def default_work_root() -> Path:
     if env:
         return Path(env).expanduser()
     # The repo root is three levels up from this file
-    # (benchmarks/runner/runner.py); the work area lives under it.
+    # (state/benchmarks/runner/runner.py); the work area lives under it.
     return Path(__file__).resolve().parents[2] / "work"
 
 
@@ -76,7 +76,7 @@ def fail(msg: str) -> int:
 
 def run_env_dir(work_root: Path, subject_id: str) -> Path:
     """The run's own environment, where the topology declares it:
-    benchmarks/work/<subject-id>/run-env/ (README: The install
+    state/benchmarks/work/<subject-id>/run-env/ (README: The install
     topology), created by the hub at run setup."""
     return work_root / subject_id / "run-env"
 

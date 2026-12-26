@@ -195,7 +195,7 @@ version, and per member the modifications applied or
 "unmodified" — so a configured run and an unmodified run
 are never silently the same cell, and a configuration's
 effect is measured apart from the conjunction's. The
-recorder is `benchmarks/runner/packrecord.py`; the drain
+recorder is `state/benchmarks/runner/packrecord.py`; the drain
 measure runs on the fixed probe set it carries. A pack
 certification pass counts under the same discipline as any
 acceptance batch: its ground truths stand reference-run

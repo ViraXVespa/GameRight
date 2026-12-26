@@ -68,7 +68,7 @@ file_components:
 # benchmark subject trees and the sample project. script-cap
 # acquits those files of the stray rule only; its size cap and
 # duplicate-basename rule still judge them.
-stray_ok: [state/benchmarks, examples]
+stray_ok: [state, examples]
 
 # boot: an agent session on this repo opens at the agents
 # file — AGENTS.md, the chain's first link and its front

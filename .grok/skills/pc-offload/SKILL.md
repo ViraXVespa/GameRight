@@ -13,10 +13,10 @@ Load this skill once at task startup. Every local lookup runs through the `gamer
 |---|---|
 | Find which design doc or door owns a topic | `gameright look route <topic>` |
 | Cross-reference a symbol or pattern across the tree | `gameright look xref <pattern>` (see `list-xref`) |
-| List functions in a file or inspect one function body | `gameright look funcs <path>` / `gameright look func <path> <name>` (see `show-func`) |
+| Inspect one function body or list script functions | `gameright look func <path> <name>` / `gameright look scripts` (see `show-func`) |
 | Check file stats or line counts | `gameright look stat <path>` |
 | Inspect git changed files or branch state | `gameright look changed` |
-| Read session / slice logs under `_logs/` | `gameright flow session summary` |
+| Read session / run logs under `_logs/` | `gameright look summary <job>` |
 | Check design routing, code-map, roadmap, changelog | `gameright prove load-graph`, `gameright doc code-map check`, `gameright doc roadmap check`, `gameright doc changelog check` |
 
 ## What stays allowed directly

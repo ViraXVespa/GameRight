@@ -1,4 +1,4 @@
-"""benchmarks/token_usage.py maps `grok usage` onto the protocol row.
+"""state/benchmarks/token_usage.py maps `grok usage` onto the protocol row.
 
 Input stays session.inputTokens, which already includes cache
 re-reads. The headless uncached input_tokens shape is refused, and

@@ -238,7 +238,7 @@ def shell_reason(cmd: str, repo: Path | None, cwd: Path | None) -> str:
     if PY_C.search(cmd):
         return "python -c is denied. " + prefer("gameright look stat")
     if is_logs_path(cmd) and (LOG_READ.search(cmd) or LIST_CMD.search(cmd)):
-        return "Reading _logs/ is denied. " + prefer("gameright flow session summary")
+        return "Reading _logs/ is denied. " + prefer("gameright look summary")
     if LIST_CMD.search(cmd) and not LENGTH.search(cmd):
         if BARE_LIST.search(cmd.strip()):
             return "Listing the repo root is denied. " + prefer("gameright look route")
@@ -296,7 +296,7 @@ def decide(event: dict) -> tuple[str, str]:
     if name in READ_TOOLS or low_name in {"read", "read_file", "readfile"}:
         for item in input_paths(inp):
             if is_logs_path(item):
-                return "deny", "Reading _logs/ is denied. " + prefer("gameright flow session summary")
+                return "deny", "Reading _logs/ is denied. " + prefer("gameright look summary")
 
     cmd = shell_command(name, inp)
     if cmd:

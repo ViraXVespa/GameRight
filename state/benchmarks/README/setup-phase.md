@@ -23,7 +23,7 @@ recorded as one, never a silent preliminary to running cells. The
 same rule covers the attrs battery's adopted tree: the adoption is
 a standing starting state, not a step a campaign re-performs.
 Standing is a property of the machine whose work area holds the
-state (benchmarks/work/README.md): on any other machine every
+state (state/benchmarks/work/README.md): on any other machine every
 golden reads as not standing, and the fresh-setup branch below
 is the procedure — for attrs, whose adopted tree is standing
 state with no re-performance, the battery simply does not run

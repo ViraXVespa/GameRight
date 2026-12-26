@@ -185,7 +185,7 @@ interference (planted, under prove-modified).
 
 ## Recording
 
-Rows go through `benchmarks/runner/packrecord.py` into
+Rows go through `state/benchmarks/runner/packrecord.py` into
 `state/benchmarks/results/packs.jsonl`: pack runs in the three
 arms (with-pack, without-pack, singles), each naming its
 fixture, its configuration and the load record's

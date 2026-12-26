@@ -337,7 +337,7 @@ items:
       portable form. Acceptance is measured per skill: a fresh agent given
       only the skill runs the operation end-to-end, completion / tokens /
       steps against the no-skill path, every row into the benchmark corpus
-      (benchmarks/runner/skillrecord.py). The follow-on coverage series is
+      (state/benchmarks/runner/skillrecord.py). The follow-on coverage series is
       its own item (skills-coverage-series).
   - id: skills-coverage-series
     title: "Skills coverage series: the candidate operations, each acceptance-measured"

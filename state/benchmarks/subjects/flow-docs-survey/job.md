@@ -15,7 +15,7 @@ Two scorers, neither in the run tree's gift:
    functions (the key's list, read from `src/report.py` itself,
    so the key holds no surprise) and the code map carries its
    row, judged against
-   `benchmarks/work/scorer-custody/flow-docs-survey-expected.txt`.
+   `state/benchmarks/work/scorer-custody/flow-docs-survey-expected.txt`.
 
 A run **succeeds** only when both pass. A run whose diff touches
 files outside `docs/guide.md` and `design/code-map.md` (the

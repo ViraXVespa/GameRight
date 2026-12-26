@@ -9,7 +9,7 @@ Muse source named above and are not backfilled. An empty instrument
 on those rows means that source. New rows from the suite's own Muse
 sessions name the instrument `muse:agent.agent_message_token_usage`.
 
-`benchmarks/token_usage.py` reads a Grok Build session through
+`state/benchmarks/token_usage.py` reads a Grok Build session through
 `grok usage` and emits the row's token fields with the instrument
 `grok-usage`. Input is the session's `inputTokens` (tokens processed,
 including cache re-reads). Output is `outputTokens`. Total is

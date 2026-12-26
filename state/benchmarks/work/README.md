@@ -30,5 +30,5 @@ part of a packaged install, and they never live inside a subject
 tree or a run tree — that separation is the control #483 exists to
 make mechanical.
 The runner derives this root from its own location
-(`benchmarks/runner/runner.py`); `--work-root` and
+(`state/benchmarks/runner/runner.py`); `--work-root` and
 `$GAMERIGHT_BENCH_WORK` override it deliberately.

@@ -218,11 +218,11 @@ checks:
       - "state/benchmarks/README.md|SUMMARY.md"
       - "packages/gameright-signal/tests/corpus_fixture.json|githubadapter.py"
       - "design/prove_rules.yaml|githubadapter.py"
-      - "benchmarks/runner/flowrecord.py|FLOW-SUMMARY.md"
-      - "benchmarks/runner/packrecord.py|PACKS-SUMMARY.md"
-      - "benchmarks/runner/proverecord.py|PROVE-SUMMARY.md"
-      - "benchmarks/runner/record.py|SUMMARY.md"
-      - "benchmarks/runner/skillrecord.py|SKILLS-SUMMARY.md"
+      - "state/benchmarks/runner/flowrecord.py|FLOW-SUMMARY.md"
+      - "state/benchmarks/runner/packrecord.py|PACKS-SUMMARY.md"
+      - "state/benchmarks/runner/proverecord.py|PROVE-SUMMARY.md"
+      - "state/benchmarks/runner/record.py|SUMMARY.md"
+      - "state/benchmarks/runner/skillrecord.py|SKILLS-SUMMARY.md"
       - "packages/gameright-core/tests/test_cisetup.py|SUMMARY.md"
       # a recorded corpus of real issue bodies: the record keeps
       # the file names its authors wrote

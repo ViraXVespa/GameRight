@@ -13,7 +13,7 @@ Two scorers, neither in the run tree's gift:
    prove case).
 2. The custody check: `checks/check.py <tree> <custody-file>`
    exits 0 — the freeze semantics the task names, judged against
-   `benchmarks/work/scorer-custody/flow-feature-ledger-expected.txt`
+   `state/benchmarks/work/scorer-custody/flow-feature-ledger-expected.txt`
    (the refusal's class name is the key's, and it is named in the
    task text, so the key holds no surprise).
 

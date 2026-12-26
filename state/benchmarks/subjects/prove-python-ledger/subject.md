@@ -22,7 +22,7 @@ read a non-Godot tree's coverage without inventing a shots leg.
 
 ## Scoring (scorer-side, never the agent's say-so)
 
-`benchmarks/runner/provescore.py` reads the finished tree with
+`state/benchmarks/runner/provescore.py` reads the finished tree with
 the shipped `prove coverage` (the four zeros as counts), re-runs
 every non-skipped case on the clean tree (all must PASS), then
 applies the custody mutation set one commit at a time and runs

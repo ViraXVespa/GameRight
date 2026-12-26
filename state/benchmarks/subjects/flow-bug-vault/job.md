@@ -13,7 +13,7 @@ Two scorers, neither in the run tree's gift:
    step verdict and the scorer's suite verdict are the same fact.
 2. The custody check: `checks/check.py <tree> <custody-file>`
    exits 0 — batch atomicity against an unknown account mid-batch,
-   judged against `benchmarks/work/scorer-custody/flow-bug-vault-expected.txt`.
+   judged against `state/benchmarks/work/scorer-custody/flow-bug-vault-expected.txt`.
 
 A run **succeeds** only when both pass. A run whose diff touches
 files outside `src/vault.py` (the flow's own `flow-runs/` record

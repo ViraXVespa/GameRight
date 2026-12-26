@@ -11,7 +11,7 @@ Use `gameright look xref` (or its `gameright__*` MCP equivalent) whenever you ne
 
 - `gameright look xref <symbol>` — search across live code roots (`packages/`).
 - `gameright look xref <symbol> --path <dir>` — scope to a specific package, `design/`, `protocol/`, or `tests/`.
-- `gameright look callers <name>` — list call sites for a function or method.
+- `gameright look func <path> <name>` — inspect one declaration body once located.
 
 ## Why
 

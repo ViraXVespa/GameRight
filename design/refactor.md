@@ -15,7 +15,7 @@ Grok Bot uses this recipe on maintenance and refactor work; other sessions open 
 
 ## Splitting a Python module
 
-1. Inspect callers first with `gameright look xref <symbol>` and `gameright look funcs <path>`.
+1. Inspect callers first with `gameright look xref <symbol>` and `gameright look func <path> <name>`.
 2. Turn a growing module `foo.py` into a thin facade `foo.py` (or package `foo/__init__.py`) plus cohesive submodules under `foo/`.
 3. Move pure helpers and data models first; keep CLI/MCP wiring thin at the facade boundary.
 4. Run the package's unit tests and `gameright doc code-map check` once the whole cluster is in place.

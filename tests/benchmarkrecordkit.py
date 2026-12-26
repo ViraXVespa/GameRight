@@ -1,4 +1,4 @@
-"""The benchmark recorder's environment contract (benchmarks/runner/record.py).
+"""The benchmark recorder's environment contract (state/benchmarks/runner/record.py).
 
 The recorded environment must match the run's arm: WITHOUT requires a
 verified absence of both surfaces; the with arms require the CLI

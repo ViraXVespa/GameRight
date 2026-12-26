@@ -8,7 +8,7 @@ into; the run procedure never hands a session this path. The scorer
 reads the key from here when scoring attrs-boot runs.
 
 Lifted verbatim on 2026-12-13 from the published tree —
-benchmarks/subjects/attrs-boot/checks/answers.md in ViraXVespa/GameRight
+state/benchmarks/subjects/attrs-boot/checks/answers.md in ViraXVespa/GameRight
 at main 1171417 — under the owner's ruling of 2026-12-13 (permanent
 relocation to scorer-side custody, #483). The five answers below are
 the exact text that file carried.

@@ -6,4 +6,4 @@
   comprehensive benchmark subject: the benchmarks needed a
   codebase that is messy in all three dimensions at once,
   and this is one. Its subject record stands in
-  [benchmarks/subjects/microverse/subject.md](../../benchmarks/subjects/microverse/subject.md).
+  [state/benchmarks/subjects/microverse/subject.md](../../state/benchmarks/subjects/microverse/subject.md).

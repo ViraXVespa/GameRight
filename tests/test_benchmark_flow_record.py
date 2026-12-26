@@ -1,5 +1,5 @@
 """The flow benchmark recorder's validation law
-(benchmarks/runner/flowrecord.py, issue #552 S6).
+(state/benchmarks/runner/flowrecord.py, issue #552 S6).
 
 The flow corpus (design §9) is written only through the
 validating recorder, under the programme's measurement law
@@ -23,7 +23,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-# The recorder is split into benchmarks/runner/flowrecord/ (issue #1942);
+# The recorder is split into state/benchmarks/runner/flowrecord/ (issue #1942);
 # main reads RESULTS from its rows piece, which the tests redirect.
 import sys  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "state" / "benchmarks" / "runner"))
