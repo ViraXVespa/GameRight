@@ -92,3 +92,27 @@ the table against the registry so a new command cannot ship
 unclassified. The server is the surface whatever toolsets are
 installed provide: install only the generic toolsets and the
 roots are the generic groups.
+
+## The progressive door: lookup, check, protocol
+
+The demo's Build-facing MCP offered three read-only tools instead of
+one tool per command. `gameright doc mcp --progressive` serves that
+door over stdio; the full registry server above is unchanged and stays
+the default.
+
+- `lookup` reads code and docs: `action` names an existing command
+  (`func`, `xref`, `scripts`, `facade`, `scenes`, `stat`, `changed`,
+  `route`, `context`, `summary`, `output`, `about`, `code-map`, `task`),
+  and `args` holds that command's own arguments.
+- `check` runs one check: `target` names a `prove` command, `args` its
+  arguments.
+- `protocol` says what to do now: `action=now` lists the doors,
+  `door=<name>` or `job=<door.job>` prints that card, and
+  `packet target=<area>` assembles a context packet.
+
+Omitting `action` or `target` lists the choices. Every call runs the
+named command through the registry server's own dispatch, and a call
+that would write is refused, so the door is read-only whatever
+arguments it gets. A Build host starts it with
+`gameright doc mcp --progressive` as the server command. The code is
+`packages/gameright-core/src/gameright/core/progressive/`.

@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 231 commands · sha256: 2f1d3449717436c3c9f7ead47b2512479afc4a51c011a448d695c2e696ad3257
+Producer: gameright 0.3.9 · registry: 239 commands · sha256: 5096f677546c72022a5743a930bc6b74b2017c3673eb48e4ce2811df33a3259d
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -27,6 +27,7 @@ Arguments:
 - `--history` (option, str) — Comma- or space-separated paths: latest commits for each, and which changed last.
 - `--per-path` (option, int, default 5) — With --history: commits listed per path (default 5).
 - `--head` (flag) — Also print the HEAD sha and the recent log.
+- `--log-count` (option, int, default 10) — With --head: log lines shown (default 10).
 
 ### `gameright look context`
 
@@ -220,6 +221,20 @@ Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 
+### `gameright prove chunk-finish`
+
+Finish an unused-sweep chunk (restored from the demo's check chunk-finish): run the unused sweep, plus script-cap, gd-load, file-cap and code-map check when the changed set needs them, and prove unless --no-prove; a failing phase reruns once. GDScript and Python. Never commits.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--paths` (option, str, repeatable) — Chunk globs passed to the unused sweep's chunk view.
+- `--baseline` (option, str) — With --paths: chunk view saved earlier, passed to the sweep.
+- `--plan-out` (option, str) — With --paths and --chunk N: when every phase is green, write the chunk's plan block there.
+- `--chunk` (option, str) — Chunk number or label for the plan block.
+- `--base` (option, str) — Diff base for the changed set (default: origin/main, else main, else HEAD).
+- `--no-prove` (flag) — Skip prove (quick loop; the final finish includes it).
+
 ### `gameright prove classify`
 
 The CI classify derivation (issues #1399, #1734, #1966): classify a pull request's changed paths once, in the tool — the tests class from the tree's affected declaration (design/affected.yaml over the derivation's defaults), the wheels class from the package paths, and the per-package independence set from the packages' declared dependencies — and emit the verdict as GitHub outputs (tests, wheels, wheelhouse, indep) when GITHUB_OUTPUT stands in the environment, with the classification as the step summary when GITHUB_STEP_SUMMARY stands. Every doubt stands the full run: a non-pull-request event, an underivable or empty change set, or a change to the gating's own inputs. Both of a tree's workflows invoke this one derivation; no copied class lists stand in YAML.
@@ -375,6 +390,15 @@ Arguments:
 - `--no-static` (flag) — Skip the static load of every live script after the import.
 - `--godot` (option, str) — Godot binary to run (default: $GODOT_BIN, a godot on PATH, or the pinned install).
 
+### `gameright prove load-audit`
+
+Audit one Build session's reads before its first ask, from its chat_history.jsonl (restored from the demo's check load-audit): the reads by kind, which of them the session never named again, and where the slice start and route listing ran. An advisory report that ends INFO; a missing log says so and audits nothing. Reads only.
+
+Arguments:
+
+- `--session` (option, str) — Session folder holding chat_history.jsonl.
+- `--file` (option, str) — A chat_history.jsonl, named directly.
+
 ### `gameright prove load-graph`
 
 Check design/routes.yaml against the design docs: routed docs exist, design docs are routed, and the declared routes buckets (conflicts_with, boot_max, fetch_ban, boot_budgets) hold; the design/protocol indexes against the filesystem: index rows resolve, docs carry rows; and no doc declared with the index vocabulary's not-started word carries a filled-in Decided record.
@@ -425,6 +449,16 @@ Arguments:
 - `--main` (option, str) — The main-side ref the span's other count is read against (default: origin/main). The verdict does not rest on it.
 - `--timeout` (option, int, default 120) — Seconds allowed per selftest when selftests are selected (default 120).
 - `--gates` (flag) — Also run the Godot-runtime gate gd-load over the changed scripts.
+
+### `gameright prove release`
+
+Release-mode proof (restored from the demo's gate release): on a scratch copy of the tree, optionally export the configured release preset, launch Godot with the configured drive script and extra arguments, and pass only when the run exits 0, prints the expected marker and shows no script error. The caller's tree is never edited. Without Godot or config it fails plainly.
+
+Arguments:
+
+- `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
+- `--config` (option, str) — JSON config: preset, drive, args, marker, timeout.
+- `--godot` (option, str) — Godot binary (default: $GODOT_BIN, PATH, or the pinned install).
 
 ### `gameright prove script-cap`
 
@@ -494,6 +528,10 @@ Arguments:
 
 - `--root` (option, str) — Tree to check (default: the project tree the working directory is in).
 - `--limit` (option, int, default 24) — Max finding rows printed; the counts always cover all (default 24).
+- `--paths` (option, str, repeatable) — Chunk globs (repeat, or comma separated): print only the rows inside the chunk, GDScript and Python, and save the chunk view to _logs/unused-funcs/unused-chunk.json.
+- `--baseline` (option, str) — With --paths: diff the chunk's counts and rows against a chunk view saved earlier (an unused-chunk.json).
+- `--plan-out` (option, str) — With --paths and --chunk N: write or replace the chunk's marked plan block in this file.
+- `--chunk` (option, str) — Chunk number or label for the plan block markers.
 
 ### `gameright prove warnscan`
 
@@ -538,6 +576,14 @@ Arguments:
 - `--path` (option, str, repeatable) — File or folder to normalize (repeatable; default: the whole tree).
 - `--ext` (option, str, default md,py,gd) — Comma-separated suffixes to include (default md,py,gd).
 - `--dry-run` (flag) — Report what would change; write nothing.
+
+### `gameright lint hostify`
+
+Advisory hostify / := scan over live .gd under the tree's code roots (restored from the demo's lint hostify): lists SHADOW_HOST, INFER_LOAD, INFER_FAC, INFER_GET, MOTION_UNQUALIFIED, CORRUPT_NAME and HOST_TRAILING_COMMA hits. Ends INFO whatever it finds; a tree with no live .gd says so. Reads only.
+
+Arguments:
+
+- `--root` (option, str) — Tree to work in (default: the target file's project, found by walking up to project.godot).
 
 ### `gameright lint move`
 
@@ -590,6 +636,19 @@ Arguments:
 Describe the shot phase group and list its commands.
 
 Arguments: none.
+
+### `gameright shot bake`
+
+Run declared bake steps (generalized from the demo's bake camp/ground/frames/soles): a JSON config declares each step's name, command or script, arguments, inputs and outputs. Lists steps, or runs one step, a group or all; fails when a declared output was not produced or a file outside the declared outputs changed.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
+- `step` (positional, str) — The step to run.
+- `--config` (option, str) — JSON config declaring the bake steps.
+- `--step-group` (option, str) — Run every step in this group, in declared order.
+- `--all` (flag) — Run every declared step, in declared order.
+- `--list` (flag) — List the declared steps and run nothing.
 
 ### `gameright shot bake-check`
 
@@ -651,6 +710,16 @@ Arguments:
 - `--box` (option, str, required) — Region to crop: X,Y,W,H in pixels.
 - `--zoom` (option, int, default 2) — Whole-number enlargement (default 2, max 16).
 - `--out` (option, str) — Output PNG (default: <name>.crop.png beside the source).
+
+### `gameright shot curve`
+
+Playtest curve (restored from the demo's perf curve): reads run records from a SQLite playtest db and prints the floor/cycle, weapon/skill, weapon/floor and combat-affix slices plus the level-gap histogram. Table, column, stat and weapon names come from a JSON config; the db path from the config or --db. Reads only.
+
+Arguments:
+
+- `--root` (option, str) — Game repo tree to work on (default: the project tree the working directory is in).
+- `--config` (option, str) — JSON config naming the db, table, body column, field names, death values, weapon skills and combat stats.
+- `--db` (option, str) — SQLite playtest db; overrides the config's db.
 
 ### `gameright shot diff`
 
@@ -1094,6 +1163,17 @@ Arguments:
 - `--out` (option, str) — Output PNG (default: <src-stem>.keyed.png beside the source).
 - `--band` (option, int) — Edge-band width in px (default: the keyer's size-based pick).
 
+### `gameright img keytest`
+
+Golden-set keying regression against truth mattes (restored from the demo's media keytest): each truth is composited over a hard synthetic plate and keyed again, and the demo's metrics are judged against the expected-values file. --golden names the golden folder and --expect the expected-values file; --only picks names; --make-truth rewrites the truths. A missing golden folder or expectations file says so and checks nothing.
+
+Arguments:
+
+- `--golden` (option, str) — Golden folder holding truth/, sources/ and keytest_expect.json (default: the set shipped beside the img tests).
+- `--expect` (option, str) — Expected-values file (default: keytest_expect.json in the golden folder).
+- `--only` (option, str) — Comma-separated golden names.
+- `--make-truth` (flag) — Rewrite the truth mattes from the current key of the source plates.
+
 ### `gameright img matte`
 
 Inspect a keyed picture: alpha facts plus the plate-bleed halo check; bleed fails.
@@ -1164,6 +1244,15 @@ Arguments:
 - `--root` (option, str) — Game tree to work on (default: the project tree the working directory is in).
 - `--site` (option, str) — Site folder to write data/ into (default: <root>/site).
 
+### `gameright ship pages-hash`
+
+Print a stable hash of the game-affecting export inputs, so a Pages build can skip a full Godot export when it has not moved (restored from the demo's release pages-hash, generalised: the inputs are declared in design/pages-hash.toml, else project.godot, export_presets.cfg and the code roots). --out writes the hash to a stamp file. A tree with no project.godot or no inputs says so and hashes nothing.
+
+Arguments:
+
+- `--root` (option, str) — Game tree to work on (default: the project tree the working directory is in).
+- `--out` (option, str) — Optional stamp file to write the hash to.
+
 ### `gameright ship postexport`
 
 Stamp a Godot Web export: build id from the binary, cache-busted shell, notes script, and the streamed music the tree declares (ship section's music in design/routes.yaml, or --music) copied in; a tree that declares no music stamps without it.
@@ -1229,6 +1318,7 @@ Serve the command registry as an MCP server over stdio: every command as a tool,
 Arguments:
 
 - `--write` (flag) — Allow write commands; without it the server is read-only and write commands refuse plainly.
+- `--progressive` (flag) — Serve the Build-facing progressive door instead: three read-only tools, lookup, check and protocol, each running an existing command. Always read-only.
 
 ### `gameright doc mcp-fresh`
 
@@ -1278,7 +1368,7 @@ Arguments:
 
 ### `gameright doc patch`
 
-Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply.
+Bounded, idempotent doc edits: replace, ensure-line, set-read-when, write, replace-file, apply, check.
 
 Arguments:
 
@@ -1366,13 +1456,13 @@ Arguments:
 
 ### `gameright doc task`
 
-Shared task files in design/tasks/: list, show, new, update, done, index, check.
+Shared task files in design/tasks/: list, show, new, update, done, compact, index, check.
 
 Arguments:
 
 - `action` (positional, str) — What to do with the tree's task files.
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
-- `--id` (option, str) — Task id (file name without .md): show/new/update/done.
+- `--id` (option, str) — Task id (file name without .md): show/new/update/done/compact.
 - `--owner` (option, str) — Task owner (new), or the owner to list (list). Any lowercase kebab name; a tree can declare its owners as task_owners in design/routes.yaml.
 - `--title` (option, str) — One-line title (new).
 - `--status` (option, str) — New status (update).
@@ -1387,7 +1477,7 @@ Arguments:
 
 ### `gameright doc tunable`
 
-The numbers layer in design/tunables*.md: get, set, add, list, diff single rows.
+The numbers layer in design/tunables*.md: get, set, add, list, diff, range single rows.
 
 Arguments:
 
@@ -1398,7 +1488,10 @@ Arguments:
 - `--after` (option, str) — Existing key: the new row goes below its row (add).
 - `--system` (option, str) — Read only this system's file (default: every design/tunables*.md file). The vocabulary is the tree's own files: design/tunables.md is 'main', design/tunables-<name>.md is '<name>'.
 - `--verbose` (flag) — With get: every matching row with all its fields.
-- `--dry-run` (flag) — Report what would change; write nothing (set/add).
+- `--min` (option, str) — Range minimum (range).
+- `--max` (option, str) — Range maximum (range).
+- `--step` (option, str) — Range step, optional (range).
+- `--dry-run` (flag) — Report what would change; write nothing (set/add/range).
 
 ## setup — Set up a tree: generated wiring that puts the tools' checks to work.
 

@@ -55,3 +55,16 @@ gameright img remap generated.png --out plate.png
 gameright img matte sprite.keyed.png
 gameright img compare before.png after.png --max-ratio 0.02
 ```
+
+## Golden-set keying check: `gameright img keytest`
+
+Restored from the demo's `media keytest`. Each truth matte in a golden
+folder is composited over a hard synthetic plate and keyed again, and
+the demo's metrics are judged against an expected-values file. The
+golden folder (`--golden DIR`, holding `truth/`, `sources/` and
+`keytest_expect.json`) and the expected-values file (`--expect FILE`)
+can be named by the caller; by default the golden set beside the img
+tests is used. `--only` picks names, and `--make-truth` rewrites the
+truths from the current key of the source plates. A missing golden
+folder, truth, source plate or expectations file says so plainly and
+checks nothing.

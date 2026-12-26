@@ -43,3 +43,28 @@ bridges to:
   configuration are documented in the
   [package README](../../packages/gameright-godot/README.md),
   which is the kit's home documentation.
+
+## Unused-sweep chunks: `prove unused --paths` and `prove chunk-finish`
+
+The demo's chunk flags on lint unused return on `gameright prove unused`,
+for GDScript and Python alike:
+
+- `--paths GLOB...` prints only the rows inside the chunk (a bare folder
+  means everything under it) and saves the chunk view to
+  `_logs/unused-funcs/unused-chunk.json`.
+- `--baseline FILE` diffs the chunk's counts and rows against a chunk
+  view saved earlier. A missing baseline fails plainly.
+- `--plan-out FILE --chunk N` writes or replaces the chunk's marked plan
+  block in FILE.
+
+`--baseline` and `--plan-out` need `--paths`; `--plan-out` also needs
+`--chunk N`.
+
+`gameright prove chunk-finish` (the demo's check chunk-finish) finishes a
+chunk: it runs the sweep, adds script-cap and gd-load when live GDScript
+changed, file-cap when Python changed, and code-map check when scripts or
+packages changed, then runs prove unless `--no-prove`. The changed set is
+the diff from `--base` (default `origin/main`) plus untracked files. A
+failing phase reruns once before it counts. With `--plan-out`, `--paths`
+and `--chunk N`, the plan block is written only when every phase is
+green. It never commits.
