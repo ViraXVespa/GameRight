@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/routegen.py"
+  },
+  "after": [
+    "494f4083190f640083416d2bd93baab84790e2a4acc91413246004564e0894d5",
+    "cd0589ce92741d5bd70b688657246a021749cb30c8c1bf6e2c1120008a782a10"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/routegen.py",
+    "bytes": 44219,
+    "raises": [
+      {
+        "from": null,
+        "to": 44219,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

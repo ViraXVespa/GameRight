@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "3733e86fcf908d5eb8fdaae5df5bb107d5a6099e7994d59786ea69141784ad05",
+    "f57d7cb7b1fe221c0b559de805d755a04de28b4905e90cd469306a755ad97c05"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3525560,
+    "raises": [
+      {
+        "from": null,
+        "to": 3520811,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 3525560,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

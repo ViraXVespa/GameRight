@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_departure.py"
+  },
+  "after": [
+    "85faf5261816360ba9143bb4175ada15f40351572da9da9af56dd2b2b13f71f4",
+    "d4c9ddc377c58ebcb76a1f93d5286d0769f8ff6189a45e02265932133f089039"
+  ],
+  "entry": null
+}
