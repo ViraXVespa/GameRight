@@ -81,3 +81,13 @@ reason = "an actor over the repo's pull requests on a schedule and check-suite e
 file = ".github/workflows/publish.yml"
 kind = "manual act"
 reason = "the release publish act, workflow_dispatch only: a hand-invoked act over the distributions, standing outside every trigger class the generated set carries."
+
+[[remainder]]
+file = ".github/workflows/gameright-pr-sweep.yml"
+kind = "scheduled actor"
+reason = "the PR-verification sweep's workflow (issue #1128): generated once by `gameright setup ci` and owned thereafter — an actor over the repo's pull requests on a schedule and manual dispatch, not a check on a change, standing outside the generated set."
+
+[[remainder]]
+file = ".github/workflows/gameright-claims-sweep.yml"
+kind = "scheduled actor"
+reason = "the claims sweep's workflow (issue #1147): generated once by `gameright setup ci` and owned thereafter — an actor over the board's claims on a schedule and manual dispatch, not a check on a change, standing outside the generated set."

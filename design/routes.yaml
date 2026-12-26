@@ -41,8 +41,8 @@ code_roots: [packages]
 # completion stream (issue #887). Each package is a subsystem
 # whose growth is judged as a whole: a component carries no limit
 # of its own — its budget is the total banked for it in
-# design/file-cap-baseline.json, under the baseline's raise
-# discipline.
+# state/baseline-records/file-cap-baseline/, under the
+# baseline's raise discipline.
 file_components:
   core:
     paths: [packages/gameright-core/*]
