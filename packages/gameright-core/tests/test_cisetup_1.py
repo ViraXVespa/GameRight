@@ -49,8 +49,14 @@ class SurfaceDetectionTests(unittest.TestCase, SurfaceDetection_part2):
         # the surface stands without it, and it alone (an
         # adopter's tree, a stray generated/ folder) earns
         # nothing.
+        # Since issue #1811 the generator's committed surfaces
+        # are the catalog and the job index together; detection
+        # still keys on the catalog and the generator's source,
+        # so the index stands in the fixture as furniture —
+        # present in the tree, earning nothing itself.
         markers = {
             "generated/catalog.md": "# Command catalog\n",
+            "generated/jobs.md": "# Job index\n",
             "generated/mcp_tools.json": "{}\n",
             "packages/gameright-core/src/gameright/core/generate/__init__.py": "# gen\n",
         }

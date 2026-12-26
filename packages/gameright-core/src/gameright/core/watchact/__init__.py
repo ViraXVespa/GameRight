@@ -15,7 +15,8 @@ system to reconcile the PR itself:
   recomputation is judged against the union of the two
   landings' recorded claims;
 - resolve a conflict on the registry surfaces
-  (``generated/catalog.md``, ``generated/mcp_tools.json``)
+  (``generated/catalog.md``, ``generated/jobs.md``,
+  ``generated/mcp_tools.json``)
   by regenerating them from the merged tree's own code,
   through the same tree-code regeneration the auto-render
   runs on the landed tree (issue #732): a derived conflict

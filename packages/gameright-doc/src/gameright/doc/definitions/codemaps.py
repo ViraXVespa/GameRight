@@ -29,7 +29,7 @@ def register_code_map(registry: Registry) -> None:
                 Arg(
                     "action",
                     kind="positional",
-                    help="What to do: diff live scripts against the map (check; a stale map is named as the landing sync's input, not a failure — a duplicate still fails), print one row (row), patch one row (patch), reconcile the map's ticks with the live tree mechanically (sync; the landing regeneration — a missing tick is removed, an unmapped file joins its folder's owner row, duplicates and ownerless files stand named for a decision), or print a coverage checklist (sweep).",
+                    help="What to do: diff live scripts against the map (check; a stale map is named as the landing sync's input, not a failure — a duplicate still fails, and so does a file in a folder two rows claim, with the rows named), print one row (row), patch one row (patch), reconcile the map's ticks with the live tree mechanically (sync; the landing regeneration — a missing tick is removed, an unmapped file joins its folder's owner row, duplicates and ownerless files stand named for a decision), or print a coverage checklist (sweep).",
                     choices=("check", "row", "patch", "sync", "sweep"),
                 ),
                 root_arg,

@@ -132,7 +132,7 @@ class CurrencyTests(unittest.TestCase):
             root = Path(tmp)
             self.assertEqual(
                 sorted(generate.stale_files(root, load_registry())),
-                [generate.CATALOG_FILE, generate.MCP_FILE],
+                sorted(generate.REGISTRY_FILES),
             )
             generate.write_all(root, load_registry())
             self.assertEqual(generate.stale_files(root, load_registry()), [])

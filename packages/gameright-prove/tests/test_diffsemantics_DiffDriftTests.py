@@ -157,6 +157,10 @@ class DiffDriftTests(DiffRepoTests):
         # surviving file, and the read passes; a neighbouring
         # non-surface deletion in the same tree still fails
         # (test_deleted_path_still_named_fails).
+        # Judged under issue #1811: the registry surface's
+        # committed outputs are now the catalogue and the job
+        # index; the witness here stays the unversioned
+        # instance, whose standing that change did not move.
         write(self.root, "generated/catalog.md", "# Command catalog\n")
         write(self.root, "generated/mcp_tools.json", "{}\n")
         write(

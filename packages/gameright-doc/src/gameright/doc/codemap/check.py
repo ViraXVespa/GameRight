@@ -38,6 +38,33 @@ def unplaceable_scripts(
     return out
 
 
+def ambiguous_scripts(
+    rows: list[Row], unmapped: list[str]
+) -> list[tuple[str, list[str]]]:
+    """The unmapped scripts the landing sync cannot place either:
+    their folder is claimed by more than one row (the same
+    candidate computation codemapsync's plan makes), so which row
+    owns the file is a decision, and the sync leaves the script
+    standing with the rows named ("the owner is a decision").
+    The check fails these too (issue #2021), as it fails a
+    duplicate: a decision the sync cannot take is named here,
+    before it lands — calling it a regeneration note instead
+    certified a placement the machinery never makes, and the
+    file stood unmapped landing after landing."""
+    per_row = {row.index: listed_file_paths([row]) for row in rows}
+    out: list[tuple[str, list[str]]] = []
+    for script in unmapped:
+        parent = _parent(posix(script))
+        candidates = [
+            row.system
+            for row in rows
+            if any(_parent(p) == parent for p in per_row[row.index])
+        ]
+        if len(candidates) > 1:
+            out.append((script, candidates))
+    return out
+
+
 def build_cm_check(root: Path) -> Found:
     """Judge a tree's CM- codemap (issue #1473): the
     design/codemap.md table in its own grammar — row shape,
@@ -139,6 +166,7 @@ def build_check(root: Path) -> Found:
     scripts = live_code(root, roots)
     unmapped, missing, dupes = _coverage(rows, scripts, root)
     unplaceable = unplaceable_scripts(rows, unmapped, roots)
+    ambiguous = ambiguous_scripts(rows, unmapped)
     mapped = len(scripts) - len(unmapped)
     roots_label = ", ".join(r + "/" for r in roots)
     lines = [
@@ -152,21 +180,31 @@ def build_check(root: Path) -> Found:
     lines += [f"UNMAPPED {s}" for s in unmapped]
     lines += [f"MISSING {p}" for p in missing]
     lines += [f"DUPLICATE {s} rows={' | '.join(owners)}" for s, owners in dupes.items()]
-    # UNMAPPED in a claimed folder and MISSING are derived from
-    # the tree, so they are the landing regeneration's input,
-    # named here as notes — never this check's failure (issue
-    # #734). A DUPLICATE is a decision the sync cannot take, so
-    # it still fails, with its remedy. An UNMAPPED script in a
-    # folder no row claims is the same species — the sync leaves
-    # it standing, its row authored, not derived — so it fails
-    # too (issue #1007): a whole system the map does not name
-    # must stand in a landing's way here, not pass as a note
-    # forever.
-    failed = bool(dupes) or bool(unplaceable)
-    if (unmapped and len(unplaceable) < len(unmapped)) or missing:
+    lines += [
+        f"AMBIGUOUS {s} rows={' | '.join(owners)}"
+        for s, owners in ambiguous
+    ]
+    # UNMAPPED in a folder exactly one row claims and MISSING
+    # are derived from the tree, so they are the landing
+    # regeneration's input, named here as notes — never this
+    # check's failure (issue #734). A DUPLICATE is a decision
+    # the sync cannot take, so it still fails, with its remedy.
+    # An UNMAPPED script in a folder no row claims is the same
+    # species — the sync leaves it standing, its row authored,
+    # not derived — so it fails too (issue #1007): a whole
+    # system the map does not name must stand in a landing's
+    # way here, not pass as a note forever. An UNMAPPED script
+    # in a folder more than one row claims is the same species
+    # again (issue #2021) — the sync leaves it standing with
+    # the rows named, so it fails here with the rows named,
+    # not as a note certifying a placement that never happens.
+    failed = bool(dupes) or bool(unplaceable) or bool(ambiguous)
+    not_derivable = {s for s in unplaceable} | {s for s, _o in ambiguous}
+    derivable = [s for s in unmapped if s not in not_derivable]
+    if derivable or missing:
         lines.append(
-            "note: the UNMAPPED lines above whose folder a row "
-            "claims, and the MISSING lines, are regeneration "
+            "note: the UNMAPPED lines above whose folder exactly "
+            "one row claims, and the MISSING lines, are regeneration "
             "notes, not failures — the map's tick coverage "
             "derives from the tree, and the landing sync "
             "(`gameright doc code-map sync`, run at landing by the "
@@ -191,6 +229,16 @@ def build_check(root: Path) -> Found:
             "owns the file is a decision the landing sync leaves "
             "standing, so it is named here, before it lands"
         )
+    if ambiguous:
+        lines.append(
+            "next: AMBIGUOUS -> the "
+            f"{len(ambiguous)} script(s) above sit in folders "
+            "claimed by more than one row (the rows are named on "
+            "their AMBIGUOUS lines) — the landing sync leaves "
+            "them standing because which row owns the file is a "
+            "decision, so place each one with `code-map patch` "
+            "into its owning row, before it lands"
+        )
     fields = {
         "action": "check",
         "rows": len(rows),
@@ -198,6 +246,7 @@ def build_check(root: Path) -> Found:
         "mapped": mapped,
         "unmapped": len(unmapped),
         "unplaceable": len(unplaceable),
+        "ambiguous": len(ambiguous),
         "missing": len(missing),
         "duplicate": len(dupes),
         "roots": ",".join(roots),

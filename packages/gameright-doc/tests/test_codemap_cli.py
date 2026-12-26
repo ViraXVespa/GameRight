@@ -73,6 +73,18 @@ class CliTests(TreeCase):
         self.assertIn("action=check", lines[-1])
 
     def test_check_dispatch_passes_on_unmapped_with_the_note(self):
+        # The kit map's scripts/ is claimed by Alpha and Beta
+        # both — a stray there is issue #2021's ambiguous case
+        # and fails. Narrow Beta to its subfolder so scripts/
+        # has exactly one claimant and the stray is the
+        # regeneration note this test exists for.
+        (self.root / "design" / "code-map.md").write_text(
+            MAP.replace(
+                "`scripts/beta.gd`, `scripts/beta/` (`scripts/beta/beta_run.gd`)",
+                "`scripts/beta/beta_run.gd`",
+            ),
+            encoding="utf-8",
+        )
         (self.root / "scripts" / "stray.gd").write_text("extends Node\n", encoding="utf-8")
         code, lines = self.run_cli(["doc", "code-map", "check", "--root", str(self.root)])
         self.assertEqual(code, 0)

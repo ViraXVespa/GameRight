@@ -26,8 +26,7 @@ BASELINE_CHECKS = {
 # tree, never adjudicated and never flagged — derived
 # content carries no decisions (issue #731).
 REGISTRY_SURFACES = {
-    "generated/" + generate.MCP_FILE,
-    "generated/" + generate.CATALOG_FILE,
+    "generated/" + name for name in generate.REGISTRY_FILES
 }
 
 
