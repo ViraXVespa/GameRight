@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py"
+  },
+  "after": [
+    "2a482e85f82233e7a583fda8c568cfb7f1448849d4f8c9f82688d979d9ae76f8"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/journal_postgres.py",
+    "bytes": 39314,
+    "raises": [
+      {
+        "from": null,
+        "to": 39314,
+        "reason": "Split first 25 oversized signal test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

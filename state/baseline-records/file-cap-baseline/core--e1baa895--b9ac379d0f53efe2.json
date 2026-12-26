@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "6c880c221a6d43b49beacf0497f9bec1a43ff0a48adff65bd0d6bbd2533d8a39"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5988289,
+    "raises": [
+      {
+        "from": null,
+        "to": 5988289,
+        "reason": "Split first 25 oversized signal test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

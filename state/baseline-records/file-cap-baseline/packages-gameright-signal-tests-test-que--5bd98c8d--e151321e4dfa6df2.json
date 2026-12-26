@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_queue_adapter.py"
+  },
+  "after": [
+    "3180c62590e2b30b19f72fc22c7a1bd8756bf25cd12c33928a54f237e0ed45a4",
+    "38f413fb1ea7b3bab86a80b6f25b9c9af8c3a30188669a7cb945aa3d35afa219"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_queue_adapter.py",
+    "bytes": 42010,
+    "raises": [
+      {
+        "from": null,
+        "to": 42010,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 42010,
+        "reason": "Split first 25 oversized signal test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

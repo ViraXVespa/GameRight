@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py"
+  },
+  "after": [
+    "2b98737d4adb5f65bd5607df16000d0b01462b3e4ac09c081361f5f43d30c0c8",
+    "5028f1f1a819b5b6af818c98745ca3b8395fbb085e7d54f8430d3925cee2bb01"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py",
+    "bytes": 13348,
+    "raises": [
+      {
+        "from": null,
+        "to": 11387,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 11387,
+        "to": 13348,
+        "reason": "Restore missing demo tools",
+        "issue": "#1942"
+      },
+      {
+        "from": 11387,
+        "to": 13348,
+        "reason": "Split remaining benchmarks, root tests, and tools under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
