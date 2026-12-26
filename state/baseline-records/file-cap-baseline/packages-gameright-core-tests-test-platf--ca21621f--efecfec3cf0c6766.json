@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_platformfact.py"
+  },
+  "after": [
+    "26924e4012783b47f73f818f9ab24e75f0d1f3b75fc90120903d3abf0a195c8d"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_platformfact.py",
+    "bytes": 12674,
+    "raises": [
+      {
+        "from": null,
+        "to": 12674,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

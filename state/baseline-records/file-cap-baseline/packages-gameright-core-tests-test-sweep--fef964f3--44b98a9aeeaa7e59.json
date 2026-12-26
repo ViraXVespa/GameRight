@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_sweepretire.py"
+  },
+  "after": [
+    "1d320c6f8c0bf1da670d3a505b56f6c01324bc58a59b36a2edff8abdace44892"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_sweepretire.py",
+    "bytes": 14970,
+    "raises": [
+      {
+        "from": null,
+        "to": 14970,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

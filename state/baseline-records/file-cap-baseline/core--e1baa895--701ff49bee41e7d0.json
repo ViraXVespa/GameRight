@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "45cb1a37c691ff43d3e46ad70b814603b9768d6465a07e303fd6abf33a33f632"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 6000502,
+    "raises": [
+      {
+        "from": null,
+        "to": 5988289,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": 5988289,
+        "to": 6000502,
+        "reason": "Re-derive baselines after #1999 merge",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

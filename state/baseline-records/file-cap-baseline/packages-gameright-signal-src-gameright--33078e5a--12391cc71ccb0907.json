@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/typedstore.py"
+  },
+  "after": [
+    "db1890a7790e5f42feb7e97188eb9acfe9ec4a7d01e5c5a01ab7ba2d592b617d"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/typedstore.py",
+    "bytes": 28311,
+    "raises": [
+      {
+        "from": null,
+        "to": 28311,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
