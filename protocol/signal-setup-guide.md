@@ -39,3 +39,4 @@ exists; here you are creating the deployment.
 | [step-7-see-it-on-the-page.md](signal-setup-guide/step-7-see-it-on-the-page.md) | Step 7 — See it on the page |
 | [optional-the-webhook-for-live-github-intake.md](signal-setup-guide/optional-the-webhook-for-live-github-intake.md) | Optional — the webhook, for live GitHub intake |
 | [keeping-it-and-where-things-stand.md](signal-setup-guide/keeping-it-and-where-things-stand.md) | Keeping it, and where things stand |
+| [landing-a-schema-change-the-adoption-course.md](signal-setup-guide/landing-a-schema-change-the-adoption-course.md) | Landing a schema change — the adoption course |

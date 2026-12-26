@@ -27,3 +27,4 @@ reconciler that judges the form stands in
 | [grouping-stands-in-the-milestone-field.md](filing/grouping-stands-in-the-milestone-field.md) | Grouping stands in the milestone field |
 | [the-prose-substitutes-and-what-flags-them.md](filing/the-prose-substitutes-and-what-flags-them.md) | The prose substitutes, and what flags them |
 | [the-acceptance-head.md](filing/the-acceptance-head.md) | The Acceptance head |
+| [severity-and-priority-are-weighed-separately.md](filing/severity-and-priority-are-weighed-separately.md) | Severity and priority are weighed separately |
