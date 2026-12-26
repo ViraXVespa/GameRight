@@ -5,9 +5,9 @@ movement suite, \u00a79), snapshot_from_state (the plain-dict
 builder both sources share), and LiveQueueSource (one SSH read
 of the real queue on the GPU host).
 
-Split from queue_adapter.py at its own joints; the read
+Split from queue_adapter/ at its own joints; the read
 model stands in queue_model/ and the differ in
-queue_adapter.py, whose docstring carries the adapter's
+queue_adapter/, whose docstring carries the adapter's
 stated forms whole.
 """
 from __future__ import annotations
