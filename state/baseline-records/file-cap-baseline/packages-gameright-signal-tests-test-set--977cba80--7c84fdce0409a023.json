@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_setup_publish.py"
+  },
+  "after": [
+    "0dbf0d82d3d2d142a372bacddd0bb607fb9d615e659b1e289375de66130f424a",
+    "eb3ef668ea9efdb07ed7ba1a6a7a620fbbd346f9d639c3120751e5207af7c314"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_setup_publish.py",
+    "bytes": 12463,
+    "raises": [
+      {
+        "from": null,
+        "to": 12463,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 12463,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

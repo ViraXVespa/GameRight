@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_posture.py"
+  },
+  "after": [
+    "a446f01abb0b4dd2139292f9bc0d939346063c991a9199d6b785a2d8dbc87bf7",
+    "e14e6813058209341e2752b9e66500f2b57d66056df60385e1d0fe0466240ebb"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_posture.py",
+    "bytes": 11197,
+    "raises": [
+      {
+        "from": null,
+        "to": 11197,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 11197,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

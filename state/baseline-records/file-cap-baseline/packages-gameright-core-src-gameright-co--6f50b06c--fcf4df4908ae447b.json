@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/setupproof.py"
+  },
+  "after": [
+    "cb4e28f7cb648700bd2d681c6da24e711e9e34dffc68854932e4815cd59e21af",
+    "d5ab24b01f1b6e2011a6e6f0a544d470b0ee1771a099b06eec61a6ed90a13ada"
+  ],
+  "entry": null
+}

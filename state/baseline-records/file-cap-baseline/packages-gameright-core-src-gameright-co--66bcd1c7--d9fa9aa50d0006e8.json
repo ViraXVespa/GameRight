@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/routegen.py"
+  },
+  "after": [
+    "4369f99a6d909a1766ed281074036e1c8761b93c2193210d26f0f378373970cf"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/routegen.py",
+    "bytes": 44219,
+    "raises": [
+      {
+        "from": null,
+        "to": 44219,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

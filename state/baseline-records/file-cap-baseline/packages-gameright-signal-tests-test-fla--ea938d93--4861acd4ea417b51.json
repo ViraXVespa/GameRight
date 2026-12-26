@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_flagemit.py"
+  },
+  "after": [
+    "afa62d3e2add7b75c23b3c836c0a0f049e74648d22b1938c0b598c70817b0046"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_flagemit.py",
+    "bytes": 15448,
+    "raises": [
+      {
+        "from": null,
+        "to": 15448,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

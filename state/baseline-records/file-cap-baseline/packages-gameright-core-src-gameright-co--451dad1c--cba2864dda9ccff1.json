@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/flowrun.py"
+  },
+  "after": [
+    "02ec55f5539c35439db5a1ce8aae02c2131d4e30e40762da016a7b0d4519be54",
+    "1ffa62a50808ef9f5482d6456a7f2eb064e5800827d0d9b00ae1fbe6e218b836"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/flowrun.py",
+    "bytes": 43247,
+    "raises": [
+      {
+        "from": null,
+        "to": 43247,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 43247,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

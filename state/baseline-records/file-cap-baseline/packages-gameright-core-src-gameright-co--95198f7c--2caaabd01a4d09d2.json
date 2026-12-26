@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/registry.py"
+  },
+  "after": [
+    "9a86c9f46df4e80afbff3b05cd0ebaac9e3f32b16293e36f6aa1430e9f69a42a",
+    "f8ca5fe15c3909f02c82769548d92a6ab87e190eb9411c6de754536b2747bd69"
+  ],
+  "entry": null
+}
