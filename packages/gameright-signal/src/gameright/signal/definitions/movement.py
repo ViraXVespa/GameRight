@@ -1,0 +1,87 @@
+from __future__ import annotations
+from gameright.core.registry import Arg, Command, Registry
+from .standup import _cmd
+
+
+def _register_2(registry: Registry) -> None:
+    registry.register(_cmd(
+        "emit",
+        "The dispatch/finish wrapper: append one worker emission record to a deployment's emissions file, for the runtime adapter's intake.",
+        "emit_cmd",
+        args=(
+            Arg("kind", kind="positional", help="started | finished | flag-stopped | flag-cleared — the wrapper act being reported."),
+            Arg("worker", help="The worker's id."),
+            Arg("issue", help="The work's anchor, e.g. GameRight#951 (carried as the record's issue_ref)."),
+            Arg("desk", help="The emitting desk's board name (the envelope's sub_contact)."),
+            Arg("line", help="The worker's own viewer line: plain language, at most 15 words, required — refused without one, never trimmed."),
+            Arg("label", help="The worker's work label, its own words for the work in its hands (started only)."),
+            Arg("phase", help="The worker's GUIP phase, stated by the worker itself: gather | understand | implement | prove (issue #1079)."),
+            Arg("door", help="The worker's door: a door of the carried map (design/routes.yaml) — the door the work's address resolves to — stated as the door's name or as the door.job address the work was dispatched under; the wrapper resolves it against the standing tree's map and carries the door alone (issues #1157, #1229)."),
+            Arg("parent", help="The worker that spawned this one, where the record knows it."),
+            Arg("readonly", kind="flag", help="The worker's read-only standing (started only): a read/measure/report-only worker, excluded from the pool-staffing comparison's counted set (issue #1453)."),
+            Arg("proof", help="The finish's proof reference (finished only)."),
+            Arg("species", help="The flag's species (flag-stopped only, issue #1693): review-checkpoint | approval — the kind of stop the flag made, never the notice's text or the flagged content."),
+            Arg("act-blocked", help="The act the flag blocked, in plain words (flag-stopped only): the read, the push, the install it stopped."),
+            Arg("tree", help="The tree the stopped seat stood in (flag-stopped only)."),
+            Arg("clearance", help="The clearance's form (flag-cleared only, issue #1693): author-word | re-seat | review-pass."),
+            Arg("started-at", type="float", help="The start's epoch moment (finished: the start it closes; default: now)."),
+            Arg("finished-at", type="float", help="The finish's epoch moment (finished only; default: now)."),
+            Arg("file", help="The emissions file to append to."),
+            Arg("deployment", help="Deployment directory (the emissions file is its emissions.jsonl)."),
+            Arg("root", help="The tree whose carried map (design/routes.yaml) the stated door resolves against (default: the nearest tree carrying the map over the working directory)."),
+        ),
+    ))
+    registry.register(_cmd(
+        "tail",
+        "Read the journal: events in order, dead letters named, the chain verified.",
+        "tail_cmd",
+        args=(
+            Arg("deployment", help="Deployment directory."),
+            Arg("journal", help="Journal path (without --deployment)."),
+            Arg("from-seq", type="int", default=1, help="First sequence to read (default 1)."),
+            Arg("limit", type="int", default=50, help="Max events to print (default 50)."),
+        ),
+    ))
+    registry.register(_cmd(
+        "adapter",
+        "One cycle of a surface's Surface Adapter process (issue #1723): poll the surface's input into the journal through its drivers, and print the notices its realization derives from the cycle's own events.",
+        "adapter_cmd",
+        args=(
+            Arg("surface", default="muse", help="The surface whose Adapter runs (default muse). A surface is added by registering its drivers, never by forking the app."),
+            Arg("root", help="The surface's input root (the driver's default if unnamed; for Muse, the agents root)."),
+            Arg("journal", help="Journal path to append the cycle's events to (without one, events are derived, not appended)."),
+            Arg("state", help="Cursor state file, kept across cycles and restarts."),
+        ),
+    ))
+    registry.register(_cmd(
+        "worktrees",
+        "The worktree assignment pool's fill (issues #1731, #1958): prepared worktrees standing in the domain layer's worktree_queue for the assignment draw to take — prepare a repo's pool to its configured size, release a taken tree by the reset act, run one cycle (reap the takes whose Job stands finished, stand the pool back up), or list the queue's standing rows, never git's registry. The assignment itself is the draw's act (the assignment act, issue #1766), not this command's.",
+        "worktrees_cmd",
+        args=(
+            Arg("action", kind="positional", default="list", help="The act: prepare | release | cycle | list (default list)."),
+            Arg("repo", help="The repo whose pool the act serves, in the domain's full name (owner/name; every act but list names one)."),
+            Arg("worker", help="The worker whose taken tree a release returns (release; the path names it instead when the worker is unnamed)."),
+            Arg("path", help="The tree a release returns (release)."),
+            Arg("config", help="Pool config file (JSON: repos -> clone, pool_root, size). Without one, the standing shape: every repo cloned at the workspace root pools under worktrees/<repo>."),
+            Arg("workspace", help="Workspace root the default config shape reads (default ~/workspace)."),
+            Arg("size", type="int", help="The named repo's standing pool size, overriding the config for this act."),
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
+        ),
+    ))
+    registry.register(_cmd(
+        "census",
+        "The lost-waits census over the named repos' live boards.",
+        "census_cmd",
+        args=(Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo."),),
+    ))
+    registry.register(_cmd(
+        "privacy",
+        "Derive the per-repo privacy marks from GitHub (issue #1471): read each repo's own visibility and write the marks file the serve layer censors private repos by — the census rhythm's refresh act, never a hand-kept list.",
+        "privacy_cmd",
+        args=(
+            Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo (without --deployment)."),
+            Arg("deployment", help="Deployment directory: the repos are its config's own, and the marks file lands beside it under its standing name."),
+            Arg("out", help="The marks file to write (default with --deployment: privacy-marks.json beside it)."),
+        ),
+    ))

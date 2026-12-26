@@ -35,7 +35,7 @@ def board_reconcile_cmd(ctx) -> tuple[str, dict]:
     the named repos' boards, compute the reconcile set and the
     flag set, and report them. Under --apply the reconcile set
     is acted and the flags posted — the separate, stated
-    act boardstate.py states. Under --apply with a journal
+    act boardstate/ states. Under --apply with a journal
     named (--deployment or --journal), the run also emits its
     flags into the journal as events and routes their signals
     (issue #1183, flagemit.py's stated form): emission is an
