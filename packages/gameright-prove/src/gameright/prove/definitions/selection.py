@@ -63,3 +63,18 @@ def register_selection(registry: Registry) -> None:
             ),
         )
     )
+
+
+def register_load_audit(registry: Registry) -> None:
+    registry.register(
+        Command(
+            name="load-audit",
+            group="prove",
+            help="Audit one Build session's reads before its first ask, from its chat_history.jsonl (restored from the demo's check load-audit): the reads by kind, which of them the session never named again, and where the slice start and route listing ran. An advisory report that ends INFO; a missing log says so and audits nothing. Reads only.",
+            handler="gameright.prove.loadaudit:load_audit_cmd",
+            args=(
+                Arg("session", help="Session folder holding chat_history.jsonl."),
+                Arg("file", help="A chat_history.jsonl, named directly."),
+            ),
+        )
+    )

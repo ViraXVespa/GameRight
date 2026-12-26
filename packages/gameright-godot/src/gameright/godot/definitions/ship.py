@@ -91,4 +91,17 @@ def register(registry: Registry) -> None:
         )
     )
 
+    registry.register(
+        Command(
+            name="pages-hash",
+            group="ship",
+            help="Print a stable hash of the game-affecting export inputs, so a Pages build can skip a full Godot export when it has not moved (restored from the demo's release pages-hash, generalised: the inputs are declared in design/pages-hash.toml, else project.godot, export_presets.cfg and the code roots). --out writes the hash to a stamp file. A tree with no project.godot or no inputs says so and hashes nothing.",
+            handler="gameright.godot.ship.pageshash:pages_hash_cmd",
+            args=(
+                ship_root_arg,
+                Arg("out", help="Optional stamp file to write the hash to."),
+            ),
+        )
+    )
+
     register_about(registry, "ship")
