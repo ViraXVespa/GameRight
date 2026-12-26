@@ -35,8 +35,8 @@ command id — ``"read"``, ``"write"``, or a predicate over the call's
 arguments for the commands whose action/flag arguments decide (a
 ``doc changelog check`` reads; an ``assemble`` writes). A command with
 no rule — a third-party toolset this table predates — is treated as
-writing: the safe direction for a read-only default. A test in
-``tests/test_mcp.py`` pins the table against the full registry, so a
+writing: the safe direction for a read-only default. The MCP test suite
+pins the table against the full registry, so a
 new built-in command cannot ship unclassified.
 
 Deriving the table from registry metadata was evaluated (issue

@@ -57,7 +57,7 @@ transcribe by hand, printed by the command instead.
 
 The closing set follows the tree's scenario (issue
 #556): the profile recorded in SETUP_NOTES.md's
-``gameright-scenario`` block (scenarioprofile.py). The
+``gameright-scenario`` block (scenarioprofile/). The
 shared profile's set adds the coordination verification
 steps — ``status claims-check``, ``status
 decisions-check``, ``status gates-check`` — as EXCLUDED

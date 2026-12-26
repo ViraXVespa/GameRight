@@ -35,7 +35,7 @@ def _gated_job(
     reads the guard tool's verdict, the not-touched step
     reports the skip, and every later step (the setup
     prefix, the check) carries the gate's condition. A job
-    whose check reads the board through `gh` (``board_read``)
+    whose check reads the board through `gh` (via its board-reading flag)
     also carries issues: read and hands its verdict and
     check steps the run's token.
     """

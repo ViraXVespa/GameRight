@@ -1,6 +1,6 @@
 """The route declaration's reader: ``boot.routes`` and
 ``boot.profiles`` in a tree's design/routes.yaml, validated
-against the capability model in agentroutes.py (issue #557).
+against the capability model in agentroutes/ (issue #557).
 
 The grammar, in the routes.yaml subset's block style:
 
@@ -49,7 +49,7 @@ only when its declaration carries that type's fact —
 placement is declared, never inferred, for typed members
 exactly as for skills. The facts live here because
 design/routes.yaml is the one declaration home — the
-generation (routegen.py) reads them from here and keeps
+generation (routegen/) reads them from here and keeps
 no second copy.
 
 One fact is not about the agent but about who the profile's

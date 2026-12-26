@@ -33,7 +33,7 @@ refusal lands before any write by construction.
 
 Under ``--operator human`` (issue #950) a named print
 renders the assembled text through the same operator
-rendering the plain print applies (skills.py's preface and
+rendering the plain print applies (skills/'s preface and
 substitutions) — the assembly and its load record are
 untouched; only the voice of the serving changes.
 

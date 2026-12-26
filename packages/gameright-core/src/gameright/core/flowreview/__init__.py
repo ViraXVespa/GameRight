@@ -5,7 +5,7 @@ ADE's review stage picks the reviewer as the roster's other
 engine than the builder's — a hardwired claude<->codex pair,
 with a printed fallback when no opposite exists, degrading
 to a same-engine review quietly. GameRight already owns the
-general form ADE lacks: routes (agentroutes.py, issue #557)
+general form ADE lacks: routes (agentroutes/, issue #557)
 — an agent seat is a declared profile riding a capability
 vector. This module is the selection in that form, over the
 roster a tree declares under ``boot.profiles`` in
@@ -26,7 +26,7 @@ design/routes.yaml:
   and in the output — a disposition, never a silent fallback.
 
 The review runs under the same assignment-and-deposit
-contract the agent steps run under (flowsteps.py): a first
+contract the agent steps run under (flowsteps/): a first
 invocation seats the reviewer and records the assignment —
 the builder, the seat and its reason, the run's sealed diff
 as the input, the verdict's contracted path — with the

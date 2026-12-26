@@ -1,8 +1,8 @@
 """Route generation: the text ``setup starter`` renders from a
 tree's route declaration (issue #557, slice S2).
 
-The model and the declaration's reader are agentroutes.py and
-routedecl.py (slice S1): a route is a capability vector, three
+The model and the declaration's reader are agentroutes/ and
+routedecl/ (slice S1): a route is a capability vector, three
 presets (Local, Cloud, Web) ship protocol language, and a
 project declares its routes and agent profiles under the boot
 section of design/routes.yaml. This module is the rendering

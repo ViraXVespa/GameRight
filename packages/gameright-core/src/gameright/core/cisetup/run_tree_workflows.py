@@ -31,8 +31,7 @@ def run_tree_workflows(root: Path) -> tuple[bool, list[str]]:
     source_dirs = [
         path
         for path in generate.tree_source_paths(root)
-        if (path / "gameright" / "core" / "cisetup.py").is_file()
-        or (path / "gameright" / "core" / "cisetup" / "__init__.py").is_file()
+        if (path / "gameright" / "core" / "cisetup" / "__init__.py").is_file()
     ]
     if not source_dirs:
         found = regenerate_workflows(root)

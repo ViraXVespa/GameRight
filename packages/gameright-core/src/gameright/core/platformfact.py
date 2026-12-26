@@ -26,7 +26,7 @@ same question:
 - **The tree's recorded platform** — a declared fact of a
   tree, kept in ``SETUP_NOTES.md`` as a machine-kept block
   between the ``gameright-platform`` markers, beside the
-  scenario block (scenarioprofile.py is the form's home).
+  scenario block (scenarioprofile/ is the form's home).
   Generation-time stated forms read it — the generated
   CI's runner above all: a tree declares the platform its
   CI serves, which is a fact about the tree, not about

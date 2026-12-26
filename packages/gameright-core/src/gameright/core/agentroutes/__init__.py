@@ -22,7 +22,7 @@ for — Local, Cloud and Web (see PRESETS). A project declares
 its routes in ``design/routes.yaml``, under the boot section:
 a preset by name (an empty entry), or a custom route as its
 four values; an agent profile rides a route, or declares its
-own vector. The declaration's reader is routedecl.py; the
+own vector. The declaration's reader is routedecl/; the
 model in prose is docs/routes.md.
 
 This module is the model and the read itself: render a tree's

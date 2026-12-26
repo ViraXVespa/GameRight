@@ -47,7 +47,7 @@ which a declaration-only read cannot re-derive; the rest of
 the section is the lay-down's compare-before-write business,
 as the design assigns it). The standing-surface readers
 (frame heads, the section's route lines, the leftover scan)
-live in routestanding.py, with the rules stated there.
+live in routestanding/, with the rules stated there.
 
 A tree that declares no routes or profiles gets the plain
 statement of that fact and an INFO verdict — never a vacuous
