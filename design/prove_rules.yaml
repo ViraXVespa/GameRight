@@ -250,6 +250,8 @@ checks:
       - "tools/showcase/examples/prove-word-ban.txt|packages/gameright-signal/tests/test_journal_postgres_3.py"
       - "design/prove_rules.yaml|test_journal_postgres_2.py"
       - "design/prove_rules.yaml|test_journal_postgres_3.py"
+      - "design/prove_rules.yaml|packages/gameright-signal/tests/test_journal_postgres_2.py"
+      - "design/prove_rules.yaml|packages/gameright-signal/tests/test_journal_postgres_3.py"
       - "tests/benchmarkrecordkit.py|SUMMARY.md"
       # And this file's own confession lines name the symbols in the
       # act of confessing them; that naming is deliberate in the same
