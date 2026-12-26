@@ -1,0 +1,161 @@
+from __future__ import annotations
+from pathlib import Path
+from ..ciworkflow import (
+    NO_JOB_SURFACES,
+    SURFACE_ORDER,
+    SURFACE_TOOLSETS,
+    _job_setup_steps,
+    _plain_job,  # re-exported: the test suite pins its step shape
+    _run_lines,
+    BASELINE_BASE_CHECKS,
+    gated_surfaces,
+    render_workflow,
+    surface_command,
+    unwired_surfaces,
+)
+from ..found import Found, _git, _missing_root, _root, _subset_scan_problem, _walk, code_roots, file_types, git_stand_down, github_stand_down, parse_routes, read_routes
+from ..doclayout import tree_path
+from .doc_2 import PROVE_RULES_REL
+
+
+def read_baseline_bases(root: Path) -> tuple[dict[str, str], list[str]]:
+    """(baseline bases, problems) for a tree: the per-check
+    `baseline-base` refs its prove ruleset declares (issue
+    #828), keyed by check name, for the checks that take the
+    flag (BASELINE_BASE_CHECKS). The generator reads the
+    declaration the prove package's ruleset reader validates
+    — core stands below prove in the stack, so the read here
+    is the subset parse of the same file, and a declaration
+    in a shape that parse cannot carry (a baseline-base on a
+    check that takes no such flag, a value that is not one
+    ref) stands as a problem in plain words, never silently
+    dropped from the generated workflow: a dropped flag
+    would read as a wired judgement that is not wired.
+    A tree with no ruleset file declares no bases."""
+    path = tree_path(root, PROVE_RULES_REL)
+    if not path.is_file():
+        return {}, []
+    try:
+        text = path.read_bytes().decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        return {}, [f"{PROVE_RULES_REL} cannot be read: {exc}"]
+    problem = _subset_scan_problem(text, "prove-rules", lambda line: line[:80])
+    if problem:
+        return {}, [f"{PROVE_RULES_REL} is not readable prove rules: {problem}"]
+    checks = parse_routes(text).get("checks")
+    if not isinstance(checks, dict):
+        return {}, []
+    bases: dict[str, str] = {}
+    problems: list[str] = []
+    for name, spec in checks.items():
+        if not isinstance(spec, dict) or "baseline-base" not in spec:
+            continue
+        raw = spec["baseline-base"]
+        if name not in BASELINE_BASE_CHECKS:
+            problems.append(
+                f"{PROVE_RULES_REL}: check {name!r} declares a "
+                "baseline-base, but only docs-size, file-cap and "
+                "script-cap take --baseline-base"
+            )
+        elif not isinstance(raw, str) or not raw.strip() or len(raw.strip().split()) != 1:
+            problems.append(
+                f"{PROVE_RULES_REL}: check {name!r} sets "
+                f"baseline-base to {raw!r} — write one git ref"
+            )
+        else:
+            bases[name] = raw.strip()
+    return bases, problems
+
+
+def read_change_bases(root: Path) -> tuple[dict[str, str], list[str]]:
+    """(change bases, problems) for a tree: the per-check
+    `change-base` refs its prove ruleset declares (issue
+    #873), keyed by check name — read_baseline_bases' read
+    for the change judgement, on the same terms: the subset
+    parse of the same file, and a declaration in a shape
+    that parse cannot carry stands as a problem in plain
+    words, never silently dropped from the generated
+    workflow. A tree with no ruleset file declares no
+    change bases."""
+    path = tree_path(root, PROVE_RULES_REL)
+    if not path.is_file():
+        return {}, []
+    try:
+        text = path.read_bytes().decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        return {}, [f"{PROVE_RULES_REL} cannot be read: {exc}"]
+    problem = _subset_scan_problem(text, "prove-rules", lambda line: line[:80])
+    if problem:
+        return {}, [f"{PROVE_RULES_REL} is not readable prove rules: {problem}"]
+    checks = parse_routes(text).get("checks")
+    if not isinstance(checks, dict):
+        return {}, []
+    bases: dict[str, str] = {}
+    problems: list[str] = []
+    for name, spec in checks.items():
+        if not isinstance(spec, dict) or "change-base" not in spec:
+            continue
+        raw = spec["change-base"]
+        if name not in BASELINE_BASE_CHECKS:
+            problems.append(
+                f"{PROVE_RULES_REL}: check {name!r} declares a "
+                "change-base, but only docs-size, file-cap and "
+                "script-cap take --change-base"
+            )
+        elif not isinstance(raw, str) or not raw.strip() or len(raw.strip().split()) != 1:
+            problems.append(
+                f"{PROVE_RULES_REL}: check {name!r} sets "
+                f"change-base to {raw!r} — write one git ref"
+            )
+        else:
+            bases[name] = raw.strip()
+    return bases, problems
+
+
+def read_gate_offs(root: Path) -> tuple[frozenset[str], list[str]]:
+    """(gate-off checks, problems) for a tree: the size
+    checks its prove ruleset stands down as gates (issue
+    #1751: `gate: off` on a docs-size / file-cap /
+    script-cap entry), read on read_change_bases' terms —
+    the subset parse of the same file the prove package's
+    ruleset reader validates, and a declaration in a shape
+    that parse cannot carry (a gate on a check that carries
+    none, a value that is not on or off) stands as a problem
+    in plain words, never silently dropped from the
+    generated workflow: a dropped declaration would wire a
+    blocking job the tree declared non-blocking. A tree
+    with no ruleset file stands no gate down."""
+    path = tree_path(root, PROVE_RULES_REL)
+    if not path.is_file():
+        return frozenset(), []
+    try:
+        text = path.read_bytes().decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        return frozenset(), [f"{PROVE_RULES_REL} cannot be read: {exc}"]
+    problem = _subset_scan_problem(text, "prove-rules", lambda line: line[:80])
+    if problem:
+        return frozenset(), [f"{PROVE_RULES_REL} is not readable prove rules: {problem}"]
+    checks = parse_routes(text).get("checks")
+    if not isinstance(checks, dict):
+        return frozenset(), []
+    offs: set[str] = set()
+    problems: list[str] = []
+    for name, spec in checks.items():
+        if not isinstance(spec, dict) or "gate" not in spec:
+            continue
+        raw = spec["gate"]
+        if name not in BASELINE_BASE_CHECKS:
+            problems.append(
+                f"{PROVE_RULES_REL}: check {name!r} declares a "
+                "gate, but only docs-size, file-cap and "
+                "script-cap carry a gate the configuration "
+                "can stand down"
+            )
+        elif not isinstance(raw, str) or raw.strip().lower() not in ("on", "off"):
+            problems.append(
+                f"{PROVE_RULES_REL}: check {name!r} sets "
+                f"gate to {raw!r} — write on or off"
+            )
+        elif raw.strip().lower() == "off":
+            offs.add(name)
+    return frozenset(offs), problems
