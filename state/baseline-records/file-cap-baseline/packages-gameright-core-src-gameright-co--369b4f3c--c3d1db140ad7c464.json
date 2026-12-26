@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/contract.py"
+  },
+  "after": [
+    "8b2ebf549f4f1b0be71d2939b82e30e4ab0e881370ff454145f1e0989007d4a8"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/contract.py",
+    "bytes": 10773,
+    "raises": [
+      {
+        "from": null,
+        "to": 10773,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

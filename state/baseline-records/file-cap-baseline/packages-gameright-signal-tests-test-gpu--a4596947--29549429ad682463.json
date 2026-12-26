@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_gpuaccount.py"
+  },
+  "after": [
+    "7714fec6a77da67628f10ac859e30808078db0563d63b548ddc587df59fb0e0d",
+    "ce2ceb556941f5b1897d34ed4d04ad37bcff5056bfe1acc719e48ee709bf8a72"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_gpuaccount.py",
+    "bytes": 14685,
+    "raises": [
+      {
+        "from": null,
+        "to": 14685,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 14685,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

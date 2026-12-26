@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "5cfbac1dd18d3dc340367cc1214c0921978b4b49cb15dd45eafa38311ac2719a",
+    "ca73a8c8cfeb67eeb4bc3918a88c2d3cb23af18855e9df48874243b6efd28aad"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3514473,
+    "raises": [
+      {
+        "from": null,
+        "to": 3514473,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 3485117,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
