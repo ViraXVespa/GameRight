@@ -1,0 +1,46 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "6036254a142472c4e64677efdb10aceb416ecf127497771305ab817c57e70481"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 6126628,
+    "raises": [
+      {
+        "from": null,
+        "to": 6005847,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      },
+      {
+        "from": 6005847,
+        "to": 6067718,
+        "reason": "Re-derive baselines after #2003 merge",
+        "issue": "#1942"
+      },
+      {
+        "from": 6067718,
+        "to": 6126367,
+        "reason": "Re-derive baselines after #1987 merge",
+        "issue": "#1942"
+      },
+      {
+        "from": 6067718,
+        "to": 6067909,
+        "reason": "Re-derive baselines after #1987 merge",
+        "issue": "#1942"
+      },
+      {
+        "from": 6126367,
+        "to": 6126628,
+        "reason": "Bank the core growth from lint pysplit's read/write classification (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

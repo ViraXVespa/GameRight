@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/tests/test_sweepretire.py"
+  },
+  "after": [
+    "61df35daf12352abf2dacff064e77b2edf7b4c6873545e3f62f6b6f1978a5d69",
+    "67df6b4bc9adfe691d3a39e271a2774fe74d4e44605ba02d86552f406201b7af"
+  ],
+  "entry": null
+}

@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/tests/test_changelog_weekly.py"
+  },
+  "after": [
+    "3eef8440e61f957420f909301b8ceed1ae31e2a15a9047c642446151e89d04c9",
+    "da25ffa7cda9956ebcf6c66efee2b240bb150b1f1b223d6f4c8190455e312590"
+  ],
+  "entry": null
+}

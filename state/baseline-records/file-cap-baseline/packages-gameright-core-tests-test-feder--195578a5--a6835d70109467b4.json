@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/tests/test_federation.py"
+  },
+  "after": [
+    "3d96eed4dfd201ff20bcb94202e1cc0aea780f2cf9118af3f0856054d22540b3",
+    "6f4f8ebef30b704fbeec797c6f8581b59d5b23af322f0423409acd6e44f87e6b"
+  ],
+  "entry": null
+}

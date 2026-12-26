@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/flowreview.py"
+  },
+  "after": [
+    "445257d910061f9fedb57577448cc655bc04985df3d4c38ba5f17b64152d0499",
+    "5727163c30e9d4c7938059ae0dd225e993e0b43509f7a33b2dad4810a640596b"
+  ],
+  "entry": null
+}
