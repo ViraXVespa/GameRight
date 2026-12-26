@@ -1,5 +1,8 @@
 # The keyer's tuned constants — `imglib.key` plate helpers
 
+Status: record
+Read when: imglib.key plate helper tuned constants
+
 Part of [GameRight](../README.md). Companion to
 [the keyer constants record](img-keyer-constants.md), which
 carries the provenance, the standing keytest oracle, and the

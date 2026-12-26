@@ -23,4 +23,4 @@
 - The reference for everything this walk stood up —
   the envelope, the event registry, the derivations,
   the runtime path a deployment grows next — is
-  [signal.md](../../docs/signal.md).
+  [signal.md](../../design/signal.md).

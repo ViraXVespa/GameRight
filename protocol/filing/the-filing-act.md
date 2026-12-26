@@ -15,7 +15,7 @@ the same act — nothing about its state is cured later:
   (`Dependents: #1461, #1514`) — the declaration the
   reconciler reads against the native blocked-by
   links, whose `dependents-unwired` flag (GR #1517)
-  stands in [signal.md](../../docs/signal.md) beside the
+  stands in [signal.md](../../design/signal.md) beside the
   reconciler's other flags;
 - a **`## Acceptance` head** in the body (its own section
   below);

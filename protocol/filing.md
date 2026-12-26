@@ -13,7 +13,7 @@ against this document; the desks adopt the form on their
 boards as it lands. The claim grammar the filing later
 moves under stands in [status.md](../docs/status.md); the
 reconciler that judges the form stands in
-[signal.md](../docs/signal.md).
+[signal.md](../design/signal.md).
 
 One word family is banned outright in anything written for
 this board: the list stands in

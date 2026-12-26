@@ -1,5 +1,8 @@
 # Code map
 
+Status: index
+Read when: locating the live code files for a system
+
 This tree's systems and the live code files that are theirs.
 A system is one capability with a door in
 `design/routes.yaml`. Open **only the matching system row**,

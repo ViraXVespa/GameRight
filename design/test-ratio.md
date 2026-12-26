@@ -1,5 +1,8 @@
 # The test ratio — the Author's target and the righting course
 
+Status: record
+Read when: test-ratio target and righting course
+
 The record of the Author's test-ratio ruling (2026-12-26) and
 the course it sets. It stands beside `design/prove_rules.yaml`:
 the ruleset says what the prove umbrella runs; this record says

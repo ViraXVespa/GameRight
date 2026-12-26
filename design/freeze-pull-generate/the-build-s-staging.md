@@ -1,4 +1,7 @@
-## The build's staging
+# The build's staging
+
+Status: record
+Read when: freeze-pull-generate: the build s staging
 
 1. The render workflow and its journal record, on the merged tree,
    with the settle and refusal judgments inside the act.

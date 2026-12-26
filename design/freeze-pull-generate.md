@@ -1,5 +1,8 @@
 # Freeze, pull, generate — the generated-surfaces design record
 
+Status: record
+Read when: generated-surfaces design record (GR #1403)
+
 The decision record for GR #1403, written at the GameRight desk from the
 Gather packet on that issue's face (2026-12-19). The packet is the
 evidence; this record is the weighing. The Author's two sentences govern:

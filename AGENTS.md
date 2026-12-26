@@ -14,13 +14,13 @@ Inside a settled design an agent decides freely; anything unsettled is asked fir
 | **Local / Build** | You can write a slice worktree locally | `protocol/surface-local.md` -> `protocol/worker.md` + `protocol/slice-cycle.md` |
 | **Cloud / Bot** | Cloud maintenance / Refactorer on a branch + PR | `protocol/surface-cloud.md` -> `protocol/worker.md` + `protocol/slice-cycle.md` (+ `protocol/refactorer.md`) |
 | **Web / chat** | You cannot write the repo directly | `protocol/surface-web.md` -> `protocol/web-phases.md` + `protocol/worker.md` |
-| **Default / desks** | Repo session or desk work without a narrower surface | `CONVENTIONS.md` -> `protocol/worker.md` + `protocol/slice-cycle.md` + `docs/README.md` |
+| **Default / desks** | Repo session or desk work without a narrower surface | `CONVENTIONS.md` -> `protocol/worker.md` + `protocol/slice-cycle.md` |
 
 If unsure which surface applies: ask, then default to **Web / chat** (no repo writes).
 
 ## Shared rules
 
-- Navigation is `design/routes.yaml` (doors, jobs, gates, indexes). The manuals in `docs/` are not boot files; open only the door/section a job names. The code map (`design/code-map.md`) routes code one system row at a time.
+- Navigation is `design/routes.yaml` (doors, jobs, gates, indexes). `design/` is the Design Database (`design/README.md` is its topic index, never a boot file); open only the door/sibling a job names. The code map (`design/code-map.md`) routes code one system row at a time.
 - **Multi-system job:** list every system touched and read each one's doc and code-map row before changing anything.
 - Two surfaces serve one command registry: the CLI (`gameright`, alias `gr`) and the MCP server (`gameright doc mcp`). Check `generated/catalog.md` or `gameright <group> about` before writing a lookup or script from scratch.
 - Do not fetch this file again in a session. Ask as many questions as the job needs, in rounds. Report when done, with rough edges. Local/Build and Web may add a helpful tool and tell Vira.

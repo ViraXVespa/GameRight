@@ -1,4 +1,7 @@
-## The open seam, named for the build
+# The open seam, named for the build
+
+Status: record
+Read when: freeze-pull-generate: the open seam named for the build
 
 Growth accounting. The file-cap and docs-size change-base judges read
 the baselines' recorded raise chains; under this flow the chains are
