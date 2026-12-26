@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_state_route.py"
+  },
+  "after": [
+    "315956f26a693e1f1ea514f5bd3c1b1fb26d1c362891d954b9dc60fad66d19b8"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_state_route.py",
+    "bytes": 26821,
+    "raises": [
+      {
+        "from": null,
+        "to": 26821,
+        "reason": "Split first 25 oversized signal test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
