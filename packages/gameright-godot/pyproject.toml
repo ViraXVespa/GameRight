@@ -62,11 +62,13 @@ namespaces = true
 [tool.setuptools.package-data]
 "gameright.godot" = ["data/deps.toml"]
 
-# The test suite's measured median duration in CI, in seconds
-# (medians over recent PR runs, the PR #258 measurement). ci.yml's
+# The test suite's measured duration in CI, in seconds —
+# re-measured 2026-12-26 from the board's own logs, PR #2089's
+# full run (GR #2090's per-class read, GR #2050's correction):
+# 69.5s against 52s declared before that act. ci.yml's
 # aggregated suites step sorts the suites by this declaration —
 # shortest first — and refuses to run while a suite with a tests
 # directory lacks one: the order is declared here, beside the
 # suite it describes, never hand-listed in the workflow (#378).
 [tool.gameright]
-suite_seconds = 52
+suite_seconds = 70

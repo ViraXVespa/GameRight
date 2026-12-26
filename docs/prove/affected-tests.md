@@ -101,6 +101,25 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
   the board files them against the map, not against the
   change that landed — the loop that keeps the keying
   honest.
+- **The declared durations** (issues #2050, #2090): the
+  aggregated runner orders the suites shortest-first by the
+  duration each suite declares in its own pyproject
+  (`[tool.gameright] suite_seconds`). The figures were
+  re-measured on 2026-12-26 from the board's own logs —
+  PR #2089's full run, read whole in GR #2090's per-class
+  selection read: 912.2s of suites against 100s declared,
+  core alone 623.1s against 7s declared — and each pyproject
+  now states its measured figure with that source and date
+  beside it, so the next staleness is checkable against the
+  record. The same act closed this tree's two widening
+  paths in `design/affected.yaml`: `.github/workflows/`
+  left `full_triggers` for a `paths:` keying to the prove
+  door (a CI-only change runs prove's suites and the
+  always-run root suite, its own area, instead of the whole
+  corpus), and `.gitattributes` joined `no_tests` beside
+  `.gitignore` (merge-time configuration no suite executes
+  against; unmapped, one attribute line had widened
+  PR #2089's selection to 903 of 903).
 - **Standing verdicts** (issue #1652): the tests context
   consumes the selection as its verdict source, and a
   verdict already standing is not re-earned. On a pull
