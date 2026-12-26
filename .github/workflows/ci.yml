@@ -733,9 +733,10 @@ jobs:
           python3 -m gameright prove affected-tests --root . --base "origin/$BASE_BRANCH" --pr --suites-out "$RUNNER_TEMP/selected-suites.txt"
       # The suites run shortest → longest (Vira's direction,
       # 2026-12-09), sorted by the duration each suite declares in
-      # its own pyproject ([tool.gameright] suite_seconds — medians
-      # measured over recent PR runs, the PR #258 measurement; the
-      # derivation is the suites step below, issue #378).
+      # its own pyproject ([tool.gameright] suite_seconds —
+      # re-measured 2026-12-26 from this board's own logs,
+      # issue #2090; the derivation is the suites step below,
+      # issue #378).
       #
       # No generated-surfaces gate stands here (issue #732): the
       # registry surfaces (generated/catalog.md, mcp_tools.json)
@@ -776,7 +777,7 @@ jobs:
       # now). A suite is the root tests/ directory plus every
       # packages/*/tests directory; the order is shortest-first by
       # the duration each suite declares in its own pyproject
-      # ([tool.gameright] suite_seconds, a measured median — the
+      # ([tool.gameright] suite_seconds, a measured duration — the
       # datum lives beside the suite it describes, so a new package
       # brings its own). The derivation prints each suite's
       # declared duration as the reason for its place, and refuses

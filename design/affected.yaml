@@ -30,12 +30,14 @@ test_roots:
   - packages/gameright-signal/tests
 
 # full_triggers: a change to any of these judges the whole
-# corpus — the workflows are the run plan itself, the root
-# build declaration carries the install chain, and the two
-# design files are the selection's own declaration and the
-# map it keys from.
+# corpus — the root build declaration carries the install
+# chain, and the two design files are the selection's own
+# declaration and the map it keys from. The workflows are
+# the run plan's text, not its judge: they key to their own
+# area under paths: below (issue #2090 — a CI-only change
+# stood the whole corpus up on this line, 903 of 903 for a
+# change no selected suite touched).
 full_triggers:
-  - .github/workflows/
   - pyproject.toml
   - setup.cfg
   - design/affected.yaml
@@ -60,11 +62,21 @@ always_suites: [tests]
 # banked records, like the baselines; the CI cache is the
 # board's own artifact, restored into the workspace and
 # swept up as untracked — never a change (issue #2007).
+# The git housekeeping pair stands here together:
+# .gitattributes is merge-time configuration — the regen
+# merge driver's routing — and no suite executes against
+# the committed file (the driver's own tests run on
+# fixture trees); each surface it routes carries its own
+# judge outside the tests job, the generated surfaces the
+# generated job and the baselines the baselines job. It
+# stood unmapped until issue #2090, and one attribute line
+# widened PR #2089's selection to the whole corpus.
 no_tests:
   - docs/
   - "*.md"
   - changelog/
   - .gitignore
+  - .gitattributes
   - LICENSE
   - generated/
   - roadmap-badge.json
@@ -91,3 +103,8 @@ paths:
   "design/*.yaml": [prove]
   "design/*.toml": [prove]
   "tools/": [core]
+  # The workflows' own area: the CI-setup suites judge the
+  # run plan's text (prove), and the tree's guards stand in
+  # the always-run root suite — a CI-only change runs those
+  # two and no other area's suites (issue #2090).
+  ".github/workflows/": [prove]
