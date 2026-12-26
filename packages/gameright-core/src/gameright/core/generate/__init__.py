@@ -1,15 +1,23 @@
 """Generate the MCP tool list and the catalog from the command registry.
 
 Redesign 2 from the tools audit — *one surface, generated twice*: commands
-are defined once in ``registry/``; this module renders the two derived
+are defined once in ``registry/``; this module renders the derived
 surfaces into ``generated/``:
 
 - ``mcp_tools.json`` — the MCP ``tools/list`` entries: one root per
   phase group plus the server root (the roots×actions projection).
+  An unversioned instance (issue #1747): generated, not committed.
 - ``catalog.md`` — the human/agent-readable command catalog.
+  Committed.
+- ``jobs.md`` — the job-first index: one row per command (the
+  command, the first sentence of its help, its group), grouped
+  by group. Committed beside the catalog. ``prove catalogs``
+  fails when a command has no row or a row names no command
+  (issue #1811). Byte-staleness stays a regeneration note
+  (issue #732).
 
-Both are committed. ``python -m gameright.core.generate`` rewrites them;
-``python -m gameright.core.generate --check`` exits 1 (RESULT FAIL) if either is
+``python -m gameright.core.generate`` rewrites them;
+``python -m gameright.core.generate --check`` exits 1 (RESULT FAIL) if one is
 stale. Since issue #732 the surfaces are regenerated at landing: a
 definition change lands on its own, and the landing machinery (the
 auto-render on the default branch, the watcher's reconcile act)
@@ -36,10 +44,19 @@ unstamped, never as matching.
 """
 from __future__ import annotations
 from .render import (
+    RETRIEVAL_JOBS,  # noqa: F401
     _stamp_report,  # noqa: F401
     catalog_md,  # noqa: F401
+    catalog_reading,  # noqa: F401
+    compare_retrieval,  # noqa: F401
+    index_reading,  # noqa: F401
+    job_line,  # noqa: F401
+    jobs_disagreements,  # noqa: F401
+    jobs_md,  # noqa: F401
     mcp_document,  # noqa: F401
+    parse_job_rows,  # noqa: F401
     render_all,  # noqa: F401
+    retrieval_verdict,  # noqa: F401
     stale_files,  # noqa: F401
     write_all,  # noqa: F401
 )
@@ -55,7 +72,9 @@ from .schema import (
 )
 from .stamps import (
     CATALOG_FILE,  # noqa: F401
+    JOBS_FILE,  # noqa: F401
     MCP_FILE,  # noqa: F401
+    REGISTRY_FILES,  # noqa: F401
     file_stamp,  # noqa: F401
     producer_stamp,  # noqa: F401
     registry_fingerprint,  # noqa: F401

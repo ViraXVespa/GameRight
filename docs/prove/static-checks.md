@@ -18,6 +18,10 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
 - `catalogs` — catalog vs definitions (the demo's `tool-docs`): a
   tree's `generated/` surfaces match the registry, and every
   `gameright <group> <name>` reference in its docs names a real command.
+  The job index (`generated/jobs.md`), generated with the catalog,
+  fails this check when a command has no row or a row names no
+  command (issue #1811). A byte-stale surface still earns the
+  regeneration note, not a failure (issue #732).
 - `mcp-parity` — the MCP parity check (issue #1191): over the status,
   signal and watch roots, the server's `tools/list` is diffed against
   the registry it loads, every scope op must carry its own ACCESS

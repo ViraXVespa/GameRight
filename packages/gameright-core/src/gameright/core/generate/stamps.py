@@ -13,6 +13,14 @@ MCP_FILE = "mcp_tools.json"
 CATALOG_FILE = "catalog.md"
 
 
+JOBS_FILE = "jobs.md"
+
+
+# Order is the registry surface's path order (catalog, job index,
+# then the MCP list).
+REGISTRY_FILES = (CATALOG_FILE, JOBS_FILE, MCP_FILE)
+
+
 # ---------------------------------------------------------------------------
 # producer stamp (R4)
 # ---------------------------------------------------------------------------
@@ -73,7 +81,8 @@ def file_stamp(name: str, text: str) -> dict | None:
     """The producer stamp embedded in a generated file, or None.
 
     ``mcp_tools.json`` carries the stamp as the ``producer`` object
-    of its JSON document; ``catalog.md`` carries it as a text line.
+    of its JSON document; ``catalog.md`` and ``jobs.md`` carry it
+    as a text line.
     A pre-stamp ``mcp_tools.json`` (a bare tools array) has no stamp.
     """
     if name == MCP_FILE:

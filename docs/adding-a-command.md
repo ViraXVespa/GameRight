@@ -25,11 +25,17 @@ definition. To add one:
    enforces the stdout budget, sends overflow to a log file, prints the
    `RESULT` line last, and maps the status to the exit code.
 3. **Do not commit the derived surfaces.** `generated/mcp_tools.json`
-   (the MCP tool list) and `generated/catalog.md` (the command
-   catalog) are derived from the registry — they carry no decisions,
+   (the MCP tool list), `generated/catalog.md` (the command
+   catalog) and `generated/jobs.md` (the job index: one row per
+   command — the command, the first sentence of its help, its
+   group) are derived from the registry — they carry no decisions,
    so no PR carries them as authored content and no gate judges
-   their freshness on the PR (issue #732). The landing machinery
-   regenerates them from the landed tree's own code: the
+   their byte-freshness on the PR (issue #732). One structural
+   exception: `prove catalogs` fails when a command has no
+   job-index row or a row names no command (issue #1811) — the
+   row comes from the definition itself, so a command change
+   carries its row by regenerating. The landing machinery
+   regenerates the surfaces from the landed tree's own code: the
    auto-render after every landing, and the reconcile act when a
    landing conflicts on them. To read the surfaces your change
    produces while you work, regenerate them locally —

@@ -22,5 +22,5 @@ If unsure which surface applies: ask, then default to **Web / chat** (no repo wr
 
 - Navigation is `design/routes.yaml` (doors, jobs, gates, indexes). `design/` is the Design Database (`design/README.md` is its topic index, never a boot file); open only the door/sibling a job names. The code map (`design/code-map.md`) routes code one system row at a time.
 - **Multi-system job:** list every system touched and read each one's doc and code-map row before changing anything.
-- Two surfaces serve one command registry: the CLI (`gameright`, alias `gr`) and the MCP server (`gameright doc mcp`). Check `generated/catalog.md` or `gameright <group> about` before writing a lookup or script from scratch.
+- Two surfaces serve one command registry: the CLI (`gameright`, alias `gr`) and the MCP server (`gameright doc mcp`). To find the command for a piece of work, read `generated/jobs.md` first (one row per command; grep the work's words); `generated/catalog.md` is the flag-by-flag reference once the command is known. Check them or `gameright <group> about` before writing a lookup or script from scratch.
 - Do not fetch this file again in a session. Ask as many questions as the job needs, in rounds. Report when done, with rough edges. Local/Build and Web may add a helpful tool and tell Vira.

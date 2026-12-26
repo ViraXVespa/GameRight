@@ -58,15 +58,16 @@ class TreeGenerateTests(unittest.TestCase):
             root = self._source_tree(Path(tmp))
             ok, lines = generate.run_tree_generate(root)
             self.assertTrue(ok, lines)
+            names = generate.render_all(load_registry())
             before = {
                 name: (root / "generated" / name).read_bytes()
-                for name in (generate.CATALOG_FILE, generate.MCP_FILE)
+                for name in names
             }
             ok, lines = generate.run_tree_generate(root)
             self.assertTrue(ok, lines)
             after = {
                 name: (root / "generated" / name).read_bytes()
-                for name in (generate.CATALOG_FILE, generate.MCP_FILE)
+                for name in names
             }
             self.assertEqual(before, after)
 

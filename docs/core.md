@@ -10,8 +10,10 @@ What core carries:
 
 - The **define-once, federated registry**: every command is
   defined exactly once, and the CLI parser, the MCP tool list,
-  and the [catalog](../generated/catalog.md) are all generated
-  from those definitions. Core discovers its command providers
+  the [catalog](../generated/catalog.md), and the
+  [job index](../generated/jobs.md) — one row per command, the
+  first sentence of its help — are all generated from those
+  definitions. Core discovers its command providers
   through the `gameright.commands` entry-point group — each
   installed toolset registers itself the same way a third-party
   toolset would, and core never imports a toolset. The surface

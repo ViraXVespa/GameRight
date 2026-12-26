@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 240 commands · sha256: 652cf63072113e4d69bba8204068a72ff7484d2462a62715d1adf91be81a0983
+Producer: gameright 0.3.9 · registry: 240 commands · sha256: b5334d4d99f66e603df76efc3fcd34001d2f31096050b667d8db9ad78399d0e9
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1307,7 +1307,7 @@ The design/code-map.md table: check coverage, print a row, patch a row, sync the
 
 Arguments:
 
-- `action` (positional, str) — What to do: diff live scripts against the map (check; a stale map is named as the landing sync's input, not a failure — a duplicate still fails), print one row (row), patch one row (patch), reconcile the map's ticks with the live tree mechanically (sync; the landing regeneration — a missing tick is removed, an unmapped file joins its folder's owner row, duplicates and ownerless files stand named for a decision), or print a coverage checklist (sweep).
+- `action` (positional, str) — What to do: diff live scripts against the map (check; a stale map is named as the landing sync's input, not a failure — a duplicate still fails, and so does a file in a folder two rows claim, with the rows named), print one row (row), patch one row (patch), reconcile the map's ticks with the live tree mechanically (sync; the landing regeneration — a missing tick is removed, an unmapped file joins its folder's owner row, duplicates and ownerless files stand named for a decision), or print a coverage checklist (sweep).
 - `--root` (option, str) — Tree to look in (default: the project tree the working directory is in).
 - `--path` (option, str) — Row only: a script path or a system name to print the row for.
 - `--system` (option, str) — Patch/sweep: the system row name (exact, else unique prefix or substring).
