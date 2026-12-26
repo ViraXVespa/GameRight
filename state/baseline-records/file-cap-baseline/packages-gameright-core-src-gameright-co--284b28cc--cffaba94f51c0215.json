@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/skillpacks.py"
+  },
+  "after": [
+    "2035e6f9a6598a5c1091560ea435de57cc22ba2624e1da5291bb92160c48aa60",
+    "82b6f89822d1ac281f8fe6cc73b54bbe4cb816c9c159a57061703d08a2fabda6",
+    "a95572b99df9c12e9f8ddd9c7c82e1c61bf6f6a3fb37d0b3380b3779d179ac16"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/skillpacks.py",
+    "bytes": 21671,
+    "raises": [
+      {
+        "from": null,
+        "to": 21671,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

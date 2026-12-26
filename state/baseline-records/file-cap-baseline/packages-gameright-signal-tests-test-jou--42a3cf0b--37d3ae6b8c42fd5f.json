@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_journal_postgres.py"
+  },
+  "after": [
+    "8e6b63711173f21d16a43dbb8afb60f501d9a3c318a87624c3aca73d82a8b968"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_journal_postgres.py",
+    "bytes": 28026,
+    "raises": [
+      {
+        "from": null,
+        "to": 28026,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/judge.py"
+  },
+  "after": [
+    "1302cb73833a1df69a958b3229c873553ebcde2def8a577040fd925dbe4df264",
+    "cb142ccd2593a20665b810b75f314f26a02f3a0fa0f5a09568f2df2082aaa74f",
+    "e4c4321d0fd35550bc4b71ca6ff942fb8262195d3a3c97a30ffaea395578b74c"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/judge.py",
+    "bytes": 15834,
+    "raises": [
+      {
+        "from": null,
+        "to": 15834,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

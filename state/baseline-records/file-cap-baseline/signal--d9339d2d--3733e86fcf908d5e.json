@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "3d5d5daa5c73fde1ee1b3cc98d10ef333fe98264bff0d2756c6d3abb528e4ae4"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3520811,
+    "raises": [
+      {
+        "from": null,
+        "to": 3520811,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

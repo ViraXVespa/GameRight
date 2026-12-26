@@ -1,0 +1,13 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/boardstate.py"
+  },
+  "after": [
+    "2b6c5bb4ddcb2f24054228cd6ec019ea6722f6ba46b8016eb9ffd1f4990223f7",
+    "bcfe2f37e31ad601b13ff936ee11952f8ea6447f372d72f60a3c5e0dd7ea8f70",
+    "f0f90ef260af1a8f54cb90ac714bbafbdf26bcaac9267b362051a2b3cf2fa4de"
+  ],
+  "entry": null
+}
