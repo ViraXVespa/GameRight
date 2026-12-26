@@ -1,0 +1,22 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "c3d6f3489bcadd97d4680b244d6bf0c48a8e3e32da50729f3bb27bd10ca5b4b2"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 992632,
+    "raises": [
+      {
+        "from": 991686,
+        "to": 992632,
+        "reason": "the weekly changelog check gains the collision prevention and the targeted-renumber shape: the new verdict module, the landing-indices gather, and the shapes' fixtures",
+        "issue": "#2067"
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/changelog/entry_mode.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/changelog/entry_mode.py",
+    "bytes": 10589,
+    "raises": [
+      {
+        "from": null,
+        "to": 10589,
+        "reason": "the weekly changelog check gains the collision prevention and the targeted-renumber shape: the new verdict module, the landing-indices gather, and the shapes' fixtures",
+        "issue": "#2067"
+      }
+    ]
+  }
+}

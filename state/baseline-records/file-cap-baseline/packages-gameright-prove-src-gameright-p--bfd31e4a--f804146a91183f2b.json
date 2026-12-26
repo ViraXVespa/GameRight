@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/affecteddoors.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/affecteddoors.py",
+    "bytes": 10103,
+    "raises": [
+      {
+        "from": null,
+        "to": 10103,
+        "reason": "the weekly changelog check gains the collision prevention and the targeted-renumber shape: the new verdict module, the landing-indices gather, and the shapes' fixtures",
+        "issue": "#2067"
+      }
+    ]
+  }
+}
