@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_changelog_weekly.py"
+  },
+  "after": [
+    "793e4f800e8dec5c73e1858c7da496f4c345127595d0e5a4243df658c8c52184"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_changelog_weekly.py",
+    "bytes": 20279,
+    "raises": [
+      {
+        "from": null,
+        "to": 20279,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

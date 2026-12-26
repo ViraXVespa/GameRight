@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/sliceplan.py"
+  },
+  "after": [
+    "2c212f5c91476575bef7ede8239cf08c58997eb515a13c1a544af5d8472b2802",
+    "35781e4f9549f62387a5319a2134ac22eacfc826e77b7f9571f0c5034e65026d"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/sliceplan.py",
+    "bytes": 22308,
+    "raises": [
+      {
+        "from": null,
+        "to": 22308,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

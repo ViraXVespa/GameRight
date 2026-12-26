@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/ciworkflow.py"
+  },
+  "after": [
+    "eef1d74ac75b5922471d77b2a47db10f1315fc3caca17700182cf307cc9c088e"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
+    "bytes": 80812,
+    "raises": [
+      {
+        "from": null,
+        "to": 80885,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

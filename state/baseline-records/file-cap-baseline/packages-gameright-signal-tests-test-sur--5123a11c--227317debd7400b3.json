@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_surfacemonitor.py"
+  },
+  "after": [
+    "2e382b9dad499d9ee547d019c85681e53282a59295ac801b8b769b00c757117f",
+    "c6019c38f3157f5081fdd6e2c86106a71d2ffb082aed3aeb6207ab963d0b1d51"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_surfacemonitor.py",
+    "bytes": 17629,
+    "raises": [
+      {
+        "from": null,
+        "to": 17629,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 17629,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

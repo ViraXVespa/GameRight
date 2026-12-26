@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_runtime_adapter.py"
+  },
+  "after": [
+    "6673d413da42e1169a328d5427e8f57586f1b4bcc6e04e4ed5764d45d3a145b4"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_runtime_adapter.py",
+    "bytes": 12806,
+    "raises": [
+      {
+        "from": null,
+        "to": 12806,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

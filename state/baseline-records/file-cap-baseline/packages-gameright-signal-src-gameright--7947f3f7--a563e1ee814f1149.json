@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/mergeregen.py"
+  },
+  "after": [
+    "724244c08355022c4a2509f6fa87e24b56062cdf2982f2eb26074ef0d322a944"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/mergeregen.py",
+    "bytes": 29706,
+    "raises": [
+      {
+        "from": null,
+        "to": 29706,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "36c6cbcad728f2745f25d21e572b0f5dd43311172388b259b31de2b782056e81"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 6052704,
+    "raises": [
+      {
+        "from": null,
+        "to": 6052704,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

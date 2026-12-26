@@ -38,8 +38,10 @@ class GateOffRenderTests(unittest.TestCase):
 
     def test_prove_job_carries_the_naming_comment(self):
         text = render_workflow(["prove"], "9.9.9", gate_offs=self.OFFS)
-        self.assertIn("Size gates stood down by configuration (issue #1751)", text)
-        self.assertIn("# docs-size, file-cap, script-cap (design/prove_rules.yaml)", text)
+        self.assertIn("Gates stood down by configuration (issue #1751)", text)
+        self.assertIn("surface_config declaration", text)
+        self.assertIn("design/routes.yaml", text)
+        self.assertIn("# in design/routes.yaml for docs-size, file-cap, script-cap", text)
         # The umbrella reads the declaration itself: no
         # flag rides its command.
         self.assertIn(
@@ -53,7 +55,7 @@ class GateOffRenderTests(unittest.TestCase):
         for job in ("file-cap", "script-cap"):
             self.assertNotIn("continue-on-error", job_block(text, job))
         self.assertNotIn("gate stands down", text)
-        self.assertNotIn("Size gates stood down", text)
+        self.assertNotIn("Gates stood down", text)
 
     def test_only_the_declared_check_is_wired(self):
         text = render_workflow(

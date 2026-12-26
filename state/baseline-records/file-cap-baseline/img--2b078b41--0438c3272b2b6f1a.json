@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "img"
+  },
+  "after": [
+    "2cab3ac31f8ec6860f8090b5aa6b88c9cc548b70f0fce6279e9685230288bdb8",
+    "6d6654d999e3fa22ae1ffd8fa8a7ea91ca047883c23459f2bd7ba8f208581519"
+  ],
+  "entry": {
+    "component": "img",
+    "bytes": 184561,
+    "raises": [
+      {
+        "from": null,
+        "to": 184561,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

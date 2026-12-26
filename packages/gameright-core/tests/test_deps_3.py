@@ -192,7 +192,7 @@ class ManifestPathTests(unittest.TestCase):
                 "(single-package context)"
             )
         bundled = (
-            Path(deps.__file__).resolve().parent / "data" / deps.MANIFEST_NAME
+            Path(deps.__file__).resolve().parent.parent / "data" / deps.MANIFEST_NAME
         )
         self.assertTrue(
             bundled.is_file(),

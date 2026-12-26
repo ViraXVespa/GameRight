@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/tests/test_mergeregen.py"
+  },
+  "after": [
+    "a58d130313e9138bbf2a4215c03f4cb494b855f9cd66eb2b95679476987218b9",
+    "a9c1d50d1e59ecbc53822368a310120cbcfd774aa5e64b60678b5750dc411e92"
+  ],
+  "entry": null
+}

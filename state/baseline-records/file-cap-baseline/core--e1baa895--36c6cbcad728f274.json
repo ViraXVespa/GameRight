@@ -1,0 +1,54 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "24a45a384c2deda7adb8bdfd38c6406483d5422cdee6721a20658a71477e224c",
+    "31321df0953315a7662b2af20b29cb787dd5a1ecacc1112ef887483267ec3151",
+    "ae8efa381b54881a8d3c51dc519558d6e3e513973639eb5fa44d79358a3cf879"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 6038297,
+    "raises": [
+      {
+        "from": null,
+        "to": 9223311,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 5860908,
+        "to": 5862131,
+        "reason": "size tracking counts every carried file; the docs moved to topic pages in the landing beneath this change",
+        "issue": "#1942"
+      },
+      {
+        "from": 5862131,
+        "to": 5926411,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      },
+      {
+        "from": 5926411,
+        "to": 5973882,
+        "reason": "Split remaining benchmarks, root tests, and tools under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": 5926411,
+        "to": 5988289,
+        "reason": "Restore missing demo tools",
+        "issue": "#1942"
+      },
+      {
+        "from": 5926411,
+        "to": 6038297,
+        "reason": "Core setup/CI/changelog/registry splits and code-map updates",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

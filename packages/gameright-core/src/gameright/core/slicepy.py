@@ -1,6 +1,6 @@
 """gameright slice py: run a staged one-off script and clean up its ephemeral copy.
 
-Generalized from the demo's `session.py py`, carried as part of the
+Generalized from the demo's `session module py`, carried as part of the
 pc-offload interface (#1391). A script staged under `_logs/agent-py/`
 is deleted after the run unless `--keep-script` is set; a script
 elsewhere is never deleted, and `--cleanup` outside that folder is

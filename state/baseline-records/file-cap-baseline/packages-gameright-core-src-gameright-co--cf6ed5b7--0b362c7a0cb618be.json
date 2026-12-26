@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/cideviations.py"
+  },
+  "after": [
+    "8ba6949452f2cd3d044d785437fa14205a28e2d8a976cfb84b97466f66fb8020",
+    "af819995c7b030a1d8f622e5609b6e126c6e080079423f1747e531c5e5a699f3"
+  ],
+  "entry": null
+}

@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/ciworkflow.py"
+  },
+  "after": [
+    "c8ae284ce2cd973a6b72620311fe867d9bdba5f9f2914260ac2f0615a19eab5b",
+    "f5d7277b62607716fc1b162f891d752d3137202361e30524e80734ca58f69d06",
+    "f6cd43d89c901c841d35d3c155d9ffcbf76e0bb08482047d4b9e6a09e8b5dfb1"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
+    "bytes": 80885,
+    "raises": [
+      {
+        "from": null,
+        "to": 80885,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

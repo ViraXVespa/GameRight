@@ -97,7 +97,7 @@ class CoreOnlySurface(unittest.TestCase):
 
 
 class GroupProviderTableTests(unittest.TestCase):
-    """GROUP_PROVIDERS (registry.py) names the distribution that
+    """GROUP_PROVIDERS (registry/) names the distribution that
     provides each group — the CLI's install hint for a group a
     partial install does not carry (issue #115). The table is
     declared in core, so it is pinned against entry-point discovery:
