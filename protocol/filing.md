@@ -5,7 +5,7 @@ done-when, pointers. It is never the information store —
 substance lives in the design documentation, and the issue
 points at it. This manual states the form a filing takes so
 that a machine can read the board's state from the entries
-themselves: the card states the present, the signal journal
+themselves: the card states the present, the domain record
 appends the past, and comments are neither — discussion and
 witness, never state. The native-fields discipline (plan
 step 80) and the Acceptance head at birth (step 81) complete
