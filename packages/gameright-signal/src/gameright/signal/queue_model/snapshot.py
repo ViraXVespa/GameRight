@@ -116,7 +116,7 @@ def classify_job(job: JobRecord, config: QueueConfig | None = None) -> str:
     """A job's purpose class: productive / verification / unclassified.
 
     The derivation stated in the adapter's docstring
-    (queue_adapter.py): an explicit ``job_class`` field on the
+    (queue_adapter/): an explicit ``job_class`` field on the
     record wins; a run matching one of the deployment's declared
     verification markers (config.verification_markers — a job
     kind and the arg its args open with) is verification; an

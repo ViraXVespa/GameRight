@@ -38,7 +38,7 @@ The two reads:
   parent died with it (a replaced machine, a killed session)
   leaves a running record and no handoff, forever. Liveness
   is the runtime adapter's own derivation
-  (``runtimeadapter.py``): a running worker whose last
+  (``runtimeadapter/``): a running worker whose last
   heartbeat stands older than its declared heartbeat interval
   is dead — its heartbeat missed — and no seat. The read is
   the files', not the journal's and not any reader's state:

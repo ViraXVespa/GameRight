@@ -120,7 +120,7 @@ class Router(RouterClaims, RouterPulls, RouterGpu, RouterDispatch, RouterTick):
 
     # ------------------------------------------------------------
     # GPU queue movement (the adapter of record's vocabulary:
-    # gpu.job_* and the two tenant conditions, queue_adapter.py)
+    # gpu.job_* and the two tenant conditions, queue_adapter/)
     # ------------------------------------------------------------
 
 
