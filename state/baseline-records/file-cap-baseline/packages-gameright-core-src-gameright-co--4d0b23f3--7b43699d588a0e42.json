@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statusorient/changelog.py"
+  },
+  "after": [
+    "183d6b40acb687505ebfce0a81f23e82ea2f633525a35f5d22dda38632a8ab45",
+    "88a4869841357a7be12657acfcfc00a3bd757d926d0cb6aee062f6325a499006"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/statusorient/changelog.py",
+    "bytes": 10158,
+    "raises": [
+      {
+        "from": null,
+        "to": 10158,
+        "reason": "Split remaining benchmarks, root tests, and tools under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 10158,
+        "reason": "Restore missing demo tools",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

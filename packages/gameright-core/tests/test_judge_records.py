@@ -1,6 +1,6 @@
 """Judging-install metadata tests (issue #515): dist_records.
 
-The derivation in test_judge.py fixtures DistRecords directly;
+The derivation in the judge tests (judgekit.py) fixtures DistRecords directly;
 these pin the read that builds them — one distribution's metadata
 sightings merge (files unioned, the editable root the first
 sighting that names one), so an egg-info a build left in a source

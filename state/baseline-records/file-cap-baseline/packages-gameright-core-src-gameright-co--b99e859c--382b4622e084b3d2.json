@@ -1,0 +1,35 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py"
+  },
+  "after": [
+    "ce60b19189f4312756707d76f5a85494981ed962bcacaf99f250712b37df4b09",
+    "e25c93f5eb2cc61e1a0180bf03e4820dd6c17428b82126836c1ddf7d3f888cb3"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py",
+    "bytes": 13348,
+    "raises": [
+      {
+        "from": null,
+        "to": 11387,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 11387,
+        "to": 13348,
+        "reason": "Split remaining benchmarks, root tests, and tools under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": 11387,
+        "to": 13348,
+        "reason": "Split first 25 oversized signal test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

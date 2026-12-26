@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_posture.py"
+  },
+  "after": [
+    "e1a998ecab6ea1800f788ea102485ff5a788f69f07be4708da599973847063b9"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_posture.py",
+    "bytes": 11197,
+    "raises": [
+      {
+        "from": null,
+        "to": 11197,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

@@ -34,11 +34,18 @@ from gameright.core.skills import load_store
 
 ROOT = Path(__file__).resolve().parents[3]
 SUITES = (
-    "test_skills",
+    "test_skills_1",
+    "test_skills_2",
+    "test_skills_3",
+    "test_skills_4",
+    "test_skills_5",
     "test_skills_guard",
-    "test_skillpacks",
+    "test_skillpacks_1",
+    "test_skillpacks_2",
+    "test_skillpacks_3",
     "test_skills_routes",
-    "test_flowstore",
+    "test_flowstore_1",
+    "test_flowstore_2",
 )
 
 

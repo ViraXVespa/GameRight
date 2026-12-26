@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/registry.py"
+  },
+  "after": [
+    "3e704ae8f703d65015d0b6a9838531c26d6a9f352d5accda17b51c107545ac41"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/registry.py",
+    "bytes": 10139,
+    "raises": [
+      {
+        "from": null,
+        "to": 10139,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

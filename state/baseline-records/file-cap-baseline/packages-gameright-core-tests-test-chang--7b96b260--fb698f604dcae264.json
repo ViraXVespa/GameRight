@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_changelog_weekly.py"
+  },
+  "after": [
+    "37fc4bbdd4e0ccbf55607cde3c539a15ca7de163e1713713e32ef4564b9242e3",
+    "5e54effdbb354fc9989de80c9a0c966ac2f32d0ae4e3f2fcc548a558632dafd0"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_changelog_weekly.py",
+    "bytes": 20279,
+    "raises": [
+      {
+        "from": null,
+        "to": 20279,
+        "reason": "Split remaining benchmarks, root tests, and tools under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 20279,
+        "reason": "Restore missing demo tools",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

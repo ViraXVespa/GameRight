@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_setuproof.py"
+  },
+  "after": [
+    "0dccd6ce74ed2da116eb9dad2663d51f70b4c9b09b4bc671e9018bdca827e23c",
+    "4a2b3abcdaefa1d9d8cec0c5ff6e1f7922e5c773a329e6a91cd4e3efdc37c79c"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_setuproof.py",
+    "bytes": 24571,
+    "raises": [
+      {
+        "from": null,
+        "to": 24571,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 24571,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

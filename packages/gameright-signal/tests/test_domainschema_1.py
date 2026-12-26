@@ -1,0 +1,73 @@
+from __future__ import annotations
+from domainschemakit import *  # noqa: F401,F403
+import unittest
+from gameright.signal import domainschema  # noqa: E402
+
+
+class DomainSchemaShapeTests(unittest.TestCase):
+    """The statement inventory, no server: the schema
+    this build stands is the design's settled form —
+    the questioned components and evaluations tables
+    are not in it, and neither is any claims, desks,
+    checks, or figure table."""
+
+    def test_tables_are_the_settled_set(self):
+        self.assertEqual(
+            set(domainschema.TABLE_NAMES),
+            {
+                "repositories", "workers", "issues", "issue_labels",
+                "pull_requests", "pull_request_files", "repo_documents",
+                "assignments", "resource_queue",
+                "worktree_queue", "work_records", "triggers",
+                "trigger_fires", "flag_stops", "samples",
+                "sanitized_texts", "deliveries",
+                "reconciler_corrections", "relay_entries",
+                "wake_entries", "assignment_shadow",
+                "surface_observations",
+            },
+        )
+
+    def test_status_window_columns_stand_on_the_specs(self):
+        """GR #1845: the packet's db read counts a window, so
+        the issue and pull-request specs carry the moments,
+        and a standing database is altered to match. The new
+        tables are not history-twinned."""
+        by_name = {spec["name"]: spec for spec in domainschema.TABLES}
+        issue_cols = {name for name, _sql in by_name["issues"]["columns"]}
+        self.assertTrue(
+            {"opened_at", "closed_at", "body"} <= issue_cols
+        )
+        pr_cols = {
+            name for name, _sql in by_name["pull_requests"]["columns"]
+        }
+        self.assertTrue({"opened_at", "merged_at"} <= pr_cols)
+        self.assertFalse(by_name["pull_request_files"]["twin"])
+        self.assertFalse(by_name["repo_documents"]["twin"])
+        whole = "\n".join(domainschema.SCHEMA_STATEMENTS)
+        for statement in (
+            "ALTER TABLE issues ADD COLUMN IF NOT EXISTS opened_at",
+            "ALTER TABLE issues ADD COLUMN IF NOT EXISTS closed_at",
+            "ALTER TABLE issues ADD COLUMN IF NOT EXISTS body",
+            "ALTER TABLE pull_requests ADD COLUMN IF NOT EXISTS opened_at",
+            "ALTER TABLE pull_requests ADD COLUMN IF NOT EXISTS merged_at",
+            "ALTER TABLE issues_history ADD COLUMN IF NOT EXISTS opened_at",
+            "ALTER TABLE pull_requests_history"
+            " ADD COLUMN IF NOT EXISTS merged_at",
+        ):
+            self.assertIn(statement, whole)
+
+    def test_no_statement_builds_a_struck_or_questioned_table(self):
+        whole = "\n".join(domainschema.SCHEMA_STATEMENTS)
+        for absent in (
+            "components", "evaluations", "claims", "desks",
+            "pr_checks", "figure_hits",
+        ):
+            self.assertNotIn(f"CREATE TABLE IF NOT EXISTS {absent}", whole)
+            self.assertNotIn(f"CREATE TABLE IF NOT EXISTS typed_{absent}", whole)
+
+    def test_twins_stand_for_the_mutable_tables(self):
+        self.assertEqual(
+            set(domainschema.TWINNED),
+            {"workers", "issues", "pull_requests", "assignments",
+             "assignment_shadow"},
+        )
