@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/sweepcore.py"
+  },
+  "after": [
+    "4c7f5ed6a3979edb26ed2385c1ea3bffbeb080b410edfd75370035d983cd1a2e"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/sweepcore.py",
+    "bytes": 11813,
+    "raises": [
+      {
+        "from": null,
+        "to": 11813,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

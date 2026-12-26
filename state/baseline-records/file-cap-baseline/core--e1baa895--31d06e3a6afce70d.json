@@ -1,15 +1,16 @@
 {
   "baseline": "design/file-cap-baseline.json",
-  "kind": "raise",
+  "kind": "resolve",
   "key": {
     "component": "core"
   },
   "after": [
-    "24a45a384c2deda7adb8bdfd38c6406483d5422cdee6721a20658a71477e224c"
+    "24a45a384c2deda7adb8bdfd38c6406483d5422cdee6721a20658a71477e224c",
+    "31321df0953315a7662b2af20b29cb787dd5a1ecacc1112ef887483267ec3151"
   ],
   "entry": {
     "component": "core",
-    "bytes": 5986095,
+    "bytes": 5988289,
     "raises": [
       {
         "from": null,
@@ -36,9 +37,9 @@
         "issue": "#1942"
       },
       {
-        "from": 5973882,
-        "to": 5986095,
-        "reason": "Split first 24 oversized core test files under 10KB",
+        "from": 5926411,
+        "to": 5988289,
+        "reason": "Restore missing demo tools",
         "issue": "#1942"
       }
     ]
