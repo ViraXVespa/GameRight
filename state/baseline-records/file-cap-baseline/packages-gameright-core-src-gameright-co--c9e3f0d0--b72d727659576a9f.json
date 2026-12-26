@@ -1,0 +1,41 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/changelog.py"
+  },
+  "after": [
+    "083f665dba21259ac4a81312a50cd55aa9fd1cbd0e2a502a50c1eda60b91546c",
+    "404bb32e4cfa56b4dfcdc8f6b9b5d95b68dedbac6d39c7bd018f78de893268f8"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/changelog.py",
+    "bytes": 142797,
+    "raises": [
+      {
+        "from": null,
+        "to": 123405,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 123405,
+        "to": 123448,
+        "reason": "Size tracking repaired: every carried .py and the protocol/ and state/ docs are measured under the new limits (Refs #1942)",
+        "issue": "#1942"
+      },
+      {
+        "from": 123448,
+        "to": 142797,
+        "reason": "Split first 25 oversized signal test files under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": 123448,
+        "to": 142797,
+        "reason": "Split remaining benchmarks, root tests, and tools under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_changelog_weekly.py"
+  },
+  "after": [
+    "47c99fb8b039afc3df4dad0f26db4f4d4667b120f34ead03492cf681ef33242f"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_changelog_weekly.py",
+    "bytes": 20279,
+    "raises": [
+      {
+        "from": null,
+        "to": 20279,
+        "reason": "Split remaining benchmarks, root tests, and tools under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
