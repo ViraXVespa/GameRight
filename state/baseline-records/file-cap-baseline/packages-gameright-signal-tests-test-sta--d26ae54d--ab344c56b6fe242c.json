@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_staffing.py"
+  },
+  "after": [
+    "48b529cd5941e08e2f4b98d98791b385a614a676c98adc5c054f887212ca9acd",
+    "57f9512d59da4144fb5b18db98df199f42d68c48b8ee39918aa0bc5d0bc985fa"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_staffing.py",
+    "bytes": 19055,
+    "raises": [
+      {
+        "from": null,
+        "to": 19055,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

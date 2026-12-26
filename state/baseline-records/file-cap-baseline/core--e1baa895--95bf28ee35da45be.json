@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "8ef3f27115b1876cd036927ad1611021d2a8e436758833adb2a1a6654c628809"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 6064496,
+    "raises": [
+      {
+        "from": null,
+        "to": 6064496,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

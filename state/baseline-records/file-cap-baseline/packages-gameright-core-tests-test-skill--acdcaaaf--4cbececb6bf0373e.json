@@ -1,0 +1,13 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/tests/test_skillplace.py"
+  },
+  "after": [
+    "a61b2a3ec76230e667cb2231b5c06e308d578133a8d1ac3f743fbe2cd5b1e600",
+    "acc2580fd5fcd46f4c084d1a274ba49ed386a189ef1a811d8feef6d39e617d80",
+    "b3c8b0d7aeafe43be68272b79b079ad2b0081b4387787a8bde74a416c57df05b"
+  ],
+  "entry": null
+}
