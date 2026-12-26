@@ -85,4 +85,19 @@ def register(registry: Registry) -> None:
         )
     )
 
+    registry.register(
+        Command(
+            name="keytest",
+            group="img",
+            help="Golden-set keying regression against truth mattes (restored from the demo's media keytest): each truth is composited over a hard synthetic plate and keyed again, and the demo's metrics are judged against the expected-values file. --golden names the golden folder and --expect the expected-values file; --only picks names; --make-truth rewrites the truths. A missing golden folder or expectations file says so and checks nothing.",
+            handler="gameright.img.img.keytest:keytest_cmd",
+            args=(
+                Arg("golden", help="Golden folder holding truth/, sources/ and keytest_expect.json (default: the set shipped beside the img tests)."),
+                Arg("expect", help="Expected-values file (default: keytest_expect.json in the golden folder)."),
+                Arg("only", help="Comma-separated golden names."),
+                Arg("make-truth", kind="flag", help="Rewrite the truth mattes from the current key of the source plates."),
+            ),
+        )
+    )
+
     register_about(registry, "img")

@@ -113,6 +113,9 @@
         "img-info"
       ]
     },
+    "img keytest": {
+      "produces": "The golden-set keying check: each golden picture judged against its truth matte and the expected limits, with every metric printed."
+    },
     "img key": {
       "produces": "Writes the keyed PNG with its alpha matte and reports the key colour, the alpha coverage and the output path."
     },
@@ -131,6 +134,9 @@
       "examples": [
         "lint-blanks"
       ]
+    },
+    "lint hostify": {
+      "produces": "An advisory list of hostify and := pitfalls in the live GDScript, by kind, with each hit named by file and line."
     },
     "lint move": {
       "produces": "Git-moves the facade cluster and rewrites every reference to the old paths; the RESULT line counts the files moved and edited."
@@ -348,6 +354,14 @@
       "package": "gameright-godot",
       "docs": "docs/godot.md"
     },
+    "prove release": {
+      "produces": "A release-mode proof on a scratch copy of the tree: an optional release export, a launch with the configured drive script and arguments, judged by exit code, an expected output marker and script errors.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
+    },
+    "prove load-audit": {
+      "produces": "An advisory read of one Build session log: what the session read before its first question, by kind, and which of those reads it never named again."
+    },
     "prove load-graph": {
       "produces": "Checks design/routes.yaml against the design docs both ways — routed docs exist, design docs are routed — and lists every mismatch it finds."
     },
@@ -384,6 +398,11 @@
     },
     "prove style": {
       "produces": "gdlint's findings over the tree's scripts, each row carrying the file, the line, the rule that fired and the program's words, judged under the tree's own gdlintrc where one stands — read-only. gdlint is a declared external program of the godot toolset; without gdtoolkit the check names the declared, not-installed state instead of checking.",
+      "package": "gameright-godot",
+      "docs": "docs/godot.md"
+    },
+    "prove chunk-finish": {
+      "produces": "A finish check for one unused-sweep chunk: the sweep plus the verify phases the changed files need, GDScript and Python, with one rerun of a failing phase.",
       "package": "gameright-godot",
       "docs": "docs/godot.md"
     },
@@ -450,6 +469,9 @@
     "ship notes": {
       "produces": "Copies the tree's version and changelog JSON into the site's data/ folder and writes the notes.js payload, reporting the files and the version label."
     },
+    "ship pages-hash": {
+      "produces": "One stable hash of the export inputs the tree declares, and how many files went into it, so a Pages build can skip an export when nothing game-affecting moved."
+    },
     "ship postexport": {
       "produces": "Stamps the export folder in place — build id from the binary, cache-busted shell, notes script, streamed music — and reports the build id; missing streamed music is a FAIL."
     },
@@ -457,6 +479,11 @@
       "examples": [
         "shot-about"
       ]
+    },
+    "shot bake": {
+      "produces": "Runs declared bake steps from a config, one step, a group or all, and fails when a declared output was not produced or a file outside the declared outputs changed; --list lists the steps.",
+      "package": "gameright-godot-shot",
+      "docs": "docs/godot-shot.md"
     },
     "shot bake-check": {
       "produces": "Compares each committed bake PNG the tree declares in tools/data/bakes.json against the stamp in its light source and fails on any mismatch — the same mismatch the game itself crashes on."
@@ -505,6 +532,11 @@
     },
     "shot textsize": {
       "produces": "A per-screen table of on-screen text sizes in CSS px for each viewport; --gate fails any gated viewport with under-floor text."
+    },
+    "shot curve": {
+      "produces": "A playtest curve read from a SQLite playtest db: floor/cycle, weapon/skill, weapon/floor and combat-affix slices plus the level-gap histogram, with names from a config.",
+      "package": "gameright-godot-shot",
+      "docs": "docs/godot-shot.md"
     },
     "shot timeline": {
       "produces": "Records a declared timeline stage's frames with the movie maker, checks them against the declaration (count, size, no errors), writes a per-frame sha256 manifest beside them, and encodes the MP4."
