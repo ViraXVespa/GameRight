@@ -1,0 +1,186 @@
+from __future__ import annotations
+from .panels import PANELS, PANEL_NAMES, _PANEL_ORDERS
+from .notify import _SERIES_MAX_POINTS
+
+
+def _dict_rows(db, sql: str, params=()) -> list[dict]:
+    from psycopg.rows import dict_row
+
+    with db.cursor(row_factory=dict_row) as cur:
+        cur.execute(sql, params)
+        return cur.fetchall()
+
+
+def read_state(db) -> dict:
+    """The prepared state whole, in one request: the
+    composed document a surface draws, with the refresh
+    record standing under it — the generation and
+    moment of the refresh that prepared what is drawn,
+    and the keys that drove it. One query against the
+    materialized layer; the read path computes
+    nothing."""
+    rows = _dict_rows(
+        db,
+        """
+        SELECT p.state AS state,
+               r.generation AS generation,
+               r.refreshed_at AS refreshed_at,
+               r.keys AS keys, r.form AS form
+        FROM presentation_state p
+        LEFT JOIN LATERAL (
+            SELECT generation, refreshed_at, keys, form
+            FROM presentation_refreshes
+            ORDER BY generation DESC LIMIT 1
+        ) r ON true
+        """,
+    )
+    row = rows[0]
+    return {
+        "state": row["state"],
+        "presentation": {
+            "generation": row["generation"],
+            "refreshed_at": row["refreshed_at"],
+            "keys": list(row["keys"] or []),
+            "form": row["form"],
+        },
+    }
+
+
+def read_series(db, now: float, window_seconds: float = 600.0) -> dict:
+    """The samples series in the page's shape, read from
+    the ``samples`` table (GR #1818, the truth pass): the
+    sibling read with its own cadence — not a panel of
+    the composed state, and no part of ``read_state``'s
+    document. The serve writes one sample row at every
+    state read (the figures the monitors state: the
+    open, parented workers and their desks, at the
+    read's moment); this read answers the standing
+    window's rows in the journal series' standing shape
+    (``t0``, ``t1``, ``pts`` of ``t``/``desks``/
+    ``workers``/``users``), striding past the bound so
+    the read stays bounded however dense the reads
+    stand. An empty window answers its frame: the
+    window's span with no points in it."""
+    rows = _dict_rows(
+        db,
+        """
+        SELECT extract(epoch from at) AS at, desks, workers, users
+        FROM samples
+        WHERE at > to_timestamp(%s) AND at <= to_timestamp(%s)
+        ORDER BY at, id
+        """,
+        (now - window_seconds, now),
+    )
+    pts = [
+        {
+            "t": float(row["at"]) * 1000.0,
+            "desks": int(row["desks"] or 0),
+            "workers": int(row["workers"] or 0),
+            "users": int(row["users"] or 0),
+        }
+        for row in rows
+    ]
+    if len(pts) > _SERIES_MAX_POINTS:
+        stride = -(-len(pts) // _SERIES_MAX_POINTS)
+        bounded = pts[::stride]
+        if bounded[-1] is not pts[-1]:
+            bounded.append(pts[-1])
+        pts = bounded
+    return {
+        "t0": pts[0]["t"] if pts else (now - window_seconds) * 1000.0,
+        "t1": pts[-1]["t"] if pts else now * 1000.0,
+        "pts": pts,
+    }
+
+
+def read_panel(db, panel: str) -> list[dict]:
+    """One panel of the prepared state, read alone:
+    the panel's rows as they stand prepared, in their
+    standing order. A panel the layer does not hold is
+    a plain-words refusal, never an empty read."""
+    panels = {
+        name.removeprefix("presentation_"): (name, key)
+        for name, _, key in PANELS
+    }
+    entry = panels.get(panel)
+    if entry is None:
+        raise ValueError(
+            f"no panel stands named {panel!r} — the panels are "
+            + ", ".join(PANEL_NAMES)
+        )
+    matview, key = entry
+    order = _PANEL_ORDERS.get(panel, key)
+    return _dict_rows(db, f"SELECT * FROM {matview} ORDER BY {order}")
+
+
+def read_census(db) -> dict:
+    """The census as a query: counts over the domain
+    tables, composed in one SELECT of indexed
+    aggregates — no maintained count stands anywhere
+    in this layer, and no materialized count either:
+    none has been measured hot, and the design names
+    that exception where measurement names it."""
+    rows = _dict_rows(
+        db,
+        """
+        SELECT jsonb_build_object(
+            'workers', jsonb_build_object(
+                'total', (SELECT count(*) FROM workers),
+                'open', (SELECT count(*) FROM workers
+                         WHERE standing = 'open'),
+                'finished', (SELECT count(*) FROM workers
+                             WHERE standing = 'finished'),
+                'died', (SELECT count(*) FROM workers
+                         WHERE standing = 'died')),
+            'issues', jsonb_build_object(
+                'total', (SELECT count(*) FROM issues),
+                'open', (SELECT count(*) FROM issues
+                         WHERE state = 'open'),
+                'claimed', (SELECT count(*) FROM issues
+                            WHERE claimed_by IS NOT NULL)),
+            'pull_requests', jsonb_build_object(
+                'total', (SELECT count(*) FROM pull_requests),
+                'open', (SELECT count(*) FROM pull_requests
+                         WHERE state = 'open'),
+                'merged', (SELECT count(*) FROM pull_requests
+                           WHERE state = 'merged')),
+            'triggers', jsonb_build_object(
+                'total', (SELECT count(*) FROM triggers),
+                'failed_fires', (SELECT count(*) FROM trigger_fires)),
+            'flag_stops', jsonb_build_object(
+                'total', (SELECT count(*) FROM flag_stops),
+                'open', (SELECT count(*) FROM flag_stops
+                         WHERE cleared_at IS NULL)),
+            'relay', jsonb_build_object(
+                'total', (SELECT count(*) FROM relay_entries),
+                'open', (SELECT count(*) FROM relay_entries
+                         WHERE answered_at IS NULL),
+                'parked', (SELECT count(*) FROM workers
+                           WHERE direction_relay_id IS NOT NULL)),
+            'figures', COALESCE((
+                SELECT jsonb_object_agg(v.flag, v.hits)
+                FROM standing_figures v), '{}'::jsonb),
+            'resource_queue', COALESCE((
+                SELECT jsonb_object_agg(s.state, s.n)
+                FROM (SELECT state, count(*) AS n
+                      FROM resource_queue GROUP BY state) s),
+                '{}'::jsonb),
+            'worktree_queue', COALESCE((
+                SELECT jsonb_object_agg(s.state, s.n)
+                FROM (SELECT state, count(*) AS n
+                      FROM worktree_queue GROUP BY state) s),
+                '{}'::jsonb),
+            'samples', (SELECT count(*) FROM samples),
+            'reconciler', jsonb_build_object(
+                'corrections',
+                    (SELECT count(*) FROM reconciler_corrections),
+                'conditions', COALESCE((
+                    SELECT jsonb_object_agg(s.condition, s.n)
+                    FROM (SELECT condition, count(*) AS n
+                          FROM standing_conditions
+                          GROUP BY condition) s),
+                    '{}'::jsonb))
+        ) AS census
+        """,
+    )
+    return rows[0]["census"]
