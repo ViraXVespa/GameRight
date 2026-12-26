@@ -157,13 +157,20 @@ def changelog(ctx) -> tuple[str, dict]:
             + ", ".join(verdict.held_names)
         )
     if verdict.assigned:
-        ctx.out.line(
-            f"note: {verdict.assigned} standing "
-            f"entr{'y' if verdict.assigned == 1 else 'ies'} took the "
-            "landing step's assignments — a pool assignment, judged "
-            "against the planner's recomputation over the base chain "
-            "(issue #857)"
-        )
+        if verdict.assigned_note is not None:
+            ctx.out.line(
+                f"note: {verdict.assigned} standing "
+                f"entr{'y' if verdict.assigned == 1 else 'ies'} "
+                f"renumbered — {verdict.assigned_note}"
+            )
+        else:
+            ctx.out.line(
+                f"note: {verdict.assigned} standing "
+                f"entr{'y' if verdict.assigned == 1 else 'ies'} took the "
+                "landing step's assignments — a pool assignment, judged "
+                "against the planner's recomputation over the base chain "
+                "(issue #857)"
+            )
     for name, position in sorted(verdict.positions.items()):
         if is_working_name(name):
             ctx.out.line(

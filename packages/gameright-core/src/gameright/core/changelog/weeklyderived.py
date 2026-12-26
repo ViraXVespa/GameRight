@@ -47,6 +47,51 @@ def _weekly_derived_names(
     refusals speak for the change."""
     by_name = {entry.name: entry for entry in base_entries}
     derived = {entry.name: entry.name for entry in base_entries}
+    resolved = _weekly_landing_records(root, base_ref, base_entries)
+    counts: dict[int, int] = {}
+    ordered = sorted(
+        resolved.items(), key=lambda item: (item[1][0], item[0])
+    )
+    for name, (_index, stamp) in ordered:
+        try:
+            day = datetime.fromisoformat(stamp).date()
+            week = week_number(epoch, day)
+        except (ValueError, EntryError):
+            continue
+        counts[week] = counts.get(week, 0) + 1
+        derived[name] = f"0.{week}.{counts[week]}-{by_name[name].slug}.md"
+    return derived
+
+
+def _weekly_landing_indices(
+    root: Path, base_ref: str, base_entries: list[Entry]
+) -> dict[str, int]:
+    """Each datable base entry's landing position: the index of
+    its landing commit in the base ref's first-parent order
+    (issue #2069), from the same walk ``_weekly_derived_names``
+    derives names from. An entry whose landing the history
+    cannot date is absent from the map — its derived name is its
+    standing name, which is also what a dated entry standing
+    exactly at its derived position reads as, so the derived
+    map alone cannot state datability; this map can."""
+    return {
+        name: index
+        for name, (index, _stamp) in _weekly_landing_records(
+            root, base_ref, base_entries
+        ).items()
+    }
+
+
+def _weekly_landing_records(
+    root: Path, base_ref: str, base_entries: list[Entry]
+) -> dict[str, tuple[int, str]]:
+    """Each base entry's landing record — (first-parent commit
+    index in chronological order, the commit's stated stamp) —
+    for the entries the base ref's history can date: an entry's
+    landing is the first-parent commit that added its file, an
+    entry that arrived under another name followed through the
+    rename records to its original add. A history git cannot
+    read dates nothing."""
     adds = _git_text(
         root, "log", base_ref, "--first-parent",
         "--diff-merges=first-parent", "--diff-filter=A",
@@ -54,7 +99,7 @@ def _weekly_derived_names(
         UNRELEASED_REL + "/",
     )
     if adds is None:
-        return derived
+        return {}
     commits: list[tuple[str, list[str]]] = []
     current: tuple[str, list[str]] | None = None
     for line in adds.splitlines():
@@ -85,7 +130,8 @@ def _weekly_derived_names(
                         parts[1].rsplit("/", 1)[-1],
                     )
     resolved: dict[str, tuple[int, str]] = {}
-    for name in by_name:
+    for entry in base_entries:
+        name = entry.name
         if name in landing:
             resolved[name] = landing[name]
             continue
@@ -97,18 +143,6 @@ def _weekly_derived_names(
             if seen in landing:
                 resolved[name] = landing[seen]
                 break
-    counts: dict[int, int] = {}
-    ordered = sorted(
-        resolved.items(), key=lambda item: (item[1][0], item[0])
-    )
-    for name, (_index, stamp) in ordered:
-        try:
-            day = datetime.fromisoformat(stamp).date()
-            week = week_number(epoch, day)
-        except (ValueError, EntryError):
-            continue
-        counts[week] = counts.get(week, 0) + 1
-        derived[name] = f"0.{week}.{counts[week]}-{by_name[name].slug}.md"
-    return derived
+    return resolved
 
 
