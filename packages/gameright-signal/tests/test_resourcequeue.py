@@ -21,7 +21,6 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.signal.journal import SqliteJournal  # noqa: E402
 from gameright.signal.resourcequeue import (  # noqa: E402
     FAILED, QUEUED, RUNNING, SUCCEEDED, QueueConfig, QueueRefusal,
     ResourceQueue,
@@ -155,28 +154,6 @@ class ResourceQueueTests(unittest.TestCase):
         self.assertEqual(self.queue.wait(pending["id"], timeout=0.2), 2)
 
     # -- the carriage: the lifecycle stands in the journal ---------
-
-    def test_lifecycle_stands_in_the_journal(self):
-        job = self._submit(title="carried", command="true")
-        self.queue.run_one(job["id"])
-        journal = SqliteJournal(self.tmp / "journal.db")
-        result = journal.read()
-        types = [event.type for _, event in result.events]
-        self.assertEqual(types, ["resource.job_queued", "resource.job_finished"])
-        event = result.events[0][1]
-        self.assertEqual(event.ingress, "resource-monitor")
-        self.assertEqual(event.refs["resource"], "heavy-cpu")
-        self.assertEqual(event.refs["job"], job["id"])
-        journal.close()
-
-    def test_refusal_is_journaled_and_no_record_queues(self):
-        with self.assertRaises(QueueRefusal):
-            self._submit(job_class="bogus")
-        self.assertEqual(self.queue.records(), [])
-        journal = SqliteJournal(self.tmp / "journal.db")
-        types = [event.type for _, event in journal.read().events]
-        self.assertEqual(types, ["resource.job_refused"])
-        journal.close()
 
     def test_carriage_failure_is_stamped_never_blocking(self):
         # Force the failure: the journal's parent path is a plain

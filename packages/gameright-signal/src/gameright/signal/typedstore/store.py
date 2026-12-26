@@ -1,53 +1,45 @@
 from __future__ import annotations
-import sqlite3
 import threading
 import time
 from pathlib import Path
 from ..journal import journal_backend_for
 from ..sources import IssueRecord
-from .schema import OPEN_ATTEMPTS, OPEN_LOCK_TIMEOUT_SECONDS, OPEN_RETRY_PAUSE_SECONDS, TypedStoreOpenLockTimeout, _POSTGRES_DDL, _SQLITE_DDL
+from .schema import OPEN_ATTEMPTS, OPEN_LOCK_TIMEOUT_SECONDS, OPEN_RETRY_PAUSE_SECONDS, TypedStoreOpenLockTimeout, _POSTGRES_DDL
 from .issues import TypedStoreIssues
 from .desks import TypedStoreDesks
 
 
 class TypedStore(TypedStoreIssues, TypedStoreDesks):
-    """The typed tables over one database: the journal's own,
-    by the journal reference that names it."""
+    """The typed tables over one database: the deployment's
+    own, on PostgreSQL, by the DSN that names it (GR #2037:
+    the store's SQLite form stands archived with the journal
+    stores; a reference naming a file is refused)."""
 
     def __init__(self, ref: str | Path):
         self._lock = threading.Lock()
         backend = journal_backend_for(ref)
-        if backend == "postgres":
-            try:
-                import psycopg
-            except ImportError as exc:  # pragma: no cover - the extra is the cure
-                raise RuntimeError(
-                    "the typed store over a Postgres journal needs the psycopg "
-                    "driver — install the postgres extra: "
-                    "pip install 'gameright-signal[postgres]'"
-                ) from exc
-            self._pg = True
-            self._lock_not_available = psycopg.errors.LockNotAvailable
-            self._db = psycopg.connect(str(ref))
-            try:
-                self._open_schema(_POSTGRES_DDL)
-            except Exception:
-                self._db.close()
-                raise
-        else:
-            self._pg = False
-            path = Path(str(ref))
-            if backend == "jsonl":
-                path = Path(str(ref) + ".typed.db")
-            path.parent.mkdir(parents=True, exist_ok=True)
-            self._db = sqlite3.connect(str(path), timeout=30.0, check_same_thread=False)
-            self._db.execute("PRAGMA journal_mode=WAL")
-            self._db.execute("PRAGMA busy_timeout=30000")
-            self._db.execute("PRAGMA foreign_keys=ON")
-            for statement in _SQLITE_DDL:
-                self._db.execute(statement)
-            self._ensure_issue_body()
-            self._db.commit()
+        if backend != "postgres":
+            raise ValueError(
+                "the typed store stands on PostgreSQL (GR #2037): "
+                "a file reference names no standing store — name "
+                "the deployment's Postgres DSN"
+            )
+        try:
+            import psycopg
+        except ImportError as exc:  # pragma: no cover - the extra is the cure
+            raise RuntimeError(
+                "the typed store needs the psycopg driver — "
+                "install the postgres extra: "
+                "pip install 'gameright-signal[postgres]'"
+            ) from exc
+        self._pg = True
+        self._lock_not_available = psycopg.errors.LockNotAvailable
+        self._db = psycopg.connect(str(ref))
+        try:
+            self._open_schema(_POSTGRES_DDL)
+        except Exception:
+            self._db.close()
+            raise
 
     # -- the open's schema window (GR #1687) ---------------
     # The open stands its schema inside a stated lock
@@ -113,25 +105,19 @@ class TypedStore(TypedStoreIssues, TypedStoreDesks):
         operations, and an open-time ALTER needing a typed
         table's exclusive lock queued behind them without
         bound. A read has nothing to keep, so it rolls back:
-        the connection returns to idle holding nothing. On
-        the SQLite branch no transaction stands open after a
-        read, and the rollback is the no-op it is there."""
+        the connection returns to idle holding nothing."""
         self._db.rollback()
 
     def _ensure_issue_body(self) -> None:
         """A database created before the body column gains it.
         The label rows and the claim reference are in the
-        CREATE for a new database. Rewriting a live journal
+        CREATE for a new database. Rewriting a live database
         is a separate, named step and does not run here."""
-        if self._pg:
-            rows = self._exec(
-                "SELECT column_name FROM information_schema.columns"
-                " WHERE table_name = 'typed_issues'"
-            ).fetchall()
-            names = {str(row[0]) for row in rows}
-        else:
-            rows = self._exec("PRAGMA table_info(typed_issues)").fetchall()
-            names = {str(row[1]) for row in rows}
+        rows = self._exec(
+            "SELECT column_name FROM information_schema.columns"
+            " WHERE table_name = 'typed_issues'"
+        ).fetchall()
+        names = {str(row[0]) for row in rows}
         if names and "body" not in names:
             self._exec(
                 "ALTER TABLE typed_issues ADD COLUMN body TEXT NOT NULL DEFAULT ''"
@@ -147,14 +133,13 @@ class TypedStore(TypedStoreIssues, TypedStoreDesks):
     # -- claims ----------------------------------------------
     # No claims table stands in this store (GR #1729): claim
     # standing is the journal's derivation, projected into
-    # standing_claims in the journal's own database by the
+    # standing_claims in the deployment's database by the
     # append that triggers the work (claiming/). The reads
     # below answer from that derivation, in this store's
     # repo form. A store whose database carries no
-    # standing_claims — the typed sibling of a JSONL journal,
-    # which stands no projection — answers no holders: the
-    # interchange form's bound, named here rather than
-    # filled from a second ledger.
+    # standing_claims answers no holders: the interchange
+    # form's bound, named here rather than filled from a
+    # second ledger.
 
 
     # -- deliveries -------------------------------------------
@@ -167,8 +152,8 @@ class TypedStore(TypedStoreIssues, TypedStoreDesks):
 
 
 def open_typed_store(journal_ref: str | Path) -> TypedStore:
-    """Open the typed store a journal reference names: the
-    journal's own database, by the journal's own backend."""
+    """Open the typed store a reference names: the
+    deployment's own database, on PostgreSQL, by its DSN."""
     return TypedStore(journal_ref)
 
 

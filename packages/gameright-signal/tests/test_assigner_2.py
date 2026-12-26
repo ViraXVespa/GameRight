@@ -10,7 +10,7 @@ from gameright.signal.assigner import (  # noqa: E402
     read_declaration,
 )
 from gameright.signal.conventions import Successor  # noqa: E402
-from gameright.signal.journal import open_journal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.router import ORCHESTRATOR  # noqa: E402
 from assignerkit import NOW, QUEUE_RECORD, board, issue, shadow
 
@@ -30,7 +30,7 @@ class JournalTests(unittest.TestCase):
         self.assertEqual(event2.refs["form"], FORM_COMPARED)
         self.assertEqual(event2.refs["verdict"], "agreement")
         with tempfile.TemporaryDirectory() as td:
-            journal = open_journal(str(Path(td) / "journal.jsonl"))
+            journal = FakeJournal()
             journal.append(event)
             journal.append(event2)
             read = journal.read()

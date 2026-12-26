@@ -9,17 +9,17 @@ changes nothing; the worker lifecycle's closes release;
 history's claim events fold under the same rules, their
 holder named by worker field, by refs' author, or by
 neither (the label form's unnamed hold). The journal
-specimens judge the carried forms: the SQLite append
-projects the row in its transaction and notifies its
-in-process listeners after the commit; a journal whose
-projection was never derived primes it from the whole
-log at open — the one derivation; the JSONL form folds
-on the ask.
+specimens judge the carried form: an append projects
+the row in its transaction and notifies its in-process
+listeners after the commit — carried here by the
+in-memory journal fake (fakejournalkit), the stores
+themselves standing archived (GR #2037). The prime-at-
+open and JSONL-fold specimens judged the stores' own
+forms and archived with them.
 """
 
 from __future__ import annotations
 
-import sqlite3
 import sys
 import tempfile
 import unittest
@@ -29,8 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal import claiming  # noqa: E402
 from gameright.signal.envelope import make_event  # noqa: E402
-from gameright.signal.journal import SqliteJournal  # noqa: E402
-from gameright.signal.journal_jsonl import JsonlJournal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 
 T0 = 1_000_000.0
 
@@ -135,11 +134,11 @@ class ClaimChangeRuleTests(unittest.TestCase):
         self.assertIsNone(claiming.ClaimNotice.from_payload("junk"))
 
 
-class SqliteJournalClaimTests(unittest.TestCase):
+class CarriedClaimTests(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
         self.path = Path(self._tmpdir.name) / "journal.db"
-        self.journal = SqliteJournal(self.path)
+        self.journal = FakeJournal(self.path)
 
     def tearDown(self):
         self.journal.close()
@@ -178,62 +177,6 @@ class SqliteJournalClaimTests(unittest.TestCase):
             [(c.action, c.worker, c.seq) for c in heard],
             [("taken", "seat-a", 1), ("released", "seat-a", 3)],
         )
-
-    def test_the_prime_rederives_the_claims_from_the_log(self):
-        self._append("worker.started", T0, "seat-a")
-        self._append("worker.started", T0 + 1, "seat-b", issue=1680)
-        self.journal.close()
-        # Stand the database as a journal the derivation
-        # never ran on: its events stand, its projection
-        # and prime record do not.
-        db = sqlite3.connect(self.path)
-        db.execute("DELETE FROM standing_claims")
-        db.execute("DELETE FROM standing_prime")
-        db.commit()
-        db.close()
-        self.journal = SqliteJournal(self.path)
-        rows = self.journal.standing_claims()
-        self.assertEqual(
-            [(r["number"], r["worker"]) for r in rows],
-            [(1500, "seat-a"), (1680, "seat-b")],
-        )
-
-
-class JsonlJournalClaimTests(unittest.TestCase):
-    def test_the_jsonl_form_folds_on_the_ask(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            journal = JsonlJournal(Path(tmp) / "journal.jsonl")
-            for kind, at, worker in (
-                ("worker.started", T0, "seat-a"),
-                ("worker.started", T0 + 1, "seat-b"),
-                ("worker.finished", T0 + 2, "seat-a"),
-            ):
-                journal.append(make_event(
-                    kind, occurred_at=at, observed_at=at,
-                    provenance="reported",
-                    source_key=f"j:{kind}:{at}",
-                    ingress="test", repo="GameRight", worker=worker,
-                    sub_contact="GameRight",
-                    refs={"issue_ref": "GameRight#1500"},
-                    summary=f"{kind} specimen",
-                ))
-            rows = journal.standing_claims()
-            # seat-a's hold fell with its finish; seat-b's
-            # take never displaced it while it stood, and
-            # does not revive after — the fold is the
-            # derivation's rules, computed at read time.
-            self.assertEqual(rows, [])
-            journal.append(make_event(
-                "worker.started", occurred_at=T0 + 3,
-                observed_at=T0 + 3, provenance="reported",
-                source_key="j:worker.started:late",
-                ingress="test", repo="GameRight", worker="seat-b",
-                sub_contact="GameRight",
-                refs={"issue_ref": "GameRight#1500"},
-                summary="worker started specimen",
-            ))
-            rows = journal.standing_claims()
-            self.assertEqual([r["worker"] for r in rows], ["seat-b"])
 
 
 if __name__ == "__main__":

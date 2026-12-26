@@ -29,7 +29,12 @@ COMPONENT_SEED: tuple[tuple[str, str, str], ...] = (
 )
 
 
-_SQLITE_DDL = (
+#: The typed store's schema, stated in PostgreSQL's own form
+#: (GR #2037): the store stands on PostgreSQL alone — the
+#: SQLite form it was first written in stands archived with
+#: the journal stores, and this DDL is the primary statement,
+#: not a derivation from another dialect's.
+_POSTGRES_DDL = (
     """
     CREATE TABLE IF NOT EXISTS typed_issues (
         repo TEXT NOT NULL, number INTEGER NOT NULL,
@@ -54,7 +59,7 @@ _SQLITE_DDL = (
     """,
     """
     CREATE TABLE IF NOT EXISTS typed_deliveries (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id BIGSERIAL PRIMARY KEY,
         desk TEXT NOT NULL, chat_id TEXT NOT NULL DEFAULT '',
         kind TEXT NOT NULL, summary TEXT NOT NULL DEFAULT '',
         refs TEXT NOT NULL DEFAULT '{}',
@@ -63,7 +68,7 @@ _SQLITE_DDL = (
     """,
     """
     CREATE TABLE IF NOT EXISTS typed_evaluations (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id BIGSERIAL PRIMARY KEY,
         component TEXT NOT NULL, at REAL NOT NULL DEFAULT 0,
         outcome TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '',
         dead_letters INTEGER NOT NULL DEFAULT 0
@@ -80,12 +85,6 @@ _SQLITE_DDL = (
         detail TEXT NOT NULL DEFAULT ''
     )
     """,
-)
-
-
-_POSTGRES_DDL = tuple(
-    stmt.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")
-    for stmt in _SQLITE_DDL
 )
 
 

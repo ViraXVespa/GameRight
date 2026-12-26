@@ -2,7 +2,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
-from ..journal import journal_backend_for, open_journal
+from ..journal import journal_backend_for
 
 
 #: The environment variable a deployment may name its Postgres

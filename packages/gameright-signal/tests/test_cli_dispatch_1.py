@@ -35,12 +35,12 @@ class CliDispatchTests(unittest.TestCase, CliDispatch_part2, CliDispatch_part3):
 
         logs = self.tmp_path / "_logs"
         root = self.tmp_path / "deployment"
-        code, out = _run(
-            ["signal", "setup", "--root", str(root), "--repos", R,
-             "--agents", "orchestrator"],
-            logs,
-        )
-        assert code == 0 and "RESULT PASS" in out
+        # The deployment dir stands by hand: the specimen's
+        # subject is the publish command's parsing, and the
+        # token file is the only setup output it reads —
+        # the stand-up's own domain form (GR #2037) is
+        # judged in the setup suites.
+        root.mkdir(parents=True)
 
         store = TokenStore(root / "tokens.json")
         token = store.issue("orchestrator")

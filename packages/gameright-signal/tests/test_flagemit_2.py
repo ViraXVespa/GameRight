@@ -7,7 +7,7 @@ from gameright.signal.boardstate import BoardIssue, reconcile_board  # noqa: E40
 from gameright.signal.flagemit import (  # noqa: E402
     KIND, emit_flags, flag_key, parse_board_desks,
 )
-from gameright.signal.journal import open_journal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 from flagemitkit import DAY, DESKS, NOW, R, bare_family, family_plan, plan_for, unnamed
 
 
@@ -16,7 +16,7 @@ class JournalReadBack(unittest.TestCase):
         plan = plan_for(unnamed(42))
         emission, _state = emit_flags(plan, {}, NOW, DESKS)
         with tempfile.TemporaryDirectory() as tmp:
-            journal = open_journal(str(Path(tmp) / "journal.jsonl"))
+            journal = FakeJournal()
             for event in emission.events:
                 journal.append(event)
             read = journal.read()
@@ -31,7 +31,7 @@ class JournalReadBack(unittest.TestCase):
         plan = family_plan(bare_family(42))
         emission, _state = emit_flags(plan, {}, NOW, DESKS)
         with tempfile.TemporaryDirectory() as tmp:
-            journal = open_journal(str(Path(tmp) / "journal.jsonl"))
+            journal = FakeJournal()
             for event in emission.events:
                 journal.append(event)
             read = journal.read()
@@ -78,7 +78,7 @@ class FilingEmission(unittest.TestCase):
         plan = plan_for(self.headless(43))
         emission, _state = emit_flags(plan, {}, NOW, DESKS)
         with tempfile.TemporaryDirectory() as tmp:
-            journal = open_journal(str(Path(tmp) / "journal.jsonl"))
+            journal = FakeJournal()
             for event in emission.events:
                 journal.append(event)
             read = journal.read()

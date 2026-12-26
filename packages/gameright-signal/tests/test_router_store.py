@@ -22,10 +22,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.envelope import make_event  # noqa: E402
-from gameright.signal.journal import SqliteJournal  # noqa: E402
+from faketypedstorekit import fake_journal_and_store  # noqa: E402
 from gameright.signal.router import Router, route_query  # noqa: E402
 from gameright.signal.sources import CommentRecord, FixtureGitHub, IssueRecord  # noqa: E402
-from gameright.signal.typedstore import TypedStore  # noqa: E402
 
 R = "ViraXVespa/GameRight"
 T0 = 1_000_000.0
@@ -59,8 +58,7 @@ class RouterStoreTests(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
         tmp = Path(self._tmpdir.name)
-        self.journal = SqliteJournal(tmp / "journal.db")
-        self.store = TypedStore(tmp / "journal.db")
+        self.journal, self.store = fake_journal_and_store()
         gh = FixtureGitHub(now=T0)
         gh.add_issue(IssueRecord(
             repo=R, number=7, title="held work", state="open",

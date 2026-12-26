@@ -11,10 +11,11 @@ see gameright.signal.definitions — never by core importing it: the
 module is excludable, and core standing without it is the property
 this package's whole design turns on.)
 
-The probe also exercises the journal, not just the registry: an
-event appended through the package's own envelope and store comes
-back on a read, and the hash chain verifies — the module working,
-not merely importing.
+The probe also exercises the journal dispatch, not just the
+registry: the shape verdict names each reference's form, and the
+open refuses every one in contract form (GR #2037 — the journal
+stores stand archived and the domain layer on PostgreSQL is the
+system's store) — the module working, not merely importing.
 """
 from __future__ import annotations
 
@@ -37,7 +38,7 @@ from gameright.core import definitions as core_definitions
 from gameright.core.registry import Registry
 from gameright.signal import definitions as signal_definitions
 from gameright.signal.envelope import make_event
-from gameright.signal.journal import SqliteJournal
+from gameright.signal.journal import journal_backend_for, open_journal
 
 assert "wdbtools" not in sys.modules, "gameright-signal imported wdbtools at import time"
 
@@ -64,28 +65,32 @@ assert ids == [
     "watch serve", "watch unregister", "watch verdict",
 ], ids
 
-# The journal works, not just imports: append one event through the
-# package's own envelope and store, read it back, verify the chain.
-with tempfile.TemporaryDirectory() as tmp:
-    journal = SqliteJournal(Path(tmp) / "journal.db")
-    event = make_event(
-        "issue.updated",
-        occurred_at=2000.0,
-        observed_at=2000.0,
-        provenance="reported",
-        source_key="guard:probe:1",
-        source_record={"i": 1},
-        ingress="guard",
-        repo="ViraXVespa/GameRight",
-        summary="guard probe",
-    )
-    result = journal.append(event)
-    assert result.inserted, result
-    assert journal.count() == 1
-    back = journal.tail(1)
-    assert back.events[0][1].source_key == "guard:probe:1", back
-    assert journal.verify().ok
-    journal.close()
+# The journal dispatch works, not just imports (GR #2037): the
+# envelope builds, the shape verdict names each reference's form,
+# and the open refuses every reference in contract form — the
+# stores stand archived, and the domain layer is the store.
+event = make_event(
+    "issue.updated",
+    occurred_at=2000.0,
+    observed_at=2000.0,
+    provenance="reported",
+    source_key="guard:probe:1",
+    source_record={"i": 1},
+    ingress="guard",
+    repo="ViraXVespa/GameRight",
+    summary="guard probe",
+)
+assert event.dedupe_key.endswith("guard:probe:1"), event
+assert journal_backend_for("postgres://u@h/db") == "postgres"
+assert journal_backend_for("journal.db") == "sqlite"
+assert journal_backend_for("journal.jsonl") == "jsonl"
+for ref in ("postgres://u@h/db", "journal.db", "journal.jsonl"):
+    try:
+        open_journal(ref)
+    except ValueError as exc:
+        assert "archived" in str(exc), exc
+    else:
+        raise AssertionError(f"open_journal opened {ref!r}")
 
 print("STANDALONE OK")
 """

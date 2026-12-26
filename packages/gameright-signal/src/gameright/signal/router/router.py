@@ -1,6 +1,5 @@
 from __future__ import annotations
 from ..envelope import Event, format_ts, make_event
-from ..journal import ReadResult
 from ..questions import QuestionManager
 from .vocabulary import DEFAULT_FLAG_RECEIVER, ListSink, ORCHESTRATOR, Signal
 from .claims import RouterClaims
@@ -68,7 +67,11 @@ class Router(RouterClaims, RouterPulls, RouterGpu, RouterDispatch, RouterTick):
     def process_available(self, now: float) -> list[Signal]:
         """Handle every journal event past the cursor, in order."""
         before = len(self.sink.signals)
-        read: ReadResult = self.journal.read(from_seq=self._cursor + 1)
+        # The read's shape is the journal interface's (events
+        # and dead letters, in seq order) — the interface's
+        # result types stand archived with its stores
+        # (GR #2037); the router programs against the shape.
+        read = self.journal.read(from_seq=self._cursor + 1)
         for seq, raw in read.dead_letters:
             if seq > self._cursor:
                 self._cursor = seq

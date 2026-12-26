@@ -9,10 +9,13 @@ stands free; an assignment holds it; a second worker's
 assignment does not displace the live hold; a release
 by a non-holder changes nothing; preparation never
 frees a held tree; a quarantine strikes the row. The
-journal specimens judge the carried forms: the SQLite
-append projects the row in its transaction, a prime
-re-derives it from the whole log, the JSONL form folds
-on the ask. The pool's acts themselves — prepare,
+journal specimens judge the carried form: an append
+projects the row in its transaction — carried here by
+the in-memory journal fake (fakejournalkit), the
+stores themselves standing archived (GR #2037); the
+prime and JSONL-fold specimens judged the stores' own
+forms and archived with them. The pool's acts
+themselves — prepare,
 release, cycle, and the draw that takes what they
 stand — are judged on the domain layer in
 `test_domainpool` (GR #1958, where the acts moved).
@@ -20,7 +23,6 @@ stand — are judged on the domain layer in
 
 from __future__ import annotations
 
-import sqlite3
 import sys
 import tempfile
 import unittest
@@ -30,8 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal import worktreepool  # noqa: E402
 from gameright.signal.envelope import make_event  # noqa: E402
-from gameright.signal.journal import SqliteJournal  # noqa: E402
-from gameright.signal.journal_jsonl import JsonlJournal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 
 T0 = 1_000_000.0
 P1 = "/trees/GameRight/pool-1"
@@ -116,11 +117,11 @@ class PoolChangeRuleTests(unittest.TestCase):
         self.assertEqual([r["path"] for r in rows], [P2])
 
 
-class SqliteJournalPoolTests(unittest.TestCase):
+class CarriedPoolTests(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
         self.path = Path(self._tmpdir.name) / "journal.db"
-        self.journal = SqliteJournal(self.path)
+        self.journal = FakeJournal(self.path)
 
     def tearDown(self):
         self.journal.close()
@@ -150,46 +151,5 @@ class SqliteJournalPoolTests(unittest.TestCase):
         self._append("worktree.released", T0 + 2, worker="seat-a")
         rows = self.journal.standing_worktrees()
         self.assertEqual(rows[0]["worker"], "")
-
-    def test_the_prime_rederives_the_pool_from_the_log(self):
-        self._append("worktree.prepared", T0)
-        self._append("worktree.assigned", T0 + 1,
-                     worker="seat-a", branch="seat/a")
-        self.journal.close()
-        db = sqlite3.connect(self.path)
-        db.execute("DELETE FROM standing_worktrees")
-        db.execute("DELETE FROM standing_prime")
-        db.commit()
-        db.close()
-        self.journal = SqliteJournal(self.path)
-        rows = self.journal.standing_worktrees()
-        self.assertEqual(
-            [(r["path"], r["worker"]) for r in rows],
-            [(P1, "seat-a")],
-        )
-
-
-class JsonlJournalPoolTests(unittest.TestCase):
-    def test_the_jsonl_form_folds_on_the_ask(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            journal = JsonlJournal(Path(tmp) / "journal.jsonl")
-            for kind, at, worker in (
-                ("worktree.prepared", T0, ""),
-                ("worktree.assigned", T0 + 1, "seat-a"),
-            ):
-                journal.append(make_event(
-                    kind, occurred_at=at, observed_at=at,
-                    provenance="reported",
-                    source_key=f"j:{kind}:{at}",
-                    ingress="test", repo="GameRight",
-                    worker=worker, sub_contact="GameRight",
-                    refs={"worktree": P1},
-                    summary=f"{kind} specimen",
-                ))
-            rows = journal.standing_worktrees()
-            self.assertEqual(len(rows), 1)
-            self.assertEqual(rows[0]["worker"], "seat-a")
-
-
 if __name__ == "__main__":
     unittest.main()

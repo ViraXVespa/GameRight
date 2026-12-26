@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.envelope import make_event  # noqa: E402
-from gameright.signal.journal import SqliteJournal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.resourcequeue import QueueConfig, ResourceQueue  # noqa: E402
 from gameright.signal.resourcemonitor import fold_resources, monitor_snapshot  # noqa: E402
 
@@ -61,28 +61,6 @@ class FoldTests(unittest.TestCase):
                            provenance="reported", source_key="w:1",
                            source_record={})
         self.assertEqual(fold_resources([other]), {})
-
-    def test_snapshot_over_a_live_journals_carriage(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp = Path(tmp)
-            path = tmp / "queues.json"
-            path.write_text(json.dumps({"resources": [{
-                "name": "gpu", "state_dir": "gpu-state", "cap": 1,
-                "enforcement": "on", "classes": [{"name": "gpu"}],
-                "journal": str(tmp / "journal.db")}]}), encoding="utf-8")
-            queue = ResourceQueue(QueueConfig.load(path).entry("gpu"))
-            job = queue.submit(title="carried", submitted_by="seat",
-                               job_class="gpu", command="true")
-            queue.run_one(job["id"])
-            journal = SqliteJournal(tmp / "journal.db")
-            snapshot = monitor_snapshot(journal, "gpu")
-            state = snapshot["resources"]["gpu"]
-            self.assertIsNone(state["tenant"])
-            self.assertEqual(state["last_terminal"]["job"], job["id"])
-            self.assertGreaterEqual(snapshot["events_folded"], 2)
-            absent = monitor_snapshot(journal, "heavy-cpu")
-            self.assertEqual(absent["resources"]["heavy-cpu"]["counts"], {})
-            journal.close()
 
 
 if __name__ == "__main__":

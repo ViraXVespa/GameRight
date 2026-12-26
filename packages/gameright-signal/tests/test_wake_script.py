@@ -17,13 +17,15 @@ import sys
 import tempfile
 import types
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.commands import wake_script_cmd  # noqa: E402
 from gameright.signal.deliveries import wake_prompt, wake_script  # noqa: E402
-from gameright.signal.typedstore import TypedStore  # noqa: E402
+from gameright.signal import typedstore as typedstore_mod  # noqa: E402
+from faketypedstorekit import FakeTypedStore  # noqa: E402
 
 
 class WakeScriptFormTests(unittest.TestCase):
@@ -63,16 +65,25 @@ class WakeScriptCommandTests(unittest.TestCase):
 
     def test_an_unregistered_desk_is_refused(self):
         ctx = self._ctx("GameRight")
-        status, fields = wake_script_cmd(ctx)
+        with mock.patch.object(
+                typedstore_mod, "open_typed_store",
+                lambda ref: FakeTypedStore()):
+            status, fields = wake_script_cmd(ctx)
         self.assertEqual(status, "FAIL")
         self.assertTrue(any("names no chat" in line for line in ctx.out))
 
     def test_a_registered_desk_generates(self):
-        store = TypedStore(self.journal_path)
+        # The command's store open is patched to the
+        # fixture store (GR #2037): the specimens judge the
+        # generation and the registry refusal, and the
+        # store's own open is the gated suites' ground.
+        store = FakeTypedStore()
         store.register_desk("GameRight", "chat-42")
-        store.close()
         ctx = self._ctx("GameRight")
-        status, fields = wake_script_cmd(ctx)
+        with mock.patch.object(
+                typedstore_mod, "open_typed_store",
+                lambda ref: store):
+            status, fields = wake_script_cmd(ctx)
         self.assertEqual(status, "PASS")
         self.assertEqual(fields["chat_id"], "chat-42")
         text = "\n".join(ctx.out)

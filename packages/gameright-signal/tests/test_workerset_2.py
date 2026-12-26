@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from gameright.signal.flagemit import KIND  # noqa: E402
-from gameright.signal.journal import open_journal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.router import ORCHESTRATOR  # noqa: E402
 from gameright.signal.workerset import (  # noqa: E402
     DESK_NO_JOURNAL, GRACE_SECONDS, OUT_OF_ORDER_FILL, REPORTED_STALL,
@@ -132,7 +132,7 @@ class Emission(unittest.TestCase):
         div = self.divergence()
         emission, _state = emit_worker_flags([div], {}, NOW)
         with tempfile.TemporaryDirectory() as tmp:
-            journal = open_journal(str(Path(tmp) / "journal.db"))
+            journal = FakeJournal()
             for event in emission.events:
                 journal.append(event)
             tail = journal.tail(10).events

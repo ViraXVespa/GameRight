@@ -1,22 +1,79 @@
 from __future__ import annotations
 from typedstorekit import *  # noqa: F401,F403
-import tempfile
+import os
 import unittest
 from pathlib import Path
-from gameright.signal.journal import SqliteJournal  # noqa: E402
 from gameright.signal.sources import CommentRecord, IssueRecord  # noqa: E402
 from gameright.signal.typedstore import StoreBoard, TypedStore, TypedStoreOpenLockTimeout  # noqa: E402
-from typedstorekit import R, T0, record, worker_event
+from typedstorekit import DSN_ENV, R, T0, record, worker_event
 
 
 class TypedStoreTests(unittest.TestCase):
+    """The typed store's specimens, over its one standing
+    form (GR #2037): PostgreSQL, on a scratch database the
+    suite's DSN gate names. The class stands only where
+    ``GAMERIGHT_TEST_POSTGRES_DSN`` names a reachable
+    server the run may create a scratch database on;
+    elsewhere it skips with the reason named, in the
+    suite's standing gated form. (The SQLite-form
+    specimens archived with that form; the holders
+    specimen's journal now stands as the derivation's own
+    projection over the same database, the form the
+    domain layer's append path carries.)"""
+
+    @classmethod
+    def setUpClass(cls):
+        dsn = os.environ.get(DSN_ENV)
+        if not dsn:
+            raise unittest.SkipTest(
+                f"{DSN_ENV} is not set — no Postgres server "
+                "stands for this proof")
+        try:
+            import psycopg
+            from psycopg import conninfo
+        except ImportError:
+            raise unittest.SkipTest(
+                "psycopg is not installed — the postgres "
+                "extra is the cure")
+        try:
+            maint = psycopg.connect(dsn, connect_timeout=5,
+                                    autocommit=True)
+        except Exception as exc:
+            raise unittest.SkipTest(
+                f"the named Postgres server does not answer: {exc}")
+        import uuid
+
+        cls._scratch = f"gr_typed1_test_{uuid.uuid4().hex[:12]}"
+        create = psycopg.sql.SQL("CREATE DATABASE {}")
+        maint.execute(create.format(psycopg.sql.Identifier(cls._scratch)))
+        maint.close()
+        cls._maint_dsn = dsn
+        cls.dsn = conninfo.make_conninfo(dsn, dbname=cls._scratch)
+
+    @classmethod
+    def tearDownClass(cls):
+        import psycopg
+
+        maint = psycopg.connect(cls._maint_dsn, connect_timeout=5,
+                                autocommit=True)
+        maint.execute(
+            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
+            " WHERE datname = %s", (cls._scratch,))
+        drop = psycopg.sql.SQL("DROP DATABASE IF EXISTS {}")
+        maint.execute(drop.format(psycopg.sql.Identifier(cls._scratch)))
+        maint.close()
+
     def setUp(self):
-        self._tmpdir = tempfile.TemporaryDirectory()
-        self.store = TypedStore(Path(self._tmpdir.name) / "journal.db")
+        import psycopg
+
+        conn = psycopg.connect(self.dsn, autocommit=True)
+        conn.execute("DROP SCHEMA public CASCADE")
+        conn.execute("CREATE SCHEMA public")
+        conn.close()
+        self.store = TypedStore(self.dsn)
 
     def tearDown(self):
         self.store.close()
-        self._tmpdir.cleanup()
 
     def test_issue_row_reads_back_in_record_shape(self):
         self.store.table_issue_row(record(
@@ -28,7 +85,7 @@ class TypedStoreTests(unittest.TestCase):
         self.assertEqual(got.body, "the standing body")
         self.assertIn("priority:high", got.labels)
         label_rows = self.store._db.execute(
-            "SELECT label FROM typed_issue_labels WHERE repo = ? AND number = ?",
+            "SELECT label FROM typed_issue_labels WHERE repo = %s AND number = %s",
             (R, 7),
         ).fetchall()
         self.assertEqual([row[0] for row in label_rows], ["priority:high"])
@@ -48,16 +105,27 @@ class TypedStoreTests(unittest.TestCase):
         self.assertEqual(self.store.standing_claims(), [])
 
     def test_holders_answer_from_the_journal_derivation(self):
-        # The claim stands when the journal's triggering
-        # event lands — a worker's start on the issue,
-        # appended to the journal this store shares its
-        # database with — and the store's holders answer
-        # reads the derivation's rows, in this store's
-        # full-name repo form.
+        # The claim stands when the triggering event lands
+        # — a worker's start on the issue, projected by the
+        # derivation into standing_claims in this store's
+        # own database (the domain layer's append path
+        # carries the projection; here it is driven
+        # directly, over the same database) — and the
+        # store's holders answer reads the derivation's
+        # rows, in this store's full-name repo form.
+        import psycopg
+
+        from gameright.signal import standing
+
         self.store.table_issue_row(record(9))
-        journal = SqliteJournal(Path(self._tmpdir.name) / "journal.db")
+        db = psycopg.connect(self.dsn)
         try:
-            journal.append(worker_event("worker.started", T0, 9, "seat-one"))
+            standing.ensure(db, postgres=True)
+            db.commit()
+            standing.project(
+                db, worker_event("worker.started", T0, 9, "seat-one"),
+                1, postgres=True)
+            db.commit()
             self.assertEqual(self.store.holders(R, 9), ["seat-one"])
             self.assertEqual(
                 self.store.standing_claims(), [(R, 9, "seat-one")])
@@ -66,11 +134,13 @@ class TypedStoreTests(unittest.TestCase):
             # answered by the derivation.
             board = StoreBoard(self.store)
             self.assertIn("claimed", board.issue(R, 9).labels)
-            journal.append(
-                worker_event("worker.finished", T0 + 10, 9, "seat-one"))
+            standing.project(
+                db, worker_event("worker.finished", T0 + 10, 9, "seat-one"),
+                2, postgres=True)
+            db.commit()
             self.assertEqual(self.store.holders(R, 9), [])
         finally:
-            journal.close()
+            db.close()
 
     def test_delivery_is_a_row_and_the_mark_is_the_ack(self):
         self.store.register_desk("GameRight", "chat-123")

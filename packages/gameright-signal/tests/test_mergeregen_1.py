@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from gameright.signal.envelope import make_event  # noqa: E402
-from gameright.signal.journal import SqliteJournal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.mergeregen import (  # noqa: E402
     CURRENT, FAILED, RENDERED, MergeFire, PrFact, RegenTarget,
     actuate, fire_key, outcome_event, parse_targets, plan_fires,
@@ -96,7 +96,7 @@ class RunRegenTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.tmp = Path(self._tmp.name)
-        self.journal = SqliteJournal(self.tmp / "journal.db")
+        self.journal = FakeJournal(self.tmp / "journal.db")
         self.targets = parse_targets({R: {"checkout": "/tmp/co"}})
 
     def tearDown(self):

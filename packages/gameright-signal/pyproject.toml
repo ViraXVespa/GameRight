@@ -23,10 +23,11 @@ classifiers = [
 
 dependencies = ["gameright-core", "tzdata; sys_platform == 'win32'"]
 
-# The Postgres journal backend's driver (issue #1091): an optional
-# extra, because the backend is an optional setup — an install
-# without it has the SQLite journal exactly as before, and the
-# store names this extra when a DSN is opened without the driver.
+# The Postgres driver's extra: the domain layer's and the typed
+# store's driver (the journal stores stand archived, GR #2037 —
+# PostgreSQL is the system's one standing database). Optional,
+# because an install may carry no database-facing surface; the
+# stores name this extra when a DSN is opened without the driver.
 [project.optional-dependencies]
 postgres = ["psycopg[binary]>=3.1"]
 # The review capture's engine (issue #1238): Playwright drives
