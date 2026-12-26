@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/skills.py"
+  },
+  "after": [
+    "751643e1d3f41e3228fd21a69b4567ee3de00a0e7cd3b9c810a9e5e719c97364"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/skills.py",
+    "bytes": 23465,
+    "raises": [
+      {
+        "from": null,
+        "to": 23465,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

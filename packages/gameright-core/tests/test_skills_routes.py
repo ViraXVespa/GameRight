@@ -1,6 +1,6 @@
 """Route-dimension tests for gameright.core.skills (issue #557, slice S4).
 
-The base store tests stand in test_skills.py; the Routes:
+The base store tests stand in the split test_skills_<n>.py files; the Routes:
 header, the variant files, the resolution law and the
 --route handler surface stand here, so neither file outgrows
 the floor the store's own first skill polices. The fixtures

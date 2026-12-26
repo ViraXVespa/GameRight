@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_routedrift.py"
+  },
+  "after": [
+    "cb8b0100393fc30719b972c234eb7841d6fe83d2f3e8c0dc0821c64302ebb6f3"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_routedrift.py",
+    "bytes": 17102,
+    "raises": [
+      {
+        "from": null,
+        "to": 17102,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

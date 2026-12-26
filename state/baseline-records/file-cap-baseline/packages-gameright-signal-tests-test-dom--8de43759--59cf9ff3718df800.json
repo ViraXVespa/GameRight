@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainorder.py"
+  },
+  "after": [
+    "760e30fb6789ead32dccfc48da61da527ace627ddef8d83d5e6a2473d05eee80",
+    "79e3e4bf6b09fea4d7988296a0ad199d7159272c2a2e4d59cea9b6f97c86c04a"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainorder.py",
+    "bytes": 16443,
+    "raises": [
+      {
+        "from": null,
+        "to": 16443,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 16443,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

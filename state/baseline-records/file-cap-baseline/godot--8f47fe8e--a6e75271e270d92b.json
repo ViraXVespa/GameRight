@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "godot"
+  },
+  "after": [
+    "8849220396991387dd0c6746f4eebaf3d4e762528288cfc5d57894de0fc771a1"
+  ],
+  "entry": {
+    "component": "godot",
+    "bytes": 732358,
+    "raises": [
+      {
+        "from": null,
+        "to": 732358,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

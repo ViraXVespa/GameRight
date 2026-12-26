@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_humanoperator.py"
+  },
+  "after": [
+    "59bcb166f0cdc09f00a35962247dc2caf0dadc75ef83501182dc2fad4e4f8a03",
+    "f3dc9f7ba4d5abcebdf5cf3209fd94237788d5d83542a3c37d681f1fd4f2ed2a"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_humanoperator.py",
+    "bytes": 13635,
+    "raises": [
+      {
+        "from": null,
+        "to": 13635,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 13635,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/surfacemonitor.py"
+  },
+  "after": [
+    "1dc787d9ebfd39bb116447c8cb5b7f351bf2efd75356ca8d409845b707757fad",
+    "dc6dc3589bbdd3aac95150523ef9ef4326eb4ae91d700c5b34cf51aa59a687e4"
+  ],
+  "entry": null
+}

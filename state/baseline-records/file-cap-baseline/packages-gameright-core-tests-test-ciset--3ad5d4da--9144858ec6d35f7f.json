@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/tests/test_cisetup_carry.py"
+  },
+  "after": [
+    "47b099a7ab4923203a7e95664e07d80d66320b12e97a2ff16ac88127cf3fb637"
+  ],
+  "entry": null
+}
