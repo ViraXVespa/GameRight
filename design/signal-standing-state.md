@@ -7,7 +7,7 @@ This page is the journal composition's state life: how the
 journal form served the board its standing state. It stands
 as the prior generation's record, in the journal form's own
 terms. The board is served now by the domain serve
-(signal-[domain-serve.md](domain-serve.md)): `/state` answers the
+([signal-domain-serve.md](signal-domain-serve.md)): `/state` answers the
 read layer's prepared document, no journal stands in that
 composition, and the bounded answers this page describes —
 the maintained slice, the patch, the point read — are the

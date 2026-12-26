@@ -75,7 +75,7 @@ def _setup_report(
         first = GUIDED_LOCAL_AGENT if GUIDED_LOCAL_AGENT in issued else sorted(issued)[0]
         lines.append("")
         lines.append("Guided stand-up — the walk's next steps, in order")
-        lines.append("(protocol/signal-setup-guide.md walks each of these):")
+        lines.append("(docs/signal-setup-guide.md walks each of these):")
         lines.append(f"  1. Serve the deployment (foreground — background it with your shell")
         lines.append("     or service manager):")
         lines.append(f"       gameright signal serve --deployment {base}")

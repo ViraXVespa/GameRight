@@ -246,7 +246,7 @@ const FORMATION_STYLE = { h: 45, s: 72, l: 46 };
 // steps of the house's work loop, in the loop's own order —
 // the order the distance bands read. A worker's phase is
 // its own signal where its lifecycle states one (the
-// envelope's `phase` field, docs/signal.md); where none
+// envelope's `phase` field, design/signal.md); where none
 // stands stated, the board derives a coarse read from what
 // the journal can see (workerPhase) and names the read as
 // its own — the two kinds are never dressed as each other,
@@ -1033,7 +1033,7 @@ function fold(events) {
       // history, and a worker standing in more than one
       // batch at once stands under the batch its newest
       // open lifecycle names — the newest-statement rule
-      // the phase read uses (docs/signal.md).
+      // the phase read uses (design/signal.md).
       if (lc.door && lc.at >= doorAt) {
         doorAt = lc.at;
         w.statedDoor = lc.door;
@@ -1198,7 +1198,7 @@ function workerPrs(w, items) {
 }
 
 // A standing worker's phase, and which kind of read it is
-// (#1079; the stated form stands in docs/signal.md):
+// (#1079; the stated form stands in design/signal.md):
 // - stated: the worker's own phase statement on its open
 //   lifecycle — the signal the Author directed, carried
 //   verbatim, never second-guessed by the board;
@@ -2341,7 +2341,7 @@ window.addEventListener("popstate", () => {
 // state, in plain words, so the Author can see every signal
 // as it happens and diagnose from the page. The census —
 // each trigger's identity, its journal presence, and its
-// gap — stands recorded in docs/signal.md and on #1173's
+// gap — stands recorded in design/signal.md and on #1173's
 // face; this table is its page form, in census order.
 //
 // The census is the journal lives' row source (GR #1860):

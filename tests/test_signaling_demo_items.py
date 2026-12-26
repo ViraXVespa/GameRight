@@ -117,7 +117,7 @@ class SignalingDemoItemsTests(SignalingPageFixture):
 
     def test_the_grouping_composes_door_first_then_phase(self):
         # The composition (#1162, named in
-        # docs/signal.md): door is the dispatch structure,
+        # design/signal.md): door is the dispatch structure,
         # phase is the work's step — the layout's band is
         # the door's rank dealt over the phase band, so a
         # door's whole band stands together and the phases

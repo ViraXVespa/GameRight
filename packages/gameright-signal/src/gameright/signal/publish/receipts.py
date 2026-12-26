@@ -60,7 +60,7 @@ VIEWER_WINDOW_SECONDS = 60.0
 #: trace is db history), a short plain statement in
 #: ``refs["detail"]`` where one adds anything, and a
 #: plain-language summary naming the act. The census of
-#: triggers and this form stand in docs/signal.md; the board's
+#: triggers and this form stand in design/signal.md; the board's
 #: triggers view folds these events beside each trigger's
 #: payload events.
 TRIGGER_FIRED = "trigger.fired"

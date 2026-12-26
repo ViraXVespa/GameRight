@@ -52,7 +52,7 @@ field is optional and additive: an emission that carries none
 is complete as it stands, and nothing anywhere infers a phase
 from silence — the board's coarse read of a standing worker
 that stated none is a derivation the board states as its
-own (docs/signal.md), never a value written back into the
+own (design/signal.md), never a value written back into the
 journal under the worker's name. A phase outside the four
 steps is refused here, in plain words, rather than carried
 into the record under a name the loop does not state.
@@ -109,7 +109,7 @@ rather than recorded half-stated. Recording is not gated
 by the board's livestream switch — the journal is the
 house's record, and a direction is recorded when it is
 received whether or not any page is watching; the switch
-gates only the page's carrying (docs/signal.md states the
+gates only the page's carrying (design/signal.md states the
 mode whole).
 
 """
