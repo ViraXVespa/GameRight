@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "benchmarks/runner/runner.py"
+  },
+  "after": [
+    "80689e1e02ced37422bcb9224c0ab0e1d3b8d4b349d1be672657a21b985a41aa"
+  ],
+  "entry": null
+}

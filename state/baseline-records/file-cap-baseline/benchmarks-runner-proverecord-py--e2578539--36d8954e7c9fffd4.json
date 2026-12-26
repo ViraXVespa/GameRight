@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "benchmarks/runner/proverecord.py"
+  },
+  "after": [
+    "191b9c99d113281cf85ad9263874fd877d6c72288af76f032c6a6e4defaa14d9"
+  ],
+  "entry": null
+}

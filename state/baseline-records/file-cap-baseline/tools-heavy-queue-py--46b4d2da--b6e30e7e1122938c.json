@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "tools/heavy-queue.py"
+  },
+  "after": [
+    "5e6e2492a0bad9faad9f878d3a20c91dc9344c5b8713ec6f2d09d7cca9bebe8f"
+  ],
+  "entry": null
+}

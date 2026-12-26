@@ -53,7 +53,7 @@ from three inputs:
   (the Pages workflow regenerates the site with a bare python3,
   so it cannot discover entry points); like core's
   GROUP_PROVIDERS, it is pinned against entry-point discovery in
-  `tests/test_showcase.py`, so a command that changes distribution
+  the showcase tests, so a command that changes distribution
   fails a test rather than quietly misdirecting the card.
 - **`tools/showcase/examples/*.txt`** — the "what it looks like when
   it works" blocks: real captured command output (see below).
@@ -62,7 +62,7 @@ Generation validates as it goes: a catalog command with no framing
 entry, a framing entry naming a command or department the catalog
 does not have, or an example with no RESULT line all fail the build
 in plain words. A registry change therefore cannot land without its
-showroom card, and `tests/test_showcase.py` pins the completeness
+showroom card, and the showcase tests pin the completeness
 (read over a fresh generation), the generation's settledness, and
 the claims discipline: no unqualified token-efficiency claim
 anywhere on the floor, the support matrix exactly as published

@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "benchmarks/runner/recordrender.py"
+  },
+  "after": [
+    "fb7bba6ce3d1306f521ccddf7ebb18f1400f94c8bb39c404efa39ca4d194c6db"
+  ],
+  "entry": null
+}

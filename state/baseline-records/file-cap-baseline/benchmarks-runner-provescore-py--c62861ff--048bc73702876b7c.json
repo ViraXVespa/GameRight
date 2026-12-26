@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "benchmarks/runner/provescore.py"
+  },
+  "after": [
+    "eda09aa61a2048d077201dfff45fb5ee44ee3ecd6a5db10450241365e67cc150"
+  ],
+  "entry": null
+}

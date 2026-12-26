@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "tools/signal-update.py"
+  },
+  "after": [
+    "5e7f373f8e486710af7fb6a9a98227f04f17db90d4891b10010febd6389bcf55"
+  ],
+  "entry": null
+}
