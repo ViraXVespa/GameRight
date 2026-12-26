@@ -12,7 +12,7 @@ Inside a settled design an agent decides freely; anything unsettled is asked fir
 | Surface | Recognize | Short path |
 |---------|-----------|------------|
 | **Local / Build** | You can write a slice worktree locally | `protocol/surface-local.md` -> `protocol/worker.md` + `protocol/slice-cycle.md` |
-| **Cloud / Bot** | Cloud maintenance / Refactorer on a branch + PR | `protocol/surface-cloud.md` -> `protocol/worker.md` + `protocol/slice-cycle.md` (+ `protocol/refactorer.md`) |
+| **Cloud / Bot** | Cloud maintenance / Refactorer on a branch + PR | `protocol/surface-cloud.md` -> `protocol/worker.md` + `protocol/slice-cycle.md` |
 | **Web / chat** | You cannot write the repo directly | `protocol/surface-web.md` -> `protocol/web-phases.md` + `protocol/worker.md` |
 | **Default / desks** | Repo session or desk work without a narrower surface | `CONVENTIONS.md` -> `protocol/worker.md` + `protocol/slice-cycle.md` |
 

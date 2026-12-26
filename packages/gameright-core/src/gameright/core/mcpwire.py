@@ -3,7 +3,7 @@ session with an MCP server, and the plain-words reading of its
 answers.
 
 The session follows the benchmark probe's shape
-(``benchmarks/runner/mcpprobe.py``): spawn the server command,
+(``state/benchmarks/runner/mcpprobe.py``): spawn the server command,
 send the fixed request set down stdin, close it, and collect the
 JSON answers by id — lines that are not JSON (the server prints
 its RESULT line after the session ends) are not protocol and are
@@ -58,7 +58,7 @@ def _session(server_cmd: list[str], cwd: Path) -> dict[int, dict]:
     The server answers in order. Lines that are not JSON (the
     server prints its RESULT line after the session ends) are
     not protocol and are skipped — the benchmark probe's shape
-    (benchmarks/runner/mcpprobe.py), kept beside it.
+    (state/benchmarks/runner/mcpprobe.py), kept beside it.
     """
     lines = [
         _request(

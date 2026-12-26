@@ -1,4 +1,4 @@
-"""The benchmark recorder's environment contract (benchmarks/runner/record.py).
+"""The benchmark recorder's environment contract (state/benchmarks/runner/record.py).
 
 The recorded environment must match the run's arm: WITHOUT requires a
 verified absence of both surfaces; the with arms require the CLI
@@ -42,7 +42,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-RECORD_PY = ROOT / "benchmarks" / "runner" / "record.py"
+RECORD_PY = ROOT / "state" / "benchmarks" / "runner" / "record.py"
 
 
 def _load_record():

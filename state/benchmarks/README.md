@@ -35,7 +35,7 @@ sprawl (suite state in home-directory folders outside any repo) is the
 counterexample this retires; recorded rows and historical notes that
 name those paths stand as history. A campaign is run from the suite's
 standing checkout — the checkout whose work area holds the standing
-state (benchmarks/work/README.md): a fresh clone's work area starts
+state (state/benchmarks/work/README.md): a fresh clone's work area starts
 empty by design, its goldens read as not standing and the attrs tree
 does not stand there, so a fresh clone is a code checkout, never a
 campaign seat.

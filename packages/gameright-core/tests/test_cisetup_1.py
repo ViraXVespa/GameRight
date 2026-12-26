@@ -87,8 +87,8 @@ class SurfaceDetectionTests(unittest.TestCase, SurfaceDetection_part2):
         # them. The rows and the recorders are the runner's
         # own record, untouched; they simply earn nothing here.
         markers = {
-            "benchmarks/runner/record.py": "# recorder\n",
-            "benchmarks/runner/packrecord.py": "# recorder\n",
+            "state/benchmarks/runner/record.py": "# recorder\n",
+            "state/benchmarks/runner/packrecord.py": "# recorder\n",
             "state/benchmarks/results/packs.jsonl": "{}\n",
             "state/benchmarks/results/OTHER-SUMMARY.md": "# Other\n",
         }

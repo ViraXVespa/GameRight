@@ -1,5 +1,5 @@
 """The prove benchmark recorder's validation law
-(benchmarks/runner/proverecord.py, issue #545 S6).
+(state/benchmarks/runner/proverecord.py, issue #545 S6).
 
 The Full-setup corpus (design §6) is written only through the
 validating recorder, under the programme's measurement law
@@ -22,14 +22,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-# The recorder is split into benchmarks/runner/proverecord/ (issue #1942);
+# The recorder is split into state/benchmarks/runner/proverecord/ (issue #1942);
 # main reads RESULTS from its rows piece, which the tests redirect.
 import sys  # noqa: E402
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks" / "runner"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "state" / "benchmarks" / "runner"))
 from proverecord import rows as _rows  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-PROVERECORD_PY = ROOT / "benchmarks" / "runner" / "proverecord.py"
+PROVERECORD_PY = ROOT / "state" / "benchmarks" / "runner" / "proverecord.py"
 
 COVERAGE = {
     "cases": 8, "live": 7, "skipped": 1, "disabled": 0,

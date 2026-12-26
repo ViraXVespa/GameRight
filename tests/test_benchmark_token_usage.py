@@ -1,4 +1,4 @@
-"""benchmarks/token_usage.py maps `grok usage` onto the protocol row.
+"""state/benchmarks/token_usage.py maps `grok usage` onto the protocol row.
 
 Input stays session.inputTokens, which already includes cache
 re-reads. The headless uncached input_tokens shape is refused, and
@@ -16,7 +16,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "benchmarks" / "token_usage.py"
+SCRIPT = ROOT / "state" / "benchmarks" / "token_usage.py"
 
 
 def _load():

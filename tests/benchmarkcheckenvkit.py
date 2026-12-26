@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-RUNNER_PY = ROOT / "benchmarks" / "runner" / "runner.py"
+RUNNER_PY = ROOT / "state" / "benchmarks" / "runner" / "runner.py"
 
 
 SUBJECT = "microverse"  # the runner's table pins 0.2.5 for it
