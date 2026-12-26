@@ -2,7 +2,6 @@ from __future__ import annotations
 from healthkit import *  # noqa: F401,F403
 import json
 import tempfile
-import threading
 import time
 import unittest
 from pathlib import Path
@@ -40,46 +39,6 @@ class HealthScaleTests(unittest.TestCase):
         self.assertEqual(journal.health().chain_verified_through, total)
         journal.close()
         tmpdir.cleanup()
-
-
-class StoreWatchTests(unittest.TestCase):
-    """The serve's own watch over its store (GR #1535): while
-    the store's recovery stands inside its bound the serve
-    serves on; a store that declares its connection lost ends
-    the serve, so the deployment's restart-on-failure
-    supervision fires — a live process serving nothing is the
-    hang the issue files."""
-
-    def test_the_watch_stops_the_server_when_the_store_gives_up(self):
-        from gameright.signal.publish import _store_watch
-
-        class FatalJournal:
-            def __init__(self):
-                self.fatal = False
-
-            def connection_fatal(self):
-                return self.fatal
-
-        class RecordingServer:
-            def __init__(self):
-                self.stopped = threading.Event()
-
-            def shutdown(self):
-                self.stopped.set()
-
-        journal = FatalJournal()
-        server = RecordingServer()
-        stop = threading.Event()
-        watch = threading.Thread(
-            target=_store_watch, args=(journal, server, stop), daemon=True)
-        watch.start()
-        try:
-            self.assertFalse(server.stopped.wait(0.3))
-            journal.fatal = True
-            self.assertTrue(server.stopped.wait(5))
-        finally:
-            stop.set()
-            watch.join(timeout=5)
 
 
 class PostgresHealthTests(unittest.TestCase):

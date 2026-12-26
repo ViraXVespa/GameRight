@@ -1,20 +1,18 @@
 """The guided setup form (GR #1556): the defaults the guide
 states, made by the act — the local surface enrolled when no
 agents are named, the one publish token placed beside the
-deployment for its readers, the walk's next steps printed in
-order — and the deployment's own page, the walk's last
-verification, served by the endpoint itself.
+deployment for its readers, and the walk's next steps printed
+in order. (The walk's last verification — the deployment's own
+page, served by the endpoint itself — stood in the journal
+serve's form until GR #2024 retired that serve; the domain
+serve's page is the domainserve suite's ground.)
 """
 
 from __future__ import annotations
 
-import json
 import stat
 import sys
-import threading
 import unittest
-import urllib.request
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -22,8 +20,6 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal import commands  # noqa: E402
-from gameright.signal.journal import SqliteJournal  # noqa: E402
-from gameright.signal.publish import make_handler  # noqa: E402
 from gameright.signal.setup import guided_root, load_deployment, run_setup  # noqa: E402
 from gameright.signal.tokens import TokenStore  # noqa: E402
 
@@ -115,35 +111,6 @@ class GuidedSetupTests(unittest.TestCase):
         assert status == "PASS" and fields["ok"]
         assert (default / "deployment.json").is_file()
         assert (default / "muse.token").is_file()
-
-    def test_the_deployment_serves_its_own_page(self):
-        root = self.tmp_path / "deployment"
-        found = run_setup(str(root), [R], [], guided=True)
-        assert found.status == "PASS"
-        config = load_deployment(str(root))
-        journal = SqliteJournal(root / "journal.db")
-        tokens = TokenStore(root / "tokens.json")
-        server = ThreadingHTTPServer(
-            ("127.0.0.1", 0),
-            make_handler(journal, tokens, config["webhook_secret"]))
-        port = server.server_address[1]
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        base = f"http://127.0.0.1:{port}"
-        try:
-            for route in ("/", "/page"):
-                with urllib.request.urlopen(base + route, timeout=5) as resp:
-                    assert resp.status == 200
-                    assert "text/html" in resp.headers["Content-Type"]
-                    body = resp.read().decode("utf-8")
-                assert "this deployment's chain" in body
-                assert 'fetch("/state"' in body
-            with urllib.request.urlopen(base + "/health", timeout=5) as resp:
-                health = json.loads(resp.read().decode("utf-8"))
-            assert health["chain_ok"] and health["events"] == 1
-        finally:
-            server.shutdown()
-            journal.close()
-
 
 if __name__ == "__main__":
     unittest.main()

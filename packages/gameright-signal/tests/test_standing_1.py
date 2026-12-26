@@ -1,18 +1,10 @@
 from __future__ import annotations
 from standingkit import *  # noqa: F401,F403
-import json
 import sqlite3
 import tempfile
-import threading
 import unittest
-import urllib.request
-from http.server import ThreadingHTTPServer
 from pathlib import Path
-from unittest import mock
-from gameright.signal import statefold  # noqa: E402
 from gameright.signal.journal import SqliteJournal  # noqa: E402
-from gameright.signal.publish import make_handler  # noqa: E402
-from gameright.signal.tokens import TokenStore  # noqa: E402
 from gameright.signal.typedstore import TypedStore  # noqa: E402
 from standingkit import NOW, R, event
 
@@ -79,65 +71,6 @@ class StandingRowTests(unittest.TestCase):
         )
         self.assertIn("events_by_type", type_plan)
         self.assertIn("events_by_repo", repo_plan)
-
-
-class StandingRouteTests(unittest.TestCase):
-    def setUp(self):
-        self._tmpdir = tempfile.TemporaryDirectory()
-        self.journal = SqliteJournal(Path(self._tmpdir.name) / "journal.db")
-        tokens = TokenStore(Path(self._tmpdir.name) / "tokens.json")
-        self.token = tokens.issue("reader")
-        self.server = ThreadingHTTPServer(
-            ("127.0.0.1", 0),
-            make_handler(self.journal, tokens, "hook-secret"))
-        self.port = self.server.server_address[1]
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
-
-    def tearDown(self):
-        self.server.shutdown()
-        self.journal.close()
-        self._tmpdir.cleanup()
-
-    def get(self, path, token=None):
-        request = urllib.request.Request(
-            f"http://127.0.0.1:{self.port}{path}")
-        if token:
-            request.add_header("Authorization", f"Bearer {token}")
-        with urllib.request.urlopen(request, timeout=30) as response:
-            return response.status, json.loads(response.read())
-
-    def test_state_does_not_fold_the_log(self):
-        self.journal.append(event(
-            "s1", "worker.started", NOW, worker="w1",
-            sub_contact="GameRight", line="Projected"))
-        with mock.patch.object(
-                statefold, "build_record",
-                side_effect=AssertionError("the fold ran")):
-            status, data = self.get("/state")
-        self.assertEqual(status, 200)
-        self.assertEqual(data["envelope"], "signaling-state/1")
-        self.assertEqual(
-            data["state"]["workers"]["GameRight|w1"]["face"]["line"],
-            "Projected")
-        status, health = self.get("/health")
-        self.assertEqual(status, 200)
-        self.assertEqual(health["events"], 1)
-        self.assertEqual(health["chain_verified_through"], 0)
-
-    def test_tail_is_bounded(self):
-        for i in range(80):
-            self.journal.append(event(
-                f"t{i}", "worker.activity", NOW + i, worker="w1",
-                sub_contact="GameRight", summary=f"step {i}"))
-        _status, page = self.get("/tail", token=self.token)
-        seqs = [row["seq"] for row in page["events"]]
-        self.assertEqual(len(seqs), 50)
-        self.assertEqual(seqs[0], 31)
-        self.assertEqual(seqs[-1], 80)
-        self.assertEqual(page["latest"], 80)
-        _status, window = self.get("/tail?from=10&limit=5", token=self.token)
-        self.assertEqual(
-            [row["seq"] for row in window["events"]], [10, 11, 12, 13, 14])
 
 
 class TypedReferenceTests(unittest.TestCase):

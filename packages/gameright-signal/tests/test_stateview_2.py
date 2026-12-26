@@ -11,63 +11,6 @@ from stateviewkit import _corpus_builders, _scale_feed
 
 
 class StateView_part2:
-    def test_the_endpoint_serves_the_view_as_its_first_call(self):
-        self.skipTest(
-            "GR #1656: /state is the standing rows, not the fold")
-        # The route itself, over the Postgres journal: the
-        # full answer's state is the view's record (equal to
-        # the fold's, at the answer's own served moment), and
-        # a patch from a cursor carries the fold's own diff.
-        import tempfile
-        import threading
-        import urllib.request
-        from http.server import ThreadingHTTPServer
-
-        from gameright.signal.publish import make_handler
-        from gameright.signal.tokens import TokenStore
-
-        builder = _corpus_builders()[0]
-        feed = builder()
-        pairs, _now = self._load(feed)
-        tmpdir = tempfile.TemporaryDirectory()
-        tokens = TokenStore(Path(tmpdir.name) / "tokens.json")
-        tokens.issue("reader")
-        server = ThreadingHTTPServer(
-            ("127.0.0.1", 0),
-            make_handler(self.journal, tokens, "hook-secret"))
-        port = server.server_address[1]
-        threading.Thread(target=server.serve_forever,
-                         daemon=True).start()
-        try:
-            def get(path):
-                with urllib.request.urlopen(
-                        f"http://127.0.0.1:{port}{path}",
-                        timeout=30) as r:
-                    return json.loads(r.read())
-
-            payload = get("/state")
-            served_at = payload["served_at"]
-            samples = self.journal.state_samples(
-                served_at - 86400.0 - 3600.0)
-            fold_record = statefold.build_record(
-                pairs, now=served_at, samples=samples)
-            self.assertEqual(payload["latest"], pairs[-1][0])
-            self.assertEqual(payload["state"], fold_record)
-            cursor = pairs[9][0]
-            old = statefold.build_record(
-                [p for p in pairs if p[0] <= cursor],
-                now=served_at, samples=[], subjects_only=True)
-            patch = get(f"/state?from_seq={cursor}")
-            self.assertTrue(patch["patch"])
-            subjects, removals = statefold.diff_records(
-                old, fold_record)
-            self.assertEqual(patch["subjects"], subjects)
-            self.assertEqual(patch["removals"], removals)
-            self.assertEqual(patch["counts"], fold_record["counts"])
-        finally:
-            server.shutdown()
-            tmpdir.cleanup()
-
     def test_state_record_at_live_scale(self):
         self.skipTest(
             "GR #1656: the state read does not fold the log at scale")

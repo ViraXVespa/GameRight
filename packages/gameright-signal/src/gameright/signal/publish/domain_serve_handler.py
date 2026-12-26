@@ -65,9 +65,10 @@ def serve_domain(dsn: str, tokens_path: str, webhook_secret: str, host: str, por
     does not stand in this process in any form: no event
     store, no projection, no pumps over a retired store,
     and no watch that could end this serve on a retired
-    store's word. A deployment that has not cut over runs
-    the journal serve (:func:`serve`) instead; the choice
-    is the deployment's declaration, made at the command
+    store's word. The journal serve that once stood as the
+    other composition is retired (GR #2024): the serve
+    supports domain deployments only, the choice is the
+    deployment's declaration, made at the command
     surface, and this process contains no road back."""
     domain = DomainServe(dsn)
     tokens = TokenStore(tokens_path)

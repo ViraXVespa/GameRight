@@ -4,7 +4,7 @@ from pathlib import Path
 from gameright.core.found import Found
 from ..githubadapter import AdapterConfig
 from ..privacy import MARKS_FILENAME, derive_marks, write_marks
-from ..publish import publish_event, serve, serve_domain
+from ..publish import serve_domain
 from ..setup import (
     ONE_TOKEN_REASON, SETUP_STEPS, guided_root, load_deployment, run_setup,
 )
@@ -97,60 +97,55 @@ def privacy_cmd(ctx) -> tuple[str, dict]:
 
 def serve_cmd(ctx) -> tuple[str, dict]:
     deployment = getattr(ctx.args, "deployment", None)
-    if deployment:
-        config = load_deployment(deployment)
-        adapter_config = AdapterConfig(
-            repos=tuple(config.get("repos", [])),
-            principal_login=config.get("principal_login", ""),
-            claim_boards=dict(config.get("claim_boards", {})),
-        )
-        # The settled-red derivation's live read (GR #1479):
-        # a deployment's serve judges check-run deliveries
-        # against the head's whole check set, read through
-        # the live source. The bare serve below wires none —
-        # no deployment stands behind it, so no GitHub read
-        # is configured and its deliveries derive nothing.
-        # The settled-green wake's holder read (GR #1538)
-        # rides the same source through the same seam: the
-        # claims record's live answer to who holds a PR's
-        # work, without which a settled green derives no
-        # wake.
-        from ..github_live import GhCliSource
-
-        live = GhCliSource()
-        if config.get("domain_init"):
-            # The domain serve (GR #1769; the separate
-            # composition is GR #1813's cure): the
-            # declaration stands this deployment on the
-            # settled tables, in a process that opens no
-            # journal — the domain layer's home is the
-            # deployment's own Postgres database, and the
-            # journal form is not a mode inside it.
-            # Initialization is not a step of this start
-            # (GR #1834): the schema and the corpus are
-            # the setup act's — stood at the deployment's
-            # stand-up or by the operator's populate
-            # command since — and this start takes no
-            # step beyond the state poll the serve
-            # answers from. The declaration chooses the
-            # composition; it commissions no work here.
-            serve_domain(config["domain"], config["tokens"],
-                         config["webhook_secret"], config["host"],
-                         int(config["port"]), adapter_config,
-                         view_scope=tuple(config.get("view_scope") or ()) or None,
-                         privacy_marks_path=_privacy_marks_path(deployment, config))
-        else:
-            serve(config["journal"], config["tokens"], config["webhook_secret"], config["host"],
-                  int(config["port"]), adapter_config,
-                  view_scope=tuple(config.get("view_scope") or ()) or None,
-                  privacy_marks_path=_privacy_marks_path(deployment, config),
-                  checks_reader=live.checks_for, holder_reader=live.holder_for)
-    else:
-        serve(
-            getattr(ctx.args, "journal"),
-            getattr(ctx.args, "tokens"),
-            getattr(ctx.args, "webhook_secret") or "",
-            getattr(ctx.args, "host", None) or "127.0.0.1",
-            int(getattr(ctx.args, "port", 8790) or 8790),
-        )
+    if not deployment:
+        # The bare form is retired with the journal
+        # composition (GR #2024): the serve runs a
+        # deployment's domain composition, and there is
+        # no journal serve for a bare start to stand.
+        return _emit(ctx, Found(
+            lines=["name a deployment (--deployment DIR): the serve "
+                   "runs a deployment's domain composition — the bare "
+                   "journal form is retired (GR #2024), and GameRight's "
+                   "serve supports domain deployments only"],
+            status="FAIL",
+            fields={"ok": False, "reason": "no deployment named"}))
+    config = load_deployment(deployment)
+    if not config.get("domain_init"):
+        # A deployment without the domain declaration has
+        # no serve (GR #2024): the journal composition it
+        # would have run is retired, and the serve supports
+        # domain deployments only. The refusal states the
+        # ground and the road: declare the layer at setup.
+        return _emit(ctx, Found(
+            lines=["the deployment does not declare the domain layer "
+                   "(domain_init): GameRight's serve supports domain "
+                   "deployments only — the journal composition is "
+                   "retired (GR #2024); declare the domain layer at "
+                   "setup (signal setup --domain-init) and stand the "
+                   "deployment up on it"],
+            status="FAIL",
+            fields={"ok": False,
+                    "reason": "the deployment does not declare the domain layer"}))
+    adapter_config = AdapterConfig(
+        repos=tuple(config.get("repos", [])),
+        principal_login=config.get("principal_login", ""),
+        claim_boards=dict(config.get("claim_boards", {})),
+    )
+    # The domain serve (GR #1769; the separate composition
+    # is GR #1813's cure, and the only composition since
+    # GR #2024): the declaration stands this deployment on
+    # the settled tables, in a process that opens no
+    # journal — the domain layer's home is the deployment's
+    # own Postgres database. Initialization is not a step
+    # of this start (GR #1834): the schema and the corpus
+    # are the setup act's — stood at the deployment's
+    # stand-up or by the operator's populate command
+    # since — and this start takes no step beyond the
+    # state poll the serve answers from. The declaration
+    # chooses the composition; it commissions no work here.
+    serve_domain(config["domain"], config["tokens"],
+                 config["webhook_secret"], config["host"],
+                 int(config["port"]), adapter_config,
+                 view_scope=tuple(config.get("view_scope") or ()) or None,
+                 privacy_marks_path=_privacy_marks_path(deployment, config))
     return _emit(ctx, Found(lines=["server stopped"], status="INFO", fields={}))
