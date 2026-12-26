@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statusorient/changelog.py"
+  },
+  "after": [
+    "42da2b01edee36ed7c96a726590733dfb77b81e0df4955ad8217bcf29d7bd439",
+    "eb631b5677b2a5a97f47dfc669a4935dd0e704c53a04c241b15cc266e4bad8fd"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/statusorient/changelog.py",
+    "bytes": 10158,
+    "raises": [
+      {
+        "from": null,
+        "to": 10158,
+        "reason": "Split first 25 oversized signal test files under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 10158,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

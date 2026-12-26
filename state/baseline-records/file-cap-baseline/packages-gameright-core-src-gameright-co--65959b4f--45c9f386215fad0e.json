@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/deps.py"
+  },
+  "after": [
+    "f46179d24e6dac13cdbbbfc3151ed63504f8c0b71750983a09763cf5e06e575a"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/deps.py",
+    "bytes": 26534,
+    "raises": [
+      {
+        "from": null,
+        "to": 26534,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

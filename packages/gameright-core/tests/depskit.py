@@ -1,6 +1,3 @@
-"""Deps tests: the manifests, the aggregation, the check logic on a
-fixtured host, and the guard that every program a toolset invokes is
-declared in that toolset's own manifest (issue #96)."""
 import ast
 import sys
 from pathlib import Path

@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/contract.py"
+  },
+  "after": [
+    "782ac2be4145f779696dcd917286c95bd9b46950138e4b2b9a34c9136b29f018",
+    "816ca63c8fe8610a5c8feecd895a9ab224539b7c41315749a32b2c8059753536"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/contract.py",
+    "bytes": 10773,
+    "raises": [
+      {
+        "from": null,
+        "to": 10773,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 10773,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

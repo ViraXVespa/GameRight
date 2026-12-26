@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/statusorient/changelog.py"
+  },
+  "after": [
+    "53427ff042cf9a9816a25ec0c1aff017764cc7a5ebbcef1a5b53fd7b6e07adea"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/statusorient/changelog.py",
+    "bytes": 10158,
+    "raises": [
+      {
+        "from": null,
+        "to": 10158,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

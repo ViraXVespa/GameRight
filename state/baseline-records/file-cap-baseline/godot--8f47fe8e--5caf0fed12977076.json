@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "godot"
+  },
+  "after": [
+    "86f3d04c3bc37a0ab05347b59c34bef237e416db186b35b0894ffbedc1234fb5",
+    "d3de187cfc32d0109fef333fdc03dd38cd8f7518915e2189021a1b3030a734ef"
+  ],
+  "entry": {
+    "component": "godot",
+    "bytes": 732358,
+    "raises": [
+      {
+        "from": null,
+        "to": 732358,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 732358,
+        "reason": "Split first 24 oversized core test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

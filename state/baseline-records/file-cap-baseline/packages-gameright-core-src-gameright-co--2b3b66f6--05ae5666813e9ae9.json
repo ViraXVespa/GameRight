@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/ciform.py"
+  },
+  "after": [
+    "27d55710996a3ac8ba0723fada4b64aca6ea2bfe5cae7d315c3c72c3687fbf0e",
+    "e4b33a2c2f56562b1ff976e0619759dfb560b817e12ad47e9bfdcf693b51b7e3"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/ciform.py",
+    "bytes": 15307,
+    "raises": [
+      {
+        "from": null,
+        "to": 15307,
+        "reason": "Split first 25 oversized signal test files under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 15307,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

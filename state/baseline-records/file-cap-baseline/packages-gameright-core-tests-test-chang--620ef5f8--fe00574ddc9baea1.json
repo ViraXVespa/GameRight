@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_changelog_modes.py"
+  },
+  "after": [
+    "38ea79418b668446ba1243bc248ad20477fed1e16c86d6502b3829280b28bd0b"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_changelog_modes.py",
+    "bytes": 13517,
+    "raises": [
+      {
+        "from": null,
+        "to": 13517,
+        "reason": "Split first 25 oversized signal test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

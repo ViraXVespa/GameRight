@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/tests/test_humanoperator.py"
+  },
+  "after": [
+    "e9dededb08dc492dfd26cc87b37f1de8cdc8ac6e6d110c450cc776225d35ad4e"
+  ],
+  "entry": null
+}
