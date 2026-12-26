@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/routedrift.py"
+  },
+  "after": [
+    "84a754a937f01452544d0c7735d702bb23103195d26c56cf67e685227df123a6"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/routedrift.py",
+    "bytes": 18329,
+    "raises": [
+      {
+        "from": null,
+        "to": 18329,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/flowreview.py"
+  },
+  "after": [
+    "28e26bdc9496014f311035fb7330ed93f8b6f3554e7b814d715645a1215a975c"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/flowreview.py",
+    "bytes": 33441,
+    "raises": [
+      {
+        "from": null,
+        "to": 33441,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

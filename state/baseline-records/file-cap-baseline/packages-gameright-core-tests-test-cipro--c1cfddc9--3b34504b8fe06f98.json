@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_ciprovision.py"
+  },
+  "after": [
+    "36c3a46a7eedbe9c40cba66105e9f97499fdc1ebd8607d11c183c70ea73f460e"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_ciprovision.py",
+    "bytes": 34732,
+    "raises": [
+      {
+        "from": null,
+        "to": 34732,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

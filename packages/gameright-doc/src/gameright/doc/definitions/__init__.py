@@ -14,7 +14,7 @@ from .. import roadmap_labels
 from .prune_drift import register_prune_drift
 from .patch_new import register_patch_new
 from .task_tunable import register_task_tunable
-from .code_map import register_code_map
+from .codemaps import register_code_map
 from .roadmap import register_roadmap
 
 root_arg = Arg(

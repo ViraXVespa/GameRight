@@ -1,0 +1,13 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/workerset.py"
+  },
+  "after": [
+    "6f9b320cc9ea6c0134e225ee879e224c2a09beaff94f2bfc9ee0c446f5392704",
+    "b3d4b13a5debc3e063faade8aa3ba7810816accd5d44bf52bcac170cad743c40",
+    "e634444ae223c5ac5e22f6ceafe0aae6ffa3f35c3e9f291ce22d62c0731e3367"
+  ],
+  "entry": null
+}

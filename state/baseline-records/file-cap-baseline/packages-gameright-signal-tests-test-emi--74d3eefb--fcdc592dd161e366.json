@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_emission_derive.py"
+  },
+  "after": [
+    "c59e3ed6ca51530f85f104f26ec731484909a14e801243723dd4ed641baf24e0"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_emission_derive.py",
+    "bytes": 13108,
+    "raises": [
+      {
+        "from": null,
+        "to": 13108,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

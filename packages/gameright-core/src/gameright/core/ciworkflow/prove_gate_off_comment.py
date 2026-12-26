@@ -25,15 +25,15 @@ def _prove_gate_off_comment(checks: list[str]) -> list[str]:
     what their failures mean while they do."""
     named = ", ".join(checks)
     return [
-        "  # Size gates stood down by configuration (issue #1751):",
-        "  # the tree's prove ruleset declares gate: off for",
-        f"  # {named} (design/prove_rules.yaml). The umbrella",
+        "  # Gates stood down by configuration (issue #1751):",
+        "  # enforcement follows the surface_config declaration",
+        f"  # in design/routes.yaml for {named}. The umbrella",
         "  # below reads the declaration itself: a stood-down",
         "  # check still runs and reports in full, and its failure",
         "  # is carried apart from the run's tally — measured, not",
-        "  # blocking — while the declaration stands. Standing a",
-        "  # gate back up is the declaration's flip; the next",
-        "  # regeneration then drops this comment.",
+        "  # blocking — on a surface the declaration does not",
+        "  # enforce. The next regeneration drops this comment",
+        "  # when the declaration no longer stands a gate down.",
     ]
 
 

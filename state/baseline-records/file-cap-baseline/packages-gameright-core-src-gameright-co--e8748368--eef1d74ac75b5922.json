@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/ciworkflow.py"
+  },
+  "after": [
+    "5fdd0ed131f9e43cff9f0b8aee3ab5291bce66438ff5aa3ef48ba7571adfbc32",
+    "9117b350d2bed0e51201b9d5ba3aa941f548576bff81d50aae07ba889f17160f"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
+    "bytes": 80885,
+    "raises": [
+      {
+        "from": null,
+        "to": 80885,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 80812,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

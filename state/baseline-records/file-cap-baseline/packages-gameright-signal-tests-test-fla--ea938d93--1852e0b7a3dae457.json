@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_flagemit.py"
+  },
+  "after": [
+    "9547ae80bfeb1bc7dc37af62ab38a23c1f06ab22db4f93c389861d56f6995d1b"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_flagemit.py",
+    "bytes": 15448,
+    "raises": [
+      {
+        "from": null,
+        "to": 15448,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

@@ -12,7 +12,7 @@
   her word. GR #1390's trial terms and GR #820's handover
   terms stand under it unchanged.
 - **The game tree has no session tooling yet.** The new
-  WhatDwellsBelow repo carries no slice.py, session.py, or
+  WhatDwellsBelow repo carries no slice.py, session module, or
   .grok/skills (the review's read at main @ 14bc327). That is
   step 65's ground; its adoption build carries it.
 - **The commit gate is desk-owed.** Preserve item 12 (the

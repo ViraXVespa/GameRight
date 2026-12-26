@@ -134,13 +134,12 @@ def _gate_off_comment(check: str) -> list[str]:
     configuration, not a job that mysteriously passes."""
     return [
         f"  # The {check} gate stands down by configuration (issue",
-        "  # #1751): the tree's prove ruleset declares gate: off for",
-        f"  # {check} (design/prove_rules.yaml), so the check below",
-        "  # runs and reports in full — its measurement is the",
-        "  # record — and its step is continue-on-error: its failure",
-        "  # fails no run while the declaration stands. The check's",
-        "  # own verdict reads the same declaration. Standing the",
-        "  # gate back up is the declaration's flip (gate: on, or",
-        "  # the entry removed); the next regeneration then wires",
-        "  # the blocking form again.",
+        "  # #1751): enforcement follows the surface_config",
+        f"  # declaration in design/routes.yaml for {check}, so the",
+        "  # check below runs and reports in full — its measurement",
+        "  # is the record — and its step is continue-on-error: its",
+        "  # failure fails no run on a surface the declaration does",
+        "  # not enforce. The check's own verdict reads the same",
+        "  # declaration. The next regeneration wires the form the",
+        "  # declaration names.",
     ]

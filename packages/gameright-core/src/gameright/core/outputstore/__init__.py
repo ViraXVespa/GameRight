@@ -1,6 +1,6 @@
 """The output store: whole bodies behind the short-output surface.
 
-The contract (``contract.py``) keeps every command's stdout inside
+The contract (``contract/``) keeps every command's stdout inside
 a hard budget; what did not fit was the caller's loss — written to
 one overflow file when the CLI ran the command, truncated away
 entirely on the MCP door. The store is the long tail's home behind

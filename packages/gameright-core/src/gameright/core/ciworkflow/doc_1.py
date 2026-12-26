@@ -65,9 +65,9 @@ never do — because gated jobs answer run for every
 non-PR event the trigger admits, and the workflow's
 shape around them is part of the form.
 
-A tree may stand a size check's gate down in the same
-ruleset (issue #1751: `gate: off` on the same three
-entries). The declaration is the tree's configuration,
+A tree may stand a size check's gate down by the
+surface_config declaration in design/routes.yaml
+(issue #1751). The declaration is the tree's configuration,
 not a workflow edit: the generator reads it (cisetup's
 read_gate_offs, on the baseline bases' subset-parse
 terms) and wires the non-blocking form — a plain job

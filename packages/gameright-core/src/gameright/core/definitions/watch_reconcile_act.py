@@ -1,0 +1,54 @@
+"""Core's watch command definitions, from ``watch reconcile-act`` onward."""
+from __future__ import annotations
+
+from ..registry import Arg, Command, Registry
+
+
+def register_watch_reconcile_act(registry: Registry) -> None:
+    registry.register(
+        Command(
+            name="reconcile-act",
+            group="watch",
+            help="The watcher's hands: perform the reconciliation a named transition triggers, for one registered PR (--repo, --pr) from a saved pull-request read (--pr-read FILE) over a checkout of its branch (--checkout DIR). On a settled-green PR standing conflicting because the base moved: merge the base branch in, re-derive the baselines at landing through the checks' own saves with --landing-with naming the incoming side, correct a claimed changelog label the chain has taken (the corrections read from the landing step's own plan), push, and record the act on the PR with its evidence — the routine case never reaches a human. On a settled-red PR failing only the generated-surfaces check with the base moved under it (the generated-stale transition), the same hands serve a clean or conflicting PR: the registry surfaces are regenerated over the merged tree on every such act, and the composed tree is read by the verify read (setup verify) before anything pushes — a tree that still stands stale pushes nothing and flags what the read names. On a PR still waiting on its checks standing conflicting (the waiting-conflicted transition), the same hands serve the conflicting PR in the same course — merge in, regenerate, re-derive, verify, push — and a content conflict the merge cannot take cleanly flags to the holder, so the holder is woken with the conflict named either way. A flag fires only for a valid issue: a content conflict the merge cannot take cleanly, a baseline recomputation beyond measured growth, a composed tree still stale after regeneration, or repeated reconciliation failure on the same PR; checks red on the reconciled tree flag where they settle. Writes the watch state (--state) and the sink (--sink); pushes the PR's branch.",
+            handler="gameright.core.watchact:reconcile_act_command",
+            args=(
+                Arg("repo", help="The repo, as OWNER/REPO."),
+                Arg("pr", type="int", help="The registered PR to reconcile."),
+                Arg("checkout", help="A checkout of the PR's branch, carrying the git identity its commits stand under."),
+                Arg("pr-read", help="A file holding the pull-request read (JSON, the pull_request_read shape) whose mergeable_state and head/base refs the act judges from."),
+                Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
+                Arg("sink", help="The event sink file to append the act's events to (JSON lines)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="reconcile-course",
+            group="watch",
+            help="The stale-PR merge-up and regeneration course (issue #1929): read one PR's board — its head's check runs and every failing check's own lines (annotations and job log) — and speciate its red from those lines, never from a check's name alone, through the standing tools' own staleness vocabulary (the baselines derivation's refusals and banked-record states, the generated surfaces' stale statements, the catalogs check's derived-content payload). When every failing check speciates as the staleness class alone, the course completes the named transition — 'red, staleness alone: main moved' — for the head and the reconcile act serves it unattended in its course form: merge the base branch in, regenerate the generated surfaces, re-derive the baselines at landing record by record, read the composed tree with the verify read, re-prove the failing checks' local forms over the composed tree (the prove triage over the landing range and every board-named failing test re-run), and push — the course's acts recorded on the PR's face. A red that speciates as a build defect, or one no species names, stops the course before any git act, with the stop and the lines read stated on the PR's face; a true merge conflict stops it at the act's own flag, likewise recorded. The course never lands the PR it serves and never cures a defect it meets. An unregistered PR is registered in the act under the course's own destination (watch unregister reverses it). Writes the watch state (--state) and the sink (--sink); pushes the PR's branch.",
+            handler="gameright.core.watchcourse:reconcile_course_command",
+            args=(
+                Arg("repo", help="The repo, as OWNER/REPO."),
+                Arg("pr", type="int", help="The PR to run the course for."),
+                Arg("checkout", help="A checkout of the PR's branch, carrying the git identity its commits stand under."),
+                Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
+                Arg("sink", help="The event sink file to append the course's events to (JSON lines)."),
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="label-check",
+            group="watch",
+            help="Read one registered PR's claimed changelog labels against the live chain, from a checkout of its branch (--checkout DIR standing on that branch), and fire the named transition — 'entry label stale: the chain moved' — into the sink (--sink) when a landing ahead of the PR has taken a label its entry claims. The staleness read derives through the landing step's own plan (doc changelog land's machinery, anchored at --base-ref, default origin/main): the name reported stale is the name the landing step assigns. Claimed names only: an entry under the versionless working name (next-<slug>.md) claims no number, so the chain can take nothing from it and the condition has nothing to fire on — it retires with the claimed form. Surface and trigger only: the correction is the landing step's and the reconcile act's, never the watcher's; this command renames, merges and pushes nothing. The transition dedups per (repo, PR, head, condition): a re-read at the same head fires nothing, a new head fires again. Writes the watch state (--state) and the sink.",
+            handler="gameright.core.watchact:label_check_command",
+            args=(
+                Arg("repo", help="The repo, as OWNER/REPO."),
+                Arg("pr", type="int", help="The registered PR whose claimed labels to read."),
+                Arg("checkout", help="A checkout of the PR's branch, standing on that branch."),
+                Arg("base-ref", help="The ref the live chain is read from (default: origin/main) — the base the landing step judges against."),
+                Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
+                Arg("sink", help="The event sink file to append the fired transition to (JSON lines)."),
+            ),
+        )
+    )

@@ -1,0 +1,65 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "070d7d1fd827701221fae9e93f490d4e96c91feb0426a6157d79c6b73d4b1b38",
+    "172e6af11e3025ced0f8339f3e12318e3b840c5f7099af2c42f0d8565711e05f"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1665397,
+    "raises": [
+      {
+        "from": null,
+        "to": 2433894,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 1556683,
+        "to": 1557213,
+        "reason": "Size tracking repaired: the tests pinning the new readings grew baselined test files (Refs #1942)",
+        "issue": "#1942"
+      },
+      {
+        "from": 1557213,
+        "to": 1564360,
+        "reason": "the per-surface quieting moved from a word filter to the size checks' names, with its tests",
+        "issue": "#1942"
+      },
+      {
+        "from": 1564360,
+        "to": 1564848,
+        "reason": "size tracking counts every carried file; the docs moved to topic pages in the landing beneath this change",
+        "issue": "#1942"
+      },
+      {
+        "from": 1564848,
+        "to": 1655439,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      },
+      {
+        "from": 1655439,
+        "to": 1655451,
+        "reason": "the code map gains a row per split system and its routing notes; signal gains its own jobs",
+        "issue": "#1942"
+      },
+      {
+        "from": 1655451,
+        "to": 1655460,
+        "reason": "Core setup/CI/changelog/registry splits and code-map updates",
+        "issue": "#1942"
+      },
+      {
+        "from": 1655451,
+        "to": 1665397,
+        "reason": "Restore missing demo tools",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

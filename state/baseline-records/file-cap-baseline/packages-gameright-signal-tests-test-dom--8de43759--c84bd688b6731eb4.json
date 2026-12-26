@@ -1,0 +1,13 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainorder.py"
+  },
+  "after": [
+    "0659366818a819657ccc000a9bd39fde6a77adafc266184a9aa353447357375e",
+    "4f1224ac2fcc034cbeb89739d648b015cc80b7a4066171c142fbc082bd557cee",
+    "c9a424884e9ef87dfe61bdfc37512bd4b0350bf950a6a39d57ebdf834d715b91"
+  ],
+  "entry": null
+}

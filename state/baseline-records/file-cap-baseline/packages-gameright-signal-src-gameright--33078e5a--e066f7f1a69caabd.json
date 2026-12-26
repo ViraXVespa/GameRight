@@ -1,0 +1,13 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/typedstore.py"
+  },
+  "after": [
+    "2dcd65ed87168d78a895a527f666dc5be7c0938d9a4cf09fccfa14aecf7473fa",
+    "3ab6d464ed73d87e9aa8ccf38057e83416d123f35a27c56e23eb70437d7a5d70",
+    "48c813e674643a375213ea803b7f671fd81e28b8f5151a90a7a99c4ceb323825"
+  ],
+  "entry": null
+}

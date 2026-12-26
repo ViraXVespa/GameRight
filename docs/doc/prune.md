@@ -1,6 +1,6 @@
 ## `gameright doc prune`: automatic log pruning
 
-The demo's `session.py clean`, reborn the way the audit's redesign
+The demo's `session module clean`, reborn the way the audit's redesign
 asked for it: instead of a weekly `--new-week` wipe ritual, pruning is
 by **total size**. The command measures a tree's whole `_logs/`, and
 when it exceeds the budget (default 100 MB, `--max-mb N` to change)

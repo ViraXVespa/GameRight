@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/mcp.py"
+  },
+  "after": [
+    "0d6b059c0bb0f50ae8abe48ea80d81e14eac7070374fe81dc3df93a9bb5d9fec",
+    "7a3304bf59988d4b9cb805118fe1c67a43406d42b496ab2cc48600c88c38b240",
+    "e91b02de1b759abddb52956e5173d30c906918745c9f064f021898cda4f9ad8d"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/mcp.py",
+    "bytes": 47703,
+    "raises": [
+      {
+        "from": null,
+        "to": 47703,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
