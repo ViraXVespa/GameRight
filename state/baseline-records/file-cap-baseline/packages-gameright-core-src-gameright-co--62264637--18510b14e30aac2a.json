@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/flowstops.py"
+  },
+  "after": [
+    "85e65bd335ae0eb786628f282935eb4954933c7b2ae976857549ec4188586f00"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/flowstops.py",
+    "bytes": 18698,
+    "raises": [
+      {
+        "from": null,
+        "to": 18698,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

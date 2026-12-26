@@ -1,0 +1,208 @@
+from __future__ import annotations
+from .vocabulary import FIGURE_FLAGS, _IDENTITY, _PERIOD
+
+
+_TABLES_PART_3 = (
+    {
+        "name": "flag_stops",
+        "columns": (
+            ("id", _IDENTITY),
+            ("worker_id", "BIGINT NOT NULL REFERENCES workers(id)"),
+            ("species", "TEXT NOT NULL"),
+            ("act", "TEXT NOT NULL DEFAULT ''"),
+            ("tree", "TEXT NOT NULL DEFAULT ''"),
+            ("stopped_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("cleared_at", "TIMESTAMPTZ"),
+        ),
+        "constraints": (
+            "CHECK (cleared_at IS NULL OR cleared_at >= stopped_at)",
+        ),
+        "twin": False,
+    },
+    {
+        "name": "samples",
+        "columns": (
+            ("id", _IDENTITY),
+            ("at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("viewers", "INTEGER"),
+            ("desks", "INTEGER"),
+            ("workers", "INTEGER"),
+            ("users", "INTEGER"),
+        ),
+        "constraints": (),
+        "twin": False,
+    },
+    {
+        # The livestream condensation's output in its
+        # own table, read by the page in place of the
+        # source rows (GR #1730's direction). The figures
+        # live here as a flags value on the row — the
+        # closed set above, enforced by the CHECK — and
+        # the figures accounting is a count over the rows
+        # carrying a value. There is no figure table.
+        "name": "sanitized_texts",
+        "columns": (
+            ("id", _IDENTITY),
+            ("source_ref", "TEXT NOT NULL"),
+            ("body", "TEXT NOT NULL"),
+            ("flags", "TEXT[] NOT NULL DEFAULT '{}'"),
+            ("created_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+        ),
+        "constraints": (
+            "CHECK (flags <@ ARRAY["
+            + ", ".join(f"'{flag}'" for flag in FIGURE_FLAGS)
+            + "]::text[])",
+        ),
+        "twin": False,
+    },
+    {
+        # The outbox — the one event-shaped table, and a
+        # queue, not a record: rows written in the same
+        # transaction as the work they announce, relayed,
+        # marked delivered, deletable. Built because the
+        # design's settled mechanism names it; it stands
+        # questioned with its two siblings on the card's
+        # face, as the module head records.
+        "name": "deliveries",
+        "columns": (
+            ("id", _IDENTITY),
+            ("desk", "TEXT NOT NULL"),
+            ("kind", "TEXT NOT NULL"),
+            ("summary", "TEXT NOT NULL DEFAULT ''"),
+            ("refs", "JSONB NOT NULL DEFAULT '{}'::jsonb"),
+            ("created_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("delivered_at", "TIMESTAMPTZ"),
+        ),
+        "constraints": (),
+        "twin": False,
+    },
+    {
+        # The orchestrator's wake surface (GR #1855):
+        # one row per event of the classes main's job
+        # turns on, written by the occasioning write in
+        # its own transaction — the rows are the record
+        # each wake ends in, and the wake itself is the
+        # NOTIFY the write fires on the wake channel
+        # (domainwake). Append-shaped in the relay
+        # entries' form, no twin: a row closes on itself,
+        # by its disposition — acted, or no-act with its
+        # reason — the disposition triple standing or
+        # falling together as the claim pair does, and a
+        # no-act without its reason refused here. The
+        # row names its subject by the foreign key its
+        # class carries, exactly one: a card event its
+        # issue, an outside opening its pull request, a
+        # stop its worker (a relay stop its entry
+        # beside the worker), an unrefilled seat the
+        # worker whose finish freed it, a grouping's
+        # discharge its umbrella issue (GR #1890).
+        "name": "wake_entries",
+        "columns": (
+            ("id", _IDENTITY),
+            ("kind", "TEXT NOT NULL"),
+            ("subject", "TEXT NOT NULL DEFAULT ''"),
+            ("issue_id", "BIGINT REFERENCES issues(id)"),
+            ("pull_request_id", "BIGINT REFERENCES pull_requests(id)"),
+            ("worker_id", "BIGINT REFERENCES workers(id)"),
+            ("relay_id", "BIGINT REFERENCES relay_entries(id)"),
+            ("refs", "JSONB NOT NULL DEFAULT '{}'::jsonb"),
+            ("entered_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("disposition", "TEXT"),
+            ("disposition_reason", "TEXT NOT NULL DEFAULT ''"),
+            ("disposed_at", "TIMESTAMPTZ"),
+        ),
+        "constraints": (
+            "CONSTRAINT wake_entries_kind_check"
+            " CHECK (kind IN ('blocker-card', 'outside-pr',"
+            " 'worker-stopped', 'seat-unrefilled',"
+            " 'grouping-discharged', 'standing-condition'))",
+            "CONSTRAINT wake_entries_object_check"
+            " CHECK (num_nonnulls(issue_id, pull_request_id,"
+            " worker_id) = 1 OR (kind = 'standing-condition'"
+            " AND num_nonnulls(issue_id, pull_request_id,"
+            " worker_id) <= 1))",
+            "CHECK (disposition IS NULL OR"
+            " disposition IN ('acted', 'no-act'))",
+            "CHECK ((disposition IS NULL) = (disposed_at IS NULL))",
+            "CHECK (disposition <> 'no-act'"
+            " OR length(disposition_reason) > 0)",
+        ),
+        "twin": False,
+    },
+    {
+        # The assignment record's shadow half (GR
+        # #1187, slice S1): one row per shadow
+        # computation — a named draw behaviour's
+        # would-be seating, computed by the refill
+        # consumer at a finish it answers, under a
+        # savepoint it always rolled back, so no claim,
+        # worktree, Job, or delivery of the computation
+        # stands anywhere; the row is the computation's
+        # only standing write. The pick and the leg
+        # stand or fall together, as the claim pair
+        # does: a seating's account in the pick, or the
+        # leg in the assignment act's own vocabulary
+        # with the member it names. The grading is the
+        # row's second half, landed against the next
+        # seating that stands for the desk: its class,
+        # its words, and its moment, the triple
+        # standing or falling together likewise. The
+        # grading updates the row, so the twin stands
+        # beside it, as it stands beside every row the
+        # layer rewrites.
+        "name": "assignment_shadow",
+        "columns": (
+            ("id", _IDENTITY),
+            ("experiment", "TEXT NOT NULL"),
+            ("desk", "TEXT NOT NULL DEFAULT ''"),
+            ("freed_worker_id", "BIGINT REFERENCES workers(id)"),
+            ("seat_worker_id", "BIGINT REFERENCES workers(id)"),
+            ("grouping_issue_id", "BIGINT REFERENCES issues(id)"),
+            ("member_issue_id", "BIGINT REFERENCES issues(id)"),
+            ("pick", "JSONB"),
+            ("leg", "TEXT"),
+            ("computed_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("grade", "TEXT"),
+            ("grade_detail", "TEXT NOT NULL DEFAULT ''"),
+            ("graded_at", "TIMESTAMPTZ"),
+            ("sys_period", _PERIOD),
+        ),
+        "constraints": (
+            "CHECK (num_nonnulls(pick, leg) = 1)",
+            "CHECK ((grade IS NULL) = (graded_at IS NULL))",
+        ),
+        "twin": True,
+    },
+    {
+        # The Surface Monitor's derived movements
+        # (GR #1957): one row per movement, keyed by
+        # the Monitor's own source key — the same
+        # movement derived by two polls, or by the
+        # Monitor and the runtime adapter's observed
+        # path, lands once, as the journal's dedupe
+        # landed it once. The worker is the Monitor's
+        # key (the session the spawn record joined),
+        # not a workers-table row: observation precedes
+        # any seating record, and the read layer joins
+        # the two by name where a surface draws them
+        # together. Written once, never rewritten.
+        "name": "surface_observations",
+        "columns": (
+            ("id", _IDENTITY),
+            ("worker", "TEXT NOT NULL"),
+            ("kind", "TEXT NOT NULL"),
+            ("summary", "TEXT NOT NULL DEFAULT ''"),
+            ("label", "TEXT NOT NULL DEFAULT ''"),
+            ("desk", "TEXT NOT NULL DEFAULT ''"),
+            ("issue_ref", "TEXT NOT NULL DEFAULT ''"),
+            ("occurred_at", "TIMESTAMPTZ NOT NULL"),
+            ("source_key", "TEXT NOT NULL UNIQUE"),
+            ("observed_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+        ),
+        "constraints": (
+            "CHECK (kind IN ('started', 'finished',"
+            " 'activity', 'screen'))",
+        ),
+        "twin": False,
+    },
+)

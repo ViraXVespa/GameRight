@@ -24,7 +24,7 @@ Under the declaration:
 - a missing finish reads as a **stall by timer**, marked
   **observed** — never as a death: no died signal is
   expected from such an ingress, and none is inferred;
-- the worker-set check (``workerset.py``) honours the
+- the worker-set check (``workerset/``) honours the
   declaration: a declared desk's standing workers are
   judged by the reported comparison alone, never against
   a substrate the ingress declared it does not have.

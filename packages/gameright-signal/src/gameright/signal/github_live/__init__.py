@@ -5,7 +5,7 @@ word, review comments), re-reading the board on every call: a
 poll source that caches would diff against its own memory, not
 the board.
 
-Split from githubadapter.py at the file cap: the live source is
+Split from githubadapter/ at the file cap: the live source is
 the joint its module docstring already names as separable (it
 retires into the reconciler's live source when that source
 populates the same fields; the overlap is named on #952).

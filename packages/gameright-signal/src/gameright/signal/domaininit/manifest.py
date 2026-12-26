@@ -1,0 +1,117 @@
+from __future__ import annotations
+from datetime import datetime, timezone
+from .corpus import SPECIMEN_FIGURE
+from .populate import _issue_number
+
+
+def manifest_for(repo: str, pull: dict, counts: dict, *,
+                 act: str, bound: dict | None = None,
+                 gap: dict | None = None) -> dict:
+    """The manifest: what was pulled, when, over how many
+    pages, at what measured cost — and what landed,
+    reconciled against the corpus's own totals. The
+    reconciliation's rule, stated: the issues endpoint's
+    plain issues stand as issues rows; its pull requests
+    stand as pull_requests rows, and a pull request also
+    stands in issues where a comment delivery upserted
+    it, exactly as the live path stands it — so the
+    issues-row count is the plain issues plus the
+    distinct commented pull requests, both counted from
+    the corpus itself.
+
+    A gap pull's manifest states its bound (GR #1802):
+    the watermark it read and the ``since`` it asked
+    under, beside the requests it issued — and its
+    reconciliation is the gap's own (see
+    :func:`gap_reconciliation`), the whole corpus's
+    totals being the standing server's, not the gap's
+    to assert."""
+    issues = pull["issues"]
+    pr_numbers = {int(i["number"]) for i in issues if "pull_request" in i}
+    commented_prs = {
+        n for n in (_issue_number(c) for c in pull["comments"])
+        if n in pr_numbers}
+    expected_issue_rows = (len(issues) - len(pr_numbers)) + len(commented_prs)
+    if bound is None:
+        bound = {"form": "whole-corpus", "watermark": None,
+                 "since": None}
+    reconciliation = (
+        gap if gap is not None else {
+            "issues_rows_expected": expected_issue_rows,
+            "issues_rows": counts.get("issues_rows"),
+            "pull_requests_rows_expected": len(pr_numbers),
+            "pull_requests_rows": counts.get("pull_requests_rows"),
+            "reconciled": (
+                counts.get("issues_rows") == expected_issue_rows
+                and counts.get("pull_requests_rows") == len(pr_numbers)),
+        })
+    return {
+        "repo": repo,
+        "act": act,
+        "bound": bound,
+        "pulled_at_utc": datetime.now(timezone.utc).isoformat(),
+        "issues_total": len(issues),
+        "pull_requests_among_them": len(pr_numbers),
+        "issues_open": sum(1 for i in issues
+                           if i.get("state") == "open"),
+        "comments_total": len(pull["comments"]),
+        "requests": pull["requests"],
+        "cost": {
+            "requests_issued": len(pull["requests"]),
+            "pages": len(pull["requests"]),
+            "seconds": round(pull["seconds"], 3),
+            "rate_counter_before": pull["rate_before"],
+            "rate_counter_after": pull["rate_after"],
+            "rate_counter_delta": (
+                None if pull["rate_before"] is None
+                or pull["rate_after"] is None
+                else pull["rate_before"] - pull["rate_after"]),
+            "measurement_calls": 2,
+            "supersedes": SPECIMEN_FIGURE,
+        },
+        "landed": counts,
+        "reconciliation": reconciliation,
+        "scope": ("issues (all states) + repo-wide issue comments "
+                  "+ the design documents the status read draws "
+                  "(design/roadmap.yaml, design/routes.yaml, "
+                  "design/code-map.md); no reactions, no review "
+                  "comments, no events"),
+    }
+
+
+def render_manifest(manifest: dict) -> list[str]:
+    """The manifest as the command surface's lines: the
+    act, the corpus's totals, the measured cost, and the
+    reconciliation's verdict — the whole story in the
+    few lines a startup prints."""
+    repo = manifest["repo"]
+    if manifest["act"] == "already-populated":
+        return [f"{repo}: already populated "
+                f"({manifest['issues_rows']} issue rows standing); "
+                f"no pull made"]
+    cost = manifest["cost"]
+    landed = manifest["landed"]
+    rec = manifest["reconciliation"]
+    lines = [
+        f"{repo}: {manifest['act']} — {manifest['issues_total']} issues "
+        f"({manifest['pull_requests_among_them']} pull requests among "
+        f"them), {manifest['comments_total']} comments pulled in one "
+        f"pass over {cost['pages']} pages",
+    ]
+    bound = manifest.get("bound") or {}
+    if bound.get("form") == "watermark":
+        lines.append(
+            f"bound: since {bound['since']} — the standing "
+            f"corpus's watermark ({bound['watermark']}); the "
+            "gap pull asked under it and nothing outside it")
+    return lines + [
+        f"cost: {cost['requests_issued']} requests issued "
+        f"({cost['seconds']}s; rate counter "
+        f"{cost['rate_counter_before']} -> {cost['rate_counter_after']}, "
+        f"its delta the shared pool's, not the pull's)",
+        f"landed: {landed.get('issues_rows')} issue rows, "
+        f"{landed.get('pull_requests_rows')} pull request rows, "
+        f"{landed.get('label_rows')} label rows, "
+        f"{landed.get('claims_standing')} claims standing; "
+        f"reconciled: {'yes' if rec['reconciled'] else 'NO'}",
+    ]
