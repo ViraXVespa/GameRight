@@ -24,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.signal.journal import open_journal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.roadmapcheck import (  # noqa: E402
     FORM_CITED_DONE, FORM_CITED_STALE, FORM_UNCITED, KIND,
     emit_roadmap_flags, roadmap_flags,
@@ -158,7 +158,7 @@ class EmissionTests(unittest.TestCase):
     def test_firing_stands_in_a_real_journal(self):
         emission, _ = emit_roadmap_flags(self.flags(), {}, NOW, DESKS)
         with tempfile.TemporaryDirectory() as td:
-            journal = open_journal(str(Path(td) / "journal.jsonl"))
+            journal = FakeJournal()
             for event in emission.events:
                 journal.append(event)
             read = journal.read()

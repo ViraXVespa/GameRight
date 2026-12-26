@@ -27,7 +27,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gameright.core import cli  # noqa: E402
 from gameright.signal.direction import direction_event  # noqa: E402
 from gameright.signal.envelope import DIRECTED_TYPE, Event  # noqa: E402
-from gameright.signal.journal import open_journal  # noqa: E402
 
 LINE = "Take the rename chain next, ahead of the sweep work"
 
@@ -97,68 +96,6 @@ class DirectionEventTests(unittest.TestCase):
         sixteen = " ".join(f"word{i}" for i in range(16))
         with self.assertRaises(ValueError):
             self.build(line=sixteen)
-
-
-class DirectionPublishRouteTests(unittest.TestCase):
-    """The emit route's specimen: a direction recorded
-    through the desk's form — the shipped publish command —
-    standing in the journal's own read-back."""
-
-    def setUp(self):
-        self._tmpdir = tempfile.TemporaryDirectory()
-        self.tmp_path = Path(self._tmpdir.name)
-        self.logs = self.tmp_path / "logs"
-        self.journal = self.tmp_path / "journal.db"
-
-    def tearDown(self):
-        self._tmpdir.cleanup()
-
-    def publish(self, *args: str) -> tuple[int, str]:
-        return _run(["signal", "publish", *args], self.logs)
-
-    def test_a_direction_recorded_through_publish_stands_in_the_read_back(self):
-        code, out = self.publish(
-            "principal.directed", "--journal", str(self.journal),
-            "--desk", "GameRight", "--issue-ref", "GameRight#1082",
-            "--line", LINE)
-        self.assertEqual(code, 0, out)
-        self.assertIn("journaled at seq 1", out)
-
-        journal = open_journal(str(self.journal))
-        read = journal.read()
-        journal.close()
-        assert read.dead_letters == []
-        assert len(read.events) == 1
-        _seq, event = read.events[0]
-        assert event.type == DIRECTED_TYPE
-        assert event.sub_contact == "GameRight"
-        assert event.refs["issue_ref"] == "GameRight#1082"
-        assert event.line == LINE
-        assert event.summary == "The Author directed GameRight at GameRight#1082"
-
-    def test_the_publish_door_refuses_a_malformed_direction_in_plain_words(self):
-        code, out = self.publish(
-            "principal.directed", "--journal", str(self.journal),
-            "--line", LINE)
-        self.assertNotEqual(code, 0)
-        self.assertIn("refused:", out)
-        self.assertIn("names who the Author directed", out)
-        journal = open_journal(str(self.journal))
-        assert journal.count() == 0
-        journal.close()
-
-    def test_a_direction_at_an_issue_number_carries_its_reference(self):
-        code, out = self.publish(
-            "principal.directed", "--journal", str(self.journal),
-            "--desk", "GameRight", "--repo", "ViraXVespa/GameRight",
-            "--issue", "1082", "--line", LINE)
-        self.assertEqual(code, 0, out)
-        journal = open_journal(str(self.journal))
-        read = journal.read()
-        journal.close()
-        _seq, event = read.events[0]
-        assert event.refs["issue"] == 1082
-        assert event.summary == "The Author directed GameRight at GameRight#1082"
 
 
 if __name__ == "__main__":

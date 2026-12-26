@@ -21,7 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.envelope import make_event  # noqa: E402
-from gameright.signal.journal import ReadResult, SqliteJournal  # noqa: E402
+from fakejournalkit import FakeJournal, ReadResult  # noqa: E402
 from gameright.signal.surfaceadapter import (  # noqa: E402
     RealizationDriver, SurfaceAdapter, SurfaceNotice,
 )
@@ -63,7 +63,7 @@ def specimen_realizer(journal, delivered, cursor=None):
 class ConsumeCycleTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.journal = SqliteJournal(Path(self.tmp.name) / "journal.db")
+        self.journal = FakeJournal(Path(self.tmp.name) / "journal.db")
         self.delivered = []
 
     def tearDown(self):
@@ -214,7 +214,7 @@ class AccompanyingFieldsTest(unittest.TestCase):
 class RegistryTest(unittest.TestCase):
     def test_realizer_for_the_registered_surface(self):
         with tempfile.TemporaryDirectory() as tmp:
-            journal = SqliteJournal(Path(tmp) / "journal.db")
+            journal = FakeJournal(Path(tmp) / "journal.db")
             try:
                 realizer = realizer_for("muse", journal, root=tmp)
                 self.assertEqual(realizer.surface, "muse")
@@ -224,7 +224,7 @@ class RegistryTest(unittest.TestCase):
 
     def test_unregistered_surface_refused_in_plain_words(self):
         with tempfile.TemporaryDirectory() as tmp:
-            journal = SqliteJournal(Path(tmp) / "journal.db")
+            journal = FakeJournal(Path(tmp) / "journal.db")
             try:
                 with self.assertRaises(ValueError) as caught:
                     realizer_for("no-such-surface", journal)

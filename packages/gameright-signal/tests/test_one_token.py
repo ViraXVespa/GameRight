@@ -19,7 +19,7 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.commands import token_cmd  # noqa: E402
-from gameright.signal.setup import ONE_TOKEN_REASON, run_setup  # noqa: E402
+from gameright.signal.setup import ONE_TOKEN_REASON  # noqa: E402
 from gameright.signal.tokens import TokenStore  # noqa: E402
 import unittest
 import tempfile
@@ -54,13 +54,14 @@ class OneTokenTests(unittest.TestCase):
         # serve's handler until GR #2024 retired that serve; the
         # domain serve constructs its one TokenStore in the same
         # form — serve_domain — and the held table's semantics,
-        # this test's subject, are the store's own.)
+        # this test's subject, are the store's own. The token
+        # file stands here by the store's own issue: setup's
+        # stand-up is the domain form's act since GR #2037 and
+        # is judged in its own suites.)
         root = self.tmp_path / "deployment"
-        found = run_setup(str(root), [R], [])
-        assert found.status == "PASS"
-        assert found.fields["agents"] == ["orchestrator"]
+        root.mkdir(parents=True)
+        original = TokenStore(root / "tokens.json").issue("orchestrator")
         loaded = TokenStore(root / "tokens.json")
-        original = _bearer_from_setup(found.lines)
         assert loaded.verify(original) == "orchestrator"
 
         later = TokenStore(root / "tokens.json")
@@ -75,12 +76,6 @@ class OneTokenTests(unittest.TestCase):
         assert reloaded.verify(minted) == "page"
         assert reloaded.verify(original) == "orchestrator"
 
-
-def _bearer_from_setup(lines: list[str]) -> str:
-    for line in lines:
-        if line.strip().startswith("orchestrator:"):
-            return line.split(":", 1)[1].strip()
-    raise AssertionError("setup did not show the one bearer")
 
 
 if __name__ == "__main__":

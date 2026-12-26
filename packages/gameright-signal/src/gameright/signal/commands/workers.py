@@ -116,7 +116,11 @@ def wake_script_cmd(ctx) -> tuple[str, dict]:
     journal_ref = getattr(ctx.args, "journal", None)
     if deployment:
         config = load_deployment(deployment)
-        journal_ref = config.get("journal")
+        # The store's home is the deployment's database: a
+        # domain record names it under "domain" (GR #2037);
+        # a journal-form record's reference names a file the
+        # store's Postgres-only open refuses in contract form.
+        journal_ref = config.get("journal") or config.get("domain")
     if not journal_ref:
         return _emit(ctx, Found(
             lines=["name a deployment (--deployment DIR) or a journal (--journal PATH)"],

@@ -24,7 +24,7 @@ from gameright.signal import statefold  # noqa: E402
 from gameright.signal.envelope import make_event  # noqa: E402
 from gameright.signal.gpustanding import (  # noqa: E402
     ensure_gpu, project_gpu, read_gpu)
-from gameright.signal.journal import SqliteJournal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.standing import _DB  # noqa: E402
 
 NOW = 1_800_000_000.0
@@ -91,7 +91,7 @@ def folded_gpu(events):
 class GpuStandingTests(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
-        self.journal = SqliteJournal(
+        self.journal = FakeJournal(
             Path(self._tmpdir.name) / "journal.db")
 
     def tearDown(self):

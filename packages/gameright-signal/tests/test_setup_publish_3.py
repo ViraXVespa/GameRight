@@ -1,16 +1,26 @@
 from __future__ import annotations
 from setuppublishkit import *  # noqa: F401,F403
-from gameright.signal.journal import SqliteJournal, open_journal  # noqa: E402
+import tempfile
+import unittest
+from pathlib import Path
+from fakejournalkit import FakeJournal  # noqa: E402
 
 
-class SetupPublish_part3:
+class SetupPublishDeclarationsTests(unittest.TestCase):
+    def setUp(self):
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self.tmp_path = Path(self._tmpdir.name)
+
+    def tearDown(self):
+        self._tmpdir.cleanup()
+
     def test_flag_receiver_is_the_deployments_declaration(self):
         # F3's cure, witnessed: flag signals route to the receiver the
         # deployment declared, not a shipped seat name.
         from gameright.signal.envelope import make_event
         from gameright.signal.router import Router
 
-        journal = SqliteJournal(self.tmp_path / "journal.db")
+        journal = FakeJournal()
         router = Router(journal, flag_receiver="review-desk")
         journal.append(make_event(
             "flag.raised", occurred_at=1000.0, observed_at=1000.0, provenance="observed",

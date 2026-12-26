@@ -9,8 +9,7 @@ from gameright.signal.boardroute import (  # noqa: E402
     route_board_event,
 )
 from gameright.signal.envelope import make_event  # noqa: E402
-from gameright.signal.journal import SqliteJournal  # noqa: E402
-from gameright.signal.typedstore import TypedStore  # noqa: E402
+from faketypedstorekit import fake_journal_and_store  # noqa: E402
 from boardroutekit import DESKS, R, T0, ev
 from test_boardroute_unheld import BoardRouteUnheld
 
@@ -19,8 +18,7 @@ class BoardRouteTests(unittest.TestCase, BoardRouteUnheld):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
         tmp = Path(self._tmpdir.name)
-        self.journal = SqliteJournal(tmp / "journal.db")
-        self.store = TypedStore(tmp / "journal.db")
+        self.journal, self.store = fake_journal_and_store()
         self.store.register_desk("GameRight", "chat-gr")
         self.store.register_desk("orchestrator", "chat-main")
 

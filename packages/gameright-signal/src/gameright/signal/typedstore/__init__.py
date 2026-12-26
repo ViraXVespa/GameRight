@@ -49,11 +49,11 @@ the history the chain verifies and audits. What retires is
 not the record but the compensation: state that the tables
 carry is answered by query, in one derivation — the store's.
 
-The store lives in the journal's own database: for a
-Postgres journal, the same DSN (the typed tables stand beside
-``events``); for a SQLite journal, the same file; for a JSONL
-journal, a sibling SQLite file the journal's path names. One
-deployment, one database, one derivation.
+The store lives in the deployment's own database, on
+PostgreSQL: the same DSN the deployment declares (the typed
+tables stand beside ``events``). One deployment, one
+database, one derivation. The store's SQLite form stands
+archived with the journal stores (GR #2037).
 """
 from __future__ import annotations
 from .schema import (

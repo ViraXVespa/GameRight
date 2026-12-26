@@ -68,6 +68,6 @@ PACKET_RESERVED = """## Decision packet
 
 
 def world_journal(tmp_path):
-    from gameright.signal.journal import SqliteJournal
+    from fakejournalkit import FakeJournal
 
-    return SqliteJournal(tmp_path / "concurrent.db")
+    return FakeJournal()

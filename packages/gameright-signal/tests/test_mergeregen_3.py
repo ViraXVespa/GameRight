@@ -5,7 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from gameright.signal.journal import SqliteJournal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 from mergeregenkit import R, merged_event
 
 
@@ -18,7 +18,7 @@ class CliDispatchTests(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.tmp = Path(self._tmp.name)
         self.journal_path = self.tmp / "journal.db"
-        journal = SqliteJournal(self.journal_path)
+        journal = FakeJournal(self.journal_path)
         journal.append(merged_event(7))
         journal.close()
         self.targets_path = self.tmp / "targets.json"

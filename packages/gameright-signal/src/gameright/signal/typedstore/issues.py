@@ -98,22 +98,14 @@ class TypedStoreIssues:
         repos translated to this store's full-name form
         where the store's issues name one."""
         with self._lock:
-            if self._pg:
-                row = self._exec(
-                    "SELECT to_regclass('standing_claims')"
-                ).fetchone()
-                if row is None or row[0] is None:
-                    return []
-            else:
-                row = self._exec(
-                    "SELECT name FROM sqlite_master"
-                    " WHERE type = 'table' AND name = 'standing_claims'"
-                ).fetchone()
-                if row is None:
-                    return []
+            row = self._exec(
+                "SELECT to_regclass('standing_claims')"
+            ).fetchone()
+            if row is None or row[0] is None:
+                return []
             from ..standing import read_claims
 
-            rows = read_claims(self._db, postgres=self._pg)
+            rows = read_claims(self._db, postgres=True)
             known = {
                 str(r[0])
                 for r in self._exec(

@@ -28,7 +28,8 @@ from gameright.signal.ghaccess import (  # noqa: E402
     GitHubAccessRefused, read_access, render_access, run_gh,
 )
 from gameright.signal.setup import SETUP_STEPS  # noqa: E402
-from gameright.signal.typedstore import COMPONENT_SEED, TypedStore  # noqa: E402
+from gameright.signal.typedstore import COMPONENT_SEED  # noqa: E402
+from faketypedstorekit import FakeTypedStore  # noqa: E402
 
 REPO = "ViraXVespa/GameRight"
 OTHER = "ViraXVespa/DepthDriver"
@@ -183,7 +184,7 @@ class RegistryAndSetupTests(unittest.TestCase):
 
     def test_a_seeded_store_carries_the_component_row(self):
         with tempfile.TemporaryDirectory() as tmp:
-            store = TypedStore(Path(tmp) / "journal.db")
+            store = FakeTypedStore()
             store.seed_components()
             rows = {row["name"]: row for row in store.components()}
         self.assertIn("github-access-token", rows)

@@ -3,7 +3,7 @@ from standingkit import *  # noqa: F401,F403
 import tempfile
 import unittest
 from pathlib import Path
-from gameright.signal.journal import SqliteJournal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 from standingkit import NOW, event
 
 
@@ -20,7 +20,7 @@ class FlagStopStandingTests(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
         self.path = Path(self._tmpdir.name) / "journal.db"
-        self.journal = SqliteJournal(self.path)
+        self.journal = FakeJournal(self.path)
 
     def tearDown(self):
         self.journal.close()

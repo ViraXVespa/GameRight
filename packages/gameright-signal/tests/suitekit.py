@@ -1,8 +1,8 @@
 """The scripted movement suite's harness (plan §9, Beat 2).
 
 A ``World`` is one scripted deployment: the fixture sources (a
-sandbox board, the queue's dict fixture), a real SQLite journal
-in a temp dir, the real router, and the adapters of record driven
+sandbox board, the queue's dict fixture), an in-memory journal fake
+(the fakejournalkit fixture), the real router, and the adapters of record driven
 at scripted times — ``githubadapter`` over the fixture board,
 ``queue_adapter`` over its ``DictQueueSource``, and the spine's
 runtime/gates/flags adapters. Time is the script's: ``advance``
@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.adapters import FlagsAdapter, GatesAdapter, RuntimeAdapter  # noqa: E402
 from gameright.signal.githubadapter import AdapterConfig, GitHubAdapter  # noqa: E402
-from gameright.signal.journal import SqliteJournal  # noqa: E402
+from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.queue_adapter import (  # noqa: E402
     QueueAdapter, QueueConfig)
 from gameright.signal.queue_source import DictQueueSource  # noqa: E402
@@ -79,7 +79,7 @@ class World:
         self.runtime = FixtureRuntime()
         self.gates = FixtureGates()
         self.flags = FixtureFlags()
-        self.journal = SqliteJournal(tmp_path / "journal.db")
+        self.journal = FakeJournal()
         self.sink = ListSink()
         self.staging: list = []
         self.queue_source = DictQueueSource({}, clock=lambda: self.now)

@@ -6,34 +6,28 @@ tabled in the store.
 
 The specimens: the same board state, tabled at the boundary
 from the fixture board's records, evaluates to the same
-buildable heads as the live fixture read; the command's
-journal form reports zero GitHub calls and records its
-evaluation in the store; an unseeded store refuses in plain
-words rather than reading an empty board as no work; and a
-firing's signals stand as delivery rows beside the journal
-event.
+buildable heads as the live fixture read. (The command's
+journal-form specimens stood here until GR #2037: the
+staffing command's journal door is refused by the dispatch
+now, and its form archived with the journal stores.)
 """
 
 from __future__ import annotations
 
-import json
+import os
 import sys
-import tempfile
-import time
-import types
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.signal.commands import staffing_cmd  # noqa: E402
 from gameright.signal.convert import table_boundary  # noqa: E402
 from gameright.signal.envelope import make_event  # noqa: E402
-from gameright.signal.journal import SqliteJournal  # noqa: E402
 from gameright.signal.sources import FixtureGitHub, IssueRecord  # noqa: E402
 from gameright.signal.staffing import evaluate, parse_pools  # noqa: E402
 from gameright.signal.typedstore import StoreBoard, TypedStore  # noqa: E402
 
+DSN_ENV = "GAMERIGHT_TEST_POSTGRES_DSN"
 R = "ViraXVespa/GameRight"
 DESK = "GameRight desk"
 T0 = 1_000_000.0
@@ -64,9 +58,65 @@ def fixture_board() -> FixtureGitHub:
 
 
 class StoreBoardParityTests(unittest.TestCase):
+    """The parity specimens over the typed store's one
+    standing form (GR #2037): PostgreSQL, on a scratch
+    database the suite's DSN gate names; the class skips
+    with the reason named where no server stands, in the
+    suite's standing gated form. (The command's journal
+    form stood below this class and archived with the
+    journal stores — the staffing command's journal door
+    is refused by the dispatch now.)"""
+
+    @classmethod
+    def setUpClass(cls):
+        dsn = os.environ.get(DSN_ENV)
+        if not dsn:
+            raise unittest.SkipTest(
+                f"{DSN_ENV} is not set — no Postgres server "
+                "stands for this proof")
+        try:
+            import psycopg
+            from psycopg import conninfo
+        except ImportError:
+            raise unittest.SkipTest(
+                "psycopg is not installed — the postgres "
+                "extra is the cure")
+        try:
+            maint = psycopg.connect(dsn, connect_timeout=5,
+                                    autocommit=True)
+        except Exception as exc:
+            raise unittest.SkipTest(
+                f"the named Postgres server does not answer: {exc}")
+        import uuid
+
+        cls._scratch = f"gr_staffing_test_{uuid.uuid4().hex[:12]}"
+        create = psycopg.sql.SQL("CREATE DATABASE {}")
+        maint.execute(create.format(psycopg.sql.Identifier(cls._scratch)))
+        maint.close()
+        cls._maint_dsn = dsn
+        cls.dsn = conninfo.make_conninfo(dsn, dbname=cls._scratch)
+
+    @classmethod
+    def tearDownClass(cls):
+        import psycopg
+
+        maint = psycopg.connect(cls._maint_dsn, connect_timeout=5,
+                                autocommit=True)
+        maint.execute(
+            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
+            " WHERE datname = %s", (cls._scratch,))
+        drop = psycopg.sql.SQL("DROP DATABASE IF EXISTS {}")
+        maint.execute(drop.format(psycopg.sql.Identifier(cls._scratch)))
+        maint.close()
+
     def setUp(self):
-        self._tmpdir = tempfile.TemporaryDirectory()
-        self.store = TypedStore(Path(self._tmpdir.name) / "journal.db")
+        import psycopg
+
+        conn = psycopg.connect(self.dsn, autocommit=True)
+        conn.execute("DROP SCHEMA public CASCADE")
+        conn.execute("CREATE SCHEMA public")
+        conn.close()
+        self.store = TypedStore(self.dsn)
         gh = fixture_board()
         table_boundary(
             self.store, repo=R,
@@ -74,7 +124,6 @@ class StoreBoardParityTests(unittest.TestCase):
 
     def tearDown(self):
         self.store.close()
-        self._tmpdir.cleanup()
 
     def test_the_store_board_names_the_same_heads_as_the_live_board(self):
         events = [started("w1", T0), started("w2", T0)]
@@ -86,84 +135,6 @@ class StoreBoardParityTests(unittest.TestCase):
                          [f"{R}#101", f"{R}#102", f"{R}#103"])
         self.assertEqual(store_report.readings[0].open_count, 2)
         self.assertTrue(store_report.readings[0].condition)
-
-
-class StaffingCommandStoreFormTests(unittest.TestCase):
-    def setUp(self):
-        self._tmpdir = tempfile.TemporaryDirectory()
-        tmp = Path(self._tmpdir.name)
-        self.journal_path = tmp / "journal.db"
-        journal = SqliteJournal(self.journal_path)
-        journal.append(started("w1", T0))
-        journal.append(started("w2", T0))
-        journal.close()
-        self.pools_path = tmp / "pools.json"
-        self.pools_path.write_text(json.dumps([
-            {"name": "GameRight pool", "desk": DESK, "repos": [R], "order": 5},
-        ]), encoding="utf-8")
-        self.state_path = tmp / "staffing-state.json"
-
-    def tearDown(self):
-        self._tmpdir.cleanup()
-
-    def _ctx(self, **overrides):
-        args = types.SimpleNamespace(
-            deployment=None, journal=str(self.journal_path),
-            pools=str(self.pools_path), state=str(self.state_path),
-            inbox=None, board=None)
-        for key, value in overrides.items():
-            setattr(args, key, value)
-        return types.SimpleNamespace(args=args, out=[])
-
-    def _seed_board(self):
-        store = TypedStore(self.journal_path)
-        gh = fixture_board()
-        table_boundary(
-            store, repo=R,
-            issue_records=[r.record_dict() for r in gh.issues(R)])
-        return store
-
-    def test_journal_form_reports_zero_calls_and_records_its_evaluation(self):
-        store = self._seed_board()
-        ctx = self._ctx()
-        status, fields = staffing_cmd(ctx)
-        self.assertEqual(status, "PASS")
-        self.assertEqual(fields["board"], "journal")
-        self.assertEqual(fields["github_calls"], 0)
-        self.assertTrue(any("zero GitHub calls" in line for line in ctx.out))
-        last = store.last_evaluation("staffing")
-        self.assertIsNotNone(last)
-        self.assertEqual(last["outcome"], "ok")
-        store.close()
-
-    def test_an_unseeded_store_refuses_and_the_refusal_stands_recorded(self):
-        store = TypedStore(self.journal_path)
-        ctx = self._ctx()
-        status, fields = staffing_cmd(ctx)
-        self.assertEqual(status, "FAIL")
-        self.assertTrue(any("unseeded" in line for line in ctx.out))
-        last = store.last_evaluation("staffing")
-        self.assertIsNotNone(last)
-        self.assertEqual(last["outcome"], "failed")
-        store.close()
-
-    def test_a_firing_writes_delivery_rows_beside_the_journal_event(self):
-        store = self._seed_board()
-        # The episode has stood past the hold: the state file
-        # carries its start, so this evaluation fires.
-        self.state_path.write_text(json.dumps({
-            "GameRight pool": {"since": time.time() - 10_000.0, "fired": False},
-        }), encoding="utf-8")
-        ctx = self._ctx()
-        status, fields = staffing_cmd(ctx)
-        self.assertEqual(status, "PASS")
-        self.assertEqual(fields["fired"], 1)
-        self.assertGreaterEqual(fields["deliveries"], 1)
-        rows = store.undelivered(DESK)
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["kind"], "staffing.understaffed")
-        self.assertIn("#101", rows[0]["summary"] + json.dumps(rows[0]["refs"]))
-        store.close()
 
 
 if __name__ == "__main__":
