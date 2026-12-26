@@ -50,3 +50,14 @@ moving). Writes are staged with rollback: if a write fails midway,
 or a split's result fails the post-write `gd-load` compile check,
 the originals are restored. `--dry-run` runs the full check
 pipeline and writes nothing; no-op runs report `changed=0`.
+
+## Advisory hostify scan: `gameright lint hostify`
+
+Restored from the demo's `lint hostify`. It scans every live `.gd`
+under the tree's code roots for the common hostify and `:=` pitfalls
+(a local named `host` shadowing the host, inferred types from `load`,
+facade or one-argument `get` calls, an unqualified `MOTION_MODE_*`, a
+corrupted name, a trailing comma after `host`) and lists each hit by
+file and line. It only reports: it ends INFO whatever it finds and
+writes nothing. A tree with no live `.gd`, or a code-roots declaration
+that cannot be read, says so plainly and scans nothing.

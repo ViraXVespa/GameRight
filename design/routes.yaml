@@ -183,6 +183,7 @@ doors:
     systems: [gameright-prove, affected selection, prove cases, baselines and sizes, static checks, diff semantics, triage, ruleset]
     jobs:
       static-checks: docs/prove/static-checks.md
+      load-audit: docs/prove/static-checks.md
       selection: docs/prove/affected-tests.md
       cases: docs/prove/cases.md
       triage: docs/prove/triage.md
@@ -217,6 +218,7 @@ doors:
       remap: docs/img.md
       matte: docs/img.md
       compare: docs/img.md
+      keytest: docs/img.md
       matte-constants: design/img-keyer-constants.md
       matte-constants-how-to-re-tune: design/img-keyer-constants/how-to-re-tune.md
       matte-constants-imglib-matte-named-constants: design/img-keyer-constants/imglib-matte-named-constants.md
@@ -230,14 +232,20 @@ doors:
       look: docs/godot/look-godot.md
       script-cap: docs/godot/script-cap.md
       runtime-gates: docs/godot/runtime-gates.md
+      release: docs/godot/runtime-gates.md
       lint: docs/godot/lint.md
+      hostify: docs/godot/lint.md
       godot-qa: docs/godot/godot-qa-kit.md
+      chunk-finish: docs/godot/godot-qa-kit.md
+      unused-chunk: docs/godot/godot-qa-kit.md
   godot-shot:
     file: docs/godot-shot.md
     read_when: screenshots or the shot protocol
     systems: [gameright-godot-shot, shot protocol, shot capture, shot flows, shot images]
     jobs:
       subjects: docs/godot-shot/subject-shapes.md
+      curve: docs/godot-shot/curve.md
+      bake: docs/godot-shot/bake.md
       capture: docs/godot-shot/shot-group.md
       flows: docs/godot-shot/shot-group.md
       inspect: docs/godot-shot/shot-group.md
@@ -289,6 +297,7 @@ doors:
     jobs:
       targets: docs/godot-ship/targets.md
       export: docs/godot-ship/ship-group.md
+      pages-hash: docs/godot-ship/ship-group.md
       adopting: docs/godot-ship/adopting-ship-in-a-new-game.md
   setup:
     file: docs/setup.md

@@ -16,6 +16,6 @@ halves of look and prove are covered in [look.md](look.md) and
 | --- | --- |
 | [look-godot.md](godot/look-godot.md) | The look group's Godot third: gameright look <scenes|facade|scripts> |
 | [script-cap.md](godot/script-cap.md) | gameright prove script-cap |
-| [runtime-gates.md](godot/runtime-gates.md) | The prove runtime gates: gameright prove <gd-load|import|smoke|warnscan|build> |
+| [runtime-gates.md](godot/runtime-gates.md) | The prove runtime gates: gameright prove <gd-load|import|release|smoke|warnscan|build> |
 | [lint.md](godot/lint.md) | The lint group: gameright lint <split|move|requal|blanks|about> |
 | [godot-qa-kit.md](godot/godot-qa-kit.md) | The godot-qa kit |

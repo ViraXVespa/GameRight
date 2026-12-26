@@ -100,3 +100,4 @@ from .split import (
     parse_items,  # noqa: F401
 )
 from .split_build import build_split  # noqa: F401
+from .hostify import hostify  # noqa: E402,F401

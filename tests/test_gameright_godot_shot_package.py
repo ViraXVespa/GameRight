@@ -47,7 +47,7 @@ assert ids == [
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "prove deps", "setup about", "setup ci", "setup consolidate", "setup generate", "setup hooks", "setup install-check", "setup merge-driver", "setup pretool", "setup proof", "setup starter",
     "setup verify",
-    "shot about", "shot bake-check", "shot campaign", "shot capture", "shot crop",
+    "shot about", "shot bake", "shot bake-check", "shot campaign", "shot capture", "shot crop", "shot curve",
     "shot diff", "shot flow", "shot flows", "shot fullmap",
     "shot gaps", "shot inspect", "shot movie", "shot ocr",
     "shot protocol-emit", "shot review", "shot show", "shot textsize",

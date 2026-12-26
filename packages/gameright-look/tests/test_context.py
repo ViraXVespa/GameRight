@@ -112,7 +112,7 @@ class PacketTests(unittest.TestCase):
 
     def test_missing_root_degrades_without_crashing(self):
         packet = build_packet(
-            Path(self._tmp.name) / "does-not-exist", "combat", self.registry
+            Path(self._tmp.name) / "does-not-exist", "zzzqqq", self.registry
         )
         self.assertEqual(packet.matches, 0)
         joined = "\n".join(packet.lines)
@@ -123,7 +123,7 @@ class PacketTests(unittest.TestCase):
     def test_empty_root_degrades_without_crashing(self):
         empty = Path(self._tmp.name) / "empty"
         empty.mkdir()
-        packet = build_packet(empty, "combat", self.registry)
+        packet = build_packet(empty, "zzzqqq", self.registry)
         self.assertEqual(packet.matches, 0)
         self.assertEqual(packet.found, [])
         self.assertIn("No matches", "\n".join(packet.lines))

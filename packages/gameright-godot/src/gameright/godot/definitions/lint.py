@@ -86,4 +86,14 @@ def register(registry: Registry) -> None:
         )
     )
 
+    registry.register(
+        Command(
+            name="hostify",
+            group="lint",
+            help="Advisory hostify / := scan over live .gd under the tree's code roots (restored from the demo's lint hostify): lists SHADOW_HOST, INFER_LOAD, INFER_FAC, INFER_GET, MOTION_UNQUALIFIED, CORRUPT_NAME and HOST_TRAILING_COMMA hits. Ends INFO whatever it finds; a tree with no live .gd says so. Reads only.",
+            handler="gameright.godot.lint:hostify",
+            args=(lint_root_arg,),
+        )
+    )
+
     register_about(registry, "lint")

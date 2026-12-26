@@ -100,3 +100,14 @@ gameright prove prove --range origin/main...HEAD --root ~/path/to/game-repo
     lifecycle word; a decision recorded only in free prose is
     the owner's to promote into the record, and until then there
     is no second signal to contradict the first.
+
+## Session reads before the first ask: `gameright prove load-audit`
+
+Restored from the demo's `check load-audit`. It reads one Build
+session's `chat_history.jsonl` (`--session DIR` or `--file PATH`) and
+reports what the session read before its first question, by kind, which
+of those reads it never named again, and where the slice start and the
+route listing ran. A doc that shaped work silently can show up as never
+named again, so confirm before trimming anything on that list. The
+report is advisory and ends INFO. A missing log, or no session named,
+says so plainly and audits nothing.
