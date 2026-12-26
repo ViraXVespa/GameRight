@@ -76,7 +76,7 @@ class SignalingDemoDirectionTests(SignalingPageFixture):
         # `trigger.fired` events (the type normalized:
         # "trigger fired") beside the payload evidence the
         # census names. The census itself stands in
-        # docs/signal.md and on #1173's face.
+        # design/signal.md and on #1173's face.
         page = self._page()
         self.assertIn("const TRIGGERS = [", page)
         keys = ["webhook", "queue-poller", "runtime-poller",

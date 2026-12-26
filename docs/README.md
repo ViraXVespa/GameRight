@@ -1,13 +1,6 @@
 # GameRight documentation
 
-The usage documentation for [GameRight](../README.md), one
-page per toolset. The README is the front door; these pages
-are the rooms. For the exhaustive, flag-by-flag reference, use
-the generated [command catalog](../generated/catalog.md) — it
-is generated from the same command definitions as the CLI and
-the MCP tool list, so it is never out of date by hand. These
-pages carry the curated prose the catalog doesn't: when and
-why, and worked examples.
+One-off guides and setup docs for [GameRight](../README.md) (outside the harness). System design lives in [design/README.md](../design/README.md) (specimen: [design/signal.md](../design/signal.md); remaining manuals migrating under GR #2066/#2055). For the flag-by-flag reference, use the generated [command catalog](../generated/catalog.md) (built from the same definitions as CLI and MCP).
 
 Before writing a script or lookup from scratch, check the
 catalogue, or `gameright <group> about` for one group: it is
@@ -18,6 +11,8 @@ Build. Registering it on a host is [mcp.md](mcp.md); what the
 server does is in [core.md](core.md).
 
 ## Start here
+
+- [signal-setup-guide.md](signal-setup-guide.md), [signal-grok-build-setup.md](signal-grok-build-setup.md), [signal-grok-self-setup.md](signal-grok-self-setup.md) — Signal setup guides.
 
 - [what-is-gameright.md](what-is-gameright.md) — what
   GameRight is, and why it exists: the concept in one page.
@@ -107,18 +102,13 @@ Generic tooling (any project):
   placeholder SFX.
 - [img.md](img.md) — `gameright-img`: the image commands over
   the imglib library.
-- [signal.md](signal.md) — `gameright-signal`: the excludable
-  movement-signaling module — the domain system a new setup
-  stands up, with the journal form (the append-only journal
-  of movement events) as the prior generation standing for
-  uncut deployments; the router that turns movement into
-  signals, and the reconciler.
-- [signal-grok-self-setup.md](../protocol/signal-grok-self-setup.md) —
+- [design/signal.md](../design/signal.md) — Signal design door (refolded specimen in `design/`).
+- [signal-grok-self-setup.md](../docs/signal-grok-self-setup.md) —
   setting yourself up as an outside ingress: the walk for
   an agent on its own machine (written for Grok Bot) — the
   reported-path-only declaration, the publish form, the
   cheap reads, and the stall timer's terms.
-- [signal-grok-build-setup.md](../protocol/signal-grok-build-setup.md) —
+- [signal-grok-build-setup.md](../docs/signal-grok-build-setup.md) —
   Grok Build on the chain: a local desk with no
   Orchestrator, sessions under `~/.grok/sessions`, and
   the four placements (this PC or a remote server, your

@@ -24,7 +24,7 @@ SETUP_STEPS = [
     "   deployment names its holder — set either with --tz / --flag-receiver at\n"
     "   setup, or by editing deployment.json).\n"
     "   New operators take the guided form instead: --guided makes the choices\n"
-    "   the guide (protocol/signal-setup-guide.md) states — a single-machine\n"
+    "   the guide (docs/signal-setup-guide.md) states — a single-machine\n"
     "   deployment in ~/signal-deployment when --root names none, the local\n"
     "   surface enrolled as 'muse' when --agents names none, the one publish\n"
     "   token placed beside the deployment for its readers — and prints the\n"

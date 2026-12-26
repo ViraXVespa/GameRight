@@ -1,4 +1,7 @@
-## The decision
+# The decision
+
+Status: record
+Read when: freeze-pull-generate: the decision
 
 Generated surfaces stop being committed artifacts whose staleness is
 policed. The paradigm is freeze, pull, generate:

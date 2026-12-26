@@ -74,7 +74,7 @@ class ScreenTests(unittest.TestCase):
              call(WORKER, 1, T0 + 3, "muse.exec",
                   {"command": "git status --short"})],
             [call(WORKER, 2, T0 + 30, "muse.read",
-                  {"path": "docs/signal.md"})],
+                  {"path": "design/signal.md"})],
             [],
         ])
         mon.poll(T0 + 10)
@@ -88,7 +88,7 @@ class ScreenTests(unittest.TestCase):
         self.assertEqual(screen.occurred_at, T0 + 30)
         self.assertEqual(screen.source_key,
                          f"runtime:{WORKER}:screen:2")
-        self.assertEqual(screen.summary, "muse.read: docs/signal.md")
+        self.assertEqual(screen.summary, "muse.read: design/signal.md")
         self.assertEqual(screen.refs["screen_status"], "standing")
         self.assertEqual(screen.refs["parent"], ROOT)
         # And the showing stands: a quiet poll fires none.

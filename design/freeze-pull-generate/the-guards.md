@@ -1,4 +1,7 @@
-## The guards
+# The guards
+
+Status: record
+Read when: freeze-pull-generate: the guards
 
 - **Loop safety.** The render commit does not re-trigger the render:
   the workflow triggers on pushes whose changed paths exclude the

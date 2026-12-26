@@ -1,0 +1,14 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "media"
+  },
+  "after": [
+    "c5de7ebbccdaa71920ee5881575120433b9462347680f5ed01db5db2ef951f64"
+  ],
+  "entry": {
+    "component": "media",
+    "bytes": 516873
+  }
+}

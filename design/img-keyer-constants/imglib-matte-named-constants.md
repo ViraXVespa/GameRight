@@ -1,4 +1,7 @@
-## `imglib.matte` — named constants
+# `imglib.matte` — named constants
+
+Status: record
+Read when: img-keyer-constants: imglib matte named constants
 
 - **PLATE_HUE = (275.0, 350.0)**° — the hue window `plate_colour`
   accepts as plate when clustering the border. Set by the

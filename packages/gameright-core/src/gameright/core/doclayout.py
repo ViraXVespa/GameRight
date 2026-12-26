@@ -2,11 +2,13 @@
 
 A tree's documentation stands in four folders, one kind each:
 
-- ``design`` — the settled record: what the project is and why.
-- ``protocol`` — agent procedures, step by step.
-- ``state`` — where the project stands now and how it differs
-  from design, plus benchmark results. Not a history.
-- ``docs`` — the human-readable manuals.
+- ``design`` — the single human- and machine-readable source of
+  truth for the project's design, direction, and decisions.
+- ``protocol`` — AGENTS.md routing and agent harness protocols.
+- ``state`` — glance view of current codebase state and how it
+  diverges from intended design, plus benchmark results.
+- ``docs`` — one-off studies and one-shot setup guides outside
+  the GameRight harness.
 
 The folders are configurable. The tree declares them in the
 ``documentation:`` block of its routes file::

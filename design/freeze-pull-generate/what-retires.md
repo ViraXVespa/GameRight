@@ -1,4 +1,7 @@
-## What retires
+# What retires
+
+Status: record
+Read when: freeze-pull-generate: what retires
 
 - `setup verify`'s generated-surface read, whole — its handler is the
   freshness read alone (packet Q4), and with freshness gone it has no

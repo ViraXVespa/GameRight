@@ -1,4 +1,7 @@
-## What survives
+# What survives
+
+Status: record
+Read when: freeze-pull-generate: what survives
 
 - The settle judgment. A render whose output is not a fixed point is a
   render defect: the double render runs inside the render act, and a

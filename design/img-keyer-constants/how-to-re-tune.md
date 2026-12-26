@@ -1,4 +1,7 @@
-## How to re-tune
+# How to re-tune
+
+Status: record
+Read when: img-keyer-constants: how to re tune
 
 One constant at a time; run the keytest
 (`python3 -m unittest discover -s packages/gameright-img/tests`,

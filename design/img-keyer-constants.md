@@ -1,5 +1,8 @@
 # The keyer's tuned constants — derivation record
 
+Status: record
+Read when: chroma-plate keyer matte tuned constants
+
 Part of [GameRight](../README.md). The derivation record for the
 tuned constants of the chroma-plate keyer — `imglib.matte` here,
 `imglib.key`'s plate helpers in

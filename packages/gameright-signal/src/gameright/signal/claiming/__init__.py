@@ -79,7 +79,7 @@ machinery:
   no claim stands projected for it between asks.
 
 The pieces this design retires stand named in
-``docs/signal.md``: the typed claims table (a second
+``design/signal.md``: the typed claims table (a second
 ledger, fed by parsing claim comments at the boundary),
 the hand claim gate (the assignment-form acts of
 ``gameright status claim``, with their journal-append

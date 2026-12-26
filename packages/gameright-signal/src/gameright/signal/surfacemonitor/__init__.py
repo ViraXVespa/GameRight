@@ -32,7 +32,7 @@ the runtime adapter's reported seam) stands as the fallback
 form for a surface with no readable session store: kept,
 named as fallback, and never the default where a store
 stands readable. The deployment's reported-path-only
-ingress declaration (docs/signal.md) is that fallback's
+ingress declaration (design/signal.md) is that fallback's
 standing shape.
 
 What the Monitor derives, in the journal's standing

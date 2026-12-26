@@ -1,5 +1,8 @@
 # The coupling — this repo's instantiation
 
+Status: record
+Read when: GameRight <-> DepthDriver coupling instantiation
+
 The record of how this repo is coupled with DepthDriver. The steps to set a clone up and read its state are in [protocol/coupling.md](../protocol/coupling.md).
 
 GameRight is coupled with DepthDriver under the house pattern,

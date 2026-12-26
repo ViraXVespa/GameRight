@@ -1,4 +1,7 @@
-## `imglib.matte` — tuned values inside the stages
+# `imglib.matte` — tuned values inside the stages
+
+Status: record
+Read when: img-keyer-constants: imglib matte tuned values inside the stages
 
 Plate estimation (`plate_colour`, `clean_plate`, `background`):
 

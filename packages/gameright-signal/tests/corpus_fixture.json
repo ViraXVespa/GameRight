@@ -307,7 +307,7 @@
      "name": "task:signal",
      "color": "1d76db",
      "default": false,
-     "description": "Work on the signal door (docs/signal.md)",
+     "description": "Work on the signal door (design/signal.md)",
      "archived_at": null,
      "archived_by": null
     }
@@ -449,7 +449,7 @@
      "name": "task:signal",
      "color": "1d76db",
      "default": false,
-     "description": "Work on the signal door (docs/signal.md)",
+     "description": "Work on the signal door (design/signal.md)",
      "archived_at": null,
      "archived_by": null
     }

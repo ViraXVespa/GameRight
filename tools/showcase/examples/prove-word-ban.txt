@@ -1,5 +1,5 @@
 word-ban: 1693 text file(s) censused against 1 class(es); 301 set aside.
-  reported, not judged here: docs/signal.md — 11 occurrence(s): the banned word family
+  reported, not judged here: design/signal.md — 11 occurrence(s): the banned word family
   reported, not judged here: packages/gameright-signal/tests/corpus_fixture.json — 7 occurrence(s): the banned word family
   reported, not judged here: packages/gameright-signal/tests/test_direction.py — 2 occurrence(s): the banned word family
   reported, not judged here: packages/gameright-signal/tests/test_domainingress_1.py — 1 occurrence(s): the banned word family

@@ -86,7 +86,7 @@
 # the phase and the kind of read it is — the worker's own
 # statement where its lifecycle carries one, the page's
 # coarse derivation where none stands, the derivation
-# never naming Understand (docs/signal.md states the
+# never naming Understand (design/signal.md states the
 # field and the derivation both).
 #
 # The current-work view (#1081, the Author's direction of
@@ -114,7 +114,7 @@
 # a labelled sub-band per door in the desk's own column,
 # its workers under their line, the door's name in plain
 # words as the dispatching desk stated it. The composition
-# is stated in docs/signal.md: door first (a door's
+# is stated in design/signal.md: door first (a door's
 # place derives from its earliest standing worker's
 # standing order, its name breaking a tie), phase distance
 # within the door's band, the slots ordering within a
@@ -163,7 +163,7 @@
 # serves, and the moment the mode was set in a viewing
 # stands as the mode's moment in it. The mode is
 # named as exactly what it is, a viewing state
-# and no kind of access control (docs/signal.md states
+# and no kind of access control (design/signal.md states
 # the mode's whole naming). The journal's
 # direction events
 # (principal.directed: who she directed, at what, and the

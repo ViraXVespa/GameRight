@@ -31,10 +31,10 @@ FIXTURE_ROUTES = """\
 version: 1
 doors:
   signal:
-    file: docs/signal.md
+    file: design/signal.md
     jobs:
-      journal: docs/signal.md
-      adapters: docs/signal.md
+      journal: design/signal.md
+      adapters: design/signal.md
   status:
     file: docs/status.md
     jobs: {}

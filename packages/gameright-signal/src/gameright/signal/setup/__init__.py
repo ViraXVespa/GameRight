@@ -41,7 +41,7 @@ GitHub webhook (a step only the repo's owner can perform — the
 output names the exact URL, secret and event set to register).
 
 **The guided form (GR #1556).** ``--guided`` is the form the
-guide (``protocol/signal-setup-guide.md``) walks a new operator
+guide (``docs/signal-setup-guide.md``) walks a new operator
 through: a single-machine deployment whole, with the choices
 the guide states made by the act — the deployment directory
 (:func:`guided_root`) when none is named, the local surface

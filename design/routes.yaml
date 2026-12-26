@@ -102,7 +102,7 @@ surface_config:
 
 # requires: what each surface reads alongside its path file.
 requires:
-  default: [protocol/worker.md, protocol/slice-cycle.md, docs/README.md]
+  default: [protocol/worker.md, protocol/slice-cycle.md]
   local: [protocol/worker.md, protocol/slice-cycle.md, protocol/handoff.md]
   cloud: [protocol/worker.md, protocol/slice-cycle.md]
   web: [protocol/worker.md, protocol/web-phases.md, protocol/slice-cycle.md]
@@ -113,7 +113,9 @@ requires:
 # the course-correction working list, the plan's operative
 # surface, re-homed here from the review packet.
 indexes:
-  topics: docs/README.md
+  topics: design/README.md
+  overview: design/overview.md
+  constraints: design/constraints.md
   live: design/code-map.md
   working-list: state/course-correction-working-list.md
   freeze-pull-generate: design/freeze-pull-generate.md
@@ -254,33 +256,60 @@ doors:
       movies: docs/godot-shot/shot-group.md
       review: docs/godot-shot/shot-group.md
   signal:
-    file: docs/signal.md
-    read_when: the signaling module, the journal, or movement signals
+    file: design/signal.md
+    read_when: the signaling module, domain serve, the journal, or movement signals
     systems: [gameright-signal, journal, adapters, runtime, router, reconciler, domain layer, surface adapter, landing, staffing, resources, page and publish]
     jobs:
-      journal: docs/signal/journal-record.md
-      adapters: docs/signal/pieces-adapters-and-runtime.md
-      runtime: docs/signal/pieces-adapters-and-runtime.md
-      router: docs/signal/pieces-router-reconciler-measures.md
-      reconciler: docs/signal/reconciler-noticing-and-launcher.md
-      measures: docs/signal/pieces-router-reconciler-measures.md
-      staffing: docs/signal/pieces-staffing-and-board-reconciler.md
-      surface-adapter: docs/signal/surface-adapter.md
-      surface-monitor: docs/signal/pieces-surface-monitor.md
-      surface-realizer: docs/signal/surface-realizer.md
-      domain-write: docs/signal/write-side.md
-      domain-consume: docs/signal/consumption-wake-and-reread.md
-      domain-serve: docs/signal/domain-serve.md
-      claiming: docs/signal/claiming-at-the-trigger.md
-      worktree-pool: docs/signal/worktree-assignment-pool.md
-      merge-regen: docs/signal/merge-event-regeneration.md
-      pr-verdict: docs/signal/pr-verdict-read.md
-      page: docs/signal/standing-state.md
-      conventions: docs/signal/conventions.md
-      resource: docs/signal/resource-monitor.md
-      setup-guide: protocol/signal-setup-guide.md
-      grok-build-setup: protocol/signal-grok-build-setup.md
-      gh-access: docs/signal/github-access-token.md
+      authors-ingress-route: design/signal-authors-ingress-route.md
+      board-doors-and-grouping: design/signal-board-doors-and-grouping.md
+      board-doors-and-grouping-part2: design/signal-board-doors-and-grouping-part2.md
+      board-views: design/signal-board-views.md
+      board-views-part2: design/signal-board-views-part2.md
+      checks-carriage: design/signal-checks-carriage.md
+      claiming: design/signal-claiming-at-the-trigger.md
+      domain-consume: design/signal-consumption-wake-and-reread.md
+      conventions: design/signal-conventions.md
+      corpus-population: design/signal-corpus-population.md
+      current-set: design/signal-current-set.md
+      domain-serve: design/signal-domain-serve.md
+      figure-reconciliation: design/signal-figure-reconciliation.md
+      finely-tuned-machine: design/signal-finely-tuned-machine.md
+      gh-access: design/signal-github-access-token.md
+      grok-build-driver-conformance: design/signal-grok-build-driver-conformance.md
+      house-order: design/signal-house-order.md
+      journal: design/signal-journal-record.md
+      livestream-mode: design/signal-livestream-mode.md
+      merge-regen: design/signal-merge-event-regeneration.md
+      open-questions-of-the-locked-design: design/signal-open-questions-of-the-locked-design.md
+      panel-system: design/signal-panel-system.md
+      adapters: design/signal-pieces-adapters-and-runtime.md
+      pieces-flag-stop-gpu-and-review: design/signal-pieces-flag-stop-gpu-and-review.md
+      pieces-flags-and-unclosed-workers: design/signal-pieces-flags-and-unclosed-workers.md
+      router: design/signal-pieces-router-reconciler-measures.md
+      staffing: design/signal-pieces-staffing-and-board-reconciler.md
+      surface-monitor: design/signal-pieces-surface-monitor.md
+      pr-verdict: design/signal-pr-verdict-read.md
+      presence: design/signal-presence.md
+      reconciler: design/signal-reconciler-noticing-and-launcher.md
+      reconciler-part2: design/signal-reconciler-noticing-and-launcher-part2.md
+      relay: design/signal-relay.md
+      reported-path-only-ingress: design/signal-reported-path-only-ingress.md
+      resource: design/signal-resource-monitor.md
+      setup-shipped-surface: design/signal-setup-shipped-surface.md
+      shadow-discipline: design/signal-shadow-discipline.md
+      page: design/signal-standing-state.md
+      page-part2: design/signal-standing-state-part2.md
+      surface-adapter: design/signal-surface-adapter.md
+      surface-realizer: design/signal-surface-realizer.md
+      trigger-census: design/signal-trigger-census.md
+      trigger-census-part2: design/signal-trigger-census-part2.md
+      triggers: design/signal-triggers.md
+      typed-store: design/signal-typed-store.md
+      wake-surface: design/signal-wake-surface.md
+      worktree-pool: design/signal-worktree-assignment-pool.md
+      domain-write: design/signal-write-side.md
+      runtime: design/signal-pieces-adapters-and-runtime.md
+      measures: design/signal-pieces-router-reconciler-measures.md
   slice:
     file: protocol/slice.md
     read_when: the slice worker protocol — session-plan cards, the context index, or the packet
@@ -486,7 +515,6 @@ boot_max:
     - CONVENTIONS.md
     - protocol/worker.md
     - protocol/slice-cycle.md
-    - docs/README.md
   local:
     - AGENTS.md
     - protocol/surface-local.md
