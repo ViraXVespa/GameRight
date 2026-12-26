@@ -1,0 +1,151 @@
+from __future__ import annotations
+from runtimeadapterkit import *  # noqa: F401,F403
+import json
+import sys
+from gameright.signal.runtimeadapter import CommandRuntimeSource, RuntimeAdapter
+from runtimeadapterkit import fixture, rec, vanish
+
+
+def test_heartbeat_missed_once_per_last_heartbeat_and_rearming():
+    source = fixture(rec(heartbeat_interval=10.0))
+    adapter = RuntimeAdapter(source)
+    adapter.poll(now=105.0)  # baseline
+    (missed,) = adapter.poll(now=111.0)
+    assert missed.type == "worker.heartbeat_missed"
+    assert missed.dedupe_key == "worker.heartbeat_missed|runtime:w-1:heartbeat_missed:100.000"
+    assert missed.occurred_at == 110.0
+    assert adapter.poll(now=130.0) == []  # same last_heartbeat: no re-fire
+    source.set("w-1", last_heartbeat=140.0)
+    assert adapter.poll(now=145.0) == []  # a fresh beat re-arms
+    (missed2,) = adapter.poll(now=151.0)
+    assert missed2.dedupe_key.endswith("heartbeat_missed:140.000")
+
+
+def test_vanished_worker_derives_the_miss_from_the_retained_record():
+    source = fixture(rec(heartbeat_interval=10.0))
+    adapter = RuntimeAdapter(source)
+    adapter.poll(now=105.0)  # baseline: w-1 seen running
+    vanish(source, "w-1")  # the worker disappears from the list
+    assert adapter.poll(now=108.0) == []  # interval not yet passed
+    (missed,) = adapter.poll(now=111.0)
+    assert missed.type == "worker.heartbeat_missed"
+    assert missed.refs["absent"] is True
+    assert missed.dedupe_key == "worker.heartbeat_missed|runtime:w-1:heartbeat_missed:100.000"
+    assert adapter.poll(now=200.0) == []  # once
+
+
+def test_vanished_finished_worker_derives_nothing():
+    source = fixture(rec())
+    adapter = RuntimeAdapter(source)
+    adapter.poll(now=105.0)
+    source.set("w-1", state="finished", finished_at=150.0, last_heartbeat=150.0)
+    adapter.poll(now=160.0)  # the finish derives here
+    vanish(source, "w-1")
+    assert adapter.poll(now=500.0) == []
+
+
+def test_sink_receives_what_poll_returns():
+    class Sink:
+        def __init__(self):
+            self.events = []
+
+        def append(self, event):
+            self.events.append(event)
+
+    sink = Sink()
+    source = fixture()
+    adapter = RuntimeAdapter(source, sink=sink)
+    adapter.poll(now=90.0)
+    source.add(rec())
+    events = adapter.poll(now=110.0)
+    assert sink.events == events and len(events) == 1
+
+
+def emission(worker, act="started", **extra):
+    line = {"act": act, "worker": worker.record_dict(), **extra}
+    return json.dumps(line) + "\n"
+
+
+def test_emission_intake_baseline_then_new_lines(tmp_path):
+    path = tmp_path / "emissions.jsonl"
+    path.write_text(emission(rec()))  # standing history at first poll
+    adapter = RuntimeAdapter(emissions_path=str(path))
+    assert adapter.poll(now=105.0) == []  # baseline: not re-reported
+    with path.open("a") as fh:
+        fh.write(emission(rec("w-2", started_at=120.0)))
+        fh.write(emission(rec(state="finished", finished_at=200.0), act="finished", proof_ref="PR #2"))
+    events = adapter.poll(now=210.0)
+    assert [e.type for e in events] == ["worker.started", "worker.finished"]
+    assert all(e.provenance == "reported" for e in events)
+    assert events[1].refs["proof_ref"] == "PR #2"
+    assert adapter.poll(now=220.0) == []
+
+
+def test_emission_carries_line_label_and_parent(tmp_path):
+    path = tmp_path / "emissions.jsonl"
+    path.write_text("")
+    adapter = RuntimeAdapter(emissions_path=str(path))
+    adapter.poll(now=100.0)  # baseline at EOF (empty)
+    with path.open("a") as fh:
+        fh.write(emission(rec(line="Building the runtime source",
+                              label="Runtime source build", parent="w-parent")))
+    (started,) = adapter.poll(now=110.0)
+    assert started.line == "Building the runtime source"
+    assert started.label == "Runtime source build"
+    assert started.refs["parent"] == "w-parent"
+
+
+def test_emission_partial_line_waits_for_its_newline(tmp_path):
+    path = tmp_path / "emissions.jsonl"
+    path.write_text("")
+    adapter = RuntimeAdapter(emissions_path=str(path))
+    adapter.poll(now=100.0)  # baseline at EOF (empty)
+    line = emission(rec())
+    with path.open("a") as fh:
+        fh.write(line[: len(line) // 2])  # a writer mid-append
+    assert adapter.poll(now=110.0) == []
+    with path.open("a") as fh:
+        fh.write(line[len(line) // 2:])
+    (started,) = adapter.poll(now=120.0)
+    assert started.type == "worker.started"
+
+
+def test_emission_malformed_and_underived_acts_are_counted_never_events(tmp_path):
+    path = tmp_path / "emissions.jsonl"
+    path.write_text("")
+    adapter = RuntimeAdapter(emissions_path=str(path))
+    adapter.poll(now=100.0)
+    with path.open("a") as fh:
+        fh.write("{not json\n")
+        fh.write(emission(rec(), act="heartbeat"))  # well-formed, underived by stated form
+        fh.write(emission(rec(state="finished", finished_at=None), act="finished"))  # no identity
+    assert adapter.poll(now=110.0) == []
+    assert adapter.intake_errors == 2
+    assert adapter.intake_ignored == 1
+
+
+def test_emission_reported_finish_still_yields_the_catch_up_start(tmp_path):
+    path = tmp_path / "emissions.jsonl"
+    path.write_text("")
+    source = fixture()
+    adapter = RuntimeAdapter(source, emissions_path=str(path))
+    adapter.poll(now=90.0)  # baselines, both paths
+    with path.open("a") as fh:
+        fh.write(emission(rec(state="finished", finished_at=200.0, last_heartbeat=200.0),
+                          act="finished"))
+    source.add(rec(state="finished", finished_at=200.0, last_heartbeat=200.0))
+    events = adapter.poll(now=210.0)
+    # The reported finish fires; the observed path derives only the
+    # catch-up start the wrapper never announced.
+    assert [e.type for e in events] == ["worker.started", "worker.finished"]
+    assert events[0].provenance == "observed"
+    assert events[1].provenance == "reported"
+
+
+def test_command_runtime_source_reads_the_configured_command():
+    payload = {"workers": [rec().record_dict(), rec("w-2", started_at=50.0).record_dict()]}
+    source = CommandRuntimeSource(
+        [sys.executable, "-c", f"import json; print(json.dumps({payload!r}))"])
+    workers = source.workers()
+    assert [w.worker_id for w in workers] == ["w-1", "w-2"]
+    assert workers[1].started_at == 50.0

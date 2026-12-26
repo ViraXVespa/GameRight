@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/ciprovision.py"
+  },
+  "after": [
+    "af61942beb489c81da1b38ff87aa3c2cbae330ad9d5ad4c8156673c55ddcb4b2",
+    "d44d8a87b3f1f32ab4934636962ba7352897ecfef8aeedaed4dc929255bca48e"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/ciprovision.py",
+    "bytes": 22729,
+    "raises": [
+      {
+        "from": null,
+        "to": 22729,
+        "reason": "Split remaining 24 oversized signal test files under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 22729,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

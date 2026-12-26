@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/tests/test_cideviations.py"
+  },
+  "after": [
+    "1a63b290937e3fc642409d0cbed5db6e24130874d0b9692dcc93bbcd6f464de4",
+    "3a327426a3f61c4382f4f1a714ec91e51803b7986088f8e0375a27fbbdefcdf9"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_cideviations.py",
+    "bytes": 23103,
+    "raises": [
+      {
+        "from": null,
+        "to": 23103,
+        "reason": "Split remaining 24 oversized signal test files under 10KB",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 23103,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

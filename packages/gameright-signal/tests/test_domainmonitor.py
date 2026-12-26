@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal import domainmonitor, domainread, domainschema  # noqa: E402
 from gameright.signal.surfacemonitor import SurfaceMonitor  # noqa: E402
-from test_surfacemonitor import (  # noqa: E402
+from surfacemonitorkit import (  # noqa: E402
     BatchDriver, ROOT, T0, WORKER, call, handoff, header,
     spawn, spawn_output,
 )

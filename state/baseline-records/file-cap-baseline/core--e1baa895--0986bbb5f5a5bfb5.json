@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "50b1a9fa91c45ceeaa7484eeb8b446ba4f46db49b76e132f49fd54e051c634db"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 5988289,
+    "raises": [
+      {
+        "from": null,
+        "to": 5988289,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

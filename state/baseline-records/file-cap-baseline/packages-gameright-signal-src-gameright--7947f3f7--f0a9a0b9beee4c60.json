@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/mergeregen.py"
+  },
+  "after": [
+    "009577ced873141e61af448a78fb9143d2d2d563327a9bf03048b55134857006",
+    "a4a634219f265fa2aaab1fb03432879eb934a4ee86ebbc87f72aebaa7c6135e4"
+  ],
+  "entry": null
+}
