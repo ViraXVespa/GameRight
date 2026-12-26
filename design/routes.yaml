@@ -124,6 +124,7 @@ indexes:
   freeze-pull-generate-what-retires: design/freeze-pull-generate/what-retires.md
   freeze-pull-generate-what-survives: design/freeze-pull-generate/what-survives.md
   coupling: design/coupling.md
+  test-ratio: design/test-ratio.md
 
 # doors: one per manual in docs/ — the manual is the room the
 # README's table opens onto, and the door is how the tools name
