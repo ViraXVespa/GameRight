@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 239 commands · sha256: ab2d332e9e53e88883bc1f530c174151b0e545234f9e6105806f12a3292f0b36
+Producer: gameright 0.3.9 · registry: 239 commands · sha256: 5096f677546c72022a5743a930bc6b74b2017c3673eb48e4ce2811df33a3259d
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -27,6 +27,7 @@ Arguments:
 - `--history` (option, str) — Comma- or space-separated paths: latest commits for each, and which changed last.
 - `--per-path` (option, int, default 5) — With --history: commits listed per path (default 5).
 - `--head` (flag) — Also print the HEAD sha and the recent log.
+- `--log-count` (option, int, default 10) — With --head: log lines shown (default 10).
 
 ### `gameright look context`
 
