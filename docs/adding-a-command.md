@@ -56,7 +56,7 @@ definition. To add one:
 6. **Frame it and pin its read-only form.** Add an entry for the
    command to `tools/showcase/framing.json` (what it produces), or the
    showcase check fails. If the command writes only under some
-   argument, classify that in core's `readonly.py` and add its
+   argument, classify that in core's `readonly/` and add its
    specimen to `GATE_SPECIMENS` in
    `packages/gameright-core/tests/test_readonly.py`: one call that
    writes and one that reads.
