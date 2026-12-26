@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "tests/test_signaling_fit.py"
+  },
+  "after": [
+    "f7d1f352cb2580a0bd56f39a5de6b26d1dab1084eb0c7a56e5830bdf39b3ce34"
+  ],
+  "entry": null
+}

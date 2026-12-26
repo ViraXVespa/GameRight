@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "benchmarks/fixtures/packs/full-flow/build_fixture.py"
+  },
+  "after": [
+    "74a13569e4effaab9d190706bc4fd3f9f56d3fe0c89260b4e5ac136b7022e088"
+  ],
+  "entry": null
+}

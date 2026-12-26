@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "tests/test_checks_named_states.py"
+  },
+  "after": [
+    "bf9f9c34906ce0b9ca8d3b7feaf764fb939221a0327cf35d4cfc84ef3cb170f7"
+  ],
+  "entry": null
+}
