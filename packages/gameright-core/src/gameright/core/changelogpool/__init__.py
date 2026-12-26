@@ -32,6 +32,22 @@ What a labelled pool derives as is its chain's end, as a
 sequential pool's is; what differs is where a label is judged —
 never in flight, and on a landed tree against the chain the
 standing entries themselves form.
+**Weekly** (a per-repo opt-in; the Author's ruling, 2026-12-25
+— issue #1994): an entry's label reads the calendar, not the
+bump chain — ``0.<week>.<count>``, the second number the week,
+incrementing weekly, the third the count of landings within
+that week. Week 1 is the seven-day span beginning on the
+repo's declared epoch (``changelog/epoch`` — see below); an
+entry landing in week *w* takes the count one past the highest
+standing in that week, read from the live chain at landing as
+the sequential assignment is. In flight an entry claims no
+number, as under labelled; on a landed tree the standing labels
+are judged against the scheme itself — each week's counts
+contiguous from 1, no gap, no duplicate. Bumps stay declared
+on entries (they speak at assembly, as the record of what each
+change was); under this mode they never move a label. What a
+weekly pool derives as is its chain's end, as a sequential
+pool's is.
 
 The mode is declared in ``changelog/mode`` beside the changelog
 (one ``mode: pooled`` line); no declaration means sequential. An
@@ -102,6 +118,13 @@ from .modes import (
     parse_mode_declaration,  # noqa: F401
     read_entries_toggle,  # noqa: F401
     read_mode,  # noqa: F401
+)
+from .weekly import (
+    EPOCH_NAME,  # noqa: F401
+    parse_epoch_declaration,  # noqa: F401
+    read_epoch,  # noqa: F401
+    week_number,  # noqa: F401
+    weekly_label,  # noqa: F401
 )
 from .parse import (
     declared_reset,  # noqa: F401

@@ -5,7 +5,7 @@ from .entries import EntryError
 
 # --- derivation modes -------------------------------------------------
 
-MODES = ("sequential", "pooled", "labelled")
+MODES = ("sequential", "pooled", "labelled", "weekly")
 
 
 DEFAULT_MODE = "sequential"
@@ -14,7 +14,10 @@ DEFAULT_MODE = "sequential"
 MODE_NAME = "mode"  # the declaration file, in the changelog folder
 
 
-_MODE_SHAPE = "'mode: sequential', 'mode: pooled' or 'mode: labelled'"
+_MODE_SHAPE = (
+    "'mode: sequential', 'mode: pooled', 'mode: labelled' "
+    "or 'mode: weekly'"
+)
 
 
 def parse_mode_declaration(text: str) -> str:
@@ -34,7 +37,7 @@ def parse_mode_declaration(text: str) -> str:
         if not sep or key.strip() != "mode":
             raise EntryError(
                 f"changelog/mode: cannot read the line {line!r} — the "
-                f"file holds one declaration line, {_MODE_SHAPE}"
+                f"file holds one declaration line, one of {_MODE_SHAPE}"
             )
         if declared is not None:
             raise EntryError("changelog/mode declares the mode twice")
@@ -45,8 +48,8 @@ def parse_mode_declaration(text: str) -> str:
         )
     if declared not in MODES:
         raise EntryError(
-            f"changelog/mode: mode must be 'sequential', 'pooled' "
-            f"or 'labelled', not {declared!r}"
+            f"changelog/mode: mode must be one of {_MODE_SHAPE}, "
+            f"not {declared!r}"
         )
     return declared
 

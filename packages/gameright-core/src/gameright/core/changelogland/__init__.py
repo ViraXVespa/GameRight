@@ -11,7 +11,12 @@ The module writes only entry filenames, as one commit, and re-runs
 the change check's naming verdict before it writes. A pooled repo
 has nothing to assign, and landing there is refused. The
 version-labelled shape (issue #761) is the same act over a
-provisional label. A same-label slug rename is not this step's
+provisional label. The weekly shape (issue #1994) is the same
+act over the calendar: the label is the landing date's week
+under the repo's declared epoch, and the count one past the
+week's standing counts in the live chain — so a landing ahead
+of this one in the same week stands read, and the count it
+took is never taken twice. A same-label slug rename is not this step's
 act: the change check certifies it (``labelled_slug_renames``,
 issue #1294) — the removed and added names are the one entry,
 and a label that is dropped or changed is still a deletion.

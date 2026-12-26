@@ -7,7 +7,6 @@ from ..changelogpool import (
     Entry,
     EntryError,
     Version,
-    apply_bump,
     declared_reset,
     declared_version,
     is_working_name,
@@ -84,35 +83,26 @@ def derive_version(
     base: Version, entries: list[Entry], mode: str
 ) -> Version | None:
     """The version a pool's arithmetic proposes, under a derivation
-    mode: pooled is ``next_version``; sequential and labelled are
-    the chain's end — in a labelled pool each entry's label is its
-    own landing position, so the line the pool stands on ends
+    mode: pooled is ``next_version``; sequential, labelled and
+    weekly are the chain's end — in a labelled pool each entry's
+    label is its own landing position, and in a weekly pool its
+    landing week and count, so the line the pool stands on ends
     at its highest label, as a sequential chain does. A declared
-    reset wins in every mode. The figure is the ``next``
+    reset wins in every mode but weekly, whose scheme carries
+    none. The figure is the ``next``
     suggestion and the entry chain's own arithmetic — advice
     beside the name, never the name: a release takes the version
     its releaser states (issue #1192)."""
     if mode == "pooled":
         return next_version(base, entries)
+    if mode == "weekly":
+        labels = [
+            entry.label for entry in entries if entry.label is not None
+        ]
+        if not labels:
+            return None
+        return max(labels, key=lambda v: (v.major, v.minor, v.patch))
     return sequential_version(entries)
-
-
-def chain_head(base: Version, pending: list[Entry]) -> Version:
-    """Where a sequential chain stands before a new entry joins:
-    the pending pool's own chain end, or the base when nothing
-    pends. A pooled pool's labels all name its derived version,
-    so the head is that version — the migration starting point."""
-    head = sequential_version(pending)
-    return head if head is not None else base
-
-
-def expected_label(base: Version, pending: list[Entry], entry: Entry) -> Version:
-    """The label a new entry must carry in a sequential changelog:
-    the standing chain head raised by the entry's own bump — or
-    its declared reset target, which a restart entry names."""
-    if entry.reset is not None:
-        return entry.reset
-    return apply_bump(chain_head(base, pending), entry.bump)
 
 
 def _derivation_scope(
@@ -125,11 +115,19 @@ def _derivation_scope(
     under the sequential mode they renumber the chain when they
     land. The line names the remedy for the part anchoring cures:
     derive against the base ref the change check judges."""
-    consequence = (
-        "renumber the chain — and a label derived here with it"
-        if mode in ("sequential", "labelled")
-        else "move the derived version"
-    )
+    if mode == "weekly":
+        consequence = (
+            "take counts ahead of it in its landing week — a "
+            "weekly label is assigned at landing, from the chain "
+            "standing then, so no count derived here can be "
+            "claimed"
+        )
+    else:
+        consequence = (
+            "renumber the chain — and a label derived here with it"
+            if mode in ("sequential", "labelled")
+            else "move the derived version"
+        )
     if base_ref:
         return (
             f"scope: derived from the pool at {base_ref} plus this "

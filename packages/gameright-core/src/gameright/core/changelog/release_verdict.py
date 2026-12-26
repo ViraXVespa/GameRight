@@ -21,6 +21,7 @@ from ..changelogpool import (
 )
 from .changeset import ChangeSet, Verdict
 from .assignment import _pool_assignment_verdict
+from .weeklyreform import _weekly_reform_verdict
 from .release_scope import _release_pending_scope
 
 
@@ -108,6 +109,10 @@ def _removed_renames(cs: ChangeSet, problems: list[str]):
     refuses the removal."""
     renames: dict[str, Entry] = {}
     if cs.removed:
+        if cs.derivation == "weekly":
+            reform = _weekly_reform_verdict(cs)
+            if reform is not None:
+                return reform
         assignment = _pool_assignment_verdict(cs)
         if assignment is not None:
             return assignment

@@ -23,7 +23,7 @@ from .changeset import ChangeSet
 from .headings import UNRELEASED_REL
 from .banned import _census_only_correction
 from .release_scope import _format_only_correction
-from .versions import chain_head, expected_label
+from .expectedlabel import chain_head, expected_label
 
 
 def _entry_mode_problems(cs: ChangeSet, problems: list[str], renames, positions) -> None:
@@ -143,3 +143,29 @@ def _entry_mode_problems(cs: ChangeSet, problems: list[str], renames, positions)
             positions[entry.name] = expected_label(
                 cs.base, cs.base_pending, entry
             )
+    if cs.derivation == "weekly":
+        for entry in cs.touched:
+            if entry.name not in cs.added_names or entry.name in renames:
+                continue  # a standing entry keeps its landed label
+            # A weekly repo's new entry claims no number, as a
+            # labelled repo's does: the check judges it by its
+            # position-to-be — the label the landing step would
+            # assign today against the standing chain — and
+            # records that position on the verdict. The count
+            # is computed at landing, from the chain standing
+            # then, so a landing ahead of this one in the same
+            # week moves the position and no rename cycle can
+            # arise from it (issue #1994).
+            if entry.reset is not None:
+                problems.append(
+                    f"{entry.name}: the weekly scheme carries "
+                    "no reset declarations — a version line "
+                    "under it restarts by a new epoch declared "
+                    "in changelog/epoch, never by an entry"
+                )
+                continue
+            if cs.epoch is not None:
+                positions[entry.name] = expected_label(
+                    cs.base, cs.base_pending, entry,
+                    mode="weekly", epoch=cs.epoch, today=cs.today,
+                )

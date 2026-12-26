@@ -95,8 +95,8 @@ def load_entries(
     Returns (entries, problems): files that are not entries (README,
     .gitkeep) are skipped; files that look like entries but do not parse
     come back as problem strings, never an exception. A versionless
-    working name is an entry only under the sequential and labelled
-    modes — the default, declared above the mode section because this
+    working name is an entry only under the sequential, labelled
+    and weekly modes — the default, declared above the mode section because this
     signature is evaluated before it; in a pooled pool, whose entries
     name the derived version, a working name comes back as a problem
     instead.

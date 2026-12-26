@@ -1,5 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass, replace
+from datetime import date
 from pathlib import Path
 from ..changelog import (
     UNRELEASED_REL,
@@ -42,6 +43,9 @@ def plan_landing(
     base_pending: list[Entry],
     added: list[Entry],
     mode: str = "sequential",
+    *,
+    epoch: date | None = None,
+    today: date | None = None,
 ) -> LandingPlan:
     """Plan one landing against a chain read from a base ref.
 
@@ -49,13 +53,20 @@ def plan_landing(
     order — the caller passes them in filename order); each is
     folded into the standing chain as its step is computed, so
     two entries landing together chain off each other exactly as
-    they will stand. Pure: names and labels only, no tree.
+    they will stand. Pure: names and labels only, no tree — the
+    weekly mode's landing date is the caller's to pass (``today``,
+    defaulting to the date the plan is computed on), and its
+    epoch the repo's declaration, read by the caller.
 
     The mode states what a rename is: under the sequential
     mode a labelled entry's name is a claim, so a taken one is
     corrected; under the labelled mode (issue #761) the carried
     label is provisional — treated as unassigned — so the same
-    rename is the assignment itself.
+    rename is the assignment itself. The weekly mode (issue
+    #1994) stands with labelled: a carried label is provisional,
+    and the assignment is the calendar's — the landing week's
+    next count. A ``reset:`` declaration under the weekly mode
+    is a problem the plan names: the scheme carries none.
     """
     steps: list[LandingStep] = []
     standing = 0
@@ -63,12 +74,22 @@ def plan_landing(
     chain = list(base_pending)
     taken = {entry.name for entry in chain}
     for entry in added:
-        want = expected_label(base, chain, entry)
+        if mode == "weekly" and entry.reset is not None:
+            problems.append(
+                f"{entry.name}: the weekly scheme carries no "
+                "reset declarations — its line restarts by a new "
+                "epoch declared in changelog/epoch, never by an "
+                "entry"
+            )
+            continue
+        want = expected_label(
+            base, chain, entry, mode=mode, epoch=epoch, today=today
+        )
         new_name = f"{want}-{entry.slug}.md"
         if entry.unlabelled:
             kind = "assign"
         elif entry.label != want:
-            kind = "assign" if mode == "labelled" else "correct"
+            kind = "assign" if mode in ("labelled", "weekly") else "correct"
         else:
             standing += 1
             chain.append(entry)

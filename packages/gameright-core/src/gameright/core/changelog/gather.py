@@ -1,4 +1,5 @@
 from __future__ import annotations
+from datetime import date
 from pathlib import Path
 from ..changelogpool import (
     BUMPS,
@@ -18,13 +19,16 @@ from ..changelogpool import (
     parse_mode_declaration,
     parse_version,
     read_entries_toggle,
+    read_epoch,
     read_mode,
 )
 from .headings import CHANGELOG_REL, UNRELEASED_REL, _normalize, _read_changelog, changelog_versions, unreleased_bullets
 from .changeset import ChangeSet, _is_entry_path, _own_problem
-from .gitread import _base_pool, _git_show_batch, _package_version, git_tags
+from .gitread import _base_pool, _package_version, git_tags
 from .banned import _load_banned_classes
 from .versions import base_from, parse_diff
+from .entrytexts import entry_texts
+from .weeklyderived import _weekly_derived_names
 
 
 def gather_changeset(
@@ -56,6 +60,14 @@ def gather_changeset(
     # (issue #1216): the verdict judges the change under the
     # requirement the tree it lands in records.
     entries_required, entries_problem = read_entries_toggle(unreleased.parent)
+    # The weekly scheme's epoch is the new tree's declaration too
+    # (issue #1994): read under the weekly mode only — the other
+    # modes never consult it, and a tree standing in one is not
+    # held to a declaration it does not use.
+    epoch: date | None = None
+    epoch_problem: str | None = None
+    if derivation == "weekly":
+        epoch, epoch_problem = read_epoch(unreleased.parent)
     # The gather loads the pool under two jurisdictions (issue
     # #872). The corpus the verdict derives over is read under
     # the standing-record tolerance — the read _base_pool gives
@@ -88,6 +100,8 @@ def gather_changeset(
         problems.append(mode_problem)
     if entries_problem:
         problems.append(entries_problem)
+    if epoch_problem:
+        problems.append(epoch_problem)
     if own_names:
         # The change's own entries stand in the pool as their
         # strict parses (the tolerant read of a kind-less own
@@ -127,6 +141,15 @@ def gather_changeset(
         if changelog_path.is_file():
             base_changelog = _read_changelog(changelog_path)
 
+    base_derived: dict[str, str] = {}
+    if derivation == "weekly" and base_ref and epoch is not None:
+        # The re-form judge's recomputation, gathered with the
+        # base pool it derives over (issue #1994): each base
+        # entry's weekly name from the base ref's own history.
+        base_derived = _weekly_derived_names(
+            root, base_ref, base_entries, epoch
+        )
+
     touched: list[Entry] = []
     added_names: set[str] = set()
     removed: list[Entry] = []
@@ -164,45 +187,9 @@ def gather_changeset(
                 kept.append(entry)
         touched = kept
 
-    # The raw texts a pool assignment's byte-exactness is judged on
-    # (#857): the deleted entries' texts at the base (one batched read,
-    # paid only when a change deletes entries at all) and the touched
-    # entries' texts in the new tree. A text git or the disk cannot
-    # produce is simply absent — the assignment judge reads an absent
-    # text as an uncertifiable rename and refuses, never as a match.
-    base_entry_texts: dict[str, str] = {}
-    if base_ref and removed:
-        removed_texts = _git_show_batch(
-            root,
-            base_ref,
-            [f"{UNRELEASED_REL}/{entry.name}" for entry in removed],
-        )
-        base_entry_texts = {
-            entry.name: removed_texts[f"{UNRELEASED_REL}/{entry.name}"]
-            for entry in removed
-            if removed_texts[f"{UNRELEASED_REL}/{entry.name}"] is not None
-        }
-    pending_entry_texts: dict[str, str] = {}
-    # The texts are read for every entry path the diff adds or modifies,
-    # straight from the tree — never only for the entries that parsed.
-    # The pool-assignment judge (issue #857) weighs a rename target's
-    # bytes whether or not the entry parses under the header rules of
-    # the day: a standing entry written before a header existed (the
-    # kind: category, issue #850) drops out of the parsed pool, and a
-    # judge fed only the parsed projection would refuse the exact
-    # assignment it exists to certify (issue #861).
-    text_names = {entry.name for entry in touched} | {
-        path.rsplit("/", 1)[-1]
-        for status, path in entry_pairs
-        if status in ("A", "M")
-    }
-    for name in text_names:
-        try:
-            pending_entry_texts[name] = (unreleased / name).read_text(
-                encoding="utf-8"
-            )
-        except (OSError, UnicodeDecodeError):
-            continue
+    base_entry_texts, pending_entry_texts = entry_texts(
+        root, unreleased, base_ref, removed, touched, entry_pairs
+    )
 
     changelog_path = root / CHANGELOG_REL
     new_text = _read_changelog(changelog_path) if changelog_path.is_file() else ""
@@ -230,4 +217,7 @@ def gather_changeset(
         pending_entry_texts=pending_entry_texts,
         standing_problems=standing_problems,
         entries_required=entries_required,
+        epoch=epoch,
+        today=date.today(),
+        base_derived=base_derived,
     )

@@ -30,11 +30,17 @@ independent semver:
   newest heading in ``CHANGELOG.md`` (the reviewed, ordered
   record of releases; the ``v*`` tags are placed from it, and
   are the fallback while the changelog has no version heading
-  yet); or **labelled**, also declared in ``changelog/mode``,
+  yet); **labelled**, also declared in ``changelog/mode``,
   where the repo's standing convention names every entry for a
   version label, its own landing position in the version line,
   but the label is the landing step's assignment, never the
-  author's claim (issue #761) — and the ``next`` suggestion,
+  author's claim (issue #761); or **weekly**, also declared,
+  where an entry's label reads the calendar — ``0.<week>.
+  <count>``, the week incrementing weekly from the repo's
+  declared epoch (``changelog/epoch``) and the count its
+  landing's order within the week, the landing step's
+  assignment as under labelled (issue #1994) — and the
+  ``next`` suggestion,
   which prints what the pool's arithmetic would propose, as
   advice the releaser may read: it names nothing and gates
   nothing. An entry's filename is a label, not a promise: the
@@ -126,84 +132,25 @@ validation, section rendering) take plain data so they are testable
 without git; the thin git/file gathering lives in the handler helpers.
 """
 from __future__ import annotations
-from ..changelogpool import (
-    BUMPS,
-    ENTRY_RE,
-    KINDS,
-    Entry,
-    EntryError,
-    Version,
-    apply_bump,
-    declared_reset,
-    declared_version,
-    is_working_name,
-    largest_bump,
-    load_entries,
-    next_version,
-    parse_entry,
-    parse_mode_declaration,
-    parse_version,
-    read_entries_toggle,
-    read_mode,
-)
+from ..changelogpool import BUMPS, ENTRY_RE, KINDS, Entry, EntryError, Version, apply_bump, declared_reset, declared_version, is_working_name, largest_bump, load_entries, next_version, parse_entry, parse_mode_declaration, parse_version, read_entries_toggle, read_epoch, read_mode, week_number, weekly_label  # noqa: F401
 from .assemble import assemble  # noqa: F401
 from .banned import BannedClass  # noqa: F401
-from .changeset import (
-    ChangeSet,  # noqa: F401
-    Verdict,  # noqa: F401
-)
-from .check import (
-    check_changeset,  # noqa: F401
-    standing_label_problems,  # noqa: F401
-)
+from .changeset import ChangeSet, Verdict  # noqa: F401
+from .check import check_changeset, standing_label_problems  # noqa: F401
+from .weeklystanding import standing_weekly_problems  # noqa: F401
 from .gather import gather_changeset  # noqa: F401
-from .gitread import (
-    _base_pool,  # noqa: F401
-    _git_show,  # noqa: F401
-    _git_show_batch,  # noqa: F401
-    _git_text,  # noqa: F401
-    git_tags,  # noqa: F401
-)
-from .handler import (
-    _resolve_root,  # noqa: F401
-    changelog,  # noqa: F401
-)
-from .headings import (
-    CHANGELOG_REL,  # noqa: F401
-    PYPROJECT_REL,  # noqa: F401
-    UNRELEASED_REL,  # noqa: F401
-    changelog_versions,  # noqa: F401
-    unreleased_bullets,  # noqa: F401
-)
+from .gitread import _base_pool, _git_show, _git_show_batch, _git_text, git_tags  # noqa: F401
+from .handler import _resolve_root, changelog  # noqa: F401
+from .headings import CHANGELOG_REL, PYPROJECT_REL, UNRELEASED_REL, changelog_versions, unreleased_bullets  # noqa: F401
 from .links import UNRELEASED_HEADING  # noqa: F401
-from .render import (
-    ensure_unreleased,  # noqa: F401
-    insert_section,  # noqa: F401
-    render_link_block,  # noqa: F401
-    render_section,  # noqa: F401
-)
+from .render import ensure_unreleased, insert_section, render_link_block, render_section  # noqa: F401
 from .reservation_verdict import reservation_verdict  # noqa: F401
-from .reservations import (
-    RESERVATIONS_REL,  # noqa: F401
-    Reservation,  # noqa: F401
-    load_reservations,  # noqa: F401
-)
-from .versionfiles import (
-    _stamp_version_files,  # noqa: F401
-    discover_version_files,  # noqa: F401
-    metapackage_pins,  # noqa: F401
-    read_version_file,  # noqa: F401
-    version_lockstep,  # noqa: F401
-)
-from .versions import (
-    _derivation_scope,  # noqa: F401
-    _discover_base_ref,  # noqa: F401
-    base_from,  # noqa: F401
-    chain_head,  # noqa: F401
-    derive_version,  # noqa: F401
-    expected_label,  # noqa: F401
-    parse_diff,  # noqa: F401
-    sequential_version,  # noqa: F401
-)
+from .reservations import RESERVATIONS_REL, Reservation, load_reservations  # noqa: F401
+from .versionfiles import _stamp_version_files, discover_version_files, metapackage_pins, read_version_file, version_lockstep  # noqa: F401
+from .expectedlabel import chain_head, expected_label  # noqa: F401
+from .versions import _derivation_scope, _discover_base_ref, base_from, derive_version, parse_diff, sequential_version  # noqa: F401
+
+from .weeklyderived import _weekly_derived_names  # noqa: F401
+from .weeklyreform import _weekly_reform_verdict  # noqa: F401
 
 from ..found import _gh_json  # noqa: F401  # the gh seam tests patch on this facade

@@ -1,5 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
+from datetime import date
 from ..changelogpool import (
     BUMPS,
     ENTRY_RE,
@@ -67,6 +68,17 @@ class ChangeSet:
     # check's per-change entry requirement — entry mode raises none
     # of its own problems — while deliberate changelog acts (a
     # release, a pool assignment) judge as themselves either way
+    epoch: date | None = None  # the weekly scheme's declared epoch
+    # (changelog/epoch, issue #1994), read from the new tree under
+    # the weekly mode; None in every other mode
+    today: date | None = None  # the date a derivation is computed
+    # at, gathered with the change set: a weekly position-to-be is
+    # the label the landing step would assign on this date
+    base_derived: dict[str, str] = field(default_factory=dict)  # under
+    # the weekly mode, each base entry's derived weekly name,
+    # computed at gather from the base ref's own history (see
+    # _weekly_derived_names): the re-form judge's recomputation,
+    # standing beside the base pool it derives over
 
 
 @dataclass

@@ -1,5 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass, replace
+from datetime import date
 from pathlib import Path
 from ..changelog import (
     UNRELEASED_REL,
@@ -12,7 +13,14 @@ from ..changelog import (
     git_tags,
     parse_diff,
 )
-from ..changelogpool import Entry, EntryError, Version, load_entries, read_mode
+from ..changelogpool import (
+    Entry,
+    EntryError,
+    Version,
+    load_entries,
+    read_epoch,
+    read_mode,
+)
 from ..found import _git
 from .plan import LandingPlan, _added_entry_names, plan_landing
 
@@ -25,7 +33,8 @@ class LandingOutcome:
 
 
 def land(
-    root: Path, base_ref: str, *, dry_run: bool = False
+    root: Path, base_ref: str, *, dry_run: bool = False,
+    today: date | None = None,
 ) -> LandingOutcome:
     """Run the landing step on the branch checked out at ``root``.
 
@@ -38,12 +47,23 @@ def land(
     EntryError, naming the refusal, when there is nothing sound
     to land: an unreadable base, a pooled repo, a malformed pool,
     a plan the check refuses, or a tree that is not the clean
-    branch checkout the step contracts for.
+    branch checkout the step contracts for. ``today`` is the
+    weekly mode's landing date (default: the date the step runs)
+    — the one clock the step reads, passed in so a caller can
+    name the day it lands on.
     """
     unreleased = root / UNRELEASED_REL
     derivation, mode_problem = read_mode(unreleased.parent)
     if mode_problem:
         raise EntryError(mode_problem)
+    epoch: date | None = None
+    if derivation == "weekly":
+        # The weekly assignment reads the repo's declared epoch;
+        # a declaration it cannot read refuses the landing
+        # plainly, as an unreadable mode does.
+        epoch, epoch_problem = read_epoch(unreleased.parent)
+        if epoch_problem:
+            raise EntryError(epoch_problem)
     if derivation == "pooled":
         raise EntryError(
             "landing assigns sequential chain numbers; this repo "
@@ -69,7 +89,10 @@ def land(
     added = [
         by_name[name] for name in sorted(added_names) if name in by_name
     ]
-    plan = plan_landing(base, base_entries, added, mode=derivation)
+    plan = plan_landing(
+        base, base_entries, added, mode=derivation,
+        epoch=epoch, today=today or date.today(),
+    )
     if plan.problems:
         raise EntryError("; ".join(plan.problems))
     if not plan.steps:

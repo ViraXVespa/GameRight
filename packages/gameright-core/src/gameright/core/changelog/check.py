@@ -35,7 +35,11 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     in the body). A pool assignment deletes standing working entries
     and adds their numbered names — renames only, judged against the
     landing planner's recomputation over the base chain (see
-    ``_pool_assignment_verdict``). A release change set deletes pending entries and
+    ``_pool_assignment_verdict``). A weekly re-form renames a
+    standing pool whole to the names its landing history derives
+    under the weekly scheme — renames only, judged against the
+    derivation recomputed over the base ref's own history (see
+    ``_weekly_reform_verdict``). A release change set deletes pending entries and
     changes CHANGELOG.md; it may leave pending only entries labelled
     for a later version — the labelled next pool (issue #152; a
     restart, which redraws the version line, still consumes the whole

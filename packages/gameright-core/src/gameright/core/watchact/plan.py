@@ -1,4 +1,6 @@
 from __future__ import annotations
+from datetime import date
+
 from .. import (
     changelog,
     changelogland,
@@ -31,8 +33,18 @@ def _landing_plan(git: Git, base_ref: str, branch_entries: list[str]):
     if not branch_entries:
         return None
     mode, problem = changelogpool.read_mode(git.root / "changelog")
-    if problem or mode not in ("sequential", "labelled"):
+    if problem or mode not in ("sequential", "labelled", "weekly"):
         return None
+    epoch: date | None = None
+    if mode == "weekly":
+        # The weekly plan reads the repo's declared epoch, as
+        # the landing step does; a declaration it cannot read
+        # stands the plan down, as an unreadable mode does.
+        epoch, epoch_problem = changelogpool.read_epoch(
+            git.root / "changelog"
+        )
+        if epoch_problem:
+            return None
     _names, base_entries, base_text, problems = changelog._base_pool(
         git.root, base_ref
     )
@@ -54,7 +66,10 @@ def _landing_plan(git: Git, base_ref: str, branch_entries: list[str]):
         if name in by_name and name in carried
     ]
     base, _source = changelog.base_from(changelog.git_tags(git.root), base_text)
-    plan = changelogland.plan_landing(base, base_entries, added, mode=mode)
+    plan = changelogland.plan_landing(
+        base, base_entries, added, mode=mode,
+        epoch=epoch, today=date.today(),
+    )
     if plan.problems:
         return None
     return plan, by_name

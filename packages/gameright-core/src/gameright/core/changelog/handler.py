@@ -27,6 +27,7 @@ from .land_action import _changelog_land
 from .next import _changelog_next
 from .gitread import _git_text, _require_base_ref
 from .check import check_changeset, standing_label_problems
+from .weeklystanding import standing_weekly_problems
 from .gather import gather_changeset
 
 
@@ -105,6 +106,11 @@ def changelog(ctx) -> tuple[str, dict]:
             # judged (issue #761): in flight they are provisional,
             # so the standing record answers for them here.
             problems = [*problems, *standing_label_problems(entries)]
+        if _derivation == "weekly":
+            # A landed tree is where a weekly repo's labels are
+            # judged (issue #1994): in flight they are provisional,
+            # so the standing record answers for them here.
+            problems = [*problems, *standing_weekly_problems(entries)]
         for problem in problems:
             ctx.out.line(f"problem: {problem}")
         ctx.out.line(f"pending entries: {len(entries)} (all well-formed)"
