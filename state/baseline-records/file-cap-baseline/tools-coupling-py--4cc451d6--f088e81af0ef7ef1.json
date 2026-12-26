@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "tools/coupling.py"
+  },
+  "after": [
+    "b30ba6a3e156ec5081f408191b82fc4586f301ff091f81449467f6c8dda541b6"
+  ],
+  "entry": null
+}
