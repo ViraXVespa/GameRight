@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "52ddb3b5582b23fa5a472a31104f4e22409b6d770d7fc87d37c1e236fa0ce843"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1665406,
+    "raises": [
+      {
+        "from": null,
+        "to": 1665406,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

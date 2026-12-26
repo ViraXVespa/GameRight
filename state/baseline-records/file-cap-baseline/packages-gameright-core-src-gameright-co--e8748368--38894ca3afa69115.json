@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/ciworkflow.py"
+  },
+  "after": [
+    "ecffade53ec6d50fa0d587e9fc3343520bb0418ebe949f1448d0a5ae223ca588"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/ciworkflow.py",
+    "bytes": 80812,
+    "raises": [
+      {
+        "from": null,
+        "to": 80812,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

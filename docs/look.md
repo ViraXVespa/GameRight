@@ -95,7 +95,7 @@ result with exit 0, never a stack trace or a hard failure.
 
 ## `gameright look summary <job>`: a job's last run, in brief
 
-The demo's `session.py summary` — the sanctioned brief read of a job's
+The demo's `session module summary` — the sanctioned brief read of a job's
 run log, and the last piece of the look group. Run logs keep the demo's
 layout (`_logs/<job>/index.txt` plus one stamped summary file per run);
 the command extracts the brief — job, when, the run index, the verdict
@@ -111,7 +111,7 @@ gameright look summary prove --index --root ~/path/to/game-repo
 
 `--run N` picks an older run (1 = newest), `--index` prints only the
 run index. A job or tree with no runs degrades to a plain-words INFO
-result, like the rest of the group. The rest of the demo's session.py
+result, like the rest of the group. The rest of the demo's session module
 is not ported: `dump`/`share` are superseded Grok-session archaeology
 and `py`/`scratch-server` are dropped; `clean` returns as
 `gameright doc prune` (in the doc group — see [doc.md](doc.md)).

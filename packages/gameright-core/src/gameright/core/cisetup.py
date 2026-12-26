@@ -494,9 +494,9 @@ def read_change_bases(root: Path) -> tuple[dict[str, str], list[str]]:
 
 def read_gate_offs(root: Path) -> tuple[frozenset[str], list[str]]:
     """(gate-off checks, problems) for a tree: the size
-    checks its prove ruleset stands down as gates (issue
-    #1751: `gate: off` on a docs-size / file-cap /
-    script-cap entry), read on read_change_bases' terms —
+    checks the surface_config declaration in
+    design/routes.yaml stands down as gates (issue
+    #1751), read on read_change_bases' terms —
     the subset parse of the same file the prove package's
     ruleset reader validates, and a declaration in a shape
     that parse cannot carry (a gate on a check that carries
@@ -1341,7 +1341,7 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
     # human-read catalog and the generator earn it.
     if (
         (root / "generated" / generate.CATALOG_FILE).is_file()
-        and (root / generate.SOURCE_MODULE_REL).is_file()
+        and generate.carries_source(root)
     ):
         surfaces.add("registry")
 
@@ -1488,7 +1488,7 @@ def discover_default_branch(root: Path) -> str:
 
     The generated workflows' push triggers name the default
     branch, so the name is discovered, never presumed — the
-    changelog base discovery's discipline (changelog.py):
+    changelog base discovery's discipline (changelog/):
     the remote's own pointer first
     (``refs/remotes/origin/HEAD``), then the standing
     ``origin/main`` ref, then the checkout's own branch,

@@ -1,0 +1,13 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/tests/test_ciform.py"
+  },
+  "after": [
+    "56743298dd0ed85f6825e4625768bb2a2105c3de4deb5a72af950390c2928fa4",
+    "c1576f3db7743508415692773469ea13ad6e518e26e2d7ca49b63373a264e976",
+    "d10a3ecf6bda8a9d671bd7e87f4eca4a140ad04ba64522d0f1e05e51d824a516"
+  ],
+  "entry": null
+}

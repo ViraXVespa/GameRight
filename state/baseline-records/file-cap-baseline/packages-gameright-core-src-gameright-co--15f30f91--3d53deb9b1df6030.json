@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/memberstore.py"
+  },
+  "after": [
+    "af4608d9047abcda3d939e9c813be93856944467ddf81e38395375eac7ff5fd3",
+    "bab370e99f2acc1e5eac93d2237295f805e761ebe13c8085c497614a144b6de3"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/memberstore.py",
+    "bytes": 12932,
+    "raises": [
+      {
+        "from": null,
+        "to": 12932,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

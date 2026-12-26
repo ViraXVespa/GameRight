@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_surfacemonitor.py"
+  },
+  "after": [
+    "227317debd7400b3ae0715f655c4fb8e597a52bf476f7f169119041fcf745893"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_surfacemonitor.py",
+    "bytes": 17629,
+    "raises": [
+      {
+        "from": null,
+        "to": 17629,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

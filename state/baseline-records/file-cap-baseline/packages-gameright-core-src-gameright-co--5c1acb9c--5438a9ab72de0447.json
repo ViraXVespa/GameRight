@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/routedecl.py"
+  },
+  "after": [
+    "142f359c43dba83f6a9e81389e4f8b17a40b96d6b370581c1e3abf6666363f7c",
+    "3e041c27952ac27d88b5f514983401ff8c321b0cda6054e780dcb454b94494a5"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/routedecl.py",
+    "bytes": 20196,
+    "raises": [
+      {
+        "from": null,
+        "to": 20196,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 20196,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

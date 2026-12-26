@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/commitrender.py"
+  },
+  "after": [
+    "820bd1bfd05fd664c3a576f7a287634a4760e7e7dc31e048cc2ad816d3f407d9",
+    "970bbee3f7ae4e2810d9b80ba97854637dcfd89a44bd8e84368f9833613f7800",
+    "c8eb54e2a666548bf1f2cbfc610cf3ef3dd8b61b6f21f9446bffcc01577508c9"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/commitrender.py",
+    "bytes": 58427,
+    "raises": [
+      {
+        "from": null,
+        "to": 58427,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

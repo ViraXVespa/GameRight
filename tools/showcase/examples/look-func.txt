@@ -1,4 +1,4 @@
-# ship_config — packages/gameright-core/src/gameright/core/found.py L586-675 (90 line(s))
+# ship_config — packages/gameright-core/src/gameright/core/found/ship_config.py L7-175 (169 line(s))
 def ship_config(root: Path) -> tuple[dict, str]:
     """(config, problem) for a tree's declared ship target.
 
@@ -20,4 +20,4 @@ def ship_config(root: Path) -> tuple[dict, str]:
           channel: windows
 
 ... 70 more line(s); --full prints the whole declaration
-RESULT PASS name=ship_config found=1 path=packages/gameright-core/src/gameright/core/found.py
+RESULT PASS name=ship_config found=1 path=packages/gameright-core/src/gameright/core/found/ship_config.py

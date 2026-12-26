@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/agentroutes.py"
+  },
+  "after": [
+    "00966e032549a097e30712233cd1c4a277899e921ab83571f3e0ebab81c267e9",
+    "d91303e39f5fcfa87173efd15011d3720df81b9812c49c00be5528999bd4968d",
+    "e5330d79afde3a8f874b130ef7b9ba3205eb9d801685b16ecf4bb15cc2a90c3d"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/agentroutes.py",
+    "bytes": 10797,
+    "raises": [
+      {
+        "from": null,
+        "to": 10797,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

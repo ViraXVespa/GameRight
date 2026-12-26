@@ -52,7 +52,7 @@ class SurfaceDetectionTests(unittest.TestCase, SurfaceDetection_part2):
         markers = {
             "generated/catalog.md": "# Command catalog\n",
             "generated/mcp_tools.json": "{}\n",
-            "packages/gameright-core/src/gameright/core/generate.py": "# gen\n",
+            "packages/gameright-core/src/gameright/core/generate/__init__.py": "# gen\n",
         }
         with make_tree(markers) as root:
             surfaces, problems = detect_surfaces(Path(root))
@@ -66,7 +66,7 @@ class SurfaceDetectionTests(unittest.TestCase, SurfaceDetection_part2):
         self.assertIn("registry", surfaces)
         for missing in (
             "generated/catalog.md",
-            "packages/gameright-core/src/gameright/core/generate.py",
+            "packages/gameright-core/src/gameright/core/generate/__init__.py",
         ):
             partial = {k: v for k, v in markers.items() if k != missing}
             with make_tree(partial) as root:

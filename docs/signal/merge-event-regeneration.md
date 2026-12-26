@@ -14,7 +14,7 @@ generative files whenever a PR merges into a configured
 target branch.
 
 The trigger (`gameright signal merge-regen`,
-`mergeregen.py`) is a chain consumer in the one-shot
+`mergeregen/`) is a chain consumer in the one-shot
 form the figure reconciliation pass set: a run reads the
 journal forward from its cursor for `pr.merged` events
 on the configured repos, and each merge resolves live

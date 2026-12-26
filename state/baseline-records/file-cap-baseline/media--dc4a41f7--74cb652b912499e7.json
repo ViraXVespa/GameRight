@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "media"
+  },
+  "after": [
+    "889ed6a31ca776d578c193560e26ff5739a182379e2c16669f66bf66f00ee2a2"
+  ],
+  "entry": {
+    "component": "media",
+    "bytes": 516873,
+    "raises": [
+      {
+        "from": null,
+        "to": 516873,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

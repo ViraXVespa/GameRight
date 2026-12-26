@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/queue_adapter.py"
+  },
+  "after": [
+    "0f4aea0bb62a133d6861716c4d087e0accccb2c9b5e1b59563fbada22358fa91",
+    "2b05abcd6e942d9371eb979d1db63d46d2d09fe9fc27705ace6ac42dfb62421f"
+  ],
+  "entry": null
+}

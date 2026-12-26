@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "media"
+  },
+  "after": [
+    "74cb652b912499e7208b0039041a7e08f9b3ef9232859e35e7a38a64befc3441",
+    "b46936a4cd07d8a95a004f80f2aaf0d1d2c2970b706da8365a69a8c924b0ef8d"
+  ],
+  "entry": {
+    "component": "media",
+    "bytes": 516873,
+    "raises": [
+      {
+        "from": null,
+        "to": 516873,
+        "reason": "Core setup/CI/changelog/registry splits and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 516873,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

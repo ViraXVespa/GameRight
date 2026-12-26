@@ -161,9 +161,9 @@ never do — because gated jobs answer run for every
 non-PR event the trigger admits, and the workflow's
 shape around them is part of the form.
 
-A tree may stand a size check's gate down in the same
-ruleset (issue #1751: `gate: off` on the same three
-entries). The declaration is the tree's configuration,
+A tree may stand a size check's gate down by the
+surface_config declaration in design/routes.yaml
+(issue #1751). The declaration is the tree's configuration,
 not a workflow edit: the generator reads it (cisetup's
 read_gate_offs, on the baseline bases' subset-parse
 terms) and wires the non-blocking form — a plain job
@@ -476,15 +476,14 @@ def _gate_off_comment(check: str) -> list[str]:
     configuration, not a job that mysteriously passes."""
     return [
         f"  # The {check} gate stands down by configuration (issue",
-        "  # #1751): the tree's prove ruleset declares gate: off for",
-        f"  # {check} (design/prove_rules.yaml), so the check below",
-        "  # runs and reports in full — its measurement is the",
-        "  # record — and its step is continue-on-error: its failure",
-        "  # fails no run while the declaration stands. The check's",
-        "  # own verdict reads the same declaration. Standing the",
-        "  # gate back up is the declaration's flip (gate: on, or",
-        "  # the entry removed); the next regeneration then wires",
-        "  # the blocking form again.",
+        "  # #1751): enforcement follows the surface_config",
+        f"  # declaration in design/routes.yaml for {check}, so the",
+        "  # check below runs and reports in full — its measurement",
+        "  # is the record — and its step is continue-on-error: its",
+        "  # failure fails no run on a surface the declaration does",
+        "  # not enforce. The check's own verdict reads the same",
+        "  # declaration. The next regeneration wires the form the",
+        "  # declaration names.",
     ]
 
 
@@ -497,15 +496,15 @@ def _prove_gate_off_comment(checks: list[str]) -> list[str]:
     what their failures mean while they do."""
     named = ", ".join(checks)
     return [
-        "  # Size gates stood down by configuration (issue #1751):",
-        "  # the tree's prove ruleset declares gate: off for",
-        f"  # {named} (design/prove_rules.yaml). The umbrella",
+        "  # Gates stood down by configuration (issue #1751):",
+        "  # enforcement follows the surface_config declaration",
+        f"  # in design/routes.yaml for {named}. The umbrella",
         "  # below reads the declaration itself: a stood-down",
         "  # check still runs and reports in full, and its failure",
         "  # is carried apart from the run's tally — measured, not",
-        "  # blocking — while the declaration stands. Standing a",
-        "  # gate back up is the declaration's flip; the next",
-        "  # regeneration then drops this comment.",
+        "  # blocking — on a surface the declaration does not",
+        "  # enforce. The next regeneration drops this comment",
+        "  # when the declaration no longer stands a gate down.",
     ]
 
 

@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/flowreview.py"
+  },
+  "after": [
+    "244e9d54e59887c13b1f07e6579aa2538de953fec38789f40169b7839d7c58e3",
+    "94d6d180f8dc3d3fde4b93a7c1cd3053761fbbdc19bfe8c632bc617928c82921",
+    "ba24fca87f00f28b7b0364a2035de10982f99599669d1a15894f24d369960599"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/flowreview.py",
+    "bytes": 33441,
+    "raises": [
+      {
+        "from": null,
+        "to": 33441,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

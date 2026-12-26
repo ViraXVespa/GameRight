@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/cisteps.py"
+  },
+  "after": [
+    "6e26c549883b91ca7ac3995740f800f86fa59b2fd9712463bafd1047b9fecc52",
+    "9e88a077651a5e278f2d5dcc5b223341bbfe33a0d85ccf1e817c1ddbfa90697a"
+  ],
+  "entry": null
+}

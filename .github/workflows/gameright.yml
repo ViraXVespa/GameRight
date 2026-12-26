@@ -209,25 +209,23 @@ jobs:
   # settle.
 
   # The file-cap gate stands down by configuration (issue
-  # #1751): the tree's prove ruleset declares gate: off for
-  # file-cap (design/prove_rules.yaml), so the check below
-  # runs and reports in full — its measurement is the
-  # record — and its step is continue-on-error: its failure
-  # fails no run while the declaration stands. The check's
-  # own verdict reads the same declaration. Standing the
-  # gate back up is the declaration's flip (gate: on, or
-  # the entry removed); the next regeneration then wires
-  # the blocking form again.
+  # #1751): enforcement follows the surface_config
+  # declaration in design/routes.yaml for file-cap, so the
+  # check below runs and reports in full — its measurement
+  # is the record — and its step is continue-on-error: its
+  # failure fails no run on a surface the declaration does
+  # not enforce. The check's own verdict reads the same
+  # declaration. The next regeneration wires the form the
+  # declaration names.
   # The script-cap gate stands down by configuration (issue
-  # #1751): the tree's prove ruleset declares gate: off for
-  # script-cap (design/prove_rules.yaml), so the check below
-  # runs and reports in full — its measurement is the
-  # record — and its step is continue-on-error: its failure
-  # fails no run while the declaration stands. The check's
-  # own verdict reads the same declaration. Standing the
-  # gate back up is the declaration's flip (gate: on, or
-  # the entry removed); the next regeneration then wires
-  # the blocking form again.
+  # #1751): enforcement follows the surface_config
+  # declaration in design/routes.yaml for script-cap, so the
+  # check below runs and reports in full — its measurement
+  # is the record — and its step is continue-on-error: its
+  # failure fails no run on a surface the declaration does
+  # not enforce. The check's own verdict reads the same
+  # declaration. The next regeneration wires the form the
+  # declaration names.
   # No deps job, deliberately (issue #361): `gameright prove deps`
   # proves a machine is set up for the tools — the declared
   # external programs actually installed, this tree's own
@@ -237,15 +235,15 @@ jobs:
   # saying anything about this tree. Run it on a set-up
   # machine instead.
 
-  # Size gates stood down by configuration (issue #1751):
-  # the tree's prove ruleset declares gate: off for
-  # docs-size, file-cap, script-cap (design/prove_rules.yaml). The umbrella
+  # Gates stood down by configuration (issue #1751):
+  # enforcement follows the surface_config declaration
+  # in design/routes.yaml for docs-size, file-cap, script-cap. The umbrella
   # below reads the declaration itself: a stood-down
   # check still runs and reports in full, and its failure
   # is carried apart from the run's tally — measured, not
-  # blocking — while the declaration stands. Standing a
-  # gate back up is the declaration's flip; the next
-  # regeneration then drops this comment.
+  # blocking — on a surface the declaration does not
+  # enforce. The next regeneration drops this comment
+  # when the declaration no longer stands a gate down.
   prove:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_journal_postgres.py"
+  },
+  "after": [
+    "3973f1b8d5eac23782ef1cc1c9e53452f5910fbd165fe52520d456d240fa9c10",
+    "570364e499ddb8187edbc2ecd69f531abb35cae473fe0e533ce8b5021e66628a",
+    "6b3b050e6c418a82f21b324755e17d53378f6b6b90a3fd6b8d4a9fdbf16fae73"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_journal_postgres.py",
+    "bytes": 28026,
+    "raises": [
+      {
+        "from": null,
+        "to": 28026,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

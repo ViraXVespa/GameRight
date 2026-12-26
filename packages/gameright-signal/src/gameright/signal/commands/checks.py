@@ -150,7 +150,7 @@ def figcheck_cmd(ctx) -> tuple[str, dict]:
 
 def merge_regen_cmd(ctx) -> tuple[str, dict]:
     """One run of the merge-event regeneration trigger
-    (GR #1591, mergeregen.py): read the journal forward
+    (GR #1591, mergeregen/): read the journal forward
     from the run's cursor for merges on the configured
     target branches and fire the standing render act on
     each, on its target's managed checkout. A report run

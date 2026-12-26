@@ -1,0 +1,13 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/changelogland.py"
+  },
+  "after": [
+    "42ff141739718fb0ea1f320c86afd50f9ba1440e49daee9eba37d974dd2d29e8",
+    "60e0d7d1fc1eea0a876c62933c708491178ecd59edfa9955aa8fa1e8fa7b91fc",
+    "9cc77fdf952c325c0312f238ac3ca8c68672efaa5a72fd525cf796f23f47f9c1"
+  ],
+  "entry": null
+}

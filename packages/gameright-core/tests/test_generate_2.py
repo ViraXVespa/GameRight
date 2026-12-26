@@ -91,8 +91,8 @@ class NoCheckoutTests(unittest.TestCase):
     plain refusal; an explicit --root keeps working."""
 
     def _installed_file(self, root: Path) -> str:
-        """A generate.py path in a fake site-packages layout."""
-        return str(root / "site-packages" / "gameright" / "core" / "generate.py")
+        """A generate package facade path in a fake site-packages layout."""
+        return str(root / "site-packages" / "gameright" / "core" / "generate" / "__init__.py")
 
     def test_repo_root_is_none_outside_a_checkout(self):
         with tempfile.TemporaryDirectory() as tmp:
