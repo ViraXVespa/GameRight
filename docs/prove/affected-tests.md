@@ -55,12 +55,16 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
   suite instead of the corpus. The root suite keys to no
   door: the map declares it doorless, a verdict on the whole
   tree, and a tree carries it as an `always_suites` entry
-  when it wants that verdict on every PR.
+  when it wants that verdict on every PR. A file standing
+  in a doorless suite keys to that suite itself (issue
+  #2007): the root suite's own files — a test the change
+  removes, a fixture the suite reads — earn the root suite,
+  not the corpus.
 - **The safe default:** a full trigger, an unmapped path, or
-  a code change no test imports and no door keys selects the
-  whole suite; a new module with no test must not pass by
-  running nothing. Words-only changes select nothing of
-  their own.
+  a code change no test imports and no key of any kind
+  reaches selects the whole suite; a new module with no
+  test must not pass by running nothing. Words-only changes
+  select nothing of their own.
 - **The modes** mirror the placeholder's: `--pr` unions the
   always-run set, `--run` runs the selection in the suites'
   own shape — grouped by test root, one fresh unittest child
