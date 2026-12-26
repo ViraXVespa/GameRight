@@ -1,18 +1,19 @@
 ## Setup is a shipped surface
 
-Two generations stand on this surface. The signal system a
-new setup stands up is the domain system, the current
-generation: `gameright signal setup --domain-init` declares
-the domain layer on the deployment's Postgres database (it
-needs `--journal-backend postgres` and the DSN, and refuses
-otherwise), the operator's `gameright signal populate
+The signal system a new setup stands up is the domain
+system: `gameright signal setup --domain-init` declares
+the domain layer on the deployment's Postgres database
+(named by its DSN, and setup refuses otherwise), the
+operator's `gameright signal populate
 --deployment <deployment-dir>` performs the initialization,
 and `signal serve` runs the domain serve ("The domain serve"
 below). The setup account that follows — the printed steps,
 the guided form, and
 [signal-setup-guide.md](../../protocol/signal-setup-guide.md) — is the
-journal form, the prior generation, standing whole for the
-deployments that have not cut over.
+journal form, the prior generation, whose serve GameRight
+has retired (GR #2024): it stands here as that generation's
+record, and a deployment that does not declare the domain
+layer is refused by the serve, not stood up in the old form.
 
 A deployment stands up from the package's own routes alone
 (`gameright signal setup` with no arguments prints the steps):

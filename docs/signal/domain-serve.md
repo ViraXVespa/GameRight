@@ -31,10 +31,13 @@ pumps restated a retired store, and `/health` vouched
 live for that store's standing — so the cure is a
 scrub, not a truce: the domain serve opens no journal,
 stands no projection, and contains no path that can
-stand the old system up. The journal serve stands
-whole as its own composition and its own process —
-the old system's remaining home, in the deployments
-that have not cut over, unchanged by this build. The
-command surface dispatches on the deployment's
-declaration to one composition or the other; each
-process stands one form.
+stand the old system up. The journal serve then stood
+whole as its own composition and its own process, the
+old system's remaining home in the deployments that
+had not cut over; the Author has since retired that
+composition too (GR #2024) — GameRight's serve
+supports domain deployments only, and the command
+surface refuses a deployment that does not declare
+the domain layer rather than dispatching to the other
+form. The domain serve is the one composition a setup
+can stand up.
