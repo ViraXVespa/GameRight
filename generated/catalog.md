@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 239 commands · sha256: 5096f677546c72022a5743a930bc6b74b2017c3673eb48e4ce2811df33a3259d
+Producer: gameright 0.3.9 · registry: 240 commands · sha256: c32f6f47ea14c76bd717d6a3dbe4b8236f0d0e982f98b8a113fc4ef73f1f3bce
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -602,6 +602,20 @@ Arguments:
 - `--wrapper` (flag) — Leave a one-line wrapper script at each old .gd path.
 - `--no-git` (flag) — Use plain renames instead of git mv.
 - `--dry-run` (flag) — Run the full checks (including the residual scan) and report; move nothing.
+
+### `gameright lint pysplit`
+
+Outline a Python file's top-level units, split it mechanically from a plan, or list stale references to a split path.
+
+Arguments:
+
+- `--outline` (option, str) — Python file to outline: kind, key, lines, bytes and same-file uses per top-level unit.
+- `--plan` (option, str) — JSON split plan to apply (source: x.py -> x/ package; test: flat numbered files + kit).
+- `--refs` (option, str) — Old path of a split file: list tracked files still naming it.
+- `--root` (option, str) — Repo root (default: the git toplevel of the target).
+- `--cap` (option, int) — Size cap in bytes a piece must stay under (default 10000).
+- `--dry-run` (flag) — With --plan: render and check every piece, write nothing.
+- `--force` (flag) — With --plan: overwrite existing target files.
 
 ### `gameright lint requal`
 

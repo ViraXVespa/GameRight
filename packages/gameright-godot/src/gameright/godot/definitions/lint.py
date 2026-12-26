@@ -96,4 +96,23 @@ def register(registry: Registry) -> None:
         )
     )
 
+
+    registry.register(
+        Command(
+            name="pysplit",
+            group="lint",
+            help="Outline a Python file's top-level units, split it mechanically from a plan, or list stale references to a split path.",
+            handler="gameright.godot.lint:pysplit",
+            args=(
+                Arg("outline", help="Python file to outline: kind, key, lines, bytes and same-file uses per top-level unit."),
+                Arg("plan", help="JSON split plan to apply (source: x.py -> x/ package; test: flat numbered files + kit)."),
+                Arg("refs", help="Old path of a split file: list tracked files still naming it."),
+                Arg("root", help="Repo root (default: the git toplevel of the target)."),
+                Arg("cap", type="int", help="Size cap in bytes a piece must stay under (default 10000)."),
+                Arg("dry-run", kind="flag", help="With --plan: render and check every piece, write nothing."),
+                Arg("force", kind="flag", help="With --plan: overwrite existing target files."),
+            ),
+        )
+    )
+
     register_about(registry, "lint")

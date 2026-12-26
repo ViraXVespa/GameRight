@@ -183,6 +183,7 @@ ACCESS: dict[str, object] = {
     "lint requal": lambda a: not (_flag(a, "check") or _flag(a, "dry_run")),
     "lint split": lambda a: bool(_value(a, "plan"))
     and not (_flag(a, "dry_run") or _flag(a, "list")),
+    "lint pysplit": lambda a: bool(_value(a, "plan")) and not _flag(a, "dry_run"),
     # shot — evidence production: captures and staged sheets write;
     # surveys and measurements read, unless they drive a capture.
     "shot about": "read",

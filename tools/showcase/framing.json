@@ -144,6 +144,9 @@
     "lint requal": {
       "produces": "Rewrites bare uses of names that moved into helper modules as Mod.name, file by file, with a per-file change count."
     },
+    "lint pysplit": {
+        "produces": "A compact outline of a Python file's top-level units, the files a split plan renders by line range (written, or only reported on --dry-run), or the tracked files still naming a split path."
+    },
     "lint split": {
       "produces": "Writes the facade plus the cluster-folder helpers a split plan names, and reports the new files and their sizes."
     },
