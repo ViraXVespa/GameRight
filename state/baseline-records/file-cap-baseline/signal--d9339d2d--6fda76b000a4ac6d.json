@@ -1,0 +1,14 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "3a9a87c09e240bb98ed709188175529737519615e47e17453aa11905ccbb3672"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3119353
+  }
+}

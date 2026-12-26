@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/affecteddoors.py"
+  },
+  "after": [
+    "f804146a91183f2be119f1cc8fd1a601df90c0d535e2d67145c8bdd57a262d41"
+  ],
+  "entry": null
+}

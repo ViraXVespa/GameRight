@@ -1,0 +1,14 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "godot-shot"
+  },
+  "after": [
+    "072074f9746c9b669bd5728d7a9bf207e8af958211618d6530faed61b8771de5"
+  ],
+  "entry": {
+    "component": "godot-shot",
+    "bytes": 582755
+  }
+}
