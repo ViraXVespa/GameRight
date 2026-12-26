@@ -21,9 +21,12 @@ excludes = [
 
 # The house's banned accounting word family (the Author's
 # ruling of 2026-12-15 — the plain forms are named, stated,
-# recorded). The packages' tests and docs/signal.md are
-# GR #1841's ground: censused and reported under that card,
-# never failed here. The replacements are the family's
+# recorded). The packages' tests are GR #1841's census
+# ground: they carry the family's words as specimens under
+# test, censused and reported under that card, never failed
+# here. Every other surface is judged — docs/signal.md and
+# the docs/signal/ pages included, since GR #1841's
+# machinery act. The replacements are the family's
 # declared plain forms: the changelog check reads them to
 # judge a standing entry's correction a census correction
 # (its carve-out in gameright.core.changelog) — a summary
@@ -33,4 +36,9 @@ excludes = [
 name = "the banned word family"
 needles = [["den", "ominat"]]
 replacements = ["name", "names", "named", "naming"]
-reports = ["packages/*/tests/*", "docs/signal.md", "docs/signal/*.md"]
+reports = ["packages/*/tests/*"]
+# The beats, briefly: her agent used the word for
+# everything, for months, ever since the first Covening;
+# she banned it. The working reason stands as the class's
+# reason, for whoever finds the list.
+reason = "the house's banned accounting word (the Author's ruling of 2026-12-15) — say named, stated, or recorded instead."
