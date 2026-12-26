@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/commitrender.py"
+  },
+  "after": [
+    "5bf2c76ccd3b2c7e4f9ee7bee240222aec933f61c0f0b7cb70eeb1a19e9f000a"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/commitrender.py",
+    "bytes": 58427,
+    "raises": [
+      {
+        "from": null,
+        "to": 58427,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

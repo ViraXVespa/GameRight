@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainorder.py"
+  },
+  "after": [
+    "9013fbeefb7f418ac84c2c2ec3610ece4e9342ff06a449dabea832e06ac62ce0"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainorder.py",
+    "bytes": 16443,
+    "raises": [
+      {
+        "from": null,
+        "to": 16443,
+        "reason": "Split remaining 24 oversized signal test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

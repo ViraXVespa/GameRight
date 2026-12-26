@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/sliceindex.py"
+  },
+  "after": [
+    "391173cb3568b9c426147e3032d40b56f8a0ec2e3d72a61b58d114799c2d1110"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/sliceindex.py",
+    "bytes": 10112,
+    "raises": [
+      {
+        "from": null,
+        "to": 10112,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

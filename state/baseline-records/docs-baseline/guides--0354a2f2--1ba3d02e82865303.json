@@ -1,0 +1,46 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "6dc64b40c556b88f3bdfd36cdc1121f8f63a9099e690d64bc1a4851fb14a3c30"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 984166,
+    "raises": [
+      {
+        "from": null,
+        "to": 1021438,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 946757,
+        "to": 975005,
+        "reason": "size tracking counts every carried file; the docs moved to topic pages in the landing beneath this change",
+        "issue": "#1942"
+      },
+      {
+        "from": 975005,
+        "to": 1141592,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      },
+      {
+        "from": 975928,
+        "to": 984172,
+        "reason": "Restore missing demo tools",
+        "issue": "#1942"
+      },
+      {
+        "from": 984164,
+        "to": 984166,
+        "reason": "Re-derive baselines after #1999 merge",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

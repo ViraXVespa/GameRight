@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_movement_suite.py"
+  },
+  "after": [
+    "502ea9faed30aee0bd6f4976024eb8c269af5a89d99ce98d3718fd60c0cf2703",
+    "ca10c07f31aba3c5fd3a3030b27722cccc017db6b8b2723505c09dfd5faf9290"
+  ],
+  "entry": null
+}

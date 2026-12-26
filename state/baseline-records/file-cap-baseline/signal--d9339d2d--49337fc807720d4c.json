@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "signal"
+  },
+  "after": [
+    "a1d1da92837478e2c072124d0673435b008eb508099ca135009301e00fa4fea1"
+  ],
+  "entry": {
+    "component": "signal",
+    "bytes": 3489862,
+    "raises": [
+      {
+        "from": null,
+        "to": 3489862,
+        "reason": "Split remaining 24 oversized signal test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

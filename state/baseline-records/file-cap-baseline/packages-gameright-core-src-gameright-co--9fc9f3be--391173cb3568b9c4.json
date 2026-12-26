@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/sliceindex.py"
+  },
+  "after": [
+    "6709b7f96e52189503b560362bfb71981c54cd3b1d3c8f2134367d15ef6a24aa",
+    "81353b0cbebc95a3cfe199a8cde6960cd9b74079626f4e5aee0b6dbb48aaa023",
+    "f8dc48fed6cee6d59899eedadb9a94d4bae998a330898c8de5796a32553d255c"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/sliceindex.py",
+    "bytes": 10112,
+    "raises": [
+      {
+        "from": null,
+        "to": 10112,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
