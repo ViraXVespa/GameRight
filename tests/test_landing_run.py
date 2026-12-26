@@ -227,7 +227,8 @@ class LandingRunTests(unittest.TestCase):
             consulted.append(name)
             return True, f"{name} {version} stands on PyPI"
 
-        module.pypi_read = fake_pypi
+        from landing_run import release as release_piece
+        release_piece.pypi_read = fake_pypi
         notes = self.tmp / "notes.md"
         notes.write_text("notes", encoding="utf-8")
         out = io.StringIO()
