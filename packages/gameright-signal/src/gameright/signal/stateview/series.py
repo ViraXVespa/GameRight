@@ -7,7 +7,7 @@ SERIES_AND_VIEW: tuple[str, ...] = (
     # The view, the record function, and its sibling
     # readers, retired whole. The page reads standing
     # rows: the publisher's standing answer composes from
-    # standing.py's rows and the standing_samples table,
+    # the standing projection's rows and the standing_samples table,
     # and no standing code calls signal_state,
     # signal_record, signal_long_series, or
     # signal_counts_at. Their CREATEs stand removed;

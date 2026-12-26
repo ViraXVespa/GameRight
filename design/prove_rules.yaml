@@ -238,6 +238,16 @@ checks:
       # doc's word is the status system's own receipts batches —
       # a standing noun, not the removed symbol.
       - "docs/status/bullets-gather.md|receipts"
+      # GR #2037: the direction specimens' helper method named
+      # `publish` was struck with its class; the publishing
+      # doc's word is the publish workflow's own name — a
+      # standing name, not the removed symbol. And the word-ban
+      # showcase example is a captured run's output: the two
+      # journal-Postgres test files it names stood in that run
+      # and stand in the capture as its history.
+      - "docs/publishing.md|publish"
+      - "tools/showcase/examples/prove-word-ban.txt|test_journal_postgres_2.py"
+      - "tools/showcase/examples/prove-word-ban.txt|test_journal_postgres_3.py"
       - "tests/benchmarkrecordkit.py|SUMMARY.md"
       # And this file's own confession lines name the symbols in the
       # act of confessing them; that naming is deliberate in the same
