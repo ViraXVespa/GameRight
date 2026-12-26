@@ -22,7 +22,7 @@
   sustained-condition primitive — under a latch record
   persisted beside the journal. Emission is an act of the
   apply run: a report run raises nothing anywhere. A board
-  whose owning desk no record denominates still journals
+  whose owning desk no record names still journals
   its flags and routes them to the orchestrator alone, and
   the run names the board as desk-unnamed; a desk is never
   guessed. The flags stand in the triggers view's census

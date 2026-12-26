@@ -1,7 +1,7 @@
 # How GameRight Works
 
 
-GameRight is a portable agent coding harness, and it hangs together around one centre: a registry where every command is defined once, with the CLI parser and the MCP tool list generated from those definitions — so the surface an agent gets is exactly the toolsets installed, and the CLI and MCP surfaces are the same surface. Around that centre sits the discipline the harness exists to carry: a session works from a maintained, stingy index of what the project knows, fed by the project's own design documents, and builds its context packet from that index. Prove, status, and the signal journal wrap around the work — checking it, reporting it as current state, and recording it as events — and the domain toolsets register their commands onto the same core rather than standing as separate tools.
+GameRight is a portable agent coding harness, and it hangs together around one centre: a registry where every command is defined once, with the CLI parser and the MCP tool list generated from those definitions — so the surface an agent gets is exactly the toolsets installed, and the CLI and MCP surfaces are the same surface. Around that centre sits the discipline the harness exists to carry: a session works from a maintained, stingy index of what the project knows, fed by the project's own design documents, and builds its context packet from that index. Prove, status, and the signal system wrap around the work — checking it, reporting it as current state, and recording it as events — and the domain toolsets register their commands onto the same core rather than standing as separate tools.
 
 For what GameRight is — and why it exists — see [What is GameRight?](what-is-gameright.md).
 
@@ -13,9 +13,9 @@ For what GameRight is — and why it exists — see [What is GameRight?](what-is
 
 **[Prove](how/prove.md)** — The verification system: checks run over a change range, baselines that can only move with a reasoned raise, and file-cap and docs-size gates. A baseline raise is a labelled confession — the check records that a limit moved, and why.
 
-**[The signal system](how/signal.md)** — The domain system a new setup stands up; the journal form, the prior generation standing for uncut deployments, is an append-only event journal with ingress adapters, a router, and folded current-state views. The published signaling pages are generated from it, so what the pages show is the journal's own fold, not a second account.
+**[The signal system](how/signal.md)** — The domain system a new setup stands up: standing records on PostgreSQL, a write side that takes movement in, and a read layer whose prepared views the serve answers from. The published signaling pages are generated from it, so what the pages show is the domain layer's own account, not a second one. The journal form is the prior generation, named where its history stands.
 
-**[Status](how/status.md)** — Current state read as one projection: the claims board, the status packet, PR verification, and seat-span records. It reads the signal journal and GitHub, and its packet is the house's status instrument.
+**[Status](how/status.md)** — Current state read as one projection: the claims board, the status packet, PR verification, and seat-span records. It reads the signal system's domain layer and GitHub, and its packet is the house's status instrument.
 
 **[Setup](how/setup.md)** — How a project adopts GameRight: starter generation, install, warm-venv proof, and CI setup forms. It writes a consumer project's design directory and CI from the doc and prove forms — and its newest face is the guided Grok Build setup.
 

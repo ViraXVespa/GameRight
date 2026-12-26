@@ -9,7 +9,7 @@
   authenticated `gh` — and the journal is reached through the
   deployment's own routes: the served read (`GET /tail`) for
   the fold, the publish route (`POST /events`) for a firing's
-  append. Two consequences stand denominated: the runner keeps
+  append. Two consequences stand named: the runner keeps
   a mirror of the journal beside itself, appended from the
   served read under a durable cursor, and a firing's envelope
   ingress is the publishing agent the endpoint stamps from its

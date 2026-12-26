@@ -30,9 +30,17 @@ config carries it as data:
 - **Reported** (a class's ``reports`` terrains): ground a
   standing card owns — censused and printed under that
   ground, never failing here. This tree reports the
-  packages' tests and ``docs/signal.md``, GR #1841's
-  ground: visible to the census, not taxed as this
-  check's failure.
+  packages' tests alone, GR #1841's census ground: the
+  tests carry the family's words as specimens under test,
+  visible to the census, not taxed as this check's
+  failure. Every other surface is judged — the signal
+  manual included, since GR #1841's machinery act.
+
+A class may carry a ``reason``: why it stands on the list,
+in plain words, for whoever finds the list or trips the
+class — a failure prints the failing classes' reasons
+beside the verdict, so the writer reads what to say
+instead at the moment it costs them.
 
 A class with no ``judges`` patterns judges every in-scope
 path outside its ``reports``. A tree declaring no classes
@@ -55,14 +63,17 @@ WORD_BAN_CONFIG = "design/word-ban.toml"
 @dataclass(frozen=True)
 class WordClass:
     """One banned class: the name a hit prints, its needles
-    (assembled before they stand here), and its terrains —
+    (assembled before they stand here), its terrains —
     ``judges`` patterns over tree-relative paths (empty judges
-    every in-scope path), ``reports`` census-only."""
+    every in-scope path), ``reports`` census-only — and its
+    ``reason``: why it stands on the list, in plain words,
+    empty when the class declares none."""
 
     name: str
     needles: tuple[str, ...] = ()
     judges: tuple[str, ...] = ()
     reports: tuple[str, ...] = ()
+    reason: str = ""
 
     def count(self, text: str) -> int:
         low = text.lower()
@@ -114,11 +125,16 @@ def _class(raw: object, index: int, problems: list[str]) -> WordClass | None:
     if not needles:
         problems.append(f"{where}: a class with no needles judges nothing.")
         return None
+    reason = raw.get("reason", "")
+    if not isinstance(reason, str):
+        problems.append(f"{where}: a reason is a plain-words string.")
+        reason = ""
     return WordClass(
         name,
         needles=tuple(needles),
         judges=_patterns(raw.get("judges"), "judges", where, problems),
         reports=_patterns(raw.get("reports"), "reports", where, problems),
+        reason=reason,
     )
 
 
@@ -226,6 +242,7 @@ def word_ban(root: Path, config_arg: str | None) -> Found:
     judged_hits = 0
     judged_files = 0
     reported_hits = 0
+    failed_classes: list[WordClass] = []
     for rel, text in files:
         file_judged = False
         for entry in classes:
@@ -238,6 +255,8 @@ def word_ban(root: Path, config_arg: str | None) -> Found:
             elif not entry.judges or _matches(rel, entry.judges):
                 judged_hits += hits
                 file_judged = True
+                if entry not in failed_classes:
+                    failed_classes.append(entry)
                 lines.append(f"  {rel} — {hits} occurrence(s): {entry.name}")
         if file_judged:
             judged_files += 1
@@ -250,6 +269,9 @@ def word_ban(root: Path, config_arg: str | None) -> Found:
     }
     if judged_hits:
         lines.append(f"{judged_hits} occurrence(s) in judged hand text across {judged_files} file(s) — rewrite in the plain forms.")
+        for entry in failed_classes:
+            if entry.reason:
+                lines.append(f"  {entry.name}: {entry.reason}")
         return _fail(lines, **fields)
     lines.append("Clean in judged hand text" + (f"; {reported_hits} occurrence(s) on reported ground, above." if reported_hits else "."))
     return _pass(lines, **fields)

@@ -16,7 +16,8 @@ excludes = ["state/baseline-records/*", "CHANGELOG.md"]
 [[class]]
 name = "the banned word family"
 needles = [["den", "ominat"]]
-reports = ["packages/*/tests/*", "docs/signal.md"]
+reports = ["packages/*/tests/*"]
+reason = "the house's banned accounting word — say named, stated, or recorded instead."
 ```
 
 A needle is a literal, or a list of fragments joined at
@@ -32,7 +33,10 @@ terrains, stated on the check's own face:
 - **Reported** ground (a class's `reports`) is terrain a
   standing card owns: censused and printed under that
   ground, never failing here — this tree reports the
-  packages' tests and `docs/signal.md`, GR #1841's ground.
+  packages' tests alone, GR #1841's census ground, whose
+  fixtures carry the family's words as specimens under
+  test. Every other surface is judged, the signal manual
+  included.
 - **Excluded** ground (the config's `excludes`) is never
   read: banked baseline records (data the derivation
   banks, not prose — a hand cure would falsify them),
@@ -40,7 +44,11 @@ terrains, stated on the check's own face:
   trees, and generated surfaces, which are derived content
   judged at their sources.
 
-A hit names its class and its file only — never the string,
+A class may carry a `reason` — why it stands on the list,
+in plain words, for whoever finds the list — and a failure
+prints the failing classes' reasons beside the verdict, so
+the writer reads what to say instead at the moment it costs
+them. A hit names its class and its file only — never the string,
 never the carrying line — and the refused strings are never
 written literally in the check, its tests, these docs, or
 its output. A tree declaring no classes stands INFO, never

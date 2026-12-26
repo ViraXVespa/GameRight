@@ -56,7 +56,7 @@ readers pass it into the journal once the envelope they
 run holds the field.
 
 The board draws the groupings the supply names (#1162,
-the step #1080's landing record denominated): a desk's
+the step #1080's landing record named): a desk's
 workers stand banded by their standing door in the desk's
 own column — a labelled sub-band per door standing in
 that desk, its workers under their line, the door's name
@@ -76,7 +76,7 @@ its own number tag — for every worker dispatched before
 the supply resolved one, the absence is the record's,
 stated, not papered over.
 
-The composition is denominated: door is the dispatch
+The composition is named: door is the dispatch
 structure, phase is the work's step, so the grouping is
 by door first and the phase distance composes within the
 door's band. A door's place in its desk derives from its

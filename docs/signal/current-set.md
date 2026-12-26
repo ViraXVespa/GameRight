@@ -1,17 +1,8 @@
 ## The current set (GR #1843)
 
-The Author's direction — make sure the system is
-properly clearing finished workers from the signal
-page and the database — found the composed current
-state carrying every worker row the tables held:
-at the finding's read, 1,131 rows of which 1,095
-stood finished, in a 2.1 MB document. The finishes
-were written and labelled correctly; they simply
-never dissolved out of the composition.
-
-The cure is a composition act in the read layer.
-The composed document's `workers` member and the
-workers panel now prepare `standing_current_workers`
+The composed current state carries the standing workers
+only. The composed document's `workers` member and the
+workers panel prepare `standing_current_workers`
 — the standing workers whose standing is not
 finished — so the current set is the open set: the
 open, the parked (an open worker standing under a
@@ -43,11 +34,3 @@ read off the same by-id composition, and the fold
 falls back to it. The census is untouched: it counts
 the tables whole (total, open, finished, died), as a
 census should.
-
-Adoption rides the standing deployment update: the
-workers panel's source change and the issues view's
-new column stand in the read layer's restated panels,
-rebuilt when the deployment's read layer is
-re-stood, and the first post-adoption `/state` read
-stands on the card in the finding's own terms. This
-build made no live write.

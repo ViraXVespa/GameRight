@@ -1,0 +1,20 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/wordban.py"
+  },
+  "after": [],
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/wordban.py",
+    "bytes": 10968,
+    "raises": [
+      {
+        "from": null,
+        "to": 10968,
+        "reason": "GR #1841's machinery act: wordban.py gains the class reason \u2014 the loader carries it and a failure prints it \u2014 the file's growth is this act's own code",
+        "issue": "#1841"
+      }
+    ]
+  }
+}

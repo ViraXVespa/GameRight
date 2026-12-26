@@ -1,5 +1,5 @@
 The census — every named trigger in the chain, its
-journal presence, and its gap, as denominated on
+journal presence, and its gap, as named on
 #1173's face:
 
 - **The three repo webhooks** (key `webhook`, one row
@@ -77,7 +77,7 @@ journal presence, and its gap, as denominated on
   — a finished worker waking its desk with the declared
   successor — stages behind #1187.
 - **Staffing listener** (key `staffing-listener`):
-  denominated only — each NOTIFY wake emits the staffing
+  named only — each NOTIFY wake emits the staffing
   firing under this key when the Postgres switch (#1180)
   lands; its wiring rides that act.
   Its routing is acted-on where it fires: the wake is
@@ -124,7 +124,7 @@ journal presence, and its gap, as denominated on
   Its routing is cannot-fire: no standing process runs
   the engine, so no firing reaches anyone.
 - **Postgres notices** (key `postgres-notify`):
-  denominated form only — under the Postgres backend
+  named form only — under the Postgres backend
   every append is a notice; the switch (#1180) records
   its firings under this key when it lands. Its routing
   is delivered-to: the staffing listener consumes every

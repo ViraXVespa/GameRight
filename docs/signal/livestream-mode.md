@@ -42,7 +42,7 @@ switch, and no stored state — the mode's activation is
 by the Author's route alone, in whatever form she
 states when she states it, and until a viewing stands
 under it the mode stands off in every viewing the page
-serves. The denomination's history stands in three of
+serves. The naming's history stands in three of
 the Author's findings: #1168 (her finding of
 2026-12-18: "And a visible livestream button...
 Meaning other people can turn on livestream mode
@@ -69,7 +69,7 @@ reads it, and a value a browser still holds under it
 sets nothing. Nothing else turns the mode on — no
 event, no default, no link, and no other surface does.
 The mode is a viewing state, not a lock, and the
-denomination claims no more for it: the journal and
+naming claims no more for it: the journal and
 its feed stand as they already stand, public as the
 plan states. While the mode stands on, the page
 carries direction events **live**: an event stands in
@@ -93,7 +93,7 @@ stand at all.
 The app screen's text joins the board through the
 **activity poller**: an agent-mediated poll of the
 runtime's activity records — the store the Muse app's own
-activity screen reads — on a denominated five-minute
+activity screen reads — on a named five-minute
 cadence. The poller reads, for each worker standing in
 the journal, the screen's newest action: its generated
 title, and its thread's status title. The join key is the
@@ -131,4 +131,4 @@ advancing only after the outbox stands, delivery verified
 by reading the journal back. The poll itself is an agent
 act on a schedule, because the record's inspection
 surface is agent-mediated — no script-shaped read route
-stands, and the denomination claims none.
+stands, and the naming claims none.

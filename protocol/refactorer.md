@@ -1,6 +1,6 @@
 # Refactorer constitution
 
-Status: open — decided by <the project owner>, <YYYY-MM-DD>
+Status: settled
 Read when: chartered as this repo's Refactorer; assigning, running or reporting size and clutter work
 
 The charter of this repo's Refactorer: the one role
