@@ -2,11 +2,7 @@ from __future__ import annotations
 from healthkit import *  # noqa: F401,F403
 import json
 import tempfile
-import threading
 import unittest
-import urllib.error
-import urllib.request
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 from gameright.signal.journal import (  # noqa: E402
     GENESIS,
@@ -15,9 +11,7 @@ from gameright.signal.journal import (  # noqa: E402
     _chain,
 )
 from gameright.signal.journal_jsonl import JsonlJournal  # noqa: E402
-from gameright.signal.publish import make_handler  # noqa: E402
-from gameright.signal.tokens import TokenStore  # noqa: E402
-from healthkit import UnansweringJournal, bulk_fill, event
+from healthkit import bulk_fill, event
 
 
 class FrontierTests(unittest.TestCase):
@@ -142,74 +136,3 @@ class FrontierTests(unittest.TestCase):
         self.assertEqual(health.chain_first_bad_seq, 2)
         fresh.close()
 
-
-class HealthRouteTests(unittest.TestCase):
-    def setUp(self):
-        self._tmpdir = tempfile.TemporaryDirectory()
-        self.tmp_path = Path(self._tmpdir.name)
-        self.journal = SqliteJournal(self.tmp_path / "journal.db")
-        tokens = TokenStore(self.tmp_path / "tokens.json")
-        self.server = ThreadingHTTPServer(
-            ("127.0.0.1", 0), make_handler(self.journal, tokens, "hook-secret")
-        )
-        self.port = self.server.server_address[1]
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
-
-    def tearDown(self):
-        self.server.shutdown()
-        self.journal.close()
-        self._tmpdir.cleanup()
-
-    def get_health(self):
-        with urllib.request.urlopen(
-                f"http://127.0.0.1:{self.port}/health", timeout=10) as response:
-            return response.status, json.loads(response.read())
-
-    def test_health_route_shape(self):
-        for i in range(3):
-            self.journal.append(event(f"r:{i}", 1000.0 + i))
-        status, body = self.get_health()
-        self.assertEqual(status, 200)
-        self.assertEqual(body["events"], 3)
-        self.assertIs(body["chain_ok"], True)
-        # The route does not walk. The frontier stays where
-        # the pump, which this handler does not start, left it.
-        self.assertEqual(body["chain_verified_through"], 0)
-        self.assertEqual(body["chain_verified_at"], 0)
-        self.assertIsNone(body["chain_first_bad_seq"])
-        # The store's own standing rides along (GR #1535): a
-        # store that supervises its connection states it here;
-        # the local stores stand ok.
-        self.assertEqual(body["store"], "ok")
-        self.assertEqual(body["store_detail"], "")
-
-    def test_health_route_first_answer_is_bounded_at_scale(self):
-        total = HEALTH_ADVANCE_BUDGET + 500
-        bulk_fill(self.journal, total)
-        status, body = self.get_health()
-        self.assertEqual(status, 200)
-        self.assertIs(body["chain_ok"], True)
-        self.assertEqual(body["events"], total)
-        self.assertEqual(body["chain_verified_through"], 0)
-
-
-class HealthRefusalTests(unittest.TestCase):
-    def test_health_route_refuses_when_the_store_does_not_answer(self):
-        tmpdir = tempfile.TemporaryDirectory()
-        tokens = TokenStore(Path(tmpdir.name) / "tokens.json")
-        server = ThreadingHTTPServer(
-            ("127.0.0.1", 0),
-            make_handler(UnansweringJournal(), tokens, "hook-secret"),
-        )
-        port = server.server_address[1]
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        try:
-            with self.assertRaises(urllib.error.HTTPError) as caught:
-                urllib.request.urlopen(
-                    f"http://127.0.0.1:{port}/health", timeout=10)
-            self.assertEqual(caught.exception.code, 503)
-            body = json.loads(caught.exception.read())
-            self.assertIs(body["chain_ok"], False)
-        finally:
-            server.shutdown()
-            tmpdir.cleanup()

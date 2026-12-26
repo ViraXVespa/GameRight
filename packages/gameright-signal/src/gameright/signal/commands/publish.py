@@ -5,7 +5,7 @@ from gameright.core.found import Found
 from ..envelope import DIRECTED_TYPE, make_event
 from ..journal import open_journal
 from ..tokens import TokenStore
-from ..publish import publish_event, serve, serve_domain
+from ..publish import publish_event
 from ..setup import (
     ONE_TOKEN_REASON, SETUP_STEPS, guided_root, load_deployment, run_setup,
 )

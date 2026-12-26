@@ -1,109 +1,112 @@
 TEXT = """The publish endpoint (§13 item 1's second half; §2's intake).
 
-One small HTTP service, standard library only:
+One small HTTP service, standard library only. One composition
+stands in this module (GR #2024): the domain serve —
+:func:`serve_domain` and :func:`make_domain_handler` over a
+:class:`DomainServe` on the deployment's Postgres database,
+its schema and corpus stood by the setup act's initialization
+(domaininit — never at a serve start, GR #1834). The journal
+serve that stood beside it as the prior generation's own
+process is retired: GameRight's serve supports domain
+deployments only, and the routes that read the journal answer
+with the retirement named, as a signpost, not a store.
 
-- ``POST /events`` — the reported-movement path. Authenticated by
-  the caller's per-agent bearer token; the authenticated agent
-  becomes the event's ``ingress`` (a publisher cannot claim another
-  agent's name), the server stamps ``observed_at`` from its own
-  clock, and the event is appended to the journal. An event
-  naming a worker but no desk (``sub_contact``) is stamped with
-  the authenticated agent's name as its desk: presence is
-  automatic (GR #1323), and a publisher's workers stand on the
-  board without any desk declaration on the publisher's part.
+- ``POST /events`` — the reported-movement path. Authenticated
+  by the caller's per-agent bearer token; the authenticated
+  agent becomes the event's ``ingress`` (a publisher cannot
+  claim another agent's name), the server stamps
+  ``observed_at`` from its own clock, and the publication is
+  routed to the domain writers by type (see DomainServe):
+  the answer names the writes performed and any type that
+  stands with no domain home — nothing is silently dropped.
+  An event naming a worker but no desk (``sub_contact``) is
+  stamped with the authenticated agent's name as its desk:
+  presence is automatic (GR #1323), and a publisher's workers
+  stand on the board without any desk declaration on the
+  publisher's part.
 - ``POST /webhooks/github`` — the observed path's front door.
-  Authenticated by the delivery's HMAC-SHA256 signature against the
-  deployment's webhook secret; the payload maps through the GitHub
-  adapter's webhook mapping and every derived event is appended.
-  The intake also journals its own failed firings (GR #1173, the
-  triggers census; GR #1728, the receipts rule): a delivery the
-  intake refuses — a signature that does not verify, a payload
-  that does not parse — leaves a ``trigger.fired`` receipt in
-  the journal, so a refusal is a visible state on the board and
-  not a silence. A successful firing earns no receipt: a
-  delivered delivery's payload events are its firing's evidence,
-  and a delivery that maps to no event has completed its action
-  all the same — under the receipts rule the journal tracks the
-  failed firings, and the successful ones stand in db history,
-  not in standing receipts. Refused receipts latch per reason
-  for an hour (the journal's own dedupe enforces the same latch
-  across restarts, through the receipt's hour-bucketed source
-  key): an unverified caller can flood the endpoint, but it
-  cannot flood the journal — the flood reads as one standing
-  refusal, and the count of suppressed refusals rides the next
-  receipt's detail.
-- ``GET /tail?from=N`` — the journal, readable by token: the
-  router's pull and any deployment tooling's read. The response
-  carries ``latest`` (the journal's head seq) so a reader polls
-  incrementally from its cursor.
-- ``GET /claims`` — **the claims read, composed**
-  (GR #1729): the claims ledger's one question to the journal —
-  who holds what — answered by the serve in a single response
-  from the journal's claim derivation: the standing claims
-  the appends effected (claiming/), with their ``span``:
-  the seq the derivation stands through, and how many claims
-  stand — the composition carries its span and count so a
-  short read names itself. Token-gated like the tail. The
-  form this replaces (GR #1691) composed a window of the
-  log's claim events in one request — itself the cure for a
-  client that walked the tail in pages (GR #1680) under the
-  Author's ruling ("The whole span should be one request...");
-  the derivation retires the window with the ledger it
-  served: there is no scan, so no claim stands beyond the
-  read's span, and the answer is the standing state, not a
-  history a consumer re-folds. A journal that cannot answer
-  the derivation refuses named, in the health answer's form
-  (a 503), never a partial composition.
-- ``GET /pr-verdict?repo=OWNER/REPO&pr=N[&issue=M]`` — one PR's
-  verdict composed from the journal at the serve (GR #1698,
-  prverdict/): the standing output form ``gameright status
-  pr-verify`` prints, derived from the PR's own journal
-  movements through the one judge, so a seat asks the serve
-  and spends no GitHub API. Public like the feed; a repo
-  standing under the deployment's privacy marks is refused
-  whole, the verdict's lines being the repo's content in
-  derived form.
-- ``GET /feed`` — **the demo surface's live read** (the Author's
-  requirement on #952, 2026-12-17; the route the §13 settlement
-  stated on #969). Public, no credential — a static page
-  cannot hold one, and the journal carries only public-record
-  movement (the §3.6 envelope carries no tokens and no private
-  data). The response is the read contract the demo shell builds
-  against: ``{"envelope": "signaling-journal/1", "served_at":
-  <this server's clock at serve time>, "events": [<§3.6
-  events>]}``, the events of the last 24 hours in occurred_at
-  order, read by the journal's tail-window walk so the cost
-  tracks the window, not the journal's size. Every served
-  event carries its journal ``seq`` and the envelope carries
-  ``latest``, the journal's head seq at serve time — the
-  sequence is the page's cursor (GR #1223). Three staged
-  forms stand beside the whole-window read: ``?limit=K``
-  serves the window's newest K events (the first staged
-  gather); ``?before_seq=N&limit=K`` serves the K newest
-  events below seq N (the backfill stages behind the first
-  paint); ``?from_seq=N`` serves only the events after the
-  cursor (the delta gather), and with ``&wait=S`` (capped
-  at 30) that answer waits for the journal's next append —
-  the endpoint's append paths signal the waiters — returning
-  the moment movement lands or the wait lapses: the
-  notification waking the gather, over the one route a
-  static page can hold. Appends made outside this endpoint's
-  own process are picked up at the wait's lapse, never lost. The read is served
-  from the same store the webhook intake appends to, so
-  freshness is the intake's own (seconds, driven by deliveries
-  at movement time), never an export cadence. CORS on this route
-  names the demo's origin. Each served event is an **item** of
-  the board and carries its viewer line where derivation
-  states one (``lines.py``): ``line`` with ``line_source``
-  (``authored`` | ``extracted``), derived at serve time from the
-  stored event — the journal itself is never rewritten to hold
-  a derivation. The envelope also carries
+  Authenticated by the delivery's HMAC-SHA256 signature
+  against the deployment's webhook secret; the payload
+  writes through the domain write side and stands on its
+  rows alone — no conversion, no typed tabling, no derived
+  wake. The intake also records its own failed firings
+  (GR #1173, the triggers census; GR #1728, the receipts
+  rule): a delivery the intake refuses — a signature that
+  does not verify, a payload that does not parse, a write
+  the layer refuses — lands as a trigger fire, latched per
+  reason under the one receipts rule, so a refusal is a
+  visible state on the board and not a silence. A successful
+  firing earns no receipt: the failed ones are the only
+  actionable ones, and the successful ones stand in db
+  history, not in standing receipts.
+- ``GET /state`` — the prepared document (GR #1769): the
+  read layer's standing state, served as it stands — the
+  subjects (items, workers, desks, the GPU channel), the
+  triggers' latest records, the movement figures — with the
+  presentation the page holds whole and discriminates by
+  its shape (the GR #1732 page form). The answer carries
   ``viewers``: the count of distinct viewer identities that
-  have read the feed inside the trailing viewer window (60
-  seconds), this read included — the stated form recorded on
-  #951 (2026-12-17). A static page holds no standing
-  connections to count, so the number states *pollers of
-  the feed inside a minute*: an identity is the source address
-  the transport forwards (the first ``X-Forwarded-For`` entry
-  when the request arrived through a proxy that sets it —
+  have read the state inside the trailing viewer window
+  (60 seconds, this read included — an identity is the
+  source address the transport forwards, the first
+  ``X-Forwarded-For`` entry when the request arrived
+  through a proxy that sets it, else the peer address; the
+  field names the count, never the identities). It carries
+  ``view_scope``: the deployment's opt-in view scoping
+  (GR #1323) — the desk names a viewer may narrow its view
+  to, or null for the standing default, the whole house.
+  The record is served whole either way; the scope is the
+  viewer's to honor, and it never gates what stands
+  present. And it carries the sibling ``series``
+  (GR #1818): the monitors' serving, read from the layer's
+  derived samples table beside the composed document,
+  never inside it. Each read lands its own sample in the
+  samples table. CORS on this route names the page's
+  origin.
+- ``GET /pr-verdict?repo=OWNER/REPO&pr=N`` — one PR's
+  verdict composed from the read layer at the serve
+  (GR #1698, GR #1769): the pull request row's checks, in
+  the standing output form ``gameright status pr-verify``
+  prints, so a seat asks the serve and spends no GitHub
+  API. Public like the state read; a repo standing under
+  the deployment's privacy marks is refused whole, the
+  verdict's lines being the repo's content in derived
+  form. The journal form's ``issue=`` walk does not stand
+  in this composition and is refused in plain words
+  (GR #1837): the verdict composes whole from the PR's
+  own row.
+- ``GET /claims`` — the claims read on the settled tables
+  (GR #1769): the read layer's issue standing, composed at
+  the serve — the GR #1729 derivation on its new home:
+  who holds what, answered in a single response, with its
+  span (how many claims stand) so the composition carries
+  its count. Token-gated like the deliveries read. A repo
+  standing under the deployment's privacy marks
+  contributes no claim rows.
+- ``GET /deliveries?desk=`` and ``POST /deliveries/ack`` —
+  delivery as rows (GR #1769): the read names a desk's
+  undelivered rows in the domain deliveries table,
+  addressed to the chat the desk registry carries; the ack
+  marks the named rows delivered. Both are token-authed.
+  A desk's wake hook is the generic script that asks the
+  read and posts the ack — the row is the inbox of
+  record, and its delivered mark is the acknowledgement.
+- ``GET /feed`` and ``GET /tail`` — the retired journal
+  layer's reads (GR #1769): both answer 410 with the
+  retirement named — this deployment stands on the domain
+  layer, whose reads are /state and /pr-verdict. A
+  signpost, not a store: no journal stands in this process
+  to read. (The tail is token-gated before it is refused,
+  like the read it replaces.)
+- ``GET /health`` — the domain layer's standing alone
+  (GR #1813): its tables' presence and its presentation's
+  generation, in a bounded probe whose cost is bounded by
+  construction; a layer that cannot answer it is refused
+  named, with a 503, in GR #1346's form. This serve holds
+  no journal, so its health states the live layer and
+  nothing else.
+- ``GET /`` and ``GET /page`` — the deployment's own page
+  (GR #1556, page.py), rendered from this serve's own
+  /state by the page itself — the one HTML answer this
+  serve gives.
 """

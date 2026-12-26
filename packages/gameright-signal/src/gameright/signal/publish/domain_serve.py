@@ -24,9 +24,9 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth):
     ``/pr-verdict`` composes from the read layer, and the
     claims and deliveries reads compose from the domain
     tables. No journal stands in this composition — the
-    domain serve's process opens none (GR #1813): the old
-    system's remaining home is its own serve, in the
-    deployments that have not cut over.
+    domain serve's process opens none (GR #1813), and none
+    stands anywhere: the journal serve, the old system's
+    own process, is retired (GR #2024).
 
     The routing's dispositions, stated once here: a worker
     lifecycle publication lands through ``worker_event``

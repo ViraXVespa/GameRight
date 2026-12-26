@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from gameright.signal.journal import SqliteJournal  # noqa: E402
 from gameright.signal.journal_jsonl import JsonlJournal  # noqa: E402
-from gameright.signal.publish import PAGE_ORIGIN, ViewerWindow, make_handler  # noqa: E402
+from gameright.signal.publish import PAGE_ORIGIN, ViewerWindow  # noqa: E402
 from feedroutekit import HOUR, event
 
 

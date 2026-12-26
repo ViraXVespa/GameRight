@@ -233,6 +233,11 @@ checks:
       # wrote, the same way the corpus fixture does.
       - "packages/gameright-signal/tests/landing_pool.py|test_signaling_demo.py"
       - "design/prove_rules.yaml|test_signaling_demo.py"
+      # GR #2024: the journal webhook specimens' helper method
+      # named `receipts` was struck with its class; the status
+      # doc's word is the status system's own receipts batches —
+      # a standing noun, not the removed symbol.
+      - "docs/status/bullets-gather.md|receipts"
       - "tests/benchmarkrecordkit.py|SUMMARY.md"
       # And this file's own confession lines name the symbols in the
       # act of confessing them; that naming is deliberate in the same

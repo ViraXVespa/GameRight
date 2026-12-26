@@ -16,10 +16,9 @@ from pathlib import Path
 from movementsuitekit import CLAIM, PROOF, SUCCESSOR, issue, qentry, qjob
 from test_movement_suite_2 import MovementSuite_part2
 from test_movement_suite_3 import MovementSuite_part3
-from test_movement_suite_4 import MovementSuite_part4
 
 
-class MovementSuiteTests(unittest.TestCase, MovementSuite_part2, MovementSuite_part3, MovementSuite_part4):
+class MovementSuiteTests(unittest.TestCase, MovementSuite_part2, MovementSuite_part3):
     """The suite in unittest form — CI's suites run unittest
     discovery in a plain interpreter, the house's standing form."""
 

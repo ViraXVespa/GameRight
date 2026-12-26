@@ -4,23 +4,19 @@ A corpus of queued, started, finished, and idle GPU events
 — the parity feed's channel, plus a finish, a retraction, a
 done-surface catch-up, and a queue read — projects through
 the append. The standing record's GPU section is the fold's
-own section. GET /state reads the rows and does not fold
-the log. The postgres placeholder path projects the same
-rows.
+own section. The postgres placeholder path projects the same
+rows. (The route specimen that read the rows over the journal
+serve's /state stood here until GR #2024 retired that serve;
+the domain serve's /state is the domainserve suite's ground.)
 """
 
 from __future__ import annotations
 
-import json
 import sqlite3
 import sys
 import tempfile
-import threading
 import unittest
-import urllib.request
-from http.server import ThreadingHTTPServer
 from pathlib import Path
-from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -29,9 +25,7 @@ from gameright.signal.envelope import make_event  # noqa: E402
 from gameright.signal.gpustanding import (  # noqa: E402
     ensure_gpu, project_gpu, read_gpu)
 from gameright.signal.journal import SqliteJournal  # noqa: E402
-from gameright.signal.publish import make_handler  # noqa: E402
 from gameright.signal.standing import _DB  # noqa: E402
-from gameright.signal.tokens import TokenStore  # noqa: E402
 
 NOW = 1_800_000_000.0
 
@@ -162,47 +156,6 @@ class GpuPostgresPathTests(unittest.TestCase):
             self.assertEqual(read_gpu(c), folded_gpu(events))
         finally:
             raw.close()
-
-
-class GpuRouteTests(unittest.TestCase):
-    def setUp(self):
-        self._tmpdir = tempfile.TemporaryDirectory()
-        self.journal = SqliteJournal(
-            Path(self._tmpdir.name) / "journal.db")
-        tokens = TokenStore(Path(self._tmpdir.name) / "tokens.json")
-        self.server = ThreadingHTTPServer(
-            ("127.0.0.1", 0),
-            make_handler(self.journal, tokens, "hook-secret"))
-        self.port = self.server.server_address[1]
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
-
-    def tearDown(self):
-        self.server.shutdown()
-        self.journal.close()
-        self._tmpdir.cleanup()
-
-    def get(self, path):
-        with urllib.request.urlopen(
-                f"http://127.0.0.1:{self.port}{path}", timeout=30) as response:
-            return response.status, json.loads(response.read())
-
-    def test_state_reads_the_gpu_rows(self):
-        events = corpus()
-        for event in events:
-            self.journal.append(event)
-        expected = folded_gpu(events)
-        with mock.patch.object(
-                statefold, "build_record",
-                side_effect=AssertionError("the fold ran")):
-            status, data = self.get("/state")
-            status_i, initial = self.get("/state?initial=1")
-            status_p, patch = self.get("/state?from_seq=0")
-        self.assertEqual(status, 200)
-        self.assertEqual(data["state"]["gpu"], expected)
-        self.assertEqual(status_i, 200)
-        self.assertEqual(initial["state"]["gpu"], expected)
-        self.assertEqual(status_p, 200)
-        self.assertEqual(patch["subjects"]["gpu"], expected)
 
 
 if __name__ == "__main__":
