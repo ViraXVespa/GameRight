@@ -170,5 +170,5 @@ def _state_index() -> str:
         "describes the present; it is not a history of changes.\n\n"
         "- `design/` holds the settled record: what the project is and why.\n"
         "- `protocol/` holds agent procedures, step by step.\n"
-        "- `docs/` holds the human-readable manuals.\n"
+        "- `docs/` holds one-off studies and one-shot setup guides, outside the harness.\n"
     )

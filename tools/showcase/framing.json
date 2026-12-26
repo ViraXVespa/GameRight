@@ -938,7 +938,7 @@
       "who": "For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder."
     },
     "signal": {
-      "docs": "docs/signal.md",
+      "docs": "design/signal.md",
       "package": "gameright-signal",
       "situation": 3,
       "who": "For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record — issues, PRs and CI, the GPU queue, worker runtimes, gates — and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it."

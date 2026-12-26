@@ -14,13 +14,38 @@ from gameright.core.found import (
 from .indexfails import _INDEX_EXEMPT_BUCKETS, _index_ref, _index_ref_column, _index_tables, _resolve_index_ref
 
 
+def _facade_table_refs(root: Path, folder: str, facade_rel: str) -> set[str]:
+    """Flat siblings under ``folder/`` named in a facade door's
+    markdown tables (e.g. ``| Job | Open |`` or ``| Page | ... |``)."""
+    facade_path = root / facade_rel
+    if not facade_path.is_file():
+        return set()
+    text = facade_path.read_text(encoding="utf-8-sig", errors="replace")
+    found: set[str] = set()
+    prefix = f"{folder}/"
+    for _headers, rows in _index_tables(text):
+        for row in rows:
+            for cell in row:
+                ref = _index_ref(cell)
+                if ref is None or ref.endswith("/"):
+                    continue
+                resolved = _resolve_index_ref(root, folder, ref)
+                if resolved is None and not ref.startswith(prefix) and (root / folder / ref).is_file():
+                    resolved = f"{folder}/{ref}"
+                if resolved and resolved.startswith(prefix):
+                    found.add(resolved)
+    return found
+
+
 def _index_agreement(
     root: Path, folder: str
 ) -> tuple[list[str], list[str], int, bool]:
     """One folder's index vs its files: (lines, fails, rows, present).
 
     Every governing row's Doc cell must resolve to a real file, and
-    every doc the folder carries must carry a row. A doc rowed
+    every doc the folder carries must carry a row — directly in the
+    index, inside an indexed folder, or as a flat sibling linked
+    from an indexed facade door's job/page table. A doc rowed
     twice in one table fails as a duplicate — one table claiming a
     doc twice leaves its Covers/Status ambiguous, the code-map's
     duplicate discipline — while the same doc named by two
@@ -85,6 +110,9 @@ def _index_agreement(
                     f"index row in {index_rel} names {target} {count} "
                     "times in one table: one row per doc"
                 )
+    for facade_rel in sorted(list(covered)):
+        if facade_rel.startswith(f"{folder}/") and facade_rel.endswith(".md"):
+            covered.update(_facade_table_refs(root, folder, facade_rel))
     exempt = tuple(f"{folder}/{bucket}/" for bucket in _INDEX_EXEMPT_BUCKETS)
     docs: list[str] = []
     for path in sorted(folder_path.rglob("*.md")):
