@@ -3,6 +3,26 @@
 How the nine GameRight distributions get to PyPI — and the one-time
 setup only Vira can do, because it lives on her PyPI account.
 
+## Release machinery is built at release time
+
+Nothing on this page is development infrastructure. The wheels,
+the packaging proofs, the installed-package surfaces, and the
+release process itself are built and proved when a release is
+being made — not during development, and not as standing checks
+on ordinary work (the Author's ruling, 2026-12-26: "We don't
+deal with release stuff until it's time to release. That's just
+a pointless tax."). Introducing release-form work early treats
+a pre-release product as a ready one and taxes every change in
+the interval for a surface nothing consumes yet.
+
+During development the checkout is the word: tests run against
+the source tree, and nothing needs an installed wheel to be
+proved. The instance the bar names is the packaging trio —
+`build-wheels`, `list-packages`, `wheelhouse` — which stood as
+required checks on every pull request until GR #1972 moved
+them into the publish process below, where they run at the
+moment they mean something.
+
 ## How publishing works here
 
 - **Trusted publishing (OIDC).** No PyPI API tokens exist anywhere —
