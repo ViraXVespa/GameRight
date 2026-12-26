@@ -25,7 +25,7 @@ and the item tests' own assertions).
 from __future__ import annotations
 
 import suitekit  # noqa: E402
-import test_movement_suite as suite  # noqa: E402
+import test_movement_suite_1 as suite  # noqa: E402
 from gameright.signal import runtimeadapter  # noqa: E402
 from gameright.signal.sources import WorkerRecord  # noqa: E402
 from suitekit import R, T0, World  # noqa: E402
