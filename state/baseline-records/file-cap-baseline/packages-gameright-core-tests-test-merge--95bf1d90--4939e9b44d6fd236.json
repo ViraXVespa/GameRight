@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_mergeregen.py"
+  },
+  "after": [
+    "b9618f3be0bbc21783499a20f93e7cdb63e8f91bb79c05f15d9361bec35d1bc1"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_mergeregen.py",
+    "bytes": 17932,
+    "raises": [
+      {
+        "from": null,
+        "to": 17932,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

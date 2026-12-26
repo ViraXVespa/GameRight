@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/cisteps.py"
+  },
+  "after": [
+    "0c6834c03d68a21b279ba7e41e9ce05874f58cb085cea291c6409a65ee717fdd",
+    "2af50d6bb8ccb60cfaa673c7fbce64912c6108f8f583831ea79247c6a9942293"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/cisteps.py",
+    "bytes": 16475,
+    "raises": [
+      {
+        "from": null,
+        "to": 16475,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 16475,
+        "reason": "Split remaining 24 oversized signal test files under 10KB",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "godot-shot"
+  },
+  "after": [
+    "d0c27fd08ef5b6c36de94e0f59bf3f86384f8818671da957930d7afab19891bb"
+  ],
+  "entry": {
+    "component": "godot-shot",
+    "bytes": 582755,
+    "raises": [
+      {
+        "from": null,
+        "to": 582755,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

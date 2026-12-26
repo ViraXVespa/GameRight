@@ -1,0 +1,24 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/routedrift.py"
+  },
+  "after": [
+    "1bc2b9c1fb9b003395a0b0a1555ce1a063e4724f8caf59a7b1d8fc6f33811031",
+    "92944f0ae9353e8e6af2faaae79ac848b8cdd6e11606e298d876ed79f00492b5",
+    "b665dfe4a16c3b552ffa9df81023a0e167427d21fef2eb6ac27a9c7450b29315"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/routedrift.py",
+    "bytes": 18329,
+    "raises": [
+      {
+        "from": null,
+        "to": 18329,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
