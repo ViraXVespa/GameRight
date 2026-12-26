@@ -38,6 +38,7 @@ def changed_list(
     history: str | None = None,
     per_path: int = 5,
     head: bool = False,
+    log_count: int = 10,
 ) -> Found:
     """Git-changed paths with on-disk bytes, or per-path change history."""
     if not root.is_dir():
@@ -140,7 +141,7 @@ def changed_list(
     if head:
         _code, sha, _err = _git(root, "rev-parse", "HEAD")
         lines.append(f"HEAD={sha.strip()}")
-        _code, log, _err = _git(root, "log", "-n", "10", "--oneline")
+        _code, log, _err = _git(root, "log", "-n", str(max(0, log_count)), "--oneline")
         lines.extend(f"  {entry}" for entry in log.splitlines())
         fields["head"] = sha.strip()[:12]
     return Found(lines=lines, fields=fields)
@@ -164,5 +165,6 @@ def changed(ctx) -> tuple[str, dict]:
             history=getattr(ctx.args, "history", None),
             per_path=int(getattr(ctx.args, "per_path", 5) or 5),
             head=bool(getattr(ctx.args, "head", False)),
+            log_count=int(getattr(ctx.args, "log_count", 10) if getattr(ctx.args, "log_count", None) is not None else 10),
         ),
     )

@@ -82,6 +82,10 @@ def gate_call(root: Path, command_id: str, arguments: dict):
 # (predicate) command the gate governs: a writing form and a
 # reading form, read against mcp.command_writes' own predicates.
 GATE_SPECIMENS: dict[str, tuple[dict, dict]] = {
+    "img keytest": ({"make_truth": True}, {}),
+    "prove unused": ({"plan_out": "plan.md"}, {}),
+    "shot bake": ({}, {"list": True}),
+    "prove chunk-finish": ({"plan_out": "plan.md"}, {}),
     "prove affected-tests": ({"emit_ci": "ci.yml"}, {}),
     "prove baselines": ({"save": True}, {}),
     "prove docs-size": ({"save_baseline": "b.json"}, {}),
@@ -103,6 +107,7 @@ GATE_SPECIMENS: dict[str, tuple[dict, dict]] = {
     "media sfx": ({}, {"dry_run": True}),
     "img compare": ({"heatmap": "h.png"}, {}),
     "ship mips": ({}, {"check": True}),
+    "ship pages-hash": ({"out": "stamp.txt"}, {}),
     "doc changelog": ({"action": "assemble"}, {"action": "check"}),
     "doc code-map": ({"action": "sync"}, {"action": "check"}),
     "doc mcp-fresh": ({"refresh": True}, {}),

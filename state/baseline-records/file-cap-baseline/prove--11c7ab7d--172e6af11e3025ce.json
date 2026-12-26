@@ -1,0 +1,58 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "prove"
+  },
+  "after": [
+    "27dc96f1cf5059f733c838e089f941e15a8d73abe73d4691252304d666e0c935"
+  ],
+  "entry": {
+    "component": "prove",
+    "bytes": 1665397,
+    "raises": [
+      {
+        "from": null,
+        "to": 2433894,
+        "reason": "GR #1907's landing course: the merge-up over the landed phase composed unbanked record growth",
+        "issue": "#1907"
+      },
+      {
+        "from": 1556683,
+        "to": 1557213,
+        "reason": "Size tracking repaired: the tests pinning the new readings grew baselined test files (Refs #1942)",
+        "issue": "#1942"
+      },
+      {
+        "from": 1557213,
+        "to": 1564360,
+        "reason": "the per-surface quieting moved from a word filter to the size checks' names, with its tests",
+        "issue": "#1942"
+      },
+      {
+        "from": 1564360,
+        "to": 1564848,
+        "reason": "size tracking counts every carried file; the docs moved to topic pages in the landing beneath this change",
+        "issue": "#1942"
+      },
+      {
+        "from": 1564848,
+        "to": 1655439,
+        "reason": "the split into packages adds each piece's own imports and facade lines",
+        "issue": "#1942"
+      },
+      {
+        "from": 1655439,
+        "to": 1655451,
+        "reason": "the code map gains a row per split system and its routing notes; signal gains its own jobs",
+        "issue": "#1942"
+      },
+      {
+        "from": 1655451,
+        "to": 1665397,
+        "reason": "Restore missing demo tools",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

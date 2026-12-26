@@ -113,6 +113,7 @@ def register(registry: Registry) -> None:
                 Arg("history", help="Comma- or space-separated paths: latest commits for each, and which changed last."),
                 Arg("per-path", type="int", default=5, help="With --history: commits listed per path (default 5)."),
                 Arg("head", kind="flag", help="Also print the HEAD sha and the recent log."),
+                Arg("log-count", type="int", default=10, help="With --head: log lines shown (default 10)."),
             ),
         )
     )

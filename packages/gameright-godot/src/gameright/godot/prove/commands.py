@@ -102,10 +102,13 @@ def extract_cmd(ctx) -> tuple[str, dict]:
 
 
 def unused_cmd(ctx) -> tuple[str, dict]:
-    return _emit(
-        ctx,
-        unused_check(
-            _root(ctx),
-            limit=int(getattr(ctx.args, "limit", 24) or 24),
-        ),
-    )
+    limit = int(getattr(ctx.args, "limit", 24) or 24)
+    paths = list(getattr(ctx.args, "paths", None) or [])
+    baseline = getattr(ctx.args, "baseline", None) or None
+    plan_out = getattr(ctx.args, "plan_out", None) or None
+    chunk = getattr(ctx.args, "chunk", None) or None
+    if paths or baseline or plan_out or chunk:
+        from godot_qa.unusedchunk.cmd import chunk_found
+
+        return _emit(ctx, chunk_found(_root(ctx), paths, baseline, plan_out, chunk, limit))
+    return _emit(ctx, unused_check(_root(ctx), limit=limit))
