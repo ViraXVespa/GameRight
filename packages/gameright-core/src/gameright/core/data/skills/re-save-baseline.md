@@ -1,11 +1,11 @@
 # Re-saving a prove baseline
 Skill: re-save-baseline
-Version: 3
+Version: 4
 Applies when: a prove size check fails on standing debt that changed — a baselined file shrank or vanished, or growth must be banked deliberately — and the baseline under design/ must be re-saved
 Summary: The re-save is machinery: `gameright prove baselines` classifies every standing baseline and, with --save, banks and re-judges it. The agent's part is to invoke it, read its report whole, and supply the one input the sizes cannot give — a deliberate raise's authorization.
 Routes: local, cloud
 
-Address: this work stands at `prove.static-checks` — resolve it with `gameright look route --job prove.static-checks` and read the manual it names; the baselines it banks belong to that job's checks.
+Address: this work stands at `prove.static-checks` — resolve it with `gameright look route --job prove.static-checks` and read the manual it names only on FAIL or for a flag; the baselines it banks belong to that job's checks.
 
 The re-save operation is a mechanical payload — a fixed mapping of three checks to their baselines, a deterministic classification, a named save protocol — so the command performs it (issue #725, in the shape of the type case, issue #717). The prose carries no procedure the command performs; what remains is the invocation, the reading, and the one decision the machinery by design refuses to make itself.
 

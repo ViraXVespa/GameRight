@@ -1,11 +1,11 @@
 # Gather — agent, terse
 Skill: flow-gather-agent-terse
-Version: 2
+Version: 3
 Applies when: a flow run's gather step (agent arm) selects the terse variant of its language
 Summary: The gather discipline in its shortest form: one pass, the packet trusted, no re-reads, no repeated lookups.
 Routes: local, cloud
 
-Address: `job-cycle.gather` — resolve it (`gameright look route --job job-cycle.gather`) before gathering.
+Address: `job-cycle.gather` — resolve it (`gameright look route --job job-cycle.gather`) before gathering, only on FAIL or for a flag.
 
 Read the assignment once; it stays the assignment. Refine the question — the systems touched, the outcome it turns on — then gather once over the mapped context: the code map, the routes, `gameright look` packets and queries, the project's own records.
 

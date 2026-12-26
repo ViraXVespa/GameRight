@@ -1,10 +1,10 @@
 # Reviewing a diff against its done line
 Skill: review-the-diff
-Version: 2
+Version: 3
 Applies when: a built change stands ready for review — a diff to judge against the work item that asked for it, before the change lands
 Summary: The review seat reads the done line first, then the diff against it: the change does what the card said, every file outside the card's paths is named and judged, and the verdict stands in the grammar the next step acts on — APPROVE, an edit, or a returned patch. One light round; a prose-only diff gets none.
 
-Address: this work stands at `flow.review` — resolve it with `gameright look route --job flow.review` and read the manual it names.
+Address: this work stands at `flow.review` — resolve it with `gameright look route --job flow.review` and read the manual it names only on FAIL or for a flag.
 
 1. Take the seat only if you did not build the change: the reviewer is never the builder, and a builder's read of its own diff is a self-check, not a review. Where the flow seats the review (`gameright flow review`), the seat is chosen by route distance and the deposit is read under this same grammar — this skill carries the judgement the seated reviewer brings, wherever the review stands.
 2. Read the done line before the diff: the work item's own words — what it asked for, the paths it named, the state it calls done. The done line is the standard. A diff is never judged against the reviewer's taste, the programme's history, or what the change happens to do well.

@@ -1,11 +1,11 @@
 # Understand — the named outcome, not a guessed cause
 Skill: flow-understand
-Version: 4
+Version: 5
 Applies when: a flow run reaches the understand step — the packet (or, with gather off, the task alone) is in hand and the approach is owed
 Summary: Separate the named outcome from a guessed cause and write the approach: the outcome in one measurable line, the approach, the genuinely open questions.
 Routes: local, cloud
 
-Address: this step stands at `job-cycle.understand` — resolve it with `gameright look route --job job-cycle.understand` and read the manual it names.
+Address: this step stands at `job-cycle.understand` — resolve it with `gameright look route --job job-cycle.understand` and read the manual it names only on FAIL or for a flag.
 
 1. State the outcome in one measurable line: what will be true when this work is done, in terms a check can judge. That line opens the approach and is the run's yardstick.
 2. Separate the named outcome from a guessed cause. For a bug or a performance miss, a reproduction is not evidence of its cause.

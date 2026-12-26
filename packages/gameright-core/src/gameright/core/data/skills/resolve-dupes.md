@@ -1,11 +1,11 @@
 # Resolving duplicate definitions
 Skill: resolve-dupes
-Version: 3
+Version: 4
 Applies when: a prove or load check names a duplicate — `gameright prove dupes` reports a cluster, `gameright prove contracts` reports a duplicate id or tool name, or the dupes gate fails — and the duplication must be resolved, not just reported
 Summary: Speciate each named duplicate from evidence — a true copy with one live side, or a look-alike fork serving different callers — resolve the true copies at zero behaviour loss, name the forks and leave them standing, and prove both halves.
 Routes: local, cloud
 
-Address: this work stands at `prove.static-checks` — resolve it with `gameright look route --job prove.static-checks` and read the manual it names.
+Address: this work stands at `prove.static-checks` — resolve it with `gameright look route --job prove.static-checks` and read the manual it names only on FAIL or for a flag.
 
 1. Read the duplication from the check's own output, never from a search of your own: `gameright prove dupes --root <tree>` prints each cluster's kind (exact, shape, near, block, run, clone), its copies, score and spans, and `--gate` fails on a gated row the tree has not confessed; `gameright prove contracts` names a duplicate command id or tool name across providers. Work cluster by cluster. A row is a claim to speciate, not an instruction to merge.
 2. Decide which side is live from evidence: who imports or calls each side (read the tree's references; `gameright prove unused` reads the same graph), which provider's registration the registry's derivation actually loads for a duplicated command, and the files' history. Never decide from which copy is bigger, newer, or found first. A side nothing references is the dead side; the side callers route through is live.

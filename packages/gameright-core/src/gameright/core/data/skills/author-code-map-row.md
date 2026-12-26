@@ -1,11 +1,11 @@
 # Authoring a code-map row
 Skill: author-code-map-row
-Version: 3
+Version: 4
 Applies when: a tree's code map (design/code-map.md) needs what its landing sync leaves standing — a row for a new system, a duplicate's owner decided, or a file placed that no folder's owner row claims
 Summary: The map's tick upkeep is machine-carried by `doc code-map sync` at landing; this skill carries the authored remainder — derive a new system's row from the module's own content, decide which row owns a duplicated file, and place the files the sync names as standing.
 Routes: local, cloud
 
-Address: this work stands at `doc.code-map` — resolve it with `gameright look route --job doc.code-map` and read the manual it names.
+Address: this work stands at `doc.code-map` — resolve it with `gameright look route --job doc.code-map` and read the manual it names only on FAIL or for a flag.
 
 The map is one table: one row per system, the system's name and its job in the first cell, its live files as backtick-ticked paths in the second. A bare basename inherits the folder of the last full path before it; a tick ending in `/` covers that folder's children. A system is the files that work together on one capability, and a file stands in exactly one row.
 

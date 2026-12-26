@@ -1,11 +1,11 @@
 # Writing a changelog entry
 Skill: write-changelog-entry
-Version: 6
+Version: 7
 Applies when: a change is ready and needs its changelog entry
 Summary: Name the entry, write the fence-less entry, and pass the changelog check.
 Routes: local, cloud
 
-Address: this work stands at `core.changelog` — resolve it with `gameright look route --job core.changelog` and read the manual it names.
+Address: this work stands at `core.changelog` — resolve it with `gameright look route --job core.changelog` and read the manual it names only on FAIL or for a flag.
 
 Every change — code, docs, CI, anything — adds exactly one entry file to `changelog/unreleased/`, in the same change as the work. A version is never guessed or copied from a package version.
 

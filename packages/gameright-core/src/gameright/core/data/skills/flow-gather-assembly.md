@@ -1,10 +1,10 @@
 # Gather — assembly (the deterministic packet)
 Skill: flow-gather-assembly
-Version: 3
+Version: 4
 Applies when: a flow run reaches the gather step with impl: assembly — the packet is built by the harness, not by a model
 Summary: The assembly implementation's contract, stated: targets derived from the task's own naming, one look-context packet per target under one header, missing sources named on the packet's face.
 
-Address: this step stands at `job-cycle.gather` — resolve it with `gameright look route --job job-cycle.gather` and read the manual it names; the packet the arm composes is built at `look.context`.
+Address: this step stands at `job-cycle.gather` — resolve it with `gameright look route --job job-cycle.gather` and read the manual it names only on FAIL or for a flag; the packet the arm composes is built at `look.context`.
 
 This text is the contract statement for a registered implementation, not instructions to a model: `gameright flow gather` runs the assembly arm itself, and no model cost is spent building the packet. The packet is a pure function of the tree and the task — the same task over the same tree assembles a byte-identical packet, and no instant and no run id stand in it.
 

@@ -1,11 +1,11 @@
 # Adding a Prove case
 Skill: add-prove-case
-Version: 2
+Version: 3
 Applies when: a project with prove cases needs one more — a new area, a new behaviour, or a flow with no case standing for it
 Summary: Add one case to `design/prove_cases.yaml` that covers a real area, routes on real paths, judges real evidence, and stands proved in the ledger before it is called added.
 Routes: local, cloud
 
-Address: this work stands at `prove.cases` — resolve it with `gameright look route --job prove.cases` and read the manual it names; the areas a case may cover stand at `doc.code-map`.
+Address: this work stands at `prove.cases` — resolve it with `gameright look route --job prove.cases` and read the manual it names only on FAIL or for a flag; the areas a case may cover stand at `doc.code-map`.
 
 1. Read the standing universe first: `gameright prove cases` (every declared and derived case) and the areas in `design/code-map.md`'s systems table. A case named `shot-<flow>` replaces the derived case of that identity wholesale; any other identity is an addition — a flow declared under a different name stands beside its derived case, not instead of it.
 2. Write the entry in `design/prove_cases.yaml` — a `cases:` mapping of case id to its settings — placed with its kin (declaration order is run order). `covers:` names only areas the map declares: an undeclared area is a refusal, and the fix is the map or the spelling — never a new vocabulary invented in the cases file.

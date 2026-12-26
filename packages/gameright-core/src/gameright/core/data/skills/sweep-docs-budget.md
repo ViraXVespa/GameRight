@@ -1,11 +1,11 @@
 # Sweeping a docs budget
 Skill: sweep-docs-budget
-Version: 2
+Version: 3
 Applies when: a docs-size budget sweep is chartered over a tree, or its docs stand over their tier budgets and each over-budget doc needs a stated disposition — banked, cut, standing, or named for its owner
 Summary: Run the docs-size sweep and disposition every over-budget doc: bank through the check's own save only the growth that earned its size, cut or name the growth that did not, and finish on a verification re-run — a blanket re-save that banks everything is a failed sweep.
 Routes: local, cloud
 
-Address: this work stands at `prove.static-checks` — resolve it with `gameright look route --job prove.static-checks` and read the manual it names; the docs-size check it runs is one of that job's checks.
+Address: this work stands at `prove.static-checks` — resolve it with `gameright look route --job prove.static-checks` and read the manual it names only on FAIL or for a flag; the docs-size check it runs is one of that job's checks.
 
 1. Take the judged list. Run `gameright prove docs-size --root <tree> --save-baseline design/docs-baseline.json`: under the tree's prove-ruleset tiers it names every doc over its budget with its tier, and against the standing baseline (design/docs-baseline.json) as standing, new, grown, or stale. A save whose only moves are shrinks writes and PASSes — banking a shrink is always safe. A save with an upward move is refused, writes nothing, and names each move with its remedy; that refusal is the sweep's working list. (The plain command's listing is a flat sweep at its own --limit, not the budget; --all lists every doc.)
 2. Disposition before money. For every new or grown doc, read what grew. Growth that earns its size — new chapters, a release record, the worked example the doc exists to carry — is banked. Growth that does not — a section pasted more than once, generated filler, a second copy of a rule whose canonical home is another doc — is never banked: cut it back (a duplicated section survives exactly once) or leave the doc unbanked and name it for its owner in your report. Standing debt is left exactly as recorded.

@@ -153,7 +153,7 @@ class BundledSkillsTests(unittest.TestCase):
 
     def test_oversized_files_is_v3_and_claims_all_three_routes(self):
         skill = next(s for s in load_skills() if s.name == "oversized-files")
-        self.assertEqual(skill.version, 4)
+        self.assertEqual(skill.version, 5)
         self.assertEqual(skill.routes, ROUTES)
 
     def test_flow_prove_is_the_reduced_contract(self):
@@ -168,7 +168,7 @@ class BundledSkillsTests(unittest.TestCase):
         # under the flow_prove_binding setting's markers,
         # and every serve renders one binding's form.
         skill = next(s for s in load_skills() if s.name == "flow-prove")
-        self.assertEqual(skill.version, 4)
+        self.assertEqual(skill.version, 5)
         self.assertIn("gameright flow prove", skill.text)
         self.assertIn("corrective edit", skill.text)
 
@@ -180,7 +180,7 @@ class BundledSkillsTests(unittest.TestCase):
         # sizes cannot give (a deliberate raise's
         # authorization), and carries no procedure of its own.
         skill = next(s for s in load_skills() if s.name == "re-save-baseline")
-        self.assertEqual(skill.version, 3)
+        self.assertEqual(skill.version, 4)
         self.assertIn("gameright prove baselines", skill.text)
         self.assertIn("--allow-raise", skill.text)
 
@@ -203,7 +203,7 @@ class BundledSkillsTests(unittest.TestCase):
         skill = next(
             s for s in load_skills() if s.name == "run-landing-check"
         )
-        self.assertEqual(skill.version, 5)
+        self.assertEqual(skill.version, 6)
         self.assertIn("status.landing-check", skill.text)
         self.assertIn("gameright status landing-check", skill.text)
         self.assertIn("requester", skill.text)
@@ -218,7 +218,7 @@ class BundledSkillsTests(unittest.TestCase):
         # an edit, or a returned patch), from a seat that
         # is never the builder's.
         skill = next(s for s in load_skills() if s.name == "review-the-diff")
-        self.assertEqual(skill.version, 2)
+        self.assertEqual(skill.version, 3)
         self.assertIn("done line", skill.text)
         self.assertIn("APPROVE", skill.text)
         self.assertIn("never the builder", skill.text)
@@ -321,7 +321,7 @@ class HandlerTests(unittest.TestCase):
         ctx, out = _ctx("oversized-files")
         status, fields = skills_mod.skills(ctx)
         self.assertEqual(status, "PASS")
-        self.assertEqual(fields["version"], 4)
+        self.assertEqual(fields["version"], 5)
         skill = next(s for s in load_skills() if s.name == "oversized-files")
         self.assertEqual("\n".join(out.buffered), "\n".join(skill.text.splitlines()))
 

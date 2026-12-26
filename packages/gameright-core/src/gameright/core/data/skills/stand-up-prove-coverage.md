@@ -1,11 +1,11 @@
 # Standing up full Prove coverage
 Skill: stand-up-prove-coverage
-Version: 2
+Version: 3
 Applies when: a project has a code map but no prove cases yet, or `gameright prove coverage` names uncovered areas, unrouted or unproved cases, or unreached shot states
 Summary: Take a project to full Prove coverage — every code-map area stood for by a live, routed, proved case, every shot state reached or skipped with its reason — with the coverage read's four zeros as the finish line.
 Routes: local, cloud
 
-Address: this work stands at `prove.cases` — resolve it with `gameright look route --job prove.cases` and read the manual it names; the areas its cases cover stand at `doc.code-map`.
+Address: this work stands at `prove.cases` — resolve it with `gameright look route --job prove.cases` and read the manual it names only on FAIL or for a flag; the areas its cases cover stand at `doc.code-map`.
 
 Full coverage is a measurement, not a claim: `gameright prove coverage` counts four zeros — no uncovered areas, no unrouted cases, no unproved cases, no unreached shot states without a reason. Work until the read says all four; report the counts, not the word "full" alone.
 

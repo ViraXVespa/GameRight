@@ -1,10 +1,10 @@
 # Prove — the harness step, run by its command
 Skill: flow-prove
-Version: 4
+Version: 5
 Applies when: a flow declaration's prove step names this language — the harness step that judges the diff
 Summary: The prove step is machinery: `gameright flow prove` selects, runs, judges and records. The agent's part is to invoke it, read its verdicts whole, and supply the one judgement in its loop — the corrective edit, which is the implement step's.
 
-Address: this step stands at `flow.run` — resolve it with `gameright look route --job flow.run` and read the manual it names; the selection the command makes among cases stands at `prove.selection`.
+Address: this step stands at `flow.run` — resolve it with `gameright look route --job flow.run` and read the manual it names only on FAIL or for a flag; the selection the command makes among cases stands at `prove.selection`.
 
 The prove step is a harness step: its verdicts come from the judging harness, so they stay comparable and stamped. The step's discipline is the command's contract, stated here so the declaration's language names what runs; the prose carries no procedure the command performs.
 
