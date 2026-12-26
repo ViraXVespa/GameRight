@@ -23,6 +23,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+# The recorder is split into benchmarks/runner/flowrecord/ (issue #1942);
+# main reads RESULTS from its rows piece, which the tests redirect.
+import sys  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks" / "runner"))
+from flowrecord import rows as _rows  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 FLOWRECORD_PY = ROOT / "benchmarks" / "runner" / "flowrecord.py"
 
@@ -83,12 +89,12 @@ class FlowRecordTests(unittest.TestCase):
         # Drive main() with RESULTS redirected, as the record
         # tests do for record.py's paths.
         argv = _argv(**overrides)
-        old = self.mod.RESULTS
-        self.mod.RESULTS = self.results
+        old = _rows.RESULTS
+        _rows.RESULTS = self.results
         try:
             return self.mod.main(argv)
         finally:
-            self.mod.RESULTS = old
+            _rows.RESULTS = old
 
     def rows(self) -> list:
         return self.mod._load(self.results / self.mod.RUNS_FILE)
@@ -143,12 +149,12 @@ class FlowRecordTests(unittest.TestCase):
 
     def test_validate_rereads_the_standing_rows(self):
         self.add()
-        old = self.mod.RESULTS
-        self.mod.RESULTS = self.results
+        old = _rows.RESULTS
+        _rows.RESULTS = self.results
         try:
             self.assertEqual(self.mod.main(["validate"]), 0)
         finally:
-            self.mod.RESULTS = old
+            _rows.RESULTS = old
 
     def test_the_summary_quotes_medians_only_at_three_successes(self):
         for _ in range(2):

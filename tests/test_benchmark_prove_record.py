@@ -22,6 +22,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+# The recorder is split into benchmarks/runner/proverecord/ (issue #1942);
+# main reads RESULTS from its rows piece, which the tests redirect.
+import sys  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks" / "runner"))
+from proverecord import rows as _rows  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 PROVERECORD_PY = ROOT / "benchmarks" / "runner" / "proverecord.py"
 
@@ -82,12 +88,12 @@ class ProveRecordTests(unittest.TestCase):
 
     def add(self, **overrides) -> int:
         argv = _argv(**overrides)
-        old = self.mod.RESULTS
-        self.mod.RESULTS = self.results
+        old = _rows.RESULTS
+        _rows.RESULTS = self.results
         try:
             return self.mod.main(argv)
         finally:
-            self.mod.RESULTS = old
+            _rows.RESULTS = old
 
     def rows(self) -> list:
         return self.mod._load(self.results / self.mod.RUNS_FILE)
@@ -156,12 +162,12 @@ class ProveRecordTests(unittest.TestCase):
 
     def test_validate_rereads_the_file(self):
         self.add()
-        old = self.mod.RESULTS
-        self.mod.RESULTS = self.results
+        old = _rows.RESULTS
+        _rows.RESULTS = self.results
         try:
             self.assertEqual(self.mod.main(["validate"]), 0)
         finally:
-            self.mod.RESULTS = old
+            _rows.RESULTS = old
 
     def test_render_quotes_medians_only_at_n3_successful(self):
         for rep in (1, 2):

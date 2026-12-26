@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "tools/receipts-collect.py"
+  },
+  "after": [
+    "d770bb0846cf6f231762ec60f4cffd092c043ec96c8a1333f1c1348202917c58"
+  ],
+  "entry": null
+}

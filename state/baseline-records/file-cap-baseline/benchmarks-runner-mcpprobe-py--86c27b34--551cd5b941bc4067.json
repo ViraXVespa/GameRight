@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "benchmarks/runner/mcpprobe.py"
+  },
+  "after": [
+    "9a8e06b94dd429f840745c29c3d98e07231f5329e8fdbe46955cbac5bf6d593c"
+  ],
+  "entry": null
+}

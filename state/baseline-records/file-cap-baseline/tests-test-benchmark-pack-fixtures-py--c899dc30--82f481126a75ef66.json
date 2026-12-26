@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "tests/test_benchmark_pack_fixtures.py"
+  },
+  "after": [
+    "5aaea47f96c0101f396782ff5396b390fb8f6669f2d4a3f643f638607a858a9a"
+  ],
+  "entry": null
+}

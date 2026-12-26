@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "tests/test_command_coverage.py"
+  },
+  "after": [
+    "4d332a4a920ad2187c1214c0aacdd6d63e85a4637d223db741c77c1358fad923"
+  ],
+  "entry": null
+}
