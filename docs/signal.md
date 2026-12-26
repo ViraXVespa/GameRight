@@ -14,17 +14,22 @@ The module is **excludable**: it ships as its own distribution
 without it simply has no `signal` group. A solo developer in a
 single session needs none of it and pays nothing for it.
 
-Two generations stand in this module. The signal system a new
-setup stands up is the **domain system**, the current
-generation: a deployment declares it with `signal setup
+The signal system a setup stands up is the **domain
+system**: a deployment declares it with `signal setup
 --domain-init` on a Postgres database, the operator's
 `signal populate` initializes it, and `signal serve` runs
 the domain serve ("Setup is a shipped surface" and "The domain
 serve" below). The journal form the commands and sections
-below describe is the **prior generation**: its serve stands
-whole as its own composition and its own process, the old
-system's remaining home, in the deployments that have not cut
-over.
+below describe is the **prior generation**. Its serve
+stood whole as its own composition and its own process
+until the Author retired the composition (GR #2024):
+GameRight's serve now supports domain deployments only,
+and a deployment that does not declare the domain layer
+is refused, not served in the old form. The journal
+material in this manual stands as that generation's
+record — its machinery's account, kept where a reader of
+the current system can see what it replaced — never as a
+standing alternative a setup might choose.
 
 ```console
 $ gameright signal setup --root DEPLOY --repos OWNER/REPO
@@ -99,3 +104,5 @@ sit:
 | [checks-carriage.md](signal/checks-carriage.md) | The checks carriage (GR #1852) |
 | [grok-build-driver-conformance.md](signal/grok-build-driver-conformance.md) | The Grok Build driver's conformance (GR #1851) |
 | [authors-ingress-route.md](signal/authors-ingress-route.md) | The Author's ingress route (GR #1730) |
+| [open-questions-of-the-locked-design.md](signal/open-questions-of-the-locked-design.md) | The locked design's open questions — the standing open set no build resolves by building past (GR #1760, GR #2035) |
+| [finely-tuned-machine.md](signal/finely-tuned-machine.md) | The finely-tuned machine — the signal system's acceptance condition (GR #2035) |

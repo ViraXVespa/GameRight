@@ -1,10 +1,11 @@
 # Signal: setting up your own chain — a guided walk
 
 The signal system a new setup stands up is the domain
-system, the current generation. This walk stands up the
-journal form, the prior generation, for deployments that
-have not cut over — see "Two generations" below before
-running anything.
+system. This walk stands up the journal form, the prior
+generation, whose serve GameRight has retired (GR
+#2024) — it stands here as that generation's record,
+not as a route to a running chain. See "Two
+generations" below before running anything.
 
 For a Muse user standing up the signal system for
 themselves, starting from nothing but a Muse install and
