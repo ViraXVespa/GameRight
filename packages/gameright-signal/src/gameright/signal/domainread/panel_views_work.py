@@ -1,0 +1,206 @@
+from __future__ import annotations
+from .conditions_sql import _CONDITIONS_VIEW
+
+
+_PANEL_VIEW_PART_2 = (
+    (
+        "standing_triggers",
+        """CREATE OR REPLACE VIEW standing_triggers AS
+SELECT t.id, t.name, t.config, t.last_success_at,
+       (SELECT count(*)::integer FROM trigger_fires f
+        WHERE f.trigger_id = t.id) AS failed_fires,
+       (SELECT max(f.fired_at) FROM trigger_fires f
+        WHERE f.trigger_id = t.id) AS last_fire_at
+FROM triggers t""",
+    ),
+    (
+        "standing_flag_stops",
+        """CREATE OR REPLACE VIEW standing_flag_stops AS
+SELECT f.id, f.worker_id, w.name AS worker_name,
+       f.species, f.act, f.tree, f.stopped_at, f.cleared_at,
+       (f.cleared_at IS NULL) AS open
+FROM flag_stops f
+JOIN workers w ON w.id = f.worker_id""",
+    ),
+    (
+        "standing_work_records",
+        """CREATE OR REPLACE VIEW standing_work_records AS
+SELECT j.id,
+       j.worker_id, w.name AS worker_name,
+       j.issue_id, j.pull_request_id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       COALESCE(i.number, p.number) AS number,
+       COALESCE(i.title, p.title) AS title,
+       j.desk, j.door, j.started_at, j.finished_at,
+       j.outcome, j.proof
+FROM work_records j
+JOIN workers w ON w.id = j.worker_id
+LEFT JOIN issues i ON i.id = j.issue_id
+LEFT JOIN pull_requests p ON p.id = j.pull_request_id
+JOIN repositories r
+  ON r.id = COALESCE(i.repository_id, p.repository_id)
+WHERE j.finished_at IS NOT NULL
+ORDER BY j.finished_at DESC, j.id DESC""",
+    ),
+    (
+        "standing_resource_entries",
+        """CREATE OR REPLACE VIEW standing_resource_entries AS
+SELECT q.id, q.queue, q.kind, q.state,
+       q.worker_id, w.name AS worker_name,
+       q.issue_id, i.number AS issue_number,
+       i.repository_id AS issue_repository_id,
+       q.queued_at, q.started_at, q.finished_at, q.error
+FROM resource_queue q
+LEFT JOIN workers w ON w.id = q.worker_id
+LEFT JOIN issues i ON i.id = q.issue_id""",
+    ),
+    (
+        "standing_worktree_entries",
+        """CREATE OR REPLACE VIEW standing_worktree_entries AS
+SELECT q.id, q.name, q.path,
+       q.repository_id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       q.preparation, q.state, q.job_id,
+       q.prepped_at, q.taken_at
+FROM worktree_queue q
+JOIN repositories r ON r.id = q.repository_id""",
+    ),
+    (
+        "standing_figures",
+        """CREATE OR REPLACE VIEW standing_figures AS
+SELECT u.flag AS flag, count(*)::integer AS hits
+FROM sanitized_texts s
+CROSS JOIN LATERAL unnest(s.flags) AS u(flag)
+GROUP BY u.flag""",
+    ),
+    (
+        "standing_relations",
+        """CREATE OR REPLACE VIEW standing_relations AS
+SELECT a.id, a.root_worker_id, w.name AS root_name,
+       a.name, a.repository_id,
+       r.owner AS repo_owner, r.name AS repo_name,
+       a.door, a.seat_cap
+FROM assignments a
+JOIN workers w ON w.id = a.root_worker_id
+LEFT JOIN repositories r ON r.id = a.repository_id""",
+    ),
+    (
+        # The Surface Monitor's standing observation
+        # stands before the conditions view in this
+        # tuple: the conditions' unclosed-end branch
+        # (GR #1951) reads it, and a view's references
+        # must stand before it is created.
+        # The Surface Monitor's standing observation
+        # (GR #1957): one row per observed worker — its
+        # last movement (the newest observation of any
+        # kind), its current act (the newest screen, or
+        # activity where no screen stands), and its
+        # lifecycle state read off the newest lifecycle
+        # observation: finished where a finish stands
+        # latest, standing where a start does, observed
+        # where movements stand with no lifecycle row
+        # yet. The desk, label, and issue reference ride
+        # the newest started observation, where one
+        # stands. This is the member the page's dynamic
+        # components read: a seat's status as an
+        # observation, not a stamp.
+        "standing_surface_observations",
+        """CREATE OR REPLACE VIEW standing_surface_observations AS
+SELECT w.worker AS worker,
+       w.last_movement_at AS last_movement_at,
+       CASE life.kind
+           WHEN 'finished' THEN 'finished'
+           WHEN 'started' THEN 'standing'
+           ELSE 'observed'
+       END AS state,
+       life.occurred_at AS state_at,
+       act.summary AS current_act,
+       act.occurred_at AS current_act_at,
+       started.label AS label,
+       started.desk AS desk,
+       started.issue_ref AS issue_ref
+FROM (
+    SELECT worker, MAX(occurred_at) AS last_movement_at
+    FROM surface_observations
+    GROUP BY worker
+) w
+LEFT JOIN LATERAL (
+    SELECT kind, occurred_at
+    FROM surface_observations
+    WHERE worker = w.worker
+      AND kind IN ('started', 'finished')
+    ORDER BY occurred_at DESC, id DESC
+    LIMIT 1
+) life ON true
+LEFT JOIN LATERAL (
+    SELECT summary, occurred_at
+    FROM surface_observations
+    WHERE worker = w.worker
+      AND kind IN ('screen', 'activity')
+    ORDER BY occurred_at DESC, id DESC
+    LIMIT 1
+) act ON true
+LEFT JOIN LATERAL (
+    SELECT label, desk, issue_ref
+    FROM surface_observations
+    WHERE worker = w.worker AND kind = 'started'
+    ORDER BY occurred_at DESC, id DESC
+    LIMIT 1
+) started ON true""",
+    ),
+    (
+        # The noticing's conditions (GR #1822): one row
+        # per standing instance — the condition's name
+        # in the audit's plain words, the table and row
+        # it stands on, the row's natural key, its ground
+        # in plain words (stating which form the instance
+        # presents: the branch's pictured form, or the
+        # audit's proved unseen form), and the moment the
+        # ground dates from. The four reconciler
+        # conditions read the holder's or the worker's
+        # standing whole — finished in the tables, died
+        # under the launcher, or open with no sign of
+        # life — so an instance stands readable in this
+        # view whether or not the corresponding branch's
+        # narrower query can see it. The death condition
+        # stands in its two forms beside them: the
+        # launcher's write (a died row, its exit state in
+        # the ground), and the bounded form for the
+        # runtime's own seat-spawning, which the house
+        # cannot wrap from inside — an open row with no
+        # sign of life, noticed by reading, as the card's
+        # split states. The order's branch stands beside
+        # them (GR #1558): a Job standing open, opened
+        # inside a standing order's window, naming work
+        # outside its pool — nonconformance as a
+        # derivation over the standing state, in the
+        # same noticing form. The standing-conditions
+        # slice (GR #1945–#1948, GR #1951) adds four
+        # branches in the same form: a heavy-cpu queue
+        # entry standing started past its class's bound
+        # (heavy-job-overrun — the job's age as the
+        # system's fact, not a discovery); the composed
+        # census standing unrefreshed past its bound
+        # behind the domain's movement
+        # (census-disagreement — its count form is
+        # evaluated by the reconciler's pass, since this
+        # view stands before the prepared panels it
+        # would count); a seat quiet past the family's
+        # bound whose row states no ground — the
+        # local-course remainder, which states no wait
+        # (quiet-seat-residue, GR #1947's narrowed role:
+        # the residue the machinery missed, GR #1950
+        # its ground truth); and a seat whose end stands
+        # observed in the surface member while its row
+        # stands open (unclosed-end — the close the
+        # reconciler performs under GR #1951, standing
+        # here as the machinery-owed record until the
+        # pass closes it). GR #1948's generated-class
+        # condition stands retired by GR #1929's
+        # landing and is deliberately absent: the
+        # automated course carries that class now, and
+        # the retirement stands recorded on its card.
+        "standing_conditions",
+        _CONDITIONS_VIEW,
+    ),
+)

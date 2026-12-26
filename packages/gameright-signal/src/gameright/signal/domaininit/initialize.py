@@ -1,0 +1,139 @@
+from __future__ import annotations
+from .. import domainschema
+from ..githubadapter import AdapterConfig, parse_ts
+from .corpus import CorpusFetcher, DomainInitError
+from .pull import _iso, pull_corpus, read_watermark
+from .populate import gap_reconciliation, populate
+from .manifest import manifest_for
+
+
+def names_domain_database(ref: str) -> bool:
+    """Whether a reference names the domain layer's
+    database: a PostgreSQL DSN in either of psycopg's
+    forms — a ``postgres://``/``postgresql://`` URI, or
+    a keyword conninfo — read by the driver's own
+    parser. A file path, the form another store's
+    reference takes, is refused by that parser and
+    names nothing here. The eligibility is stated in
+    the domain layer's own terms: the question is what
+    the reference names to the driver that would open
+    it, not which store some other layer would choose
+    for it."""
+    if not ref or not str(ref).strip():
+        return False
+    try:
+        from psycopg import conninfo
+    except ImportError:
+        return False
+    try:
+        return bool(conninfo.conninfo_to_dict(str(ref)))
+    except Exception:
+        return False
+
+
+def initialize(db, repo: str, fetcher: CorpusFetcher, *,
+               config: AdapterConfig | None = None,
+               catch_up: bool = False, full: bool = False) -> dict:
+    """The initialization act for one repo: stand the
+    schema, then populate — unless the repo already
+    stands populated and neither operator act was
+    directed, in which case name the standing state and
+    pull nothing. The operator's two acts on a standing
+    repo are distinct and name themselves: ``catch_up``
+    is the outage case in its watermark form (GR #1802)
+    — the gap pull under the standing corpus's
+    watermark — and ``full`` is the full re-pull, the
+    reconciliation of last resort, which lands the
+    corpus whole. Returns the manifest (``act``:
+    ``initialized``, ``caught-up``, ``full-repull``, or
+    ``already-populated``)."""
+    domainschema.apply_schema(db)
+    if catch_up and full:
+        raise DomainInitError(
+            "the two operator acts are distinct: --catch-up is "
+            "the watermark form and --full the re-pull of last "
+            "resort — name one, not both")
+    owner, _, name = repo.partition("/")
+    row = db.execute(
+        "SELECT (SELECT count(*) FROM issues i JOIN repositories r"
+        " ON r.id = i.repository_id WHERE r.owner = %s AND r.name = %s)",
+        (owner, name)).fetchone()
+    standing = int(row[0]) if row else 0
+    if standing and not catch_up and not full:
+        return {
+            "repo": repo, "act": "already-populated",
+            "issues_rows": standing,
+            "note": ("the repo already stands populated; no pull "
+                     "was made — this act does not re-pull a "
+                     "standing server. The catch-up form (signal "
+                     "populate --catch-up) pulls on the operator's "
+                     "word when an outage gap stands."),
+        }
+    if standing and catch_up:
+        watermark = read_watermark(db, repo)
+        if watermark is None:
+            raise DomainInitError(
+                f"no watermark stands for {repo}: the standing "
+                "corpus carries no updated_at — it landed before "
+                "the tables carried the fact (GR #1802) — so the "
+                "catch-up has no bound to pull under and does not "
+                "guess one. The cure is the full re-pull (signal "
+                "populate --full), which lands the corpus whole, "
+                "its updated_at with it; the watermark stands "
+                "from that landing.")
+        since = _iso(watermark)
+        pull = pull_corpus(repo, fetcher, since=since)
+        counts = populate(db, repo, pull, config=config)
+        return manifest_for(
+            repo, pull, counts, act="caught-up",
+            bound={"form": "watermark", "watermark": since,
+                   "since": since},
+            gap=gap_reconciliation(db, repo, pull))
+    pull = pull_corpus(repo, fetcher)
+    counts = populate(db, repo, pull, config=config)
+    return manifest_for(repo, pull, counts,
+                        act="full-repull" if standing else "initialized")
+
+
+def apply_read_layer_or_refuse(db) -> None:
+    """The initialization's read-layer step, with its
+    one named refusal. The read layer is part of the
+    initialization, not a later act (GR #1769): the
+    prepared presentation state is what the serve's
+    state poll answers from, so the setup act stands it
+    before any serve starts; applying it is idempotent
+    in domainread's own form (views replaced,
+    materialized views created once and refreshed, the
+    refresh recorded).
+
+    The refusal: a database a journal has opened
+    carries the journal's projection standing as tables
+    under the read layer's own view names — the two
+    layers claim the same names in one schema, the
+    collision GR #1769's cutover found — and the read
+    layer cannot stand over them. That state is met in
+    plain words, never as the driver's raw error: the
+    domain layer's home is a database the journal does
+    not stand in, as the cutover left the live
+    deployment's. The schema and any population already
+    landed stand landed; the act completes on the
+    domain layer's own database."""
+    from .. import domainread
+
+    try:
+        domainread.apply_read_layer(db)
+    except Exception as exc:
+        import psycopg
+
+        if isinstance(exc, psycopg.errors.WrongObjectType):
+            raise DomainInitError(
+                "the read layer cannot stand on this database: "
+                f"{exc} — a journal has opened this database and "
+                "its projection stands under the read layer's "
+                "names (the two layers claim the same names in "
+                "one schema, GR #1769). The domain layer's home "
+                "is a database the journal does not stand in; "
+                "the schema and any population above stand "
+                "landed, and this act completes on the domain "
+                "layer's own database.") from exc
+        raise

@@ -2,7 +2,7 @@
 
 A worker that hits something it cannot understand to
 continue does not despawn: it asks. The relay stands
-in `domainrelay.py` on the domain layer's machinery —
+in `domainrelay/` on the domain layer's machinery —
 `relay_entries`, one row per exchange, and the asking
 worker's flag, `workers.direction_relay_id`, null at
 rest. The parked state derives from the flag standing

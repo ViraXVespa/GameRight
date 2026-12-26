@@ -4,7 +4,7 @@ runtime adapter seated in #966, plus the two item-4 cases the
 interim adapter could not derive, stated on #968's face
 before they were written.
 
-The adapter of record is ``runtimeadapter.py``. This file landed
+The adapter of record is ``runtimeadapter/``. This file landed
 with it under issue #1018, from PR #972's preserved branch: the
 interim deriver in ``adapters.py`` retired onto the module in
 the same landing, so the two interim-gap tests the branch

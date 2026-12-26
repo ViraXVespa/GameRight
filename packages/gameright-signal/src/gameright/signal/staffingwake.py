@@ -37,7 +37,7 @@ The feeds, as they stand:
   its wake routes to the fallback desk, named unattributed in
   its refs and its summary.
 - **A worker-set divergence flag** wakes its desk. The kind
-  agreement with GR #1285 stands in `workerset.py`'s own words
+  agreement with GR #1285 stands in `workerset/`'s own words
   — the flags share the one `triage.flagged` family with the
   board flags "so the staffing consumer (issue #1309)
   subscribes to one vocabulary" — and the discriminator is the
