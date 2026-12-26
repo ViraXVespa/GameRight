@@ -11,7 +11,14 @@ DOCS_SIZE_BYTES = 8_000
 
 
 # Doc folders whose size is not the sweep's business (demo: SIZE_SKIP).
-DOC_SKIP_PREFIXES = ("design/changelog/", "design/refs/", "design/tasks/")
+DOC_SKIP_PREFIXES = (
+    "design/changelog/",
+    "design/refs/",
+    "design/tasks/",
+    "state/benchmarks/fixtures/",
+    "state/benchmarks/subjects/",
+    "state/benchmarks/work/",
+)
 
 
 def _doc_files(root: Path) -> list[Path]:

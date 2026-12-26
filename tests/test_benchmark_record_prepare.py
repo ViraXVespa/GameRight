@@ -1,7 +1,7 @@
 from benchmarkrecordkit import *  # noqa: F401,F403
 from benchmarkrecordkit import _evidence_json, _load_record, _run_argv, _setup_argv  # noqa: F401
 
-RUNNER_PY = ROOT / "benchmarks" / "runner" / "runner.py"
+RUNNER_PY = ROOT / "state" / "benchmarks" / "runner" / "runner.py"
 
 
 def _load_runner():
@@ -24,7 +24,7 @@ class BenchmarkRunnerWorkRootTests(unittest.TestCase):
     def test_default_work_root_is_under_the_repo_root(self):
         with mock.patch.dict(os.environ, {}, clear=True):
             root = self.runner.default_work_root()
-        self.assertEqual(root, ROOT / "benchmarks" / "work")
+        self.assertEqual(root, ROOT / "state" / "benchmarks" / "work")
 
     def test_env_override_wins(self):
         with mock.patch.dict(os.environ,

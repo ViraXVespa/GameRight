@@ -72,7 +72,7 @@ no_tests:
   - state/benchmarks/results/
   - "design/*-baseline.json"
   - site/
-  - benchmarks/
+  - state/benchmarks/
   - examples/
   - .apt-cache/
 

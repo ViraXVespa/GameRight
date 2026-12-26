@@ -13,7 +13,6 @@
 excludes = [
   "state/baseline-records/*",
   "CHANGELOG.md",
-  "benchmarks/*",
   "state/benchmarks/*",
   "generated/*",
   "_logs/*",

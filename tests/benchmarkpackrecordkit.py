@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-PACKRECORD_PY = ROOT / "benchmarks" / "runner" / "packrecord.py"
+PACKRECORD_PY = ROOT / "state" / "benchmarks" / "runner" / "packrecord.py"
 
 
 def _load_module():

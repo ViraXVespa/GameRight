@@ -46,5 +46,7 @@ Each system has one flat facade door `design/<system>.md` and flat single-concer
 | `imglib.key` plate helper tuned constants (record) | `img-keyer-plate-constants.md` |
 | GameRight ↔ DepthDriver coupling instantiation (record) | `coupling.md` |
 | Test-ratio target and righting course (record) | `test-ratio.md` |
+| Splitting/extracting/relocating Python modules (recipe) | `refactor.md` |
+| Refolding or splitting design docs into `design/` (recipe) | `doc-refactor.md` |
 
 Remaining package/subsystem families still in `docs/` are being refolded into `design/` against the `signal.md` specimen (GR #2066, #2055).

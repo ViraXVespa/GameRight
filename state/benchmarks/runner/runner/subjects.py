@@ -66,7 +66,7 @@ def default_work_root() -> Path:
         return Path(env).expanduser()
     # The repo root is three levels up from this file
     # (benchmarks/runner/runner.py); the work area lives under it.
-    return Path(__file__).resolve().parents[3] / "benchmarks" / "work"
+    return Path(__file__).resolve().parents[2] / "work"
 
 
 def fail(msg: str) -> int:

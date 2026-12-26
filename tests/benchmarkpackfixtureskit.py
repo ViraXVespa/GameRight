@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-PACKS_DIR = ROOT / "benchmarks" / "fixtures" / "packs"
+PACKS_DIR = ROOT / "state" / "benchmarks" / "fixtures" / "packs"
 
 
 def _load_builder(name: str):

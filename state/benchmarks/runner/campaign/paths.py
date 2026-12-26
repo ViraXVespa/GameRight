@@ -13,7 +13,7 @@ _RUNNER_DIR = Path(__file__).resolve().parent.parent
 _BENCH_DIR = _RUNNER_DIR.parent
 
 
-_REPO_ROOT = _BENCH_DIR.parent
+_REPO_ROOT = _BENCH_DIR.parent.parent
 
 
 for _p in (str(_RUNNER_DIR), str(_BENCH_DIR)):

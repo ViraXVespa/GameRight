@@ -35,7 +35,7 @@ def _prompt_sha256(declaration: dict, subject: str, prompt: str):
     named = declaration.get("prompt_sha256")
     if isinstance(named, dict) and named.get(prompt):
         return named[prompt], None
-    path = (_REPO_ROOT / "benchmarks" / "subjects" / subject
+    path = (_REPO_ROOT / "state" / "benchmarks" / "subjects" / subject
             / f"job-prompt-{prompt}.txt")
     if path.is_file():
         return hashlib.sha256(path.read_bytes()).hexdigest(), None

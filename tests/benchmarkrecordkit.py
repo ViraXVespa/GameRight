@@ -42,7 +42,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-RECORD_PY = ROOT / "benchmarks" / "runner" / "record.py"
+RECORD_PY = ROOT / "state" / "benchmarks" / "runner" / "record.py"
 
 
 def _load_record():

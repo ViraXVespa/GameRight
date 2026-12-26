@@ -51,7 +51,7 @@ def _forbidden_targets(staged_root: Path, declaration: dict,
     for src in sorted(_RUNNER_DIR.glob("*.py")):
         add("sources", f"the benchmark runner source {src.name}",
             src)
-    subject_dir = _REPO_ROOT / "benchmarks" / "subjects" / subject
+    subject_dir = _REPO_ROOT / "state" / "benchmarks" / "subjects" / subject
     for name in ("job-prompt-a.txt", "job-prompt-b.txt", "job.md"):
         add("sources", f"the subject's prompt source {name}",
             subject_dir / name)

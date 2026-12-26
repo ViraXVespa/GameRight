@@ -30,7 +30,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE_DIR = ROOT / "benchmarks" / "fixtures" / "packs" / "landing"
+FIXTURE_DIR = ROOT / "state" / "benchmarks" / "fixtures" / "packs" / "landing"
 BUILDER_PY = FIXTURE_DIR / "build_fixture.py"
 
 

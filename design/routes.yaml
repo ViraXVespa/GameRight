@@ -68,7 +68,7 @@ file_components:
 # benchmark subject trees and the sample project. script-cap
 # acquits those files of the stray rule only; its size cap and
 # duplicate-basename rule still judge them.
-stray_ok: [benchmarks, examples]
+stray_ok: [state/benchmarks, examples]
 
 # boot: an agent session on this repo opens at the agents
 # file — AGENTS.md, the chain's first link and its front
@@ -486,6 +486,11 @@ worker_jobs:
 # gates: the standing charters a session runs under — the
 # maintenance charter, whose job table stands in the
 # worker_jobs section above.
+# recipes: standing refactor and doc-refactor recipes.
+recipes:
+  refactor: design/refactor.md
+  doc_refactor: design/doc-refactor.md
+
 # skills: on-disk repo skills for Local / Build sessions (not the Grok Bot private library).
 skills:
   pc_offload: .grok/skills/pc-offload/SKILL.md

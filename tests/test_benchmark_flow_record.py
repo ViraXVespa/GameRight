@@ -26,11 +26,11 @@ from pathlib import Path
 # The recorder is split into benchmarks/runner/flowrecord/ (issue #1942);
 # main reads RESULTS from its rows piece, which the tests redirect.
 import sys  # noqa: E402
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks" / "runner"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "state" / "benchmarks" / "runner"))
 from flowrecord import rows as _rows  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-FLOWRECORD_PY = ROOT / "benchmarks" / "runner" / "flowrecord.py"
+FLOWRECORD_PY = ROOT / "state" / "benchmarks" / "runner" / "flowrecord.py"
 
 PIPELINE = {
     "gather": {"enabled": True, "impl": "assembly",

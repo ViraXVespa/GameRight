@@ -35,7 +35,7 @@ class RowDerivationTests(CampaignFixture):
         self.assertEqual(plain["gameright_version"], "0.3.0")
         self.assertEqual(plain["env_godot"], "4.7.2.stable.test")
         canonical = hashlib.sha256(
-            (ROOT / "benchmarks" / "subjects" / "open-rpg-guard"
+            (ROOT / "state" / "benchmarks" / "subjects" / "open-rpg-guard"
              / "job-prompt-a.txt").read_bytes()).hexdigest()
         self.assertEqual(plain["prompt_sha256"], canonical)
         with_arm = by_arm["with-simple"]

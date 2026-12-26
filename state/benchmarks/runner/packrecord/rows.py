@@ -5,7 +5,7 @@ from datetime import date as date_cls
 from pathlib import Path
 
 
-RESULTS = Path(__file__).resolve().parents[3] / "state" / "benchmarks" / "results"
+RESULTS = Path(__file__).resolve().parents[2] / "results"
 
 
 ROWS_FILE = "packs.jsonl"

@@ -16,7 +16,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "benchmarks" / "token_usage.py"
+SCRIPT = ROOT / "state" / "benchmarks" / "token_usage.py"
 
 
 def _load():
