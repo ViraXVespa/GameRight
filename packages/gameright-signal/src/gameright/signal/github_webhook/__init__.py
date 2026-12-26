@@ -44,10 +44,10 @@ record is not a broadcast: it routes nowhere, and it
 stands whether or not a wake stands beside it — the
 holder gate governs the addressing, never the fact.
 
-Split from githubadapter.py at the file cap: webhook intake,
+Split from githubadapter/ at the file cap: webhook intake,
 poll differ, and live source are the module's three named
 joints. The comment derivation both paths share stays in
-githubadapter.py, where the poll path also consumes it.
+githubadapter/, where the poll path also consumes it.
 """
 from __future__ import annotations
 from .checks import (

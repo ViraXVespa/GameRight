@@ -12,7 +12,7 @@ call."
 
 So the fold that assembles the state does not run in the
 publisher over event slices. It stands here, with the
-journal's Postgres backend (journal_postgres.py applies this
+journal's Postgres backend (journal_postgres/ applies this
 schema when the store opens — the deployment's standing form
 for schema: CREATE ... IF NOT EXISTS / CREATE OR REPLACE,
 idempotent at open, versioned with the package):

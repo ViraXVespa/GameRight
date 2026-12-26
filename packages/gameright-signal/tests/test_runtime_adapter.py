@@ -2,7 +2,7 @@
 seam, the emission-log intake, and the observed cross-check —
 including the two derivations the spine's interim adapter did
 not carry (the observed finish and the vanished worker), which
-the adapter of record in ``runtimeadapter.py`` states.
+the adapter of record in ``runtimeadapter/`` states.
 
 This file landed with the adapter under #1018, from PR #967's
 preserved branch, conformed to the spine as it now stands (the

@@ -3,7 +3,7 @@
 The domain tables stand populated at a signal server's
 initialization by the one act the GitHub boundary law
 reserves for bulk questions: the corpus pull
-(`domaininit.py`). One pass over two paginated
+(`domaininit/`). One pass over two paginated
 endpoints — the repository's issues in all states, pull
 requests among them, and its issue comments whole — and
 the repository's design documents beside them (GR

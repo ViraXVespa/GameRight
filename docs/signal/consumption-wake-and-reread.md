@@ -90,7 +90,7 @@ and the layer derives its grouping view from that
 record in the chain's standing one-way form
 (`standing_groupings` in the read layer;
 `staged_grouping` and `assign_grouping_in` in
-`domainassign.py`). One source of truth, per her
+`domainassign/`). One source of truth, per her
 ruling on the revision: no grouping is authored in
 the layer, and no loose card is drawn — the draw
 takes the first grouping standing for the desk in the

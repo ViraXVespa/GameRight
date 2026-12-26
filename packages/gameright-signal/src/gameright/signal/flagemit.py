@@ -48,7 +48,7 @@ The stated form:
   governs re-posting on faces; the latch governs emission,
   and the two read the same plan.
 - **Emission is an act of the apply run.** Compute and apply
-  stand separate, as ``boardstate.py`` states them: a report
+  stand separate, as ``boardstate/`` states them: a report
   run raises nothing anywhere — not on faces, not in the
   journal. The command appends and routes only under
   ``--apply`` with a journal named.
