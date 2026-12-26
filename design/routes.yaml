@@ -486,6 +486,12 @@ worker_jobs:
 # gates: the standing charters a session runs under — the
 # maintenance charter, whose job table stands in the
 # worker_jobs section above.
+# skills: on-disk repo skills for Local / Build sessions (not the Grok Bot private library).
+skills:
+  pc_offload: .grok/skills/pc-offload/SKILL.md
+  list_xref: .grok/skills/list-xref/SKILL.md
+  show_func: .grok/skills/show-func/SKILL.md
+
 gates:
   refactorer:
     file: protocol/refactorer.md
