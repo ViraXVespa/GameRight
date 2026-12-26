@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/routestanding.py"
+  },
+  "after": [
+    "1661499b119ed616de17e5898866d0c963f1aafee54d6c65a06e8ac0aeeb53db"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/routestanding.py",
+    "bytes": 12704,
+    "raises": [
+      {
+        "from": null,
+        "to": 12704,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

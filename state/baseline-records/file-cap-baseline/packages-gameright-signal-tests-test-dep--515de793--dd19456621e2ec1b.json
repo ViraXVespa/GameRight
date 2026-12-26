@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_departure.py"
+  },
+  "after": [
+    "9b251f6765aa29314ef2115a5a5fbc24f1fd3b81a1591e4c7467da7f02cfcf5a",
+    "ba3643456667bac4e9cd3b5eac06eb4b23b33ab9bf9ca586ca4be2e082ef105d"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_departure.py",
+    "bytes": 10760,
+    "raises": [
+      {
+        "from": null,
+        "to": 10760,
+        "reason": "Add Python AST outline/split helper and tighten oversized-files skill (Refs #1942)",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 10760,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

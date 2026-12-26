@@ -1,0 +1,29 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/cideviations.py"
+  },
+  "after": [
+    "b8ea1593588f3fd90c0821b82674978fe8310eaffcfd8fb8a81f88bbee3435c9",
+    "dcda624de4ac3978605c7c4985632cd12fc88587d3bbab67cb172be6446748bf"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/cideviations.py",
+    "bytes": 33694,
+    "raises": [
+      {
+        "from": null,
+        "to": 33694,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": null,
+        "to": 33694,
+        "reason": "Add Python AST outline/split helper and tighten oversized-files skill (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

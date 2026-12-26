@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_statefold.py"
+  },
+  "after": [
+    "095e76f92ab991258fb6c1db23e5cec0f518b2416d99b9b135ec784e871bfa8f"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_statefold.py",
+    "bytes": 54968,
+    "raises": [
+      {
+        "from": null,
+        "to": 54968,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

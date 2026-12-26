@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_grokdriver.py"
+  },
+  "after": [
+    "e81c98d50ec5868db656d597adb9f55b2b7c7a804f7fec0cdc98bfd6625c6933"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_grokdriver.py",
+    "bytes": 16808,
+    "raises": [
+      {
+        "from": null,
+        "to": 16808,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_gpuaccount.py"
+  },
+  "after": [
+    "48a6d205ba51f579df0d418fcc291221f10763f8ccb0f86a38e590ce06d436e6"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_gpuaccount.py",
+    "bytes": 14685,
+    "raises": [
+      {
+        "from": null,
+        "to": 14685,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_readonly.py"
+  },
+  "after": [
+    "dc48ea457c52a5231c84cd19b43eb16dd94c3988fe19308a23f3a893b952fac7"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_readonly.py",
+    "bytes": 19748,
+    "raises": [
+      {
+        "from": null,
+        "to": 19684,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": 19684,
+        "to": 19748,
+        "reason": "Re-derive baselines after #1999 merge and pysplit docs",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

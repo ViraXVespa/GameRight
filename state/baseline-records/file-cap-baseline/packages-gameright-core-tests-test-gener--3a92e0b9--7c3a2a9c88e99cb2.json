@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_generateall.py"
+  },
+  "after": [
+    "38d6ea8d3db9c1011d6b128ba8097711a58b4959f6248125416bdabe621ae772"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_generateall.py",
+    "bytes": 22260,
+    "raises": [
+      {
+        "from": null,
+        "to": 22260,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
