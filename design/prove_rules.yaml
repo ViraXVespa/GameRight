@@ -216,6 +216,7 @@ checks:
       - "state/benchmarks/README.md|PACKS-SUMMARY.md"
       - "state/benchmarks/README.md|SKILLS-SUMMARY.md"
       - "state/benchmarks/README.md|SUMMARY.md"
+      - "packages/gameright-signal/tests/corpus_fixture.json|githubadapter.py"
       - "benchmarks/runner/flowrecord.py|FLOW-SUMMARY.md"
       - "benchmarks/runner/packrecord.py|PACKS-SUMMARY.md"
       - "benchmarks/runner/proverecord.py|PROVE-SUMMARY.md"
