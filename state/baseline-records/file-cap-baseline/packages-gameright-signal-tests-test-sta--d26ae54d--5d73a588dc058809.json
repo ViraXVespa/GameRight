@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_staffing.py"
+  },
+  "after": [
+    "ab344c56b6fe242c50c8e9f1a9c2ae63be6e113bba0ad440594dbecc517fd966"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_staffing.py",
+    "bytes": 19055,
+    "raises": [
+      {
+        "from": null,
+        "to": 19055,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

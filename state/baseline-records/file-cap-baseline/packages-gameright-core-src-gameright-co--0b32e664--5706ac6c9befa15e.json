@@ -1,0 +1,23 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/readonly.py"
+  },
+  "after": [
+    "1d8ae2a21a538f43c4b70b57b72e8c105e30c0e0bcef80661d7622d85f43225f",
+    "9853e2b97730a2dbc107317ff6a7a0bf01741ad67512d1944ec9467bd534bac4"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/readonly.py",
+    "bytes": 24472,
+    "raises": [
+      {
+        "from": null,
+        "to": 24472,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

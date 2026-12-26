@@ -58,7 +58,7 @@ class RecordSchemaTests(unittest.TestCase):
             from gameright.core import skillsettings
 
             bundled = (
-                Path(flowsteps.__file__).parent / "data" / "skills"
+                Path(flowsteps.__file__).parent.parent / "data" / "skills"
                 / "flow-understand.md"
             ).read_text(encoding="utf-8-sig")
             expected, _applied = skillsettings.render_text(

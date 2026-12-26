@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_grokdriver.py"
+  },
+  "after": [
+    "d026703f599a74241a4fe4fbdd452c530a6fe8f2418b8548cec1a3a93b6545cb"
+  ],
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_grokdriver.py",
+    "bytes": 16808,
+    "raises": [
+      {
+        "from": null,
+        "to": 16808,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "4b6963b43e63d75f4a226aee3dc7422b5ffec80585d62068df7ff0da30173c6b"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 6047037,
+    "raises": [
+      {
+        "from": null,
+        "to": 5988289,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": 5988289,
+        "to": 6047037,
+        "reason": "Split remaining 31 core/src modules under 10KB (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

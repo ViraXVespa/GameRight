@@ -41,7 +41,7 @@ into a target tree:
 - the agent routes and profiles the run is given
   (``--route`` / ``--agent``, issue #557 slice S2): one
   ``protocol/route-<route>.md`` per declared route, rendered
-  from the route model (routegen.py) in generic capability
+  from the route model (routegen/) in generic capability
   language; per profile, its incorporation files (a frame at
   each declared path) and its human-side setup doc,
   ``protocol/agent-<name>-setup.md`` — or, for a profile
@@ -49,7 +49,7 @@ into a target tree:
   doc ``protocol/operator-<name>.md`` in operator voice;
   the routes and profiles are recorded under the boot
   section of ``design/routes.yaml``, the one declaration
-  home the readers (routedecl.py) validate;
+  home the readers (routedecl/) validate;
 - the usage scenario the run is given (``--scenario``,
   issue #556): one of the profiles docs/setup.md states
   (``shared`` — several people and agents work in the repo
@@ -60,7 +60,7 @@ into a target tree:
   the coordination layer's deliberate skips, and the
   profile is recorded in ``SETUP_NOTES.md`` as data — a
   machine-kept block between the ``gameright-scenario``
-  markers (scenarioprofile.py) that ``setup proof``'s
+  markers (scenarioprofile/) that ``setup proof``'s
   closing set and ``setup ci``'s check set read back. A
   recorded profile supplies the run's defaults until a
   run names another; naming another is the profile

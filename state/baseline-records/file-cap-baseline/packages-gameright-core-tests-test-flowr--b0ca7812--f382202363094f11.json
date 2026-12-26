@@ -1,0 +1,28 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/tests/test_flowrun.py"
+  },
+  "after": [
+    "f443b0a502007410ead50a7e5a1c69f47d143307ed549f3a8a2f3267debd7c2e"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_flowrun.py",
+    "bytes": 26743,
+    "raises": [
+      {
+        "from": null,
+        "to": 26715,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      },
+      {
+        "from": 26715,
+        "to": 26743,
+        "reason": "Split remaining 31 core/src modules under 10KB (Refs #1942)",
+        "issue": "#1942"
+      }
+    ]
+  }
+}

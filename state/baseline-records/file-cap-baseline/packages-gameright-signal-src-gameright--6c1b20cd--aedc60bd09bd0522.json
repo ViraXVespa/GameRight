@@ -1,0 +1,12 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "remove",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/router.py"
+  },
+  "after": [
+    "2c24e336c1c32f1dfca8c5cf559e6c69f29dd469b5126f7b9f89d8ab923a8571",
+    "8d1bfc584738dad38c183f7f89bd70e6a22e0156c8ddc4838767d5600be2c6c2"
+  ],
+  "entry": null
+}
