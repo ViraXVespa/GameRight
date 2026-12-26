@@ -1,0 +1,22 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "restate",
+  "key": {
+    "path": "packages/gameright-core/tests/test_setuproof.py"
+  },
+  "after": [
+    "20231c0d4ec2bd87e0863b1daeaeff3dfb061159ecaa98d10f76e5979efedacb"
+  ],
+  "entry": {
+    "path": "packages/gameright-core/tests/test_setuproof.py",
+    "bytes": 24571,
+    "raises": [
+      {
+        "from": null,
+        "to": 24571,
+        "reason": "Split remaining signal source modules under 10KB and resolve main baseline fork",
+        "issue": "#1942"
+      }
+    ]
+  }
+}
