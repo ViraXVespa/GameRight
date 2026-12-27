@@ -182,6 +182,19 @@ def run_shards(
         if idx in stopped:
             text += (f"\nthe shard's run exceeded {timeout}s and "
                      "was stopped.\n")
+        # The replay this function promises (a sharded suite
+        # reports as a whole one does): under the details form
+        # (issue #2107) a child holds its failure summary back
+        # from its own stream when a summary target is named —
+        # and this function's per-shard staging file is always
+        # named — so the staged summary is replayed into the
+        # shard's text here, once, when the stream lacks it.
+        staged = tmp / f"sum-{idx}.txt"
+        if staged.is_file():
+            summary = staged.read_text(
+                encoding="utf-8", errors="replace")
+            if summary.strip() and summary.strip() not in text:
+                text += summary
         texts.append(text)
         _append_file(tmp / f"sum-{idx}.txt",
                      environ.get("GAMERIGHT_FAILURE_SUMMARY"))
