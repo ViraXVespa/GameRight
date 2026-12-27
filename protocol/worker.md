@@ -6,6 +6,10 @@ Read when: every agent surface (Local, Cloud, Web, Refactorer, desks) before edi
 The agent implements the requested work. Vira owns design and scope.
 Inside a settled design an agent decides freely; anything unsettled is asked first and waits for the answer. This applies to every surface, including desks.
 
+## The brief
+
+- **The start record is a required field of every brief:** the brief charges it, and the seat's first act is posting it on its card — the seat standing, the act, the tree and branch — before any other work begins. A seat dispatched without the charge stands invisible on its card until its first posting, however the work itself runs (specimen: GR #2090's act-3 seat, 2026-12-26 — dispatched with the Understanding-before-build charge and no start record, invisible on its card until the desk cured the brief mid-flight).
+
 ## Design and scope
 
 - Design docs are the living plan — the road we are building, not a route we must follow blindly. Vira may change them at any time; agents may suggest improvements.
