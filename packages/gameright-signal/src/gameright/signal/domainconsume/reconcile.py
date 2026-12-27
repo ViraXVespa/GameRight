@@ -66,12 +66,18 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
     act stands in the finish path. And the pass fires
     the standing conditions the read layer derives
     (heavy-job-overrun, census-disagreement,
-    quiet-seat-residue) to main through the wake
-    fabric: one wake row per standing instance, keyed
-    by the condition, its subject, and the moment the
-    ground dates from, so a condition that stands
-    across many passes fires once and a condition that
-    clears and stands again fires again. The census
+    quiet-seat-residue, stale-course) to main through
+    the wake fabric: one wake row per standing
+    instance, keyed by the condition, its subject, and
+    the moment the ground dates from, so a condition
+    that stands across many passes fires once and a
+    condition that clears and stands again fires
+    again. The stale-course firing (GR #1976) is the
+    set's first PR-side member: the wake names the
+    pull request, and the standing course consumer —
+    a deployment runner holding a checkout — is its
+    act; the pass itself holds no tree and cranks
+    nothing. The census
     condition's count form is evaluated here rather
     than in the view, which stands before the prepared
     panels it would count. Silence is the default: a
@@ -103,9 +109,10 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
         result.corrections.append(correction)
 
 
-    #: The conditions the pass fires (GR #1945–#1947):
-    #: the read layer derives them; the pass carries
-    #: each standing instance to main through the wake
+    #: The conditions the pass fires (GR #1945–#1947;
+    #: stale-course joins them by GR #1976): the read
+    #: layer derives them; the pass carries each
+    #: standing instance to main through the wake
     #: fabric, once. GR #1948's generated-class
     #: condition stands retired by GR #1929's landing
     #: and is not among them.
@@ -113,6 +120,7 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
         "heavy-job-overrun",
         "census-disagreement",
         "quiet-seat-residue",
+        "stale-course",
     )
 
 
