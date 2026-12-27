@@ -93,9 +93,10 @@ class _Acting:
 
 
 AUTHOR = "ViraXVespa"
+OWN_DESK = "Grok Build"
 
 
-def _delivery(row_id, *, desk=AUTHOR):
+def _delivery(row_id, *, desk=OWN_DESK):
     return {
         "id": row_id, "desk": desk, "kind": "board.claim",
         "summary": "GameRight#2256: the desk's next worker",
@@ -151,13 +152,15 @@ class GrokMonitorTests(unittest.TestCase):
 
 class GrokEgressTests(unittest.TestCase):
 
-    def _egress(self, rows, deliver, wakes=(), scope=None):
+    def _egress(self, rows, deliver, wakes=(), scope=None,
+                route="desk", desk=OWN_DESK):
         if scope is None:
             scope = ({"worker": "grok-child",
                       "issue_ref": "GameRight#2256"},)
         return GrokBuildEgress(
             _Listen(), _Acting(rows, wakes, scope),
-            desk=AUTHOR, purview="Grok Build", deliver=deliver)
+            desk=desk, purview="Grok Build", deliver=deliver,
+            route=route)
 
     def test_the_consumer_listens_on_the_domain_and_wake_channels(self):
         self.assertEqual(
@@ -175,7 +178,7 @@ class GrokEgressTests(unittest.TestCase):
             egress._act([
                 Notice("gameright_domain", {
                     "table": "deliveries", "id": 7,
-                    "key": AUTHOR}),
+                    "key": OWN_DESK}),
             ], [])
         self.assertEqual(egress.db.executed, [])
 
@@ -184,7 +187,7 @@ class GrokEgressTests(unittest.TestCase):
         egress = self._egress([_delivery(7), _delivery(8)], taken.append)
         result = egress._act([
             Notice("gameright_domain", {
-                "table": "deliveries", "id": 7, "key": AUTHOR}),
+                "table": "deliveries", "id": 7, "key": OWN_DESK}),
         ], [])
         self.assertEqual([item.id for item in result.handed], [7, 8])
         self.assertTrue(all(isinstance(item, DeskWork)
@@ -202,7 +205,7 @@ class GrokEgressTests(unittest.TestCase):
         egress = self._egress([_delivery(7)], None)
         result = egress._act([
             Notice("gameright_domain", {
-                "table": "deliveries", "id": 7, "key": AUTHOR}),
+                "table": "deliveries", "id": 7, "key": OWN_DESK}),
         ], [])
         self.assertEqual(result.handed, [])
         self.assertEqual(egress.db.executed, [])
@@ -212,12 +215,13 @@ class GrokEgressTests(unittest.TestCase):
         egress = self._egress(
             [], taken.append, wakes=[_wake(415)],
             scope=({"worker": "grok-child",
-                    "issue_ref": "GameRight#2257"},))
+                    "issue_ref": "GameRight#2257"},),
+            route="exception")
         notice = Notice("gameright_wake", {"id": 415, "key": "outside"})
         result = egress._act([notice], [])
         self.assertEqual([item.id for item in result.handed], [415])
         self.assertEqual(result.handed[0].table, "wake_entries")
-        self.assertEqual(result.handed[0].desk, AUTHOR)
+        self.assertEqual(result.handed[0].desk, OWN_DESK)
         self.assertEqual(taken[0].refs["pr_ref"], "GameRight#2257")
         self.assertEqual(egress.db.executed, [])
         again = egress._act([notice], [])
@@ -229,13 +233,32 @@ class GrokEgressTests(unittest.TestCase):
                   "issue_ref": "GameRight#1"},)
         egress = self._egress(
             [_delivery(7)], taken.append, wakes=[_wake(415)],
-            scope=scope)
+            scope=scope, route="exception")
         result = egress._act([
             Notice("gameright_wake", {"id": 415, "key": "outside"}),
         ], [])
         self.assertEqual(result.handed, [])
         self.assertEqual(taken, [])
         self.assertEqual(egress.db.executed, [])
+
+    def test_the_owner_and_the_router_are_not_desks(self):
+        for name in (AUTHOR, "main", "Muse"):
+            with self.assertRaises(ValueError):
+                self._egress([], None, desk=name)
+
+    def test_a_desk_delivery_is_handed_without_a_purview_gate(self):
+        taken = []
+        egress = self._egress(
+            [_delivery(7)], taken.append,
+            scope=({"worker": "grok-child",
+                    "issue_ref": "GameRight#1"},))
+        result = egress._act([
+            Notice("gameright_domain", {
+                "table": "deliveries", "id": 7,
+                "key": OWN_DESK}),
+        ], [])
+        self.assertEqual([item.id for item in result.handed], [7])
+        self.assertEqual(taken[0].desk, OWN_DESK)
 
 
 if __name__ == "__main__":

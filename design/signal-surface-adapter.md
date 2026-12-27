@@ -165,9 +165,14 @@ its own. A flag outside the standing purview does not
 rise from the wrong surface: it routes to the owning
 surface. The surface she is on is the router; a cloud
 seat routes only while she directs through it. The
-egress this record stands (GR #2256) reads its own
-purview as the workers and cards in its own surface
-observations. A wider mode is not a second read here.
+egress this record stands (GR #2256) has two routes.
+The desk route reads the deliveries addressed to this
+surface's own desk, Grok Build, or to a layer desk it
+is sitting: GameRight, DepthDriver, WhatDwellsBelow.
+Main routes, and the owner is not a desk. The
+exception route reads the wakes addressed to the owner
+by name, and its purview is the workers and cards in
+this surface's own observations.
 
 The first driver set is Muse's (`musedriver`): its
 ingestion driver reads new transcript lines past a
