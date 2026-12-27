@@ -20,6 +20,10 @@ Inside a settled design an agent decides freely; anything unsettled is asked fir
 - Implement the systems the task names. Do not add unasked systems or scaffolding; suggest them in a question.
 - Coverage fills gaps in the live tree; it is never license to delete and rebuild. A behavior change outside the task is a proposal, not an edit.
 
+## Designing a protocol
+
+- **Read `protocol/efficiency.md` before drafting one.** A protocol is designed against its laws and checked against them before it settles; a protocol that breaks one is not finished, however well it describes the work.
+
 ## Proof rules (every surface)
 
 - **No silent fallback:** a missing or invalid required asset fails loudly; a fallback needs {{owner}}'s OK.
