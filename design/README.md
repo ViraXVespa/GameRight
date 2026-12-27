@@ -47,6 +47,10 @@ Each system has one flat facade door `design/<system>.md` and flat single-concer
 | GameRight ↔ DepthDriver coupling instantiation (record) | `coupling.md` |
 | Test-ratio target and righting course (record) | `test-ratio.md` |
 | Prove selection — what a change must prove, where it runs, budgets, repetition | `prove-selection.md` |
+| The Godot toolsets — the shot protocol, runtime gates, lint writers, the godot-qa kit | `godot.md` |
+| The media toolset — clip and compose, the panel-book line, the verification group | `media.md` |
+| The look group — the read-only lookup surface and its context packet | `look.md` |
+| The img toolset and imglib beyond the keyer — geometry, colour, programmatic eyes | `img.md` |
 | Splitting/extracting/relocating Python modules (recipe) | `refactor.md` |
 | Refolding or splitting design docs into `design/` (recipe) | `doc-refactor.md` |
 
