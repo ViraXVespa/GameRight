@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/changelog/entry_mode.py"
+  },
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/changelog/entry_mode.py",
+    "bytes": 10723,
+    "raises": [
+      {
+        "from": 10589,
+        "to": 10723,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      }
+    ]
+  }
+}
