@@ -175,6 +175,7 @@ indexes:
   setup: design/setup.md
   setup-starter-and-standup: design/setup-starter-and-standup.md
   setup-scenarios-and-ci: design/setup-scenarios-and-ci.md
+  one-breath-loop: design/one-breath-loop.md
 
 # doors: one per manual in docs/ — the manual is the room the
 # README's table opens onto, and the door is how the tools name
@@ -329,6 +330,7 @@ doors:
       livestream-mode: design/signal-livestream-mode.md
       merge-regen: design/signal-merge-event-regeneration.md
       open-questions-of-the-locked-design: design/signal-open-questions-of-the-locked-design.md
+      open-texture-of-the-locked-design: design/signal-open-texture-of-the-locked-design.md
       panel-system: design/signal-panel-system.md
       adapters: design/signal-pieces-adapters-and-runtime.md
       pieces-flag-stop-gpu-and-review: design/signal-pieces-flag-stop-gpu-and-review.md
@@ -347,6 +349,7 @@ doors:
       shadow-discipline: design/signal-shadow-discipline.md
       page: design/signal-standing-state.md
       page-part2: design/signal-standing-state-part2.md
+      surface-registration: design/signal-surface-registration.md
       surface-adapter: design/signal-surface-adapter.md
       surface-realizer: design/signal-surface-realizer.md
       trigger-census: design/signal-trigger-census.md

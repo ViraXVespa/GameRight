@@ -4,7 +4,16 @@ Status: current plan
 Read when: signal — The write side (GR #1765)
 
 The domain schema's tables stand written by the three
-ingress points and by nothing else (`domainwrite/`).
+ingress points and by nothing else (`domainwrite/`) —
+and the set stands held open by the Author's
+correction (2026-12-21): a writer tracing to none of
+the three may be an ingress the design lacks because
+it bridges a systemic limitation the design has not
+encountered yet, and the limitation gets named before
+anything is struck. The closed sentence states the
+standing set; it is not the whole of the record (the
+locked design's open texture carries the point, with
+deployment-update's missing ingress home beside it).
 A write is an ordinary INSERT or UPDATE on the table's
 natural key; there is no generic event row behind it.
 Each signal lands in its own transaction, and the
