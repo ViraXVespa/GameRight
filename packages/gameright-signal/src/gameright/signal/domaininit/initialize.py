@@ -2,8 +2,12 @@ from __future__ import annotations
 from .. import domainschema
 from ..githubadapter import AdapterConfig, parse_ts
 from .corpus import CorpusFetcher, DomainInitError
-from .pull import _iso, pull_corpus, read_watermark
-from .populate import gap_reconciliation, populate
+from .pull import (
+    _iso, pull_corpus, pull_undated, read_undated_numbers, read_watermark,
+)
+from .populate import (
+    complete_heal, gap_reconciliation, heal_reconciliation, populate,
+)
 from .manifest import manifest_for
 
 
@@ -42,7 +46,11 @@ def initialize(db, repo: str, fetcher: CorpusFetcher, *,
     repo are distinct and name themselves: ``catch_up``
     is the outage case in its watermark form (GR #1802)
     — the gap pull under the standing corpus's
-    watermark — and ``full`` is the full re-pull, the
+    watermark, carrying the undated heal beside it
+    (GR #1917): the rows standing without their
+    stamps are re-read by number in the same act,
+    the bound being unable to reach them — and
+    ``full`` is the full re-pull, the
     reconciliation of last resort, which lands the
     corpus whole. Returns the manifest (``act``:
     ``initialized``, ``caught-up``, ``full-repull``, or
@@ -82,13 +90,32 @@ def initialize(db, repo: str, fetcher: CorpusFetcher, *,
                 "its updated_at with it; the watermark stands "
                 "from that landing.")
         since = _iso(watermark)
+        # The undated heal's eligibility is read
+        # beside the watermark (GR #1917): the rows
+        # standing without their stamps, which no
+        # bound can reach — the bound asks for
+        # records by their true stamps, and a missing
+        # stamp is the one key it cannot match. The
+        # eligible records are re-read by number and
+        # land in the one populate, beside the gap's.
+        eligible = read_undated_numbers(db, repo)
         pull = pull_corpus(repo, fetcher, since=since)
+        gap_issues = pull["issues"]
+        heal_pull = pull_undated(repo, fetcher, eligible)
+        pull["issues"] = gap_issues + heal_pull["issues"]
+        pull["requests"] = pull["requests"] + heal_pull["requests"]
         counts = populate(db, repo, pull, config=config)
+        complete_heal(db, repo, heal_pull["issues"])
         return manifest_for(
-            repo, pull, counts, act="caught-up",
+            repo, {**pull, "issues": gap_issues}, counts,
+            act="caught-up",
             bound={"form": "watermark", "watermark": since,
                    "since": since},
-            gap=gap_reconciliation(db, repo, pull))
+            gap=gap_reconciliation(
+                db, repo, {**pull, "issues": gap_issues}),
+            heal=heal_reconciliation(
+                db, repo, eligible, heal_pull["absent"],
+                len(heal_pull["issues"])))
     pull = pull_corpus(repo, fetcher)
     counts = populate(db, repo, pull, config=config)
     return manifest_for(repo, pull, counts,

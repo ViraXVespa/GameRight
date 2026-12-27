@@ -126,6 +126,27 @@ class DbReadTests(unittest.TestCase):
             read_state(self.root)["default"]["acme/widgets"], T0,
         )
 
+    def test_routes_not_landed_fails_named(self):
+        def reader(_deployment, _repo):
+            records = _db_success_records()
+            records["documents"] = [
+                doc for doc in records["documents"]
+                if doc["path"] != "design/routes.yaml"
+            ]
+            return records
+
+        found, packet = self._run(reader)
+        self.assertEqual(found.status, "INFO")
+        rendered = "\n".join(found.lines)
+        self.assertIn("design/routes.yaml", rendered)
+        self.assertIn(
+            "has not landed in standing_status_documents", rendered,
+        )
+        self.assertEqual(packet["repos"][0]["read"], "failed")
+        self.assertEqual(
+            read_state(self.root)["default"]["acme/widgets"], T0,
+        )
+
     def test_the_read_choice_names_db(self):
         registry = Registry()
         definitions.register(registry)

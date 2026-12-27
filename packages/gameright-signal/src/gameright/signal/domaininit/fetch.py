@@ -171,6 +171,41 @@ class GhCorpusFetcher:
             ) from exc
         return {"body": body, "sha": str(blob.get("sha") or "")}
 
+    def fetch_issue(self, repo: str, number: int) -> dict | None:
+        """One corpus record by its number, through
+        the same standing access and the same UTF-8
+        decoding as the corpus reads (GR #1917): the
+        record the platform stands for the number, or
+        None where the platform positively states its
+        absence (HTTP 404 — a hard deletion, which
+        the heal counts and lands nothing for). Any
+        other refusal or failure raises, named — an
+        unread record is never silently an absent
+        one."""
+        endpoint = f"repos/{repo}/issues/{number}"
+        result = subprocess.run(
+            ["gh", "api", endpoint],
+            capture_output=True, text=True,
+            encoding="utf-8")
+        if result.returncode != 0:
+            if "404" in result.stderr:
+                return None
+            raise DomainInitError(
+                f"the read of {repo}'s record {number} was "
+                f"refused or failed: "
+                f"{result.stderr.strip()[:300]}")
+        try:
+            record = json.loads(result.stdout)
+        except ValueError:
+            raise DomainInitError(
+                f"the read of {repo}'s record {number} "
+                "answered in a form the read cannot use")
+        if not isinstance(record, dict):
+            raise DomainInitError(
+                f"the read of {repo}'s record {number} "
+                "answered in a form the read cannot use")
+        return record
+
     def rate_remaining(self) -> int | None:
         result = subprocess.run(
             ["gh", "api", "rate_limit", "--jq",

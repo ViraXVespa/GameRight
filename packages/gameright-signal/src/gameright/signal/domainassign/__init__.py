@@ -163,6 +163,12 @@ from .next import (
     assign_next,  # noqa: F401
     assign_next_in,  # noqa: F401
 )
+from .record import (
+    AssignmentRecordError,  # noqa: F401
+    DeskAssignment,  # noqa: F401
+    carry_in,  # noqa: F401
+    record_for,  # noqa: F401
+)
 from .takes import (
     take_resource_entry,  # noqa: F401
     take_worktree_entry,  # noqa: F401

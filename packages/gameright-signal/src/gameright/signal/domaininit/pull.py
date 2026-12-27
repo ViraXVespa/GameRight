@@ -32,6 +32,64 @@ def read_watermark(db, repo: str) -> datetime | None:
     return row[0] if row else None
 
 
+def read_undated_numbers(db, repo: str) -> list[int]:
+    """The undated heal's eligibility (GR #1917): the
+    numbers whose standing rows — in either corpus
+    table — carry no ``opened_at`` or no
+    ``updated_at``. A row landed without its stamps
+    (a migration's carry is the standing specimen)
+    has no key the watermark bound can reach it by:
+    the bound asks the platform for records updated
+    since the standing maximum, and an undated row's
+    true stamp is exactly what stands missing. The
+    catch-up therefore reads eligibility off the
+    tables themselves, as it reads the watermark —
+    a number is eligible because its row stands
+    undated, never because its true record is
+    guessed at. Empty where every row stands dated,
+    which is the standing case: the leg then asks
+    nothing and lands nothing, and states so."""
+    owner, _, name = repo.partition("/")
+    numbers: set[int] = set()
+    for table in ("issues", "pull_requests"):
+        rows = db.execute(
+            f"SELECT t.number FROM {table} t"
+            " JOIN repositories r ON r.id = t.repository_id"
+            " WHERE r.owner = %s AND r.name = %s"
+            " AND (t.opened_at IS NULL OR t.updated_at IS NULL)",
+            (owner, name)).fetchall()
+        numbers.update(int(row[0]) for row in rows)
+    return sorted(numbers)
+
+
+def pull_undated(repo: str, fetcher: CorpusFetcher,
+                 numbers: list[int]) -> dict:
+    """The undated heal's pull (GR #1917): each
+    eligible number re-read from the platform by
+    number, regardless of any watermark — one
+    request per number, recorded as it is made,
+    like every request the pull issues. A number
+    the platform positively states absent (a hard
+    deletion) is named in ``absent`` and lands
+    nothing, under the standing rule. The records
+    land through the standing landing, in the one
+    populate the catch-up performs."""
+    requests: list[dict] = []
+    records: list[dict] = []
+    absent: list[int] = []
+    for number in numbers:
+        record = fetcher.fetch_issue(repo, number)
+        requests.append({
+            "endpoint": f"repos/{repo}/issues/{number}",
+            "page": 1, "items": 1 if record is not None else 0})
+        if record is None:
+            absent.append(number)
+        else:
+            records.append(record)
+    return {"issues": records, "requests": requests,
+            "absent": absent}
+
+
 def pull_corpus(repo: str, fetcher: CorpusFetcher, *,
                 since: str | None = None) -> dict:
     """One pass over the two endpoints for one repo: the

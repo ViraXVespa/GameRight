@@ -6,7 +6,8 @@ from .populate import _issue_number
 
 def manifest_for(repo: str, pull: dict, counts: dict, *,
                  act: str, bound: dict | None = None,
-                 gap: dict | None = None) -> dict:
+                 gap: dict | None = None,
+                 heal: dict | None = None) -> dict:
     """The manifest: what was pulled, when, over how many
     pages, at what measured cost — and what landed,
     reconciled against the corpus's own totals. The
@@ -25,7 +26,12 @@ def manifest_for(repo: str, pull: dict, counts: dict, *,
     reconciliation is the gap's own (see
     :func:`gap_reconciliation`), the whole corpus's
     totals being the standing server's, not the gap's
-    to assert."""
+    to assert. A catch-up's manifest also carries
+    the undated heal's record (GR #1917) where the
+    leg ran: the eligibility read at the act's
+    start, the re-reads it issued (counted in the
+    cost with every request), and its own
+    reconciliation, stated beside the gap's."""
     issues = pull["issues"]
     pr_numbers = {int(i["number"]) for i in issues if "pull_request" in i}
     commented_prs = {
@@ -45,7 +51,7 @@ def manifest_for(repo: str, pull: dict, counts: dict, *,
                 counts.get("issues_rows") == expected_issue_rows
                 and counts.get("pull_requests_rows") == len(pr_numbers)),
         })
-    return {
+    manifest = {
         "repo": repo,
         "act": act,
         "bound": bound,
@@ -77,6 +83,14 @@ def manifest_for(repo: str, pull: dict, counts: dict, *,
                   "design/code-map.md); no reactions, no review "
                   "comments, no events"),
     }
+    if heal is not None:
+        # The undated heal's record (GR #1917): its
+        # own section, beside the gap's — the totals
+        # above are the gap pull's, the cost counts
+        # every request the act issued, the heal's
+        # included.
+        manifest["heal"] = heal
+    return manifest
 
 
 def render_manifest(manifest: dict) -> list[str]:
@@ -99,11 +113,27 @@ def render_manifest(manifest: dict) -> list[str]:
         f"pass over {cost['pages']} pages",
     ]
     bound = manifest.get("bound") or {}
+    heal = manifest.get("heal") or {}
     if bound.get("form") == "watermark":
         lines.append(
             f"bound: since {bound['since']} — the standing "
             f"corpus's watermark ({bound['watermark']}); the "
-            "gap pull asked under it and nothing outside it")
+            "gap pull asked under it"
+            + (" and nothing outside it"
+               if not heal.get("eligible") else ""))
+    if heal:
+        heal_line = (
+            f"undated heal: {heal['eligible']} row(s) stood "
+            f"undated at the catch-up's start; {heal['re_read']} "
+            "re-read by number regardless of the watermark; "
+            f"{len(heal['remaining_undated'])} still stand "
+            "undated")
+        if heal["absent_on_platform"]:
+            heal_line += (
+                "; absent on the platform: "
+                + ", ".join(str(n)
+                            for n in heal["absent_on_platform"]))
+        lines.append(heal_line)
     return lines + [
         f"cost: {cost['requests_issued']} requests issued "
         f"({cost['seconds']}s; rate counter "

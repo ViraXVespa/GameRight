@@ -114,6 +114,28 @@ watermark stands — a corpus landed before the tables
 carried `updated_at` — the catch-up refuses in plain
 words and names it as the cure.
 
+The catch-up carries the undated heal beside the
+bound (GR #1917). A row standing without its stamps
+— no `opened_at`, or no `updated_at`, in either
+corpus table — has no key the `since` bound can
+match: the bound asks by the very stamps that stand
+missing, so a migration's carried corpus can stand
+full of undated rows that no gap pull ever returns,
+and every window count over them refuses. The
+catch-up therefore reads eligibility off the tables
+beside the watermark: each undated number is
+re-read from the platform by number, regardless of
+the watermark, and lands through the standing
+landing in the same act — one counted request per
+number, the leg stated in the manifest with its own
+reconciliation (eligible, re-read, still undated by
+number, absent-on-platform named). The write side's
+upserts make the re-read safe: a null stamp fills
+from the record, a standing stamp never moves.
+Where every row stands dated the leg asks nothing
+and the manifest states so — the class cannot stand
+silently again.
+
 Initialization is the setup act's (GR #1834). Where
 a deployment declares `domain_init` in its
 deployment.json, its stand-up names the act as the
