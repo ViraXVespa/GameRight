@@ -561,6 +561,10 @@
     "signal about": {
       "produces": "The signal department's own card: what the group is for and its commands, listed from the same registry the catalog and the MCP surface are generated from."
     },
+    "signal adopt-schema": {
+      "produces": "The schema adoption act (issue #2048): the landed schema applied to the domain layer's database under its advisory lock, the schema's standing record (its fingerprint over the applied statements) written by the act and read back as its evidence. The deployment update fires it on every code-changed cycle between the install and the restart, so a schema-carrying landing carries its adoption with it; run by hand it is the course's rehearsal form. The DSN is never printed.",
+      "example": "gameright signal adopt-schema --deployment ./signaling"
+    },
     "signal assignment-record": {
       "produces": "The assignment record read whole (issue #1187): the refill outcomes — which seat each finish seated, on what grouping — and the shadow record beside them: what the standing draw would have seated at each finish, computed under a savepoint it always rolled back, and how each computation graded against the seating that followed (agreement, chose-differently, shadow-unfilled, actual-over-leg, stale-face)."
     },

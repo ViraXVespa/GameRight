@@ -50,3 +50,24 @@ class CliDispatch_part3:
                           "--job-command", "true"], logs)
         self.assertEqual(code, 1, out)
         self.assertIn("unknown class 'nope'", out)
+
+    def test_adopt_schema_refuses_without_a_dsn_via_cli(self):
+        """GR #2048's command, named in the suites by its
+        standing refusal: with no DSN named by flag,
+        deployment, or environment, `signal adopt-schema`
+        answers in plain words naming the DSN routes and
+        lands nothing — the rehearsal form's guard, proved
+        without a server. (The adoption itself is proved
+        against scratch databases in the domainschema
+        suites and stands proved live by the deployment's
+        own cycle.)"""
+        import os
+        logs = self.tmp_path / "logs"
+        saved = os.environ.pop("GAMERIGHT_DOMAIN_DSN", None)
+        try:
+            code, out = _run(["signal", "adopt-schema"], logs)
+        finally:
+            if saved is not None:
+                os.environ["GAMERIGHT_DOMAIN_DSN"] = saved
+        self.assertEqual(code, 1, out)
+        self.assertIn("PostgreSQL: name its DSN", out)
