@@ -805,6 +805,13 @@ jobs:
       # gates the step with the rest of the job, and the
       # step's failing suites are written as directories to
       # the temp dir, where the miss read below consumes them.
+      # Issue #2090: a suite whose pyproject declares
+      # suite_shards runs as concurrent weighted shards inside
+      # this same step (gameright.core.suiteshard) — launched
+      # before the serial loop, replayed in derived order after
+      # it — so the heaviest suite's wall stops being the
+      # corpus's floor while the step's one-job, one-context,
+      # every-suite-reports shape stands unchanged.
       - name: All suites (aggregated — every suite reports; membership and order derived from the tree)
         id: aggregated
         if: always() && needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
@@ -812,7 +819,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           set +e
-          python3 - "$RUNNER_TEMP/suite-order.txt" <<'PYEOF'
+          python3 - "$RUNNER_TEMP/suite-order.txt" "$RUNNER_TEMP/suite-shards.txt" <<'PYEOF'
           import sys
           import tomllib
           from pathlib import Path
@@ -823,10 +830,22 @@ jobs:
               return data.get("tool", {}).get("gameright", {}).get("suite_seconds")
 
 
+          def declared_shards(pyproject):
+              data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+              return data.get("tool", {}).get("gameright", {}).get("suite_shards")
+
+
           suites = []
+          sharded = []
           problems = []
 
           root_seconds = declared_seconds(Path("pyproject.toml"))
+          if declared_shards(Path("pyproject.toml")) is not None:
+              problems.append(
+                  "the root suite (tests/) declares suite_shards in "
+                  "pyproject.toml; shard weights live in a package, "
+                  "so the root suite cannot run sharded"
+              )
           if Path("tests").is_dir():
               if root_seconds is None:
                   problems.append(
@@ -853,6 +872,23 @@ jobs:
                       )
                   else:
                       suites.append((seconds, pkg.name, f"packages/{pkg.name}/tests"))
+                      shards = declared_shards(py)
+                      if shards is not None:
+                          weights = pkg / "shard-weights.json"
+                          if not isinstance(shards, int) or shards <= 1:
+                              problems.append(
+                                  f"{pkg.name} declares suite_shards={shards!r}; "
+                                  "declare an integer above 1, or remove it"
+                              )
+                          elif not weights.is_file():
+                              problems.append(
+                                  f"{pkg.name} declares suite_shards but carries "
+                                  "no shard-weights.json beside its pyproject"
+                              )
+                          else:
+                              sharded.append(
+                                  (pkg.name, shards,
+                                   f"packages/{pkg.name}/shard-weights.json"))
               elif seconds is not None:
                   problems.append(
                       f"{pkg.name} declares suite_seconds but has no tests directory"
@@ -883,6 +919,13 @@ jobs:
                       "in its pyproject (shortest first)"
                   )
                   fh.write(f"{name}\t{tests_dir}\n")
+          with open(sys.argv[2], "w", encoding="utf-8") as fh:
+              for name, shards, weights in sharded:
+                  print(
+                      f"Suite shards: {name} — declared {shards} shards "
+                      f"in its pyproject, weights in {weights}"
+                  )
+                  fh.write(f"{name}\t{shards}\t{weights}\n")
           PYEOF
           if [ $? -ne 0 ]; then
             echo "::error::Suite derivation failed; no suites ran."
@@ -1061,13 +1104,75 @@ jobs:
               echo "SUITE PASS: $1"
             fi
           }
+          # Issue #2090: a suite that declares suite_shards runs
+          # sharded — gameright.core.suiteshard deals its files
+          # into weighted shards and runs them concurrently, so
+          # the suite's wall is its slowest shard's, not its
+          # serial mass. A sharded suite is the plan's long pole:
+          # it launches in the background before the serial loop,
+          # the loop runs the remaining suites beside it, and its
+          # output replays in derived order after the loop,
+          # through this same dedupe and summary machinery; a
+          # failing shard names its suite in the failing list
+          # exactly as a failing suite does. Each sharded suite
+          # collects its failure summaries into its own file,
+          # appended to the collected file at replay — in derived
+          # order while the sharded suites stand last in it, as
+          # the heaviest suites do.
+          is_sharded() {
+            awk -F'\t' -v n="$1" '$1 == n { found = 1 } END { exit !found }' \
+              "$RUNNER_TEMP/suite-shards.txt"
+          }
+          launch_sharded() {
+            while IFS=$'\t' read -r sname sdir; do
+              is_sharded "$sname" || continue
+              count=$(awk -F'\t' -v n="$sname" '$1 == n { print $2 }' "$RUNNER_TEMP/suite-shards.txt")
+              weights=$(awk -F'\t' -v n="$sname" '$1 == n { print $3 }' "$RUNNER_TEMP/suite-shards.txt")
+              : > "$RUNNER_TEMP/failure-summaries-$sname.txt"
+              (
+                export GAMERIGHT_FAILURE_SUMMARY="$RUNNER_TEMP/failure-summaries-$sname.txt"
+                export GITHUB_STEP_SUMMARY="$RUNNER_TEMP/step-summary-$sname.md"
+                python3 -m gameright.core.suiteshard -s "$sdir" --label "$sname" \
+                  --shards "$count" --weights "$weights" \
+                  > "$RUNNER_TEMP/shard-out-$sname.txt" 2>&1
+                echo $? > "$RUNNER_TEMP/shard-rc-$sname.txt"
+              ) &
+            done < "$RUNNER_TEMP/suite-order.txt"
+          }
+          collect_sharded() {
+            while IFS=$'\t' read -r sname sdir; do
+              is_sharded "$sname" || continue
+              echo "::group::Suite: $sname ($sdir) — sharded (ran concurrently)"
+              python3 "$RUNNER_TEMP/dedupe-warnings.py" \
+                "$RUNNER_TEMP/warning-counts.jsonl" \
+                < "$RUNNER_TEMP/shard-out-$sname.txt"
+              echo "::endgroup::"
+              cat "$RUNNER_TEMP/failure-summaries-$sname.txt" \
+                >> "$RUNNER_TEMP/failure-summaries.txt"
+              if [ -n "$GITHUB_STEP_SUMMARY" ] && [ -s "$RUNNER_TEMP/step-summary-$sname.md" ]; then
+                cat "$RUNNER_TEMP/step-summary-$sname.md" >> "$GITHUB_STEP_SUMMARY"
+              fi
+              rc=$(cat "$RUNNER_TEMP/shard-rc-$sname.txt" 2>/dev/null)
+              rc=${rc:-1}
+              if [ "$rc" -ne 0 ]; then
+                echo "SUITE FAIL: $sname"
+                failed="${failed:+$failed, }$sname"
+              else
+                echo "SUITE PASS: $sname"
+              fi
+            done < "$RUNNER_TEMP/suite-order.txt"
+          }
+          launch_sharded
           # Each suite runs with stdin closed: a suite (or a tool it
           # drives) reading stdin would otherwise eat the order
           # file's remaining lines and silently skip the suites
           # after it — the exact silence this step exists to refuse.
           while IFS=$'\t' read -r suite_name suite_dir; do
+            is_sharded "$suite_name" && continue
             run_suite "$suite_name" "$suite_dir" < /dev/null
           done < "$RUNNER_TEMP/suite-order.txt"
+          wait
+          collect_sharded
           python3 "$RUNNER_TEMP/warnings-summary.py" \
             "$RUNNER_TEMP/warning-counts.jsonl"
           # Issue #1563: the failing suites stand written as

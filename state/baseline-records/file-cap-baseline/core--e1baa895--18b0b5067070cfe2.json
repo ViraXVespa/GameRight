@@ -1,0 +1,59 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "resolve",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "5e1aecb07f2be97da7c62128b19989054f56952780744e44de11def6083198a7",
+    "f0d1e7fd512137cb2ffdcced8cd9b44deaa875cfa249acb20c5d89297038f305"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 6181603,
+    "raises": [
+      {
+        "from": null,
+        "to": 6005847,
+        "reason": "Re-derive baselines after #2000-#2002 merges",
+        "issue": "#1942"
+      },
+      {
+        "from": 6005847,
+        "to": 6067718,
+        "reason": "Re-derive baselines after #2003 merge",
+        "issue": "#1942"
+      },
+      {
+        "from": 6067718,
+        "to": 6126367,
+        "reason": "Re-derive baselines after #1987 merge",
+        "issue": "#1942"
+      },
+      {
+        "from": 6126367,
+        "to": 6126628,
+        "reason": "Bank the core growth from lint pysplit's read/write classification (Refs #1942)",
+        "issue": "#1942"
+      },
+      {
+        "from": 6126628,
+        "to": 6160314,
+        "reason": "the weekly changelog check gains the collision prevention and the targeted-renumber shape: the new verdict module, the landing-indices gather, and the shapes' fixtures",
+        "issue": "#2067"
+      },
+      {
+        "from": 6160314,
+        "to": 6161470,
+        "reason": "design restoration (#2066): core and prove grew for flat facade-sibling design index and four-folder boundary support",
+        "issue": "#2066"
+      },
+      {
+        "from": 6161470,
+        "to": 6181603,
+        "reason": "Cause layer of GR #2027: the job-index build (GR #1811) grows generate/render.py, its specimen tests and the AGENTS.md doors line; the code-map ambiguity cure (GR #2021) grows codemap/check.py past the cap. Splits stand held under the standing park; the growth is banked on the record with its owners named.",
+        "issue": "#1811"
+      }
+    ]
+  }
+}

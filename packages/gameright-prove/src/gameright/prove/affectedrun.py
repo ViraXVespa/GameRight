@@ -10,7 +10,9 @@ run (issue #914): grouped by the test root that contains each
 selected file, one fresh child process per group, the group's
 modules named as that directory's top-level modules with the
 directory on the child's path — the discover shape the shipped
-suite runner runs each suite under (issue #854). The shape it
+suite runner runs each suite under (issue #854). A group whose
+suite declares shards (issue #2090) runs through the shared
+suiteshard partition instead — the board's own deal, in-process. The shape it
 replaces — one process importing every selected module by its
 repo-relative dotted name from the tree root — could not go
 green on a substantive selection: no tests directory stood on
@@ -57,6 +59,11 @@ from gameright.core import platformfact
 from gameright.core.cisetup import discover_default_branch
 from gameright.core.found import Found
 from gameright.core.suiterun import parse_failure_blocks
+from gameright.core.suiteshard import (
+    declared_shards,
+    load_weights,
+    run_shards,
+)
 
 from .affected import (
     AFFECTED_FILE,
@@ -128,6 +135,19 @@ def run_selection(
     results: list[tuple[str, list[str], int, str]] = []
     for suite in sorted(groups):
         names = sorted(groups[suite])
+        # A suite that declares shards (issue #2090) runs its
+        # group through the shared partition, concurrently, so
+        # a core-keyed local prove pays a shard's wall, not the
+        # suite's whole serial mass.
+        declared = declared_shards(str(root / suite))
+        if declared is not None and len(names) > 1:
+            count, weights_path = declared
+            exit_code, texts = run_shards(
+                suite, names, count, load_weights(weights_path),
+                label=suite, timeout=timeout, cwd=str(root),
+            )
+            results.append((suite, names, exit_code, "".join(texts)))
+            continue
         env = dict(os.environ)
         path = env.get("PYTHONPATH")
         env["PYTHONPATH"] = str(root / suite) + (os.pathsep + path if path else "")

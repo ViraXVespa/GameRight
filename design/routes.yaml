@@ -136,6 +136,43 @@ indexes:
   decoupling-the-division: design/decoupling-the-division.md
   decoupling-the-surfaces: design/decoupling-the-surfaces.md
   decoupling-the-measure: design/decoupling-the-measure.md
+  godot: design/godot.md
+  godot-shot-protocol: design/godot-shot-protocol.md
+  godot-shot-capture: design/godot-shot-capture.md
+  godot-shot-images: design/godot-shot-images.md
+  godot-gates: design/godot-gates.md
+  godot-lint: design/godot-lint.md
+  godot-qa-kit: design/godot-qa-kit.md
+  media: design/media.md
+  media-clip: design/media-clip.md
+  media-panel-books: design/media-panel-books.md
+  media-verification: design/media-verification.md
+  look: design/look.md
+  look-context: design/look-context.md
+  img: design/img.md
+  img-geometry: design/img-geometry.md
+  img-measure: design/img-measure.md
+  core-platform: design/core-platform.md
+  core-platform-registry-and-mcp: design/core-platform-registry-and-mcp.md
+  core-platform-changelog: design/core-platform-changelog.md
+  core-platform-status-and-watch: design/core-platform-status-and-watch.md
+  doc-system: design/doc-system.md
+  doc-system-design-docs: design/doc-system-design-docs.md
+  doc-system-roadmap: design/doc-system-roadmap.md
+  doc-system-code-map-and-guards: design/doc-system-code-map-and-guards.md
+  prove: design/prove.md
+  prove-baselines-and-sizes: design/prove-baselines-and-sizes.md
+  prove-cases: design/prove-cases.md
+  prove-static-checks: design/prove-static-checks.md
+  prove-triage-and-ruleset: design/prove-triage-and-ruleset.md
+  workflow-doors: design/workflow-doors.md
+  workflow-doors-work-cycle: design/workflow-doors-work-cycle.md
+  workflow-doors-agent-configuration: design/workflow-doors-agent-configuration.md
+  workflow-doors-project-lifecycle: design/workflow-doors-project-lifecycle.md
+  root-suite: design/root-suite.md
+  setup: design/setup.md
+  setup-starter-and-standup: design/setup-starter-and-standup.md
+  setup-scenarios-and-ci: design/setup-scenarios-and-ci.md
 
 # doors: one per manual in docs/ — the manual is the room the
 # README's table opens onto, and the door is how the tools name

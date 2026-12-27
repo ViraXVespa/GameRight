@@ -1,0 +1,25 @@
+# The changelog
+
+Status: current plan  
+Read when: the changelog machinery's design — entries, the pool, the derivation modes, and landing assignment
+
+The changelog is the tree's own record of its changes, kept as machinery rather than as a document someone maintains. Its design rests on one allocation rule, the same rule the generated surfaces follow: **a serial number is allocated at the serializing point — the landing — never claimed in a branch against a moving base.**
+
+## Entries
+
+Every change — code, docs, CI, anything; there are no exempt changes — adds exactly one entry file to `changelog/unreleased/`, in the same PR as the change. An entry is three header lines (its bump, its ship form, its kind), a blank line, and a plain-words summary. The same-act rule is the record's integrity: an entry supplied later than its change is a landing defect, not a follow-up.
+
+## The pool and the modes
+
+Entries wait in the unreleased pool until a release takes them. Two derivation modes name how an entry's version label is formed:
+
+- **Pooled mode** — the entry's filename carries the version it is expected to release as, read off the pool when the PR is written. The name is a label, not a promise: the release takes the version its releaser names when it is cut, whether or not the pool's labels expected it.
+- **Sequential mode** — the entry carries the versionless working name `next-<slug>.md`. A sequential number is an auto-increment assignment only, given by the landing step when the change lands — so two entries in flight have no number to collide over, and no renumber act exists.
+
+## Landing assignment
+
+The landing step (`gameright doc changelog land`) runs on the merged tree and assigns each standing working entry its number from the merged chain itself: the landing date's week under the declared epoch, the count one past the week's standing counts, in pool order, as one mechanical commit. The branch-side step refuses under the sequential mode, naming the merge act: a number read off a base that can move before the merge is the coupling this design retires. Reservations guard release *version names* at assembly; they never stood in the count's path and stand untouched.
+
+## What the check judges
+
+CI is a conformance gate over the entry, and generates nothing: the entry's form (one entry, the header lines, the working name under sequential mode — a carried number is refused as a form problem), never a position-to-be. The doubled-count species that the branch-side assignment made possible cannot form under landing assignment; the machinery that policed it is retired with its ground, and the targeted renumber stands down as the historical cure for doublings already standing in landed pools.

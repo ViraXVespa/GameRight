@@ -48,6 +48,16 @@ Each system has one flat facade door `design/<system>.md` and flat single-concer
 | Test-ratio target and righting course (record) | `test-ratio.md` |
 | Prove selection — what a change must prove, where it runs, budgets, repetition | `prove-selection.md` |
 | Decoupling — generated surfaces allocated and rendered at the merge, CI as conformance | `decoupling.md` |
+| The Godot toolsets — the shot protocol, runtime gates, lint writers, the godot-qa kit | `godot.md` |
+| The media toolset — clip and compose, the panel-book line, the verification group | `media.md` |
+| The look group — the read-only lookup surface and its context packet | `look.md` |
+| The img toolset and imglib beyond the keyer — geometry, colour, programmatic eyes | `img.md` |
+| Core platform — metapackage, registry, MCP, changelog, deps, status/watch/sweep | `core-platform.md` |
+| The doc system's own design — design documents, roadmap machinery, code map, guards | `doc-system.md` |
+| Prove's design, completed — baselines and sizes, cases, static checks, triage, ruleset | `prove.md` |
+| The workflow doors — the door/job system and the fourteen workflow doors | `workflow-doors.md` |
+| The root suite — the tree's doorless guard layer | `root-suite.md` |
+| Setup beyond generation — the starter, standup, scenario profiles, the CI checks | `setup.md` |
 | Splitting/extracting/relocating Python modules (recipe) | `refactor.md` |
 | Refolding or splitting design docs into `design/` (recipe) | `doc-refactor.md` |
 
