@@ -225,10 +225,11 @@ Read when: signal — The pieces: the Surface Monitor
   subagents that session spawns; a session with no
   parent is not a worker. Egress is the domain
   consumer on ``gameright_domain`` and the wake
-  channel: a NOTIFY wakes a re-read, and the session
-  raises a delivery or an exception wake only when
-  its subject stands in this surface's purview. The
-  egress reads its own purview from its own
+  channel: a NOTIFY wakes a re-read. The desk route
+  raises a delivery addressed to this surface's own
+  desk or to a layer desk it is sitting. The exception
+  route raises a wake addressed to the owner by name
+  only when its subject stands in this surface's own
   observations. The journal-era realizer is not
   that path.
 
