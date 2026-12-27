@@ -112,7 +112,44 @@ Read when: signal — The pieces: the Surface Monitor
   is partial by the store's nature — a call that neither
   backgrounds an exec nor overflows writes nothing here
   — and the statement of this feed is this one, not the
-  fuller one the transcript store carried. The
+  fuller one the transcript store carried. Beside
+  the lifecycle stands the silence the lifecycle
+  cannot state (GR #2182): a seat whose acts cease
+  while its course stands open. The standing
+  conditions carry it as `open-course-silence`,
+  keyed on this feed joined to the course — a start
+  derived and no finish, the last act past the hour
+  (past the longest silence a live seat has shown
+  between movements, GR #1365's weighing, at the
+  wake layer's standing bound, inside the stale
+  age's backstop), an open Job's issue standing
+  open, no named wait explaining the quiet — and,
+  in its second leg, a row claimed past the hour
+  whose name the feed states no act for, pictured
+  as the divergence it is: the supply above is
+  partial, so the picture names a claim standing
+  unobserved, not a death. The death itself is the
+  older leg this piece lost and now carries
+  restored: the process read — a process identity
+  recorded at a start, liveness read from the
+  table, an exit where the supervisor reaped it —
+  designed and built in the retired generation
+  (GR #1069's pidfile discipline and warden,
+  GR #1584's NOTIFY-wired departure records for
+  unexpectedly exited workers, GR #1822's launcher
+  writing a wrapped process's exit as
+  died-unexpectedly with its exit state). Its
+  boundary, re-derived against this feed on
+  GR #2182's face: the read stands for the
+  processes the house wraps, whose exits the layer
+  carries today; the current runtime's seats stand
+  in no process table on the Monitor's machine and
+  the runtime writes no per-seat process identity
+  into any store — the observation the leg needs
+  is the runtime's to write, and until it stands,
+  a runtime seat's death is not an observable, and
+  the layer derives the two silence forms above
+  instead of stating one. The
   transcript layout this piece carried before —
   `agent-<agent_id>/sessions/<session_id>.jsonl`, one
   transcript per session — was the previous runtime
