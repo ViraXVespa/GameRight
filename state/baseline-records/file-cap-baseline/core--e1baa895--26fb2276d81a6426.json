@@ -1,0 +1,43 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "core"
+  },
+  "entry": {
+    "component": "core",
+    "bytes": 6383265,
+    "raises": [
+      {
+        "from": 6181961,
+        "to": 6205145,
+        "reason": "act 3 of the tests-job cure: core gains the suiteshard partition and prove's selection runner consumes it",
+        "issue": "#2090"
+      },
+      {
+        "from": 6205145,
+        "to": 6323777,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      },
+      {
+        "from": 6323777,
+        "to": 6382487,
+        "reason": "Bank file-cap growth standing on origin/main plus the Grok Bot driver files (GR #2250)",
+        "issue": "#2250"
+      },
+      {
+        "from": 6382487,
+        "to": 6382986,
+        "reason": "Classify signal grok-bot-setup and signal observe as write commands in the MCP ACCESS and read-only tables (GR #2250)",
+        "issue": "#2250"
+      },
+      {
+        "from": 6382986,
+        "to": 6383265,
+        "reason": "Re-bank file-cap growth after merging current main into the Grok Bot driver branch (GR #2250)",
+        "issue": "#2250"
+      }
+    ]
+  }
+}

@@ -35,6 +35,11 @@ _ACCESS_3: dict[str, object] = {
     "signal publish": "write",
     "signal serve": "write",
     "signal setup": "write",
+    # grok-bot-setup writes the 0600 HMAC secret file and
+    # the grok-bot-driver.json setup bundle.
+    "signal grok-bot-setup": "write",
+    # observe POSTs one observation to the domain serve.
+    "signal observe": "write",
     "signal token": lambda a: _value(a, "action") in ("issue", "revoke"),
 }
 

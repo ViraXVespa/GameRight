@@ -213,7 +213,8 @@ Read when: signal — The pieces: the Surface Monitor
   consumer on ``gameright_domain`` and the wake
   channel: a NOTIFY wakes a re-read, and the session
   raises a delivery or an exception wake only when
-  its subject stands in this surface's own
+  its subject stands in this surface's purview. The
+  egress reads its own purview from its own
   observations. The journal-era realizer is not
   that path.
 

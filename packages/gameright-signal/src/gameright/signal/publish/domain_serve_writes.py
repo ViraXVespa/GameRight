@@ -124,3 +124,32 @@ class DomainServeWrites:
                     str(refs.get("outcome") or ""),
                     str(refs.get("detail") or "")), []
             return [], [etype]
+
+    def write_observations(self, items: list[dict], *,
+                           default_desk: str = "") -> dict:
+        """Validate and land one or more surface observations
+        through DomainSurfaceSink (stamping workers.alive and
+        last_seen idempotently on source_key)."""
+        from ..domainmonitor import DomainSurfaceSink
+        from ..grokbotdriver import normalize_observation
+
+        if not isinstance(items, list) or not items:
+            raise ValueError("observations must be a non-empty list")
+        events = [
+            normalize_observation(item, default_desk=default_desk)
+            for item in items
+        ]
+        accepted = 0
+        duplicates = 0
+        with self._write_lock:
+            sink = DomainSurfaceSink(self._write_db)
+            for event in events:
+                if sink.append(event):
+                    accepted += 1
+                else:
+                    duplicates += 1
+        return {
+            "accepted": accepted,
+            "duplicates": duplicates,
+            "total": len(events),
+        }

@@ -1,0 +1,19 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "design/signal-consumption-wake-and-reread.md"
+  },
+  "entry": {
+    "path": "design/signal-consumption-wake-and-reread.md",
+    "bytes": 10115,
+    "raises": [
+      {
+        "from": null,
+        "to": 10115,
+        "reason": "Bank guides growth from the Grok Bot driver design page and self-setup doc updates (GR #2250)",
+        "issue": "#2250"
+      }
+    ]
+  }
+}

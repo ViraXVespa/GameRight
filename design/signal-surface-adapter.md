@@ -85,17 +85,29 @@ passthrough through a cloud seat, and a cloud seat
 is not the owner of the repository or the database.
 Exception wakes may name her as their consumer —
 an outside opening, a flag stop, a cross-desk
-collision, an escalation past the owning desk —
-and a surface raises one to her only when the
-subject stands in that surface's own purview: a
-worker or a card that surface has itself observed.
-Another surface's seats and boards stay with that
-surface. This listener's purview is the desk stamp
-on its own surface observations. A cloud seat's
-main routes only while she directs through that
-seat. The help-a-cloud-surface
+collision, an escalation past the owning desk.
+A cloud seat's main routes only while she directs
+through that seat. The help-a-cloud-surface
 configuration above stays as it stands; it is not
 this route.
+
+**Purview: a flag rises only from within the raising
+surface's own purview.** Each surface raises anything
+flagged to the Author only from within its own
+purview. Purview follows the mode the surface stands
+in: a surface in pseudo-desk mode carries the primary
+surface's purview — the purview of the surface it
+desks for; a surface in co-orchestrator mode carries
+the primary surface's purview, which is how an
+orchestrator raises across desks without leaving its
+purview; outside those modes, a surface's purview is
+its own. A flag outside the standing purview does not
+rise from the wrong surface: it routes to the owning
+surface. The surface she is on is the router; a cloud
+seat routes only while she directs through it. The
+egress this record stands (GR #2256) reads its own
+purview as the workers and cards in its own surface
+observations. A wider mode is not a second read here.
 
 The first driver set is Muse's (`musedriver`): its
 ingestion driver reads new transcript lines past a

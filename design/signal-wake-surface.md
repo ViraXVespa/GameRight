@@ -55,11 +55,13 @@ transaction, delivered at commit with a key payload,
 and a standing listener
 (`WakeListener`, the relay's proved shape) hands
 each arrival's row to its caller. Where the row's
-consumer is the Author, the surface whose own
-observations hold the subject raises it (GR #2256).
-A NOTIFY wakes a re-read of that standing row, and
-that session acts. Another surface's seats stay
-with that surface. The last hop into a cloud seat's
+consumer is the Author, the surface whose purview
+holds the subject raises it (GR #2256). This
+egress reads its own purview as the workers and
+cards in its own observations. A NOTIFY wakes a
+re-read of that standing row, and that session
+acts. A flag outside that purview stays with the
+owning surface. The last hop into a cloud seat's
 chat, while she directs through that seat, is an
 arrival in the house's event-hook form — a hook
 standing on the listener,

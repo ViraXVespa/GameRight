@@ -26,9 +26,12 @@ Read when: signal — The pieces: the flag stop, the GPU lane's account and the 
   moment or its fields is refused where it died, never
   derived half-formed and never skipped. The clearance is
   the stop's own closing event in the same vocabulary,
-  stating its form — the Author's word, a re-seating, or
-  the review's pass. On the standing read the
-  stopped seat stands as a standing worker state: its
+  stating its form — a re-seating, or the review's pass.
+  Where the stop's species is `approval`, the clearance
+  records that the owner's word was given: her word is
+  the authority the clearance answers to, not a third
+  form standing beside the other two. On the standing
+  read the stopped seat stands as a standing worker state: its
   record carries the stop (species, act, tree, moment),
   its item reads blocked, and the standing-worker count
   names it as what it is — not working, not vanished —
