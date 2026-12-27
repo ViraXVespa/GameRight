@@ -10,18 +10,27 @@ Surface Monitor; its outbound part — uniform NOTIFY events
 converted into predictable agentic responses from the
 configured surface — is the Surface Realizer. Her
 distillation places the same step on both sides of the
-journal: Surface Input -> Made ingestible -> Logged to
-Journal; Journal Event -> Made ingestible -> Surface
-Processes NOTIFY — and the made-ingestible step is the
-swappable drivers.
+signal's standing store: Surface Input -> Made
+ingestible -> Written to the store; Store Event -> Made
+ingestible -> Surface Processes NOTIFY — and the
+made-ingestible step is the swappable drivers. As
+designed, that store was the journal; the ingestion half
+now stands on the domain layer (the Monitor's landing,
+GR #1957, stated in the Surface Monitor piece), and the
+realization half has no domain form — it stands as the
+journal layer's module, its notices riding the domain
+layer's own relay and deliveries.
 
 `surfaceadapter` is that app: one process per surface, its
-governing logics — the poll cycle's shape, the cursor's
-keeping, the notify cycle's shape — identical on every
-surface, and its per-surface difference carried entirely by
-its drivers. An ingestion driver reads its surface's input
+governing logics — the wake's shape (filesystem events as
+the accelerator, the kept cursor as the truth, a slow
+backstop cycle behind both — GR #1723's settled weighing,
+poll-only standing as the unweighed default it replaced),
+the cursor's keeping, the notify cycle's shape — identical
+on every surface, and its per-surface difference carried
+entirely by its drivers. An ingestion driver reads its surface's input
 and makes each record an envelope event; a realization
-driver makes a journal event into the surface's notice.
+driver makes a store event into the surface's notice.
 A new surface is added by writing its drivers and
 registering their factory, never by forking the app.
 
@@ -47,10 +56,13 @@ notice is GR #1725's build on the notice form. The second
 driver set is Grok Build's (`grokdriver`, GR #1749): the
 Monitor's Grok driver standing under the same interface,
 its records made ingestible in the same form and its
-factory registered beside Muse's, so the app polls the
-Grok store as it polls Muse's sessions; it carries the
-ingestion half only, no realization driver standing for
-the surface yet. The process
-form stands as `gameright signal adapter` (one cycle), and
-the module's `main` with `--interval` stands as the
-per-surface process.
+factory registered beside Muse's, so the app reads the
+Grok store under the same wake as it reads Muse's
+standing store; it carries the ingestion half only, no
+realization driver standing for the surface yet. The
+process form stands as `gameright signal adapter` (one
+cycle), and the module's `main` with `--interval` stands
+as the per-surface process; the Monitor's standing
+deployment form is its domain landing (GR #1957) — the
+deployment runner over the domain sink, beside the domain
+consumers.

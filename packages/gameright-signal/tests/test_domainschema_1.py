@@ -24,6 +24,7 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "reconciler_corrections", "relay_entries",
                 "wake_entries", "assignment_shadow",
                 "surface_observations", "pushes",
+                "schema_standings",
             },
         )
 
@@ -70,4 +71,31 @@ class DomainSchemaShapeTests(unittest.TestCase):
             set(domainschema.TWINNED),
             {"workers", "issues", "pull_requests", "assignments",
              "assignment_shadow"},
+        )
+
+    def test_the_standing_record_stands_untwinned(self):
+        # GR #2048: the schema's standing record is a
+        # standing record, updated in place at each
+        # adoption — no twin stands beside it.
+        by_name = {spec["name"]: spec for spec in domainschema.TABLES}
+        self.assertFalse(by_name["schema_standings"]["twin"])
+
+    def test_the_fingerprint_is_the_statements_own_hash(self):
+        # The fingerprint both halves of the adoption
+        # read is computed from the statements
+        # themselves, in standing order — deterministic
+        # across calls, and sensitive to any statement's
+        # change.
+        import hashlib
+
+        digest = hashlib.sha256()
+        for statement in domainschema.SCHEMA_STATEMENTS:
+            digest.update(statement.encode("utf-8"))
+            digest.update(b"\n")
+        self.assertEqual(
+            domainschema.schema_fingerprint(), digest.hexdigest()
+        )
+        self.assertEqual(
+            domainschema.schema_fingerprint(),
+            domainschema.schema_fingerprint(),
         )

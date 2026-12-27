@@ -27,7 +27,16 @@ correction states.
 The current set (GR #1843): the composed document's
 workers member and the workers panel carry the
 current set alone — ``standing_current_workers``, the
-standing workers whose standing is not finished. A
+standing workers whose standing is not finished,
+joined to the Monitor's observation (GR #2177):
+an observed seat the reported path never named
+stands in the set on the observation's own key,
+marked observed, its current act the
+observation's, and a reported row of the same
+name carries the observation's state and act
+beside its own fields — existence is the
+observation's fact, the emission enriches where
+it stands and never gates. A
 finished worker dissolves out of the composition at
 its finish's refresh; the current set is the open
 set, with the died standing beside the open (the

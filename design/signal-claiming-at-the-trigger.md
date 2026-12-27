@@ -1,7 +1,21 @@
 # Claiming at the trigger (GR #1729)
 
-Status: current plan
+Status: record
 Read when: signal — Claiming at the trigger (GR #1729)
+
+The record of claiming's journal form. The settlement —
+claiming is programmatic — stands; its landed journal
+build stands retired with the old layer (GR #1729's
+face, comment 7962290869). The live form: a claim is
+the issues row's own `claimed_by` / `claimed_at` pair,
+stamped by the assignment transaction (GR #1766's
+`assign_next`) in the same statement that seats the
+worker and opens the Job; the write side carries claim
+state from GitHub's own events into the same columns,
+and nothing in the live system derives a claim from a
+journal fold, because no journal stands in the live
+system. What follows stands as the journal form's own
+account.
 
 Claiming happens programmatically when a journal event
 triggers work on an issue, managed entirely through the

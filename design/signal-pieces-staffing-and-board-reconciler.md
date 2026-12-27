@@ -1,7 +1,16 @@
 # The pieces: the staffing runner and the board-state reconciler
 
-Status: current plan
+Status: record
 Read when: signal — The pieces: the staffing runner and the board-state reconciler
+
+The record of the journal generation's staffing runner
+and board-state reconciler. The standing staffing form
+is the domain layer's derivation — the assignments,
+the refill course, the consumers that read them — and
+the triage flags' standing channel is the domain
+layer's standing conditions and wakes, not the
+journal. What follows stands as the generation's own
+account.
 
 - **The staffing runner** (issue #1164) is the pool-staffing
   signal's standing cadence in the house deployment: a

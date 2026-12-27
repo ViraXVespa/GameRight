@@ -7,7 +7,7 @@ The roadmap is a project's plan stated as one file and rendered to the surfaces 
 
 ## The source
 
-`design/roadmap.yaml` is the single source of truth for the plan. It is edited through `gameright doc roadmap` (pillar / milestone / add / set) or by hand in its exact block style; `gameright doc roadmap render` refreshes the renders (the README progress block and `ROADMAP.md`), and `gameright doc roadmap check` catches a stale render. A state that can be derived is never written into the source: a pillar's state, for instance, is derived from its items — planned, audited, in build, done — so the source cannot disagree with itself.
+`design/roadmap.yaml` is the single source of truth for the plan. It is edited through `gameright doc roadmap` (pillar / milestone / add / set) or by hand in its exact block style; the renders (the README progress block and `ROADMAP.md`) are produced at the Pages publish from the landed source, under the decoupling design — no committed render stands in the tree to go stale — `gameright doc roadmap render` stands as the on-demand render, and `gameright doc roadmap check` catches a source whose derived state disagrees. A state that can be derived is never written into the source: a pillar's state, for instance, is derived from its items — planned, audited, in build, done — so the source cannot disagree with itself.
 
 ## Modes
 
@@ -24,4 +24,4 @@ Labels and milestones on the board are the roadmap's projection onto the tracker
 
 ## Diagnosis
 
-`gameright doc roadmap` diagnosis reads the plan against the board and the tree: rows the board has moved past, items whose state the evidence contradicts, renders gone stale. Diagnosis reports; it does not repair by inference — a divergence it names is decided by the plan's owner, and the source is then corrected through the tool.
+`gameright doc roadmap` diagnosis reads the plan against the board and the tree: rows the board has moved past, items whose state the evidence contradicts. Diagnosis reports; it does not repair by inference — a divergence it names is decided by the plan's owner, and the source is then corrected through the tool.

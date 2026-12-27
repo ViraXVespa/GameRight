@@ -4,13 +4,17 @@ Status: current plan
 Read when: signal — The GitHub access token (GR #1586)
 
 The chain reads out to GitHub through one access, and the
-access is a component of the deployment form in its own
-right — `github-access-token`, kind `credential`, in the
-typed store's component registry beside the store and the
-serve, its machinery in `gameright.signal.ghaccess`.
+access is a part of the deployment form in its own
+right — the deployment's credential, held on the
+deployment's host in that host's own `gh` credential
+keeping (the Placement below), its machinery in
+`gameright.signal.ghaccess`. No registry shelves it:
+the components registry does not stand in the recreated
+design (the Author's ruling, 2026-12-27, recorded on
+GR #1760's face).
 
-**Placement.** The token is held on the journal's host, in
-that host's own `gh` credential keeping. It is the
+**Placement.** The token is held on the deployment's host,
+in that host's own `gh` credential keeping. It is the
 deployment's credential, not a seat's: it is never carried
 in a repo, a chat, or a seat's environment, and no part of
 the machinery ever reads its value — the standing read

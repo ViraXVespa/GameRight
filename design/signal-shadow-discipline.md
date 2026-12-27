@@ -48,8 +48,14 @@ the record itself; the first is the standing draw as
 its own control, proving the record home, the rollback
 guarantee, and the grading against the loop's own
 seatings before any new behaviour is shadowed. The
-chain reading (GR #1927) is the second experiment, and
-runs on this machinery in its own slice.
+chain reading (GR #1927) stood as the second experiment
+and was retired on its evidence (its landing record's
+verdict, comment 8023607200): its input — successor
+declarations on the pool's faces — does not stand, the
+chain having been re-homed into triage-authored
+groupings (the Author's 2026-12-22 revision); the
+grouping draw is its standing form, and the computation
+stands in the module as the run's instrument.
 
 The record's read surface is `signal
 assignment-record` (its MCP op with it, read-class —

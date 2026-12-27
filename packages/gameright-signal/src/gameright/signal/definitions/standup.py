@@ -43,6 +43,15 @@ def _register_0(registry: Registry) -> None:
         ),
     ))
     registry.register(_cmd(
+        "adopt-schema",
+        "The schema adoption act (issue #2048): the adoption course as one command — the landed schema applied to the domain layer's database and the read layer stood over it, in the course's order, with the schema's standing record read back as the act's evidence. The deployment update fires this step on a code-changed cycle, between the install and the restart, so a schema-carrying landing carries its adoption with it and no desk's hand stands in the path; run by hand it is the course's rehearsal form and the named failure's cure. A database the read layer cannot stand on is refused in plain words, the schema it landed standing landed. The DSN is never printed.",
+        "adopt_schema_cmd",
+        args=(
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
+        ),
+    ))
+    registry.register(_cmd(
         "relay-ask",
         "The relay (issue #1821): a worker that hits something it cannot understand to continue asks instead of despawning. One call, one transaction — the entry written to the relay table, the worker's own row flagged with the entry's id (direction_requested in the read layer), the notice fired at commit — and then the call's second half: it LISTENs and hangs until the answer's write wakes it, prints the answer as its own return, and clears its flag in the act of resuming. No polling stands in the path. The wait is re-enterable: the state lives in the row, not the call — a cut call re-fires the ask against the same entry (--relay-id, or the standing flag itself), and an answer that landed meanwhile returns immediately. --no-wait writes the ask and returns with the entry standing; --timeout bounds the wait at the caller's bound, the platform's, never the machinery's.",
         "relay_ask_cmd",
