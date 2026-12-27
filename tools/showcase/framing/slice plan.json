@@ -1,0 +1,3 @@
+{
+  "produces": "session-plan.md, seeded mechanically from the carried map (design/routes.yaml + the code map's rows): the identity, the job doc and the door's key files as core, the door doc and the files the job doc names as candidates with their conditions, and the route card \u2014 an index, never a paste. The address is resolved against the map before writing and the written card is read back and judged against it: an undeclared door, a job the door does not carry, or a missing door/job doc refuses the seed, naming each miss. --refresh re-seeds the index and replays the logged adjustments; the kept heads above the marker are never dropped."
+}

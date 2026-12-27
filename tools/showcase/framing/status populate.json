@@ -1,0 +1,3 @@
+{
+  "produces": "The Status Update flow's fixed window: a staging file under status-flow/ (the packet, the checkpoint's Active Work entries, the roadmap memory the window opened from) and one PR report file per tracked repo naming the PRs merged inside the window \u2014 the watermarks advanced to each repo's read finish, so the next window opens where this read's coverage ended."
+}

@@ -1,0 +1,3 @@
+{
+  "produces": "Checks the tutorial-shots manifest against the tree \u2014 or, with --run, captures and stages every topic's frame and reports each one."
+}

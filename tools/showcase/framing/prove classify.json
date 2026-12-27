@@ -1,0 +1,5 @@
+{
+  "produces": "The CI classification of a pull request's changed paths, from the one derivation both workflows invoke: the tests class from the tree's affected declaration, the wheels class from the package paths, and the per-package independence set from the packages' declared dependencies \u2014 emitted as GitHub outputs (tests, wheels, wheelhouse, indep) with the classification as the step summary. Every doubt stands the full run.",
+  "package": "gameright-prove",
+  "docs": "docs/prove.md"
+}

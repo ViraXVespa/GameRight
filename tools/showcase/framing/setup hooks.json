@@ -1,0 +1,3 @@
+{
+  "produces": "Installs this clone's pre-commit hook (a generated shim naming the installing interpreter): a commit touching a generated surface's inputs regenerates the surface through the standing render dispatch and stages what changes into the same commit, so no bot authors generated files after the fact; --check reads the installed hook's drift and --uninstall removes only the hook this tool wrote \u2014 a hook it did not write is refused, never overwritten."
+}

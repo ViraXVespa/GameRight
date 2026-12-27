@@ -1,0 +1,5 @@
+{
+  "produces": "Reports duplicate GDScript basenames, strays outside the code roots, and scripts over the size cap \u2014 PASS when the tree is clean.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

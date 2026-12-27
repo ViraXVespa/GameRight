@@ -1,0 +1,5 @@
+{
+  "produces": "The declared prove cases counted against the tree: per code-map area the live, skipped and disabled cases standing for it, the uncovered areas and the unrouted cases named, and the judge kinds in use \u2014 with unproved cases and shot states rendered as not-counted on the verdict's face until the runner's ledger and the shot cases land. Nothing runs; it is a read over declarations.",
+  "package": "gameright-prove",
+  "docs": "docs/prove.md"
+}

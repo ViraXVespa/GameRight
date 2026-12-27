@@ -1,0 +1,3 @@
+{
+  "produces": "The running endpoint: a stdlib HTTP service that verifies each delivery's signature against the watch secret \u2014 held outside the repo, never printed, and the service refuses to start without one \u2014 folds check_run and check_suite payloads into the watch state, and appends one event record per settled transition to the sink. It is the adopter's outside setup: the endpoint and the webhook secret are theirs to stand up (docs/watch.md carries the checklist), and the feature is fixture-tested rather than tested against live GitHub, as its docs say plainly."
+}

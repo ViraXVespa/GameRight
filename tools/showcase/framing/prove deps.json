@@ -1,0 +1,7 @@
+{
+  "examples": [
+    "prove-deps"
+  ],
+  "package": "gameright-core",
+  "docs": "docs/core.md"
+}

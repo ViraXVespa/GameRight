@@ -1,0 +1,3 @@
+{
+  "produces": "Runs the tree's own unittest suite and --selftest scripts and reports each suite's verdict under one RESULT line."
+}

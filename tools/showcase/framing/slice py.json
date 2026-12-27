@@ -1,0 +1,3 @@
+{
+  "produces": "A staged one-off script run from the tree root: a script under _logs/agent-py/ is deleted after the run unless --keep-script, a script elsewhere is never deleted, and --cleanup outside _logs/agent-py/ is refused. The output is kept short on stdout and written whole to _logs/agent-py/."
+}

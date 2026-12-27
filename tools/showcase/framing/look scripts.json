@@ -1,0 +1,5 @@
+{
+  "produces": "Per GDScript file: the function count and the largest functions by line count, so the heavy files surface first.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

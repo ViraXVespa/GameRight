@@ -1,0 +1,5 @@
+{
+  "produces": "The attach-and-verify check as a command: one session against a running MCP server, its served surface, identity and version read back and diffed against this tree's generated catalogue \u2014 roots and per-root op counts \u2014 with one read-class dispatch probe, the lag verdict printed in plain words and the lagging side named; an unreadable surface refuses plainly with no verdict.",
+  "package": "gameright-core",
+  "docs": "docs/core.md"
+}

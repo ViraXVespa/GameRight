@@ -32,11 +32,31 @@ def _catalog_text(root: Path) -> str:
     return catalog_md(load_registry())
 
 
+def _load_framing(root: Path) -> dict:
+    """The framing, composed. The authored shell (departments and
+    prose) stands in ``framing-shell.json``; each command's entry
+    rides as its own fragment at ``framing/<command id>.json``,
+    carried by the landing that births or changes the command, and
+    the commands table composes here — at the build the publish
+    already runs — in sorted command-id order (GR #2232: no
+    landing edits a shared registry file, so two command landings
+    in the same hours cannot conflict on one). No consumer reads
+    the commands table for order: cards render in catalog order
+    and look entries up by id."""
+    showcase_dir = root / "tools" / "showcase"
+    framing = json.loads(
+        (showcase_dir / "framing-shell.json").read_text(encoding="utf-8")
+    )
+    commands: dict[str, dict] = {}
+    for path in sorted((showcase_dir / "framing").glob("*.json")):
+        commands[path.stem] = json.loads(path.read_text(encoding="utf-8"))
+    framing["commands"] = commands
+    return framing
+
+
 def load_inputs(root: Path) -> tuple[list[dict], dict, dict[str, str], str]:
     groups = parse_catalog(_catalog_text(root))
-    framing = json.loads(
-        (root / "tools" / "showcase" / "framing.json").read_text(encoding="utf-8")
-    )
+    framing = _load_framing(root)
     examples: dict[str, str] = {}
     examples_dir = root / "tools" / "showcase" / "examples"
     if examples_dir.is_dir():

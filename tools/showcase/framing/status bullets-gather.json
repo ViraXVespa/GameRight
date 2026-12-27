@@ -1,0 +1,3 @@
+{
+  "produces": "A per-repo draft brief for the status report's Notable Work bullets, assembled from the window's own sources: the last packet run's new/closed/merged lists per repo (read from that run's packet output, so the bullets and the counts share one read), the receipts batches the watch declares under receipts: in design/status.yaml, and the driver checkpoint's machine-lifted Completed Work block. Every item carries its source; a source that cannot be read stands as a named gap, never an empty section presented as complete. The gather is read-only over the watermarks \u2014 it generates no packet and moves no state, so two runs over one window return the same brief."
+}

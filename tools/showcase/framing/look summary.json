@@ -1,0 +1,3 @@
+{
+  "produces": "The job's last run in brief: its verdict, the failing lines and the log tail, read from the run logs without opening them."
+}

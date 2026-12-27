@@ -1,0 +1,3 @@
+{
+  "produces": "Stages the PNGs with a job file in a scratch folder and reports the external reviewer's verdict from its report.md."
+}

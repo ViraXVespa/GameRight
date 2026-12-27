@@ -1,0 +1,5 @@
+{
+  "produces": "The re-save operation as one read: every standing prove size baseline (file-cap's, docs-size's under the prove ruleset's tiers, script-cap's) judged by its owning check and classified CURRENT, BANKABLE, RAISE, DEFECT or UNJUDGED in the check's own words \u2014 and with --save, the bankable ones re-saved through the owning checks' own saves, a raise saved only under its authorizing pair, and every save re-judged before it is called banked.",
+  "package": "gameright-prove",
+  "docs": "docs/prove.md"
+}

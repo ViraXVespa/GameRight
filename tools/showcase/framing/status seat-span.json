@@ -1,0 +1,5 @@
+{
+  "produces": "One seat's cycle record appended to the seat-span store (issue #1480): the seat's id, repo, issue, date and size class, its contention in its own words, its re-gate count, and the phase spans in whole seconds \u2014 setup, survey, build, cheap-gate prove and heavy-suite prove as separate figures, CI wait, landing \u2014 the total derived, never stored. The store resolves --store, then the seat_spans: path the deployment declares in its status config (layered like dispatch:), then seat-spans.d at the tree's root. A seat id that already stands is refused: first writing stands, a cycle is recorded once, by the seat that ran it, in its landing act.",
+  "package": "gameright-core",
+  "docs": "docs/status.md"
+}

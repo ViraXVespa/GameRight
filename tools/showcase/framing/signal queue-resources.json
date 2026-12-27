@@ -1,0 +1,3 @@
+{
+  "produces": "The resource queue system's config entries, listed: each resource with its cap, its enforcement setting, the classes it accepts (the off-cap classes marked), its state directory, and the journal its lifecycle is carried into."
+}

@@ -1,0 +1,5 @@
+{
+  "produces": "A report-only list of unreachable files, functions and vars from the project's reference graph \u2014 nothing is deleted.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

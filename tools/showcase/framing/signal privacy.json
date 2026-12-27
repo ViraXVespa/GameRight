@@ -1,0 +1,3 @@
+{
+  "produces": "The deployment's privacy marks, derived: each repo's own GitHub visibility read through the gh CLI and the marks file written beside the deployment \u2014 the serve layer's censorship set (issue #1471), refreshed on the census rhythm and never hand-kept; a marked repo's content strings never leave the server."
+}

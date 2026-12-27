@@ -1,0 +1,3 @@
+{
+  "produces": "A local commit on the slice branch after verifying a passing gate newer than the edits (or recording --gate-skipped / --red-gate honestly). Refuses on main/master, refuses staged _logs/ or session cards, and never pushes."
+}

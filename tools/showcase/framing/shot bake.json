@@ -1,0 +1,5 @@
+{
+  "produces": "Runs declared bake steps from a config, one step, a group or all, and fails when a declared output was not produced or a file outside the declared outputs changed; --list lists the steps.",
+  "package": "gameright-godot-shot",
+  "docs": "docs/godot-shot.md"
+}

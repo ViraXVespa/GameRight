@@ -1,0 +1,3 @@
+{
+  "produces": "Runs a capture campaign over every build a campaign file names: one verified MP4 per build at the path its recipe declares, and the progress record beside the campaign file \u2014 each build's status, probe and attempt count, checkpointed after every build so an interrupted campaign resumes where the record stands."
+}

@@ -1,0 +1,3 @@
+{
+  "produces": "The read-back verification of one published surface: the surface the caller names \u2014 a file, or a page by its URL \u2014 fetched and diffed line by line against the intended text, every differing line reported with its number and both readings, every line standing in one text with no counterpart in the other named. An exact read-back is the pass that closes the loop on a landed edit; any difference fails, and a surface that cannot be fetched is named in the report and fails unverified. Nothing is edited."
+}

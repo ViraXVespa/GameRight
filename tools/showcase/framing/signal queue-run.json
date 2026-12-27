@@ -1,0 +1,3 @@
+{
+  "produces": "One runner pass over a resource's queue \u2014 the jobs admitted while the entry's cap left room, named; under --serve, the runner standing on its interval until it is stood down."
+}

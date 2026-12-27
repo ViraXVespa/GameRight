@@ -1,0 +1,5 @@
+{
+  "produces": "Loads the project's scripts inside the real Godot project and reports any parse or compile error by file \u2014 PASS when every script loads.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

@@ -1,0 +1,5 @@
+{
+  "produces": "Runs the project's smoke phases and reports per-phase verdicts; --mode picks headless (bot/CI) or display (PC) runs.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

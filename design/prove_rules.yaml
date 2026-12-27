@@ -273,6 +273,13 @@ checks:
       - "docs/publishing.md|publish"
       - "tools/showcase/examples/prove-word-ban.txt|packages/gameright-signal/tests/test_journal_postgres_2.py"
       - "tools/showcase/examples/prove-word-ban.txt|packages/gameright-signal/tests/test_journal_postgres_3.py"
+      # GR #2232: the framing registry's composition removed
+      # tools/showcase/framing.json; the look-changed showcase
+      # example is a captured run's output from the showcase's
+      # own birth, and the file it names stood in that run and
+      # stands in the capture as its history.
+      - "tools/showcase/examples/look-changed.txt|tools/showcase/framing.json"
+      - "design/prove_rules.yaml|tools/showcase/framing.json"
       - "design/prove_rules.yaml|test_journal_postgres_2.py"
       - "design/prove_rules.yaml|test_journal_postgres_3.py"
       - "design/prove_rules.yaml|packages/gameright-signal/tests/test_journal_postgres_2.py"

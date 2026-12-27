@@ -1,0 +1,3 @@
+{
+  "produces": "The approval-gates registry verified fresh at signal time: the registry (named by --registry, by design/status.yaml's gates: path, or gates.md at the watching tree's root) is read and never edited, and every entry must carry its held work, its gate and a state in the registry's own vocabulary (WAITING, RELEASED, PARKED) \u2014 a gate marked RELEASED must cite its releasing event, a date and a source, on its State line. A malformed entry, an unknown state and an uncited release are named defects; a registry that cannot be read is unverified, never an empty pass \u2014 so the verdict names every gate's state in one result, and a go-signal can gate on the exit. The check writes nothing and moves no watermark."
+}

@@ -1,0 +1,3 @@
+{
+  "produces": "The declared pipeline as a rendered view: every step in declaration order with its owner, kind, language, needs with their sources, and produces \u2014 skipped steps shown as skipped. The same coherence read as flow check; a defective declaration renders its defects instead."
+}

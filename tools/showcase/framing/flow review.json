@@ -1,0 +1,4 @@
+{
+  "produces": "The review of a run's built diff, seated under the opposite-route rule: the reviewer is chosen from the profiles the tree declares under boot.profiles in design/routes.yaml by route distance from the builder \u2014 the farthest seat wins, and the seat and its reason stand stated on the run's record; a roster naming no profile but the builder seats the builder under the named same-engine disposition, never a silent fallback. The review runs under the assignment-and-deposit contract the steps run under: the first invocation seats the reviewer and records the assignment (the verdict at flow-runs/<id>/review.md), and the completing invocation (--verdict) deposits the review, read under the verdict grammar \u2014 APPROVE on the first line, or a patch. A review never starts a run. It seats or deposits a review and writes the record, so MCP refuses it.",
+  "docs": "docs/flow.md"
+}

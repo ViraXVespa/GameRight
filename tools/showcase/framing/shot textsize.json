@@ -1,0 +1,3 @@
+{
+  "produces": "A per-screen table of on-screen text sizes in CSS px for each viewport; --gate fails any gated viewport with under-floor text."
+}

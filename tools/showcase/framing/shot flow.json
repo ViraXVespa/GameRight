@@ -1,0 +1,3 @@
+{
+  "produces": "Boots the game once, plays the flow's scripted input, and reports each shot and assert as it passes or fails."
+}
