@@ -204,7 +204,6 @@ Read when: signal — The pieces: the Surface Monitor
   GR #1723 settled — the watchdog package's filesystem
   events as the accelerator, the kept cursor as the
   truth, a slow backstop cycle behind both, the first
-<<<<<<< HEAD
   cycle a silent baseline. The Grok driver's domain
   form is ``build_grok_monitor`` (GR #2256), riding
   the same sink. The local surface's main session is
@@ -212,11 +211,11 @@ Read when: signal — The pieces: the Surface Monitor
   subagents that session spawns; a session with no
   parent is not a worker. Egress is the domain
   consumer on ``gameright_domain`` and the wake
-  channel: a NOTIFY wakes a re-read of the Author's
-  desk — the repository owner — its undelivered
-  deliveries and the exception wakes that name her,
-  and the main session dispatches a subagent. The
-  journal-era realizer is not that path.
+  channel: a NOTIFY wakes a re-read, and the session
+  raises a delivery or an exception wake only when
+  its subject stands in this surface's own
+  observations. The journal-era realizer is not
+  that path.
 
 **The adapter boundary.** What is one is the layer's
 side of the boundary: the normalization that makes a

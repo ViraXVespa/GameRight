@@ -48,9 +48,10 @@ class _Listen:
 
 
 class _Rows:
-    def __init__(self, rows, wakes):
+    def __init__(self, rows, wakes, scope):
         self._rows = rows
         self._wakes = wakes
+        self._scope = scope
         self._sql = ""
 
     def __enter__(self):
@@ -64,19 +65,22 @@ class _Rows:
         return None
 
     def fetchall(self):
+        if "surface_observations" in self._sql:
+            return list(self._scope)
         if "standing_wake_entries" in self._sql:
             return list(self._wakes)
         return list(self._rows)
 
 
 class _Acting:
-    def __init__(self, rows, wakes=()):
+    def __init__(self, rows, wakes=(), scope=()):
         self.rows = rows
         self.wakes = list(wakes)
+        self.scope = list(scope)
         self.executed = []
 
     def cursor(self, row_factory=None):
-        return _Rows(self.rows, self.wakes)
+        return _Rows(self.rows, self.wakes, self.scope)
 
     def execute(self, sql, params=()):
         self.executed.append((sql, params))
@@ -147,10 +151,13 @@ class GrokMonitorTests(unittest.TestCase):
 
 class GrokEgressTests(unittest.TestCase):
 
-    def _egress(self, rows, deliver, wakes=()):
+    def _egress(self, rows, deliver, wakes=(), scope=None):
+        if scope is None:
+            scope = ({"worker": "grok-child",
+                      "issue_ref": "GameRight#2256"},)
         return GrokBuildEgress(
-            _Listen(), _Acting(rows, wakes),
-            desk=AUTHOR, deliver=deliver)
+            _Listen(), _Acting(rows, wakes, scope),
+            desk=AUTHOR, purview="Grok Build", deliver=deliver)
 
     def test_the_consumer_listens_on_the_domain_and_wake_channels(self):
         self.assertEqual(
@@ -202,7 +209,10 @@ class GrokEgressTests(unittest.TestCase):
 
     def test_an_exception_wake_is_handed_and_not_marked(self):
         taken = []
-        egress = self._egress([], taken.append, wakes=[_wake(415)])
+        egress = self._egress(
+            [], taken.append, wakes=[_wake(415)],
+            scope=({"worker": "grok-child",
+                    "issue_ref": "GameRight#2257"},))
         notice = Notice("gameright_wake", {"id": 415, "key": "outside"})
         result = egress._act([notice], [])
         self.assertEqual([item.id for item in result.handed], [415])
@@ -212,6 +222,20 @@ class GrokEgressTests(unittest.TestCase):
         self.assertEqual(egress.db.executed, [])
         again = egress._act([notice], [])
         self.assertEqual(again.handed, [])
+
+    def test_a_row_outside_the_surface_purview_is_not_handed(self):
+        taken = []
+        scope = ({"worker": "grok-child",
+                  "issue_ref": "GameRight#1"},)
+        egress = self._egress(
+            [_delivery(7)], taken.append, wakes=[_wake(415)],
+            scope=scope)
+        result = egress._act([
+            Notice("gameright_wake", {"id": 415, "key": "outside"}),
+        ], [])
+        self.assertEqual(result.handed, [])
+        self.assertEqual(taken, [])
+        self.assertEqual(egress.db.executed, [])
 
 
 if __name__ == "__main__":

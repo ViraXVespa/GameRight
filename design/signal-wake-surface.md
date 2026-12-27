@@ -55,12 +55,14 @@ transaction, delivered at commit with a key payload,
 and a standing listener
 (`WakeListener`, the relay's proved shape) hands
 each arrival's row to its caller. Where the row's
-consumer is the Author, her local surface's egress
-is that caller (GR #2256): a NOTIFY wakes a re-read
-of the standing row, and the session acts. The last
-hop into a cloud seat's chat, while she directs
-through that seat, is an arrival in the house's
-event-hook form — a hook standing on the listener,
+consumer is the Author, the surface whose own
+observations hold the subject raises it (GR #2256).
+A NOTIFY wakes a re-read of that standing row, and
+that session acts. Another surface's seats stay
+with that surface. The last hop into a cloud seat's
+chat, while she directs through that seat, is an
+arrival in the house's event-hook form — a hook
+standing on the listener,
 whose write on an event fires that seat's attention. Every row ends by its disposition,
 acted or named as no-act with its reason
 (`dispose_wake`); the read layer carries the rows as
