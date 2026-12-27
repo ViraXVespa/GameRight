@@ -11,7 +11,9 @@ CI makes sure the PR conforms to the merge: it has all the required pieces, in t
 
 ## The merge act — the generation, and only the generation
 
-The act of the merge performs the generation: it assigns the changelog's numbers in landing order, chains the baselines' claims from main's standing head and materializes the baseline files, renders the registry surfaces, the code-map, the roadmap and the showcase on the merged tree, and earns the fingerprints on that tree. The "(only)" is load-bearing: no re-verification marathon rides the merge, and no extra ceremony. The act allocates, chains, renders, earns — and stops. Its failure is a signal on main, never a silence (the freeze-pull-generate decision's own term).
+The act of the merge performs the generation: it assigns the changelog's numbers in landing order, chains the baselines' claims from main's standing head and materializes the baseline files, and earns the fingerprints on the merged tree. The "(only)" is load-bearing: no re-verification marathon rides the merge, and no extra ceremony. The act allocates, chains, earns — and stops. Its failure is a signal on main, never a silence (the freeze-pull-generate decision's own term).
+
+The renders are not the merge act's work at all. A render is a derived view of the sources; the landed sources render at the Pages publish, and a reader who needs one sooner renders from the sources on demand. Nothing rendered rides the merge, no pusher stands behind it, and no verdict waits on a committed copy.
 
 ## What this discharges — a derivation, labelled
 
