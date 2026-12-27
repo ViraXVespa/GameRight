@@ -1,6 +1,6 @@
 ---
 name: pc-offload
-description: Offload GameRight repo searches, git inventory, function reads, and structured checks to GameRight MCP or CLI tools instead of raw shell, glob, or directory grep. Load once after startup on every Local / Build task and reuse after context breaks.
+description: Offload GameRight repo searches, git inventory, function reads, and structured checks to GameRight MCP or CLI tools instead of raw shell, glob, or directory grep. Load once after startup on every Local task and reuse after context breaks.
 ---
 
 # PC offload — GameRight repo

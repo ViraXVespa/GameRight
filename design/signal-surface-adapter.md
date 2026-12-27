@@ -52,6 +52,44 @@ not a second dialect of the layer's side. The local
 form stands in the Surface Monitor piece; the cloud
 form stands in the reported-path-only ingress piece.
 
+**Surfaces are classified by shape.** A surface is
+classified by where it lives and what it can reach —
+never by the product it happens to be. Three shapes
+stand. **Local:** a driver on the surface's own
+machine reads its store directly; its wake is the
+LISTEN form, and it works in checkouts on that
+machine — the machine may be the Author's or a hosted
+one; the directly-read store is what makes it local.
+**Cloud:** the surface holds no store a driver can
+read and no database reach; its records move by the
+remote form, its receiving stands in the support
+configuration below or in deliveries it reads while
+running, and its wake is its platform's subscriptions
+standing as the cloud form of the listener
+configuration. **Chat-only:** the surface cannot write
+the repository at all; its work moves by the Author's
+hand. Each shape's ingress, egress, wake, and
+identity forms stand in its protocol path
+(`protocol/surface-local.md`, `surface-cloud.md`,
+`surface-web.md`); the named products are instances
+of shapes — Grok Build's local session and Muse main
+with its desks are local, Grok Bot and Grok Build's
+cloud agent are cloud — never the paths themselves.
+A new surface classifies itself by shape and takes
+that shape's forms; a surface matching no shape stops
+and asks, and the stop is correct — the shapes are
+the answer it was missing (GR #2286).
+
+**Orchestration is a mode, not a shape.** Every
+surface is its own orchestrator outside pseudo-desk
+mode: it routes its own seats and its own work, and
+its purview is its own (the purview passage below).
+The modes a surface can stand in — its own
+orchestrator by default, pseudo-desk for another
+surface, co-orchestrator beside a paired primary —
+govern routing and purview; they do not change the
+surface's shape, and no shape is named for a mode.
+
 **A full support configuration: a local surface as a
 desk for a cloud surface.** Grok Build's standing
 machinery is its first instance: a local listener on

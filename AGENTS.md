@@ -9,18 +9,19 @@ Inside a settled design an agent decides freely; anything unsettled is asked fir
 
 ## Surfaces
 
-| Surface | Recognize | Short path |
-|---------|-----------|------------|
-| **Local / Build** | You can write a slice worktree locally | `protocol/surface-local.md` -> `protocol/worker.md` + `protocol/slice-cycle.md` |
-| **Cloud / Bot** | Cloud maintenance / Refactorer on a branch + PR | `protocol/surface-cloud.md` -> `protocol/worker.md` + `protocol/slice-cycle.md` |
-| **Web / chat** | You cannot write the repo directly | `protocol/surface-web.md` -> `protocol/web-phases.md` + `protocol/worker.md` |
-| **Default / desks** | Repo session or desk work without a narrower surface | `CONVENTIONS.md` -> `protocol/worker.md` + `protocol/slice-cycle.md` |
+Surfaces are classified by shape, never by product (GR #2286; the classification stands in `design/signal-surface-adapter.md`). Every path below continues to `protocol/worker.md` + `protocol/slice-cycle.md` unless named otherwise.
 
-If unsure which surface applies: ask, then default to **Web / chat** (no repo writes).
+| Surface | Recognize | Path |
+|---------|-----------|------|
+| **Local** | A driver on your own machine reads your store directly; you work in checkouts on that machine | `protocol/surface-local.md` |
+| **Cloud** | Hosted infrastructure; no store a driver can read, no database reach | `protocol/surface-cloud.md` |
+| **Chat-only** | You cannot write the repo directly | `protocol/surface-web.md` -> `protocol/web-phases.md` + `protocol/worker.md` |
+
+Instances: Grok Build local and Muse main with its desks are Local; Grok Bot and Grok Build cloud are Cloud. Orchestration is a mode, not a shape: every surface is its own orchestrator outside pseudo-desk mode. Unsure: ask, then default to **Chat-only**.
 
 ## Shared rules
 
 - Navigation is `design/routes.yaml` (doors, jobs, gates, indexes). `design/` is the Design Database (`design/README.md` is its topic index, never a boot file); open only the door/sibling a job names. The code map routes code one system row at a time: its authored rows stand committed at `design/code-map-rows.md`, and the map itself is a render — materialize it in your tree with `gameright doc code-map sync`, or read the published render at https://viraxvespa.github.io/GameRight/design/code-map.md for a read that must not write.
 - **Multi-system job:** list every system touched and read each one's doc and code-map row before changing anything.
 - Two surfaces serve one command registry: the CLI (`gameright`, alias `gr`) and the MCP server (`gameright doc mcp`). To find the command for a piece of work, read `generated/jobs.md` first (one row per command; grep the work's words); `generated/catalog.md` is the flag-by-flag reference once the command is known. Both are renders and stand unversioned: materialize them in your tree with `gameright setup merge-render`, or read the published renders at https://viraxvespa.github.io/GameRight/generated/jobs.md and https://viraxvespa.github.io/GameRight/generated/catalog.md. Check them or `gameright <group> about` before writing a lookup or script from scratch.
-- Do not fetch this file again in a session. Ask as many questions as the job needs, in rounds. Report when done, with rough edges. Local/Build and Web may add a helpful tool and tell Vira.
+- Do not fetch this file again in a session. Ask as many questions as the job needs, in rounds. Report when done, with rough edges. Local and Chat-only surfaces may add a helpful tool and tell Vira.

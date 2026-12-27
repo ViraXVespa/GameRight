@@ -12,7 +12,7 @@ Hard invariants that every change in GameRight must uphold.
 - **Define once, serve everywhere**: CLI, MCP tool list, and `generated/catalog.md` derive from one command definition. Never duplicate command definitions across surfaces.
 - **Bounded output & `RESULT` grammar**: Every command bounds stdout (overflowing to `_logs/output-store` with a handle for `gameright look output`) and closes with one machine-readable `RESULT <PASS|FAIL|INFO> ...` line.
 - **Fail loudly, confess bypasses**: A missing or invalid required asset/dependency fails loudly in plain words; never invent a silent fallback without owner approval. Any baseline raise carries an explicit reason and issue number.
-- **No silent size-cap leakage to Build/Web**: Size-cap enforcement belongs only to Cloud/Bot/Refactorer surfaces (`surface_config` in `design/routes.yaml`). Never put size-cap rules into Local/Build or Web protocol docs.
+- **No silent size-cap leakage to Local/Chat-only**: Size-cap enforcement stands only where `surface_config` in `design/routes.yaml` declares it (today: the Cloud shape's standing instances). Never put size-cap rules into Local or Chat-only protocol docs.
 - **Gate posture**: Never flip `gate: off` settings in `design/prove_rules.yaml` without explicit owner authorization (GR #1751).
 
 ## Documentation & routing invariants

@@ -1,6 +1,6 @@
 # The job cycle — human overview
 
-GameRight organizes every piece of work — on Local/Build, Cloud/Bot, Web, or desks — into one four-step cycle: **Gather (Understand), Prepare and Implement, Verify (Prove), and Finish**, with planned context breaks and a kept working record (`session-plan.md`).
+GameRight organizes every piece of work — on every surface shape (Local, Cloud, Orchestrating, Chat-only) — into one four-step cycle: **Gather (Understand), Prepare and Implement, Verify (Prove), and Finish**, with planned context breaks and a kept working record (`session-plan.md`).
 
 ## Where the authoritative rules live
 

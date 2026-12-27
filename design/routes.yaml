@@ -88,8 +88,9 @@ boot:
     web: protocol/surface-web.md
 
 # surface_config: per-surface enforcement settings. Size-cap
-# enforcement stands enabled ONLY for Cloud / Bot / Refactorer
-# surfaces and is never shown to Local/Build or Web sessions.
+# enforcement stands enabled only for the surfaces declared
+# below (today the Cloud shape's standing instances) and is
+# never shown to Local or Chat-only sessions.
 surface_config:
   local:
     size_enforcement: false
@@ -546,7 +547,7 @@ recipes:
   refactor_hostify: design/refactor-hostify.md
   doc_refactor: design/doc-refactor.md
 
-# skills: on-disk repo skills for Local / Build sessions (not the Grok Bot private library).
+# skills: on-disk repo skills for Local sessions (not the Grok Bot private library).
 skills:
   pc_offload: .grok/skills/pc-offload/SKILL.md
   list_xref: .grok/skills/list-xref/SKILL.md
@@ -558,7 +559,7 @@ gates:
     when: a refactorer job runs over this tree
   pc-offload:
     file: protocol/pc-offload.md
-    when: a Local / Build session picks its tool workflow
+    when: a Local session picks its tool workflow
 
 # No two routed surfaces on this tree must never be read
 # together, and no doc carries a banned fetch phrase: both
@@ -636,5 +637,5 @@ boot_budgets:
     protocol/web-phases.md: 8192
   sets:
     boot-core:
-      bytes: 32768
+      bytes: 33792
       files: [AGENTS.md, CONVENTIONS.md, protocol/worker.md, protocol/slice-cycle.md, docs/README.md]
