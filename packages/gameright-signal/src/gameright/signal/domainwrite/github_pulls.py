@@ -91,7 +91,9 @@ class GitHubPullWrites:
         self._note("pull_requests", pr_id, f"{repo}#{pr['number']}")
         writes = ["pull_request.upsert"]
         if str(payload.get("action", "")) == "opened":
-            writes.extend(self._wake_outside_pr(pr, repo, pr_id))
+            writes.extend(self._wake_outside_pr(
+                pr, repo, pr_id,
+                principal=config.principal_login))
         return writes
 
     def _gh_check_run(self, config, payload, observed_at) -> list[str]:

@@ -21,9 +21,21 @@ on its arrival, the shape the relay (GR #1821)
 already proves.
 
 **The classes** — one row per event of the classes
-main's job turns on, each row carrying what main
-needs to act without a second read (the card or PR,
-the surface that entered it, the instant it landed):
+the surface carries, each row carrying what its
+consumer needs to act without a second read (the
+card or PR, the surface that entered it, the
+instant it landed). **The routing (GR #2184):**
+the surface stood as the orchestrator's by
+construction, every class inheriting main as its
+consumer; the routing re-derivation (the ledger
+on GR #2165) keyed each class to the act it
+occasions, and the read surface now derives each
+row's consumer from the facts the row carries —
+the owning desk of its subject, in the router's
+standing derivation — with main keeping only the
+exception forms: a genuinely outside opening, a
+flag stop, a cross-desk blocked-by. Two classes
+stand retired as records (below).
 
 - ``blocker-card`` — a card entered carrying the
   board's priority vocabulary (``priority:high``,
@@ -35,11 +47,18 @@ the surface that entered it, the instant it landed):
   ingress (``domainwrite``).
 - ``outside-pr`` — a pull request opened by an
   out-of-house worker, judged by the ingress from
-  the delivery's own facts: the house's seats open
-  from ``seat/`` branches in the base repository,
-  and an opening standing outside that form is an
-  outside surface's work, whose observation starts
-  at its entry. Written by the GitHub ingress.
+  the delivery's facts together — the author beside
+  the branch (GR #2184), where the old form read
+  the branch alone: an opening from another
+  repository, from an outside surface's branch
+  namespace (the Grok surfaces of record), or by
+  an author who is not the deployment's declared
+  principal is an outside surface's work, whose
+  observation starts at its entry; the principal's
+  own openings from the house's branch forms are
+  the house's own work and land no row. Its
+  consumer is main, its act the observation.
+  Written by the GitHub ingress.
 - ``worker-stopped`` — a worker standing stopped:
   a relay entry standing unanswered (written by
   the relay's ask, ``domainrelay``), a worker
@@ -48,16 +67,18 @@ the surface that entered it, the instant it landed):
   and a surface's reported death, ``domainwrite``),
   a seat stopped on a flag (the flag stop's write).
   The classes whose cost compounds in silence.
-- ``seat-unrefilled`` — a finish whose seat stands
-  unrefilled, written by the refill loop's own
-  outcome act (``domainconsume``, GR #1826) in the
-  transaction that records its ``seat.unfilled``
-  outcome. The class stands in its composed form,
-  as the card states: the loop has closed the
-  course, so its rows are the loop's unfilled
-  outcomes announced to main — no second detector
-  stands beside the loop, and a filled seat writes
-  no row.
+- ``seat-unrefilled`` — **retired as a wake class
+  (GR #2184).** Its rows were a finish whose seat
+  stood unrefilled, written by the refill loop's
+  own outcome act (``domainconsume``, GR #1826);
+  GR #1855's founding clause retired the class
+  into the loop's own record once the loop closed
+  the course, and the loop stands closed — the
+  unfilled outcome's record is the loop's
+  deliveries row, where its readers read it, and
+  no wake row stands on an outcome from the
+  retirement. Rows standing from before it derive
+  the consumer ``record`` on the read surface.
 - ``grouping-discharged`` — a staged grouping's
   blocked-by discharged (GR #1890): a write that
   closes the card a grouping's member stands
@@ -78,25 +99,31 @@ the surface that entered it, the instant it landed):
   first-class (the journal design's §5 #19 named it
   beside ``comment.created`` itself). The row is a
   record of the landing, never state — this layer
-  holds no comments table and the row derives no
-  routing; its disposition on an open card is
-  main's, as the blocker and outside classes are —
-  and a card that stands closed ends it on the
-  observation, no act on it remaining (GR #2179).
-  A redelivered
+  holds no comments table; its disposition class
+  is the comment card's owning desk (GR #2184),
+  main keeping only comments on cards main owns,
+  whose act is carrying the ruling — and a card
+  that stands closed ends it on the observation,
+  no act on it remaining (GR #2179). A redelivered
   creation finds its row standing, judged on the
   comment's own id, and lands no second. Written by
   the GitHub ingress.
 - ``claim-refused`` — a claim judgment refused
-  (GR #2138): a take against another's live hold, a
-  release by a non-holder, a take naming no holder.
-  The attempt stands in the record as the attempt
-  it was (GR #1729's form), naming the would-be
-  holder, the standing holder where one stands, and
-  the judgment; a successful movement writes no
-  row — the receipts rule's shape, only the failure
-  leaves a record. Its reader is the desk that must
-  act on the refusal. Written by the GitHub ingress.
+  (GR #2138), **retired as a wake class
+  (GR #2184)**: a take against another's live hold,
+  a release by a non-holder, a take naming no
+  holder. The attempt stands in the record as the
+  attempt it was (GR #1729's form), naming the
+  would-be holder, the standing holder where one
+  stands, and the judgment; a successful movement
+  writes no row — the receipts rule's shape, only
+  the failure leaves a record. The record is
+  written as a record: no wake notice fires on it,
+  it carries no routing, and it stands in no
+  disposal queue — the attempting seat knows its
+  refusal in its own act, and the record's readers
+  are the claims census and the audit. Written by
+  the GitHub ingress.
 
 **The listener, and its last hop, named.** This
 module stands the listener's form
@@ -166,6 +193,7 @@ from .records import (
     KIND_SEAT_UNREFILLED,  # noqa: F401
     KIND_STANDING_CONDITION,  # noqa: F401
     KIND_WORKER_STOPPED,  # noqa: F401
+    OUTSIDE_BRANCH_NAMESPACES,  # noqa: F401
     PRIORITY_LABELS,  # noqa: F401
     WAKE_CHANNEL,  # noqa: F401
     WakeRefusal,  # noqa: F401
@@ -183,6 +211,7 @@ __all__ = [
     "KIND_GROUPING_DISCHARGED",
     "KIND_PRINCIPAL_COMMENT",
     "KIND_CLAIM_REFUSED",
+    "OUTSIDE_BRANCH_NAMESPACES",
     "KINDS",
     "DISPOSITIONS",
     "WakeRefusal",
