@@ -324,6 +324,7 @@ doors:
       figure-reconciliation: design/signal-figure-reconciliation.md
       finely-tuned-machine: design/signal-finely-tuned-machine.md
       gh-access: design/signal-github-access-token.md
+      grok-bot-driver: design/signal-grok-bot-driver.md
       grok-build-driver-conformance: design/signal-grok-build-driver-conformance.md
       house-order: design/signal-house-order.md
       journal: design/signal-journal-record.md

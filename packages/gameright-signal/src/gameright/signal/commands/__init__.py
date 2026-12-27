@@ -12,6 +12,7 @@ from .board import (
 )
 from .checks import gh_access_cmd  # noqa: F401
 from .adopt import adopt_schema_cmd  # noqa: F401
+from .cycle import stamp_cycle_cmd  # noqa: F401
 from .populate import populate_cmd  # noqa: F401
 from .publish import (
     adapter_cmd,  # noqa: F401
@@ -39,3 +40,7 @@ from .setup import (
 )
 from .workers import wake_script_cmd  # noqa: F401
 from .worktrees import worktrees_cmd  # noqa: F401
+from .grokbot import (
+    grok_bot_setup_cmd,  # noqa: F401
+    observe_cmd,  # noqa: F401
+)

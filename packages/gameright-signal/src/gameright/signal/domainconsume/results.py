@@ -153,6 +153,20 @@ class LandingResult:
 
 
 @dataclass
+class RevivalResult:
+    """One revival cycle's record (GR #2253): the
+    revival candidates the cycle derived (their
+    subjects, in the standing holds' order), the
+    holds whose candidate already stood undisposed
+    (the outbox's standing read deduped them), and
+    the wake's dead letters."""
+
+    derived: list = field(default_factory=list)
+    deduped: int = 0
+    dead_letters: list = field(default_factory=list)
+
+
+@dataclass
 class WiringResult:
     """One wiring pass's record: the conditions that
     fired (their trigger names), and the firings that

@@ -1,107 +1,228 @@
 from __future__ import annotations
 from domainconsumekit import *  # noqa: F401,F403
+import os
+import unittest
+from urllib.parse import urlsplit, urlunsplit
+from gameright.signal import domainconsume, domainread, domainschema
 
 
-class DomainRefillPostgres_part8:
-    """The standing-rows derivation (GR #2252,
-    stoppage step 2a): the cycle's candidates derive
-    from the workers rows themselves, so a finish no
-    notice reached and a seat that simply stopped
-    derive their refill in the next cycle that runs,
-    whatever woke it — and answer once, against the
-    same span keys the notice paths key on."""
+DSN = os.environ.get("GAMERIGHT_TEST_POSTGRES_DSN", "")
 
-    def _world(self):
-        """The smallest staged world: the desk's
-        relation, a waiting seat, a ready grouping,
-        and a dispatch-born tree standing for it."""
-        self._entry()
-        self._seat("gr-waiting")
-        self._grouping(2252, [2253])
-        return self._tree("2252-refill-leg")
 
-    def _wake_unrelated(self, consumer, name="gr-bystander"):
-        """A cycle woken by a notice that names no
-        exit: another seat's start, written through
-        the write side after the consumer listens."""
-        self.writer.worker_event({
-            "type": "worker.started", "worker": name,
-            "occurred_at": 7000.0, "sub_contact": "GameRight",
-            "door": "", "refs": {},
-        })
-        return self._wake(consumer)
+def _scratch_dsn() -> str:
+    parts = urlsplit(DSN)
+    return urlunsplit(parts._replace(path="/gr_consume_test14"))
 
-    def test_a_finish_no_notice_reached_derives_its_refill(self):
-        tree = self._world()
-        worker = self._seat("gr-finisher")
-        done = self._issue(2250, state="closed")
-        self._working(worker, done)
-        # The finish lands before the consumer
-        # listens: its notice fires into a channel
-        # nobody hears, and is lost — the standing row
-        # is all that remains of it.
-        self._finish("gr-finisher")
-        consumer = self._consumer()
-        result = self._wake_unrelated(consumer)
-        self.assertGreaterEqual(result.derived, 1)
-        self.assertEqual(len(result.refilled), 1)
-        rows = self._outcomes("seat.refilled")
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0][3]["freed_worker"], "gr-finisher")
-        self.assertEqual(rows[0][3]["finish_form"], "written")
-        # The seating's Job stands linked to the
-        # dispatch-born tree the draw drew.
-        job = rows[0][3]["job_ids"][0]
-        self.assertEqual(
-            self._one("SELECT worktree_queue_id FROM work_records"
-                      " WHERE id = %s", (job,)), (tree,))
-        self.assertEqual(
-            self._one("SELECT job_id FROM worktree_queue"
-                      " WHERE id = %s", (tree,)), (job,))
-        # A second cycle derives nothing again: the
-        # outcome stands, and the sweep passes it.
-        result = self._wake_unrelated(consumer, "gr-bystander-2")
-        self.assertEqual(result.derived, 0)
-        self.assertEqual(len(self._outcomes("seat.refilled")), 1)
 
-    def test_a_stopped_seat_derives_its_refill(self):
-        tree = self._world()
-        worker = self._seat("gr-stopped")
-        live = self._issue(2251)
-        self._working(worker, live)
-        # The seat simply stops: the observation's
-        # stamp reads not-alive on its standing-open
-        # row (GR #2239), and no finish is written or
-        # observed anywhere.
-        self.db.execute(
-            "UPDATE workers SET alive = FALSE,"
-            " last_seen = clock_timestamp() WHERE id = %s",
-            (worker,))
+@unittest.skipUnless(DSN, "GAMERIGHT_TEST_POSTGRES_DSN is not set")
+class RevivalConsumerPostgresTests(unittest.TestCase):
+    """GR #2253's specimens: the revival consumer
+    derives one revival candidate per cleared,
+    unresumed hold standing on an open worker — the
+    candidate a worker-stopped wake, form
+    flag-revival, carrying the hold's whole record,
+    routed to the owning desk — and disposal retires
+    it on the release ground. Against one scratch
+    database, in the domain suites' form."""
+
+    _scratch = "gr_consume_test14"
+
+    @classmethod
+    def setUpClass(cls):
+        import psycopg
+        from psycopg import sql
+
+        cls.dsn = _scratch_dsn()
+        maint = psycopg.connect(DSN, autocommit=True)
+        drop = sql.SQL("DROP DATABASE IF EXISTS {}")
+        create = sql.SQL("CREATE DATABASE {}")
+        maint.execute(drop.format(sql.Identifier(cls._scratch)))
+        maint.execute(create.format(sql.Identifier(cls._scratch)))
+        maint.close()
+
+    @classmethod
+    def tearDownClass(cls):
+        import psycopg
+        from psycopg import sql
+
+        maint = psycopg.connect(DSN, autocommit=True)
+        drop = sql.SQL("DROP DATABASE IF EXISTS {}")
+        maint.execute(drop.format(sql.Identifier(cls._scratch)))
+        maint.close()
+
+    def setUp(self):
+        import psycopg
+
+        self.db = psycopg.connect(self.dsn)
+        self.db.execute("DROP SCHEMA public CASCADE")
+        self.db.execute("CREATE SCHEMA public")
         self.db.commit()
-        consumer = self._consumer()
-        result = self._wake_unrelated(consumer)
-        self.assertGreaterEqual(result.derived, 1)
-        self.assertEqual(len(result.refilled), 1)
-        rows = self._outcomes("seat.refilled")
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0][3]["freed_worker"], "gr-stopped")
-        self.assertEqual(rows[0][3]["finish_form"], "derived")
-        job = rows[0][3]["job_ids"][0]
-        self.assertEqual(
-            self._one("SELECT worktree_queue_id FROM work_records"
-                      " WHERE id = %s", (job,)), (tree,))
+        domainschema.apply_schema(self.db)
+        domainread.apply_read_layer(self.db)
+        self._fixtures()
+        listener = psycopg.connect(self.dsn)
+        self.consumer = domainconsume.RevivalConsumer(
+            listener, self.db)
+        self.addCleanup(listener.close)
+        disposal_listener = psycopg.connect(self.dsn)
+        self.disposal = domainconsume.WakeDisposalConsumer(
+            disposal_listener, self.db)
+        self.addCleanup(disposal_listener.close)
+        self.addCleanup(self.db.close)
 
-    def test_a_living_seat_derives_nothing(self):
-        self._world()
-        worker = self._seat("gr-living")
-        live = self._issue(2254)
-        self._working(worker, live)
-        self.db.execute(
-            "UPDATE workers SET alive = TRUE,"
-            " last_seen = clock_timestamp() WHERE id = %s",
-            (worker,))
+    def _fixtures(self):
+        db = self.db
+        self.repo = db.execute(
+            "INSERT INTO repositories (owner, name)"
+            " VALUES ('ViraXVespa', 'GameRight') RETURNING id"
+        ).fetchone()[0]
+        self.desk = db.execute(
+            "INSERT INTO workers (name, kind)"
+            " VALUES ('GameRight', 'desk') RETURNING id"
+        ).fetchone()[0]
+        db.execute(
+            "INSERT INTO assignments (root_worker_id, name,"
+            " repository_id, door, seat_cap) VALUES"
+            " (%s, 'GameRight', %s, 'signal.domain-consume', 2)",
+            (self.desk, self.repo),
+        )
+        self.seat = db.execute(
+            "INSERT INTO workers (name, kind, parent_id)"
+            " VALUES ('gr-held-seat', 'seat', %s) RETURNING id",
+            (self.desk,),
+        ).fetchone()[0]
+        db.commit()
+
+    # -- seeding --
+
+    def _stop(self, *, cleared=True, clearance="author-word"):
+        stop = self.db.execute(
+            "INSERT INTO flag_stops (worker_id, species, act,"
+            " tree, stopped_at, cleared_at, clearance) VALUES"
+            " (%s, 'approval', 'the push', 'seat/held-tree',"
+            " now() - interval '2 hours',"
+            " CASE WHEN %s THEN now() - interval '1 hour'"
+            " END,"
+            " CASE WHEN %s THEN %s END) RETURNING id",
+            (self.seat, cleared, cleared, clearance),
+        ).fetchone()[0]
         self.db.commit()
-        consumer = self._consumer()
-        result = self._wake_unrelated(consumer)
-        self.assertEqual(result.derived, 0)
-        self.assertEqual(self._outcomes(), [])
+        return stop
+
+    def _candidates(self):
+        return self.db.execute(
+            "SELECT id, subject, worker_id, refs, disposition"
+            " FROM wake_entries"
+            " WHERE kind = 'worker-stopped'"
+            " AND refs ->> 'form' = 'flag-revival'"
+            " ORDER BY id"
+        ).fetchall()
+
+    def _consumer_of(self, wake_id):
+        row = self.db.execute(
+            "SELECT consumer FROM standing_wake_entries"
+            " WHERE id = %s", (wake_id,)).fetchone()
+        return row[0] if row else None
+
+    def _cycle(self):
+        return self.consumer._act([], [])
+
+    # -- specimens --
+
+    def test_a_cleared_hold_derives_its_candidate(self):
+        stop = self._stop()
+        result = self._cycle()
+        self.assertEqual(len(result.derived), 1)
+        rows = self._candidates()
+        self.assertEqual(len(rows), 1)
+        wake_id, subject, worker_id, refs, disposition = rows[0]
+        self.assertEqual(worker_id, self.seat)
+        self.assertIsNone(disposition)
+        self.assertIn("gr-held-seat", subject)
+        self.assertIn("author-word", subject)
+        # The hold's whole record rides the refs.
+        self.assertEqual(refs["flag_stop_id"], stop)
+        self.assertEqual(refs["species"], "approval")
+        self.assertEqual(refs["act"], "the push")
+        self.assertEqual(refs["tree"], "seat/held-tree")
+        self.assertEqual(refs["clearance"], "author-word")
+        self.assertTrue(refs["stopped_at"])
+        self.assertTrue(refs["cleared_at"])
+        # Routed to the owning desk by the standing
+        # derivation, no amendment.
+        self.assertEqual(self._consumer_of(wake_id), "GameRight")
+
+    def test_a_second_cycle_writes_no_second_candidate(self):
+        self._stop()
+        self._cycle()
+        again = self._cycle()
+        self.assertEqual(again.derived, [])
+        self.assertEqual(again.deduped, 1)
+        self.assertEqual(len(self._candidates()), 1)
+
+    def test_an_uncleared_hold_derives_nothing(self):
+        # Its standing carriers already stand: the
+        # stop's wake to main and the seat-held firing.
+        self._stop(cleared=False)
+        result = self._cycle()
+        self.assertEqual(result.derived, [])
+        self.assertEqual(self._candidates(), [])
+
+    def test_a_released_hold_derives_nothing(self):
+        self._stop()
+        self.db.execute(
+            "INSERT INTO surface_observations (worker, kind,"
+            " summary, occurred_at, source_key) VALUES"
+            " ('gr-held-seat', 'started', '', now(),"
+            " 'held:resume')")
+        self.db.commit()
+        result = self._cycle()
+        self.assertEqual(result.derived, [])
+        self.assertEqual(self._candidates(), [])
+
+    def test_a_finished_workers_cleared_hold_derives_nothing(self):
+        self.db.execute(
+            "UPDATE workers SET standing = 'finished'"
+            " WHERE id = %s", (self.seat,))
+        self.db.commit()
+        self._stop()
+        result = self._cycle()
+        self.assertEqual(result.derived, [])
+        self.assertEqual(self._candidates(), [])
+
+    def test_disposal_retires_the_candidate_on_the_release(self):
+        self._stop()
+        self._cycle()
+        wake_id = self._candidates()[0][0]
+        standing = self.disposal._act([], [])
+        self.assertEqual(standing.disposed, [])
+        self.db.execute(
+            "INSERT INTO surface_observations (worker, kind,"
+            " summary, occurred_at, source_key) VALUES"
+            " ('gr-held-seat', 'started', '', now(),"
+            " 'held:resume')")
+        self.db.commit()
+        self.disposal._act([], [])
+        row = self.db.execute(
+            "SELECT disposition, disposition_reason"
+            " FROM wake_entries WHERE id = %s",
+            (wake_id,)).fetchone()
+        self.assertEqual(row[0], "no-act")
+        self.assertIn("stands released", row[1])
+
+    def test_the_cycle_leaves_no_transaction_standing(self):
+        # GR #2210's form: the cycle's reads and writes
+        # close at the framework's boundary — nothing
+        # the derivation read holds a lock across the
+        # consumer's idle.
+        from psycopg.pq import TransactionStatus
+
+        self._stop()
+        self._cycle()
+        self.assertEqual(
+            self.db.info.transaction_status,
+            TransactionStatus.IDLE)
+
+
+if __name__ == "__main__":
+    unittest.main()

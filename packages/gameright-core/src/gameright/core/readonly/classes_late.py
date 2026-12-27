@@ -128,11 +128,23 @@ LATE: dict[str, Entry] = {
         "The signal schema-adoption surface",
         "its schema application and schema_standings write",
     ),
+    "signal stamp-cycle": _down(
+        "The signal cycle-stamp surface",
+        "its deployment_cycle_standings write",
+    ),
     "signal capture-review": _down(
         "The signal capture-review surface", "its capture-set writes"
     ),
     "signal emit": _down(
         "The signal emit surface", "its append to the emissions file"
+    ),
+    "signal grok-bot-setup": _down(
+        "The signal grok-bot-setup surface",
+        "its HMAC secret file and setup bundle writes",
+    ),
+    "signal observe": _down(
+        "The signal observe surface",
+        "its observation POST to the domain serve",
     ),
     "signal populate": _down(
         "The signal populate surface",

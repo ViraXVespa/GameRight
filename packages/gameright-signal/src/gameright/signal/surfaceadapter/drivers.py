@@ -131,6 +131,8 @@ def adapter_for(surface: str, **kwargs) -> SurfaceAdapter:
             from .. import musedriver  # noqa: F401 — registers itself
         elif surface == "grok-build":
             from .. import grokdriver  # noqa: F401 — registers itself
+        elif surface == "grok-bot":
+            from .. import grokbotdriver  # noqa: F401 — registers itself
     factory = DRIVER_FACTORIES.get(surface)
     if factory is None:
         raise ValueError(

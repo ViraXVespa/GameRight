@@ -1,4 +1,17 @@
 from __future__ import annotations
+import json
+
+
+def _decode_refs(value) -> dict:
+    if isinstance(value, dict):
+        return dict(value)
+    if isinstance(value, str) and value.strip():
+        try:
+            parsed = json.loads(value)
+            return parsed if isinstance(parsed, dict) else {}
+        except ValueError:
+            return {}
+    return {}
 
 
 class DomainServeReads:
@@ -74,35 +87,43 @@ class DomainServeReads:
         try:
             if desk:
                 rows = db.execute(
-                    "SELECT id, desk, kind, summary, created_at"
+                    "SELECT id, desk, kind, summary, refs, created_at"
                     " FROM deliveries WHERE desk = %s"
                     " AND delivered_at IS NULL ORDER BY id",
                     (desk,)).fetchall()
             else:
                 rows = db.execute(
-                    "SELECT id, desk, kind, summary, created_at"
+                    "SELECT id, desk, kind, summary, refs, created_at"
                     " FROM deliveries WHERE delivered_at IS NULL"
                     " ORDER BY id").fetchall()
         finally:
             db.close()
         return [
             {"id": row_id, "desk": desk_name, "kind": kind,
-             "summary": summary,
+             "summary": summary, "refs": _decode_refs(refs),
              "created_at": created_at.timestamp() if created_at else None}
-            for row_id, desk_name, kind, summary, created_at in rows
+            for row_id, desk_name, kind, summary, refs, created_at in rows
         ]
 
-    def ack_deliveries(self, ids: list[int]) -> int:
+    def ack_deliveries(self, ids: list[int], desk: str | None = None) -> int:
         """Mark outbox rows delivered — the wake form's
-        acknowledgement, on the domain table."""
+        acknowledgement, on the domain table, optionally
+        scoped to one desk."""
         if not ids:
             return 0
         db = self._connect()
         try:
-            marked = db.execute(
-                "UPDATE deliveries SET delivered_at = now()"
-                " WHERE id = ANY(%s) AND delivered_at IS NULL",
-                (list(ids),)).rowcount
+            if desk:
+                marked = db.execute(
+                    "UPDATE deliveries SET delivered_at = now()"
+                    " WHERE id = ANY(%s) AND desk = %s"
+                    " AND delivered_at IS NULL",
+                    (list(ids), desk)).rowcount
+            else:
+                marked = db.execute(
+                    "UPDATE deliveries SET delivered_at = now()"
+                    " WHERE id = ANY(%s) AND delivered_at IS NULL",
+                    (list(ids),)).rowcount
             db.commit()
             return int(marked)
         finally:

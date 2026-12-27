@@ -1,0 +1,69 @@
+from __future__ import annotations
+
+
+#: The deployment cycle's bound (GR #2255), in
+#: seconds: the cycle's standing cadence is 120
+#: (the deployment-update timer), and the longest
+#: healthy code-changed run the update log carries
+#: is ~240 (three venv installs, the schema step in
+#: its bounded form, the restart, the health read).
+#: 900 stands at cadence + longest healthy run,
+#: doubled: a completion silence past it is a
+#: stopped cycle, never a slow one. GR #2210's
+#: wedged-but-completing cycles (~660 apart) stay
+#: deliberately under it — their watcher is the
+#: adoption's bounded form and its standings
+#: conditions; this branch watches completion
+#: itself, nothing else. The value is this code's
+#: own constant, interpolated at import in the
+#: adoption branch's form — never a hand-copied
+#: copy in the SQL that could drift from it.
+_CYCLE_STALE_SECONDS = 900
+
+
+#: The cycle watching itself (GR #2255, step 5 of
+#: GR #2233's course): the deployment cycle's last
+#: completion stands as a row the cycle itself
+#: writes at every completion, and this branch
+#: pictures the row when its moment ages past the
+#: bound — a cycle that stops completing derives
+#: its condition while it is happening, not at the
+#: next human read of its log. Two species stand
+#: here: the stamped row aged past the bound, and
+#: the never-stamped row — no completion recorded
+#: while the schema's adoption (the cycle's own
+#: terrain, stamped by its schema step) stands
+#: older than the bound, the adoption's moment
+#: carrying the since. The branch fires through
+#: the reconciler's set beside seat-held: a
+#: stopped cycle cannot cure itself, so its
+#: consumer is main, by wake, once per standing
+#: instance — where the adoption branch only
+#: pictures, because its cure is the machinery's
+#: own next cycle and a stopped cycle has none.
+_CYCLE_BRANCH = """SELECT 'deployment-cycle-stale',
+       'deployment_cycle_standings', c.id,
+       'deployment cycle',
+       'the deployment cycle''s last completion stands at '
+       || c.completed_at::text || ' (' || c.result
+       || '); no cycle has completed since — the cycle '
+       || 'that carries every landing has stopped '
+       || 'completing, and this row is its watcher '
+       || '(GR #2255)',
+       c.completed_at
+FROM deployment_cycle_standings c
+WHERE c.completed_at < now() - interval '""" + str(_CYCLE_STALE_SECONDS) + """ seconds'
+UNION ALL
+SELECT 'deployment-cycle-stale',
+       'deployment_cycle_standings', 1,
+       'deployment cycle',
+       'no deployment cycle completion stands recorded; '
+       || 'the schema''s last adoption stands at '
+       || s.applied_at::text || ' and no cycle has '
+       || 'stamped a completion since — the cycle that '
+       || 'carries every landing has stopped completing, '
+       || 'and this row is its watcher (GR #2255)',
+       s.applied_at
+FROM schema_standings s
+WHERE NOT EXISTS (SELECT 1 FROM deployment_cycle_standings)
+  AND s.applied_at < now() - interval '""" + str(_CYCLE_STALE_SECONDS) + """ seconds'"""

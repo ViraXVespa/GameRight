@@ -2,6 +2,7 @@ from __future__ import annotations
 from .conditions_sql_adoption import _CONDITIONS_VIEW_4
 from .conditions_sql_course import _COURSE_SILENCE_BRANCH
 from .conditions_sql_board import _BOARD_RED_BRANCH
+from .conditions_sql_cycle import _CYCLE_BRANCH
 from .conditions_sql_hold import _HOLD_BRANCH
 from .conditions_sql_stale import _STALE_COURSE_BRANCH
 
@@ -255,4 +256,4 @@ WHERE e.disposition IS NULL
 """
 
 
-_CONDITIONS_VIEW = _CONDITIONS_VIEW_0 + _CONDITIONS_VIEW_1 + _CONDITIONS_VIEW_2 + "\nUNION ALL\n" + _STALE_COURSE_BRANCH + "\nUNION ALL\n" + _CONDITIONS_VIEW_3 + "\nUNION ALL\n" + _CONDITIONS_VIEW_4 + "\nUNION ALL\n" + _COURSE_SILENCE_BRANCH + "\nUNION ALL\n" + _BOARD_RED_BRANCH + "\nUNION ALL\n" + _HOLD_BRANCH
+_CONDITIONS_VIEW = _CONDITIONS_VIEW_0 + _CONDITIONS_VIEW_1 + _CONDITIONS_VIEW_2 + "\nUNION ALL\n" + _STALE_COURSE_BRANCH + "\nUNION ALL\n" + _CONDITIONS_VIEW_3 + "\nUNION ALL\n" + _CONDITIONS_VIEW_4 + "\nUNION ALL\n" + _COURSE_SILENCE_BRANCH + "\nUNION ALL\n" + _BOARD_RED_BRANCH + "\nUNION ALL\n" + _HOLD_BRANCH + "\nUNION ALL\n" + _CYCLE_BRANCH

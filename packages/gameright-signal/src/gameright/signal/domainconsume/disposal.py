@@ -51,16 +51,14 @@ The grounds, per class:
   ended on the layer's own record: its relay entry
   stands answered, its flag stop stands cleared, or
   its worker's row stands finished. The class's
-  clearance form (GR #2245) ends on its own ground:
-  the hold it announced stands released — its seat
-  observed acting since its clearance — or its
-  worker's row stands finished, by the same clause
-  below. (The routing
-  re-derivation splits the class by species —
-  the flag-stop species is main's, death and
-  relay-unanswered the owning desks' — and the
-  split changes nothing here: disposal keys on
-  the ground passing, whoever consumes.)
+  clearance form (GR #2245) and revival form
+  (GR #2253) end on their own ground: the hold they
+  announced stands released — the seat observed
+  acting since its clearance — or the worker's row
+  stands finished, by the same clause below. (The
+  routing split by species changes nothing here:
+  disposal keys on the ground passing, whoever
+  consumes.)
 - ``standing-condition`` — its instance no longer
   stands in ``standing_conditions``. The
   ``stale-course`` instances are the course
@@ -291,7 +289,7 @@ class WakeDisposalConsumer(WakeReread):
                 return ("the flag stop it announced "
                         "stands cleared — the stop it "
                         "announced has ended")
-        if form == "flag-clearance" \
+        if form in ("flag-clearance", "flag-revival") \
                 and refs.get("flag_stop_id") is not None \
                 and row["worker_id"] is not None:
             stop = self._row(
