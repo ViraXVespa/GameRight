@@ -280,6 +280,16 @@ class BoardEmitTests(unittest.TestCase):
                     str(root / "tests"), out,
                     [("run-a", _board_log([(5, 25.0)]))])
 
+    def test_emit_from_board_refuses_logs_off_one_deal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture(tmp)
+            out = root / "shard-weights.json"
+            with self.assertRaises(ValueError):
+                emit_weights_from_board(
+                    str(root / "tests"), out,
+                    [("run-a", _board_log([(5, 25.0), (9, 150.0)])),
+                     ("run-b", _board_log([(6, 25.0), (8, 150.0)]))])
+
     def test_emit_from_board_requires_a_declaration(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = _package(tmp, shards=None)

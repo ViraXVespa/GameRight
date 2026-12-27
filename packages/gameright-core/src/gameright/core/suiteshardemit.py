@@ -24,7 +24,9 @@ suite, and rescales each shard's files by the geometric mean
 of (actual ÷ dealt) over the fed runs — the prior table's
 shares kept within a shard, the balance between shards set by
 the board. A log whose shard lines do not number the deal's
-shards did not run this table's deal and is refused.
+shards did not run this table's deal and is refused, and fed
+logs that disagree on the deal's per-shard test counts did
+not all run the same deal and are refused together.
 """
 from __future__ import annotations
 
@@ -146,6 +148,7 @@ def emit_weights_from_board(
     dealt = [sum(prior.get(m, median) for m in part)
              for part in parts]
     ratios: list[list[float]] = [[] for _ in parts]
+    counts: list[int] | None = None
     for name, text in logs:
         lines = board_shard_lines(
             text, package_root(suite_dir).name)
@@ -155,6 +158,15 @@ def emit_weights_from_board(
                 f"the suite; the deal from the committed table "
                 f"has {len(parts)} shards — the log did not run "
                 "this table's deal")
+        log_counts = [tests for tests, _ in lines]
+        if counts is None:
+            counts = log_counts
+        elif log_counts != counts:
+            raise ValueError(
+                f"{name} carries per-shard test counts "
+                f"{log_counts}; the fed logs before it read "
+                f"{counts} — the logs did not all run the same "
+                "deal, so their ratios do not price one table")
         for idx, (_, seconds) in enumerate(lines):
             if dealt[idx] > 0:
                 ratios[idx].append(seconds / dealt[idx])
