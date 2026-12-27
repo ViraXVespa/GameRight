@@ -343,10 +343,14 @@ doors:
       router: design/signal-pieces-router-reconciler-measures.md
       staffing: design/signal-pieces-staffing-and-board-reconciler.md
       surface-monitor: design/signal-pieces-surface-monitor.md
+      surface-monitor-stores: design/signal-pieces-surface-monitor-stores.md
+      surface-monitor-domain-landing: design/signal-pieces-surface-monitor-domain-landing.md
       pr-verdict: design/signal-pr-verdict-read.md
       presence: design/signal-presence.md
       reconciler: design/signal-reconciler-noticing-and-launcher.md
       reconciler-part2: design/signal-reconciler-noticing-and-launcher-part2.md
+      reconciler-condition-responses: design/signal-reconciler-condition-responses.md
+      reconciler-standing-condition-slices: design/signal-reconciler-standing-condition-slices.md
       relay: design/signal-relay.md
       reported-path-only-ingress: design/signal-reported-path-only-ingress.md
       resource: design/signal-resource-monitor.md
@@ -356,6 +360,7 @@ doors:
       page-part2: design/signal-standing-state-part2.md
       surface-registration: design/signal-surface-registration.md
       surface-adapter: design/signal-surface-adapter.md
+      surface-adapter-shapes: design/signal-surface-adapter-shapes-and-configurations.md
       surface-realizer: design/signal-surface-realizer.md
       trigger-census: design/signal-trigger-census.md
       trigger-census-part2: design/signal-trigger-census-part2.md

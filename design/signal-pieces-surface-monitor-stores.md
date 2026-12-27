@@ -1,0 +1,154 @@
+# The pieces: the Surface Monitor's store shapes
+
+Status: current plan
+Read when: signal — The pieces: the Surface Monitor's store shapes, the Muse derivation, and the silence and death legs
+
+- **The Surface Monitor's store shapes** (continued from [the Surface Monitor](signal-pieces-surface-monitor.md)):
+  Grok
+  Build's is its session store, on its own machine — the
+  layout the Author's Question 4 answer names, organized
+  first by working directory and second by session id —
+  and the Grok Build driver (GR #1742,
+  `gameright.signal.grokdriver`) reads the three records
+  that state a session's movement and nothing else:
+  `summary.json` states the session and its birth;
+  `subagents/<child>/meta.json`, the surface's own spawn
+  record, states the join (its brief riding the spawn
+  call, so the label derivation reads it unchanged) and
+  the finish (its header's fields alone — the child's
+  report body is never read into a record); and
+  `updates.jsonl` states the session's tool calls, for
+  the activity supply. A child whose own session
+  directory stands outside the store the driver is
+  pointed at still has its birth stated, by its spawn
+  record's start. The driver reads its store and never
+  writes it; the deployment's route to the store is the
+  deployment's act, as the Monitor's wiring is.
+  Muse's standing store is the agents folder the
+  current runtime writes on the Monitor's own machine
+  (GR #2009, `gameright.signal.agentfeed`): one directory
+  per agent, named by the agent's own id, holding a
+  backgrounded exec session's output appended live
+  (`exec-logs/`) and a tool result's snapshot where the
+  result overflowed (`tool-output/`) — the surface's own
+  records, read by observation; the shape is proved on
+  GR #2009's face (a live census of the standing root:
+  6,088 agent directories, the two record forms as
+  stated). The derivation over this store states what
+  its records carry: an `activity` for each artifact
+  write — the tool's name (a snapshot's from its
+  filename; a proc log's is the exec surface) and a
+  screened digest of the first substantive line, under
+  the reader screen's discipline — stamped at the
+  write's own moment, and a `screen` stating the
+  worker's current act from its newest write. And,
+  since GR #2168, the lifecycle this store states no
+  event for, derived and carrying the envelope's
+  `derived` provenance with its ground stated in the
+  movement: a `started` at the worker's first recorded
+  act — the earliest artifact write the reader states
+  for it; the store states acts, not births, and the
+  movement claims the act, the birth standing earlier
+  and unrecorded by an unbounded gap (the GR #2168
+  census's specimens: a seat working nine minutes with
+  no directory standing at all) — carrying no label and
+  no lineage, which the store states nowhere; and a
+  `finished` under the design's own death-detection
+  terms (GR #1365's weighing, the domain layer's stale
+  age): a worker whose last recorded act stands more
+  than the stale age behind the feed's head — the
+  newest write the census states, the record's own
+  head, never the wall clock — derives a finish at its
+  last act's moment, the species of end unstated, the
+  store being unable to tell a completion from a
+  silence from a lapse. A write landing after a derived
+  finish derives a fresh `started` — the record carries
+  the inference and its correction both, as the
+  domain's stale mark un-ages on a new movement — and
+  finishes derive on whole-root reads, where the head
+  stands known. The store's one finish-adjacent trace,
+  a child's report file in its parent's
+  `subagent-output/`, stands refused as a ground: a
+  finish read from a worker's own report is the
+  reported path, not observation. A worker this
+  derivation observes stands observed in the read
+  layer's standing view until a lifecycle row stands
+  for it, and a worker the store never states — a seat
+  that neither backgrounds an exec nor overflows a
+  result, start to end (the census's specimen stands on
+  GR #2168's face) — carries no lifecycle here at all.
+  The supply
+  is partial by the store's nature — a call that neither
+  backgrounds an exec nor overflows writes nothing here
+  — and the statement of this feed is this one, not the
+  fuller one the transcript store carried. Beside
+  the lifecycle stands the silence the lifecycle
+  cannot state (GR #2182): a seat whose acts cease
+  while its course stands open. The standing
+  conditions carry it as `open-course-silence`,
+  keyed on the worker row's own liveness stamp
+  joined to the course (GR #2239: the stamp below,
+  written at observation — the derivation over the
+  feed at read that first carried this condition
+  stands retired where the stamp replaces it) — a
+  start derived and no finish, the last act past the hour
+  (past the longest silence a live seat has shown
+  between movements, GR #1365's weighing, at the
+  wake layer's standing bound, inside the stale
+  age's backstop), an open Job's issue standing
+  open, no named wait explaining the quiet — and,
+  in its second leg, a row claimed past the
+  observation bound whose name the feed states no
+  act for, pictured as the divergence it is: the
+  supply above is partial, so the picture names a
+  claim standing unobserved, not a death. That
+  leg's bound is proportioned to the observation
+  interval, not the silence hour (GR #2285): a
+  seat that has shown no act has no silence between
+  movements to weigh, so the measure is the feed's
+  own chance to state it — three whole-root
+  reconciliations at the backstop interval — and a
+  stop the feed cannot state names itself inside
+  minutes of the claim, not up to an hour behind
+  it. The hour the leg first carried was the
+  stall's measure borrowed, and GR #2282's
+  specimens priced it: a seat killed inside its
+  first sweep, and standing seats the feed never
+  stated at any lifetime, all invisible until it
+  aged. The death itself is the
+  older leg this piece lost and now carries
+  restored: the process read — a process identity
+  recorded at a start, liveness read from the
+  table, an exit where the supervisor reaped it —
+  designed and built in the retired generation
+  (GR #1069's pidfile discipline and warden,
+  GR #1584's NOTIFY-wired departure records for
+  unexpectedly exited workers, GR #1822's launcher
+  writing a wrapped process's exit as
+  died-unexpectedly with its exit state). Its
+  boundary, re-derived against this feed on
+  GR #2182's face: the read stands for the
+  processes the house wraps, whose exits the layer
+  carries today; the current runtime's seats stand
+  in no process table on the Monitor's machine and
+  the runtime writes no per-seat process identity
+  into any store — the observation the leg needs
+  is the runtime's to write, and until it stands,
+  a runtime seat's death is not an observable, and
+  the layer derives the two silence forms above
+  instead of stating one. The
+  transcript layout this piece carried before —
+  `agent-<agent_id>/sessions/<session_id>.jsonl`, one
+  transcript per session — was the previous runtime
+  generation's store, and the statement stood wrong
+  from the moment the runtime changed under it: the
+  derivation over transcripts stands proved over the
+  store that then stood (GR #1724's face: PR #1740,
+  live transcripts on this machine, the reader census's
+  14 canonical root transcripts), and its reader stands
+  in the tree for any store that carries that shape; the
+  current runtime writes no such file on this machine
+  (the bounded search stands on GR #2009's face). A
+  design statement about a surface's store cites the
+  live read it was proved against; this one cites the
+  census above.
