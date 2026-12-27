@@ -51,7 +51,7 @@ assert ids == [
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "prove deps", "setup about", "setup ci", "setup consolidate", "setup generate", "setup hooks", "setup install-check", "setup merge-driver", "setup merge-render", "setup pretool", "setup proof", "setup starter",
     "setup verify",
-    "signal about", "signal adapter", "signal assignment-record", "signal board-reconcile", "signal capture-review", "signal census", "signal emit", "signal figcheck", "signal gh-access", "signal gpu-account", "signal handover", "signal merge-regen", "signal metrics", "signal populate", "signal privacy", "signal publish",
+    "signal about", "signal adapter", "signal adopt-schema", "signal assignment-record", "signal board-reconcile", "signal capture-review", "signal census", "signal emit", "signal figcheck", "signal gh-access", "signal gpu-account", "signal handover", "signal merge-regen", "signal metrics", "signal populate", "signal privacy", "signal publish",
     "signal queue-monitor", "signal queue-resources", "signal queue-run", "signal queue-status", "signal queue-submit", "signal queue-wait",
     "signal relay-answer", "signal relay-ask",
     "signal serve", "signal setup", "signal staffing", "signal tail", "signal token", "signal wake-script", "signal worktrees",
@@ -61,7 +61,7 @@ assert ids == [
     "status issue-event",  "status issue-route",  "status issue-sort",  "status lag-check",  "status landing-check",  "status landing-receipt",  "status mechanism-check",  "status orient",
     "status packet",  "status populate",  "status pr-sweep",  "status pr-verify",  "status receipts-check",  "status receipts-draft",  "status record-append",  "status report",  "status rows-check",  "status scripture-check",  "status seat-span",  "status seat-table",
     "status signal",  "status source-check",  "status verify-check",  "sweep about",  "sweep read-back",  "sweep retire-act",  "sweep retire-restore",  "sweep retire-verify",  "sweep stale",  "sweep surface",
-    "watch about", "watch label-check", "watch list", "watch queue", "watch reconcile", "watch reconcile-act", "watch reconcile-course", "watch register",
+    "watch about", "watch label-check", "watch land", "watch list", "watch queue", "watch reconcile", "watch reconcile-act", "watch reconcile-course", "watch register",
     "watch serve", "watch unregister", "watch verdict",
 ], ids
 
