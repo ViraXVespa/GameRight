@@ -16,6 +16,8 @@ Grok Bot environments run outside the house disk, so they cannot be observed thr
 - `GrokBotRealization(RealizationDriver)` turns domain events and `deliveries` rows into `SurfaceNotice` payloads scoped to a desk.
 - `sign_webhook_payload` signs each webhook POST with a Stripe-style HMAC-SHA256 header (`X-Grok-Bot-Signature: t=<unix_seconds>,v1=<hex_hmac_sha256>` over `f"{t}.{body}"`), matching Grok Bot's `UpdateRoutine set_sender_secret` verification format.
 - `deliver_pending` reads undelivered `deliveries` rows for a desk (including `refs`), POSTs each signed payload to the desk's webhook routine URL, and marks the row delivered **only after** a `2xx` response.
+- The house-side egress relay wakes on the Postgres presentation channel `gameright_presentation`: the existing `domainread_notify` trigger on `deliveries` fires a `NOTIFY` there when a `deliveries` transaction commits, and the relay LISTENs on that channel and blocks on the notify stream until the notice arrives.
+- `deliver_pending` is the read that wake triggers, never a poll loop. The relay runs `deliver_pending` once on connect and again on reconnect, as a one-shot drain of rows committed while it was offline; any five-second interval in the relay is only its reconnect backoff after an error, not a polling cycle.
 - `GET /deliveries` returns `refs` alongside `id`, `desk`, `kind`, `summary`, and `created_at`, and `POST /deliveries/ack` accepts an optional `desk` filter for desk-scoped acknowledgement.
 
 ## Automatic setup (`gameright signal grok-bot-setup`)
