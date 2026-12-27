@@ -93,6 +93,18 @@ class ReconcileResult:
 
 
 @dataclass
+class CourseResult:
+    """One course cycle's record (GR #1976): the
+    subjects carried to a course, the refusals
+    (subject and reason) that ended no-act, and the
+    wake's dead letters the cycle passed."""
+
+    cranked: list = field(default_factory=list)
+    refused: list = field(default_factory=list)
+    dead_letters: list = field(default_factory=list)
+
+
+@dataclass
 class WiringResult:
     """One wiring pass's record: the conditions that
     fired (their trigger names), and the firings that
