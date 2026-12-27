@@ -69,5 +69,8 @@ namespaces = true
 # directory lacks one: the order is declared here, beside the
 # suite it describes, never hand-listed in the workflow (#378).
 [tool.gameright]
-suite_shards = 2
+# Three shards (GR #2153): the smallest count that takes this
+# suite's pole under the heavy suites' — its own board mass
+# prices its own count, and the weights table re-deals at any.
+suite_shards = 3
 suite_seconds = 32
