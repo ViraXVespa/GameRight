@@ -18,9 +18,10 @@ def generate_all_run(
     """The pre-PR act: pull the default branch in, remake
     every branch-rendered generated surface over the pulled
     tree, and stage what the renders changed. The
-    merge-rendered surfaces (GR #2027) stand outside the
-    remake: they render at the merge, and the report names
-    them rather than carrying their renders into the branch.
+    publish-rendered surfaces (GR #2027) stand outside the
+    remake: they render at the Pages publish, and the report
+    names them rather than carrying their renders into the
+    branch.
 
     Refuses — in plain words, rendering nothing — when the
     tree is not a git tree, when its surfaces cannot be

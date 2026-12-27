@@ -9,9 +9,9 @@ def _attributes_block(declared: dict[str, GeneratedSurface]) -> str:
     """The .gitattributes block the install maintains: one
     line per declared pattern, surfaces in name order. Only
     the branch-rendered surfaces are routed (GR #2027): a
-    merge-rendered surface's files do not ride in a branch,
+    publish-rendered surface's files do not ride in a branch,
     so there is no branch merge for the driver to own — the
-    merge act renders them on the merged tree."""
+    publish renders them from the landed tree."""
     lines = [BLOCK_BEGIN, BLOCK_HEADER]
     for key in sorted(branch_rendered(declared)):
         for pattern in declared[key].patterns:
