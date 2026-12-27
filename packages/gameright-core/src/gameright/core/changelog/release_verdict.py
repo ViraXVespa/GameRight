@@ -120,9 +120,18 @@ def _removed_renames(cs: ChangeSet, problems: list[str]):
             renumber = _weekly_targeted_renumber_verdict(cs)
             if renumber is not None:
                 return renumber
-            reform = _weekly_reform_verdict(cs)
-            if reform is not None:
-                return reform
+            # The pool assignment's distinguishing mark (issue
+            # #2120): every removed entry unlabelled. The
+            # re-form's subjects are labelled entries renamed
+            # to derived names, so a set carrying the mark is
+            # the assignment's to judge — the re-form stands
+            # down for it and the assignment verdict below
+            # speaks. A set with any labelled removal is the
+            # re-form's as before.
+            if any(not entry.unlabelled for entry in cs.removed):
+                reform = _weekly_reform_verdict(cs)
+                if reform is not None:
+                    return reform
         assignment = _pool_assignment_verdict(cs)
         if assignment is not None:
             return assignment
