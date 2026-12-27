@@ -116,7 +116,7 @@ indexes:
   topics: design/README.md
   overview: design/overview.md
   constraints: design/constraints.md
-  live: design/code-map.md
+  live: design/code-map-rows.md
   working-list: state/course-correction-working-list.md
   freeze-pull-generate: design/freeze-pull-generate.md
   freeze-pull-generate-the-build-s-staging: design/freeze-pull-generate/the-build-s-staging.md
@@ -589,14 +589,14 @@ boot_max:
     - protocol/web-phases.md
     - protocol/worker.md
     - protocol/slice-cycle.md
-    - design/code-map.md
+    - design/code-map-rows.md
 
 boot_budgets:
   files:
     AGENTS.md: 4096
     CONVENTIONS.md: 8192
     docs/README.md: 8192
-    design/code-map.md: 32768
+    design/code-map-rows.md: 32768
     protocol/worker.md: 8192
     protocol/slice-cycle.md: 8192
     protocol/handoff.md: 8192

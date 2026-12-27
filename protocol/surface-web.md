@@ -31,7 +31,7 @@ After Phase 1, default to **brainstorm**. Directed-goal is opt-in; naming a goal
 
 ## Startup reads and GitHub fetch hygiene
 
-Read before emitting, answering design questions, or planning: `protocol/worker.md`, `protocol/surface-web.md`, `protocol/web-phases.md`, `protocol/slice-cycle.md`, and `design/code-map.md`. Never generate a scratch from memory or an older search hit.
+Read before emitting, answering design questions, or planning: `protocol/worker.md`, `protocol/surface-web.md`, `protocol/web-phases.md`, `protocol/slice-cycle.md`, and `design/code-map-rows.md` (the code map's authored rows — the map itself is a render of them, materialized by `gameright doc code-map sync` or read at its published address). Never generate a scratch from memory or an older search hit.
 
 - Do not treat a browse-page summary as the live file; read the full fetched body when contents matter.
 - Confirm a path still appears in the branch tree before trusting a fetched body; discard missing/deleted paths.
