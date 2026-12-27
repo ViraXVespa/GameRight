@@ -130,6 +130,42 @@ class TestGrokBotSetupAndObserveCli(unittest.TestCase):
         _text, fields = observe_cmd(ctx)
         self.assertFalse(fields["ok"])
 
+    def test_observe_serve_payload_status_key_does_not_collide(self):
+        # No field may be named "status" — the reporter's finish takes
+        # status positionally — and the real serve's payload carries
+        # its own "status" key; the command crashed after every
+        # successful push (GR #2287).
+        import gameright.signal.commands.grokbot as grokbot_cmds
+
+        original = grokbot_cmds.push_observation
+        grokbot_cmds.push_observation = lambda **kw: (
+            202, {"accepted": 1, "duplicates": 0, "status": "standing"})
+        try:
+            os.environ["GAMERIGHT_TEST_OBSERVE_TOKEN"] = "tok-123"
+            ctx = SimpleNamespace(
+                out=[],
+                args=SimpleNamespace(
+                    serve_url="http://127.0.0.1:8790",
+                    desk="signal",
+                    worker="gb-1",
+                    kind="started",
+                    summary="",
+                    label="",
+                    source_key="",
+                    issue_ref="",
+                    token_env="GAMERIGHT_TEST_OBSERVE_TOKEN",
+                    json=False,
+                )
+            )
+            _text, fields = observe_cmd(ctx)
+        finally:
+            grokbot_cmds.push_observation = original
+            os.environ.pop("GAMERIGHT_TEST_OBSERVE_TOKEN", None)
+        self.assertTrue(fields["ok"])
+        self.assertEqual(fields["http_status"], 202)
+        self.assertEqual(fields["accepted"], 1)
+        self.assertNotIn("status", fields)
+
 
 if __name__ == "__main__":
     unittest.main()

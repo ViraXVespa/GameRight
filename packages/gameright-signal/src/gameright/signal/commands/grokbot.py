@@ -122,5 +122,13 @@ def observe_cmd(ctx) -> tuple[str, dict]:
     return _emit(ctx, Found(
         lines=[line],
         status="PASS" if ok else "FAIL",
-        fields={"ok": ok, "status": status, **data},
+        # The reporter's finish takes status positionally, so no
+        # field may be named "status": this command's fields carried
+        # the HTTP code under that name (and the serve's payload
+        # carries its own "status" key), so every successful push
+        # crashed the command on its way out (GR #2287). The HTTP
+        # code stands as http_status; the payload's other keys ride.
+        fields={"ok": ok, "http_status": status,
+                **{k: v for k, v in data.items()
+                   if k not in ("ok", "status")}},
     ))

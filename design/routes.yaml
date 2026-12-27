@@ -100,6 +100,8 @@ surface_config:
     size_enforcement: true
   refactorer:
     size_enforcement: true
+  grok-build-cloud:
+    size_enforcement: true
 
 # requires: what each surface reads alongside its path file.
 requires:
@@ -326,6 +328,7 @@ doors:
       finely-tuned-machine: design/signal-finely-tuned-machine.md
       gh-access: design/signal-github-access-token.md
       grok-bot-driver: design/signal-grok-bot-driver.md
+      grok-build-cloud: design/signal-grok-build-cloud.md
       grok-build-driver-conformance: design/signal-grok-build-driver-conformance.md
       house-order: design/signal-house-order.md
       journal: design/signal-journal-record.md
