@@ -77,6 +77,23 @@ configuration is supported in the same standing as
 any other: its drivers registered, its desk identity
 on the layer, its work handed through the inbox.
 
+**Author-primary.** A different configuration, and
+the local surface's own: when the Author is on this
+surface, her ownership and design authority come
+with her, and this surface routes. It is not a
+passthrough through a cloud seat, and a cloud seat
+is not the owner of the repository or the database.
+The desk identity the listener watches is the
+repository owner — the deployment's principal, a
+root already standing in the layer — and the
+exception wakes name that owner as their consumer:
+an outside opening, a flag stop, a cross-desk
+collision, an escalation past the owning desk. A
+cloud seat's main routes only while she directs
+through that seat. The help-a-cloud-surface
+configuration above stays as it stands; it is not
+this route.
+
 The first driver set is Muse's (`musedriver`): its
 ingestion driver reads new transcript lines past a
 per-file byte cursor, making each record ingestible as a

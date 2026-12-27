@@ -158,10 +158,10 @@ class EscalationPostgresTests(unittest.TestCase):
         desk_wake, main_wake = wakes
         self.assertNotIn("escalated", desk_wake[3])
         self.assertEqual(self._consumer(desk_wake[0]), "GameRight")
-        self.assertEqual(main_wake[3].get("escalated"), "main")
-        self.assertIn("escalates to main", main_wake[3]["ground"])
+        self.assertEqual(main_wake[3].get("escalated"), "author")
+        self.assertIn("escalates to the Author", main_wake[3]["ground"])
         self.assertEqual(main_wake[2], seat)
-        self.assertEqual(self._consumer(main_wake[0]), "main")
+        self.assertEqual(self._consumer(main_wake[0]), "ViraXVespa")
         self._pass()
         self.assertEqual(len(self._wakes("seat-held")), 2)
 
@@ -214,8 +214,8 @@ class EscalationPostgresTests(unittest.TestCase):
         wakes = self._wakes("seat-held")
         self.assertEqual(len(wakes), 2)
         self.assertEqual(wakes[0][0], wake)
-        self.assertEqual(wakes[1][3].get("escalated"), "main")
-        self.assertEqual(self._consumer(wakes[1][0]), "main")
+        self.assertEqual(wakes[1][3].get("escalated"), "author")
+        self.assertEqual(self._consumer(wakes[1][0]), "ViraXVespa")
 
     # -- the silent seat -------------------------------
 
@@ -226,9 +226,9 @@ class EscalationPostgresTests(unittest.TestCase):
         self.assertEqual(len(wakes), 2)
         desk_wake, main_wake = wakes
         self.assertNotIn("escalated", desk_wake[3])
-        self.assertEqual(main_wake[3].get("escalated"), "main")
-        self.assertIn("escalates to main", main_wake[3]["ground"])
-        self.assertEqual(self._consumer(main_wake[0]), "main")
+        self.assertEqual(main_wake[3].get("escalated"), "author")
+        self.assertIn("escalates to the Author", main_wake[3]["ground"])
+        self.assertEqual(self._consumer(main_wake[0]), "ViraXVespa")
 
     def test_a_silent_seat_inside_its_escalation_hour_waits(self):
         # The condition's own hour stands inside its

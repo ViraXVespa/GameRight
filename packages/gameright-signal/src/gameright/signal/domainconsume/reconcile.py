@@ -133,7 +133,7 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
 
 
     #: The stop species whose unconsumed standing
-    #: escalates to main (GR #2254): the firing set's
+    #: escalates to the Author (GR #2254): the firing set's
     #: seat stops — the held seat (GR #2245), the
     #: silent seat (GR #2182), the board stop
     #: (GR #2201, whose bespoke tier this set's

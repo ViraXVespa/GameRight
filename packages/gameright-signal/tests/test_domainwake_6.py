@@ -53,7 +53,7 @@ class DomainWakePostgres_part5:
             config=config)
         self.assertIn("wake.outside-pr", writes)
         self.assertEqual(len(self._wakes("outside-pr")), 1)
-        self.assertEqual(self._consumers("outside-pr"), ["main"])
+        self.assertEqual(self._consumers("outside-pr"), ["ViraXVespa"])
 
     def test_an_outside_namespace_under_the_principal_lands_its_row(self):
         config = AdapterConfig(principal_login="ViraXVespa")
@@ -97,7 +97,7 @@ class DomainWakePostgres_part5:
                 blocked_issue_id=111, blocking_issue_id=222,
                 blocking_issue_repo={
                     "full_name": "ViraXVespa/DepthDriver"}))
-        self.assertEqual(self._consumers("blocker-card"), ["main"])
+        self.assertEqual(self._consumers("blocker-card"), ["ViraXVespa"])
 
     def test_a_principal_comment_states_its_owning_desk(self):
         self._seed_repo_assignment(DESK, REPO)
@@ -117,6 +117,12 @@ class DomainWakePostgres_part5:
         from gameright.signal.envelope import make_event
 
         desk, seat = self._seed_desk_and_seat()
+        self.db.execute(
+            "INSERT INTO repositories (owner, name)"
+            " SELECT 'ViraXVespa', 'GameRight'"
+            " WHERE NOT EXISTS (SELECT 1 FROM repositories"
+            " WHERE owner = 'ViraXVespa' AND name = 'GameRight')")
+        self.db.commit()
         relay = domainrelay.RelayWriter(self.db)
         relay.ask(SEAT, DESK, "the door names no job I hold")
         self.writer.worker_exit(
@@ -137,7 +143,7 @@ class DomainWakePostgres_part5:
             " WHERE kind = 'worker-stopped'").fetchall())
         self.assertEqual(pairs["relay"], DESK)
         self.assertEqual(pairs["launcher"], DESK)
-        self.assertEqual(pairs["flag-stop"], "main")
+        self.assertEqual(pairs["flag-stop"], "ViraXVespa")
 
     def test_a_standing_condition_states_its_subjects_desk(self):
         desk, seat = self._seed_desk_and_seat()

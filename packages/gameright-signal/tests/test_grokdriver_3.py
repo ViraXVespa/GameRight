@@ -48,8 +48,10 @@ class _Listen:
 
 
 class _Rows:
-    def __init__(self, rows):
+    def __init__(self, rows, wakes):
         self._rows = rows
+        self._wakes = wakes
+        self._sql = ""
 
     def __enter__(self):
         return self
@@ -58,19 +60,23 @@ class _Rows:
         return False
 
     def execute(self, sql, params=()):
+        self._sql = sql
         return None
 
     def fetchall(self):
+        if "standing_wake_entries" in self._sql:
+            return list(self._wakes)
         return list(self._rows)
 
 
 class _Acting:
-    def __init__(self, rows):
+    def __init__(self, rows, wakes=()):
         self.rows = rows
+        self.wakes = list(wakes)
         self.executed = []
 
     def cursor(self, row_factory=None):
-        return _Rows(self.rows)
+        return _Rows(self.rows, self.wakes)
 
     def execute(self, sql, params=()):
         self.executed.append((sql, params))
@@ -82,11 +88,22 @@ class _Acting:
         pass
 
 
-def _delivery(row_id, *, desk="Grok Build"):
+AUTHOR = "ViraXVespa"
+
+
+def _delivery(row_id, *, desk=AUTHOR):
     return {
         "id": row_id, "desk": desk, "kind": "board.claim",
         "summary": "GameRight#2256: the desk's next worker",
         "refs": {"issue_ref": "GameRight#2256"},
+    }
+
+
+def _wake(row_id):
+    return {
+        "id": row_id, "kind": "outside-pr",
+        "subject": "GameRight#2257 opened outside the house",
+        "refs": {"pr_ref": "GameRight#2257"},
     }
 
 
@@ -130,12 +147,15 @@ class GrokMonitorTests(unittest.TestCase):
 
 class GrokEgressTests(unittest.TestCase):
 
-    def _egress(self, rows, deliver):
+    def _egress(self, rows, deliver, wakes=()):
         return GrokBuildEgress(
-            _Listen(), _Acting(rows), deliver=deliver)
+            _Listen(), _Acting(rows, wakes),
+            desk=AUTHOR, deliver=deliver)
 
-    def test_the_consumer_listens_on_the_domain_channel(self):
-        self.assertEqual(GrokBuildEgress.CHANNELS, ("gameright_domain",))
+    def test_the_consumer_listens_on_the_domain_and_wake_channels(self):
+        self.assertEqual(
+            GrokBuildEgress.CHANNELS,
+            ("gameright_domain", "gameright_wake"))
 
     def test_a_refused_handoff_leaves_the_row_unmarked(self):
         db_rows = [_delivery(7)]
@@ -148,7 +168,7 @@ class GrokEgressTests(unittest.TestCase):
             egress._act([
                 Notice("gameright_domain", {
                     "table": "deliveries", "id": 7,
-                    "key": "Grok Build"}),
+                    "key": AUTHOR}),
             ], [])
         self.assertEqual(egress.db.executed, [])
 
@@ -157,7 +177,7 @@ class GrokEgressTests(unittest.TestCase):
         egress = self._egress([_delivery(7), _delivery(8)], taken.append)
         result = egress._act([
             Notice("gameright_domain", {
-                "table": "deliveries", "id": 7, "key": "Grok Build"}),
+                "table": "deliveries", "id": 7, "key": AUTHOR}),
         ], [])
         self.assertEqual([item.id for item in result.handed], [7, 8])
         self.assertTrue(all(isinstance(item, DeskWork)
@@ -175,10 +195,23 @@ class GrokEgressTests(unittest.TestCase):
         egress = self._egress([_delivery(7)], None)
         result = egress._act([
             Notice("gameright_domain", {
-                "table": "deliveries", "id": 7, "key": "Grok Build"}),
+                "table": "deliveries", "id": 7, "key": AUTHOR}),
         ], [])
         self.assertEqual(result.handed, [])
         self.assertEqual(egress.db.executed, [])
+
+    def test_an_exception_wake_is_handed_and_not_marked(self):
+        taken = []
+        egress = self._egress([], taken.append, wakes=[_wake(415)])
+        notice = Notice("gameright_wake", {"id": 415, "key": "outside"})
+        result = egress._act([notice], [])
+        self.assertEqual([item.id for item in result.handed], [415])
+        self.assertEqual(result.handed[0].table, "wake_entries")
+        self.assertEqual(result.handed[0].desk, AUTHOR)
+        self.assertEqual(taken[0].refs["pr_ref"], "GameRight#2257")
+        self.assertEqual(egress.db.executed, [])
+        again = egress._act([notice], [])
+        self.assertEqual(again.handed, [])
 
 
 if __name__ == "__main__":
