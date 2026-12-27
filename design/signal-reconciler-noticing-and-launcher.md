@@ -59,7 +59,19 @@ An eleventh branch stands since GR #1976 —
 stale-course, the view's first PR-side branch,
 fired once through the wake fabric to its standing
 consumer — outside the ten's enumeration, which
-predates it.
+predates it. A twelfth stands since GR #2134 —
+wake-undisposed, an undisposed wake past its hour,
+pictured not fired by its own stated discipline.
+And a thirteenth stands since GR #2048 —
+schema-unadopted: the schema's standing record
+carrying a fingerprint the deployed code does not
+carry, a schema amendment landed but unadopted.
+Pictured, not fired, in the same discipline: its
+consumer is the desk by reading, and its cure is
+the adoption act itself — the deployment update's
+schema step, which applies the landed schema and
+the read layer in the course's order and writes
+the record the branch reads.
 
 The second member is the **corrections**: the
 reconciler's own acts, persisted in the
