@@ -58,15 +58,23 @@ def _db_board_records(
 
 
 def _db_axis(repo: str, documents: list, records: dict, section: dict):
-    """(axis, problem) from the document view. No routes.yaml
-    in a listing that answered is a repo with no map. A
-    routes file that does not parse cannot answer the door
-    counts, and that is a problem."""
+    """(axis, problem) from the document view. The db read
+    reads a landing, not a source: routes absent from the
+    standing documents names the landing's absence, never
+    "no map" — the silent case belongs to the source
+    transports, whose reads establish absence (an answered
+    listing, the checkout itself). A routes file that does
+    not parse cannot answer the door counts, and that is a
+    problem the same way."""
     from ..statusdoors import DoorMap, build_axis, parse_codemap
 
     by_path = {str(item.get("path")): item for item in documents}
     if "design/routes.yaml" not in by_path:
-        return None, ""
+        return None, (
+            f"db read for {repo}: design/routes.yaml has not "
+            "landed in standing_status_documents, so the door "
+            "counts cannot be read"
+        )
     routes = parse_routes(str(by_path["design/routes.yaml"].get("body") or ""))
     if not isinstance(routes, dict) or not routes:
         return None, (
