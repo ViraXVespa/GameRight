@@ -50,7 +50,7 @@ reason = "the generated-surfaces read is the seat's local gate before the push a
 [[remainder]]
 file = ".github/workflows/ci.yml"
 kind = "hand-owned checks"
-reason = "the repo's own full CI — the install chain, the test suites, the wheel builds and the wheelhouse smoke — stands hand-owned beside the generated checks workflow. It is the classify form's original (issues #1399, #1416, #844): the generator adopts its shape for adopter trees (issue #1734) rather than this file becoming generated output."
+reason = "the repo's own full CI — the install chain and the test suites — stands hand-owned beside the generated checks workflow. It is the classify form's original (issues #1399, #1416, #844): the generator adopts its shape for adopter trees (issue #1734) rather than this file becoming generated output. (The wheel builds and the wheelhouse smoke the file once carried moved to the release course in publish.yml, issue #1972.)"
 
 [[remainder]]
 file = ".github/workflows/changelog-pr.yml"

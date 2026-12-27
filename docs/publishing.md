@@ -49,6 +49,18 @@ moment they mean something.
   one failure doesn't strand the set half-published silently. The
   run's summary page states plainly which distributions published
   and which did not.
+- **The built set is proved before any leg publishes.** The
+  packaging trio stands in this workflow beside the guard:
+  `list-packages` derives the distribution set from the tree,
+  `build-wheels` builds the whole set into one wheelhouse,
+  verifies the built set against the listing, and twine-checks
+  it, and the `wheelhouse` job installs the metapackage from
+  the built set alone into a clean venv and smokes the full
+  registry from it. The publish legs wait on that job — a set
+  that does not install does not publish. (The trio stood as
+  required checks on every pull request until GR #1972 moved
+  them here, where their proofs are read against the release's
+  own artefacts.)
 - **The normal publish is `all`.** The root `gameright` metapackage
   pins the other nine at exact versions, so it only *installs*
   once all ten are on PyPI at the version line. Publishing a single
