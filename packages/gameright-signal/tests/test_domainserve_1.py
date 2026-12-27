@@ -49,6 +49,29 @@ class RouteEventTests(unittest.TestCase):
         self.assertEqual(self.writer.calls,
                          [("resource_transition", "gpu", "failed")])
 
+    def test_heavy_job_movements_land_on_the_heavy_cpu_queue(self):
+        event = {
+            "type": "heavy.job_started",
+            "occurred_at": 1_700_000_000.0,
+            "refs": {"job": {"id": "h1", "kind": "suite",
+                             "issue": "",
+                             "created_at": "2026-12-27T00:00:01Z",
+                             "submitted_by": "seat-1"}},
+        }
+        writes, unmapped = self.serve.route_event(event)
+        self.assertEqual(writes, ["resource.stubbed"])
+        self.assertEqual(unmapped, [])
+        self.assertEqual(self.writer.calls,
+                         [("resource_transition", "heavy-cpu",
+                           "started")])
+
+    def test_heavy_non_movement_is_named_unmapped(self):
+        writes, unmapped = self.serve.route_event(
+            {"type": "heavy.tenant_idle", "refs": {}})
+        self.assertEqual(writes, [])
+        self.assertEqual(unmapped, ["heavy.tenant_idle"])
+        self.assertEqual(self.writer.calls, [])
+
     def test_gpu_channel_derivations_are_named_unmapped(self):
         for etype in ("gpu.tenant_idle", "gpu.tenant_verification_only",
                       "gpu.chain_stalled"):
