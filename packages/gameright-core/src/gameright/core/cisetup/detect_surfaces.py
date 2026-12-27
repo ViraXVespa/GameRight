@@ -38,14 +38,12 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
     if (tree_path(root, CODE_MAP_REL)).is_file() or (
         tree_path(root, CODE_MAP_ROWS_REL)
     ).is_file():
-        # The code-map surface (GR #2027): the map is a
-        # render and stands unversioned; its authored rows
-        # source is what a tree carries. The surface is
-        # earned by the source's standing where the split
-        # stands, and by the map file's where it does not —
-        # a surface is earned by its generator's sources,
-        # not its output's standing (the showcase's
-        # precedent below).
+        # The code-map surface (GR #2027's split form): the
+        # map renders at the publish from its authored rows,
+        # so the rows' standing earns the surface, not the
+        # output's — the showcase surface's rule (issue
+        # #1747) carried to the map: a tree whose map stands
+        # only as its source still carries the surface.
         surfaces.add("code-map")
     if (root / SHOWCASE_SCRIPT_REL).is_file() and (
         (root / SHOWCASE_SITE_REL).is_dir()
@@ -186,16 +184,14 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         surfaces.update(("claims", "decisions", "gates"))
 
     # The registry surfaces (issue #732): detected only in the
-    # registry's own source tree — the tree that carries the
-    # surfaces' generator. No adopter tree carries it, so
-    # the surface, its (jobless) place in the checks
-    # workflow, and its publish render exist only where the
-    # surfaces are this generator's to keep. The surfaces
-    # themselves are materialized instances (issue #1747;
-    # GR #2027: the human-read catalog and the job index
-    # joined the machine-read catalogue as publish-rendered,
-    # unversioned outputs) and no longer need to stand for
-    # the surface to be earned: the generator earns it.
+    # registry's own source tree. While the outputs stood
+    # committed, the committed catalog and the generator
+    # witnessed that tree together; under the publish form
+    # (GR #2027) the outputs never stand in the source tree
+    # at all, so the generator's source alone earns the
+    # surface — it is itself the source-tree witness (no
+    # adopter tree carries it), and a stray generated/
+    # folder without it earns nothing.
     if generate.carries_source(root):
         surfaces.add("registry")
 

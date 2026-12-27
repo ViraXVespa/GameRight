@@ -228,6 +228,43 @@ class DiffDriftTests(DiffRepoTests):
         found = diff_drift(self.root)
         self.assertEqual(found.status, "PASS", found.lines)
 
+    def test_a_surface_output_renamed_to_its_source_is_not_a_removal(self):
+        # Issue #2126: the split form — a declared surface's
+        # output renamed to its authored source (the code
+        # map's form: the render's path becomes the source's
+        # sibling, the render standing at the old path when
+        # published). The gone is a rename gone, whose owner
+        # is the new path; the exemption judges the removed
+        # path itself, so the rename of a surface output to
+        # its source is not a removal, and the tree goes on
+        # naming the output's path because the machinery
+        # goes on producing it there.
+        write(self.root, "generated/catalog.md", "# Command catalog\n")
+        write(self.root, "generated/mcp_tools.json", "{}\n")
+        write(
+            self.root,
+            "packages/gameright-core/src/gameright/core/generate/__init__.py",
+            "# gen\n",
+        )
+        write(
+            self.root,
+            "guide.md",
+            "The catalogue stands at generated/mcp_tools.json today.\n",
+        )
+        write(
+            self.root,
+            "notes.md",
+            "Regenerate mcp_tools.json nightly.\n",
+        )
+        self.commit()
+        (self.root / "generated/mcp_tools.json").rename(
+            self.root / "generated/mcp_tools_source.json"
+        )
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "split the output to its source")
+        found = diff_drift(self.root, range_spec="HEAD~1...HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+
     def test_removed_json_key_still_named_fails(self):
         write(
             self.root,

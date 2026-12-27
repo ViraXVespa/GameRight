@@ -40,9 +40,13 @@ class SurfaceDetectionTests(unittest.TestCase, SurfaceDetection_part2):
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["roadmap"])
 
-    def test_registry_surface_needs_its_source_alone(self):
+    def test_registry_surface_needs_its_source(self):
         # Issue #732: the registry surface stands only in the
-        # registry's own source tree. Since issue #1747 the
+        # registry's own source tree. While the outputs stood
+        # committed, the catalog witnessed that tree beside
+        # the generator; under the publish form (GR #2027)
+        # the generator's source alone is the witness. Since
+        # issue #1747 the
         # machine-read catalogue (generated/mcp_tools.json) is
         # an unversioned instance and earns nothing either way.
         # Since GR #2027 the human-read catalog and the job
@@ -68,10 +72,26 @@ class SurfaceDetectionTests(unittest.TestCase, SurfaceDetection_part2):
         with make_tree(without_outputs) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertIn("registry", surfaces)
-        without_source = {
-            k: v for k, v in markers.items() if "generate/__init__" not in k
+        # The publish form (GR #2027): the outputs never stand
+        # in the source tree, so the generator's source alone
+        # earns the surface — the catalog's absence costs
+        # nothing where the source stands.
+        without_catalog = {
+            k: v for k, v in markers.items() if k != "generated/catalog.md"
         }
-        with make_tree(without_source) as root:
+        with make_tree(without_catalog) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+        self.assertIn("registry", surfaces)
+        # The source's absence still costs the surface: a
+        # committed catalog without its generator is an
+        # adopter's tree, not the registry's own.
+        partial = {
+            k: v
+            for k, v in markers.items()
+            if k
+            != "packages/gameright-core/src/gameright/core/generate/__init__.py"
+        }
+        with make_tree(partial) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertNotIn("registry", surfaces)
 
@@ -128,6 +148,12 @@ class SurfaceDetectionTests(unittest.TestCase, SurfaceDetection_part2):
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, [])
         with make_tree({"design/code-map.md": "# Code map\n"}) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+        self.assertEqual(surfaces, ["code-map"])
+        # The split form (GR #2027): the map renders at the
+        # publish from its authored rows, so the rows earn
+        # the surface where the map itself does not stand.
+        with make_tree({"design/code-map-rows.md": "# Code map rows\n"}) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["code-map"])
 

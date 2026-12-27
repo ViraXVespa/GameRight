@@ -165,11 +165,31 @@ def diff_drift(
                 for paths, patterns in owned
             )
 
-        gones = [
-            gone
-            for gone in gones
-            if not (gone.what == "path" and _is_generated(gone.owner))
-        ]
+        removed_paths = {
+            gone.symbol for gone in gones if gone.what == "path"
+        }
+
+        def _exempt(gone: _Gone) -> bool:
+            # The removed path itself is what a surface can
+            # own: a deletion names it in both fields, and a
+            # rename gone carries it as the symbol (its owner
+            # is the new path, an authored source). A basename
+            # gone is the same removal in shorter dress — it
+            # derives from the full-path gone standing beside
+            # it — so it is exempt when that removal is.
+            if gone.what != "path":
+                return False
+            if _is_generated(gone.symbol):
+                return True
+            if "/" not in gone.symbol:
+                return any(
+                    _is_generated(path)
+                    for path in removed_paths
+                    if path.rsplit("/", 1)[-1] == gone.symbol
+                )
+            return False
+
+        gones = [gone for gone in gones if not _exempt(gone)]
     allowed = set(allow)
     hits: list[str] = []
     for gone in gones:
