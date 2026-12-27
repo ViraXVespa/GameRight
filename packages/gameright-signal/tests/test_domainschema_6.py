@@ -97,6 +97,71 @@ class DomainSchemaPostgres_part5:
         again = domainschema.apply_schema(self.db)
         self.assertTrue(again["standing"])
 
+    def test_an_apply_past_a_permanent_holder_fails_inside_its_bound(self):
+        # The second diagnosis' specimen (GR #2210): a
+        # holder that never releases — the standing
+        # reader's form — meets an apply whose changed
+        # statements need its relation. The old form
+        # waited for the holder's life and stranded its
+        # advisory lock past its own client's death;
+        # the bounded form fails inside its lock-wait
+        # bound, in the driver's plain words, and
+        # strands nothing: the advisory lock stands
+        # free behind it, and the released holder lets
+        # the next apply through whole.
+        import time
+
+        import psycopg
+
+        from gameright.signal.domainschema import apply as _apply
+
+        self.db.execute(
+            "DROP TRIGGER domain_observed_finish_notify"
+            " ON surface_observations")
+        self.db.execute(
+            "UPDATE schema_standings"
+            " SET statements_hash = 'an-older-form'"
+            " WHERE id = 1")
+        self.db.commit()
+        holder = psycopg.connect(self.dsn)
+        holder.execute("SELECT count(*) FROM surface_observations")
+        bound = _apply._LOCK_WAIT_BOUND
+        _apply._LOCK_WAIT_BOUND = "SET lock_timeout = '1500ms'"
+        try:
+            started = time.monotonic()
+            with self.assertRaises(Exception) as caught:
+                conn = psycopg.connect(self.dsn)
+                try:
+                    domainschema.apply_schema(conn)
+                finally:
+                    conn.close()
+            waited = time.monotonic() - started
+        finally:
+            _apply._LOCK_WAIT_BOUND = bound
+        self.assertLess(waited, 30)
+        self.assertEqual(
+            getattr(caught.exception, "sqlstate", None), "55P03")
+        # Nothing stranded: the advisory lock the
+        # failed apply queued for and held nothing of
+        # stands free for the next hand.
+        probe = psycopg.connect(self.dsn)
+        try:
+            taken = probe.execute(
+                "SELECT pg_try_advisory_lock("
+                "hashtext('gameright.domainschema.apply'))"
+            ).fetchone()[0]
+            self.assertTrue(taken)
+        finally:
+            probe.close()
+        holder.commit()
+        holder.close()
+        report = domainschema.apply_schema(self.db)
+        self.assertFalse(report["standing"])
+        self.assertIsNotNone(self.db.execute(
+            "SELECT 1 FROM pg_trigger WHERE tgname ="
+            " 'domain_observed_finish_notify'"
+            " AND NOT tgisinternal").fetchone())
+
     def test_an_object_lost_under_an_agreeing_record(self):
         # The census is the fast path's second leg: the
         # claim view struck while the record stands in
