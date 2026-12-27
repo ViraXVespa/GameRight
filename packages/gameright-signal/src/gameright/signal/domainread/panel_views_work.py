@@ -294,7 +294,17 @@ WHERE so.state <> 'finished'
         # A twelfth branch (GR #2134): a wake entry
         # undisposed past its hour stands as
         # wake-undisposed, its ground naming its kind,
-        # subject, and age. The retired record classes
+        # subject, and age. A further branch
+        # (GR #2182): a seat silent past the hour
+        # against an open course stands as
+        # open-course-silence, in its two legs — the
+        # stall (a start observed, no finish, the last
+        # act aged) and the never-stood (a row claimed,
+        # the feed stating no act for it, its ground
+        # naming a divergence, not a death) — keyed on
+        # the observed feed joined to the course, where
+        # the set's other worker conditions key on the
+        # reported row. The retired record classes
         # (GR #2184 — seat-unrefilled, claim-refused)
         # stand outside the branch: their rows are
         # records, complete as written, and do not age
@@ -302,7 +312,8 @@ WHERE so.state <> 'finished'
         # carry (GR #2046, stated per kind in the
         # noticing's design record): the pass fires
         # heavy-job-overrun, census-disagreement,
-        # quiet-seat-residue, and stale-course; the
+        # quiet-seat-residue, stale-course, and
+        # open-course-silence; the
         # pass corrects unclosed-end and the finished
         # forms of the four reconciler conditions;
         # the rest stand pictured only, each with a
