@@ -128,6 +128,9 @@ _ACCESS_2: dict[str, object] = {
     # input.
     "signal adapter": "write",
     "signal adopt-schema": "write",
+    # stamp-cycle writes the deployment cycle's standing
+    # record — its one row, at the cycle's completion.
+    "signal stamp-cycle": "write",
     "signal board-reconcile": lambda a: _flag(a, "apply"),
     # capture-review writes its capture set (the view
     # PNGs and the set's manifest).

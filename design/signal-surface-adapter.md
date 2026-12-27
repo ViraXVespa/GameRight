@@ -34,6 +34,46 @@ driver makes a store event into the surface's notice.
 A new surface is added by writing its drivers and
 registering their factory, never by forking the app.
 
+**The adapter boundary.** What is one is the layer's
+side of the boundary: the normalization that makes a
+surface's records ingestible, the sink they land in,
+and the notice shape — the form in which a surface's
+records enter the layer is the same for every surface.
+The surface's side of its adapter is shaped by where
+the surface lives: a local surface reads its own
+machine's store directly; a cloud surface has no local
+store to read, and its records move by the remote form
+— signed egress and the serve's observation route. A
+difference on the surface's side is its design working,
+not a second dialect of the layer's side. The local
+form stands in the Surface Monitor piece; the cloud
+form stands in the reported-path-only ingress piece.
+
+**A full support configuration: a local surface as a
+desk for a cloud surface.** Grok Build's standing
+machinery is its first instance: a local listener on
+the domain channels appends the layer's pending
+notices to a local inbox a session watches — the desk
+function (listen, derive, hand a surface its work)
+performed by a local surface. The same shape desks
+for a cloud surface, which holds no local store and
+no database reach of its own: the local surface
+listens and derives, and hands the cloud surface its
+work through the inbox form. The configuration rides
+the boundary above unchanged — the layer's side stays
+one; the inbox is a surface-side form, the local
+surface's way of standing between the layer and a
+surface that cannot reach the layer itself. Its
+payoff is the local surface fully utilized through
+it — Grok Build the standing instance — and what it
+makes possible beyond that: dynamic work routing
+tables, routing derived from the layer's standing
+state, the desk identity a listener watches standing
+as a routing entry. A surface added in this
+configuration is supported in the same standing as
+any other: its drivers registered, its desk identity
+on the layer, its work handed through the inbox.
+
 The first driver set is Muse's (`musedriver`): its
 ingestion driver reads new transcript lines past a
 per-file byte cursor, making each record ingestible as a

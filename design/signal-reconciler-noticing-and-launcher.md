@@ -45,12 +45,14 @@ quiet-seat-residue (the slice's choice, GR
 to its standing consumer, the course — and
 open-course-silence (GR #2182), fired to the owning
 desk under the re-derived routing, and systemic-red
-(GR #2201), fired to the owning desk and escalated
-to main past its bound, in the tiers stated below —
-and seat-held (GR #2245), the managed hold's
+(GR #2201), fired to the owning desk — and seat-held
+(GR #2245), the managed hold's
 standing picture: an uncleared flag stop on an open
 worker, fired to the owning desk under the same
 routing, standing for as long as the hold stands.
+The three are the escalation set (GR #2254): each
+escalates to main past the standing hour in the
+tiers stated below.
 **Corrected by the
 pass**, no wake — the machinery is the response:
 unclosed-end (the fifth correction, GR #1951) and
@@ -210,7 +212,26 @@ condition's standing rather than on the desk wake's
 paperwork; and the Author as the third step, a
 decision main carries when the escalation itself
 stands unanswered — stated here as the form's third
-step, not fired by the pass. The specimen stands on
+step, not fired by the pass. The tier stands
+general over the stop family (GR #2254): the
+escalation set — seat-held, open-course-silence,
+systemic-red, stated once on the reconciler beside
+the firing set — escalates by the one derivation,
+an instance of a kind in the set standing past its
+bound firing the second wake to main, read on the
+condition's standing rather than on any wake's
+paperwork, so a stop whose summons was disposed
+while the stop itself stands is escalated on the
+standing. The bound is per species, from each
+kind's own record: the standing hour past the
+kind's naming lead-in — the span its condition
+already waits inside its stated start (the
+course-silence hour; nothing, where the start is
+the stop itself) — so the desk's hour runs from
+its summons for every kind. A
+candidate a later leg derives joins the tier by
+joining the set, in the set's own act — the tier
+is one derivation, not a method per kind. The specimen stands on
 the card: the night of 2026-12-27, five open boards
 settled red on {prove, tests} from one landing debt
 on main, priced by the Author's screenshot and a
