@@ -74,6 +74,28 @@ configuration is supported in the same standing as
 any other: its drivers registered, its desk identity
 on the layer, its work handed through the inbox.
 
+**The wake form: NOTIFY is the given.** The layer's
+native wake is PostgreSQL NOTIFY, and it stands as
+the given at the boundary for every surface — a new
+surface reads it at setup, it does not invent its
+own. A surface with a store or a daemon of its own
+LISTENs on the layer's channels and blocks on the
+notify stream: the wake is the trigger, and its
+reads — of the standing rows the wake names — are
+what the wake sets in motion, never a poll standing
+in the wake's place. A cloud surface holds no
+connection of its own to listen on, and it is woken
+through the support configuration above: the local
+surface desking for it listens in its stead and
+appends its pending deliveries to the inbox it
+watches, so the wake reaches it in the inbox form
+rather than by a connection it cannot hold. A
+surface's platform idiom — polling an endpoint,
+watching a file on a timer — is never the wake form
+where the layer's own wake stands; where a surface's
+records describe polling, they describe the idiom,
+not the design.
+
 **Purview: a flag rises only from within the raising
 surface's own purview.** Each surface raises anything
 flagged to the Author only from within its own
