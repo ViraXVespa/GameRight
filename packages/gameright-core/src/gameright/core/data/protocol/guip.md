@@ -27,6 +27,8 @@ Prove has two halves (the Author's correction, 2026-12-17). **The cheap half is 
 
 **A proved-live pipeline carries its transfer.** When a build's pipeline proves live on the served state, the coordination act it performs moves off the desk that performed it by hand onto the signal chain, and the transfer is named on the record in the same act — what moved, what the desk stops doing, what the chain now carries. A pipeline that lights up and leaves its desk still coordinating by hand has landed half (the Author's direction, 2026-12-27).
 
+**A correction binds and lands in one act.** A correction's binding (the hand performs it from the act) and its corpus landing are two faces of one act — effectiveness and permanence in the same breath. Where the landing rides a PR's course, the binding-by-hand is that same act's interim face, not a phase before it; the meantime problem exists only where the two are performed as two acts at two times, and a record that splits them into a sequence names the split as the defect (the Author, 2026-12-27: "It's both at once.").
+
 ## The loop's edges
 
 - **The brief is the loop's dispatch form.** Its fields — the start record, the thread title, the curiosity level, the check disposition, the stand-down, and an Audit brief's why — stand in [worker.md](worker.md)'s "## The brief", and the seat's first act inside the loop is its start record on its card.
