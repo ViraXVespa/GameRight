@@ -48,6 +48,7 @@ from gameright.core.registry import Registry, load_registry
 from .casederive import case_universe
 from .caserunner import CaseOutcome, execute_cases, outcome_lines
 from .catalogs import catalogs_check
+from .conddeps import conditional_deps_check
 from .contracts import contracts_check
 from .doorjoin import (
     ROUTES_FILE,

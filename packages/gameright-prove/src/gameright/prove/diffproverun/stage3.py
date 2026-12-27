@@ -19,6 +19,7 @@ from ..diffprove import (
     changed_statuses,
     check_addresses,
     code_map_coverage,
+    conditional_deps_check,
     contracts_check,
     default_file_types,
     diff_claim,
@@ -97,6 +98,20 @@ class _ProveDiffRunStage3:
             self.run("contracts", contracts_check(self.registry))
         if self._selected("catalogs", self.tools_trigger):
             self.run("catalogs", catalogs_check(self.root, self.registry))
+        # conditional-deps (issue #2121) judges the tree's
+        # declarations against its code: a .py change can
+        # carry a conditional import in, and a pyproject
+        # change is a declaration's own move — either
+        # selects it.
+        self.has_pyproject = any(
+            Path(path).name == "pyproject.toml" for path in self.changed
+        )
+        if self._selected(
+            "conditional-deps", self.has_py or self.has_pyproject
+        ):
+            self.run(
+                "conditional-deps", conditional_deps_check(self.root)
+            )
         # The diff-semantic checks (issue #546): the detectors judge
         # the change set itself, so their triggers are the change
         # set's own shape — drift any change at all (a removal can

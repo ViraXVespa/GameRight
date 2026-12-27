@@ -30,6 +30,17 @@ classifiers = [
 # deprecated getdata (removed in Pillow 14) — issue #698.
 dependencies = ["gameright-core", "Pillow>=12.1"]
 
+# The capture engine's reach (issue #2121): Playwright drives
+# headless Chromium for capture-review-media, imported lazily
+# in gameright.media.captureshoot and refused in plain words
+# without it — a conditional import, so it stands declared as
+# the extra that names its surface, mirroring gameright-signal's
+# capture extra. The deps.toml manifest keeps its runtime
+# naming of the same dep (issue #96); this is the installable
+# set the declaration machinery (prove conditional-deps) reads.
+[project.optional-dependencies]
+capture = ["playwright>=1.40"]
+
 # The federated registry: gameright-core discovers this entry point
 # (group "gameright.commands") and calls register(registry) to add the
 # media group's commands — the same mechanism a third-party toolset uses.

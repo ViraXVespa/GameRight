@@ -135,6 +135,8 @@ checks:
     classes: [drift]
   catalogs:
     classes: [drift]
+  conditional-deps:
+    classes: [drift]
   load-graph:
     classes: [claim, drift]
   docs-size:

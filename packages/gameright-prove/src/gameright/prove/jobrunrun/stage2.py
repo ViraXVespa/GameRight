@@ -16,6 +16,7 @@ from ..jobrun import (
     case_universe,
     catalogs_check,
     check_addresses,
+    conditional_deps_check,
     contracts_check,
     diff_claim,
     diff_drift,
@@ -101,6 +102,10 @@ class _ProveJobRunStage2:
                 self.plan.append((self.name, contracts_check(self.registry)))
             elif self.name == "catalogs":
                 self.plan.append((self.name, catalogs_check(self.root, self.registry)))
+            elif self.name == "conditional-deps":
+                self.plan.append(
+                    (self.name, conditional_deps_check(self.root))
+                )
             elif self.name == "diff-drift":
                 self.plan.append(
                     (

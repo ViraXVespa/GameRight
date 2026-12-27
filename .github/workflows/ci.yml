@@ -938,6 +938,20 @@ jobs:
       - name: Prove the declared deps are present
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
         run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
+      # Issue #2121: the declared conditional dependency sets
+      # are exercised, not only judged — each set the packages'
+      # extras declare is installed in an isolated venv from
+      # this checkout and loaded (its deps and the components
+      # under it importing, the suites gated on it running),
+      # so a missing or broken conditional dep fails here as
+      # a test result, in the run. The static half of the
+      # ruling stands in the prove job (the conditional-deps
+      # check of the prove umbrella). The gate is the deps
+      # proof's own: the classification stands the step down
+      # with the job's other heavy steps.
+      - name: Exercise the declared conditional deps
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
+        run: python3 -m gameright prove conditional-deps --root . --exercise
       # On a pull request the suites below are the affected
       # selection, not the aggregation (issue #1399): the base
       # ref is fetched in the checks workflow's standing
