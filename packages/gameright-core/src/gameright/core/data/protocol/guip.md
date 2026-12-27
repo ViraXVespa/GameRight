@@ -29,6 +29,8 @@ Prove has two halves (the Author's correction, 2026-12-17). **The cheap half is 
 
 **A correction binds and lands in one act.** A correction's binding (the hand performs it from the act) and its corpus landing are two faces of one act — effectiveness and permanence in the same breath. Where the landing rides a PR's course, the binding-by-hand is that same act's interim face, not a phase before it; the meantime problem exists only where the two are performed as two acts at two times, and a record that splits them into a sequence names the split as the defect (the Author, 2026-12-27: "It's both at once.").
 
+**A critical-marked PR lands as a standing act.** When a PR carrying the emergency mark ([filing-fields.md](filing-fields.md)) reads settled green — the required contexts green, mergeable, no cure outstanding on its face — its landing does not wait in a desk's landing queue: the chain lands it where the machinery can carry the act, and the nearest free hand lands it where it cannot, in the act the green settles. A green emergency PR standing unlanded is a hand missing from a mechanical path (PR #2187's hour on a green board, 2026-12-27; the machinery build is GR #2188's).
+
 ## The loop's edges
 
 - **The brief is the loop's dispatch form.** Its fields — the start record, the thread title, the curiosity level, the check disposition, the stand-down, and an Audit brief's why — stand in [worker.md](worker.md)'s "## The brief", and the seat's first act inside the loop is its start record on its card.
