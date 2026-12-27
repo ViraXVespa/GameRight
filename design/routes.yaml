@@ -127,6 +127,11 @@ indexes:
   freeze-pull-generate-what-survives: design/freeze-pull-generate/what-survives.md
   coupling: design/coupling.md
   test-ratio: design/test-ratio.md
+  prove-selection: design/prove-selection.md
+  prove-selection-by-reach: design/prove-selection-by-reach.md
+  prove-selection-budgets: design/prove-selection-budgets.md
+  prove-selection-two-halves: design/prove-selection-two-halves.md
+  prove-selection-repetition: design/prove-selection-repetition.md
 
 # doors: one per manual in docs/ — the manual is the room the
 # README's table opens onto, and the door is how the tools name
