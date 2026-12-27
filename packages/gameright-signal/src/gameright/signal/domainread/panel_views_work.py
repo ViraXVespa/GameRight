@@ -200,6 +200,13 @@ LEFT JOIN LATERAL (
         # landing and is deliberately absent: the
         # automated course carries that class now, and
         # the retirement stands recorded on its card.
+        # The adoption's branch stands beside them
+        # (GR #2048): the schema's standing record
+        # carrying a fingerprint the deployed code does
+        # not carry (schema-unadopted — a schema
+        # amendment landed but unadopted; pictured, not
+        # fired, its consumer the desk by reading and
+        # its cure the adoption act itself).
         "standing_conditions",
         _CONDITIONS_VIEW,
     ),

@@ -155,11 +155,29 @@ exactly one. The widening lands on a standing
 database by the constraint amendment below, which
 replaces the two checks in their widened, named
 form; on a fresh database the spec states them.
+
+The adoption amendment (GR #2048, carrying
+GR #2016) joins in the same forms:
+``schema_standings``, the schema's own standing
+record — one row, no twin, written by the apply
+itself in the apply's transaction: the fingerprint
+of the statements the database last adopted, their
+count, and the moment. The apply also gains its
+lock: a transaction-scoped advisory lock keyed to
+the schema, taken first, so a concurrent twin apply
+waits and lands as a no-op re-statement rather than
+the violation GR #2016 recorded. The record is the
+ground the read layer's ``schema-unadopted``
+condition reads: code carrying one fingerprint
+standing deployed against a database whose last
+adoption was an older form is pictured, not
+discovered by traffic.
 """
 from __future__ import annotations
 from .apply import (
     SCHEMA_STATEMENTS,  # noqa: F401
     apply_schema,  # noqa: F401
+    schema_fingerprint,  # noqa: F401
 )
 from .ddl import (
     HISTORY_TABLES,  # noqa: F401
