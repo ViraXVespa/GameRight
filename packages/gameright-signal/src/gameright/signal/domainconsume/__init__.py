@@ -36,6 +36,7 @@ retires it, its refusal the old layer's own.
 """
 from __future__ import annotations
 from .board import BoardRouter  # noqa: F401
+from .course import CourseConsumer  # noqa: F401
 from .notices import (
     BoardRouteRefused,  # noqa: F401
     CLAIMS,  # noqa: F401
@@ -49,6 +50,7 @@ from .reconcile import DomainReconciler  # noqa: F401
 from .refill import RefillConsumer  # noqa: F401
 from .results import (
     Correction,  # noqa: F401
+    CourseResult,  # noqa: F401
     PRIORITY_LABELS,  # noqa: F401
     ReconcileResult,  # noqa: F401
     RefillResult,  # noqa: F401

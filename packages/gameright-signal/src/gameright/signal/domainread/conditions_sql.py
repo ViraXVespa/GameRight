@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .conditions_sql_stale import _STALE_COURSE_BRANCH
 
 
 _CONDITIONS_VIEW_0 = """CREATE OR REPLACE VIEW standing_conditions AS
@@ -232,4 +233,4 @@ JOIN standing_surface_observations so ON so.worker = w.name
 WHERE w.standing = 'open' AND so.state = 'finished'"""
 
 
-_CONDITIONS_VIEW = _CONDITIONS_VIEW_0 + _CONDITIONS_VIEW_1 + _CONDITIONS_VIEW_2
+_CONDITIONS_VIEW = _CONDITIONS_VIEW_0 + _CONDITIONS_VIEW_1 + _CONDITIONS_VIEW_2 + "\nUNION ALL\n" + _STALE_COURSE_BRANCH

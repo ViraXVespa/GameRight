@@ -9,7 +9,8 @@ class ConditionFiring:
             "SELECT condition, \"table\", row_id, key,"
             " ground, since FROM standing_conditions"
             " WHERE condition IN ('heavy-job-overrun',"
-            " 'census-disagreement', 'quiet-seat-residue')"
+            " 'census-disagreement', 'quiet-seat-residue',"
+            " 'stale-course')"
             " ORDER BY condition, row_id")
         instances = [dict(row) for row in rows]
         counts = self._row(
@@ -72,8 +73,17 @@ class ConditionFiring:
             if already is not None:
                 continue
             worker_id = None
+            pull_request_id = None
             if instance["table"] == "workers":
                 worker_id = int(instance["row_id"])
+            elif instance["table"] == "pull_requests":
+                # The stale-course instance (GR #1976):
+                # the row the wake names is the pull
+                # request itself, carried on the wake's
+                # own column so the standing consumer
+                # reads its subject without parsing the
+                # key.
+                pull_request_id = int(instance["row_id"])
             elif instance["table"] == "resource_queue":
                 holder = self._row(
                     "SELECT worker_id FROM resource_queue"
@@ -92,6 +102,7 @@ class ConditionFiring:
             wake_id = domainwake.record_wake(
                 self.db, domainwake.KIND_STANDING_CONDITION,
                 instance["key"], worker_id=worker_id,
+                pull_request_id=pull_request_id,
                 refs=refs)
             self.db.execute(
                 "SELECT pg_notify(%s, %s)",
