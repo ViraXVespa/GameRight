@@ -10,7 +10,7 @@ import-only)."""
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, flag, read_form, stand_down, value
 
 from gameright.core.definitions import register_about
 
@@ -28,6 +28,8 @@ def register(registry: Registry) -> None:
                 Arg("out", help="Output PNG (default: <src-stem>.keyed.png beside the source)."),
                 Arg("band", type="int", help="Edge-band width in px (default: the keyer's size-based pick)."),
             ),
+            access="write",
+            posture=stand_down("The img key surface", "its image writes"),
         )
     )
     registry.register(
@@ -44,6 +46,8 @@ def register(registry: Registry) -> None:
                 Arg("edge", type="int", default=4, help="Inward radius in px to hunt bleed (default 4)."),
                 Arg("mask", help="Also write a debug mask PNG (magenta=plate, orange=bleed) here."),
             ),
+            access="write",
+            posture=stand_down("The img remap surface", "its image writes"),
         )
     )
     registry.register(
@@ -55,6 +59,7 @@ def register(registry: Registry) -> None:
             args=(
                 Arg("png", kind="positional", help="Keyed PNG to inspect."),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -70,6 +75,9 @@ def register(registry: Registry) -> None:
                 Arg("max-ratio", type="float", help="Fail when the changed share of pixels exceeds this fraction (e.g. 0.02)."),
                 Arg("heatmap", help="Also write a heatmap PNG of the differences here."),
             ),
+            access=lambda a: bool(value(a, "heatmap")),
+            posture=read_form(
+        (("heatmap", None),), "the report, without the heatmap", specimens=({"heatmap": "h.png"}, {})),
         )
     )
     registry.register(
@@ -82,6 +90,7 @@ def register(registry: Registry) -> None:
                 Arg("png", kind="positional", help="Image to describe."),
                 Arg("colors", type="int", default=6, help="Palette colours to list (default 6)."),
             ),
+            access="read",
         )
     )
 
@@ -97,6 +106,8 @@ def register(registry: Registry) -> None:
                 Arg("only", help="Comma-separated golden names."),
                 Arg("make-truth", kind="flag", help="Rewrite the truth mattes from the current key of the source plates."),
             ),
+            access=lambda a: flag(a, "make_truth"),
+            posture=read_form((( "make_truth", False),), "the golden-set check, truths kept", specimens=({"make_truth": True}, {})),
         )
     )
 

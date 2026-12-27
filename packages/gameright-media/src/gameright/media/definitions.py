@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, DRY, DRY_FORM, flag, read_form, stand_down, value
 
 from gameright.core.definitions import register_about
 
@@ -29,6 +29,8 @@ def register(registry: Registry) -> None:
             Arg("flash", type="float", default=0.13, help="Page-turn flash seconds (0 turns flashes off)."),
             root_arg,
         ),
+        access="write",
+        posture=stand_down("The media animatic surface", "its film writes"),
         )
     )
     registry.register(Command(
@@ -71,6 +73,8 @@ def register(registry: Registry) -> None:
             Arg("subs", default="", help="wipe/ba --style promo: chip sublines, comma separated (e.g. Week 8,Week 9)."),
             Arg("end-card", default="", help="wipe/ba --style promo and montage: end card TITLE|SUBLINE."),
         ),
+        access=lambda a: value(a, "op") != "info",
+        posture=stand_down("The media clip surface", "its clip writes", specimens=({"op": "concat"}, {"op": "info"})),
         )
     )
     registry.register(Command(
@@ -87,6 +91,7 @@ def register(registry: Registry) -> None:
             Arg("fade", type="float", default=None, help="Second the closing fade starts; its RMS must fall."),
             root_arg,
         ),
+        access="read",
         )
     )
     registry.register(Command(
@@ -103,6 +108,10 @@ def register(registry: Registry) -> None:
             Arg("check", kind="flag", help="Render to memory and compare with the written wavs; write nothing."),
             Arg("dry-run", kind="flag", help="Report what would be written; write nothing."),
         ),
+        access=lambda a: not (
+        flag(a, "list") or flag(a, "check") or flag(a, "dry_run")
+    ),
+        posture=read_form(DRY, DRY_FORM, specimens=({}, {"dry_run": True})),
         )
     )
 
@@ -115,7 +124,10 @@ def register(registry: Registry) -> None:
         Arg("verify", default="", help="A finished frame to re-check against the record."),
         Arg("out", help="Output stem for the build (default: <root>/_logs/composite/<spec stem>)."),
         root_arg,
-    )))
+    ),
+    access=lambda a: not value(a, "verify"),
+    posture=stand_down(
+        "The media composite surface", "its composite build", specimens=({}, {"verify": "still.png"}))))
 
     register_capture(registry); register_panelbook(registry)
 

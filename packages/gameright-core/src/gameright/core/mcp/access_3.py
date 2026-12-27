@@ -4,57 +4,49 @@ import importlib
 import io
 import weakref
 from ..registry import Command, Context, Registry
-from .access_0 import _ACCESS_0
-from .access_1 import _ACCESS_1
-from .access_2 import _ACCESS_2
-from .protocol_version import _ParamsError, _value
+from .protocol_version import _ParamsError
 
 
-_ACCESS_3: dict[str, object] = {
-    # wake-script reads the typed store's desk registry and
-    # prints the generated hook; it writes nothing.
-    "signal wake-script": "read",
-    # worktrees reads on list; its pool acts (prepare,
-    # assign, release, cycle) write trees and domain rows.
-    "signal worktrees": lambda a: _value(a, "action") != "list",
-    "signal emit": "write",
-    # populate pulls a repo's corpus and lands it in the
-    # domain tables; it writes on every act it performs.
-    "signal populate": "write",
-    # the relay pair writes on every act: the ask writes
-    # its entry and the asker's flag before its wait
-    # stands, and the answer writes the entry's own row.
-    "signal relay-answer": "write",
-    "signal relay-ask": "write",
-    # the assignment record is a read of the domain
-    # tables — the refill outcomes and the shadow
-    # record — and writes nothing (issue #1187).
-    "signal assignment-record": "read",
-    # privacy writes the marks file it derives.
-    "signal privacy": "write",
-    "signal publish": "write",
-    "signal serve": "write",
-    "signal setup": "write",
-    # grok-bot-setup writes the 0600 HMAC secret file and
-    # the grok-bot-driver.json setup bundle.
-    "signal grok-bot-setup": "write",
-    # observe POSTs one observation to the domain serve.
-    "signal observe": "write",
-    "signal token": lambda a: _value(a, "action") in ("issue", "revoke"),
-}
+_ACCESS_TABLE: dict[str, object] | None = None
 
 
-ACCESS: dict[str, object] = {**_ACCESS_0, **_ACCESS_1, **_ACCESS_2, **_ACCESS_3}
+def _access_table() -> dict[str, object]:
+    """The classification, composed from the definitions at load
+    (issue #2237): every command's declared ``access`` rule, by
+    command id. The declarations stand on the definitions, in the
+    defining landings' own modules; this read-back stands for the
+    classification's standing dict readers (the readonly agreement
+    read, the suites' value assertions). A command that declares
+    no rule composes to no entry — the completeness pin names it,
+    loudly, as the hand table's absence did."""
+    global _ACCESS_TABLE
+    if _ACCESS_TABLE is None:
+        from ..registry import load_registry
+
+        _ACCESS_TABLE = {
+            command.id: command.access
+            for command in load_registry().commands()
+            if command.access is not None
+        }
+    return _ACCESS_TABLE
+
+
+def __getattr__(name: str):
+    if name == "ACCESS":
+        return _access_table()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def command_writes(command: Command, arguments: dict) -> bool:
     """Whether calling ``command`` with ``arguments`` would write.
 
-    Unclassified commands (none among the built-ins — a test pins the
-    table to the registry) count as writing: read-only is the default
-    posture, so the unknown case takes the safe side.
+    The rule is the command's own declared ``access`` (issue
+    #2237). Unclassified commands (none among the built-ins — a
+    test pins the declarations to the registry) count as writing:
+    read-only is the default posture, so the unknown case takes
+    the safe side.
     """
-    rule = ACCESS.get(command.id)
+    rule = getattr(command, "access", None)
     if rule is None:
         return True
     if callable(rule):

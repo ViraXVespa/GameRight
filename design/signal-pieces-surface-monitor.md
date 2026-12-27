@@ -134,11 +134,25 @@ Read when: signal — The pieces: the Surface Monitor
   wake layer's standing bound, inside the stale
   age's backstop), an open Job's issue standing
   open, no named wait explaining the quiet — and,
-  in its second leg, a row claimed past the hour
-  whose name the feed states no act for, pictured
-  as the divergence it is: the supply above is
-  partial, so the picture names a claim standing
-  unobserved, not a death. The death itself is the
+  in its second leg, a row claimed past the
+  observation bound whose name the feed states no
+  act for, pictured as the divergence it is: the
+  supply above is partial, so the picture names a
+  claim standing unobserved, not a death. That
+  leg's bound is proportioned to the observation
+  interval, not the silence hour (GR #2285): a
+  seat that has shown no act has no silence between
+  movements to weigh, so the measure is the feed's
+  own chance to state it — three whole-root
+  reconciliations at the backstop interval — and a
+  stop the feed cannot state names itself inside
+  minutes of the claim, not up to an hour behind
+  it. The hour the leg first carried was the
+  stall's measure borrowed, and GR #2282's
+  specimens priced it: a seat killed inside its
+  first sweep, and standing seats the feed never
+  stated at any lifetime, all invisible until it
+  aged. The death itself is the
   older leg this piece lost and now carries
   restored: the process read — a process identity
   recorded at a start, liveness read from the
@@ -204,13 +218,19 @@ Read when: signal — The pieces: the Surface Monitor
   GR #1723 settled — the watchdog package's filesystem
   events as the accelerator, the kept cursor as the
   truth, a slow backstop cycle behind both, the first
-  cycle a silent baseline; the Grok driver's domain
-  form is GR #1955's piece, riding the same sink. The
-  realization half of the journal-era Adapter
-  (surfacerealizer) has no domain form in this build:
-  notices ride the domain layer's own relay and
-  deliveries, and the module stands as the journal
-  layer's, beside the drivers' journal forms.
+  cycle a silent baseline. The Grok driver's domain
+  form is ``build_grok_monitor`` (GR #2256), riding
+  the same sink. The local surface's main session is
+  the author's contact. The Monitor observes the
+  subagents that session spawns; a session with no
+  parent is not a worker. Egress is the domain
+  consumer on ``gameright_domain`` and the wake
+  channel: a NOTIFY wakes a re-read, and the session
+  raises a delivery or an exception wake only when
+  its subject stands in this surface's purview. The
+  egress reads its own purview from its own
+  observations. The journal-era realizer is not
+  that path.
 
 **The adapter boundary.** What is one is the layer's
 side of the boundary: the normalization that makes a

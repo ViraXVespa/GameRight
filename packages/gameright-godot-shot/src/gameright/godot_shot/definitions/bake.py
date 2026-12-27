@@ -1,5 +1,5 @@
 from __future__ import annotations
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, flag, read_form
 from .capture import shot_root_arg
 
 
@@ -18,5 +18,7 @@ def register_bake(registry: Registry) -> None:
                 Arg("all", kind="flag", help="Run every declared step, in declared order."),
                 Arg("list", kind="flag", help="List the declared steps and run nothing."),
             ),
+            access=lambda a: not flag(a, "list"),
+            posture=read_form((( "list", True),), "the step listing, nothing run", specimens=({}, {"list": True})),
         )
     )

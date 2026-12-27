@@ -1,7 +1,7 @@
 """Core's slice command definitions, from ``slice adjust`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, stand_down
 
 
 def register_slice_adjust(registry: Registry) -> None:
@@ -25,6 +25,10 @@ def register_slice_adjust(registry: Registry) -> None:
                 Arg("batch-op", many=True, help="batch: one op as a quoted string (repeatable); no stdin or file needed."),
                 Arg("dry-run", kind="flag", help="Apply the ops in memory only: no card write, no delta rows."),
             ),
+            access="write",
+            posture=stand_down(
+        "The slice adjust surface", "its card and delta-log writes"
+    ),
         )
     )
     registry.register(
@@ -41,6 +45,11 @@ def register_slice_adjust(registry: Registry) -> None:
                 Arg("budget", type="int", default=60000, help="Characters of core bodies before the rest are listed only (default 60000)."),
                 Arg("all", kind="flag", help="Print the entire expanded packet whole to stdout without truncation."),
             ),
+            access="write",
+            posture=stand_down(
+        "The slice expand surface", "its packet writes"
+    ),
+            whole_body=True,
         )
     )
     registry.register(
@@ -56,6 +65,10 @@ def register_slice_adjust(registry: Registry) -> None:
                 Arg("gate-skipped", help="Honest reason why the prove gate was not run (recorded in commit trailer)."),
                 Arg("red-gate", help="Log path of a red gate run (recorded in commit trailer)."),
             ),
+            access="write",
+            posture=stand_down(
+        "The slice commit surface", "its git commit writes"
+    ),
         )
     )
     registry.register(
@@ -71,6 +84,10 @@ def register_slice_adjust(registry: Registry) -> None:
                 Arg("cleanup", kind="flag", help="Delete the script after the run (only scripts under _logs/agent-py/)."),
                 Arg("script-arg", many=True, help="Arguments passed to the script."),
             ),
+            access="write",
+            posture=stand_down(
+        "The staged script runner", "its script runs and cleanup"
+    ),
         )
     )
     registry.register(
@@ -86,6 +103,10 @@ def register_slice_adjust(registry: Registry) -> None:
                 Arg("endpoint", help="Model endpoint URL (default: design/gather.json endpoint, else a local server)."),
                 Arg("dry-run", kind="flag", help="Print what would change; write nothing."),
             ),
+            access="write",
+            posture=stand_down(
+        "The gather picker", "its card and delta-log writes"
+    ),
         )
     )
     registry.register(
@@ -105,5 +126,9 @@ def register_slice_adjust(registry: Registry) -> None:
                 Arg("out", help="export: fresh output folder under _logs/references/TASK."),
                 Arg("dry-run", kind="flag", help="Report what would change; write nothing."),
             ),
+            access="write",
+            posture=stand_down(
+        "The reference grant surface", "its grant and export writes"
+    ),
         )
     )

@@ -29,34 +29,35 @@ output (body + RESULT line), exactly what a CLI caller sees.
 
 Posture, mirroring ``dd mcp``: **read-only by default**. A call whose
 command writes refuses plainly in the result; ``--write`` allows the
-full set. The registry definitions carry no read/write metadata, so
-the classification lives here, in ``ACCESS`` below: one rule per
-command id — ``"read"``, ``"write"``, or a predicate over the call's
-arguments for the commands whose action/flag arguments decide (a
-``doc changelog check`` reads; an ``assemble`` writes). A command with
-no rule — a third-party toolset this table predates — is treated as
-writing: the safe direction for a read-only default. The MCP test suite
-pins the table against the full registry, so a
+full set. The classification is declared on each command definition
+itself (issue #2237): ``Command.access`` — one rule per command,
+``"read"``, ``"write"``, or a predicate over the call's arguments for
+the commands whose action/flag arguments decide (a
+``doc changelog check`` reads; an ``assemble`` writes). ``ACCESS``
+below is the composed read-back of those declarations, standing for
+the classification's dict readers. A command with no declared rule
+— a third-party toolset no declaration covers — is treated as
+writing: the safe direction for a read-only default. The MCP test
+suite pins the declarations against the full registry, so a
 new built-in command cannot ship unclassified.
 
-Deriving the table from registry metadata was evaluated (issue
-#298) and refused. Twenty-six of the eighty-five rules are predicates
-over argument *values* — which ``action`` a doc verb is given,
-whether a writer's ``--dry-run`` / ``--check`` escape hatch is set —
-and a definition declares an argument's shape, never which of its
-values write; that is handler semantics the registry does not carry.
-A declared access class could not express the predicates, so
-derivation would split one classification across two sources and
-still leave a hand table behind; and a defaulted metadata field
-could pass a new command silently, where the hand table plus the pin
-fails loudly. The classification stays hand-kept here (its read-only posture, stated here.), and the
-test pin against the full registry is the accepted guard.
+Deriving the rule from a definition's argument *shape* was
+evaluated (issue #298) and refused, and the refusal stands: a
+fifth of the rules are predicates over argument *values* — which
+``action`` a doc verb is given, whether a writer's ``--dry-run`` /
+``--check`` escape hatch is set — and a definition declares an
+argument's shape, never which of its values write. The declared
+rule answers the refusal's ground rather than overriding it: the
+rule itself, predicates included, is stated as code on the
+definition that owns the arguments, so nothing is derived from
+shape and no second hand table stands; and an undeclared command
+composes to no rule, which the pin names — the fail-loudly
+property the refusal required of any successor form.
 """
 from __future__ import annotations
 import json
 from .. import __version__, contract, generate, judge, mcpdecl, outputstore
 from .access_3 import (
-    ACCESS,  # noqa: F401
     _parse,  # noqa: F401
     command_writes,  # noqa: F401
 )
@@ -76,3 +77,14 @@ from .serve import (
     serve,  # noqa: F401
 )
 from .server import Server  # noqa: F401
+
+
+def __getattr__(name: str):
+    # ACCESS is the classification's composed read-back (issue
+    # #2237), composed at first touch so importing this package
+    # never pays the registry load.
+    if name == "ACCESS":
+        from .access_3 import _access_table
+
+        return _access_table()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

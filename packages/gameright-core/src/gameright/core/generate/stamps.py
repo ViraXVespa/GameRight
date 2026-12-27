@@ -30,14 +30,30 @@ def registry_fingerprint(registry: Registry) -> str:
     """A sha256 over the registry's canonical serialization.
 
     The canonical form is the group table plus every command
-    definition (name, group, help, handler, arguments) as JSON with
-    sorted keys — everything the generated surfaces are rendered
-    from. Deterministic for identical inputs: no timestamps, no
-    paths, no machine state.
+    definition's rendered fields (name, group, help, handler,
+    arguments) as JSON with sorted keys — everything the generated
+    surfaces are rendered from. A definition's posture
+    declarations (issue #2237) are not rendered fields: an access
+    predicate is a function, whose repr carries its address, so
+    serializing the whole definition would make the stamp
+    non-deterministic and would key the surfaces' currency to a
+    classification they do not carry. The declarations are judged
+    by the classification pins, not by this stamp. Deterministic
+    for identical inputs: no timestamps, no paths, no machine
+    state.
     """
     payload = {
         "groups": [list(group) for group in registry.groups()],
-        "commands": [dataclasses.asdict(c) for c in registry.commands()],
+        "commands": [
+            {
+                "name": c.name,
+                "group": c.group,
+                "help": c.help,
+                "handler": c.handler,
+                "args": [dataclasses.asdict(a) for a in c.args],
+            }
+            for c in registry.commands()
+        ],
     }
     canonical = json.dumps(payload, sort_keys=True, default=repr)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()

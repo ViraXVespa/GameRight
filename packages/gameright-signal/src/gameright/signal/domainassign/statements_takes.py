@@ -105,15 +105,37 @@ WHERE h.claimed_by IN (SELECT id FROM desk_tree)
 """
 
 
-# The worktree take: the documented queue form. An
-# entry stands 'prepped' only once its preparation is
-# done; the take is oldest-prepped first.
-_WORKTREE_TAKE_SQL = """
+# The assignment act's worktree draw, in its
+# reconciled standing (GR #2246, against GR #2252's
+# re-derivation): the draw takes the oldest row
+# standing in either of the queue's two takeable
+# standings — 'prepped', the pool's stock (GR #1958's
+# form: an entry standing only once its preparation
+# is done), or 'taken' with no Job linked (GR #2252's
+# form): a row the dispatch took and bound to its
+# course whose Job the emission's ingestion had not
+# yet opened, standing for this act to link in the
+# same transaction (the link is what removes it from
+# the takeable set, so the draw never hands one tree
+# to two seatings). taken_at is stamped only where
+# it does not stand, so a dispatch-bound row keeps
+# its take's moment. The act carries no course
+# input, so the draw takes the repository's oldest
+# takeable row; course-exact matching awaits a
+# course input the act does not carry (named on GR
+# #2252's Understand). This statement is the draw's
+# only form: the bare take that once read the
+# prepped stock alone retired with its last caller
+# at GR #2252's landing, its reading folded in here.
+_ASSIGNMENT_WORKTREE_TAKE_SQL = """
 UPDATE worktree_queue
-SET state = 'taken', taken_at = clock_timestamp()
+SET state = 'taken',
+    taken_at = COALESCE(taken_at, clock_timestamp())
 WHERE id = (
     SELECT id FROM worktree_queue
-    WHERE state = 'prepped' AND repository_id = %(repo)s
+    WHERE repository_id = %(repo)s
+      AND (state = 'prepped'
+           OR (state = 'taken' AND job_id IS NULL))
     ORDER BY prepped_at, id
     LIMIT 1
     FOR UPDATE SKIP LOCKED

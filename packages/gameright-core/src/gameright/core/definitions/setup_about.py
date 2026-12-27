@@ -1,7 +1,7 @@
 """Core's setup command definitions, from ``setup about`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, flag, read_form
 
 from .about import register_about
 
@@ -30,6 +30,8 @@ def register_setup_about(registry: Registry) -> None:
                     help="Overwrite an existing workflow that differs from a fresh generation (without it, a differing file is a refusal).",
                 ),
             ),
+            access=lambda a: not flag(a, "check"),
+            posture=read_form((("check", True),), "the drift check", specimens=({}, {"check": True})),
         )
     )
     registry.register(
@@ -64,6 +66,8 @@ def register_setup_about(registry: Registry) -> None:
                     help="Regenerate every conflicted generated file from the merged tree and stage it (the default act, named for scripts).",
                 ),
             ),
+            access=lambda a: not flag(a, "list"),
+            posture=read_form((("list", True),), "the driver listing", specimens=({}, {"list": True})),
         )
     )
     registry.register(
@@ -79,6 +83,8 @@ def register_setup_about(registry: Registry) -> None:
                 Arg("check", kind="flag", help="Report the registration and the project setting; write nothing."),
                 Arg("uninstall", kind="flag", help="Remove the hook registration this tool wrote."),
             ),
+            access=lambda a: not flag(a, "check"),
+            posture=read_form((("check", True),), "the hook check", specimens=({}, {"check": True})),
         )
     )
     registry.register(
@@ -103,5 +109,7 @@ def register_setup_about(registry: Registry) -> None:
                     help="Remove the pre-commit hook this tool wrote from this clone's hooks directory; a hook it did not write is left exactly as it stands.",
                 ),
             ),
+            access=lambda a: not flag(a, "check"),
+            posture=read_form((("check", True),), "the hook check", specimens=({}, {"check": True})),
         )
     )

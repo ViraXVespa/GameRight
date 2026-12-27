@@ -100,18 +100,22 @@ class DomainAssignPostgresTests(unittest.TestCase, DomainAssignPostgres_part2, D
         ).fetchone()[0]
 
     def _tree(self, repo, name="wt-1"):
+        """A dispatch-born tree (GR #2252): its row
+        stands taken from its dispatch, its Job not
+        yet linked — the form the draw reads."""
         return self.db.execute(
             "INSERT INTO worktree_queue"
-            " (name, path, repository_id, preparation)"
-            " VALUES (%s, %s, %s, 'clean tree at the base') RETURNING id",
+            " (name, path, repository_id, preparation, state, taken_at)"
+            " VALUES (%s, %s, %s, 'clean tree at the base', 'taken',"
+            " clock_timestamp()) RETURNING id",
             (name, f"/tmp/{name}", repo),
         ).fetchone()[0]
 
     def _desk(self, cap=None, door=None, repo_bound=True):
         """A desk root, its seat, one repo, one issue, one
-        prepped tree, and the assignments entry naming
-        them — the smallest standing world the act seats
-        into."""
+        dispatch-born tree, and the assignments entry
+        naming them — the smallest standing world the
+        act seats into."""
         root = self._worker("GameRight desk")
         seat = self._worker("seat-a", parent=root)
         repo = self._repo()
@@ -168,7 +172,7 @@ class DomainAssignPostgresTests(unittest.TestCase, DomainAssignPostgres_part2, D
         )
         self.assertIsNone(domainassign.assign_next(self.db, seat))
 
-    def test_no_prepped_worktree_takes_no_issue(self):
+    def test_no_dispatch_born_worktree_takes_no_issue(self):
         root = self._worker("GameRight desk")
         seat = self._worker("seat-a", parent=root)
         repo = self._repo()
@@ -189,8 +193,8 @@ class DomainAssignPostgresTests(unittest.TestCase, DomainAssignPostgres_part2, D
             self.db.execute("SELECT count(*) FROM work_records").fetchone()[0],
             0,
         )
-        # A tree prepped for another repository does not
-        # seat this issue either.
+        # A tree born at a dispatch for another
+        # repository does not seat this issue either.
         other = self._repo("DepthDriver")
         self._tree(other)
         self.db.commit()

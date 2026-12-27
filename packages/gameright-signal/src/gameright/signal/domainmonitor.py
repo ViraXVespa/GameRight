@@ -54,16 +54,17 @@ Muse surface's standing store for a deployment
 runner: the agents folder the current runtime writes
 (``agentfeed``, GR #2009), the sink writing the
 deployment's domain database, and the runner's wake
-the deployment's own. The transcript derivation
-(``surfacemonitor`` over the Muse driver's session
-files) stands for the stores that carry transcripts,
-Grok Build's among them, and builds its Monitor
-through the same sink when its turn comes.
+the deployment's own. ``build_grok_monitor`` stands
+the same sink over a Grok session store (GR #2256).
+The store's root session is the desk — the author's
+one contact — and the workers the Monitor derives
+are the subagents that session spawned. A session
+with no parent is not a worker.
 """
 
 from __future__ import annotations
 
-__all__ = ["DomainSurfaceSink", "build_monitor"]
+__all__ = ["DomainSurfaceSink", "build_monitor", "build_grok_monitor"]
 
 _KIND_BY_TYPE = {
     "worker.started": "started",
@@ -175,6 +176,26 @@ def build_monitor(db, root, *, sub_contacts=None):
 
     return AgentFeedMonitor(
         AgentFeedReader(root),
+        sub_contacts=sub_contacts,
+        sink=DomainSurfaceSink(db),
+    )
+
+
+def build_grok_monitor(db, root, *, sub_contacts=None):
+    """The Surface Monitor over a Grok session store
+    at ``root``, its movements landing through the
+    domain sink on ``db``.
+
+    The root session is the desk. The Monitor derives
+    a worker from a child that session spawned, and
+    its own rule skips a session with no parent.
+    ``sub_contacts`` maps a lineage root to the
+    desk's name, where the deployment declares one."""
+    from .grokdriver import GrokBuildDriver
+    from .surfacemonitor import SurfaceMonitor
+
+    return SurfaceMonitor(
+        GrokBuildDriver(root),
         sub_contacts=sub_contacts,
         sink=DomainSurfaceSink(db),
     )

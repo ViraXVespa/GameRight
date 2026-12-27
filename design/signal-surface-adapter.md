@@ -16,10 +16,13 @@ ingestible -> Surface Processes NOTIFY — and the
 made-ingestible step is the swappable drivers. As
 designed, that store was the journal; the ingestion half
 now stands on the domain layer (the Monitor's landing,
-GR #1957, stated in the Surface Monitor piece), and the
-realization half has no domain form — it stands as the
-journal layer's module, its notices riding the domain
-layer's own relay and deliveries.
+GR #1957, stated in the Surface Monitor piece). The
+journal-era realization module is that generation's
+outbound half. A desk's egress in this generation is a
+consumer woken by PostgreSQL NOTIFY (the consumption
+piece, GR #1768): the notice wakes a re-read of the
+standing outbox, and the desk's main session acts.
+Grok Build's egress is that consumer (GR #2256).
 
 `surfaceadapter` is that app: one process per surface, its
 governing logics — the wake's shape (filesystem events as
@@ -49,6 +52,44 @@ not a second dialect of the layer's side. The local
 form stands in the Surface Monitor piece; the cloud
 form stands in the reported-path-only ingress piece.
 
+**Surfaces are classified by shape.** A surface is
+classified by where it lives and what it can reach —
+never by the product it happens to be. Three shapes
+stand. **Local:** a driver on the surface's own
+machine reads its store directly; its wake is the
+LISTEN form, and it works in checkouts on that
+machine — the machine may be the Author's or a hosted
+one; the directly-read store is what makes it local.
+**Cloud:** the surface holds no store a driver can
+read and no database reach; its records move by the
+remote form, its receiving stands in the support
+configuration below or in deliveries it reads while
+running, and its wake is its platform's subscriptions
+standing as the cloud form of the listener
+configuration. **Chat-only:** the surface cannot write
+the repository at all; its work moves by the Author's
+hand. Each shape's ingress, egress, wake, and
+identity forms stand in its protocol path
+(`protocol/surface-local.md`, `surface-cloud.md`,
+`surface-web.md`); the named products are instances
+of shapes — Grok Build's local session and Muse main
+with its desks are local, Grok Bot and Grok Build's
+cloud agent are cloud — never the paths themselves.
+A new surface classifies itself by shape and takes
+that shape's forms; a surface matching no shape stops
+and asks, and the stop is correct — the shapes are
+the answer it was missing (GR #2286).
+
+**Orchestration is a mode, not a shape.** Every
+surface is its own orchestrator outside pseudo-desk
+mode: it routes its own seats and its own work, and
+its purview is its own (the purview passage below).
+The modes a surface can stand in — its own
+orchestrator by default, pseudo-desk for another
+surface, co-orchestrator beside a paired primary —
+govern routing and purview; they do not change the
+surface's shape, and no shape is named for a mode.
+
 **A full support configuration: a local surface as a
 desk for a cloud surface.** Grok Build's standing
 machinery is its first instance: a local listener on
@@ -73,6 +114,20 @@ as a routing entry. A surface added in this
 configuration is supported in the same standing as
 any other: its drivers registered, its desk identity
 on the layer, its work handed through the inbox.
+
+**Author-primary.** A different configuration, and
+the local surface's own: when the Author is on this
+surface, her ownership and design authority come
+with her, and this surface routes. It is not a
+passthrough through a cloud seat, and a cloud seat
+is not the owner of the repository or the database.
+Exception wakes may name her as their consumer —
+an outside opening, a flag stop, a cross-desk
+collision, an escalation past the owning desk.
+A cloud seat's main routes only while she directs
+through that seat. The help-a-cloud-surface
+configuration above stays as it stands; it is not
+this route.
 
 **The wake form: NOTIFY is the given.** The layer's
 native wake is PostgreSQL NOTIFY, and it stands as
@@ -108,8 +163,11 @@ orchestrator raises across desks without leaving its
 purview; outside those modes, a surface's purview is
 its own. A flag outside the standing purview does not
 rise from the wrong surface: it routes to the owning
-surface, or through main as the Author's router —
-never up to her from a surface it does not stand in.
+surface. The surface she is on is the router; a cloud
+seat routes only while she directs through it. The
+egress this record stands (GR #2256) reads its own
+purview as the workers and cards in its own surface
+observations. A wider mode is not a second read here.
 
 The first driver set is Muse's (`musedriver`): its
 ingestion driver reads new transcript lines past a
@@ -135,8 +193,9 @@ Monitor's Grok driver standing under the same interface,
 its records made ingestible in the same form and its
 factory registered beside Muse's, so the app reads the
 Grok store under the same wake as it reads Muse's
-standing store; it carries the ingestion half only, no
-realization driver standing for the surface yet. The
+standing store. The factory carries the ingestion half
+only. The desk's egress is the NOTIFY consumer, not a
+realization driver on the factory (GR #2256). The
 process form stands as `gameright signal adapter` (one
 cycle), and the module's `main` with `--interval` stands
 as the per-surface process; the Monitor's standing

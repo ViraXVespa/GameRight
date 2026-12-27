@@ -1,7 +1,7 @@
 """Core's status command definitions, from ``status seat-span`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, STAND_DOWN, handler_wired, stand_down
 
 
 def register_status_seat_span(registry: Registry) -> None:
@@ -102,6 +102,10 @@ def register_status_seat_span(registry: Registry) -> None:
                     help="Landing span, whole seconds: the landing act itself — merge, release, receipt, pickup.",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The seat-span surface", "its append to the seat-span store"
+    ),
         )
     )
     registry.register(
@@ -124,6 +128,7 @@ def register_status_seat_span(registry: Registry) -> None:
                     help="The seat-span store directory to render, named directly: overrides the configured seat_spans: path and the seat-spans.d default.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -147,6 +152,8 @@ def register_status_seat_span(registry: Registry) -> None:
                     help="Print what the sweep would do and change nothing: no comments, no labels.",
                 ),
             ),
+            access="write",
+            posture=handler_wired(STAND_DOWN),
         )
     )
     registry.register(
@@ -170,5 +177,6 @@ def register_status_seat_span(registry: Registry) -> None:
                     help="Watch this repo (owner/name) instead of the configured pool; repeatable.",
                 ),
             ),
+            access="read",
         )
     )

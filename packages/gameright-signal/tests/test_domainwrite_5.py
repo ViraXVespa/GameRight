@@ -170,7 +170,8 @@ class DomainWritePostgres_part4:
             " WHERE name = 'gr-seat-flat'")
         self.assertEqual(row, (root, 1))
         # And the seating act seats it whole: the desk's
-        # assignments entry and a prepped tree stand, and
+        # assignments entry and a dispatch-born tree
+        # stand, and
         # assign_next takes the claim, the tree, and opens
         # the Job — the staged form of GR #1769's proof,
         # run for the flat form.
@@ -186,8 +187,9 @@ class DomainWritePostgres_part4:
             " VALUES (%s, 'GameRight', %s)", (root, repo_id))
         tree = self.db.execute(
             "INSERT INTO worktree_queue"
-            " (name, path, repository_id, preparation)"
-            " VALUES ('wt-flat', '/tmp/wt-flat', %s, 'clean tree')"
+            " (name, path, repository_id, preparation, state, taken_at)"
+            " VALUES ('wt-flat', '/tmp/wt-flat', %s, 'clean tree', 'taken',"
+            " clock_timestamp())"
             " RETURNING id", (repo_id,)).fetchone()[0]
         self.db.commit()
         got = domainassign.assign_next(self.db, seat, door="signal.write")

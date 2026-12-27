@@ -1,7 +1,7 @@
 """Core's status command definitions, from ``status issue-route`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, STAND_DOWN, handler_wired
 
 
 def register_status_issue_route(registry: Registry) -> None:
@@ -50,6 +50,8 @@ def register_status_issue_route(registry: Registry) -> None:
                     help="Perform the route (default: dry run — membership printed, nothing posted).",
                 ),
             ),
+            access="write",
+            posture=handler_wired(STAND_DOWN),
         )
     )
     registry.register(
@@ -69,6 +71,7 @@ def register_status_issue_route(registry: Registry) -> None:
                     help="The issue number the sweep answers for.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -96,6 +99,7 @@ def register_status_issue_route(registry: Registry) -> None:
                     help="Answer for one proposed decision card instead of verifying the whole register: the issue it names, as owner/repo#N; repeatable, one verdict per card.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -119,6 +123,7 @@ def register_status_issue_route(registry: Registry) -> None:
                     help="Watch this repo (owner/name) instead of the configured pool; repeatable.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -134,6 +139,7 @@ def register_status_issue_route(registry: Registry) -> None:
                     help="A hand-kept surface whose lag stamp the run reads; repeatable. A relative path stands on the working directory.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -161,5 +167,6 @@ def register_status_issue_route(registry: Registry) -> None:
                     help="The window's closing instant (ISO, inclusive; default: the run's instant).",
                 ),
             ),
+            access="read",
         )
     )

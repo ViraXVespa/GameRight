@@ -8,7 +8,7 @@ imported by core."""
 from __future__ import annotations
 
 from gameright.core.definitions import register_about
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, flag, read_form
 
 from .. import roadmap_labels
 
@@ -30,6 +30,8 @@ def register_prune_drift(registry: Registry) -> None:
                 Arg("max-mb", type="int", default=100, help="Total-size budget for _logs/ in MB (default 100)."),
                 Arg("apply", kind="flag", help="Actually delete. Without it, prune only reports what it would delete."),
             ),
+            access=lambda a: flag(a, "apply"),
+            posture=read_form((("apply", False),), "the prune listing, unapplied", specimens=({"apply": True}, {})),
         )
     )
 
@@ -43,5 +45,6 @@ def register_prune_drift(registry: Registry) -> None:
                 root_arg,
                 Arg("file", help="Declarations file, relative to the root (default: design/drift.toml)."),
             ),
+            access="read",
         )
     )

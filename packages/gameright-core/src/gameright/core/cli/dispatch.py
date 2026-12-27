@@ -124,7 +124,7 @@ def main(
     # the log root (issue #744): the caller is served the head, the
     # verdict lines and the tail, and pages the whole by the note's
     # handle (`gameright look output`). A whole-body command
-    # (contract.WHOLE_BODY_COMMANDS, issue #2126) is served whole
+    # (Command.whole_body, issues #2126/#2237) is served whole
     # instead — its body is the deliverable, not a report on one.
     store = outputstore.OutputStore(root / outputstore.STORE_DIRNAME)
 
@@ -138,7 +138,7 @@ def main(
         ctx = Context(command, args, out, registry)
         return judge.dispatch(command, handler, ctx)
 
-    if command.id in contract.WHOLE_BODY_COMMANDS and (
+    if command.whole_body and (
         command.id != "slice expand" or getattr(args, "all", False)
     ):
         return contract.run(body, stream=stream, store=store, label=command.id, max_lines=contract.WHOLE_BODY_MAX_LINES, max_bytes=contract.WHOLE_BODY_MAX_BYTES)

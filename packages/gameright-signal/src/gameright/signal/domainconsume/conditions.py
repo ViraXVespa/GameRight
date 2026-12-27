@@ -131,11 +131,12 @@ class ConditionFiring:
         # wake fabric's own unclaimed bound, the one
         # wake-undisposed pictures (GR #2134), derived
         # on GR #2182's record from GR #1365's measured
-        # longest live silence — escalates to main as
-        # a decision: a second wake for the same
-        # instance, its refs carrying the escalation,
-        # which the wake panel's derivation routes to
-        # main as an exception form (GR #2184).
+        # longest live silence — escalates to the
+        # Author as a decision: a second wake for the
+        # same instance, its refs carrying the
+        # escalation, which the wake panel's
+        # derivation routes to the repository owner
+        # (GR #2256; the exception form is GR #2184).
         # Unconsumed reads on the condition's
         # standing, not on the desk wake's paperwork:
         # a desk that disposed the wake while its stop
@@ -148,9 +149,9 @@ class ConditionFiring:
         # runs from its summons for every kind, the
         # held seat's and the board stop's since being
         # the stop itself. The third tier — the
-        # Author, as a decision main carries — stands
-        # stated in the design record and is not the
-        # pass's to fire.
+        # Author, on her own surface — stands stated
+        # in the design record and is not the pass's
+        # to fire.
         now = datetime.now(timezone.utc)
         for instance in instances:
             lead = self._ESCALATING_CONDITIONS.get(
@@ -189,9 +190,9 @@ class ConditionFiring:
                     instance["ground"]
                     + " — the stop stands uncleared past"
                     " the standing hour, unconsumed; the"
-                    " condition escalates to main as a"
-                    " decision (GR #2254)"),
-                "escalated": "main",
+                    " condition escalates to the Author"
+                    " as a decision (GR #2254)"),
+                "escalated": "author",
             }
             wake_id = domainwake.record_wake(
                 self.db, domainwake.KIND_STANDING_CONDITION,

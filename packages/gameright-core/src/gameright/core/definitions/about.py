@@ -39,5 +39,6 @@ def register_about(registry: Registry, group: str) -> None:
             help=f"Describe the {group} phase group and list its commands.",
             handler="gameright.core.definitions:about",
             args=args,
+            access="read",
         )
     )

@@ -53,7 +53,7 @@ The act, :func:`assign_next`, is one transaction:
   done — assignment sends the worker to a prepped
   worktree; it does not seat the worker and then
   prepare one (the Author's direction, GR #1760). No
-  prepped worktree standing, no issue taken: the acts
+  takeable worktree standing, no issue taken: the acts
   stand or fall together, as the transaction they are.
 - **The gate is taken in the same transaction.** When
   the seating names a resource queue, the next
@@ -128,7 +128,7 @@ desk's live holds). :func:`assign_grouping_in` is the
 draw in the caller's transaction: the grouping taken
 whole — every member standing open claimed in the
 record's order, each claim the claim statement's own
-form narrowed to the member, a prepped worktree taken
+form narrowed to the member, a takeable worktree drawn
 per member, the named gate taken once for the seating
 and carried on its first Job, a Job opened per member
 — the members' acts standing or falling together, as
@@ -140,10 +140,14 @@ the named act for a caller seating a worker on the
 one card the act picks; autoassignment's draw, the
 refill's, is the grouping form above.
 
-The queues' takes also stand as their own acts —
-:func:`take_worktree_entry` and :func:`take_resource_entry`,
-each the same UPDATE form, each its own transaction —
-for the callers whose work is the take alone.
+The resource queue's take also stands as its own
+act — :func:`take_resource_entry`, the same UPDATE
+form, its own transaction — for the callers whose
+work is the take alone. The worktree take stands
+only inside the assignment acts (GR #2252): a
+dispatch-born row's draw is its Job's link, which
+only an act that opens the Job can write, so no
+bare take stands beside them.
 
 What stands here is the acts and their proofs only:
 no writer fills these tables (the write side is
@@ -171,7 +175,6 @@ from .record import (
 )
 from .takes import (
     take_resource_entry,  # noqa: F401
-    take_worktree_entry,  # noqa: F401
 )
 from .vocabulary import (
     Assignment,  # noqa: F401

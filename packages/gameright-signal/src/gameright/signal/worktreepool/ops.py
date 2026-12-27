@@ -152,6 +152,16 @@ class WorktreeOps:
             self.pool.clone, "worktree", "add", "-b",
             branch, path, base).returncode == 0
 
+    def move_tree(self, old: str, new: str) -> bool:
+        """Move a standing tree to a new path, git's
+        registry carrying the move: one ``worktree
+        move`` act (GR #2246's take — a prepared tree
+        becomes its course's tree at the course's
+        path, the checkout itself untouched)."""
+        Path(new).parent.mkdir(parents=True, exist_ok=True)
+        return _git(self.pool.clone, "worktree", "move",
+                    old, new).returncode == 0
+
     def branch_stands(self, branch: str) -> bool:
         return _git(self.pool.clone, "rev-parse", "--verify",
                     f"refs/heads/{branch}").returncode == 0

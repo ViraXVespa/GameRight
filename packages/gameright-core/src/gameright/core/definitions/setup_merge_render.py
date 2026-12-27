@@ -1,7 +1,7 @@
 """Core's setup command definition for ``setup merge-render``."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, stand_down
 
 
 def register_setup_merge_render(registry: Registry) -> None:
@@ -22,5 +22,9 @@ def register_setup_merge_render(registry: Registry) -> None:
                     help="Commit exactly the act's own outputs under the tool identity after the renders settle and the read-back stands. The tree must stand clean and on a branch; the act never pushes — the caller pushes the commit.",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The merge render surface", "its renders and the commit"
+    ),
         )
     )

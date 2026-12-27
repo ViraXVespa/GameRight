@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, read_form, value
 
 from gameright.core.definitions import register_about
 
@@ -23,6 +23,8 @@ def register_selection(registry: Registry) -> None:
                 prove_root,
                 Arg("config", help="Banned-class config (default: design/word-ban.toml when it stands; a named config that cannot be read judges nothing)."),
             ),
+            access="read",
+            coverage_reason="gameright-prove's test_wordban.py tests the census directly (test_clean_tree_passes, test_planted_specimen_in_judged_text_fails, test_hit_names_never_carry_the_string, test_reported_ground_is_censused_not_failed, test_excluded_ground_is_never_read). word_ban_cmd adapts argv to that census.",
         )
     )
     registry.register(
@@ -47,6 +49,9 @@ def register_selection(registry: Registry) -> None:
                 Arg("failed-suites", help="Comma-separated suite directories a main full run failed; read by --misses."),
                 Arg("misses-out", help="With --misses: also write the miss suite directories, one per line, to this path (repo-relative or absolute)."),
             ),
+            access=lambda a: bool(value(a, "emit_ci")),
+            posture=read_form(
+        (("emit_ci", None),), "the judgement, without the CI emission", specimens=({"emit_ci": "ci.yml"}, {})),
         )
     )
     registry.register(
@@ -61,6 +66,7 @@ def register_selection(registry: Registry) -> None:
                 Arg("event", help="The event name to classify under; default: the EVENT_NAME environment variable."),
                 Arg("files", help="Name the change set explicitly instead of reading it from git: comma-separated repo-relative paths."),
             ),
+            access="read",
         )
     )
 
@@ -76,5 +82,6 @@ def register_load_audit(registry: Registry) -> None:
                 Arg("session", help="Session folder holding chat_history.jsonl."),
                 Arg("file", help="A chat_history.jsonl, named directly."),
             ),
+            access="read",
         )
     )

@@ -116,8 +116,10 @@ class DomainOrderPostgresTests(unittest.TestCase, DomainOrderPostgres_part2):
 
     def _tree(self, name="wt-1"):
         tree = self.db.execute(
-            "INSERT INTO worktree_queue (name, path, repository_id, preparation)"
-            " VALUES (%s, %s, %s, 'clean tree at the base') RETURNING id",
+            "INSERT INTO worktree_queue (name, path, repository_id, preparation,"
+            " state, taken_at)"
+            " VALUES (%s, %s, %s, 'clean tree at the base', 'taken',"
+            " clock_timestamp()) RETURNING id",
             (name, f"/tmp/{name}", self.repo),
         ).fetchone()[0]
         self.db.commit()

@@ -1,7 +1,7 @@
 """CLI definitions for Grok Bot Surface Adapter commands."""
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Registry
+from gameright.core.registry import Arg, Registry, stand_down
 from .standup import _cmd
 
 
@@ -17,7 +17,10 @@ def _register_6(registry: Registry) -> None:
             Arg("out-dir", help="Output directory for grok-bot-driver.json (default: current directory)."),
             Arg("secret-file", help="Path for the 0600 HMAC secret file (default: <out-dir>/<desk>.hmac.secret)."),
             Arg("token-env", default="GAMERIGHT_PUBLISH_TOKEN", help="Environment variable holding the bearer publish token."),
-        ),
+        ), access="write", posture=stand_down(
+        "The signal grok-bot-setup surface",
+        "its HMAC secret file and setup bundle writes",
+    ),
     ))
     registry.register(_cmd(
         "observe",
@@ -33,5 +36,8 @@ def _register_6(registry: Registry) -> None:
             Arg("source-key", help="Explicit idempotent source_key (derived deterministically if omitted)."),
             Arg("issue-ref", help="Optional issue reference carried in refs.issue_ref."),
             Arg("token-env", default="GAMERIGHT_PUBLISH_TOKEN", help="Environment variable holding the bearer publish token."),
-        ),
+        ), access="write", posture=stand_down(
+        "The signal observe surface",
+        "its observation POST to the domain serve",
+    ),
     ))

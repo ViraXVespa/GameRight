@@ -1,7 +1,7 @@
 """Core's sweep command definitions, from ``sweep about`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, STAND_DOWN, handler_wired, stand_down
 
 from .about import register_about
 
@@ -22,6 +22,8 @@ def register_sweep_about(registry: Registry) -> None:
                 Arg("dry-run", kind="flag", help="Plan and verify every excision, write nothing."),
                 Arg("log", help="A file the per-item log is appended to, one JSON record per hit (item, class, action, verified)."),
             ),
+            access="write",
+            posture=handler_wired(STAND_DOWN),
         )
     )
     registry.register(
@@ -37,6 +39,10 @@ def register_sweep_about(registry: Registry) -> None:
                 Arg("consumer-root", help="Directories whose files are consumer surfaces, comma-separated: config files naming a candidate's path, or records naming it, count as consumer references against it."),
                 Arg("process-table", help="A process table file (pid<TAB>cwd<TAB>command line, one row per process) to judge live-process references from, for platforms with no readable process table."),
             ),
+            access="write",
+            posture=stand_down(
+        "The retire-verify surface", "its origin fetch"
+    ),
         )
     )
     registry.register(
@@ -54,6 +60,10 @@ def register_sweep_about(registry: Registry) -> None:
                 Arg("trash-root", help="The recoverable trash store's root (default: $GAMERIGHT_TRASH_ROOT, else the house trash store)."),
                 Arg("expiry-days", type="int", default=30, help="Days an entry stays restorable (default: 30, the house convention). Expiry ends restorability only; it deletes nothing."),
             ),
+            access="write",
+            posture=stand_down(
+        "The retire-act surface", "its moves into the trash store"
+    ),
         )
     )
     registry.register(
@@ -66,5 +76,9 @@ def register_sweep_about(registry: Registry) -> None:
                 Arg("id", kind="positional", help="The trash id retire-act recorded for the entry."),
                 Arg("trash-root", help="The recoverable trash store's root (default: $GAMERIGHT_TRASH_ROOT, else the house trash store)."),
             ),
+            access="write",
+            posture=stand_down(
+        "The retire-restore surface", "its moves out of the trash store"
+    ),
         )
     )

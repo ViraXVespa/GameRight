@@ -1,7 +1,9 @@
-# Local / Build surface path
+# Local surface path
 
 Status: settled
-Read when: starting or resuming a Local / CLI implementation session that can write the checkout
+Read when: starting or resuming a surface that runs on a house machine and can write a worktree Vira opened there
+
+Surfaces are classified by shape, never by product (GR #2286). The Local shape: a driver on the surface's own machine reads its store directly (the Surface Monitor's local form), its wake is the LISTEN form on the layer's channels, and it works in checkouts on that machine — the machine may be Vira's own or a hosted one; the directly-read store is what makes it local. Standing instances in this house: Grok Build's local session on Vira's laptop, working the slice cycle below; and Muse main with its desks on the Muse VM, whose store is the agents folder the Monitor reads and whose dispatch and routing law stands in `protocol/worker.md` and their own records, not in the slice steps.
 
 The agent implements the requested work. Vira owns design and scope.
 Inside a settled design an agent decides freely; anything unsettled is asked first and waits for the answer.

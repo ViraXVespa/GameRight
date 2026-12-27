@@ -8,7 +8,7 @@ its cap."""
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, stand_down
 
 root_arg = Arg("root", help="Tree to look in (default: the project tree the working directory is in).")
 MANIFEST_HELP = ("Panels manifest JSON: {panel_id: image} or a list of "
@@ -36,6 +36,8 @@ def register_panelbook(registry: Registry) -> None:
                 Arg("font", default="", help="Bold " + FONT_HELP),
                 root_arg,
             ),
+            access="write",
+            posture=stand_down("The media book surface", "its book writes"),
         )
     )
     registry.register(
@@ -52,5 +54,7 @@ def register_panelbook(registry: Registry) -> None:
                 Arg("font-italic", default="", help="Italic font file for radio boxes (default: the bold font's italic sibling, else the bold font)."),
                 root_arg,
             ),
+            access="write",
+            posture=stand_down("The media letter surface", "its lettering writes"),
         )
     )
