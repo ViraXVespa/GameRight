@@ -47,6 +47,12 @@ Each system has one flat facade door `design/<system>.md` and flat single-concer
 | GameRight ↔ DepthDriver coupling instantiation (record) | `coupling.md` |
 | Test-ratio target and righting course (record) | `test-ratio.md` |
 | Prove selection — what a change must prove, where it runs, budgets, repetition | `prove-selection.md` |
+| Core platform — metapackage, registry, MCP, changelog, deps, status/watch/sweep | `core-platform.md` |
+| The doc system's own design — design documents, roadmap machinery, code map, guards | `doc-system.md` |
+| Prove's design, completed — baselines and sizes, cases, static checks, triage, ruleset | `prove.md` |
+| The workflow doors — the door/job system and the fourteen workflow doors | `workflow-doors.md` |
+| The root suite — the tree's doorless guard layer | `root-suite.md` |
+| Setup beyond generation — the starter, standup, scenario profiles, the CI checks | `setup.md` |
 | Splitting/extracting/relocating Python modules (recipe) | `refactor.md` |
 | Refolding or splitting design docs into `design/` (recipe) | `doc-refactor.md` |
 
