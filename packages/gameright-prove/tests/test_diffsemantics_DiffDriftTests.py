@@ -91,6 +91,56 @@ class DiffDriftTests(DiffRepoTests):
         )
         self.assertEqual(found.status, "PASS")
 
+    def test_allow_entries_own_text_is_not_drift(self):
+        # Issue #2019's specimen, in the standing rules
+        # file's shape: the diff-drift allow list itself
+        # names the removed path — its entries are the
+        # confession's own text, and the judge does not
+        # indict its own exemptions. The pairs passed are
+        # the ones the ruleset carries; no pair confesses
+        # the rules file itself.
+        write(self.root, "benchmarks/results/SUMMARY.md", "# Summary\n")
+        write(
+            self.root,
+            "design/prove_rules.yaml",
+            "checks:\n  diff-drift:\n    allow:\n"
+            '      - "CHANGELOG.md|SUMMARY.md"\n'
+            '      - "state/benchmarks/README.md|SUMMARY.md"\n',
+        )
+        self.commit()
+        (self.root / "benchmarks/results/SUMMARY.md").unlink()
+        found = diff_drift(
+            self.root,
+            allow=(
+                "CHANGELOG.md|SUMMARY.md",
+                "state/benchmarks/README.md|SUMMARY.md",
+            ),
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_rules_file_prose_naming_the_symbol_still_fails(self):
+        # The boundary: prose in the rules file naming the
+        # removed path outside an allow entry is a survivor
+        # naming like any other — only the entries
+        # themselves stand down.
+        write(self.root, "benchmarks/results/SUMMARY.md", "# Summary\n")
+        write(
+            self.root,
+            "design/prove_rules.yaml",
+            "# The old SUMMARY.md report stood here once.\n"
+            "checks:\n  diff-drift:\n    allow:\n"
+            '      - "CHANGELOG.md|SUMMARY.md"\n',
+        )
+        self.commit()
+        (self.root / "benchmarks/results/SUMMARY.md").unlink()
+        found = diff_drift(
+            self.root, allow=("CHANGELOG.md|SUMMARY.md",)
+        )
+        self.assertEqual(found.status, "FAIL")
+        hits = [line for line in found.lines if line.startswith("DRIFT")]
+        self.assertEqual(len(hits), 1, found.lines)
+        self.assertIn("prove_rules.yaml:1", hits[0])
+
     def test_deleted_path_still_named_fails(self):
         write(self.root, "data/thing_data.json", "{}\n")
         write(
