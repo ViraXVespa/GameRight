@@ -1,12 +1,17 @@
-"""Worktrees born at dispatch (GR #2246): the
-dispatch act — ``domaindispatch.create_course_tree``,
-and the ``signal emit started --course`` binding that
-carries it — over a real Postgres server and a scratch
-repo. The dispatch borns the course's branch and tree
-in one git act and the queue row records the take; a
-second dispatch of the same course reads its own act
-back; a standing foreign branch and a tree standing
-off the act each refuse in plain words.
+"""The dispatch's tree act (GR #2246):
+``domaindispatch.create_course_tree``, and the
+``signal emit started --course`` binding that carries
+it — over a real Postgres server and a scratch repo.
+The dispatch takes a prepared tree from the pool and
+binds it to its course (the row re-keyed, the Job
+linked where one stands); the pool refills behind
+the take; a prepared tree that cannot verify is
+quarantined and the next taken; where the pool
+stands empty the dispatch-born creation stands as
+the fallback; a second dispatch of the same course
+reads its own act back; a standing foreign branch
+and a tree standing off the act each refuse in
+plain words.
 """
 
 from __future__ import annotations
@@ -21,7 +26,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.core import cli  # noqa: E402
-from gameright.signal import domaindispatch  # noqa: E402
+from gameright.signal import (  # noqa: E402
+    domaindispatch, domainassign, domainpool,
+)
 from test_domainpool import (  # noqa: E402
     REPO, WorktreeQueueWorld, _git,
 )
@@ -75,6 +82,109 @@ class DispatchTreeTests(WorktreeQueueWorld):
              str(path), "origin/main", cwd=self.clone)
         with self.assertRaises(domaindispatch.DispatchRefusal):
             self._dispatch("hand-course")
+
+
+class DispatchTakeTests(WorktreeQueueWorld):
+    """The take: the pool's prepared tree, bound to
+    its course in the dispatch act."""
+
+    def _dispatch(self, course, worker="seat-a"):
+        return domaindispatch.create_course_tree(
+            self.db, repo=REPO, course=course,
+            worker=worker, at=self.now, config=self.config)
+
+    def _standing(self):
+        return domainpool.read_queue(self.db, REPO)
+
+    def test_the_dispatch_takes_a_prepped_tree_and_binds_it(self):
+        self.pool.prepare(REPO, self.now)
+        tree = self._dispatch("taken-course")
+        self.assertTrue(tree["created"])
+        self.assertTrue(tree["took"])
+        path = Path(tree["path"])
+        self.assertTrue(path.is_dir())
+        out = _git("branch", "--show-current", cwd=path)
+        self.assertEqual(out.stdout.strip(), "seat/taken-course")
+        out = _git("status", "--porcelain", cwd=path)
+        self.assertEqual(out.stdout.strip(), "")
+        self.assertFalse((self.pool_root / "pool-1").exists())
+        self.assertTrue((self.pool_root / "pool-2").is_dir())
+        standing = self._standing()
+        taken = [r for r in standing if r["state"] == "taken"]
+        prepped = [r for r in standing if r["state"] == "prepped"]
+        self.assertEqual(len(taken), 1)
+        self.assertEqual(taken[0]["name"], "taken-course")
+        self.assertEqual(taken[0]["path"], str(path))
+        self.assertIsNotNone(taken[0]["taken_at"])
+        self.assertIsNone(taken[0]["job_id"])
+        self.assertEqual([r["name"] for r in prepped], ["pool-2"])
+
+    def test_the_take_links_the_workers_open_job(self):
+        seat, _repo, issue = self._seat_world()
+        job = self.db.execute(
+            "INSERT INTO work_records (worker_id, issue_id,"
+            " desk, door) VALUES (%s, %s, 'GameRight', '')"
+            " RETURNING id",
+            (seat, issue),
+        ).fetchone()[0]
+        self.db.commit()
+        self.pool.prepare(REPO, self.now)
+        self._dispatch("linked-course")
+        taken = [r for r in self._standing()
+                 if r["state"] == "taken"]
+        self.assertEqual(len(taken), 1)
+        self.assertEqual(taken[0]["job_id"], job)
+
+    def test_the_assignment_draw_links_a_dispatch_bound_row(self):
+        seat, _repo, _issue = self._seat_world()
+        self.pool.prepare(REPO, self.now)
+        self._dispatch("drawn-course")
+        bound = [r for r in self._standing()
+                 if r["state"] == "taken"][0]
+        self.assertIsNone(bound["job_id"])
+        got = domainassign.assign_next(self.db, seat)
+        self.assertIsNotNone(got)
+        self.assertEqual(got.worktree_queue_id, bound["id"])
+        self.assertEqual(got.worktree_name, "drawn-course")
+        row = [r for r in self._standing()
+               if r["id"] == bound["id"]][0]
+        self.assertEqual(row["job_id"], got.job_id)
+
+    def test_the_pool_refills_behind_the_take(self):
+        self.pool.prepare(REPO, self.now)
+        self._dispatch("first-course")
+        self.pool.prepare(REPO, self.now + 60)
+        standing = self._standing()
+        prepped = [r for r in standing if r["state"] == "prepped"]
+        taken = [r for r in standing if r["state"] == "taken"]
+        self.assertEqual(len(prepped), 2)
+        self.assertEqual(len(taken), 1)
+
+    def test_an_empty_pool_falls_back_to_the_dispatch_birth(self):
+        tree = self._dispatch("fallback-course")
+        self.assertTrue(tree["created"])
+        self.assertFalse(tree["took"])
+        rows = self._queue_rows()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][0], "fallback-course")
+        self.assertEqual(rows[0][2], "taken")
+
+    def test_a_prepped_tree_that_cannot_verify_is_quarantined(self):
+        self.pool.prepare(REPO, self.now)
+        broken = self.pool_root / "pool-1"
+        (broken / ".git").write_text("not a worktree pointer\n")
+        tree = self._dispatch("next-course")
+        self.assertTrue(tree["took"])
+        spent = self.db.execute(
+            "SELECT count(*) FROM worktree_queue"
+            " WHERE path = %s AND state = 'spent'",
+            (str(broken),),
+        ).fetchone()[0]
+        self.assertEqual(spent, 1)
+        standing = self._standing()
+        taken = [r for r in standing if r["state"] == "taken"]
+        self.assertEqual(len(taken), 1)
+        self.assertEqual(taken[0]["name"], "next-course")
 
 
 class DispatchEmissionTests(WorktreeQueueWorld):

@@ -9,7 +9,11 @@ def take_worktree_entry(db, repository_id: int) -> dict | None:
     The Job that takes it in the assignment act links
     itself in the same transaction there; a caller
     taking a tree alone names its Job on the row when
-    the Job opens."""
+    the Job opens. (The assignment act's own draw also
+    reads dispatch-bound rows standing taken with no
+    Job linked — its link follows in the same
+    transaction; a bare take has no link to give, so
+    it reads the prepped stock alone.)"""
     try:
         row = db.execute(
             _WORKTREE_TAKE_SQL, {"repo": repository_id}

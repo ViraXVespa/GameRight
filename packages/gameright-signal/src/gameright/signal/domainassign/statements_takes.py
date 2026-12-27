@@ -122,6 +122,39 @@ RETURNING id, name, path
 """
 
 
+# The assignment act's worktree draw, in its
+# reconciled standing (GR #2246, against GR #2252's
+# re-derivation): the draw takes the oldest row
+# standing in either of the queue's two takeable
+# standings — 'prepped', the pool's stock (the take
+# above's form), or 'taken' with no Job linked: a
+# row the dispatch took and bound to its course
+# whose Job the emission's ingestion had not yet
+# opened, standing for this act to link in the same
+# transaction (the link is what removes it from the
+# takeable set, so the draw never hands one tree to
+# two seatings). taken_at is stamped only where it
+# does not stand, so a dispatch-bound row keeps its
+# take's moment. The bare take above does not read
+# the taken standing: a take with no Job to link
+# would hand the same row out twice.
+_ASSIGNMENT_WORKTREE_TAKE_SQL = """
+UPDATE worktree_queue
+SET state = 'taken',
+    taken_at = COALESCE(taken_at, clock_timestamp())
+WHERE id = (
+    SELECT id FROM worktree_queue
+    WHERE repository_id = %(repo)s
+      AND (state = 'prepped'
+           OR (state = 'taken' AND job_id IS NULL))
+    ORDER BY prepped_at, id
+    LIMIT 1
+    FOR UPDATE SKIP LOCKED
+)
+RETURNING id, name, path
+"""
+
+
 # The resource take, the same form: the next queued
 # entry in the named queue that stands for this worker
 # (an entry naming the worker, or naming none), oldest

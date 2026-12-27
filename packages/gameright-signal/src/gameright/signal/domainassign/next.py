@@ -1,7 +1,7 @@
 from __future__ import annotations
 from .vocabulary import Assignment, LEG_AT_CAP, LEG_CONTENDED, LEG_GATE_EMPTY, LEG_HEAD_UNPREPARED, LEG_MEMBER_STANDING, LEG_NO_WORK, Seating
 from .statements import _ADMITTING_SQL, _CLAIM_SQL, _HEAD_SQL, _TAKEABLE_SQL
-from .statements_takes import _CLAIM_ONE_SQL, _JOB_SQL, _LINK_SQL, _RESOURCE_TAKE_SQL, _WORKTREE_TAKE_SQL, _desk_root, _worker
+from .statements_takes import _ASSIGNMENT_WORKTREE_TAKE_SQL, _CLAIM_ONE_SQL, _JOB_SQL, _LINK_SQL, _RESOURCE_TAKE_SQL, _desk_root, _worker
 
 
 def _named_leg(db, issue_id: int) -> Seating:
@@ -96,7 +96,7 @@ def assign_next_in(db, worker_id: int, *, door: str | None = None,
                 None, leg, int(head[0]), int(head[2]), int(head[1]))
     issue_id, repository_id, number, claimed_at = claimed
     tree = db.execute(
-        _WORKTREE_TAKE_SQL, {"repo": repository_id}
+        _ASSIGNMENT_WORKTREE_TAKE_SQL, {"repo": repository_id}
     ).fetchone()
     if tree is None:
         return Seating(

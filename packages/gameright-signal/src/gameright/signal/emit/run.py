@@ -163,10 +163,12 @@ def run_emit(args) -> Found:
         lines.append(
             f"dispatch tree: {tree['path']} on {tree['branch']} "
             f"({'created' if tree['created'] else 'standing, read back'})"
+            f"{' — the pool\'s prepared tree, bound to the course' if tree.get('took') else ''}"
             f" — the queue row records the take")
         fields = {**fields, "course": course,
                   "tree": tree["path"], "branch": tree["branch"],
-                  "created": tree["created"]}
+                  "created": tree["created"],
+                  "took": bool(tree.get("took"))}
     return Found(
         lines=lines,
         status="PASS", fields=fields,

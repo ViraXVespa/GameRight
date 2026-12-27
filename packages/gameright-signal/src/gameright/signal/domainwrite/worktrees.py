@@ -136,6 +136,55 @@ class WorktreeWrites:
         self._note("worktree_queue", row_id, path)
         return ["worktree.taken"]
 
+    def worktree_bound(self, row_id: int, *, name: str,
+                       path: str, worker: str = "",
+                       at: float | None = None) -> list[str]:
+        """The dispatch take's binding (GR #2246): the
+        prepped row the take drew, re-keyed to its
+        course in one transaction — the row stands
+        ``taken`` under the course's name at the course
+        tree's path, ``taken_at`` stamped, and the
+        holding worker's open Job linked where one
+        stands (at a first dispatch it does not yet —
+        the emission's own ingestion opens it — and the
+        row records the take without the link, the
+        ``assigned`` act's own boundary). A row that no
+        longer stands prepped binds nothing: the take
+        raced another take, and the empty return names
+        it for the caller's refusal."""
+
+        def act() -> list[str]:
+            stamp = _ts(float(at)) if at \
+                else datetime.now(timezone.utc)
+            row = self.db.execute(
+                "UPDATE worktree_queue SET name = %s,"
+                " path = %s, state = 'taken', taken_at = %s"
+                " WHERE id = %s AND state = 'prepped'"
+                " RETURNING id",
+                (name, path, stamp, int(row_id)),
+            ).fetchone()
+            if row is None:
+                return []
+            if worker:
+                job = self.db.execute(
+                    "SELECT wr.id FROM work_records wr"
+                    " JOIN workers w ON w.id = wr.worker_id"
+                    " WHERE w.name = %s"
+                    " AND wr.finished_at IS NULL"
+                    " ORDER BY wr.started_at DESC LIMIT 1",
+                    (worker,),
+                ).fetchone()
+                if job is not None:
+                    self.db.execute(
+                        "UPDATE worktree_queue SET job_id = %s"
+                        " WHERE id = %s",
+                        (int(job[0]), int(row_id)),
+                    )
+            self._note("worktree_queue", int(row_id), path)
+            return ["worktree.bound"]
+
+        return self._transact(act)
+
     def _worktree_retired(self, change) -> list[str]:
         path = str(_field(change, "path") or "")
         if not path:
@@ -143,9 +192,19 @@ class WorktreeWrites:
         row_id = self._worktree_row(path, ("prepped", "taken"))
         if row_id is None:
             return []
+        at = _field(change, "at")
+        stamp = _ts(float(at)) if at \
+            else datetime.now(timezone.utc)
+        # The schema's law: a row that leaves 'prepped'
+        # carries its taken_at — a quarantine takes a
+        # prepped row out of the pool unhanded, and the
+        # stamp records the moment it left (a taken
+        # row's own stamp already stands and is kept).
         self.db.execute(
-            "UPDATE worktree_queue SET state = 'spent' WHERE id = %s",
-            (row_id,),
+            "UPDATE worktree_queue SET state = 'spent',"
+            " taken_at = COALESCE(taken_at, %s)"
+            " WHERE id = %s",
+            (stamp, row_id),
         )
         self._note("worktree_queue", row_id, path)
         return ["worktree.spent"]

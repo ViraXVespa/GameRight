@@ -1,9 +1,9 @@
-"""The `signal worktrees` command after the pool's
-retirement (GR #2246), driven through the real CLI
-surface over a scratch repo and database: the list
-reads the queue's standing rows — a dispatch's take
-among them — and the retired fill acts refuse in
-plain words. The scratch world is test_domainpool's.
+"""The `signal worktrees` command in its domain form
+(GR #1958), driven through the real CLI surface over a
+scratch repo and database: prepare stands a prepped
+row, list reads it back, and the retired assign action
+refuses in plain words — the assignment is the draw's
+act. The scratch world is test_domainpool's.
 """
 
 from __future__ import annotations
@@ -26,23 +26,23 @@ from gameright.signal.worktreepool import (  # noqa: E402
     PoolConfig, RepoPool,
 )
 from test_domainpool import (  # noqa: E402
-    WorktreeQueueWorld, REPO, _scratch_repo,
+    DomainPoolWorld, REPO, _scratch_repo,
 )
 
 
-class WorktreesCommandTests(unittest.TestCase):
+class WorktreesCommandDomainTests(unittest.TestCase):
     """The command itself, driven through the real CLI
     surface (``signal worktrees``) over the scratch
-    repo and database: list, and the retired acts'
-    refusals."""
+    repo and database: prepare, then list — the fill's
+    surface in its domain form."""
 
     @classmethod
     def setUpClass(cls):
-        WorktreeQueueWorld.setUpClass.__func__(cls)
+        DomainPoolWorld.setUpClass.__func__(cls)
 
     @classmethod
     def tearDownClass(cls):
-        WorktreeQueueWorld.tearDownClass.__func__(cls)
+        DomainPoolWorld.tearDownClass.__func__(cls)
 
     def setUp(self):
         import psycopg
@@ -86,6 +86,18 @@ class WorktreesCommandTests(unittest.TestCase):
             stream=stream, log_root=self.root / "logs")
         return code, stream.getvalue()
 
+    def test_the_command_drives_the_domain_fill(self):
+        code, out = self._run("prepare", "--repo", REPO)
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT PASS", out)
+        code, out = self._run("list", "--repo", REPO)
+        self.assertEqual(code, 0, out)
+        self.assertIn("prepped, standing free", out)
+        code, out = self._run("assign", "--repo", REPO)
+        self.assertNotEqual(code, 0)
+        self.assertIn("the assignment itself is the draw's act",
+                      out)
+
     def test_the_list_reads_a_dispatchs_take(self):
         import psycopg
 
@@ -105,11 +117,6 @@ class WorktreesCommandTests(unittest.TestCase):
         self.assertIn("taken by", out)
         self.assertIn("listed-course", out)
 
-    def test_the_retired_fill_acts_refuse_by_name(self):
-        for act in ("prepare", "release", "cycle"):
-            code, out = self._run(act, "--repo", REPO)
-            self.assertNotEqual(code, 0, (act, out))
-            self.assertIn("retired at issue #2246", out)
 
 
 if __name__ == "__main__":
