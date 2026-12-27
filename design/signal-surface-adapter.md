@@ -74,6 +74,21 @@ configuration is supported in the same standing as
 any other: its drivers registered, its desk identity
 on the layer, its work handed through the inbox.
 
+**Purview: a flag rises only from within the raising
+surface's own purview.** Each surface raises anything
+flagged to the Author only from within its own
+purview. Purview follows the mode the surface stands
+in: a surface in pseudo-desk mode carries the primary
+surface's purview — the purview of the surface it
+desks for; a surface in co-orchestrator mode carries
+the primary surface's purview, which is how an
+orchestrator raises across desks without leaving its
+purview; outside those modes, a surface's purview is
+its own. A flag outside the standing purview does not
+rise from the wrong surface: it routes to the owning
+surface, or through main as the Author's router —
+never up to her from a surface it does not stand in.
+
 The first driver set is Muse's (`musedriver`): its
 ingestion driver reads new transcript lines past a
 per-file byte cursor, making each record ingestible as a
