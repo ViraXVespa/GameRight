@@ -8,6 +8,10 @@ import subprocess
 from ..domainwrite import (
     DESIGN_DOCUMENTS, DomainWriter, upsert_repo_document,
 )
+from .assignments import (
+    carry_assignment_record,  # noqa: F401
+    render_assignment_manifest,  # noqa: F401
+)
 from .corpus import (
     COMMENTS_ENDPOINT,  # noqa: F401
     CorpusFetcher,  # noqa: F401
