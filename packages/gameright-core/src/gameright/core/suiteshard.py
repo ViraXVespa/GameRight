@@ -129,7 +129,12 @@ def run_shards(
     suiterun modules-form child with its own summary files;
     the summaries append, in shard order, to the caller's
     GAMERIGHT_FAILURE_SUMMARY / GITHUB_STEP_SUMMARY targets
-    when named. A deal exceeding ``timeout`` (seconds, whole)
+    when named. The caller's GAMERIGHT_FAILURE_DETAILS, when
+    named, passes through untouched (issue #2107): each shard
+    child writes its own label-keyed detail file into that
+    directory — the shard suffix in its label keeps every
+    writer's file its own — and holds its blocks back from
+    the output texts this function returns. A deal exceeding ``timeout`` (seconds, whole)
     stops its remaining children, named in their own texts."""
     if environ is None:
         environ = dict(os.environ)

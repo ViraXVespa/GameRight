@@ -182,6 +182,35 @@ class RunShardsTests(unittest.TestCase):
             self.assertEqual(exit_code, 0)
             self.assertEqual(len(texts), 2)
 
+    def test_details_directory_passes_through_to_the_shards(self):
+        # Issue #2107: a caller-named details directory reaches
+        # the shard children untouched — the failing shard's
+        # blocks stand in its own label-keyed detail file and
+        # in none of the returned output texts.
+        with tempfile.TemporaryDirectory() as tmp:
+            suite = self._suite(tmp)
+            env = self._environ(tmp)
+            details = Path(tmp) / "details"
+            env["GAMERIGHT_FAILURE_DETAILS"] = str(details)
+            exit_code, texts = run_shards(
+                str(suite),
+                ["test_one", "test_two", "test_three"],
+                3, {}, label="fixture", environ=env,
+            )
+            self.assertEqual(exit_code, 1)
+            joined = "".join(texts)
+            self.assertNotIn("Traceback", joined)
+            detail = (details / "fixture-shard-2-3.txt").read_text(
+                encoding="utf-8")
+            self.assertIn("Traceback (most recent call last):", detail)
+            self.assertIn("test_planted", detail)
+            collected = Path(tmp, "collected.txt").read_text(
+                encoding="utf-8")
+            self.assertIn(
+                "full tracebacks stand in fixture-shard-2-3.txt",
+                collected,
+            )
+
 
 class EmitWeightsTests(unittest.TestCase):
     def test_round_trip_covers_every_module(self):
