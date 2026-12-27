@@ -86,6 +86,13 @@ NAMED_REASONS: dict[str, str] = {
         "test_excluded_ground_is_never_read). word_ban_cmd adapts argv "
         "to that census."
     ),
+    "signal adopt-schema": (
+        "gameright-signal's test_domainschema_5.py carries the "
+        "adoption's specimens (GR #2048): the schema-unadopted "
+        "condition's picture of an unadopted amendment and the "
+        "adoption as its cure, driven through domainschema's apply. "
+        "The command adapts argv to that apply."
+    ),
 }
 
 

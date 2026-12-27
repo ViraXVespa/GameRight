@@ -7,7 +7,10 @@ class DomainSchemaPostgres_part4:
     """The adoption's specimens (GR #2048, carrying
     GR #2016): the apply's standing record, the
     concurrent twin, and the condition that pictures
-    an amendment landed but unadopted."""
+    an amendment landed but unadopted. These
+    specimens carry the "signal adopt-schema"
+    command's ground — the command adapts argv to
+    the apply they drive."""
 
     def test_the_apply_writes_the_standing_record(self):
         row = self.db.execute(
