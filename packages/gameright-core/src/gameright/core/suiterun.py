@@ -19,6 +19,10 @@ all, and to the file ``$GAMERIGHT_FAILURE_SUMMARY`` names when a
 caller (the aggregated CI step) collects every suite's summary to
 re-print at the very end of a multi-suite job.
 
+The modules form (``--modules-from``, issue #2090) runs a named
+subset of a suite's modules in the same fresh child, the suite
+directory on the child's path, with the same failure summary.
+
 The child process is the design, not an implementation detail: an
 in-process runner is imported as ``gameright.core.*`` before
 discovery starts, and that pre-import poisons the suite it runs —
@@ -154,27 +158,28 @@ def run_suite(
     label: str | None = None,
     stream=None,
     environ: dict[str, str] | None = None,
+    modules: list[str] | None = None,
 ) -> int:
     """Run one suite in a fresh discover child; on failure, emit
     the summary last. Returns the child's exit code (0 pass; a
-    signal death reports as 1)."""
+    signal death reports as 1). With ``modules``, the child runs
+    those modules instead, its directory on the path."""
     if stream is None:
         stream = sys.stderr
     if environ is None:
         environ = os.environ
     label = label if label is not None else start_dir
-    argv = [
-        sys.executable,
-        "-m",
-        "unittest",
-        "discover",
-        "-s",
-        start_dir,
-        "-p",
-        pattern,
-    ]
-    if top_level_dir is not None:
-        argv += ["-t", top_level_dir]
+    child_env = None
+    if modules is not None:
+        argv = [sys.executable, "-m", "unittest", *modules]
+        child_env = dict(environ)
+        prior = child_env.get("PYTHONPATH", "")
+        child_env["PYTHONPATH"] = start_dir + (os.pathsep + prior if prior else "")
+    else:
+        argv = [sys.executable, "-m", "unittest", "discover",
+                "-s", start_dir, "-p", pattern]
+        if top_level_dir is not None:
+            argv += ["-t", top_level_dir]
     proc = subprocess.Popen(
         argv,
         stdout=subprocess.PIPE,
@@ -182,6 +187,7 @@ def run_suite(
         stdin=subprocess.DEVNULL,
         text=True,
         errors="replace",
+        env=child_env,
     )
     captured: list[str] = []
     assert proc.stdout is not None
@@ -241,6 +247,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="the suite's name in the failure summary (default: the start dir)",
     )
+    parser.add_argument(
+        "--modules-from",
+        default=None,
+        help="a file naming one module of the suite per line; "
+        "run those, not discovery",
+    )
     args = parser.parse_args(argv)
     if not Path(args.start_dir).is_dir():
         print(
@@ -248,11 +260,15 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 1
+    modules = None
+    if args.modules_from is not None:
+        modules = Path(args.modules_from).read_text().split()
     return run_suite(
         args.start_dir,
         pattern=args.pattern,
         top_level_dir=args.top_level_dir,
         label=args.label,
+        modules=modules,
     )
 
 

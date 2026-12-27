@@ -120,6 +120,26 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
   `.gitignore` (merge-time configuration no suite executes
   against; unmapped, one attribute line had widened
   PR #2089's selection to 903 of 903).
+- **The sharded suite** (issue #2090): a suite whose
+  package declares `[tool.gameright] suite_shards` (with a
+  `shard-weights.json` beside the pyproject) runs as that
+  many concurrent weighted shards of its own files —
+  `gameright.core.suiteshard` deals the files by their
+  measured weights (deterministic, union-exact: every file
+  in exactly one shard) and runs the shards through the
+  same per-suite runner, so the suite's wall is its slowest
+  shard's, not its serial mass. The board's aggregated step
+  launches a sharded suite before its serial loop and
+  replays its output in derived order through the same
+  dedupe and summary machinery; the local `--run` deals a
+  sharded group through the same partition. The weights
+  table is re-earned from a timing run
+  (`suiteshard --emit-weights`, shares of the suite's
+  measured whole scaled to its declared `suite_seconds`,
+  which stays the serial measure). Core declares four
+  shards: its 623.1s serial mass becomes a ~163s longest
+  pole, inside the card's ≤300s budget for a core-keyed
+  change.
 - **Standing verdicts** (issue #1652): the tests context
   consumes the selection as its verdict source, and a
   verdict already standing is not re-earned. On a pull

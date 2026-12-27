@@ -60,3 +60,10 @@ namespaces = true
 # suite it describes, never hand-listed in the workflow (#378).
 [tool.gameright]
 suite_seconds = 623
+# The suite runs sharded (GR #2090, act 3): gameright.core.suiteshard
+# deals its files into this many weighted shards, run concurrently
+# by ci.yml's aggregated step and by affected-tests --run, from the
+# weights table in shard-weights.json beside this file. suite_seconds
+# above stays the suite's whole serial measure — the shards' walls
+# are read from the board, and the table is re-earned from them.
+suite_shards = 4
