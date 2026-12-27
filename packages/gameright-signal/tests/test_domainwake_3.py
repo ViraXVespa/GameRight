@@ -59,7 +59,7 @@ class DomainWakePostgres_part2:
         self.assertEqual(rows[0][6]["species"], "approval")
         self.assertEqual(rows[0][6]["form"], "flag-stop")
 
-    def test_an_unfilled_outcome_lands_its_row(self):
+    def test_an_unfilled_outcome_lands_no_wake_row(self):
         desk, seat = self._seed_desk_and_seat()
         repo = self.db.execute(
             "INSERT INTO repositories (owner, name)"
@@ -94,11 +94,16 @@ class DomainWakePostgres_part2:
         self.assertIsNotNone(result)
         self.assertEqual(len(result.unfilled), 1)
         self.assertEqual(result.unfilled[0].reason, "no-seat")
-        rows = self._wakes("seat-unrefilled")
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0][4], seat)
-        self.assertEqual(rows[0][6]["reason"], "no-seat")
-        self.assertIn("stands unfilled", rows[0][1])
+        # The unrefilled class stands retired
+        # (GR #2184): the outcome's record is the
+        # loop's own deliveries row, and no wake row
+        # stands on the outcome.
+        self.assertEqual(self._wakes("seat-unrefilled"), [])
+        self.assertEqual(self._wakes(), [])
+        deliveries = self.db.execute(
+            "SELECT kind FROM deliveries WHERE kind = 'seat.unfilled'"
+        ).fetchall()
+        self.assertEqual(len(deliveries), 1)
 
     def test_the_notice_fires_at_the_writes_commit(self):
         listener = domainwake.WakeListener(self._connect())

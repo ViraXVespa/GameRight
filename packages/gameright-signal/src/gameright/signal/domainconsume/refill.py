@@ -5,11 +5,13 @@ from .. import (claiming, domainassign, domainorder,
 from .notices import DOMAIN, WakeReread
 from .results import RefillResult, Refilled
 from .refill_reads import RefillReads
+from .refill_observed import RefillObserved
+from .refill_draw import RefillDraw
 from .discharge import DischargeWakes
 from .seating import SeatGrouping
 
 
-class RefillConsumer(WakeReread, RefillReads, DischargeWakes, SeatGrouping):
+class RefillConsumer(WakeReread, RefillReads, RefillObserved, RefillDraw, DischargeWakes, SeatGrouping):
     """The seat-refill loop in the domain layer
     (GR #1826): a worker's finish write wakes the loop,
     and the freed seat's refill is the grouping draw
@@ -25,6 +27,17 @@ class RefillConsumer(WakeReread, RefillReads, DischargeWakes, SeatGrouping):
     reads that judge it, the draw itself under a
     savepoint, and the outcome row — so the seating and
     its record stand or fall together.
+
+    The draw keys on the observed finish beside the
+    written one (GR #2180): a finished observation's
+    landing fires a domain notice naming
+    surface_observations (the schema's trigger, in
+    the presentation trigger's idiom), and the cycle
+    it wakes runs the observed sweep in the same
+    transaction — the join's whole form (the sweep's
+    read, the span the twins dedupe on, the ground
+    the outcomes carry) stands in the observed piece
+    composed into this class.
 
     The shadow mode rides the same cycle (GR #1187,
     slice S1): the experiment named by
@@ -68,137 +81,17 @@ class RefillConsumer(WakeReread, RefillReads, DischargeWakes, SeatGrouping):
             # longer holds: no exit stands to refill.
             result.no_row += 1
             return
-        source_key = f"refill:{worker_id}:{self._version(worker_id)}"
-        standing = self._row(
-            "SELECT id FROM deliveries"
-            " WHERE refs->>'source_key' = %s",
-            (source_key,))
-        if standing is not None:
-            result.deduped += 1
-            return
-        desk_id = int(freed["desk_id"])
-        desk = freed["desk_name"]
-        # The shadow's other grading occasion (GR
-        # #1187, slice S1): a seating a surface took by
-        # its own call stands in work_records with no
-        # cycle of the loop's to grade against — the
-        # desk's ungraded computations grade against it
-        # at the next finish the loop answers for the
-        # desk, in this cycle's transaction.
-        if self.SHADOW_EXPERIMENT is not None:
-            domainshadow.grade_standing_against_record(
-                self.db, desk=desk)
-        relation = self._row(
-            "SELECT 1 AS stands FROM assignments"
-            " WHERE root_worker_id = %s LIMIT 1",
-            (desk_id,))
-        if relation is None:
-            result.refusals.append(
-                f"no desk's relation names {freed['name']}: "
-                f"its root {desk} stands in no assignments "
-                f"entry — no recipient stands for its "
-                f"refill; no row is written")
-            return
-        if worker_id == desk_id:
-            result.refusals.append(
-                f"{freed['name']} stands as its desk's root — "
-                f"a desk's own close frees no seat; no row "
-                f"is written")
-            return
-        if self._parked(worker_id):
-            self._unfilled(
-                result, desk, freed, source_key, "parked",
-                f"{freed['name']}'s seat stands unfilled: the "
-                f"worker stands parked (direction_requested) — "
-                f"its seat does not refill out from under "
-                f"its wait")
-            return
-        seat = self._candidate(desk_id)
-        if seat is None:
-            self._unfilled(
-                result, desk, freed, source_key, "no-seat",
-                f"{freed['name']}'s seat stands unfilled: no "
-                f"seat stands waiting under {desk} — an open "
-                f"worker holding no Job and no claim")
-            return
-        door, queue = self._freed_line(worker_id)
-        # The shadow computation (GR #1187, slice S1):
-        # the standing experiment's would-be seating
-        # for this freed seat, computed through the
-        # draw's own acts under a savepoint the
-        # computation always rolls back, and recorded —
-        # the loop's own draw below reads the standing
-        # state untouched by it, and the outcome grades
-        # the computation in its own act (see _record).
-        self._shadow_pending = None
-        if self.SHADOW_EXPERIMENT is not None:
-            self._shadow_pending = domainshadow.compute_and_record(
-                self.db, experiment=self.SHADOW_EXPERIMENT,
-                desk=desk, freed_worker_id=worker_id,
-                seat_worker_id=int(seat["id"]),
-                door=door, queue=queue)
-        grouping = domainassign.staged_grouping(
-            self.db, int(seat["id"]), door=door)
-        if grouping is None:
-            self._unfilled(
-                result, desk, freed, source_key, "no-grouping",
-                f"{freed['name']}'s seat stands unfilled: no "
-                f"prepared grouping stands for {desk} on "
-                f"triage's record — the draw takes groupings "
-                f"whole, and none stands for the desk")
-            return
-        umbrella_ref = self._member_ref(
-            grouping.umbrella_repository_id, grouping.umbrella_number)
-        if not grouping.ready:
-            self._unfilled(
-                result, desk, freed, source_key, "grouping-unready",
-                f"{freed['name']}'s seat stands unfilled: the "
-                f"grouping {umbrella_ref} stands named unready "
-                f"on its record at triage — its preparation is "
-                f"triage's unfinished work, and the refill "
-                f"fills nothing past it",
-                {"grouping_ref": umbrella_ref,
-                 "grouping_issue_id": grouping.umbrella_id})
-            return
-        order = domainorder.standing_order(self.db, desk)
-        if order is not None:
-            exclusion = domainorder.excluded_by(
-                self.db, order, grouping)
-            if exclusion is not None:
-                order_ref = self._member_ref(
-                    order.repository_id, order.issue_number)
-                self._unfilled(
-                    result, desk, freed, source_key, "order",
-                    f"{freed['name']}'s seat stands unfilled: "
-                    f"the grouping {umbrella_ref} stands "
-                    f"outside the pool the standing order "
-                    f"{order_ref} constrains seating to — "
-                    f"{exclusion}; the order is the reason, "
-                    f"and the seat takes nothing past it",
-                    {"grouping_ref": umbrella_ref,
-                     "grouping_issue_id": grouping.umbrella_id,
-                     "order_ref": order_ref,
-                     "order_issue_id": order.issue_id})
-                return
-        open_count = len(grouping.open_members)
-        if (grouping.seat_cap is not None
-                and grouping.holds < grouping.seat_cap
-                and grouping.holds + open_count == grouping.seat_cap
-                and not self._grouping_priority(grouping)):
-            self._unfilled(
-                result, desk, freed, source_key, "reserve",
-                f"{freed['name']}'s seat stands unfilled: "
-                f"{desk}'s holds stand at {grouping.holds} of "
-                f"its cap {grouping.seat_cap} — the grouping "
-                f"{umbrella_ref} would take the last seat, "
-                f"which stands in reserve for priority work, "
-                f"and the grouping does not stand priority",
-                {"grouping_ref": umbrella_ref,
-                 "grouping_issue_id": grouping.umbrella_id})
-            return
-        self._seat_grouping(
-            result, freed, source_key, desk, seat, door, queue,
-            grouping, umbrella_ref)
+        # The key names the span the finish ended: the
+        # last span the row stood open under, so the
+        # observed twin that drew on the standing span
+        # before the write landed dedupes against this
+        # key, and this draw against its outcome.
+        source_key = f"refill:{worker_id}:{self._closed_span(worker_id)}"
+        self._finish_ground = {"finish_form": "written"}
+        try:
+            self._draw(result, freed, source_key)
+        finally:
+            self._finish_ground = None
 
     # -- the cycle --
 
@@ -209,7 +102,14 @@ class RefillConsumer(WakeReread, RefillReads, DischargeWakes, SeatGrouping):
 
         def cycle():
             for notice in notices:
-                if notice.payload.get("table") != "workers":
+                table = notice.payload.get("table")
+                if table == "surface_observations":
+                    # A finished observation landed (GR
+                    # #2180): the sweep runs in this
+                    # cycle, on the standing state.
+                    self._sweep_observed(result)
+                    continue
+                if table != "workers":
                     result.no_row += 1
                     continue
                 self._refill(result, int(notice.payload.get("id") or 0))

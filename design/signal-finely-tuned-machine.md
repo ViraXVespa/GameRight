@@ -25,7 +25,9 @@ triggers alone, with no prod from the Author and no
 hand in the mechanical path — and the claim is read
 from the live system, not from the parts' existence.
 
-Two legs of the condition stand open as this page is
-written: GR #1917 and GR #1918, the status packet's
-legs. The condition stands met when they land and the
-live system reads as the bar states.
+The condition's two packet legs — GR #1917 and
+GR #1918, the status packet's legs — stand landed and
+closed (PR #2141; PR #2148, both 2026-12-27). The
+condition stands met when the live system reads as the
+bar states; the legs' landing does not itself declare
+it — the claim is read from the live system, as above.

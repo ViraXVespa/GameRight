@@ -13,29 +13,35 @@ Read when: signal — The pieces: the Surface Monitor
   stands readable. The Monitor stands on an ingestion
   driver's read (GR #1723: the driver makes the surface's
   records ingestible, whole and keyed) and derives what
-  the records mean: over a store that carries session
-  transcripts, a spawned session's `worker.started`
-  and `worker.finished`, keyed exactly as the runtime
-  adapter's observed derivation keys them, so a movement
-  both paths derive fires once — the finish from the
-  parent's completion handoff, the work label from the
-  worker's own brief, the desk from its lineage root, and
-  no death: a quiet worker reads running, and its death
-  stays the runtime adapter's one heartbeat-missed
-  derivation over the same records. It also derives
-  `worker.activity` — the session reader's tool-call
-  supply in product form: one event per tool call a
-  worker's own transcript records, its summary the tool's
-  name and a screened digest of its salient argument
-  under the reader screen's discipline. That supply is
-  the chat-history-to-readable piece in its first home
-  (the Author's "It's both."): the Monitor's uniform
-  logic turning what the driver reads into readable form.
-  Its second home — an internal writer standing after the
-  Monitor — stands staged under GR #1727. The Monitor's
-  first poll is a silent baseline, as every adapter's is:
-  movement is what changes after it. Two store shapes
-  stand under it, one per surface's own records. Grok
+  the records mean, per store shape. Over the previous
+  generation's transcript store it derived a spawned
+  session's `worker.started` and `worker.finished`,
+  keyed exactly as the runtime adapter's observed
+  derivation keys them, so a movement both paths derive
+  fires once — the finish from the parent's completion
+  handoff, the work label from the worker's own brief,
+  the desk from its lineage root, and no death: a quiet
+  worker reads running, and its death stays the runtime
+  adapter's one heartbeat-missed derivation over the same
+  records. It also derived `worker.activity` — the
+  session reader's tool-call supply in product form: one
+  event per tool call a worker's own transcript records,
+  its summary the tool's name and a screened digest of
+  its salient argument under the reader screen's
+  discipline. That derivation stands proved over the
+  store that then stood (GR #1724's face), and its reader
+  stands in the tree for any store that carries that
+  shape; it is not the standing Muse derivation — the
+  standing store's derivation is stated below, on its own
+  terms. That supply is the chat-history-to-readable
+  piece in its first home (the Author's "It's both."):
+  the Monitor's uniform logic turning what the driver
+  reads into readable form. Its second home — an internal
+  writer standing after the Monitor — stands staged under
+  GR #1727. The Monitor's first cycle is a silent
+  baseline, as every adapter's is: movement is what
+  changes after it. Two store shapes stand under it, one
+  per surface's own records. Grok
   Build's is its session store, on its own machine — the
   layout the Author's Question 4 answer names, organized
   first by working directory and second by session id —

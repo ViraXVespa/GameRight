@@ -1,0 +1,106 @@
+from __future__ import annotations
+
+
+# The board's own red, as a condition (GR #2201): a
+# systemic red — the same failing check set standing
+# settled on three or more open pull requests of one
+# repository at once. The branch derives it from the
+# rows alone, in the read layer's own terms: per open
+# pull request, the standing head's check facts on the
+# row's checks jsonb, judged as pr_verdict judges
+# them — a fact counts where the head it names is the
+# row's (or names none, the transitional form); the
+# request stands settled when every judged fact stands
+# completed, and its failing set is the completed
+# facts whose conclusions stand outside the green set
+# (success, skipped, neutral). No log text stands
+# anywhere in the derivation: the signature is the
+# failing check-name set, the finest signature the
+# layer carries — the checks jsonb holds run-level
+# conclusions, never failing test names.
+#
+# Why the shared set is the systemic shape: a pull
+# request's board runs the merge result against the
+# base, so a red standing on the base reddens every
+# open board with the same failing set on different
+# heads. The layer holds no main subject — no row
+# carries main's own runs — so the card's first form
+# (main's required contexts settled red) has no row
+# to read; this branch is its observable shape. The
+# threshold is three: two boards sharing a set is a
+# coincidence the house produces innocently (two seats
+# red on their own work); three identical sets on
+# three different heads name the board, not any one
+# change — tonight's specimen stood at four to five
+# (PRs #2193, #2195, #2196, #2197, #2199, each settled
+# red on {prove, tests} from one landing debt on
+# main, priced by the Author's screenshot and a hand
+# log read — two hands performing a condition).
+#
+# The row keys on the group's earliest member pull
+# request (table pull_requests), so the firing pass
+# carries that row on the wake and the wake panel's
+# standing derivation routes the wake to the
+# repository's owning desk. `since` is the third
+# member's failing-set completion moment — the moment
+# the threshold stood, stable as later members join.
+# The escalation past the standing hour is the firing
+# pass's own second phase (domainconsume's
+# conditions), not this branch's: the view pictures
+# the standing; the pass carries its tiers.
+_BOARD_RED_BRANCH = """SELECT 'systemic-red', 'pull_requests',
+       g.first_pr_id,
+       r.owner || '/' || r.name,
+       'the board stands red on one root: '
+       || g.members_count::text
+       || ' open pull requests (' || g.refs_list
+       || ') stand settled red on the same failing '
+       || 'checks (' || array_to_string(g.failing, ', ')
+       || ') — different heads, one failing set; the '
+       || 'shared element is the base they all run '
+       || 'against, so the red names the board, not '
+       || 'any one change (GR #2201)',
+       g.since
+FROM (
+    SELECT repository_id, failing,
+           count(*) AS members_count,
+           (array_agg(pr_id ORDER BY completed_at,
+                        number))[1] AS first_pr_id,
+           string_agg('#' || number::text, ', '
+                      ORDER BY completed_at, number)
+               AS refs_list,
+           (array_agg(completed_at
+                      ORDER BY completed_at))[3] AS since
+    FROM (
+        SELECT p.id AS pr_id, p.repository_id, p.number,
+               array_agg(e.key ORDER BY e.key) FILTER (
+                   WHERE e.value ->> 'state' = 'completed'
+                     AND COALESCE(e.value ->> 'conclusion',
+                                  '')
+                         NOT IN ('success', 'skipped',
+                                 'neutral')
+               ) AS failing,
+               bool_and(e.value ->> 'state' = 'completed')
+                   AS settled,
+               max(NULLIF(e.value ->> 'updated_at', '')
+                   ::timestamptz) FILTER (
+                   WHERE e.value ->> 'state' = 'completed'
+                     AND COALESCE(e.value ->> 'conclusion',
+                                  '')
+                         NOT IN ('success', 'skipped',
+                                 'neutral')
+               ) AS completed_at
+        FROM pull_requests p
+        CROSS JOIN LATERAL jsonb_each(p.checks) AS e
+        WHERE p.state = 'open' AND p.head IS NOT NULL
+          AND p.head <> ''
+          AND COALESCE(e.value ->> 'head_sha', '')
+              IN ('', p.head)
+        GROUP BY p.id, p.repository_id, p.number
+    ) members
+    WHERE settled AND failing IS NOT NULL
+      AND cardinality(failing) > 0
+    GROUP BY repository_id, failing
+    HAVING count(*) >= 3
+) g
+JOIN repositories r ON r.id = g.repository_id"""

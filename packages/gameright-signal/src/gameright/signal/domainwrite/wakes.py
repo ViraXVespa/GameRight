@@ -54,25 +54,50 @@ class WakeWrites:
         self._note_wake(wake_id, f"{repo}#{number}")
         return ["wake.blocker-card"]
 
-    def _wake_outside_pr(self, pr, repo, pr_id) -> list[str]:
-        """The wake surface's outside class (GR #1855):
-        a pull request opened by an out-of-house
-        worker lands its wake row in the opening's
-        transaction. The judgment is the delivery's
-        own facts: the house's seats open from
-        ``seat/`` branches in the base repository, and
-        an opening standing outside that form — another
-        branch, another repository — is an outside
-        surface's work, whose observation starts at
-        its entry. The row's refs carry the author,
-        the branch, and the head repository the
-        delivery stated, for main's read."""
+    def _wake_outside_pr(self, pr, repo, pr_id,
+                         principal="") -> list[str]:
+        """The wake surface's outside class (GR #1855),
+        in its re-derived judgment (GR #2184): a pull
+        request opened by an out-of-house worker lands
+        its wake row in the opening's transaction. The
+        judgment reads the delivery's facts together —
+        the author beside the branch — where the old
+        form read the branch alone and swept the
+        house's own work in with the outside's (every
+        one of the 133 rows standing at the
+        re-derivation named the Author herself, from
+        the desks' working branches). An opening is
+        an outside surface's where its head stands in
+        another repository; where its branch stands
+        in an outside surface's namespace
+        (``domainwake.OUTSIDE_BRANCH_NAMESPACES`` —
+        the Grok surfaces of record, working under
+        the house's shared login); or where its
+        author is not the deployment's declared
+        principal, a principal standing declared — a
+        foreign login, outside whatever its branch
+        says, the case the branch form alone could
+        not see. Everything else is the house's own
+        work — the principal's openings from the
+        house's branch forms, the seats' ``seat/``
+        form among them — and lands no row. Where no
+        principal stands declared, the author fact
+        states nothing and is not judged. The row's
+        refs carry the author, the branch, and the
+        head repository the delivery stated, for
+        main's read."""
         head = pr.get("head") or {}
         branch = str(head.get("ref") or "")
         head_repo = str((head.get("repo") or {}).get("full_name") or "")
-        if branch.startswith("seat/") and head_repo == repo:
-            return []
         author = str((pr.get("user") or {}).get("login") or "")
+        principal = str(principal or "")
+        outside = (
+            head_repo != repo
+            or branch.startswith(
+                domainwake.OUTSIDE_BRANCH_NAMESPACES)
+            or (bool(principal) and author != principal))
+        if not outside:
+            return []
         number = int(pr["number"])
         wake_id = domainwake.record_wake(
             self.db, domainwake.KIND_OUTSIDE_PR,
@@ -141,19 +166,26 @@ class WakeWrites:
     def _wake_claim_refused(self, repo, issue_id, number, holder,
                             standing_holder, judgment,
                             surface) -> list[str]:
-        """The wake surface's claim-refused class
-        (GR #2138): a claim judgment the writer refuses
-        — a take against another's live hold, a release
-        by a non-holder, a take naming no holder —
-        leaves its record in the occasioning write's
-        transaction: the attempt standing in the record
-        as the attempt it was (GR #1729's form, whose
-        journal append this layer does not keep), for
-        the desk that must act on the refusal to read.
-        A successful movement writes no row: the claim
-        columns and the claims-channel notice are its
-        record, in the receipts rule's shape."""
-        wake_id = domainwake.record_wake(
+        """The claim-refused record (GR #2138), retired
+        as a wake class (GR #2184): a claim judgment
+        the writer refuses — a take against another's
+        live hold, a release by a non-holder, a take
+        naming no holder — leaves its record in the
+        occasioning write's transaction: the attempt
+        standing in the record as the attempt it was
+        (GR #1729's form, whose journal append this
+        layer does not keep). The attempting seat
+        knows its refusal in its own act, and no act
+        of main's stands behind the row, so the record
+        is written as a record — no wake notice fires
+        on it, it carries no main routing, and it
+        stands in no disposal queue; its readers are
+        the claims census and the audit, reading the
+        record where it stands. A successful movement
+        writes no row: the claim columns and the
+        claims-channel notice are its record, in the
+        receipts rule's shape."""
+        domainwake.record_wake(
             self.db, domainwake.KIND_CLAIM_REFUSED,
             f"{repo}#{number} — claim {judgment}:"
             f" {holder or 'an unnamed holder'}",
@@ -163,8 +195,7 @@ class WakeWrites:
                   "standing_holder": standing_holder,
                   "judgment": judgment,
                   "surface": surface})
-        self._note_wake(wake_id, f"{repo}#{number}")
-        return ["wake.claim-refused"]
+        return ["record.claim-refused"]
 
     def _gh_issue_dependencies(self, config, payload,
                                observed_at) -> list[str]:

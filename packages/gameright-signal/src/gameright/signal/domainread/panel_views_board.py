@@ -28,6 +28,40 @@ LEFT JOIN workers a ON a.id = e.answered_by""",
         # is the record main's retriage cites; the wake
         # itself is the channel's notice, and stands
         # nowhere in this layer.
+        #
+        # The consumer each row states (GR #2184, the
+        # routing re-derived from the ledger on
+        # GR #2165): the surface was main's by
+        # construction, every class inheriting the
+        # orchestrator as its consumer; the derivation
+        # now keys each row to the desk whose act it
+        # is — the owning desk of the subject it
+        # names, in the BoardRouter's standing
+        # derivation (the assignments relation for a
+        # card's or a pull request's repository, the
+        # workers composition for a worker), stated
+        # here from the base tables, as
+        # standing_relations stands later in the
+        # views' order than this view. Main keeps
+        # only the exception forms, each with its act
+        # named on GR #2184's face: the genuinely
+        # outside opening, the flag stop, and the
+        # blocked-by whose blocking card stands under
+        # another desk (a cross-desk collision) — and,
+        # by GR #2201, the standing condition whose
+        # refs carry its escalation, a board red that
+        # stood uncleared past its bound past the
+        # owning desk. The
+        # retired classes state `record`: complete as
+        # written, awaiting no act. A row whose facts
+        # derive no desk states NULL — unrouted in
+        # the picture, as it stands: a worker whose
+        # parentage chain reaches no desk root (its
+        # row stands parentless, the composition's
+        # root the worker itself, of no desk kind)
+        # derives no desk, and the derivation says
+        # so rather than naming the worker as its own
+        # consumer.
         "standing_wake_entries",
         """CREATE OR REPLACE VIEW standing_wake_entries AS
 SELECT e.id, e.kind, e.subject,
@@ -42,7 +76,82 @@ SELECT e.id, e.kind, e.subject,
        e.worker_id, w.name AS worker_name,
        e.relay_id, e.refs, e.entered_at,
        e.disposition, e.disposition_reason, e.disposed_at,
-       (e.disposition IS NULL) AS open
+       (e.disposition IS NULL) AS open,
+       CASE
+           WHEN e.kind IN ('seat-unrefilled', 'claim-refused')
+               THEN 'record'
+           WHEN e.kind = 'outside-pr' THEN 'main'
+           WHEN e.kind = 'worker-stopped'
+                AND e.refs ->> 'form' = 'flag-stop' THEN 'main'
+           WHEN e.kind = 'worker-stopped'
+                AND e.refs ->> 'form' = 'relay' THEN
+               (SELECT tw.desk_name FROM standing_workers tw
+                JOIN workers tr ON tr.id = tw.desk_id
+                WHERE tw.name = e.refs ->> 'target'
+                  AND tr.kind = 'desk'
+                ORDER BY tw.id LIMIT 1)
+           WHEN e.kind = 'worker-stopped' THEN
+               (SELECT ww.desk_name FROM standing_workers ww
+                JOIN workers wr ON wr.id = ww.desk_id
+                WHERE ww.id = e.worker_id AND wr.kind = 'desk')
+           WHEN e.kind = 'blocker-card'
+                AND e.refs ? 'blocked_by_number' THEN
+               CASE WHEN (
+                   SELECT bow.name FROM assignments ba
+                   JOIN workers bow
+                     ON bow.id = ba.root_worker_id
+                   WHERE ba.repository_id = (
+                       SELECT bi.repository_id FROM issues bi
+                       JOIN repositories br
+                         ON br.id = bi.repository_id
+                       WHERE br.owner || '/' || br.name
+                             = e.refs ->> 'blocked_by_repo'
+                         AND bi.number
+                             = (e.refs ->> 'blocked_by_number')::int)
+                      OR ba.repository_id IS NULL
+                   ORDER BY (ba.repository_id IS NULL), ba.id
+                   LIMIT 1)
+               IS DISTINCT FROM (
+                   SELECT ow.name FROM assignments oa
+                   JOIN workers ow ON ow.id = oa.root_worker_id
+                   WHERE oa.repository_id = i.repository_id
+                      OR oa.repository_id IS NULL
+                   ORDER BY (oa.repository_id IS NULL), oa.id
+                   LIMIT 1)
+               THEN 'main'
+               ELSE (
+                   SELECT ow.name FROM assignments oa
+                   JOIN workers ow ON ow.id = oa.root_worker_id
+                   WHERE oa.repository_id = i.repository_id
+                      OR oa.repository_id IS NULL
+                   ORDER BY (oa.repository_id IS NULL), oa.id
+                   LIMIT 1)
+               END
+           WHEN e.kind IN ('blocker-card', 'principal-comment',
+                           'grouping-discharged') THEN
+               (SELECT ow.name FROM assignments oa
+                JOIN workers ow ON ow.id = oa.root_worker_id
+                WHERE oa.repository_id = i.repository_id
+                   OR oa.repository_id IS NULL
+                ORDER BY (oa.repository_id IS NULL), oa.id
+                LIMIT 1)
+           WHEN e.kind = 'standing-condition'
+                AND e.refs ->> 'escalated' = 'main' THEN 'main'
+           WHEN e.kind = 'standing-condition'
+                AND e.worker_id IS NOT NULL THEN
+               (SELECT ww.desk_name FROM standing_workers ww
+                JOIN workers wr ON wr.id = ww.desk_id
+                WHERE ww.id = e.worker_id AND wr.kind = 'desk')
+           WHEN e.kind = 'standing-condition'
+                AND e.pull_request_id IS NOT NULL THEN
+               (SELECT ow.name FROM assignments oa
+                JOIN workers ow ON ow.id = oa.root_worker_id
+                WHERE oa.repository_id = p.repository_id
+                   OR oa.repository_id IS NULL
+                ORDER BY (oa.repository_id IS NULL), oa.id
+                LIMIT 1)
+           ELSE NULL
+       END AS consumer
 FROM wake_entries e
 LEFT JOIN issues i ON i.id = e.issue_id
 LEFT JOIN repositories ir ON ir.id = i.repository_id

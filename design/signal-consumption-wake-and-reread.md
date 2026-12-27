@@ -132,6 +132,41 @@ result. The loop is notice-driven like its siblings:
 a finish whose notice no listener stood for leaves
 its seat to the desk's hand.
 
+The draw keys on the observed finish beside the
+written one (GR #2180). The Surface Monitor's
+derivation states a seat's finish in the surface
+member — a finish derived under the design's
+death-detection terms, standing in
+`standing_surface_observations` — while the seat's
+row may stand open forever: a finish the machinery
+never wrote is still a freed seat, and the loop
+whose whole job is refills does not wait for the
+row to say so. The join is the read layer's one
+stated join, by name: the standing view's finished
+member joined to the workers row the name carries,
+the row standing open. A finished observation's
+landing fires the loop's wake — a schema trigger on
+the observations table, in the presentation
+trigger's idiom, carrying the domain payload for
+the finished kind alone — and the cycle it wakes
+runs the sweep in the same transaction: every
+finished member standing for an open row, read
+whole at the cycle (so a notice missed while the
+consumer stood down is discharged by the next one),
+judged by the draw's own standing judgments whole.
+The dedupe keys on the span the finish ended, on
+both paths — the open row's standing span for the
+observed finish, the last span the row stood open
+under for the written one — so an observed finish and its
+later written twin draw once, whichever the cycle
+answers first; the outcome's refs carry the ground,
+which path's finish freed the seat and, on the
+observed path, the observation's own key. The close
+itself — folding the observed finish into the row —
+is the machinery close's join (GR #1951), a sibling
+this loop does not wait on: the draw reads the row
+as it stands and leaves it standing.
+
 What this build does not carry: the live deployment's
 cutover (GR #1769 — no live consumer is swapped and no
 live database is touched here; standing the

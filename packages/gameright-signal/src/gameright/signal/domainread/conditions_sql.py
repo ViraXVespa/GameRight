@@ -1,5 +1,6 @@
 from __future__ import annotations
 from .conditions_sql_adoption import _CONDITIONS_VIEW_4
+from .conditions_sql_board import _BOARD_RED_BRANCH
 from .conditions_sql_stale import _STALE_COURSE_BRANCH
 
 
@@ -247,8 +248,9 @@ _CONDITIONS_VIEW_3 = """SELECT 'wake-undisposed', 'wake_entries', e.id,
        e.entered_at
 FROM wake_entries e
 WHERE e.disposition IS NULL
+  AND e.kind NOT IN ('seat-unrefilled', 'claim-refused')
   AND e.entered_at < clock_timestamp() - interval '1 hour'
 """
 
 
-_CONDITIONS_VIEW = _CONDITIONS_VIEW_0 + _CONDITIONS_VIEW_1 + _CONDITIONS_VIEW_2 + "\nUNION ALL\n" + _STALE_COURSE_BRANCH + "\nUNION ALL\n" + _CONDITIONS_VIEW_3 + "\nUNION ALL\n" + _CONDITIONS_VIEW_4
+_CONDITIONS_VIEW = _CONDITIONS_VIEW_0 + _CONDITIONS_VIEW_1 + _CONDITIONS_VIEW_2 + "\nUNION ALL\n" + _STALE_COURSE_BRANCH + "\nUNION ALL\n" + _CONDITIONS_VIEW_3 + "\nUNION ALL\n" + _CONDITIONS_VIEW_4 + "\nUNION ALL\n" + _BOARD_RED_BRANCH
