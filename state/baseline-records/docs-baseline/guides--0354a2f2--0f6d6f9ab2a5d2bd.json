@@ -1,0 +1,14 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "guides"
+  },
+  "after": [
+    "ad9575a99b48973b35900ab068e1b64a5f85962d8e4310852a89aab9a7c5f2cc"
+  ],
+  "entry": {
+    "component": "guides",
+    "bytes": 856143
+  }
+}

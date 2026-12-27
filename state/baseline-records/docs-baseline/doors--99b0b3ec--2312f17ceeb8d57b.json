@@ -1,0 +1,14 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "restate",
+  "key": {
+    "component": "doors"
+  },
+  "after": [
+    "0ca180a443114bed0d7d98ae7e3f2a6bb6d01e2c13661264dfd3e2d1b53c2048"
+  ],
+  "entry": {
+    "component": "doors",
+    "bytes": 19396
+  }
+}

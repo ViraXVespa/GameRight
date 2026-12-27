@@ -1,0 +1,14 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "core"
+  },
+  "after": [
+    "18b0b5067070cfe209b577182218874dfb338c4d38402e0b5b3753a8444a8908"
+  ],
+  "entry": {
+    "component": "core",
+    "bytes": 6181961
+  }
+}
