@@ -16,7 +16,9 @@ reports findings under its own class:
     diff-claim  (class claim) a new comment or docstring line in
                 a changed code file names a module this diff did
                 not touch: the comment claims a relationship the
-                change does not have.
+                change does not have. A prose line the same
+                diff removed elsewhere is a moved line, not a
+                new one, and never claims.
     diff-stale  (class stale) a changed module's docstring or
                 help text changed, and an untouched dependent
                 that describes it repeats a token of the new
