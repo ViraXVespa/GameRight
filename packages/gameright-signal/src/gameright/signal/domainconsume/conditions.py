@@ -5,13 +5,19 @@ from .. import (claiming, domainassign, domainorder,
 
 class ConditionFiring:
     def _fire_conditions(self, result):
+        # The firing set is stated once, on the
+        # reconciler (DomainReconciler._FIRING_CONDITIONS,
+        # GR #2046): this list is read from it, never
+        # restated here — the set stood stated twice,
+        # one statement dead, until the pass read its
+        # own.
+        marks = ", ".join(["%s"] * len(self._FIRING_CONDITIONS))
         rows = self._rows(
             "SELECT condition, \"table\", row_id, key,"
             " ground, since FROM standing_conditions"
-            " WHERE condition IN ('heavy-job-overrun',"
-            " 'census-disagreement', 'quiet-seat-residue',"
-            " 'stale-course')"
-            " ORDER BY condition, row_id")
+            f" WHERE condition IN ({marks})"
+            " ORDER BY condition, row_id",
+            tuple(self._FIRING_CONDITIONS))
         instances = [dict(row) for row in rows]
         counts = self._row(
             "SELECT (SELECT count(*) FROM"

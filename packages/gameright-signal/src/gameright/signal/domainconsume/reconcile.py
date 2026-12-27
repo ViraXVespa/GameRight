@@ -113,7 +113,10 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
     #: stale-course joins them by GR #1976): the read
     #: layer derives them; the pass carries each
     #: standing instance to main through the wake
-    #: fabric, once. GR #1948's generated-class
+    #: fabric, once. This tuple is the firing set's
+    #: one statement (GR #2046) — the firing pass
+    #: reads it, and no second list stands anywhere.
+    #: GR #1948's generated-class
     #: condition stands retired by GR #1929's landing
     #: and is not among them.
     _FIRING_CONDITIONS = (

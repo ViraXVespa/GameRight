@@ -107,7 +107,20 @@ further panels and a mark on the worker row:
   and the audit's proved unseen forms (a holder gone
   in the world, its row standing open) stand in the
   one view, each row's ground stating which form it
-  is.
+  is. The kinds carry their responses on their face
+  (GR #2046): the pass fires heavy-job-overrun,
+  census-disagreement, quiet-seat-residue, and
+  stale-course as standing-condition wakes; it
+  corrects unclosed-end and the finished forms of
+  the four conditions in its own transaction; the
+  rest stand pictured only, each with a named
+  consumer — died-unexpectedly (the desk's revival
+  rule), the four conditions' died and aged forms
+  (pictured under the death), order-nonconformance
+  (a judgement, taken by a reader), and
+  wake-undisposed (the wakes' own consumers, named
+  past their hour rather than fired, since firing
+  it would write a wake about a wake).
 - **The corrections** (``standing_corrections``): the
   reconciler's own corrections, persisted by the
   pass in its correction's transaction
