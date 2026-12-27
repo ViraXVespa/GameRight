@@ -25,7 +25,9 @@ Implement the named outcome, not a guessed cause. Inside a settled design an age
 
 Prove has two halves (the Author's correction, 2026-12-17). **The cheap half is local and precedes the PR:** the static gates run in the seat's own tree, in seconds. **The heavy half runs on the board:** opening the PR starts it, and Prove is not complete until the verdict reads green — read through the PR watcher — or the red is cured inside the PR. A red PR standing unread is the defect, not the opening itself. Prove also reaches back: it is the act that proves an Understanding, not only the tail that proves an Implement.
 
+**A proved-live pipeline carries its transfer.** When a build's pipeline proves live on the served state, the coordination act it performs moves off the desk that performed it by hand onto the signal chain, and the transfer is named on the record in the same act — what moved, what the desk stops doing, what the chain now carries. A pipeline that lights up and leaves its desk still coordinating by hand has landed half (the Author's direction, 2026-12-27).
+
 ## The loop's edges
 
-- **The brief is the loop's dispatch form.** Its fields — the start record, the thread title, the curiosity level, the check disposition, the stand-down — stand in [worker.md](worker.md)'s "## The brief", and the seat's first act inside the loop is its start record on its card.
+- **The brief is the loop's dispatch form.** Its fields — the start record, the thread title, the curiosity level, the check disposition, the stand-down, and an Audit brief's why — stand in [worker.md](worker.md)'s "## The brief", and the seat's first act inside the loop is its start record on its card.
 - **The loop as it stands has four stages.** A fifth, Document, stands as recorded thinking, not adopted (2026-12-21): its placement and write-back questions ride with its re-put to Vira, and nothing in this corpus builds on it.
