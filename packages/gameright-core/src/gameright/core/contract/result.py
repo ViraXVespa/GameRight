@@ -55,6 +55,31 @@ DEFAULT_MAX_LINES = 44
 DEFAULT_MAX_BYTES = 14504
 
 
+# The whole-body commands (issue #2126): a body that IS the
+# deliverable is served whole at this budget, not sliced at
+# the default — a slice packet the session reads as its
+# assignment (`slice expand`, with its --all), and the prove
+# umbrella (`prove prove`, `prove re-gate`), whose findings
+# are cured from its face. Served at the default budget, an
+# over-budget umbrella arrives as head, verdict lines and
+# tail, and a check's finding lines — carrying no verdict
+# word for the stored render to pick — stand in the omitted
+# middle, so curing the served slice only ever reveals a
+# disjoint next one. The set is stated once, here, in the
+# id's own space form; both dispatchers (CLI and MCP) read
+# it. The budget is the one the slice exemption always
+# named.
+WHOLE_BODY_MAX_LINES = 100_000
+
+
+WHOLE_BODY_MAX_BYTES = 2_000_000
+
+
+WHOLE_BODY_COMMANDS = frozenset(
+    {"slice expand", "prove prove", "prove re-gate"}
+)
+
+
 def exit_for(status: str) -> int:
     """Map a result status to its exit code."""
     if status in ("PASS", "INFO"):
