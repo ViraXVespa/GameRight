@@ -50,6 +50,7 @@ from .notices import (
 )
 from .reconcile import DomainReconciler  # noqa: F401
 from .refill import RefillConsumer  # noqa: F401
+from .revival import RevivalConsumer  # noqa: F401
 from .results import (
     Correction,  # noqa: F401
     CourseResult,  # noqa: F401
@@ -60,6 +61,7 @@ from .results import (
     ReconcileResult,  # noqa: F401
     RefillResult,  # noqa: F401
     Refilled,  # noqa: F401
+    RevivalResult,  # noqa: F401
     RouteResult,  # noqa: F401
     Unfilled,  # noqa: F401
     WakeDisposition,  # noqa: F401

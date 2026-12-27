@@ -128,6 +128,10 @@ LATE: dict[str, Entry] = {
         "The signal schema-adoption surface",
         "its schema application and schema_standings write",
     ),
+    "signal stamp-cycle": _down(
+        "The signal cycle-stamp surface",
+        "its deployment_cycle_standings write",
+    ),
     "signal capture-review": _down(
         "The signal capture-review surface", "its capture-set writes"
     ),

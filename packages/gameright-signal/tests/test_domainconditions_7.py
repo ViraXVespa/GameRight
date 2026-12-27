@@ -1,8 +1,8 @@
 from __future__ import annotations
 from domainconditionskit import *  # noqa: F401,F403
 import unittest
-from gameright.signal import (domainconsume, domainread,
-                              domainschema, domainwake)
+from gameright.signal import domainconsume, domainread, domainschema
+from gameright.signal.domainwrite.cycle import stamp_deployment_cycle
 from domainconditionskit import DSN
 
 
@@ -14,17 +14,17 @@ def _scratch7_dsn() -> str:
 
 
 @unittest.skipUnless(DSN, "GAMERIGHT_TEST_POSTGRES_DSN is not set")
-class EscalationPostgresTests(unittest.TestCase):
-    """GR #2254's specimens: the escalation tier over
-    the stop family — a stop in the escalation set
-    (seat-held, open-course-silence, systemic-red)
-    standing past the standing hour unconsumed fires
-    a second wake routed to main as a decision, read
-    on the condition's standing rather than on the
-    desk wake's paperwork. Systemic-red's own
-    specimens stand in their suite as the general
-    form's regression proof. Against one scratch
-    database, in the domain suites' form."""
+class DeploymentCyclePostgresTests(unittest.TestCase):
+    """GR #2255's specimens: the deployment cycle
+    watching itself — the cycle's own stamp writes
+    its standing record; a completion aged past the
+    bound (900 seconds, the conditions module's own
+    constant) pictures as deployment-cycle-stale
+    and fires once to main; a fresh completion
+    stands the picture down; and the never-stamped
+    row pictures against the schema adoption's
+    moment. Against one scratch database, in the
+    domain suites' form."""
 
     _scratch = "gr_conditions_test7"
 
@@ -60,184 +60,105 @@ class EscalationPostgresTests(unittest.TestCase):
         self.db.commit()
         domainschema.apply_schema(self.db)
         domainread.apply_read_layer(self.db)
-        self._fixtures()
         listener = psycopg.connect(self.dsn)
         self.reconciler = domainconsume.DomainReconciler(
             listener, self.db)
         self.addCleanup(listener.close)
         self.addCleanup(self.db.close)
 
-    def _fixtures(self):
-        db = self.db
-        self.repo = db.execute(
-            "INSERT INTO repositories (owner, name)"
-            " VALUES ('ViraXVespa', 'GameRight') RETURNING id"
-        ).fetchone()[0]
-        self.desk = db.execute(
-            "INSERT INTO workers (name, kind)"
-            " VALUES ('GameRight', 'desk') RETURNING id"
-        ).fetchone()[0]
-        db.execute(
-            "INSERT INTO assignments (root_worker_id, name,"
-            " repository_id, door, seat_cap) VALUES"
-            " (%s, 'GameRight', %s, 'signal.conditions', 2)",
-            (self.desk, self.repo),
-        )
-        self.issue = db.execute(
-            "INSERT INTO issues (repository_id, number, title,"
-            " milestone) VALUES (%s, 2254, 'Escalation',"
-            " 'Signaling') RETURNING id",
-            (self.repo,),
-        ).fetchone()[0]
-        db.commit()
-
-    def _seat(self, name):
-        seat = self.db.execute(
-            "INSERT INTO workers (name, kind, parent_id)"
-            " VALUES (%s, 'seat', %s) RETURNING id",
-            (name, self.desk),
-        ).fetchone()[0]
+    def _stamp(self, result="current", head="abc123"):
+        row = stamp_deployment_cycle(self.db, result, head)
         self.db.commit()
-        return seat
+        return row
 
-    def _stop(self, seat, ago):
-        stop = self.db.execute(
-            "INSERT INTO flag_stops (worker_id, species, act,"
-            " tree, stopped_at) VALUES (%s, 'approval',"
-            " 'the push', 'seat/held-tree',"
-            " clock_timestamp() - %s::interval)"
-            " RETURNING id",
-            (seat, ago),
-        ).fetchone()[0]
-        self.db.commit()
-        return stop
-
-    def _silent_seat(self, name, last_seen_ago):
-        seat = self._seat(name)
+    def _age_the_stamp(self, seconds=1000):
         self.db.execute(
-            "INSERT INTO work_records (worker_id, issue_id,"
-            " desk) VALUES (%s, %s, 'GameRight')",
-            (seat, self.issue),
-        )
-        self.db.execute(
-            "UPDATE workers SET alive = true,"
-            " last_seen = clock_timestamp() - %s::interval"
-            " WHERE id = %s",
-            (last_seen_ago, seat),
-        )
+            "UPDATE deployment_cycle_standings"
+            " SET completed_at = clock_timestamp()"
+            " - (%s || ' seconds')::interval WHERE id = 1",
+            (str(seconds),))
         self.db.commit()
-        return seat
+
+    def _pictured(self):
+        return self.db.execute(
+            "SELECT \"table\", row_id, key, ground, since"
+            " FROM standing_conditions"
+            " WHERE condition = 'deployment-cycle-stale'"
+        ).fetchall()
+
+    def _wakes(self):
+        return self.db.execute(
+            "SELECT id, subject, refs FROM wake_entries"
+            " WHERE kind = 'standing-condition'"
+            " AND refs ->> 'condition'"
+            " = 'deployment-cycle-stale' ORDER BY id"
+        ).fetchall()
 
     def _pass(self):
         return self.reconciler._act([], [])
 
-    def _wakes(self, condition):
-        return self.db.execute(
-            "SELECT id, subject, worker_id, refs"
-            " FROM wake_entries"
-            " WHERE kind = 'standing-condition'"
-            " AND refs ->> 'condition' = %s"
-            " ORDER BY id",
-            (condition,),
-        ).fetchall()
+    # -- the stamp ------------------------------------
 
-    def _consumer(self, wake_id):
-        row = self.db.execute(
-            "SELECT consumer FROM standing_wake_entries"
-            " WHERE id = %s", (wake_id,)).fetchone()
-        return row[0] if row else None
-
-    # -- the held seat ---------------------------------
-
-    def test_a_held_seat_past_the_hour_escalates_to_main(self):
-        seat = self._seat("gr-held-aged")
-        self._stop(seat, "2 hours")
-        self._pass()
-        wakes = self._wakes("seat-held")
-        self.assertEqual(len(wakes), 2)
-        desk_wake, main_wake = wakes
-        self.assertNotIn("escalated", desk_wake[3])
-        self.assertEqual(self._consumer(desk_wake[0]), "GameRight")
-        self.assertEqual(main_wake[3].get("escalated"), "main")
-        self.assertIn("escalates to main", main_wake[3]["ground"])
-        self.assertEqual(main_wake[2], seat)
-        self.assertEqual(self._consumer(main_wake[0]), "main")
-        self._pass()
-        self.assertEqual(len(self._wakes("seat-held")), 2)
-
-    def test_a_held_seat_inside_the_hour_does_not_escalate(self):
-        seat = self._seat("gr-held-young")
-        self._stop(seat, "10 minutes")
-        self._pass()
-        wakes = self._wakes("seat-held")
-        self.assertEqual(len(wakes), 1)
-        self.assertNotIn("escalated", wakes[0][3])
-
-    def test_a_cleared_stop_escalates_never(self):
-        seat = self._seat("gr-held-cleared")
-        stop = self._stop(seat, "2 hours")
-        self.db.execute(
-            "UPDATE flag_stops SET cleared_at = now(),"
-            " clearance = 'author-word' WHERE id = %s", (stop,))
-        self.db.commit()
-        self._pass()
-        self.assertEqual(self._wakes("seat-held"), [])
-
-    def test_a_disposed_summons_still_escalates_on_the_standing(self):
-        seat = self._seat("gr-held-papered")
-        self._stop(seat, "2 hours")
-        # The summons the firing pass records for this
-        # instance, seeded in the pass's own form and
-        # disposed by its desk before the pass runs:
-        # the escalation must read the stop's standing,
-        # not the summons' paperwork — a disposed
-        # summons consumes nothing while the stop
-        # itself stands.
-        since = self.db.execute(
-            "SELECT since FROM standing_conditions"
-            " WHERE condition = 'seat-held'"
+    def test_the_stamp_writes_and_reads_back_its_row(self):
+        row = self._stamp("updated", "def456")
+        self.assertEqual(row[1], "updated")
+        self.assertEqual(row[2], "def456")
+        standing = self.db.execute(
+            "SELECT completed_at, result, head"
+            " FROM deployment_cycle_standings WHERE id = 1"
+        ).fetchone()
+        self.assertEqual(standing, row)
+        again = self._stamp("current", None)
+        self.assertEqual(again[1], "current")
+        self.assertIsNone(again[2])
+        count = self.db.execute(
+            "SELECT count(*) FROM deployment_cycle_standings"
         ).fetchone()[0]
-        since_iso = since.isoformat()
-        wake = domainwake.record_wake(
-            self.db, domainwake.KIND_STANDING_CONDITION,
-            "gr-held-papered", worker_id=seat,
-            refs={"condition": "seat-held",
-                  "table": "workers", "row_id": seat,
-                  "instance": since_iso, "since": since_iso,
-                  "ground": "the specimen summons"})
-        self.db.execute(
-            "UPDATE wake_entries SET disposition = 'acted',"
-            " disposition_reason = 'the specimen desk read',"
-            " disposed_at = now() WHERE id = %s", (wake,))
-        self.db.commit()
-        self._pass()
-        wakes = self._wakes("seat-held")
-        self.assertEqual(len(wakes), 2)
-        self.assertEqual(wakes[0][0], wake)
-        self.assertEqual(wakes[1][3].get("escalated"), "main")
-        self.assertEqual(self._consumer(wakes[1][0]), "main")
+        self.assertEqual(count, 1)
 
-    # -- the silent seat -------------------------------
+    # -- the raise ------------------------------------
 
-    def test_a_silent_seat_past_its_bound_escalates_to_main(self):
-        self._silent_seat("gr-silent-aged", "3 hours")
+    def test_a_fresh_completion_pictures_nothing(self):
+        self._stamp()
+        self.assertEqual(self._pictured(), [])
         self._pass()
-        wakes = self._wakes("open-course-silence")
-        self.assertEqual(len(wakes), 2)
-        desk_wake, main_wake = wakes
-        self.assertNotIn("escalated", desk_wake[3])
-        self.assertEqual(main_wake[3].get("escalated"), "main")
-        self.assertIn("escalates to main", main_wake[3]["ground"])
-        self.assertEqual(self._consumer(main_wake[0]), "main")
+        self.assertEqual(self._wakes(), [])
 
-    def test_a_silent_seat_inside_its_escalation_hour_waits(self):
-        # The condition's own hour stands inside its
-        # since: at ninety minutes of silence the stall
-        # pictures and fires to its desk, and the
-        # escalation hour runs from the last act — the
-        # desk's effective hour runs from its summons.
-        self._silent_seat("gr-silent-young", "90 minutes")
+    def test_a_stale_completion_pictures_and_fires_once(self):
+        self._stamp()
+        self._age_the_stamp()
+        pictured = self._pictured()
+        self.assertEqual(len(pictured), 1)
+        self.assertEqual(pictured[0][0],
+                         "deployment_cycle_standings")
+        self.assertEqual(pictured[0][2], "deployment cycle")
+        self.assertIn("stopped completing", pictured[0][3])
         self._pass()
-        wakes = self._wakes("open-course-silence")
+        wakes = self._wakes()
         self.assertEqual(len(wakes), 1)
-        self.assertNotIn("escalated", wakes[0][3])
+        self.assertEqual(wakes[0][1], "deployment cycle")
+        self._pass()
+        self.assertEqual(len(self._wakes()), 1)
+
+    def test_a_new_completion_stands_the_picture_down(self):
+        self._stamp()
+        self._age_the_stamp()
+        self.assertEqual(len(self._pictured()), 1)
+        self._stamp()
+        self.assertEqual(self._pictured(), [])
+
+    # -- the never-stamped species ---------------------
+
+    def test_no_stamp_and_a_fresh_adoption_pictures_nothing(self):
+        self.assertEqual(self._pictured(), [])
+
+    def test_no_stamp_pictures_against_an_aged_adoption(self):
+        self.db.execute(
+            "UPDATE schema_standings SET applied_at"
+            " = clock_timestamp()"
+            " - interval '1000 seconds' WHERE id = 1")
+        self.db.commit()
+        pictured = self._pictured()
+        self.assertEqual(len(pictured), 1)
+        self.assertIn("no deployment cycle completion",
+                      pictured[0][3])

@@ -128,6 +128,7 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
         "open-course-silence",
         "systemic-red",
         "seat-held",
+        "deployment-cycle-stale",
     )
 
 

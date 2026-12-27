@@ -55,7 +55,7 @@ assert ids == [
     "signal about", "signal adapter", "signal adopt-schema", "signal assignment-record", "signal board-reconcile", "signal capture-review", "signal census", "signal emit", "signal gh-access", "signal populate", "signal privacy", "signal publish",
     "signal queue-resources", "signal queue-run", "signal queue-status", "signal queue-submit", "signal queue-wait",
     "signal relay-answer", "signal relay-ask",
-    "signal serve", "signal setup", "signal token", "signal wake-script", "signal worktrees",
+    "signal serve", "signal setup", "signal stamp-cycle", "signal token", "signal wake-script", "signal worktrees",
     "slice about", "slice adjust", "slice commit", "slice expand", "slice gather-pick", "slice open", "slice plan",  "slice py", "slice references", "slice start",
     "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",  "status closure-sweep",
     "status decisions-check",  "status dispatch",  "status dispatch-check",  "status figures-check",  "status friction-scrape",  "status gate-check", "status gates-check",  "status gauges-check",  "status generate",
