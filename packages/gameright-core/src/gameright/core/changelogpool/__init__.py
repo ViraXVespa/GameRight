@@ -19,7 +19,15 @@ naming and the ``next`` suggestion, and neither names a release.
 version the pool expects — the base raised by the largest
 pending bump; the expectation is the suggestion's arithmetic,
 and the release takes the releaser's named version whether or
-not the two agree.
+not the two agree. An entry in flight rides under the
+versionless working name here too (issue #2128): the change
+check judges it by its derived position — the version the
+pool as it will stand derives — and the pool assignment (the
+#857 shape, extended to this derivation) renames the standing
+versionless pool with that derived version, byte-exact,
+judged by the planner's recomputation. The derived version
+is the machinery's to compute, never a copy an author makes
+by hand.
 **Labelled** (a per-repo opt-in): the repo's standing convention
 names every entry for a version label — its pool is the standing
 record of the version line itself, each entry's label its own
@@ -88,10 +96,12 @@ number from the live chain at the moment the entry lands.
 Authoring never claims a number, so there is never anything
 to collide. Names already claimed are the transition's: the
 landing step verifies them against the live chain and corrects
-a taken one mechanically. The working name is sequential's
-form; a pooled pool's entries name the derived version, so a
-working name standing in a pooled pool is a problem to name,
-never an entry to derive from.
+a taken one mechanically. The working name began as
+sequential's form; since issue #2128 it is every mode's — a
+pooled pool's entries ride under it in flight and take the
+derived version at the pool assignment, so a working name
+standing in a pooled pool is an entry to derive from, like
+any other.
 """
 from __future__ import annotations
 from .entries import (

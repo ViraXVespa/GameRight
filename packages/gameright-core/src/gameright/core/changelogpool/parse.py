@@ -95,11 +95,10 @@ def load_entries(
     Returns (entries, problems): files that are not entries (README,
     .gitkeep) are skipped; files that look like entries but do not parse
     come back as problem strings, never an exception. A versionless
-    working name is an entry only under the sequential, labelled
-    and weekly modes — the default, declared above the mode section because this
-    signature is evaluated before it; in a pooled pool, whose entries
-    name the derived version, a working name comes back as a problem
-    instead.
+    working name is an entry under every mode — the default, declared above the mode section because this
+    signature is evaluated before it; under the pooled mode it rides
+    as the other modes' does, awaiting the pool assignment that
+    renames it with the pool's derived version (issue #2128).
 
     ``require_kind`` is the category's migration tolerance (issue
     #850): a pool read to be judged or assembled requires every
@@ -132,14 +131,6 @@ def load_entries(
             continue
         except OSError as exc:
             problems.append(f"{path.name}: unreadable ({exc})")
-            continue
-        if entry.unlabelled and mode == "pooled":
-            problems.append(
-                f"{entry.name}: a versionless working name in a pooled "
-                "pool — pooled entries name the derived version; the "
-                "working name is the sequential mode's form, whose "
-                "number the landing step assigns"
-            )
             continue
         entries.append(entry)
     return entries, problems

@@ -30,7 +30,11 @@ independent semver:
   newest heading in ``CHANGELOG.md`` (the reviewed, ordered
   record of releases; the ``v*`` tags are placed from it, and
   are the fallback while the changelog has no version heading
-  yet); **labelled**, also declared in ``changelog/mode``,
+  yet) — in flight a pooled entry rides under the versionless
+  working name like a sequential one, judged by the derived
+  version the pool as it will stand proposes, and the pool
+  assignment renames the standing versionless pool with that
+  version (issue #2128); **labelled**, also declared in ``changelog/mode``,
   where the repo's standing convention names every entry for a
   version label, its own landing position in the version line,
   but the label is the landing step's assignment, never the
@@ -89,7 +93,13 @@ Four actions:
   change set's new entry may carry the versionless working name
   (``next-<slug>.md``): it claims no number, so the check judges it
   by its position-to-be — the step the landing step assigns if the
-  chain stands as read — and prints that position. A labelled
+  chain stands as read — and prints that position. A pooled change
+  set's new entry may carry the working name the same way: the
+  check judges it by its derived position — the one version the
+  pool as it will stand derives — and prints that version; the
+  pool assignment (the assignment change-set shape, judged
+  against the planner's recomputation) later renames the
+  standing versionless pool with it. A labelled
   change set's new entry is judged the same way whatever name it
   carries — the working name or a provisional label — because in
   that mode no authoring label is a claim; the mode's labels are

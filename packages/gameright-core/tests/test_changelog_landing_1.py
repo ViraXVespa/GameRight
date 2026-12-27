@@ -22,14 +22,18 @@ class WorkingNameTests(unittest.TestCase):
             entry("my-change.md", PATCH)
         self.assertIn("next-<slug>.md", str(caught.exception))
 
-    def test_working_name_is_a_problem_in_a_pooled_pool(self):
+    def test_working_name_is_an_entry_in_a_pooled_pool(self):
+        # Since issue #2128 the working name is every mode's
+        # form: a pooled pool loads it as an entry, as a
+        # sequential pool does — it used to come back as a
+        # problem naming the pooled mode, the refusal that
+        # priced the card.
         with tempfile.TemporaryDirectory() as tmp:
             unreleased = Path(tmp)
             (unreleased / "next-a.md").write_text(PATCH, encoding="utf-8")
             entries, problems = cl.load_entries(unreleased, "pooled")
-            self.assertEqual(entries, [])
-            self.assertEqual(len(problems), 1)
-            self.assertIn("pooled", problems[0])
+            self.assertEqual(len(entries), 1)
+            self.assertEqual(problems, [])
             entries, problems = cl.load_entries(unreleased, "sequential")
             self.assertEqual(len(entries), 1)
             self.assertEqual(problems, [])
@@ -111,18 +115,26 @@ class CheckTests(unittest.TestCase):
         self.assertTrue(verdict.ok, verdict.problems)
         self.assertEqual(verdict.positions, {"next-b.md": cl.Version(0, 2, 1)})
 
-    def test_working_entry_draws_no_sequential_judgment_in_pooled(self):
-        new = entry("next-a.md", PATCH)
+    def test_working_entry_is_judged_by_its_derived_position_in_pooled(self):
+        # The pooled judgment is the derivation's, not the
+        # chain's (issue #2128): with a labelled patch standing
+        # at 0.1.1, a patch entry's sequential position-to-be
+        # would be the chain step 0.1.2, but the pool derives
+        # 0.1.1 — the base raised by the largest standing bump —
+        # and that is the position the verdict records.
+        standing = entry("0.1.1-a.md", PATCH)
+        new = entry("next-b.md", PATCH)
         verdict = cl.check_changeset(
             changeset(
                 derivation="pooled",
                 touched=[new],
                 added_names={new.name},
-                pending=[new],
+                pending=[standing, new],
+                base_pending=[standing],
             )
         )
         self.assertTrue(verdict.ok, verdict.problems)
-        self.assertEqual(verdict.positions, {})
+        self.assertEqual(verdict.positions, {"next-b.md": cl.Version(0, 1, 1)})
 
     def test_a_release_consuming_a_working_entry_is_refused(self):
         working = entry("next-a.md", PATCH)
