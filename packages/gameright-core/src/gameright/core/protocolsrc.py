@@ -21,6 +21,7 @@ OWNERSHIP_LINE = "The agent implements the requested work. {owner} owns design a
 PROTOCOL_DOCS: tuple[str, ...] = (
     "worker.md",
     "efficiency.md",
+    "guip.md",
     "slice-cycle.md",
     "handoff.md",
     "surface-local.md",

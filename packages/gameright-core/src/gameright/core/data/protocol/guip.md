@@ -1,0 +1,29 @@
+# The work loop — GUIP
+
+Status: settled
+Read when: any work begins — the loop every job runs, on every surface
+
+The agent implements the requested work. {{owner}} owns design and scope.
+
+Every job runs one loop: **claim → Gather, Understand, Implement, Prove → merge.** The claim takes the work on its card — issues are the task interface, design documentation is the information store — and the merge is the loop's tail, the landing act that follows Prove. The loop's slice form, its operative steps and records and gates, stands in [slice-cycle.md](slice-cycle.md); this record states the loop whole and the clauses that govern its stages.
+
+## Gather — structured collection, not judgment
+
+Gather assembles a clean packet from the documentation and the code, scoped by the door/job the work stands under; relevance is scoped by that structure, not by the gatherer's judgment. The weighing, concluding, and deciding are Understand's, and a Gather return that weighs, recommends, or concludes is defective on its face (the Author's correction, 2026-12-19). The read-only investigation dispatched as its own scenario is **Audit** — a standalone beside the loop, not this stage under another name: Gather names the working session's own collection on its way to Understand, and an Audit's packet is its findings' record, ending at a filing. The naming settlement stands in [signal-conventions.md](../design/signal-conventions.md); the Audit posture and the investigation clause stand in the filing family ([filing.md](filing.md), [filing-fields.md](filing-fields.md)).
+
+## Understand — its own step, and proved
+
+Understand stands as its own step: folding it into Gather is the failure the loop's form exists to prevent, and its skipping is the house's named recurring failure. **Comprehension is just Understanding, and Understanding is Proved** (the Author's ruling, 2026-12-26): Prove is not Implement's tail only — an Understanding is stated in checkable form, a claim of what happens, and proved or refuted against the material before Implement builds on it. For a bug or a performance miss, that proof separates the cause from the symptom: cause before fix. The brief carries the seat's curiosity level, which sets the depth Understand pursues — never whether the work is understood ([curiosity.md](curiosity.md)).
+
+## Implement
+
+Implement the named outcome, not a guessed cause. Inside a settled design an agent decides freely; anything unsettled is asked first and waits for the answer. Its operative form stands in the slice cycle and the worker law ([worker.md](worker.md)).
+
+## Prove — two halves
+
+Prove has two halves (the Author's correction, 2026-12-17). **The cheap half is local and precedes the PR:** the static gates run in the seat's own tree, in seconds. **The heavy half runs on the board:** opening the PR starts it, and Prove is not complete until the verdict reads green — read through the PR watcher — or the red is cured inside the PR. A red PR standing unread is the defect, not the opening itself. Prove also reaches back: it is the act that proves an Understanding, not only the tail that proves an Implement.
+
+## The loop's edges
+
+- **The brief is the loop's dispatch form.** Its fields — the start record, the thread title, the curiosity level, the check disposition, the stand-down — stand in [worker.md](worker.md)'s "## The brief", and the seat's first act inside the loop is its start record on its card.
+- **The loop as it stands has four stages.** A fifth, Document, stands as recorded thinking, not adopted (2026-12-21): its placement and write-back questions ride with its re-put to {{owner}}, and nothing in this corpus builds on it.
