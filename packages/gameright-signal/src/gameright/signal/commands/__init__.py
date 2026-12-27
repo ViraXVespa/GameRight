@@ -15,6 +15,7 @@ from .checks import (
     gh_access_cmd,  # noqa: F401
     merge_regen_cmd,  # noqa: F401
 )
+from .adopt import adopt_schema_cmd  # noqa: F401
 from .populate import populate_cmd  # noqa: F401
 from .publish import (
     adapter_cmd,  # noqa: F401

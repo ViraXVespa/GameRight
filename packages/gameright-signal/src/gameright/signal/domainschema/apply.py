@@ -191,16 +191,77 @@ SCHEMA_STATEMENTS: tuple[str, ...] = (
 )
 
 
+def schema_fingerprint() -> str:
+    """The schema's fingerprint: a hash of the
+    statements this build would apply, in their
+    standing order. One statement of the value, read
+    by both halves of the adoption: the apply writes
+    it into the schema's standing record, and the
+    read layer's conditions compare the record
+    against the fingerprint the deployed code
+    carries — agreement is the adoption standing;
+    disagreement is a schema amendment landed but
+    unadopted (GR #2048)."""
+    import hashlib
+
+    digest = hashlib.sha256()
+    for statement in SCHEMA_STATEMENTS:
+        digest.update(statement.encode("utf-8"))
+        digest.update(b"\n")
+    return digest.hexdigest()
+
+
+#: The apply's own lock (GR #2016): a transaction-
+#: scoped advisory lock keyed to this schema, taken
+#: as the apply's first statement. Two applies racing
+#: — the desk's adoption and a twin the deployment's
+#: own path fires — met a UniqueViolation on the
+#: concurrent creates before this stood; under the
+#: lock the second apply waits for the first to
+#: commit, then re-states the idempotent set against
+#: the standing schema: a no-op, not a violation.
+_APPLY_LOCK = (
+    "SELECT pg_advisory_xact_lock("
+    "hashtext('gameright.domainschema.apply'))"
+)
+
+
+#: The standing record's write (GR #2048): the
+#: apply's last act in its own transaction — the
+#: fingerprint and count of the statements just
+#: applied, and the moment — so the record can only
+#: ever name a schema that stands whole.
+_SCHEMA_STANDING_WRITE = (
+    "INSERT INTO schema_standings"
+    " (id, statements_hash, statements, applied_at)"
+    " VALUES (1, %s, %s, clock_timestamp())"
+    " ON CONFLICT (id) DO UPDATE SET"
+    " statements_hash = EXCLUDED.statements_hash,"
+    " statements = EXCLUDED.statements,"
+    " applied_at = EXCLUDED.applied_at"
+)
+
+
 def apply_schema(db) -> None:
     """Stand the domain schema on a Postgres connection:
     every statement in :data:`SCHEMA_STATEMENTS`, in
     order, committed as one act — a failure rolls the
     whole standing back, so a database holds the schema
-    whole or not at all. The connection is the caller's;
+    whole or not at all. The act opens by taking the
+    apply's advisory lock (GR #2016), so a concurrent
+    twin apply waits and lands as a no-op re-statement
+    rather than a violation, and it closes by writing
+    the schema's standing record (GR #2048) in the
+    same transaction. The connection is the caller's;
     this build stands no store of its own over it."""
     try:
+        db.execute(_APPLY_LOCK)
         for statement in SCHEMA_STATEMENTS:
             db.execute(statement)
+        db.execute(
+            _SCHEMA_STANDING_WRITE,
+            (schema_fingerprint(), len(SCHEMA_STATEMENTS)),
+        )
         db.commit()
     except Exception:
         try:

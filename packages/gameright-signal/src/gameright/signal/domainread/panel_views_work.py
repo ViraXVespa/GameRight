@@ -219,6 +219,14 @@ LEFT JOIN LATERAL (
         # judgement, taken by a reader), and
         # wake-undisposed (the wakes' own consumers;
         # firing it would write a wake about a wake).
+        # The adoption's branch stands beside them as
+        # the thirteenth (GR #2048): the schema's
+        # standing record carrying a fingerprint the
+        # deployed code does not carry
+        # (schema-unadopted — a schema amendment landed
+        # but unadopted; pictured, not fired, its
+        # consumer the desk by reading and its cure
+        # the adoption act itself).
         "standing_conditions",
         _CONDITIONS_VIEW,
     ),
