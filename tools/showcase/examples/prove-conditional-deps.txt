@@ -1,0 +1,7 @@
+conditional-deps: every conditional import carries a declared dep; the standing sets, from the declarations:
+set gameright-godot-shot[movie]: 1 dep(s), 3 component(s) under it
+set gameright-media[capture]: 1 dep(s), 1 component(s) under it
+set gameright-signal[postgres]: 1 dep(s), 12 component(s) under it
+set gameright-signal[capture]: 2 dep(s), 5 component(s) under it
+conditional imports carried by an extra: 24
+RESULT PASS sets=4 undeclared=0 judged_by=gameright-prove judge_version=0.3.9 judge_via=editable
