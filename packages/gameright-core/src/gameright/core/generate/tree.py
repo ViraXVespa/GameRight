@@ -108,9 +108,12 @@ def repo_root() -> Path | None:
 
     Core lives at ``packages/gameright-core`` in the checkout, so the
     root is found by walking up to the nearest ancestor carrying the
-    repo's markers (``deps.toml`` + ``generated/``), not by counting
-    parents — the count changed when this module moved out of
-    ``src/wdbtools``.
+    repo's markers (``deps.toml`` + the ``packages/`` tree — the
+    generator's sources; its output home ``generated/`` is a
+    render's home since GR #2027 and stands only where a
+    materialization stands, so it marks nothing), not by
+    counting parents — the count changed when this module
+    moved out of ``src/wdbtools``.
 
     There is deliberately no fallback: the old one counted parents
     and landed in the venv's ``site-packages`` for a pip-installed
@@ -125,7 +128,7 @@ def repo_root() -> Path | None:
 
     here = Path(generate.__file__).resolve()
     for parent in here.parents:
-        if (parent / "deps.toml").is_file() and (parent / "generated").is_dir():
+        if (parent / "deps.toml").is_file() and (parent / "packages").is_dir():
             return parent
     return None
 

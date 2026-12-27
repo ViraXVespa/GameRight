@@ -24,6 +24,20 @@ design/script-cap-baseline.json
 generated/mcp_tools.json
 site/
 
+# The publish-rendered surfaces (GR #2027, the settled
+# form): the registry surfaces, the code map, the roadmap
+# and its badge render at the Pages publish from their
+# sources — the registry, design/code-map-rows.md and
+# design/roadmap.yaml — and stand unversioned in a tree,
+# materialized by `gameright setup merge-render` wherever
+# a reader stands. The published renders stand at the
+# site root plus these paths.
+generated/catalog.md
+generated/jobs.md
+design/code-map.md
+ROADMAP.md
+roadmap-badge.json
+
 # Benchmark suite work area: state, never committed (2026-12-13 ruling)
 # — except the scorer custody, which IS committed by the same day's
 # later ruling: the keys' home is this repo, never a packaged install.

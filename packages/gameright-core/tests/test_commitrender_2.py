@@ -91,7 +91,7 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(found.fields["stale"], "")
         self.assertEqual(found.fields["surfaces"], "")
         report = "\n".join(found.lines)
-        self.assertIn("merge-rendered: the roadmap surface", report)
+        self.assertIn("publish-rendered: the roadmap surface", report)
         self.assertNotIn("stale: the roadmap", report)
 
     def test_an_unversioned_baseline_is_materialized_not_stale(self):

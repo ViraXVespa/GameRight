@@ -9,6 +9,15 @@ ROUTES_REPO_PATH = "design/routes.yaml"
 CODEMAP_REPO_PATH = "design/code-map.md"
 
 
+# The code map's authored rows source (GR #2027): where a
+# tree carries the source/render split, the rows stand
+# committed here and the map at CODEMAP_REPO_PATH is
+# their unversioned render. A read of rows and claims —
+# this axis's whole read — stands on the source when it
+# stands, and on the map file where no split stands.
+CODEMAP_ROWS_REPO_PATH = "design/code-map-rows.md"
+
+
 _PREDICTED_RE = re.compile(r"^Row \(predicted\):\s*(\S+)\s*$")
 
 

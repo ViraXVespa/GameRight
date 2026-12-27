@@ -139,7 +139,7 @@ def address_problems(root: Path, door_map: DoorMap | None, routes: dict,
         for slug in spec["systems"]:
             if slug not in door_map.row_slugs:
                 problems.append(f"door {door!r} declares system {slug!r}, "
-                                "which design/code-map.md does not carry")
+                                "which the code map's rows do not carry")
     door_file = spec["file"]
     if door_file and not (root / door_file).is_file():
         problems.append(f"the door's doc {door_file} does not stand on disk")

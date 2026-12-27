@@ -7,14 +7,22 @@ class RenderCheckTests(TreeCase):
         super().setUp()
         self.write("design/roadmap.yaml", SOURCE)
 
-    def test_render_without_markers_refuses_and_writes_nothing(self):
+    def test_render_without_markers_renders_document_and_badge_alone(self):
+        # GR #2027: a README carrying no markers has retired
+        # its block — the render writes the document and the
+        # badge alone, names the block's stand-down, and
+        # leaves the README untouched.
         self.write("README.md", "# Demo\n\nno markers here\n")
         found = self.roadmap("render")
-        self.assertEqual(found.status, "FAIL")
-        self.assertFalse((self.root / "ROADMAP.md").exists())
+        self.assertEqual(found.status, "PASS")
+        self.assertTrue((self.root / "ROADMAP.md").exists())
+        self.assertTrue((self.root / "roadmap-badge.json").exists())
         self.assertEqual(
             (self.root / "README.md").read_text(encoding="utf-8"),
             "# Demo\n\nno markers here\n",
+        )
+        self.assertTrue(
+            any("the block stands retired" in ln for ln in found.lines)
         )
 
     def test_render_then_check_passes(self):
@@ -81,7 +89,7 @@ class RenderCheckTests(TreeCase):
             any("ROADMAP.md is not rendered" in ln for ln in found.lines)
         )
         self.assertTrue(
-            any("the landing regeneration" in ln for ln in found.lines)
+            any("the Pages publish" in ln for ln in found.lines)
         )
 
     def test_check_still_fails_when_the_markers_vanish_beside_surfaces(self):

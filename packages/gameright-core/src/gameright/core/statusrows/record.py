@@ -96,8 +96,8 @@ def find_record(body: object, comments: list) -> dict | None:
 
 
 def parse_vocabulary(text: object) -> set[str] | None:
-    """The row slugs a board's design/code-map.md
-    declares: the systems table's first cells, in slug
+    """The row slugs a board's code-map rows
+    declare: the systems table's first cells, in slug
     form — the vocabulary roadmap_rows.row_slugs
     derives from codemap's rows. None when the text
     carries no systems table (a header naming System

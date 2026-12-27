@@ -24,7 +24,7 @@ Lifecycle (the Status column in tables below): `settled` (decided and in force),
 ## Specimen convention (for refolding families)
 
 Each system has one flat facade door `design/<system>.md` and flat single-concern siblings `design/<system>-<concern>.md`:
-- Facade header: `# <System>`, `Status: current plan`, `Read when:`, `Code:` (pointing to `design/code-map.md` rows), concise invariants, and a `| Job | Open |` table linking every flat sibling.
+- Facade header: `# <System>`, `Status: current plan`, `Read when:`, `Code:` (pointing to `design/code-map-rows.md` rows), concise invariants, and a `| Job | Open |` table linking every flat sibling.
 - Sibling header: `# <Title>`, `Status: current plan` (or `record`), `Read when:`. Every file stays under 8,192 bytes (`subpage` tier).
 - Wire every facade and sibling into `design/routes.yaml` and link the facade here. Specimen: `design/signal.md` + `design/signal-*.md`.
 
@@ -34,7 +34,7 @@ Each system has one flat facade door `design/<system>.md` and flat single-concer
 |---|---|---|
 | `overview.md` | Project vision, architecture, 9-package map, four-folder split | settled |
 | `constraints.md` | Hard invariants, must / must-not rules | settled |
-| `code-map.md` | Live code map across `packages/` and `tests/`, one row per system | settled |
+| `code-map-rows.md` | The code map's authored rows, one row per system — the live map's source; the map itself is its render, published at the Pages publish and materialized on demand | settled |
 
 ## Topic map
 

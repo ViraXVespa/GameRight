@@ -20,17 +20,20 @@ from gameright.core.found import (
     read_routes,
 )
 from gameright.core.doclayout import tree_path
-from .constants import CODEMAP_REL, ROUTES_REL
+from .constants import ROUTES_REL
 from .model import Item
 from .board_read import _read_concurrently
 
 
 def _load_codemap(root: Path) -> list[codemap.Row] | None:
     """The tree's code-map rows, or None when the tree carries
-    no design/code-map.md — the row axis's own absence, which
+    no code-map rows — the row axis's own absence, which
     degrades the axis (named on the output) rather than the
-    derivation."""
-    path = tree_path(root, CODEMAP_REL)
+    derivation. The rows stand on the map's source (GR
+    #2027): the authored rows file where the tree carries
+    the source/render split, else the map file itself —
+    the codemap package's own keying names the file."""
+    path = codemap.map_source_path(root)
     if not path.is_file():
         return None
     try:

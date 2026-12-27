@@ -51,12 +51,12 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
     read. A tree-input surface that still rides in a branch
     (the baselines, the workflows) standing behind its
     render fails the read, naming the surface and its
-    stale paths; the merge-rendered surfaces (the
+    stale paths; the publish-rendered surfaces (the
     registry, the code map, the roadmap, the showcase —
     GR #2027) are not judged at all: they render at the
-    merge, so their committed copies' freshness is the
-    merge act's read-back, and this read names them
-    merge-rendered and renders nothing for them. A
+    Pages publish, so their freshness is the publish
+    act's read-back, and this read names them
+    publish-rendered and renders nothing for them. A
     declared output that does not stand in the judged
     tree at all is judged as a materialization, not a
     staleness (issue #1747): the unversioned instances —
@@ -123,15 +123,15 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
     excluded = [key for key in EXCLUDED_SURFACES if key in declared]
     for key in excluded:
         del declared[key]
-    # The merge-rendered surfaces are not judged here (GR
-    # #2027): CI checks conformance — the registry definitions
-    # ride as ordinary code and are judged as code — and the
-    # renders are the merge act's, verified by its own
-    # read-back. A committed copy standing behind its sources
-    # is the expected state of a branch, not a staleness this
-    # read fails; the surfaces are named, never rendered.
+    # The publish-rendered surfaces are not judged here
+    # (GR #2027): CI checks conformance — the registry
+    # definitions ride as ordinary code and are judged as
+    # code — and the renders are the publish act's,
+    # verified by its own read-back. Their outputs stand
+    # unversioned, so no committed copy stands to be
+    # judged; the surfaces are named, never rendered.
     merge_keys = [
-        key for key, surface in declared.items() if surface.placement == "merge"
+        key for key, surface in declared.items() if surface.placement == "publish"
     ]
     for key in merge_keys:
         del declared[key]
@@ -141,10 +141,10 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
             "render, so there is nothing to verify."
         ]
         lines += [
-            f"merge-rendered: the {key} surface — it renders "
-            "at the merge by `gameright setup merge-render`, "
-            "so this read does not judge its committed copy "
-            "(GR #2027)."
+            f"publish-rendered: the {key} surface — it "
+            "renders at the Pages publish by `gameright "
+            "setup merge-render`, so this read judges "
+            "nothing of it (GR #2027)."
             for key in merge_keys
         ]
         return Found(
@@ -219,11 +219,11 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
         )
     for key in merge_keys:
         lines.append(
-            f"merge-rendered: the {key} surface — it renders "
-            "at the merge by `gameright setup merge-render`, "
-            "so this read does not judge its committed copy; "
-            "the merge act's read-back is its verdict "
-            "(GR #2027)."
+            f"publish-rendered: the {key} surface — it "
+            "renders at the Pages publish by `gameright "
+            "setup merge-render`, so this read judges "
+            "nothing of it; the publish act's read-back is "
+            "its verdict (GR #2027)."
         )
     for key in untriggered:
         lines.append(

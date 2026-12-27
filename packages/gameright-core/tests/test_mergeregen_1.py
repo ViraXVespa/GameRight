@@ -83,7 +83,7 @@ class MergeDriverTests(unittest.TestCase, MergeDriver_part2):
         text = stderr.getvalue()
         self.assertIn("ROADMAP.md", text)
         self.assertIn("the roadmap surface", text)
-        self.assertIn("renders at the merge", text)
+        self.assertIn("renders at the Pages publish", text)
 
     def test_resolver_refuses_a_merge_rendered_surface_then_the_merge_act_renders(self):
         # GR #2027's whole form in one merge: the roadmap's
@@ -102,8 +102,8 @@ class MergeDriverTests(unittest.TestCase, MergeDriver_part2):
         first = resolve_merges(self.tree.work)
         self.assertEqual(first.status, "FAIL", first.lines)
         text = "\n".join(first.lines)
-        self.assertIn("renders at the merge", text)
-        self.assertIn("take either side by hand", text)
+        self.assertIn("renders at the Pages publish", text)
+        self.assertIn("remove it rather than taking a side", text)
         self.assertIn("by hand: design/roadmap.yaml", text)
         self.assertIn("by hand: notes.txt", text)
         # The hand-authored file is never touched: its markers

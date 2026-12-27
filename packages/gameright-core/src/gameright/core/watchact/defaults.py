@@ -13,7 +13,7 @@ from .. import (
     watchverdict,
 )
 from ..doclayout import tree_path
-from .paths import BASELINE_CHECKS, CI_WORKFLOW_RELS, CODE_MAP_REL, LEDGER_REL, REGISTRY_SURFACES, SHOT_ARTIFACT_REL, SHOT_SRC_RELS
+from .paths import BASELINE_CHECKS, CI_WORKFLOW_RELS, CODE_MAP_REL, CODE_MAP_ROWS_REL, LEDGER_REL, REGISTRY_SURFACES, SHOT_ARTIFACT_REL, SHOT_SRC_RELS
 from .plan import _refusal_tail
 
 
@@ -144,7 +144,10 @@ def default_sync_map(checkout) -> tuple[int, str | None]:
     rather than pushing past it. A tree with no map
     reconciles trivially: (0, None), no dispatch."""
     root = Path(checkout).expanduser()
-    if not (tree_path(root, CODE_MAP_REL)).is_file():
+    if not (
+        (tree_path(root, CODE_MAP_ROWS_REL)).is_file()
+        or (tree_path(root, CODE_MAP_REL)).is_file()
+    ):
         return 0, None
     cli = platformfact.sibling_program("gameright")
     program = [str(cli)] if cli.exists() else ["gameright"]

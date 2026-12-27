@@ -24,7 +24,13 @@ BASELINE_CHECKS = {
 # command registry by gameright.core.generate. A conflict
 # on one is resolved by regeneration from the merged
 # tree, never adjudicated and never flagged — derived
-# content carries no decisions (issue #731).
+# content carries no decisions (issue #731). Under the
+# publish form (GR #2027) the instances stand
+# unversioned, so a conflict on one cannot form in a
+# tree carrying it; the act's regeneration materializes
+# the instances in its own checkout for its verify read,
+# and its push carries the versioned state only — git's
+# ignore rules enforce the second half.
 REGISTRY_SURFACES = {
     "generated/" + name for name in generate.REGISTRY_FILES
 }
@@ -34,6 +40,13 @@ ENTRY_PREFIX = changelog.UNRELEASED_REL + "/"
 
 
 CODE_MAP_REL = "design/code-map.md"
+
+
+# The code map's authored rows source (GR #2027): where
+# the tree carries the source/render split, the committed
+# file a merge can conflict on is the rows source — the
+# map itself stands unversioned as its render.
+CODE_MAP_ROWS_REL = "design/code-map-rows.md"
 
 
 # The shot protocol artifact (issue #737): the godot-shot
@@ -105,7 +118,7 @@ def _is_registry_surface(path: str) -> bool:
 
 
 def _is_code_map(path: str) -> bool:
-    return path == CODE_MAP_REL
+    return path in (CODE_MAP_REL, CODE_MAP_ROWS_REL)
 
 
 def _is_shot_artifact(path: str) -> bool:

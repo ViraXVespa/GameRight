@@ -48,15 +48,14 @@ class SurfaceDetectionTests(unittest.TestCase, SurfaceDetection_part2):
         # the generator's source alone is the witness. Since
         # issue #1747 the
         # machine-read catalogue (generated/mcp_tools.json) is
-        # an unversioned instance and earns nothing either way:
-        # the surface stands without it, and it alone (an
-        # adopter's tree, a stray generated/ folder) earns
-        # nothing.
-        # Since issue #1811 the generator's committed surfaces
-        # are the catalog and the job index together; detection
-        # still keys on the catalog and the generator's source,
-        # so the index stands in the fixture as furniture —
-        # present in the tree, earning nothing itself.
+        # an unversioned instance and earns nothing either way.
+        # Since GR #2027 the human-read catalog and the job
+        # index stand in the same form — publish-rendered,
+        # unversioned outputs — so no rendered output earns
+        # the surface or is needed for it: the generator's
+        # source alone earns it, and outputs without the
+        # source (an adopter's tree, a stray generated/
+        # folder) earn nothing.
         markers = {
             "generated/catalog.md": "# Command catalog\n",
             "generated/jobs.md": "# Job index\n",
@@ -67,10 +66,10 @@ class SurfaceDetectionTests(unittest.TestCase, SurfaceDetection_part2):
             surfaces, problems = detect_surfaces(Path(root))
         self.assertEqual(problems, [])
         self.assertEqual(surfaces, ["registry"])
-        without_mcp = {
-            k: v for k, v in markers.items() if "mcp_tools" not in k
+        without_outputs = {
+            k: v for k, v in markers.items() if not k.startswith("generated/")
         }
-        with make_tree(without_mcp) as root:
+        with make_tree(without_outputs) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertIn("registry", surfaces)
         # The publish form (GR #2027): the outputs never stand

@@ -22,7 +22,13 @@ system to reconcile the PR itself:
   runs on the landed tree (issue #732): a derived conflict
   contains no disagreement to adjudicate — the
   regeneration is the resolution, and the surfaces are
-  never a content-conflict flag;
+  never a content-conflict flag. Under the publish form
+  (GR #2027) the instances stand unversioned, so this
+  conflict cannot form in a tree carrying it; the
+  regeneration the generated form runs materializes the
+  instances in the act's own checkout for its verify
+  read, and the act's push carries the versioned state
+  only — git's ignore rules enforce the second half;
 - correct the changelog label at landing, through
   #655's landed landing step: the corrections are read
   from the landing step's own plan (``changelogland``),
@@ -35,7 +41,11 @@ system to reconcile the PR itself:
   merged tree — what the sync leaves standing is named
   on the record, and a union the rows' prose cannot
   support is a content conflict, flagged like any
-  other;
+  other. Under the source/render split (GR #2027) the
+  conflict stands on the authored rows source
+  (``design/code-map-rows.md``), the union judges it in
+  the same grammar, and the sync's write is the
+  render's materialization, which no commit carries;
 - re-emit the shot protocol artifact at landing (issue
   #737): the godot-shot package's generated artifact is
   derived content, so a merge conflict on it is taken

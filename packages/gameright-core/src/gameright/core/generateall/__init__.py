@@ -37,14 +37,13 @@ opens:
   the merge driver declares (the same declarations, from
   :func:`mergeregen.surface_generated`: the size baselines,
   the CI workflows) is regenerated over the pulled tree, by
-  its generator, never by hand. The merge-rendered surfaces
+  its generator, never by hand. The publish-rendered surfaces
   (the registry surfaces, the roadmap render, the code-map
   sync, a carried showcase site) stand outside the remake
-  since GR #2027: they render at the merge by
+  since GR #2027: they render at the Pages publish by
   `gameright setup merge-render`, and the remake names them
-  rather than carrying their renders into the branch — the
-  remake's position for those surfaces moved from before
-  the PR to the merge. Each surface renders through the same dispatch
+  rather than carrying their renders into the branch — no
+  branch carries their renders at all. Each surface renders through the same dispatch
   the commit-time hook, the merge resolver and the verify
   read run (:func:`commitrender._render_surface`), and each
   renders twice and must settle — the double-render
@@ -82,8 +81,9 @@ resolver, not this call); a detached head (the pull merges
 into a branch, and a detached tree has none to name); a
 pull whose merge stops on conflicts — the branch-rendered
 ones name the resolver (`gameright setup merge-driver`),
-the merge-rendered ones name the take-a-side form (the
-merge act re-renders them, GR #2027), the rest are a
+the publish-rendered ones name the stale-instance form
+(their copies are removed, never sided; the publish
+renders them, GR #2027), the rest are a
 person's to resolve, the merge is left standing exactly
 as it stopped, and nothing is rendered over a half-merged
 tree. A render that fails, or does not settle,
