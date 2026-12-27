@@ -145,10 +145,14 @@ observed acts cease past the hour while its course
 stands open, in two legs on separate grounds — the
 stall (a start derived, no finish, the last act aged
 past the hour, no named wait explaining the quiet)
-and the never-stood (a row claimed past the hour,
-the feed stating no act for it — a divergence
-pictured as itself, the feed's supply being partial,
-never a death). It is a sibling of
+and the never-stood (a row claimed past the
+observation bound — three of the Monitor's
+whole-root sweeps, GR #2285 — the feed stating no
+act for it: a divergence pictured as itself, the
+feed's supply being partial, never a death; its
+bound is the observation interval's proportion,
+not the silence hour, a seat with no act having
+no silence between movements to weigh). It is a sibling of
 quiet-seat-residue, not a widening: the residue keys
 on the row's reported quiet at the backstop age with
 no ground; this kind keys on the feed's silence at
