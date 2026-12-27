@@ -47,25 +47,55 @@ Derived, on the feed's own ground:
   its current act, as the transcript derivation's newest
   own call states its screen.
 
-Not derived, and the absence is the design's, stated on
-GR #2009's face with its evidence: **started** (this feed
-states no birth and no spawn — a directory's first
-artifact postdates its worker's birth by an unbounded
-gap, and some workers write no artifact ever; a first
-artifact is an activity, not a birth, and carries no
-label, no lineage, no issue reference) and **finished**
-(no completion handoff stands in this feed; the one
-finish-adjacent trace, a child's report file in its
-parent's ``subagent-output/``, stands in a handful of
-directories, only where a report rode a file, with no
-status and no stamp of its own — and a finish read from
-a worker's own report is the reported path, not
-observation; silence-inference is death detection, which
-the design keeps the runtime adapter's, not the
-Monitor's). A worker this derivation observes stands
-``observed`` in the standing view, its current act
-stated, no lifecycle claimed — the read layer's own
-composition for movements without a lifecycle row.
+Derived beside them, on the feed's own ground, since
+GR #2168 — the lifecycle this store states no event
+for, derived and named as derivation (the envelope's
+third provenance, ``derived``, beside ``observed`` and
+``reported``):
+
+- **started** — a worker's first recorded act: the
+  earliest artifact write the reader states for it.
+  This feed states acts, not births — a directory's
+  first artifact postdates its worker's birth by an
+  unbounded gap, and the movement claims the act, not
+  the birth: its stamp is the write's own, its ground
+  stated in its record. It carries no label, no
+  lineage, no issue reference — the feed states none —
+  and a worker the feed never states (a seat that
+  neither backgrounds an exec nor overflows a result,
+  start to end) carries no started here at all: the
+  supply is partial by the feed's nature, as the
+  activity supply already states.
+- **finished** — the design's own death-detection
+  terms (GR #1365's weighing, the domain layer's stale
+  age) applied over the feed: a worker whose last
+  recorded act stands more than the stale age behind
+  the feed's head — the newest write the census
+  states, the record's own head, never the wall
+  clock — shows no sign of life, and derives a finish
+  at its last act's moment, its ground stated in its
+  record. The species of end is not stated: the feed
+  cannot tell a completion from a silence from a
+  lapse, and the movement claims none. A write landing
+  after a derived finish derives a fresh started —
+  the worker stands again — so the record carries the
+  inference and its correction both, named, exactly
+  as the domain's stale mark un-ages on a new
+  movement. Finishes derive on whole-root reads, where
+  the head stands known; a still house ages nothing,
+  by the same construction. The one finish-adjacent
+  trace the feed carries — a child's report file in
+  its parent's ``subagent-output/``, in a handful of
+  directories, with no status and no stamp of its
+  own — stands refused: a finish read from a worker's
+  own report is the reported path, not this
+  derivation's ground.
+
+A worker this derivation observes stands ``observed``
+in the standing view until a lifecycle row stands for
+it; with one, the view reads its lifecycle off the
+newest such row, as it does for the transcript
+derivation's workers.
 
 The wake is GR #1723's settled form: the watchdog
 package's filesystem events as the accelerator (the
@@ -82,6 +112,7 @@ from pathlib import Path
 
 from .envelope import make_event
 from .runtime_source import presence_key
+from .statefold.vocabulary import STALE_AGE_SECONDS
 from .surfacemonitor.digests import _TYPE_ORDER, _screen_digest
 
 __all__ = [
@@ -226,6 +257,28 @@ class AgentFeedReader:
         })
         return mtime
 
+    def census(self):
+        """Each standing agent's first and last stated
+        write stamps, by stat alone: ``{agent: (first,
+        last)}`` over the agent's record files, an agent
+        with no record file absent. The lifecycle
+        derivation's ground where the kept cursor has
+        already consumed a worker's writes — the upgrade
+        stand, a restart over standing ground: the
+        stamps the feed states for the worker, read
+        without consuming a byte of content."""
+        found = {}
+        for agent_dir in self._agent_dirs():
+            stamps = []
+            for _form, path in self._files_of(agent_dir):
+                try:
+                    stamps.append(path.stat().st_mtime)
+                except OSError:
+                    continue
+            if stamps:
+                found[agent_dir.name] = (min(stamps), max(stamps))
+        return found
+
     def read(self, cursor, only=None):
         """The writes standing past the cursor. ``only``,
         where given, is a set of root-relative paths the
@@ -268,17 +321,25 @@ class AgentFeedReader:
 
 class AgentFeedMonitor:
     """The Monitor's derivation over the agents folder
-    (GR #2009): artifact writes in, activity and screen
-    movements out, through any sink carrying
-    ``append(event)`` — the domain sink in the deployment
-    form. The first poll is the silent baseline, as every
-    adapter's is: standing writes mark derived and land
-    nothing; movement is what changes after it. Within
-    one process a movement derives once (the derived keys
+    (GR #2009; the lifecycle since GR #2168): artifact
+    writes in, activity and screen movements out, and
+    the lifecycle the feed states no event for — a
+    started at a worker's first recorded act, a finish
+    derived under the design's death-detection terms —
+    through any sink carrying ``append(event)``, the
+    domain sink in the deployment form. The first poll
+    is the silent baseline, as every adapter's is:
+    standing writes mark derived and land nothing;
+    movement is what changes after it. Within one
+    process a movement derives once (the derived keys
     are the derivation's scaffolding); across processes
     the sink's idempotent landing on the source key is
     the backstop, so a restart re-deriving a standing
-    screen lands it once."""
+    screen lands it once. The lifecycle scaffolding —
+    each worker's first and last stated writes, and
+    the lifecycle derived over them — persists in the
+    kept frontier beside the reader cursor, so a
+    restart resumes it whole."""
 
     name = "agentfeed"
 
@@ -289,7 +350,20 @@ class AgentFeedMonitor:
         self.reader = reader
         self.sub_contacts = dict(sub_contacts or {})
         self.sink = sink
-        self._cursor = cursor
+        self._agents: dict[str, dict] = {}
+        if cursor:
+            cursor = dict(cursor)
+            for agent, state in (cursor.pop("agents", None)
+                                 or {}).items():
+                self._agents[agent] = {
+                    "first": float(state["first"]),
+                    "last": float(state["last"]),
+                    "opened": bool(state.get("opened")),
+                    "finished": bool(state.get("finished")),
+                }
+            self._cursor = cursor or None
+        else:
+            self._cursor = None
         self._baseline = False
         self._derived: set[str] = set()
         self._screens: dict[str, str] = {}
@@ -297,10 +371,18 @@ class AgentFeedMonitor:
     # -- the kept frontier --
 
     def frontier(self):
-        """The reader cursor as this derivation keeps it:
-        the state a process persists beside its deployment
-        and hands back at start."""
-        return self._cursor
+        """The state this derivation keeps: the reader
+        cursor, and beside it the lifecycle scaffolding
+        (each worker's first and last stated writes and
+        the lifecycle derived over them) — the whole of
+        it persisted beside the deployment and handed
+        back at start."""
+        frontier = dict(self._cursor) if self._cursor else {
+            "logs": {}, "outputs": {}}
+        frontier["agents"] = {
+            agent: dict(state)
+            for agent, state in self._agents.items()}
+        return frontier
 
     # -- the derivation --
 
@@ -343,6 +425,137 @@ class AgentFeedMonitor:
             summary=summary,
         )
 
+    # -- the lifecycle scaffolding (GR #2168) --
+
+    def _note_writes(self, writes):
+        """Fold every stated write into the lifecycle
+        scaffolding: a worker's first and last stated
+        writes, kept across cycles. Returns the openings
+        the writes state — ``(agent, stamp, returned)``
+        for a worker whose first write these are, and
+        for a worker standing finished-derived whose
+        write states its return."""
+        openings = []
+        for write in writes:
+            agent, at = write["agent"], write["at"]
+            state = self._agents.get(agent)
+            if state is None:
+                self._agents[agent] = {
+                    "first": at, "last": at,
+                    "opened": False, "finished": False}
+                openings.append((agent, at, False))
+                continue
+            state["first"] = min(state["first"], at)
+            state["last"] = max(state["last"], at)
+            if state["finished"]:
+                state["finished"] = False
+                openings.append((agent, at, True))
+        return openings
+
+    def _seed_census(self):
+        """Widen the scaffolding with the reader's
+        census: the workers whose writes the kept
+        cursor already consumed before this scaffolding
+        stood (the upgrade stand over standing ground)
+        enter with the first and last stamps the feed
+        states for them."""
+        for agent, (first, last) in \
+                self.reader.census().items():
+            state = self._agents.get(agent)
+            if state is None:
+                self._agents[agent] = {
+                    "first": first, "last": last,
+                    "opened": False, "finished": False}
+            else:
+                state["first"] = min(state["first"], first)
+                state["last"] = max(state["last"], last)
+
+    def _head(self):
+        """The feed's head: the newest write the
+        scaffolding states — the record's own latest
+        movement, never the wall clock, as the design's
+        stale age is weighed."""
+        lasts = [s["last"] for s in self._agents.values()]
+        return max(lasts) if lasts else None
+
+    def _mark_baseline_lifecycle(self):
+        """The baseline's lifecycle half: every standing
+        worker's lifecycle marks as it stands — opened,
+        and finished where its silence already passes
+        the stale age behind the head — and none of it
+        lands. Movement is what changes after it."""
+        head = self._head()
+        for state in self._agents.values():
+            state["opened"] = True
+            state["finished"] = bool(
+                head is not None
+                and head - state["last"] > STALE_AGE_SECONDS)
+
+    def _started_event(self, agent: str, stamp: float,
+                       returned: bool, now: float):
+        ground = ("the worker stands again: a write "
+                  "landing after its derived finish"
+                  if returned else
+                  "its first recorded act in the feed")
+        return make_event(
+            "worker.started", occurred_at=stamp,
+            observed_at=now, provenance="derived",
+            source_key=f"runtime:{agent}:started:{stamp:.3f}",
+            source_record={"worker": agent, "state": "running",
+                           "started_at": stamp,
+                           "ground": ground},
+            ingress=self.name,
+            sub_contact=self._desk_of(agent), worker=agent,
+            refs={"issue_ref": "", "parent": ""},
+            summary=f"Worker {agent} started (derived: "
+                    f"{'its return' if returned else 'its first recorded act'})",
+            label="",
+        )
+
+    def _finished_event(self, agent: str, stamp: float,
+                        head: float, now: float):
+        return make_event(
+            "worker.finished", occurred_at=stamp,
+            observed_at=now, provenance="derived",
+            source_key=f"runtime:{agent}:finished:{stamp:.3f}",
+            source_record={
+                "worker": agent, "state": "finished",
+                "finished_at": stamp,
+                "ground": "death detection, the design's "
+                          "terms: no sign of life — the "
+                          "worker's last recorded act "
+                          "stands more than the stale age "
+                          "behind the feed's head",
+                "head_at": head,
+                "stale_age_seconds": STALE_AGE_SECONDS},
+            ingress=self.name,
+            sub_contact=self._desk_of(agent), worker=agent,
+            refs={"issue_ref": "", "proof_ref": "",
+                  "parent": ""},
+            summary=f"Worker {agent} finished (derived: "
+                    f"no sign of life past the stale age)",
+        )
+
+    def _derive_finishes(self, now: float) -> list:
+        """The finishes a whole-root cycle derives: each
+        opened worker, not already finished, whose last
+        stated write stands more than the stale age
+        behind the feed's head. Whole-root reads only —
+        the head stands known there, and nowhere else."""
+        head = self._head()
+        if head is None:
+            return []
+        events = []
+        for agent in sorted(self._agents):
+            state = self._agents[agent]
+            if state["finished"] or not state["opened"]:
+                continue
+            if head - state["last"] > STALE_AGE_SECONDS:
+                state["finished"] = True
+                events.append(self._finished_event(
+                    agent, state["last"], head, now))
+        return events
+
     def poll(self, now: float, only=None) -> list:
         """One derivation cycle: read the feed through its
         reader, and derive the movements that stand new
@@ -352,6 +565,10 @@ class AgentFeedMonitor:
         writes, self._cursor = self.reader.read(self._cursor, only)
         first = not self._baseline
         self._baseline = True
+        openings = self._note_writes(writes)
+        if first and only is None:
+            self._seed_census()
+            self._mark_baseline_lifecycle()
         events = []
         newest: dict[str, dict] = {}
         summaries: dict[str, str] = {}
@@ -369,6 +586,8 @@ class AgentFeedMonitor:
             if current is None or write["at"] >= current["at"]:
                 newest[write["agent"]] = write
         if first:
+            for agent, _stamp, _returned in openings:
+                self._agents[agent]["opened"] = True
             for write in writes:
                 self._screens[write["agent"]] = write["seq"]
             return []
@@ -383,6 +602,12 @@ class AgentFeedMonitor:
             events.append(self._screen_event(
                 agent, write["seq"], write["at"],
                 summaries[write["seq"]], now))
+        for agent, stamp, returned in openings:
+            self._agents[agent]["opened"] = True
+            events.append(self._started_event(
+                agent, stamp, returned, now))
+        if only is None:
+            events.extend(self._derive_finishes(now))
         events.sort(key=lambda e: (e.occurred_at,
                                    _TYPE_ORDER.get(e.type, 9)))
         if self.sink is not None:
