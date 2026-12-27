@@ -1,0 +1,19 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "state/prove-firing-record.md"
+  },
+  "entry": {
+    "path": "state/prove-firing-record.md",
+    "bytes": 112691,
+    "raises": [
+      {
+        "from": null,
+        "to": 112691,
+        "reason": "Bank guides growth from the Grok Bot driver design page and self-setup doc updates (GR #2250)",
+        "issue": "#2250"
+      }
+    ]
+  }
+}

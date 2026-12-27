@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainconsume/disposal.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainconsume/disposal.py",
+    "bytes": 15618,
+    "raises": [
+      {
+        "from": null,
+        "to": 15698,
+        "reason": "Bank file-cap growth standing on origin/main plus the Grok Bot driver files (GR #2250)",
+        "issue": "#2250"
+      }
+    ]
+  }
+}

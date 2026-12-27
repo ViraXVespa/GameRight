@@ -138,6 +138,14 @@ LATE: dict[str, Entry] = {
     "signal emit": _down(
         "The signal emit surface", "its append to the emissions file"
     ),
+    "signal grok-bot-setup": _down(
+        "The signal grok-bot-setup surface",
+        "its HMAC secret file and setup bundle writes",
+    ),
+    "signal observe": _down(
+        "The signal observe surface",
+        "its observation POST to the domain serve",
+    ),
     "signal populate": _down(
         "The signal populate surface",
         "its corpus pull's writes to the domain tables",

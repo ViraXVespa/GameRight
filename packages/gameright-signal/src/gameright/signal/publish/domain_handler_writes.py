@@ -32,7 +32,42 @@ class DomainHandlerWrites:
             except (ValueError, TypeError):
                 self._send(400, {"error": "the body must be a JSON object with an ids list"})
                 return
-            self._send(200, {"marked": self.__class__._serve.domain.ack_deliveries(ids)})
+            desk = str(data.get("desk") or "").strip() or None
+            if desk:
+                marked = self.__class__._serve.domain.ack_deliveries(ids, desk=desk)
+            else:
+                marked = self.__class__._serve.domain.ack_deliveries(ids)
+            self._send(200, {"marked": marked})
+            return
+        if self.path == "/observations":
+            agent = self._agent()
+            if agent is None:
+                self._send(401, {"error": "a valid per-agent publish token is required"})
+                return
+            try:
+                data = json.loads(self._body() or b"{}")
+            except ValueError:
+                self._send(400, {"error": "the body must be valid JSON"})
+                return
+            if isinstance(data, list):
+                items = data
+            elif isinstance(data, dict) and "observations" in data:
+                items = data["observations"]
+            elif isinstance(data, dict):
+                items = [data]
+            else:
+                self._send(400, {"error": "the body must be a JSON object or list"})
+                return
+            try:
+                result = self.__class__._serve.domain.write_observations(
+                    items, default_desk=agent)
+            except ValueError as exc:
+                self._send(400, {"error": str(exc)})
+                return
+            except Exception as exc:
+                self._send(503, {"error": f"the domain observation write failed: {exc}"})
+                return
+            self._send(202, result)
             return
         if self.path == "/events":
             agent = self._agent()

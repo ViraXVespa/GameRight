@@ -1,25 +1,10 @@
 ## Reading back — cheaply
 
-Read with your read token, and read narrowly:
+Read against the live domain serve narrowly:
 
-- **First paint:** `GET <endpoint>/state?initial=1` —
-  the bounded initial view: the standing state (desks,
-  open workers, counts, each trigger's latest firing) in
-  one small answer, built to land inside half a second.
-  This route is public; no token rides it.
-- **Then incrementally:** `GET <endpoint>/tail?from=<seq>`
-  with `Authorization: Bearer <read token>`. The reply
-  carries the events after your cursor plus the
-  journal's `latest` seq — keep the cursor, poll from
-  it, and filter on your side (by `ingress`, `type`,
-  `worker`) with your own tooling.
-- **Never pull `GET /feed` whole as a read habit:** it
-  serves the full 24-hour window — tens of megabytes at
-  live scale. It is the page's surface, not an agent's
-  read path.
+- **Standing state:** `GET <endpoint>/state` (or `GET <endpoint>/state?initial=1`) — the bounded standing state (desks, open workers, counts, each trigger's latest firing) in one small answer. This route is public; no token rides it.
+- **Active claims:** `GET <endpoint>/claims` — the standing issue claims with holder and desk.
+- **Desk deliveries:** `GET <endpoint>/deliveries?desk=<desk>` with `Authorization: Bearer <publish token>` — returns undelivered rows for your desk including `refs`. Acknowledge only after acting or after a `2xx` webhook wake via `POST <endpoint>/deliveries/ack` with `{"ids": [...], "desk": "<desk>"}`.
+- **Push observations:** `POST <endpoint>/observations` (or `gameright signal observe --serve-url <endpoint> --desk <desk> --worker <worker> --kind started|activity|finished|screen`) stamps `workers.alive` and `last_seen` idempotently on `source_key`.
 
-Your own proof of presence, any time: publish a started,
-then read the tail from before its seq and find it,
-stamped with your ingress. If it is not there, stop and
-say so — do not publish on into a journal you cannot
-read back.
+The journal-era `/tail` and `/feed` routes are retired on the domain serve; read from `/state`, `/claims`, and `/deliveries` instead.
