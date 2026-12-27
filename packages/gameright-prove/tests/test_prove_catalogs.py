@@ -87,20 +87,34 @@ class CatalogsTests(unittest.TestCase):
             found.lines,
         )
 
-    def test_absent_jobs_index_fails_once(self):
+    def test_absent_jobs_index_is_a_merge_render_note(self):
+        # GR #2027: the index renders at the merge, so its
+        # absence in a change is a note naming the merge act
+        # — never a failure, and never a per-command cascade.
         (self.root / "generated" / generate.JOBS_FILE).unlink()
         found = catalogs_check(self.root, self.registry)
-        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.status, "PASS", found.lines)
         absent = [
             line for line in found.lines if "jobs index is absent" in line
         ]
         self.assertEqual(len(absent), 1, found.lines)
+        self.assertIn("renders it at the merge", absent[0])
         self.assertFalse(
             any("carries no row" in line for line in found.lines),
             found.lines,
         )
+        self.assertFalse(
+            any(line.startswith("FAIL") for line in found.lines),
+            found.lines,
+        )
 
-    def test_row_naming_no_command_fails(self):
+    def test_row_naming_no_command_notes_the_index(self):
+        # The index's disagreement with the registry is the
+        # merge act's read-back to settle, so it stands as a
+        # note; the failure that stands here is the authored
+        # one — the bogus row's own backticked reference names
+        # no registered command, and the reference scan reads
+        # the index as a document like any other.
         path = self.root / "generated" / generate.JOBS_FILE
         path.write_text(
             path.read_text(encoding="utf-8")
@@ -108,14 +122,24 @@ class CatalogsTests(unittest.TestCase):
             encoding="utf-8",
         )
         found = catalogs_check(self.root, self.registry)
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "FAIL", found.lines)
         self.assertTrue(
-            any("names no command: gameright look nosuch" in line
+            any("disagrees with the registry" in line
+                and "renders at the merge" in line
                 for line in found.lines),
             found.lines,
         )
+        self.assertTrue(
+            any("`gameright look nosuch` is not a registered command" in line
+                for line in found.lines),
+            found.lines,
+        )
+        self.assertFalse(
+            any("names no command:" in line for line in found.lines),
+            found.lines,
+        )
 
-    def test_command_with_no_index_row_fails(self):
+    def test_command_with_no_index_row_is_a_merge_render_note(self):
         path = self.root / "generated" / generate.JOBS_FILE
         kept = "\n".join(
             line for line in path.read_text(encoding="utf-8").splitlines()
@@ -123,10 +147,15 @@ class CatalogsTests(unittest.TestCase):
         ) + "\n"
         path.write_text(kept, encoding="utf-8")
         found = catalogs_check(self.root, self.registry)
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "PASS", found.lines)
         self.assertTrue(
-            any("no row for gameright setup about" in line
+            any("disagrees with the registry" in line
+                and "renders at the merge" in line
                 for line in found.lines),
+            found.lines,
+        )
+        self.assertFalse(
+            any(line.startswith("FAIL") for line in found.lines),
             found.lines,
         )
 

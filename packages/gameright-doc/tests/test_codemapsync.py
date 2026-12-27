@@ -109,6 +109,64 @@ class ReconcileTests(SrcTreeCase):
         self.assertEqual(self.map_text(), before)
 
 
+class DoubledRowTests(SyncCase):
+    """The doubling specimen (DD #2882, GR #2027): a textual
+    merge of two branches that each re-rendered the map can
+    keep both copies of one row — the same system, the same
+    live cell, twice. The copies are one row, not two
+    decisions: the derivation collapses them before it
+    reconciles, so the re-render reads single. Two rows that
+    share a system but carry different cells are decisions
+    and stand untouched."""
+
+    ALPHA_ROW = (
+        "| Alpha | `scripts/alpha.gd` + `alpha_hud.gd`, "
+        "`scripts/alpha_util.gd`; folder `scripts/alpha/` |\n"
+    )
+
+    def test_a_doubled_row_collapses_and_reads_single(self):
+        make_tree(
+            self.root,
+            map_text=MAP.replace(self.ALPHA_ROW, self.ALPHA_ROW + self.ALPHA_ROW),
+        )
+        found = build_sync(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["deduped"], 1)
+        self.assertEqual(found.fields["duplicate"], 0)
+        self.assertTrue(
+            any(line.startswith("collapsed: Alpha") for line in found.lines),
+            found.lines,
+        )
+        self.assertEqual(self.map_text().count("| Alpha |"), 1)
+        check = build_check(self.root)
+        self.assertEqual(check.status, "PASS")
+
+    def test_the_collapse_settles(self):
+        make_tree(
+            self.root,
+            map_text=MAP.replace(self.ALPHA_ROW, self.ALPHA_ROW + self.ALPHA_ROW),
+        )
+        build_sync(self.root)
+        second = build_sync(self.root)
+        self.assertEqual(second.status, "PASS", second.lines)
+        self.assertEqual(second.fields["deduped"], 0)
+        self.assertEqual(second.fields["changed"], 0)
+
+    def test_same_system_different_cells_are_not_collapsed(self):
+        make_tree(
+            self.root,
+            map_text=MAP.replace(
+                "| Gamma | No live files. |",
+                "| Alpha | also `scripts/alpha.gd` |",
+            ),
+        )
+        before = self.map_text()
+        found = build_sync(self.root)
+        self.assertEqual(found.fields["deduped"], 0)
+        self.assertEqual(found.fields["duplicate"], 1)
+        self.assertEqual(self.map_text(), before)
+
+
 class StandingTests(SyncCase):
     def test_file_in_a_folder_two_rows_claim_stands(self):
         make_tree(self.root)
