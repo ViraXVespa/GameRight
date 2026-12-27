@@ -187,9 +187,14 @@ class AgentFeedSinkTests(_Root):
         mon.poll(T0 + 1)
         _append(path, "two\n", T0 + 2)
         mon.poll(T0 + 3)
-        kinds = [row[1] for row in db.rows]
+        # The landing's writes carry the liveness
+        # stamp beside the observation rows since
+        # GR #2239; the specimen reads the rows
+        # among them (the eight-field inserts).
+        landed = [row for row in db.rows if len(row) == 8]
+        kinds = [row[1] for row in landed]
         self.assertEqual(kinds, ["activity", "screen"])
-        worker, _, summary = db.rows[0][0], db.rows[0][1], db.rows[0][2]
+        worker, _, summary = landed[0][0], landed[0][1], landed[0][2]
         self.assertEqual(worker, AGENT)
         self.assertEqual(summary, "muse.exec: two")
 

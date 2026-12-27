@@ -208,6 +208,17 @@ LEFT JOIN LATERAL (
         # relay's desk membership): those derivations
         # name finished rows for standing facts, and
         # are not the current set.
+        #
+        # The row's liveness stamp (GR #2239) rides
+        # the reported branch from the row itself;
+        # the observed branch states it null — its
+        # workers stand without a row, and where a
+        # row stands the reported branch carries the
+        # name. Since the Monitor's sink stands a row
+        # up at a worker's first landed movement, the
+        # observed branch's remaining population is
+        # the movements landed before the stamp stood
+        # and the names the two paths key differently.
         "standing_current_workers",
         """CREATE OR REPLACE VIEW standing_current_workers AS
 SELECT w.id, w.name, w.kind, w.standing, w.current_item,
@@ -218,7 +229,8 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        (so.worker IS NOT NULL) AS observed,
        so.state AS surface_state,
        so.current_act AS current_act,
-       so.current_act_at AS current_act_at
+       so.current_act_at AS current_act_at,
+       w.alive, w.last_seen
 FROM standing_workers w
 LEFT JOIN standing_surface_observations so
   ON so.worker = w.name
@@ -229,7 +241,8 @@ SELECT NULL, so.worker, '', 'open',
        d.id, d.name,
        NULL, false, NULL, false, NULL,
        so.last_movement_at, NULL, NULL,
-       true, so.state, so.current_act, so.current_act_at
+       true, so.state, so.current_act, so.current_act_at,
+       NULL, NULL
 FROM standing_surface_observations so
 LEFT JOIN workers d
   ON d.name = so.desk AND d.kind = 'desk'
