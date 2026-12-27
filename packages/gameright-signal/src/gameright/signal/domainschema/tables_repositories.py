@@ -14,6 +14,37 @@ _TABLES_PART_0 = (
         "twin": False,
     },
     {
+        # A push's own row (GR #2138): one row per push
+        # — the event itself, beside the effects it
+        # lands (the documents trigger's landings, the
+        # pull-request and check writes its commits
+        # occasion). The row carries the delivery's
+        # stated facts only: the ref, the heads it
+        # moved between, the pusher, the commit count,
+        # the forced flag, the landing's moment. Its
+        # natural key is (repository, ref, after-head),
+        # so a redelivered push updates in place or
+        # no-ops. No twin: a push is a record that
+        # stands as written, in the relay entries' form
+        # — its history is its own row. A branch
+        # deletion's after-head is the platform's zero
+        # sha, stated as delivered.
+        "name": "pushes",
+        "columns": (
+            ("id", _IDENTITY),
+            ("repository_id", "BIGINT NOT NULL REFERENCES repositories(id)"),
+            ("ref", "TEXT NOT NULL"),
+            ("before_sha", "TEXT NOT NULL DEFAULT ''"),
+            ("after_sha", "TEXT NOT NULL"),
+            ("pusher", "TEXT NOT NULL DEFAULT ''"),
+            ("commit_count", "INTEGER NOT NULL DEFAULT 0"),
+            ("forced", "BOOLEAN NOT NULL DEFAULT FALSE"),
+            ("landed_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+        ),
+        "constraints": ("UNIQUE (repository_id, ref, after_sha)",),
+        "twin": False,
+    },
+    {
         "name": "workers",
         "columns": (
             ("id", _IDENTITY),

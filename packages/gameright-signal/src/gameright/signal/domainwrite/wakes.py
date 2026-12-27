@@ -88,6 +88,84 @@ class WakeWrites:
         self._note_wake(wake_id, f"{repo}#{number}")
         return ["wake.outside-pr"]
 
+    def _wake_principal_comment(self, config, payload, repo,
+                                issue_id) -> list[str]:
+        """The wake surface's principal-comment class
+        (GR #2138): a comment landing by the deployment's
+        declared principal — the one comment class the
+        design carries as first-class (the journal
+        design's §5 #19 named it beside
+        ``comment.created`` itself, from the same
+        ``principal_login`` the derivation reads) —
+        lands its wake row in the comment write's own
+        transaction. The row is a record of the landing,
+        never state: this layer holds no comments table
+        and the row derives no routing. Only a creation
+        lands it; an edit is the landing's amendment,
+        not a second landing. A redelivered creation
+        finds its row standing — judged on the comment's
+        own id, the landing's natural key — and lands no
+        second."""
+        if str(payload.get("action", "")) != "created":
+            return []
+        principal = str(getattr(config, "principal_login", "") or "")
+        comment = payload.get("comment") or {}
+        author = str((comment.get("user") or {}).get("login") or "")
+        if not principal or author != principal:
+            return []
+        comment_id = comment.get("id")
+        if comment_id is not None:
+            standing = self.db.execute(
+                "SELECT id FROM wake_entries WHERE kind = %s"
+                " AND issue_id = %s"
+                " AND refs ->> 'comment_id' = %s",
+                (domainwake.KIND_PRINCIPAL_COMMENT, issue_id,
+                 str(comment_id)),
+            ).fetchone()
+            if standing is not None:
+                return []
+        issue = payload.get("issue") or {}
+        number = int(issue.get("number") or 0)
+        wake_id = domainwake.record_wake(
+            self.db, domainwake.KIND_PRINCIPAL_COMMENT,
+            f"{repo}#{number} — a comment landed by {author}",
+            issue_id=issue_id,
+            refs={"repo": repo, "number": number,
+                  "author": author,
+                  "comment_id": comment_id,
+                  "url": str(comment.get("html_url") or ""),
+                  "surface": "github issue_comment created"})
+        self._note_wake(wake_id, f"{repo}#{number}")
+        return ["wake.principal-comment"]
+
+    def _wake_claim_refused(self, repo, issue_id, number, holder,
+                            standing_holder, judgment,
+                            surface) -> list[str]:
+        """The wake surface's claim-refused class
+        (GR #2138): a claim judgment the writer refuses
+        — a take against another's live hold, a release
+        by a non-holder, a take naming no holder —
+        leaves its record in the occasioning write's
+        transaction: the attempt standing in the record
+        as the attempt it was (GR #1729's form, whose
+        journal append this layer does not keep), for
+        the desk that must act on the refusal to read.
+        A successful movement writes no row: the claim
+        columns and the claims-channel notice are its
+        record, in the receipts rule's shape."""
+        wake_id = domainwake.record_wake(
+            self.db, domainwake.KIND_CLAIM_REFUSED,
+            f"{repo}#{number} — claim {judgment}:"
+            f" {holder or 'an unnamed holder'}",
+            issue_id=issue_id,
+            refs={"repo": repo, "number": number,
+                  "holder": holder,
+                  "standing_holder": standing_holder,
+                  "judgment": judgment,
+                  "surface": surface})
+        self._note_wake(wake_id, f"{repo}#{number}")
+        return ["wake.claim-refused"]
+
     def _gh_issue_dependencies(self, config, payload,
                                observed_at) -> list[str]:
         action = str(payload.get("action", ""))

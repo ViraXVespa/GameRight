@@ -23,7 +23,7 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "sanitized_texts", "deliveries",
                 "reconciler_corrections", "relay_entries",
                 "wake_entries", "assignment_shadow",
-                "surface_observations",
+                "surface_observations", "pushes",
             },
         )
 

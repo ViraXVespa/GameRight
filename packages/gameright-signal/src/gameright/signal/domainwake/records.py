@@ -28,6 +28,29 @@ KIND_GROUPING_DISCHARGED = "grouping-discharged"
 KIND_STANDING_CONDITION = "standing-condition"
 
 
+#: A comment landing by the deployment's declared
+#: principal (GR #2138): the one comment class the
+#: design carries as first-class — the journal
+#: design's §5 #19 named it beside ``comment.created``
+#: itself — landing in this layer as an occasion row,
+#: never as state: the layer holds no comments table,
+#: and the row derives no routing. Written by the
+#: GitHub ingress (``domainwrite``).
+KIND_PRINCIPAL_COMMENT = "principal-comment"
+
+
+#: A claim judgment refused (GR #2138): a take
+#: against another's live hold, a release by a
+#: non-holder, a take naming no holder — the
+#: attempt standing in the record as the attempt it
+#: was (GR #1729's form, whose journal append this
+#: layer does not keep), where a successful movement
+#: leaves only the claim columns and its claims-
+#: channel notice. Written by the GitHub ingress
+#: (``domainwrite``).
+KIND_CLAIM_REFUSED = "claim-refused"
+
+
 KINDS = (
     KIND_BLOCKER_CARD,
     KIND_OUTSIDE_PR,
@@ -35,6 +58,8 @@ KINDS = (
     KIND_SEAT_UNREFILLED,
     KIND_GROUPING_DISCHARGED,
     KIND_STANDING_CONDITION,
+    KIND_PRINCIPAL_COMMENT,
+    KIND_CLAIM_REFUSED,
 )
 
 

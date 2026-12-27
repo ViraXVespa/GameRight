@@ -115,7 +115,8 @@ _TABLES_PART_3 = (
             "CONSTRAINT wake_entries_kind_check"
             " CHECK (kind IN ('blocker-card', 'outside-pr',"
             " 'worker-stopped', 'seat-unrefilled',"
-            " 'grouping-discharged', 'standing-condition'))",
+            " 'grouping-discharged', 'standing-condition',"
+            " 'principal-comment', 'claim-refused'))",
             "CONSTRAINT wake_entries_object_check"
             " CHECK (num_nonnulls(issue_id, pull_request_id,"
             " worker_id) = 1 OR (kind = 'standing-condition'"

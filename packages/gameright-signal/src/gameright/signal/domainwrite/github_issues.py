@@ -24,6 +24,18 @@ from __future__ import annotations
   so the label form's claim has no domain landing —
   claims on such boards arrive through the assignment
   act, GR #1766, which names its holder by construction.)
+  Two occasion records stand beside the claim movement
+  (GR #2138), neither of them state: a comment landing
+  by the deployment's declared principal — the one
+  comment class the design carries as first-class —
+  lands a ``principal-comment`` wake row in the same
+  transaction, a record of the landing that derives no
+  routing; and a claim judgment the writer refuses (a
+  take against another's live hold, a release by a
+  non-holder, a take naming no holder) lands a
+  ``claim-refused`` wake row in the occasioning
+  transaction, the attempt standing in the record as
+  the attempt it was.
 """
 from datetime import datetime, timezone
 from ..conventions import parse_claim
@@ -89,6 +101,8 @@ class GitHubIssuesWrites:
         self._note("issues", issue_id, f"{repo}#{issue['number']}")
         writes.extend(self._gh_claims(config, "issue_comment", payload,
                                       repo, repo_id, issue_id, observed_at))
+        writes.extend(self._wake_principal_comment(
+            config, payload, repo, issue_id))
         return writes
 
     def _gh_claims(self, config, event_name, payload, repo, repo_id,
@@ -116,23 +130,33 @@ class GitHubIssuesWrites:
             if event.type not in ("claim.taken", "claim.released"):
                 continue
             author = str((event.refs or {}).get("author", ""))
+            number = int((event.refs or {}).get("issue", 0))
             if not author:
+                # A take naming no holder moves nothing,
+                # and the attempt stands in the record as
+                # the attempt it was (GR #2138).
                 writes.append("claim.no_holder_named")
+                writes.extend(self._wake_claim_refused(
+                    repo, issue_id, number, "", None,
+                    "take-no-holder-named",
+                    f"github {event_name}"))
                 continue
             holder = record.claimant if (
                 event.type == "claim.taken" and record is not None
                 and record.claimant) else author
-            number = int((event.refs or {}).get("issue", 0))
             at = float(event.occurred_at or 0.0)
             if event.type == "claim.taken":
-                writes.append(self._claim_take(
-                    repo, issue_id, number, holder, at))
+                writes.extend(self._claim_take(
+                    repo, issue_id, number, holder, at,
+                    f"github {event_name}"))
             else:
-                writes.append(self._claim_release(
-                    repo, issue_id, number, holder, at))
+                writes.extend(self._claim_release(
+                    repo, issue_id, number, holder, at,
+                    f"github {event_name}"))
         return writes
 
-    def _claim_take(self, repo, issue_id, number, holder, at) -> str:
+    def _claim_take(self, repo, issue_id, number, holder, at,
+                    surface) -> list[str]:
         worker_id = ensure_worker(self.db, holder)
         stamp = _ts(at) if at else datetime.now(timezone.utc)
         changed = self.db.execute(
@@ -143,7 +167,7 @@ class GitHubIssuesWrites:
         if changed:
             self._note("issues", issue_id, f"{repo}#{number}")
             self._note_claim(repo, number, holder, "taken", at)
-            return "claim.taken"
+            return ["claim.taken"]
         row = self.db.execute(
             "SELECT claimed_by FROM issues WHERE id = %s", (issue_id,)
         ).fetchone()
@@ -155,12 +179,24 @@ class GitHubIssuesWrites:
                 (stamp, issue_id),
             )
             self._note_claim(repo, number, holder, "taken", at)
-            return "claim.taken"
+            return ["claim.taken"]
         # A take against another's live hold changes zero
-        # rows: the first live hold stands.
-        return "claim.take_held_by_another"
+        # rows: the first live hold stands — and the
+        # refusal leaves its record in this transaction
+        # (GR #2138), naming the holder whose hold stood.
+        standing_holder = None
+        if row is not None and row[0] is not None:
+            named = self.db.execute(
+                "SELECT name FROM workers WHERE id = %s",
+                (int(row[0]),),
+            ).fetchone()
+            standing_holder = str(named[0]) if named else None
+        return ["claim.take_held_by_another", *self._wake_claim_refused(
+            repo, issue_id, number, holder, standing_holder,
+            "take-held-by-another", surface)]
 
-    def _claim_release(self, repo, issue_id, number, holder, at) -> str:
+    def _claim_release(self, repo, issue_id, number, holder, at,
+                       surface) -> list[str]:
         worker_id = ensure_worker(self.db, holder)
         changed = self.db.execute(
             "UPDATE issues SET claimed_by = NULL, claimed_at = NULL"
@@ -170,10 +206,24 @@ class GitHubIssuesWrites:
         if changed:
             self._note("issues", issue_id, f"{repo}#{number}")
             self._note_claim(repo, number, holder, "released", at)
-            return "claim.released"
+            return ["claim.released"]
         # A release by a worker who does not hold the
-        # issue changes nothing.
-        return "claim.release_not_holder"
+        # issue changes nothing — and the refusal leaves
+        # its record in this transaction (GR #2138),
+        # naming the standing holder where one stands.
+        standing_holder = None
+        row = self.db.execute(
+            "SELECT claimed_by FROM issues WHERE id = %s", (issue_id,)
+        ).fetchone()
+        if row is not None and row[0] is not None:
+            named = self.db.execute(
+                "SELECT name FROM workers WHERE id = %s",
+                (int(row[0]),),
+            ).fetchone()
+            standing_holder = str(named[0]) if named else None
+        return ["claim.release_not_holder", *self._wake_claim_refused(
+            repo, issue_id, number, holder, standing_holder,
+            "release-not-holder", surface)]
 
     def _gh_sub_issues(self, config, payload, observed_at) -> list[str]:
         action = str(payload.get("action", ""))

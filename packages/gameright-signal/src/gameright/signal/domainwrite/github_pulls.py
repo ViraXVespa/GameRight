@@ -155,6 +155,46 @@ class GitHubPullWrites:
             writes.append("pull_request.checks")
         return writes
 
+    def _record_push(self, payload, repo, repo_id) -> list[str]:
+        """A push's own row (GR #2138): the event itself,
+        beside the effects it lands — one row per push,
+        carrying the delivery's stated facts (the ref,
+        the heads it moved between, the pusher, the
+        commit count, the forced flag), keyed on its
+        natural key (repository, ref, after-head) so a
+        redelivered push updates in place or no-ops. The
+        row stands in the delivery's transaction, ahead
+        of the documents leg, and shares its fate: a
+        refused delivery rolls the whole act back, row
+        with it, and the refusal's receipt stands as the
+        trigger fire."""
+        ref = str(payload.get("ref") or "")
+        after = str(payload.get("after") or "")
+        if not ref or not after:
+            return []  # a delivery stating neither a ref
+            # nor a head states no push this layer can key
+        pusher = str((payload.get("sender") or {}).get("login")
+                     or (payload.get("pusher") or {}).get("name")
+                     or "")
+        commits = payload.get("commits") or []
+        row = self.db.execute(
+            "INSERT INTO pushes"
+            " (repository_id, ref, before_sha, after_sha,"
+            " pusher, commit_count, forced)"
+            " VALUES (%s, %s, %s, %s, %s, %s, %s)"
+            " ON CONFLICT (repository_id, ref, after_sha)"
+            " DO UPDATE SET before_sha = EXCLUDED.before_sha,"
+            " pusher = EXCLUDED.pusher,"
+            " commit_count = EXCLUDED.commit_count,"
+            " forced = EXCLUDED.forced"
+            " RETURNING id",
+            (repo_id, ref, str(payload.get("before") or ""),
+             after, pusher, len(commits),
+             bool(payload.get("forced"))),
+        ).fetchone()
+        self._note("pushes", int(row[0]), f"{repo}:{ref}")
+        return ["push.recorded"]
+
     def _gh_push(self, config, payload, observed_at) -> list[str]:
         """A push delivery's design documents (GR #1883):
         the standing trigger for the documents' currency.
@@ -172,13 +212,14 @@ class GitHubPullWrites:
         document's row leaves the table, the read's
         absent form. A push moving no design document,
         or to a ref other than the default branch, writes
-        nothing."""
+        no document — and every push writes its own row
+        first (GR #2138)."""
+        repo, repo_id = self._gh_repo_id(payload)
+        writes: list[str] = self._record_push(payload, repo, repo_id)
         landed, removed = design_paths_changed(payload)
         if not landed and not removed:
-            return []
-        repo, repo_id = self._gh_repo_id(payload)
+            return writes
         handed = payload.get("documents") or {}
-        writes: list[str] = []
         for path in landed:
             form = handed.get(path)
             if isinstance(form, dict) and form.get("removed"):
