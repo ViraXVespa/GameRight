@@ -42,7 +42,10 @@ standing-condition wake once per instance:
 heavy-job-overrun, census-disagreement,
 quiet-seat-residue (the slice's choice, GR
 #1945–#1947) — and stale-course (GR #1976), fired
-to its standing consumer, the course. **Corrected by the
+to its standing consumer, the course — and
+systemic-red (GR #2201), fired to the owning desk
+and escalated to main past its bound, in the tiers
+stated below. **Corrected by the
 pass**, no wake — the machinery is the response:
 unclosed-end (the fifth correction, GR #1951) and
 the finished forms of stale-claim, orphaned-job,
@@ -148,6 +151,45 @@ merge-up, regeneration, and bank unattended now, so
 the class is the course's to cure or escalate — and
 no branch for it stands in the view; the retirement
 is recorded on its card.
+
+A later slice points the same noticing at the board
+itself (GR #2201): `systemic-red`, the same failing
+check set standing settled on three or more open
+pull requests of one repository at once. The
+derivation reads the rows alone, in the verdict's
+own terms — per open request, the standing head's
+check facts judged as `pr_verdict` judges them; the
+failing set is the completed facts outside the green
+set — and no log text stands anywhere in it: the
+signature is the failing check-name set, the finest
+the layer carries. A pull request's board runs the
+merge result against the base, so a red standing on
+the base reddens every open board with the same set
+on different heads; the layer holds no main subject
+(no row carries main's own runs), so the shared set
+is a red main's observable shape in the layer, and
+three is its threshold — two boards sharing a set is
+a coincidence the house produces innocently, three
+identical sets on three heads name the board, not
+any one change. Its tiers generalise the flag-stop
+pattern: the owning desk in the act (the firing
+pass's wake, routed by the member pull request its
+row keys on); main as the escalation, fired by the
+pass as a second wake for the same instance —
+carrying its escalation in its refs, which the wake
+panel routes to main — when the red stands
+uncleared past the standing hour, the wake fabric's
+own unclaimed bound, uncleared read on the
+condition's standing rather than on the desk wake's
+paperwork; and the Author as the third step, a
+decision main carries when the escalation itself
+stands unanswered — stated here as the form's third
+step, not fired by the pass. The specimen stands on
+the card: the night of 2026-12-27, five open boards
+settled red on {prove, tests} from one landing debt
+on main, priced by the Author's screenshot and a
+hand log read — two hands performing a condition
+this kind now performs.
 
 "No sign of life" is the read layer's aged standing,
 stated on the worker's own row: a worker's last
