@@ -123,7 +123,9 @@ def main(
     # An over-budget body is stored whole in the output store under
     # the log root (issue #744): the caller is served the head, the
     # verdict lines and the tail, and pages the whole by the note's
-    # handle (`gameright look output`).
+    # handle (`gameright look output`). A whole-body command
+    # (contract.WHOLE_BODY_COMMANDS, issue #2126) is served whole
+    # instead — its body is the deliverable, not a report on one.
     store = outputstore.OutputStore(root / outputstore.STORE_DIRNAME)
 
     # The handler runs through the judging-installs gate
@@ -136,6 +138,8 @@ def main(
         ctx = Context(command, args, out, registry)
         return judge.dispatch(command, handler, ctx)
 
-    if command.id == "slice.expand" and getattr(args, "all", False):
-        return contract.run(body, stream=stream, store=store, label=command.id, max_lines=100_000, max_bytes=2_000_000)
+    if command.id in contract.WHOLE_BODY_COMMANDS and (
+        command.id != "slice expand" or getattr(args, "all", False)
+    ):
+        return contract.run(body, stream=stream, store=store, label=command.id, max_lines=contract.WHOLE_BODY_MAX_LINES, max_bytes=contract.WHOLE_BODY_MAX_BYTES)
     return contract.run(body, stream=stream, store=store, label=command.id)

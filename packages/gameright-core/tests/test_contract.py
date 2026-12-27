@@ -33,6 +33,33 @@ class ResultLineTests(unittest.TestCase):
         self.assertEqual(contract.EXIT_USAGE, 2)
 
 
+class WholeBodyTests(unittest.TestCase):
+    def test_whole_body_commands_named_in_the_ids_own_form(self):
+        # Issue #2126: the set both dispatchers read, in the
+        # space form Command.id carries — the dot form the old
+        # slice exemption compared never matched an id, so the
+        # exemption stood dead.
+        self.assertEqual(
+            contract.WHOLE_BODY_COMMANDS,
+            frozenset({"slice expand", "prove prove", "prove re-gate"}),
+        )
+
+    def test_whole_body_budget_serves_an_over_budget_body_whole(self):
+        stream = io.StringIO()
+        reporter = contract.Reporter(
+            stream,
+            max_lines=contract.WHOLE_BODY_MAX_LINES,
+            max_bytes=contract.WHOLE_BODY_MAX_BYTES,
+        )
+        for i in range(60):
+            reporter.line(f"line {i}")
+        code = reporter.finish("INFO")
+        self.assertEqual(code, 0)
+        lines = stream.getvalue().splitlines()
+        self.assertEqual(len(lines), 61)
+        self.assertEqual(lines[-1], "RESULT INFO")
+
+
 class BudgetTests(unittest.TestCase):
     def test_under_budget_prints_everything_then_result(self):
         stream = io.StringIO()

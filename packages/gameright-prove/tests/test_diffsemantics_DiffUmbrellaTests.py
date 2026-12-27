@@ -40,7 +40,11 @@ class DiffUmbrellaTests(DiffRepoTests):
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields.get("failed_classes"), ["drift"])
         self.assertTrue(
-            any("check diff-drift: FAIL (drift)" in line for line in found.lines),
+            any(
+                "check diff-drift: FAIL (drift, 1 finding(s))"
+                in line
+                for line in found.lines
+            ),
             found.lines,
         )
 
@@ -87,6 +91,86 @@ class DiffUmbrellaTests(DiffRepoTests):
         found = prove_diff(self.root, timeout=60)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields.get("error"), "prove-rules-unusable")
+
+    def _many_drift_repo(self, count: int) -> None:
+        write(
+            self.root,
+            "lib_mod.py",
+            "def helper_token():\n    return 1\n\n\ndef keep_me():\n    return 2\n",
+        )
+        for i in range(count):
+            write(
+                self.root,
+                f"user_{i:02d}.py",
+                "import lib_mod\n\n\nVALUE = lib_mod.helper_token()\n",
+            )
+        self.commit()
+        write(self.root, "lib_mod.py", "def keep_me():\n    return 2\n")
+
+    def test_verdict_line_states_the_findings_count(self):
+        # Issue #2126: the total stands on the verdict line — the
+        # line every render of the umbrella preserves — so a
+        # reader can always tell whether they hold the whole set.
+        self._many_drift_repo(5)
+        found = prove_diff(self.root, timeout=60)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any(
+                "check diff-drift: FAIL (5 finding(s))" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+    def test_findings_arrive_whole_at_the_whole_body_budget(self):
+        # Issue #2126: at the default contract budget the served
+        # render slices an over-budget umbrella — a check's
+        # finding lines carry no verdict word, so they stand in
+        # the omitted middle and curing the served slice reveals
+        # a disjoint next one. At the whole-body budget the
+        # dispatchers serve `prove prove` at, the same body
+        # arrives whole.
+        import io
+        import tempfile
+
+        from gameright.core import contract, outputstore
+
+        self._many_drift_repo(40)
+        found = prove_diff(self.root, timeout=60)
+        self.assertEqual(found.status, "FAIL")
+        judged = [ln for ln in found.lines if "DRIFT" in ln]
+        self.assertEqual(len(judged), 40)
+
+        def serve(**budget):
+            stream = io.StringIO()
+            with tempfile.TemporaryDirectory() as logs:
+                store = outputstore.OutputStore(
+                    Path(logs) / outputstore.STORE_DIRNAME
+                )
+
+                def body(out):
+                    out.extend(found.lines)
+                    return found.status, found.fields
+
+                contract.run(
+                    body, stream=stream, store=store,
+                    label="prove prove", **budget,
+                )
+            return stream.getvalue()
+
+        sliced = serve()
+        self.assertLess(
+            len([ln for ln in sliced.splitlines() if "DRIFT" in ln]), 40
+        )
+        self.assertIn("line(s) omitted (stdout budget)", sliced)
+        whole = serve(
+            max_lines=contract.WHOLE_BODY_MAX_LINES,
+            max_bytes=contract.WHOLE_BODY_MAX_BYTES,
+        )
+        self.assertEqual(
+            len([ln for ln in whole.splitlines() if "DRIFT" in ln]), 40
+        )
+        self.assertNotIn("line(s) omitted", whole)
 
 
 if __name__ == "__main__":
