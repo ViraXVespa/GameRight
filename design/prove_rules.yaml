@@ -236,16 +236,24 @@ checks:
       # The code map's source/render split (GR #2027): the
       # authored rows stand committed as the source and the map
       # itself renders at the publish. The namings below are
-      # deliberate — the benchmark subjects are frozen fixtures
-      # naming the path in other projects' layouts, and the
-      # look packet's captured example carries the packet's own
-      # candidate label, which names the materialization path
-      # the packet probes.
+      # deliberate — the benchmark subjects, fixtures and
+      # runner are frozen material naming the path in other
+      # projects' layouts, and the look packet's captured
+      # example carries the packet's own candidate label,
+      # which names the materialization path the packet probes.
       - "state/benchmarks/subjects/flow-docs-survey/job-prompt-a.txt|design/code-map.md"
       - "state/benchmarks/subjects/flow-docs-survey/job.md|design/code-map.md"
       - "state/benchmarks/subjects/open-rpg-guard/setup-manifest.md|design/code-map.md"
       - "state/benchmarks/subjects/prove-godot-harbor/job-prompt-a.txt|design/code-map.md"
       - "state/benchmarks/subjects/prove-python-ledger/job-prompt-a.txt|design/code-map.md"
+      - "state/benchmarks/fixtures/packs/full-flow/full_flow_fixture/build.py|design/code-map.md"
+      - "state/benchmarks/fixtures/packs/full-flow/full_flow_fixture/texts.py|design/code-map.md"
+      - "state/benchmarks/fixtures/packs/full-flow/full_flow_fixture/verify.py|design/code-map.md"
+      - "state/benchmarks/fixtures/packs/full-flow/ground-truth.json|design/code-map.md"
+      - "state/benchmarks/fixtures/packs/prove/prove_fixture/build.py|design/code-map.md"
+      - "state/benchmarks/fixtures/packs/prove/prove_fixture/texts.py|design/code-map.md"
+      - "state/benchmarks/fixtures/packs/prove/prove_fixture/verify.py|design/code-map.md"
+      - "state/benchmarks/runner/runner/clone.py|design/code-map.md"
       - "tools/showcase/examples/look-context.txt|design/code-map.md"
       - "design/prove_rules.yaml|design/code-map.md"
       # GR #2024: the journal webhook specimens' helper method

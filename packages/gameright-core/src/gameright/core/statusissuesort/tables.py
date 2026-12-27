@@ -1,7 +1,7 @@
 from __future__ import annotations
 import re
 from .. import statusrows
-from .config import CODEMAP_REL, ROUTES_REL, STATES, _PATH_TOKEN
+from .config import CODEMAP_REL, CODEMAP_SOURCE_REL, ROUTES_REL, STATES, _PATH_TOKEN
 
 
 def _systems_rows(text: str):
@@ -150,11 +150,18 @@ class Tables:
 def load_tables(gh) -> Tables:
     """The board's tables through the client: the
     code-map (contents read) for the vocabulary and
-    ownership, routes.yaml for the door join. A
-    routes file that does not stand leaves the join
-    empty — doors are a suggestion's clause and a
-    selection axis, never a row act's ground."""
-    text, state = gh.contents(CODEMAP_REL)
+    ownership, routes.yaml for the door join. The map
+    is read at its committed source where the board
+    carries the source/render split (GR #2027) — the
+    rows parse to the render's own vocabulary and
+    owners — and at the map itself where a board
+    still commits it. A routes file that does not
+    stand leaves the join empty — doors are a
+    suggestion's clause and a selection axis, never a
+    row act's ground."""
+    text, state = gh.contents(CODEMAP_SOURCE_REL)
+    if state != "read" or not text:
+        text, state = gh.contents(CODEMAP_REL)
     vocabulary = None
     owners: dict[str, list[str]] = {}
     if state == "read" and text:

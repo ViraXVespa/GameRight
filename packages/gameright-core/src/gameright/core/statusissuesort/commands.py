@@ -193,7 +193,7 @@ def issue_route(ctx) -> tuple[str, dict]:
         if sel["row"] and tables.vocabulary is not None and sel["row"] not in tables.vocabulary:
             ctx.out.line(
                 f"Issue route refused: row {sel['row']!r} names no "
-                "row in the board's design/code-map.md. Nothing "
+                "row in the board's code-map rows. Nothing "
                 "was routed."
             )
             return "FAIL", {"state": "refused", "error": "unknown-row"}

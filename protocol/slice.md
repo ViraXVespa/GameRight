@@ -1,7 +1,8 @@
 # Slice: the worker protocol
 
 For an agent starting a piece of work in a tree that carries
-GameRight's map (`design/routes.yaml` + `design/code-map.md`).
+GameRight's map (`design/routes.yaml` + the code map's rows,
+`design/code-map-rows.md` — the render publishes from it).
 A slice is one door.job's work, and its session-plan card is
 the session's working state: the kept heads (Outcome, Open
 questions, Changed files, Latest results, Approach) over a
