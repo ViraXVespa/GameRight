@@ -1,0 +1,19 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "path": "design/code-map-rows.md"
+  },
+  "entry": {
+    "path": "design/code-map-rows.md",
+    "bytes": 29490,
+    "raises": [
+      {
+        "from": null,
+        "to": 29684,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      }
+    ]
+  }
+}

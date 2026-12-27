@@ -33,6 +33,9 @@ class _FakeResp:
         return False
 
 
+# Command coverage names these catalog ids: "signal grok-bot-setup", "signal observe".
+
+
 class TestGrokBotSetupAndObserveCli(unittest.TestCase):
     def test_setup_creates_0600_secret_and_never_prints_it(self):
         with TemporaryDirectory() as tmp:

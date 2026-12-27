@@ -1,0 +1,25 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/worker_close.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/worker_close.py",
+    "bytes": 17132,
+    "raises": [
+      {
+        "from": null,
+        "to": 15759,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      },
+      {
+        "from": 15759,
+        "to": 17132,
+        "reason": "Bank file-cap growth standing on origin/main plus the Grok Bot driver files (GR #2250)",
+        "issue": "#2250"
+      }
+    ]
+  }
+}
