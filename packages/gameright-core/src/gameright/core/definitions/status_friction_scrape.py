@@ -1,7 +1,7 @@
 """Core's status command definitions, from ``status friction-scrape`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, flag, read_form
 
 
 def register_status_friction_scrape(registry: Registry) -> None:
@@ -41,5 +41,9 @@ def register_status_friction_scrape(registry: Registry) -> None:
                     help="The consume act's run label: the state file's new section heading (e.g. \"2026-12-15 scrape (append trigger)\"). Required with --record.",
                 ),
             ),
+            access=lambda a: bool(a.get("record")) or flag(a, "record_fired"),
+            posture=read_form(
+        (("record", None), ("record_fired", False)),
+        "the scrape, without its records", specimens=({"record": "hit"}, {})),
         )
     )

@@ -1,5 +1,5 @@
 from __future__ import annotations
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, stand_down
 
 
 shot_root_arg = Arg(
@@ -39,6 +39,8 @@ def _register_capture(registry: Registry) -> None:
                 Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
                 Arg("log-dir", help="Run-log folder (default: <root>/_logs/shots)."),
             ),
+            access="write",
+            posture=stand_down("The shot capture surface", "its captures"),
         )
     )
 
@@ -58,5 +60,7 @@ def _register_flow(registry: Registry) -> None:
                 Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
                 Arg("log-dir", help="Run-log folder (default: <root>/_logs/shots)."),
             ),
+            access="write",
+            posture=stand_down("The shot flow surface", "its flow captures"),
         )
     )

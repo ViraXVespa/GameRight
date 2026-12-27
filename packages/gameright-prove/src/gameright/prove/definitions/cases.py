@@ -23,6 +23,8 @@ def register_cases(registry: Registry) -> None:
                 prove_root,
                 Arg("timeout", type="int", default=120, help="Seconds allowed per selftest (default 120)."),
             ),
+            access="read",
+            coverage_reason="Discovery and verdict classification are unit-tested in gameright-prove's test_prove.py (SelftestsTests, including the malformed-output refusal), and the generated CI workflow's prove-prove run composes selftests over this tree on every PR. The handler adapts argv to the runner.",
         )
     )
     registry.register(
@@ -32,6 +34,7 @@ def register_cases(registry: Registry) -> None:
             help="Show a tree's own prove cases as the routing table: the cases declared in design/prove_cases.yaml and the cases derived from the shot flows on disk (shot-<flow>, marked DERIVED) — every case with the areas it covers, its route (when patterns and status triggers), its judge kind and what runs, declared cases in declaration order, derived after them. A declared case of a derived case's name replaces it (the override) or skips it. A malformed declaration is refused in plain words; a tree with neither declaration nor flows is told so.",
             handler="gameright.prove.prove:cases_cmd",
             args=(prove_root,),
+            access="read",
         )
     )
     registry.register(
@@ -41,6 +44,7 @@ def register_cases(registry: Registry) -> None:
             help="Count a tree's prove cases (declared in design/prove_cases.yaml, plus the cases derived from the shot flows on disk) against its code map and its verdict ledger: per area the live, skipped and disabled cases standing for it; the uncovered areas; the unrouted cases (no route that can fire in this tree); the unproved cases (never run, stale since their last verdict, or standing failed — a standing failure naming the failure classes its verdict carried); the judge kinds in use; and the shot states the tree declares — reached when a proved shot case's flow stands for them, skipped when a reason is recorded, unreached and named otherwise. Nothing runs: this is a read over the case universe, the ledger and the shot declarations.",
             handler="gameright.prove.prove:coverage_cmd",
             args=(prove_root,),
+            access="read",
         )
     )
     registry.register(
@@ -55,5 +59,6 @@ def register_cases(registry: Registry) -> None:
                 Arg("card-attr", default="data-card", help="The attribute carrying a card's identity in the artefact (default data-card)."),
                 Arg("population", kind="flag", help="Judge the whole population: presented cards with no stated form are mismatches too."),
             ),
+            access="read",
         )
     )

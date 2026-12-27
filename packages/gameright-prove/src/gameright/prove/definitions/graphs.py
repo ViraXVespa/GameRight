@@ -23,6 +23,7 @@ def register_graphs(registry: Registry) -> None:
                 prove_root,
                 Arg("all", kind="flag", help="List every unit, not only facade units and units whose verdict is not plain live."),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -32,6 +33,7 @@ def register_graphs(registry: Registry) -> None:
             help="Judge a tree's declared language-version floors (issue #843): each pyproject's requires-python floor judges its subtree's Python (parsed on the floor's grammar, scanned for the catalogued stdlib names and kwargs added after the floor), project.godot feature floors are reported, and the workflow files' Python and Godot version pins are judged against the lowest declared floor of their language. Violations are named per surface (python / ci / godot); a tree declaring no floor stands INFO, never a vacuous pass. Reads only.",
             handler="gameright.prove.prove:floor_check_cmd",
             args=(prove_root,),
+            access="read",
         )
     )
     registry.register(
@@ -45,5 +47,6 @@ def register_graphs(registry: Registry) -> None:
                 Arg("range", help="Git log revwalk spec whose commit messages are judged, used verbatim (e.g. origin/main...HEAD for a PR range); default: the head commit alone, the pre-PR gate shape."),
                 Arg("config", help="Armed-class config (default: design/message-scan.toml when it stands; a named config that cannot be read judges nothing)."),
             ),
+            access="read",
         )
     )

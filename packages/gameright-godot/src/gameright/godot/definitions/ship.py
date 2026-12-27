@@ -9,7 +9,7 @@ ships with the Godot toolset."""
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, flag, read_form, stand_down, value
 
 from gameright.core.definitions import register_about
 
@@ -29,6 +29,8 @@ def register(registry: Registry) -> None:
                 ship_root_arg,
                 Arg("check", kind="flag", help="Report only: FAIL if any import is waiting on the flip."),
             ),
+            access=lambda a: not flag(a, "check"),
+            posture=read_form((("check", True),), "the check mode", specimens=({}, {"check": True})),
         )
     )
     registry.register(
@@ -46,6 +48,8 @@ def register(registry: Registry) -> None:
                 Arg("zip", kind="flag", help="Itch target: also pack the export folder's contents as the upload zip, named with project, version and channel."),
                 Arg("timeout", type="int", default=900, help="Per-step timeout in seconds (default 900)."),
             ),
+            access="write",
+            posture=stand_down("The ship export surface", "its export"),
         )
     )
     registry.register(
@@ -58,6 +62,7 @@ def register(registry: Registry) -> None:
                 ship_root_arg,
                 Arg("godot", help="Godot executable (default: $GODOT_BIN, then `godot` on PATH)."),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -76,6 +81,10 @@ def register(registry: Registry) -> None:
                     "(default: the music declared in the ship section of design/routes.yaml; a tree that declares none stamps with no streamed music).",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The ship postexport surface", "its post-export acts"
+    ),
         )
     )
     registry.register(
@@ -88,6 +97,8 @@ def register(registry: Registry) -> None:
                 ship_root_arg,
                 Arg("site", help="Site folder to write data/ into (default: <root>/site)."),
             ),
+            access="write",
+            posture=stand_down("The ship notes surface", "its notes writes"),
         )
     )
 
@@ -101,6 +112,8 @@ def register(registry: Registry) -> None:
                 ship_root_arg,
                 Arg("out", help="Optional stamp file to write the hash to."),
             ),
+            access=lambda a: bool(value(a, "out")),
+            posture=read_form((( "out", None),), "the hash read, no stamp written", specimens=({"out": "stamp.txt"}, {})),
         )
     )
 

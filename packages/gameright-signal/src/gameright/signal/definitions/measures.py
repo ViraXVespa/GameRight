@@ -1,5 +1,5 @@
 from __future__ import annotations
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, stand_down, value
 from .standup import _cmd
 
 
@@ -13,7 +13,7 @@ def _register_4(registry: Registry) -> None:
             Arg("desk", help="The desk to generate the wake hook for."),
             Arg("endpoint", help="The serve's base URL (default: the deployment's, else http://127.0.0.1:18790)."),
             Arg("token-file", help="The token file the script reads its publish token from (default: the deployment's orchestrator token)."),
-        ),
+        ), access="read",
     ))
     registry.register(Command(
         name="capture-review", group="signal",
@@ -29,6 +29,10 @@ def _register_4(registry: Registry) -> None:
             Arg("dpr", type="int", default=2, help="The device pixel ratio the target is photographed at (default: 2); the target must divide by it exactly."),
             Arg("wait", type="int", default=700, help="Milliseconds to let the page settle after each state change before its capture (default: 700)."),
         ),
+        access="write",
+        posture=stand_down(
+        "The signal capture-review surface", "its capture-set writes"
+    ),
     ))
     registry.register(_cmd(
         "token",
@@ -39,7 +43,8 @@ def _register_4(registry: Registry) -> None:
             Arg("agent", help="Agent name (for issue/revoke)."),
             Arg("tokens", help="Token file path."),
             Arg("deployment", help="Deployment directory (reads its token file)."),
-        ),
+        ), access=lambda a: value(a, "action") in ("issue", "revoke"), posture=stand_down(
+        "The signal token surface", "its token issue and revocation", specimens=({"action": "issue"}, {"action": "list"})),
     ))
     registry.register(_cmd(
         "queue-resources",
@@ -47,7 +52,7 @@ def _register_4(registry: Registry) -> None:
         "queue_resources_cmd",
         args=(
             Arg("config", help="Queue config JSON (default: the packaged entries — the GPU and heavy-CPU resources)."),
-        ),
+        ), access="read",
     ))
     registry.register(_cmd(
         "queue-submit",
@@ -66,7 +71,9 @@ def _register_4(registry: Registry) -> None:
             Arg("priority", type="int", default=0, help="A higher number admits ahead of lower ones (default 0: strict submission order)."),
             Arg("wait", kind="flag", help="Admit and wait on the job, reporting its outcome and exit code."),
             Arg("timeout", type="float", help="The wait's bound in seconds (default: no bound)."),
-        ),
+        ), access="write", posture=stand_down(
+        "The signal queue-submit surface", "its job-record writes"
+    ),
     ))
     registry.register(_cmd(
         "queue-status",
@@ -76,5 +83,5 @@ def _register_4(registry: Registry) -> None:
             Arg("config", help="Queue config JSON (default: the packaged entries)."),
             Arg("resource", required=True, help="The resource entry's name."),
             Arg("job", help="One job id: read its record instead of the queue's face."),
-        ),
+        ), access="read",
     ))

@@ -1,5 +1,5 @@
 from __future__ import annotations
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, read_form, value
 from .script_cap import prove_root
 
 
@@ -21,6 +21,7 @@ def _register_hygiene(registry: Registry) -> None:
                 Arg("gate-score", type="int", default=12, help="Non-run rows at or above this score are gated (default 12)."),
                 Arg("top", type="int", default=40, help="Ranked rows printed after the summary (default 40)."),
             ),
+            access="read",
         )
     )
 
@@ -43,6 +44,8 @@ def _register_hygiene(registry: Registry) -> None:
                 Arg("min-clone", type="int", default=6, help="Min consecutive loose lines for a clone (default 6)."),
                 Arg("gate-score", type="int", default=12, help="Non-run rows at or above this score clear the near-identical bar (default 12)."),
             ),
+            access="read",
+            coverage_reason="gameright-godot's test_extract_*.py files drive the extract engine (extract.run) and its gate (extract_check) over fixture trees, refusals included. extract_cmd adapts argv to that engine.",
         )
     )
 
@@ -60,6 +63,8 @@ def _register_hygiene(registry: Registry) -> None:
                 Arg("plan-out", help="With --paths and --chunk N: write or replace the chunk's marked plan block in this file."),
                 Arg("chunk", help="Chunk number or label for the plan block markers."),
             ),
+            access=lambda a: bool(value(a, "plan_out")),
+            posture=read_form((( "plan_out", None),), "the chunk view, no plan block written", specimens=({"plan_out": "plan.md"}, {})),
         )
     )
 
@@ -80,6 +85,8 @@ def register_chunk_finish(registry: Registry) -> None:
                 Arg("base", help="Diff base for the changed set (default: origin/main, else main, else HEAD)."),
                 Arg("no-prove", kind="flag", help="Skip prove (quick loop; the final finish includes it)."),
             ),
+            access=lambda a: bool(value(a, "plan_out")),
+            posture=read_form((( "plan_out", None),), "the chunk finish phases, no plan block written", specimens=({"plan_out": "plan.md"}, {})),
         )
     )
 
@@ -96,5 +103,6 @@ def register_release(registry: Registry) -> None:
                 Arg("config", help="JSON config: preset, drive, args, marker, timeout."),
                 Arg("godot", help="Godot binary (default: $GODOT_BIN, PATH, or the pinned install)."),
             ),
+            access="read",
         )
     )

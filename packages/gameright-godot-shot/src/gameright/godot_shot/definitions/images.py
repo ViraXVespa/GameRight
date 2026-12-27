@@ -1,5 +1,5 @@
 from __future__ import annotations
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, read_form, stand_down, value
 from .capture import shot_root_arg
 
 
@@ -18,6 +18,9 @@ def _register_diff(registry: Registry) -> None:
                 Arg("mask", help="Ignore rectangles in 1920x1080 reference pixels: X,Y,W,H separated by ';'."),
                 Arg("out", help="Folder for diff PNGs (dimmed before, changed pixels red); none are written without it."),
             ),
+            access=lambda a: bool(value(a, "out")),
+            posture=read_form(
+        (("out", None),), "the report, without the output image", specimens=({"out": "o.png"}, {})),
         )
     )
 
@@ -35,6 +38,8 @@ def _register_crop(registry: Registry) -> None:
                 Arg("zoom", type="int", default=2, help="Whole-number enlargement (default 2, max 16)."),
                 Arg("out", help="Output PNG (default: <name>.crop.png beside the source)."),
             ),
+            access="write",
+            posture=stand_down("The shot crop surface", "its image writes"),
         )
     )
 
@@ -51,6 +56,7 @@ def _register_inspect(registry: Registry) -> None:
                 Arg("check", default="all", choices=("all", "describe", "blank", "contrast"),
                     help="Which facts to report (default all); a blank image fails."),
             ),
+            access="read",
         )
     )
 
@@ -73,6 +79,8 @@ def _register_zoom(registry: Registry) -> None:
                 Arg("grid", kind="flag", help="Draw a 1px grid line on every original pixel (needs --scale >= 4)."),
                 Arg("out", help="Output PNG (default: <name>-zoom.png beside the source)."),
             ),
+            access="write",
+            posture=stand_down("The shot zoom surface", "its image writes"),
         )
     )
 
@@ -91,6 +99,7 @@ def _register_ocr(registry: Registry) -> None:
                 Arg("psm", type="int", default=6, help="Tesseract page segmentation mode (default 6)."),
                 Arg("min-conf", default="70", help="Fail when the mean word confidence is under this (default 70)."),
             ),
+            access="read",
         )
     )
 
@@ -109,5 +118,7 @@ def _register_show(registry: Registry) -> None:
                 Arg("no-open", kind="flag", help="Stage only; do not open the first sheet."),
                 shot_root_arg,
             ),
+            access="write",
+            posture=stand_down("The shot show surface", "its writes"),
         )
     )

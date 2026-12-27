@@ -1,7 +1,7 @@
 """Core's status command definitions, from ``status scripture-check`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, stand_down
 
 
 def register_status_scripture_check(registry: Registry) -> None:
@@ -31,6 +31,7 @@ def register_status_scripture_check(registry: Registry) -> None:
                     help="A directory cited sources resolve against, after the citing surface's own directory and before the home directory; repeatable.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -65,6 +66,7 @@ def register_status_scripture_check(registry: Registry) -> None:
                     help="The gate's mode for this run: shadow (advise, pass either way) or binding (the printed text is the signal; a refusal fails). Wins over the configured signal: mode; undeclared everywhere, the run is shadow.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -88,6 +90,7 @@ def register_status_scripture_check(registry: Registry) -> None:
                     help="Watch this repo (owner/name) instead of the configured pool; repeatable.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -115,6 +118,11 @@ def register_status_scripture_check(registry: Registry) -> None:
                     help="The issue this build lands: the gate also reads the tree's roadmap (design/roadmap.yaml) for the issue's coverage and prints a warning — never a miss — when no roadmap item cites it, or when the citing item's stored status is planned over a build that exists. Without it, no issue read runs and the verdict is unchanged.",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The landing-check surface",
+        "its execution of the tree's declared checks",
+    ),
         )
     )
     registry.register(
@@ -152,5 +160,6 @@ def register_status_scripture_check(registry: Registry) -> None:
                     help="Print the bundle as JSON instead of the prose rendering — the machine form a packet assembly embeds.",
                 ),
             ),
+            access="read",
         )
     )

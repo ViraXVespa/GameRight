@@ -20,7 +20,8 @@ comment landed by the principal, and a claim
 judgment refused.
 
 The routing stands re-derived (GR #2184, from the
-ledger on GR #2165). The surface was the
+ledger on GR #2165) and corrected for the Author's
+own surface (GR #2256). The surface was the
 orchestrator's by construction, so every class
 inherited main as its consumer; the re-derivation
 keyed each class to the act it occasions, and the
@@ -30,8 +31,9 @@ owning desk in the router's standing derivation.
 The blocker, comment, and standing-condition
 classes are the owning desks'; a death and a relay
 ask are the stopped worker's and the addressee's
-desks'; main's surface is the exception surface —
-a genuinely outside opening (its act the
+desks'. The exception surface is the Author's —
+the repository owner, not a cloud seat standing in
+for her: a genuinely outside opening (its act the
 observation), a flag stop (its act carrying the
 stop to the Author), and a blocked-by whose
 blocking card stands under another desk (a
@@ -50,14 +52,20 @@ The rows are the record, not the wake. The wake is
 the NOTIFY each occasioning write fires on the wake
 channel (`gameright_wake`) inside its own
 transaction, delivered at commit with a key payload,
-and main's consumption is a standing listener
-(`WakeListener`, the relay's proved shape) that
-hands each arrival's row to its caller. The last hop
-into main's chat is an arrival in the house's
-event-hook form — a hook standing on the listener,
-whose write on an event fires main's attention — and
-standing that hook is main's act, sequenced on this
-build's landing. Every row ends by its disposition,
+and a standing listener
+(`WakeListener`, the relay's proved shape) hands
+each arrival's row to its caller. Where the row's
+consumer is the Author, the surface whose purview
+holds the subject raises it (GR #2256). This
+egress reads its own purview as the workers and
+cards in its own observations. A NOTIFY wakes a
+re-read of that standing row, and that session
+acts. A flag outside that purview stays with the
+owning surface. The last hop into a cloud seat's
+chat, while she directs through that seat, is an
+arrival in the house's event-hook form — a hook
+standing on the listener,
+whose write on an event fires that seat's attention. Every row ends by its disposition,
 acted or named as no-act with its reason
 (`dispose_wake`); the read layer carries the rows as
 the `wake_entries` panel and a member of the composed

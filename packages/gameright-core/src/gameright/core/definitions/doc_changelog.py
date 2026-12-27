@@ -1,7 +1,20 @@
 """Core's doc command definitions, from ``doc changelog`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import (
+    Arg,
+    Command,
+    Registry,
+    ACTION_DRY_FORM,
+    DEFERRED,
+    DRY,
+    Entry,
+    READ_FORM,
+    flag,
+    read_form,
+    stand_down,
+    value,
+)
 
 
 def register_doc_changelog(registry: Registry) -> None:
@@ -53,6 +66,9 @@ def register_doc_changelog(registry: Registry) -> None:
                     help="Preview without writing anything: the assembled release (assemble) or the landing step's assignments and corrections (land).",
                 ),
             ),
+            access=lambda a: value(a, "action") in ("assemble", "land")
+    and not flag(a, "dry_run"),
+            posture=read_form(DRY, ACTION_DRY_FORM, specimens=({"action": "assemble"}, {"action": "check"})),
         )
     )
     registry.register(
@@ -81,6 +97,7 @@ def register_doc_changelog(registry: Registry) -> None:
                     help="Who the print addresses — agent (the default: the skill as stored, for an agent to load whole) or human (the same skill rendered for a person working by hand: the framing speaks to the operator, a generated preface says you run the steps yourself, and phrases that address an agent as such are rendered in operator voice; the stored skill text itself never changes).",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -102,6 +119,10 @@ def register_doc_changelog(registry: Registry) -> None:
                     help="Act on one declared provider, named as its declaration names it (default: every declared provider).",
                 ),
             ),
+            access=lambda a: value(a, "action") == "enumerate",
+            posture=stand_down(
+        "The mcp-providers surface",
+        "the enumeration's write into the declaration file", specimens=({"action": "enumerate"}, {"action": "list"})),
         )
     )
     registry.register(
@@ -132,6 +153,7 @@ def register_doc_changelog(registry: Registry) -> None:
                     help="Classify an agent: what survives between its sessions — workspace or session.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -152,5 +174,7 @@ def register_doc_changelog(registry: Registry) -> None:
                     help="Serve the Build-facing progressive door instead: three read-only tools, lookup, check and protocol, each running an existing command. Always read-only.",
                 ),
             ),
+            access="write",
+            posture=Entry(READ_FORM, DEFERRED),
         )
     )

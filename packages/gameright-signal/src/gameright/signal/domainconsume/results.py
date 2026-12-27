@@ -227,7 +227,9 @@ class RefillResult:
     the refusal discipline), the re-wakes deduped
     against a standing outcome, the notices that named
     no exit, the observed finishes the cycle answered
-    (GR #2180), the discharge wakes the cycle disposed,
+    (GR #2180), the candidates the standing-rows
+    derivation ran the draw for (GR #2252), the
+    discharge wakes the cycle disposed,
     and the wake's dead letters."""
 
     refilled: list = field(default_factory=list)
@@ -236,6 +238,7 @@ class RefillResult:
     deduped: int = 0
     no_row: int = 0
     observed: int = 0
+    derived: int = 0
     discharges: list = field(default_factory=list)
     dead_letters: list = field(default_factory=list)
 

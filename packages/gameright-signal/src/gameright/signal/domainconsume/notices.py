@@ -198,9 +198,15 @@ class WakeReread:
             raise
 
     def _rows(self, sql, params=()):
-        from psycopg.rows import dict_row
-
-        with self.db.cursor(row_factory=dict_row) as cur:
+        # A unit double yields dict rows itself and does not
+        # install the database driver. A real connection does,
+        # and the factory is what makes its rows dicts.
+        try:
+            from psycopg.rows import dict_row
+        except ModuleNotFoundError:
+            dict_row = None
+        kwargs = {} if dict_row is None else {"row_factory": dict_row}
+        with self.db.cursor(**kwargs) as cur:
             cur.execute(sql, params)
             return cur.fetchall()
 

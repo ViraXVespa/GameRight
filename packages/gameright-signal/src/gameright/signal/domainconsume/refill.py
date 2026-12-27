@@ -6,12 +6,13 @@ from .notices import DOMAIN, WakeReread
 from .results import RefillResult, Refilled
 from .refill_reads import RefillReads
 from .refill_observed import RefillObserved
+from .refill_derived import RefillDerived
 from .refill_draw import RefillDraw
 from .discharge import DischargeWakes
 from .seating import SeatGrouping
 
 
-class RefillConsumer(WakeReread, RefillReads, RefillObserved, RefillDraw, DischargeWakes, SeatGrouping):
+class RefillConsumer(WakeReread, RefillReads, RefillObserved, RefillDerived, RefillDraw, DischargeWakes, SeatGrouping):
     """The seat-refill loop in the domain layer
     (GR #1826): a worker's finish write wakes the loop,
     and the freed seat's refill is the grouping draw
@@ -38,6 +39,16 @@ class RefillConsumer(WakeReread, RefillReads, RefillObserved, RefillDraw, Discha
     read, the span the twins dedupe on, the ground
     the outcomes carry) stands in the observed piece
     composed into this class.
+
+    The candidate set derives from the standing rows
+    (GR #2252): every cycle, after the notices it was
+    handed, the consumer sweeps the workers standing
+    finished and the workers standing open and not
+    alive (GR #2239's stamp) and runs the draw for
+    each whose outcome does not yet stand — a notice
+    missed while the consumer stood down, and a seat
+    that simply stopped, derive their refill there
+    instead of standing unjudged (GR #2233's leg B).
 
     The shadow mode rides the same cycle (GR #1187,
     slice S1): the experiment named by
@@ -99,6 +110,7 @@ class RefillConsumer(WakeReread, RefillReads, RefillObserved, RefillDraw, Discha
         result = RefillResult(dead_letters=list(dead))
         self._cycle_desks: dict = {}
         self._cycle_seated: dict = {}
+        self._cycle_answered: set = set()
 
         def cycle():
             for notice in notices:
@@ -113,6 +125,13 @@ class RefillConsumer(WakeReread, RefillReads, RefillObserved, RefillDraw, Discha
                     result.no_row += 1
                     continue
                 self._refill(result, int(notice.payload.get("id") or 0))
+            # The standing-rows derivation (GR #2252):
+            # the cycle's candidates do not end at the
+            # notices it was handed — the finishes and
+            # stops the standing rows state derive here,
+            # before the discharge consumption reads the
+            # cycle's outcomes.
+            self._sweep_derived(result)
             self._dispose_discharge_wakes(result)
             return result
 

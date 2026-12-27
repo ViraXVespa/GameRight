@@ -20,8 +20,9 @@ class AssignmentRefusal(RuntimeError):
 #: stood but a concurrent take held its row (the claim
 #: skips a locked row rather than wait); the claim
 #: stood but the staged head's preparation is
-#: incomplete (no prepped worktree stands for its
-#: repository — the act fills nothing past the head);
+#: incomplete (no takeable worktree stands for its
+#: repository — neither pool stock nor a dispatch-bound
+#: row; the act fills nothing past the head);
 #: the claim and the tree stood but no entry stands
 #: queued in the named gate.
 LEG_NO_WORK = "no-work"
@@ -141,7 +142,7 @@ class Assignment:
     """One seating, as the act opened it: the issue
     claimed, the Job's row, and the two queue entries
     the Job carries — the gate that admitted the claim
-    and the prepped worktree the worker was sent to."""
+    and the worktree the worker was sent to."""
 
     job_id: int
     issue_id: int

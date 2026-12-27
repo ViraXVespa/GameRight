@@ -1,7 +1,7 @@
 """Core's setup command definitions, from ``setup starter`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, STAND_DOWN, flag, handler_wired
 from .starter_help import (
     COMMAND_HELP,
     MODULE_HELP,
@@ -116,5 +116,7 @@ def register_setup_starter(registry: Registry) -> None:
                     help="Replace starter-managed files that already exist with different content (without it, a differing file is a refusal and nothing is written). Create-once files (changelog/README.md, SETUP_NOTES.md) are never replaced, with or without --force.",
                 ),
             ),
+            access=lambda a: not flag(a, "classify"),
+            posture=handler_wired(STAND_DOWN),
         )
     )

@@ -23,12 +23,12 @@ def _dispatch(registry: Registry, command: Command, arguments: dict) -> dict:
     # never on the protocol stream. An over-budget body is stored
     # whole in the output store (issue #744), as on the CLI door —
     # before the store, this door truncated the overflow away. A
-    # whole-body command (contract.WHOLE_BODY_COMMANDS, issue
+    # whole-body command (Command.whole_body, issues
     # #2126) is served whole on this door too, at the same budget
     # the CLI door serves it.
     store = outputstore.OutputStore(outputstore.store_dir(Path.cwd()))
     with contextlib.redirect_stdout(buffer):
-        if command.id in contract.WHOLE_BODY_COMMANDS and (
+        if command.whole_body and (
             command.id != "slice expand" or getattr(parsed, "all", False)
         ):
             code = contract.run(body, stream=buffer, store=store, label=command.id, max_lines=contract.WHOLE_BODY_MAX_LINES, max_bytes=contract.WHOLE_BODY_MAX_BYTES)

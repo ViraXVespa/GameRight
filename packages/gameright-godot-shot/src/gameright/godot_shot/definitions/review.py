@@ -1,5 +1,5 @@
 from __future__ import annotations
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, stand_down
 from gameright.core.definitions import register_about
 from ..definitions_record import register_record
 from .capture import shot_root_arg
@@ -26,6 +26,8 @@ def _register_review(registry: Registry) -> None:
                 Arg("timeout", type="int", default=900, help="Reviewer timeout in seconds (default 900)."),
                 shot_root_arg,
             ),
+            access="write",
+            posture=stand_down("The shot review surface", "its review writes"),
         )
     )
 

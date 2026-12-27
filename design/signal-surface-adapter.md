@@ -16,10 +16,13 @@ ingestible -> Surface Processes NOTIFY — and the
 made-ingestible step is the swappable drivers. As
 designed, that store was the journal; the ingestion half
 now stands on the domain layer (the Monitor's landing,
-GR #1957, stated in the Surface Monitor piece), and the
-realization half has no domain form — it stands as the
-journal layer's module, its notices riding the domain
-layer's own relay and deliveries.
+GR #1957, stated in the Surface Monitor piece). The
+journal-era realization module is that generation's
+outbound half. A desk's egress in this generation is a
+consumer woken by PostgreSQL NOTIFY (the consumption
+piece, GR #1768): the notice wakes a re-read of the
+standing outbox, and the desk's main session acts.
+Grok Build's egress is that consumer (GR #2256).
 
 `surfaceadapter` is that app: one process per surface, its
 governing logics — the wake's shape (filesystem events as
@@ -74,6 +77,42 @@ configuration is supported in the same standing as
 any other: its drivers registered, its desk identity
 on the layer, its work handed through the inbox.
 
+**Author-primary.** A different configuration, and
+the local surface's own: when the Author is on this
+surface, her ownership and design authority come
+with her, and this surface routes. It is not a
+passthrough through a cloud seat, and a cloud seat
+is not the owner of the repository or the database.
+Exception wakes may name her as their consumer —
+an outside opening, a flag stop, a cross-desk
+collision, an escalation past the owning desk.
+A cloud seat's main routes only while she directs
+through that seat. The help-a-cloud-surface
+configuration above stays as it stands; it is not
+this route.
+
+**The wake form: NOTIFY is the given.** The layer's
+native wake is PostgreSQL NOTIFY, and it stands as
+the given at the boundary for every surface — a new
+surface reads it at setup, it does not invent its
+own. A surface with a store or a daemon of its own
+LISTENs on the layer's channels and blocks on the
+notify stream: the wake is the trigger, and its
+reads — of the standing rows the wake names — are
+what the wake sets in motion, never a poll standing
+in the wake's place. A cloud surface holds no
+connection of its own to listen on, and it is woken
+through the support configuration above: the local
+surface desking for it listens in its stead and
+appends its pending deliveries to the inbox it
+watches, so the wake reaches it in the inbox form
+rather than by a connection it cannot hold. A
+surface's platform idiom — polling an endpoint,
+watching a file on a timer — is never the wake form
+where the layer's own wake stands; where a surface's
+records describe polling, they describe the idiom,
+not the design.
+
 **Purview: a flag rises only from within the raising
 surface's own purview.** Each surface raises anything
 flagged to the Author only from within its own
@@ -86,8 +125,11 @@ orchestrator raises across desks without leaving its
 purview; outside those modes, a surface's purview is
 its own. A flag outside the standing purview does not
 rise from the wrong surface: it routes to the owning
-surface, or through main as the Author's router —
-never up to her from a surface it does not stand in.
+surface. The surface she is on is the router; a cloud
+seat routes only while she directs through it. The
+egress this record stands (GR #2256) reads its own
+purview as the workers and cards in its own surface
+observations. A wider mode is not a second read here.
 
 The first driver set is Muse's (`musedriver`): its
 ingestion driver reads new transcript lines past a
@@ -113,8 +155,9 @@ Monitor's Grok driver standing under the same interface,
 its records made ingestible in the same form and its
 factory registered beside Muse's, so the app reads the
 Grok store under the same wake as it reads Muse's
-standing store; it carries the ingestion half only, no
-realization driver standing for the surface yet. The
+standing store. The factory carries the ingestion half
+only. The desk's egress is the NOTIFY consumer, not a
+realization driver on the factory (GR #2256). The
 process form stands as `gameright signal adapter` (one
 cycle), and the module's `main` with `--interval` stands
 as the per-surface process; the Monitor's standing

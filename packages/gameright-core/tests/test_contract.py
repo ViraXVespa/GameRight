@@ -7,6 +7,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.core import contract
+from gameright.core.registry import GROUP_NAMES, load_registry
+
+
+def _full_surface() -> bool:
+    """Every built-in toolset installed (the full-install CI job)."""
+    groups = {c.group for c in load_registry().commands()}
+    return set(GROUP_NAMES) <= groups
 
 
 class ResultLineTests(unittest.TestCase):
@@ -34,13 +41,18 @@ class ResultLineTests(unittest.TestCase):
 
 
 class WholeBodyTests(unittest.TestCase):
+    @unittest.skipUnless(_full_surface(), "needs every toolset installed (full-install job)")
     def test_whole_body_commands_named_in_the_ids_own_form(self):
         # Issue #2126: the set both dispatchers read, in the
         # space form Command.id carries — the dot form the old
         # slice exemption compared never matched an id, so the
-        # exemption stood dead.
+        # exemption stood dead. The set is declared on the
+        # definitions (Command.whole_body, issue #2237); this
+        # read composes it from the registry.
         self.assertEqual(
-            contract.WHOLE_BODY_COMMANDS,
+            frozenset(
+                c.id for c in load_registry().commands() if c.whole_body
+            ),
             frozenset({"slice expand", "prove prove", "prove re-gate"}),
         )
 

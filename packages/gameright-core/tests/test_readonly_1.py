@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from gameright.core import cli, mcp, readonly, scenarioprofile
-from gameright.core.registry import GROUP_NAMES, load_registry
+from gameright.core.registry import GROUP_NAMES, NO_SAVE, SAVE_FORM, load_registry, read_form
 from readonlykit import GATE_SPECIMENS, _Out, gate_call, requires_full_surface, write_notes
 
 
@@ -27,11 +27,21 @@ class CompletenessTests(unittest.TestCase):
         self.assertEqual(readonly.stale_entries(registry), [])
 
     def test_planted_unclassified_command_is_named(self) -> None:
+        # The completeness read derives from the definitions
+        # themselves (issue #2237): the planted pair carries its
+        # declarations as attributes, as a Command does — one
+        # declared, one not.
         class Stub:
             def commands(self):
                 return [
-                    SimpleNamespace(id="prove file-cap"),
-                    SimpleNamespace(id="zz future-writer"),
+                    SimpleNamespace(
+                        id="prove file-cap",
+                        access="write",
+                        posture=read_form(NO_SAVE, SAVE_FORM),
+                    ),
+                    SimpleNamespace(
+                        id="zz future-writer", access=None, posture=None
+                    ),
                 ]
 
         self.assertEqual(

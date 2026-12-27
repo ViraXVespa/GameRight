@@ -29,6 +29,8 @@ def register_prove(registry: Registry) -> None:
                 Arg("case", help="Run only this one prove case by name — declared in design/prove_cases.yaml, or derived from the shot flows on disk (shot-<flow>) — whatever the change set selects: one case, one verdict, recorded in the ledger."),
                 Arg("job", help="Run the prove work standing at this address (issue #1227): a door.job from the tree's design/routes.yaml — the checks and cases whose verdicts carry the address — or a bare door for every address under it. No change set is read; an address the routes do not carry is refused, and gd-load still needs --gates. Names a different run than --case; the two together are refused."),
             ),
+            access="read",
+            whole_body=True,
         )
     )
     registry.register(
@@ -44,5 +46,7 @@ def register_prove(registry: Registry) -> None:
                 Arg("timeout", type="int", default=120, help="Seconds allowed per selftest when selftests are selected (default 120)."),
                 Arg("gates", kind="flag", help="Also run the Godot-runtime gate gd-load over the changed scripts."),
             ),
+            access="read",
+            whole_body=True,
         )
     )

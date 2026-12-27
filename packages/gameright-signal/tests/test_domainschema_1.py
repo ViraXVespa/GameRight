@@ -80,6 +80,19 @@ class DomainSchemaShapeTests(unittest.TestCase):
         by_name = {spec["name"]: spec for spec in domainschema.TABLES}
         self.assertFalse(by_name["schema_standings"]["twin"])
 
+    def test_a_delivery_insert_notifies_the_domain_channel(self):
+        # GR #2256: an outbox insert wakes the domain
+        # channel with the stated payload. The key is
+        # the desk. The acknowledgement is an update
+        # and is not this trigger.
+        whole = "\n".join(domainschema.SCHEMA_STATEMENTS)
+        self.assertIn(
+            "CREATE TRIGGER domain_delivery_notify", whole)
+        self.assertIn("AFTER INSERT ON deliveries", whole)
+        self.assertIn("pg_notify('gameright_domain'", whole)
+        self.assertIn('"table":"deliveries"', whole)
+        self.assertIn("to_json(NEW.desk)", whole)
+
     def test_the_fingerprint_is_the_statements_own_hash(self):
         # The fingerprint both halves of the adoption
         # read is computed from the statements

@@ -8,7 +8,7 @@ the cap is a real size (see docs/prove.md)."""
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Registry, Command
+from gameright.core.registry import Arg, Registry, Command, stand_down
 
 
 def register_verify(registry: Registry, root_arg: Arg) -> None:
@@ -22,6 +22,8 @@ def register_verify(registry: Registry, root_arg: Arg) -> None:
                 Arg("at", many=True, help="Position: head, mid, tail, 25%, 12.5s or f40; repeatable."),
                 Arg("out", help="Folder for the PNGs (default: <root>/_logs/frames)."), root_arg,
             ),
+            access="write",
+            posture=stand_down("The media frames surface", "its frame writes"),
         )
     )
     registry.register(
@@ -34,6 +36,10 @@ def register_verify(registry: Registry, root_arg: Arg) -> None:
                 Arg("at", many=True, help="Frame index: f40 or 40 (0-based, by the sequential count); repeatable. At least one is required."),
                 Arg("out", help="Folder for the PNGs (default: <root>/_logs/seqextract)."), root_arg,
             ),
+            access="write",
+            posture=stand_down(
+        "The media seqextract surface", "its still writes"
+    ),
         )
     )
     registry.register(
@@ -48,6 +54,7 @@ def register_verify(registry: Registry, root_arg: Arg) -> None:
                 Arg("exit-tol", type="int", default=0, help="Exit contract: the largest channel difference allowed between the joined file's last frame and the last segment's."),
                 root_arg,
             ),
+            access="read",
         )
     )
     registry.register(
@@ -63,5 +70,6 @@ def register_verify(registry: Registry, root_arg: Arg) -> None:
                 Arg("max-total", type="float", default=None, help="Fail any clip whose frozen total exceeds this many seconds."),
                 root_arg,
             ),
+            access="read",
         )
     )

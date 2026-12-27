@@ -9,7 +9,7 @@ frozen file (the ciworkflow extraction's shape, issue #361)."""
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, DRY, DRY_FORM, flag, read_form, stand_down, value
 
 
 def register_record(registry: Registry, shot_root_arg: Arg) -> None:
@@ -31,6 +31,12 @@ def register_record(registry: Registry, shot_root_arg: Arg) -> None:
                 Arg("timeout", type="int", default=300, help="Per-flow Godot timeout in seconds (default 300)."),
                 Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
             ),
+            access=lambda a: bool(value(a, "out")) or not value(a, "from_dir"),
+            posture=read_form(
+        (("out", None),),
+        "the measurement report, without the output image",
+        what="The shot textsize surface",
+        act="its capture", specimens=({"from_dir": "d", "out": "o"}, {"from_dir": "d"})),
         )
     )
     registry.register(
@@ -53,6 +59,8 @@ def register_record(registry: Registry, shot_root_arg: Arg) -> None:
                 Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
                 Arg("log-dir", help="Run-log folder (default: <root>/_logs/movie)."),
             ),
+            access=lambda a: not (flag(a, "list") or flag(a, "dry_run")),
+            posture=read_form(DRY, DRY_FORM, specimens=({}, {"dry_run": True})),
         )
     )
     registry.register(
@@ -73,6 +81,8 @@ def register_record(registry: Registry, shot_root_arg: Arg) -> None:
                 Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
                 Arg("log-dir", help="Run-log folder (default: <root>/_logs/shots)."),
             ),
+            access="write",
+            posture=stand_down("The shot fullmap surface", "its map writes"),
         )
     )
     registry.register(
@@ -89,6 +99,9 @@ def register_record(registry: Registry, shot_root_arg: Arg) -> None:
                 Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
                 Arg("log-dir", help="Run-log folder (default: <root>/_logs/shots)."),
             ),
+            access=lambda a: flag(a, "run"),
+            posture=read_form(
+        (("run", False),), "the manifest check, without the capture", specimens=({"run": True}, {})),
         )
     )
     registry.register(
@@ -109,6 +122,8 @@ def register_record(registry: Registry, shot_root_arg: Arg) -> None:
                 Arg("godot", help="Godot binary (default: $GODOT_BIN, then PATH)."),
                 Arg("log-dir", help="Run-log folder (default: <root>/_logs/timeline)."),
             ),
+            access=lambda a: not (flag(a, "list") or flag(a, "dry_run")),
+            posture=read_form(DRY, DRY_FORM, specimens=({}, {"dry_run": True})),
         )
     )
     registry.register(
@@ -125,6 +140,8 @@ def register_record(registry: Registry, shot_root_arg: Arg) -> None:
                 Arg("godot", help="Godot binary for every build (overrides each recipe's own godot)."),
                 Arg("dry-run", kind="flag", help="Print the queue with each build's recorded status; capture and write nothing."),
             ),
+            access=lambda a: not flag(a, "dry_run"),
+            posture=read_form(DRY, DRY_FORM, specimens=({"dry_run": False}, {"dry_run": True})),
         )
     )
     registry.register(
@@ -136,5 +153,9 @@ def register_record(registry: Registry, shot_root_arg: Arg) -> None:
             args=(
                 Arg("dest", kind="positional", help="Path in the consumer tree where the artifact is written."),
             ),
+            access="write",
+            posture=stand_down(
+        "The shot protocol-emit surface", "its protocol writes"
+    ),
         )
     )

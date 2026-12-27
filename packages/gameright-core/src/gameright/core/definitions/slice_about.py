@@ -1,7 +1,7 @@
 """Core's slice command definitions, from ``slice about`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, stand_down
 
 from .about import register_about
 
@@ -25,6 +25,10 @@ def register_slice_about(registry: Registry) -> None:
                 Arg("run", help="A flow run id to name in the card's identity; expand then cites that run record's step states as the Latest results' source."),
                 Arg("no-decides", kind="flag", help="Seed the card with decides: no — this slice decides nothing, so its Approach needs no weighing. The opt-out stands in the identity, in every packet."),
             ),
+            access="write",
+            posture=stand_down(
+        "The slice open surface", "its worktree creation and card writes"
+    ),
         )
     )
     registry.register(
@@ -49,6 +53,8 @@ def register_slice_about(registry: Registry) -> None:
                 Arg("unit-done", kind="flag", help="Advance units:/done: progress in the named task file."),
                 Arg("unit", help="Specific unit name to mark done with --unit-done (defaults to next remaining unit)."),
             ),
+            access="write",
+            posture=stand_down("The slice start surface", "its card writes"),
         )
     )
     registry.register(
@@ -70,5 +76,7 @@ def register_slice_about(registry: Registry) -> None:
                 Arg("clean", kind="flag", help="With --refresh: drop the logged adjustments instead of replaying them."),
                 Arg("dry-run", kind="flag", help="Render the seed and report its size; write nothing."),
             ),
+            access="write",
+            posture=stand_down("The slice plan surface", "its card writes"),
         )
     )

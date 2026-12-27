@@ -106,8 +106,10 @@ class DomainChainPostgresTests(unittest.TestCase, DomainChainPostgres_part2, Dom
 
     def _tree(self, name="wt-1"):
         tree = self.db.execute(
-            "INSERT INTO worktree_queue (name, path, repository_id, preparation)"
-            " VALUES (%s, %s, %s, 'clean tree at the base') RETURNING id",
+            "INSERT INTO worktree_queue (name, path, repository_id, preparation,"
+            " state, taken_at)"
+            " VALUES (%s, %s, %s, 'clean tree at the base', 'taken',"
+            " clock_timestamp()) RETURNING id",
             (name, f"/tmp/{name}", self.repo),
         ).fetchone()[0]
         self.db.commit()
@@ -183,7 +185,7 @@ class DomainChainPostgresTests(unittest.TestCase, DomainChainPostgres_part2, Dom
                       (successor,)), (None,))
         self.assertEqual(
             self._one("SELECT state, job_id FROM worktree_queue"
-                      " WHERE id = %s", (tree,)), ("prepped", None))
+                      " WHERE id = %s", (tree,)), ("taken", None))
         self.assertEqual(
             self._one("SELECT count(*) FROM work_records"
                       " WHERE finished_at IS NULL"), (0,))

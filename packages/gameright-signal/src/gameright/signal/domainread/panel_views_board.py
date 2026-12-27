@@ -42,16 +42,21 @@ LEFT JOIN workers a ON a.id = e.answered_by""",
         # workers composition for a worker), stated
         # here from the base tables, as
         # standing_relations stands later in the
-        # views' order than this view. Main keeps
-        # only the exception forms, each with its act
-        # named on GR #2184's face: the genuinely
-        # outside opening, the flag stop, and the
-        # blocked-by whose blocking card stands under
-        # another desk (a cross-desk collision) — and,
-        # by GR #2201, the standing condition whose
-        # refs carry its escalation, a board red that
-        # stood uncleared past its bound past the
-        # owning desk. The
+        # views' order than this view. The Author's
+        # surface keeps the exception forms (GR
+        # #2256): their consumer is the repository
+        # owner, the person the rows are for, not a
+        # cloud seat's name. Each act is named on
+        # GR #2184's face: the genuinely outside
+        # opening, the flag stop, and the blocked-by
+        # whose blocking card stands under another
+        # desk (a cross-desk collision) — and, by
+        # GR #2201, the standing condition whose refs
+        # carry its escalation, a board red that stood
+        # uncleared past its bound past the owning
+        # desk. A row written before this correction
+        # still carries the token `main`; the view
+        # reads that token as the same consumer. The
         # retired classes state `record`: complete as
         # written, awaiting no act. A row whose facts
         # derive no desk states NULL — unrouted in
@@ -80,9 +85,10 @@ SELECT e.id, e.kind, e.subject,
        CASE
            WHEN e.kind IN ('seat-unrefilled', 'claim-refused')
                THEN 'record'
-           WHEN e.kind = 'outside-pr' THEN 'main'
+           WHEN e.kind = 'outside-pr' THEN author.author_surface
            WHEN e.kind = 'worker-stopped'
-                AND e.refs ->> 'form' = 'flag-stop' THEN 'main'
+                AND e.refs ->> 'form' = 'flag-stop'
+                THEN author.author_surface
            WHEN e.kind = 'worker-stopped'
                 AND e.refs ->> 'form' = 'relay' THEN
                (SELECT tw.desk_name FROM standing_workers tw
@@ -118,7 +124,7 @@ SELECT e.id, e.kind, e.subject,
                       OR oa.repository_id IS NULL
                    ORDER BY (oa.repository_id IS NULL), oa.id
                    LIMIT 1)
-               THEN 'main'
+               THEN author.author_surface
                ELSE (
                    SELECT ow.name FROM assignments oa
                    JOIN workers ow ON ow.id = oa.root_worker_id
@@ -136,7 +142,8 @@ SELECT e.id, e.kind, e.subject,
                 ORDER BY (oa.repository_id IS NULL), oa.id
                 LIMIT 1)
            WHEN e.kind = 'standing-condition'
-                AND e.refs ->> 'escalated' = 'main' THEN 'main'
+                AND e.refs ->> 'escalated' IN ('main', 'author')
+                THEN author.author_surface
            WHEN e.kind = 'standing-condition'
                 AND e.worker_id IS NOT NULL THEN
                (SELECT ww.desk_name FROM standing_workers ww
@@ -157,7 +164,14 @@ LEFT JOIN issues i ON i.id = e.issue_id
 LEFT JOIN repositories ir ON ir.id = i.repository_id
 LEFT JOIN pull_requests p ON p.id = e.pull_request_id
 LEFT JOIN repositories pr ON pr.id = p.repository_id
-LEFT JOIN workers w ON w.id = e.worker_id""",
+LEFT JOIN workers w ON w.id = e.worker_id
+LEFT JOIN LATERAL (
+    SELECT owner AS author_surface
+    FROM repositories
+    GROUP BY owner
+    ORDER BY count(*) DESC, owner
+    LIMIT 1
+) author ON true""",
     ),
     (
         # The holder's desk stands on the issue's own

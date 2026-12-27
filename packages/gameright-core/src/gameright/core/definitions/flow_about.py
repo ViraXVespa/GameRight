@@ -1,7 +1,7 @@
 """Core's flow command definitions, from ``flow about`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, stand_down
 
 from .about import register_about
 
@@ -28,6 +28,7 @@ def register_flow_about(registry: Registry) -> None:
                     help="An experiment descriptor to read with the declaration: a file naming variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The read names every selection it applied.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -50,6 +51,7 @@ def register_flow_about(registry: Registry) -> None:
                     help="An experiment descriptor to read with the declaration: a file naming variants: {step: variant}, selecting step-language variants over the declaration's own — the benchmark arm's data form. The read names every selection it applied.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -88,6 +90,10 @@ def register_flow_about(registry: Registry) -> None:
                     help="Agent arm only: the packet file the agent session produced, deposited as the run's packet artefact and validated against the step's contract (present at the contracted path, non-empty).",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The flow gather surface", "its step execution and run record"
+    ),
         )
     )
     registry.register(
@@ -126,5 +132,9 @@ def register_flow_about(registry: Registry) -> None:
                     help="The approach file the agent session produced, deposited as the run's approach artefact and validated against the step's contract (present at the contracted path, non-empty).",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The flow understand surface", "its step execution"
+    ),
         )
     )

@@ -1,5 +1,5 @@
 from __future__ import annotations
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, NO_SAVE, SAVE_FORM, read_form, value
 from .script_cap import prove_root
 
 
@@ -24,6 +24,8 @@ def _register_gates(registry: Registry) -> None:
                 Arg("timeout", type="int", default=180, help="Seconds allowed per Godot run (default 180)."),
                 godot_arg,
             ),
+            access="read",
+            coverage_reason="gameright-godot's test_gates_*.py files drive gd_load directly — good, broken, all-files, and changed cases (test_gd_load_good_and_broken, test_gd_load_all_and_changed). gd_load_cmd adapts argv to gd_load.",
         )
     )
 
@@ -39,6 +41,7 @@ def _register_gates(registry: Registry) -> None:
                 Arg("no-static", kind="flag", help="Skip the static load of every live script after the import."),
                 godot_arg,
             ),
+            access="read",
         )
     )
 
@@ -57,6 +60,7 @@ def _register_gates(registry: Registry) -> None:
                 Arg("timeout", type="int", default=120, help="Seconds allowed per phase (default 120)."),
                 godot_arg,
             ),
+            access="read",
         )
     )
 
@@ -77,6 +81,8 @@ def _register_gates(registry: Registry) -> None:
                 Arg("timeout", type="int", default=120, help="Seconds allowed per Godot run (default 120)."),
                 godot_arg,
             ),
+            access=lambda a: bool(value(a, "save_baseline")),
+            posture=read_form(NO_SAVE, SAVE_FORM, specimens=({"save_baseline": "b.json"}, {})),
         )
     )
 
@@ -92,5 +98,7 @@ def _register_gates(registry: Registry) -> None:
                 Arg("baseline", help="Also run warnscan against this baseline JSON."),
                 godot_arg,
             ),
+            access="read",
+            coverage_reason="gameright-godot's test_gates_*.py files drive build_gate directly, including the relative-root case (test_build_relative_root_passes). build_cmd adapts argv to build_gate.",
         )
     )

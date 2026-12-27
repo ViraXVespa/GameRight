@@ -1,7 +1,18 @@
 """Core's status command definitions, from ``status about`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import (
+    Arg,
+    Command,
+    Registry,
+    DRY,
+    DRY_FORM,
+    READ_FORM,
+    flag,
+    handler_wired,
+    read_form,
+    stand_down,
+)
 
 from .about import register_about
 
@@ -44,6 +55,8 @@ def register_status_about(registry: Registry) -> None:
                     help="Build the packet and print the summary, but write nothing: no packet file, no watermark movement.",
                 ),
             ),
+            access=lambda a: not flag(a, "dry_run"),
+            posture=handler_wired(READ_FORM),
         )
     )
     registry.register(
@@ -77,6 +90,10 @@ def register_status_about(registry: Registry) -> None:
                     help="Roadmap read source for the generated packet, overriding the profile's and the config's: checkout reads each repo's design/roadmap.yaml from the local checkout named in design/status.yaml (checkouts:); github reads it from the repo's default branch on GitHub; db reads the signal domain's prepared views on PostgreSQL (issue #1845) — a db read that cannot answer fails named and never falls back to a stamp.",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The status report surface", "its report generation"
+    ),
         )
     )
     registry.register(
@@ -115,6 +132,8 @@ def register_status_about(registry: Registry) -> None:
                     help="Build the staging and print the summary, but write nothing: no flow files, no watermark movement.",
                 ),
             ),
+            access=lambda a: not flag(a, "dry_run"),
+            posture=read_form(DRY, DRY_FORM, specimens=({}, {"dry_run": True})),
         )
     )
     registry.register(
@@ -141,5 +160,9 @@ def register_status_about(registry: Registry) -> None:
                     help="Where the composed report is written (default: status-flow/report-<requester>.md in the watching tree).",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The status generate surface", "its report file write"
+    ),
         )
     )

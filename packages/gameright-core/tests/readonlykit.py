@@ -81,53 +81,10 @@ def gate_call(root: Path, command_id: str, arguments: dict):
 # Stated specimen arguments for every argument-decided
 # (predicate) command the gate governs: a writing form and a
 # reading form, read against mcp.command_writes' own predicates.
+# The specimens ride on the commands' posture declarations
+# (issue #2237); the table composes from the registry at load.
 GATE_SPECIMENS: dict[str, tuple[dict, dict]] = {
-    "img keytest": ({"make_truth": True}, {}),
-    "prove unused": ({"plan_out": "plan.md"}, {}),
-    "shot bake": ({}, {"list": True}),
-    "prove chunk-finish": ({"plan_out": "plan.md"}, {}),
-    "prove affected-tests": ({"emit_ci": "ci.yml"}, {}),
-    "prove baselines": ({"save": True}, {}),
-    "prove conditional-deps": ({"exercise": True}, {}),
-    "prove docs-size": ({"save_baseline": "b.json"}, {}),
-    "prove file-cap": ({"save_baseline": "b.json"}, {}),
-    "prove script-cap": ({"save_baseline": "b.json"}, {}),
-    "prove warnscan": ({"save_baseline": "b.json"}, {}),
-    "lint blanks": ({}, {"dry_run": True}),
-    "lint move": ({}, {"dry_run": True}),
-    "lint requal": ({}, {"check": True}),
-    "lint split": ({"plan": "plan.json"}, {}),
-    "lint pysplit": ({"plan": "plan.json"}, {"dry_run": True}),
-    "shot campaign": ({"dry_run": False}, {"dry_run": True}),
-    "shot diff": ({"out": "o.png"}, {}),
-    "shot movie": ({}, {"dry_run": True}),
-    "shot textsize": ({"from_dir": "d", "out": "o"}, {"from_dir": "d"}),
-    "shot timeline": ({}, {"dry_run": True}),
-    "shot tutorial": ({"run": True}, {}),
-    "media clip": ({"op": "concat"}, {"op": "info"}),
-    "media composite": ({}, {"verify": "still.png"}),
-    "media sfx": ({}, {"dry_run": True}),
-    "img compare": ({"heatmap": "h.png"}, {}),
-    "ship mips": ({}, {"check": True}),
-    "ship pages-hash": ({"out": "stamp.txt"}, {}),
-    "doc changelog": ({"action": "assemble"}, {"action": "check"}),
-    "doc code-map": ({"action": "sync"}, {"action": "check"}),
-    "doc mcp-fresh": ({"refresh": True}, {}),
-    "doc mcp-providers": ({"action": "enumerate"}, {"action": "list"}),
-    "doc new": ({}, {"dry_run": True}),
-    "doc patch": ({}, {"dry_run": True}),
-    "doc prune": ({"apply": True}, {}),
-    "doc task": ({"action": "new"}, {"action": "list"}),
-    "doc tunable": ({"action": "set"}, {"action": "get"}),
-    "setup ci": ({}, {"check": True}),
-    "setup hooks": ({}, {"check": True}),
-    "setup pretool": ({}, {"check": True}),
-    "setup merge-driver": ({}, {"list": True}),
-    "setup proof": ({"record": True}, {}),
-    "status bot-status": ({}, {"dry_run": True}),
-    "status friction-scrape": ({"record": "hit"}, {}),
-    "status populate": ({}, {"dry_run": True}),
-    "signal board-reconcile": ({"apply": True}, {}),
-    "signal token": ({"action": "issue"}, {"action": "list"}),
-    "signal worktrees": ({"action": "assign"}, {"action": "list"}),
+    command.id: command.posture.specimens
+    for command in load_registry().commands()
+    if command.posture is not None and command.posture.specimens is not None
 }

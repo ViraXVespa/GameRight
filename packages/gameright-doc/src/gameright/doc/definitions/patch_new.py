@@ -8,7 +8,7 @@ imported by core."""
 from __future__ import annotations
 
 from gameright.core.definitions import register_about
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, DRY, DRY_FORM, flag, read_form
 
 from .. import roadmap_labels
 
@@ -49,6 +49,8 @@ def register_patch_new(registry: Registry) -> None:
                 Arg("append", kind="flag", help="Append the body instead of replacing the file (write)."),
                 Arg("dry-run", kind="flag", help="Validate and report what would change; write nothing."),
             ),
+            access=lambda a: not flag(a, "dry_run"),
+            posture=read_form(DRY, DRY_FORM, specimens=({}, {"dry_run": True})),
         )
     )
 
@@ -69,5 +71,7 @@ def register_patch_new(registry: Registry) -> None:
                 Arg("title", help="The doc's title (default: the name, titleized)."),
                 Arg("dry-run", kind="flag", help="Compose and report the three legs; write nothing."),
             ),
+            access=lambda a: not flag(a, "dry_run"),
+            posture=read_form(DRY, DRY_FORM, specimens=({}, {"dry_run": True})),
         )
     )

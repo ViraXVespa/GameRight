@@ -1,7 +1,7 @@
 """Core's watch command definitions, from ``watch queue`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, stand_down
 
 
 def register_watch_queue(registry: Registry) -> None:
@@ -19,6 +19,8 @@ def register_watch_queue(registry: Registry) -> None:
                 Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
                 Arg("sink", help="The event sink file to append settled events to (JSON lines)."),
             ),
+            access="write",
+            posture=stand_down("The watch queue surface", "its watch-state writes"),
         )
     )
     registry.register(
@@ -34,5 +36,9 @@ def register_watch_queue(registry: Registry) -> None:
                 Arg("sink", help="The event sink file (default: watch-events.jsonl beside the state file)."),
                 Arg("secret-file", help="A file holding the webhook secret, read when $GAMERIGHT_WATCH_SECRET is unset. Keep it outside the repo."),
             ),
+            access="write",
+            posture=stand_down(
+        "The watch serve surface", "its server and watch-state writes"
+    ),
         )
     )

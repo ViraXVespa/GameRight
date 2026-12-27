@@ -1,7 +1,7 @@
 """Core's setup command definitions, from ``setup verify`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, stand_down
 
 
 def register_setup_verify(registry: Registry) -> None:
@@ -21,6 +21,7 @@ def register_setup_verify(registry: Registry) -> None:
                     help="Scope the read to a change set (issue #1399): a file holding `git diff --name-status` output — the dialect the changelog check consumes. Only the surfaces the change triggers are rendered, by the commit-time hook's own triggering discipline over the same declarations (a surface stands triggered when a changed path stands in its declared inputs or outputs; the baselines surface by its own rule); every surface not rendered is named not triggered, with the rule stated, so a scoped pass never reads as a full one. A diff file that cannot be read, or one naming no changed path, refuses the read in plain words rather than verifying nothing and passing. Without --diff the read stands over every declared surface, as it always has — the form a push, a manual run, and any caller without a diff receives.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -50,5 +51,9 @@ def register_setup_verify(registry: Registry) -> None:
                     help="Run the remake ungated: render every declared surface in the standing form, whether or not its inputs moved. Without it, the remake is gated (issue #1717): a surface whose declared sources and own outputs stand exactly as its last settled render left them — priced from the tree's own state, never a clock — is left untouched and named gated in the report, and the roadmap's board read is taken once, in one scoped request, to price its board input; a gated run and a full run over the same tree state produce identical surfaces, byte for byte.",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The pre-PR generation surface", "its pull, remake and staging"
+    ),
         )
     )

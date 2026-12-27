@@ -30,6 +30,7 @@ def register(registry: Registry) -> None:
                 Arg("path", help="Scene file or folder (default: scenes)."),
                 Arg("max-nodes", type="int", default=200, help="Max nodes listed across all scenes (default 200)."),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -42,6 +43,8 @@ def register(registry: Registry) -> None:
                 Arg("target", kind="positional", help="Facade .gd path, or a cluster folder."),
                 root_arg,
             ),
+            access="read",
+            coverage_reason="gameright-godot's test_look.py tests the facade survey directly (test_facade_cluster_collects_folder_and_loose_helpers and the scenes/inventory tests around it). The handler adapts argv to that survey.",
         )
     )
     registry.register(
@@ -57,5 +60,7 @@ def register(registry: Registry) -> None:
                 Arg("names", kind="flag", help="Print function names only, no line ranges or sizes."),
                 Arg("all-names", kind="flag", help="Every function name in source order (implies --names)."),
             ),
+            access="read",
+            coverage_reason="gameright-godot's test_look.py tests the scripts inventory directly (test_inventory_lists_funcs_largest_first, test_gd_funcs_sizes). The handler adapts argv to that inventory.",
         )
     )
