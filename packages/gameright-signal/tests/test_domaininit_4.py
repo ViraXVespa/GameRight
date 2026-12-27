@@ -6,12 +6,13 @@ from gameright.signal import domaininit  # noqa: E402
 from domaininitkit import CLAIMANT, DOCUMENTS, DSN_ENV, FixtureFetcher, REPO
 from test_domaininit_5 import DomainInitPostgres_part2
 from test_domaininit_6 import DomainInitPostgres_part3
+from test_domaininit_11 import DomainInitPostgres_part4
 
 
 @unittest.skipUnless(os.environ.get(DSN_ENV),
                      f"{DSN_ENV} is not set — no Postgres server "
                      "stands for this proof")
-class DomainInitPostgresTests(unittest.TestCase, DomainInitPostgres_part2, DomainInitPostgres_part3):
+class DomainInitPostgresTests(unittest.TestCase, DomainInitPostgres_part2, DomainInitPostgres_part3, DomainInitPostgres_part4):
     """Initialization over a real Postgres server, in
     the domain write tests' standing form: the class
     stands only where the DSN names a reachable server

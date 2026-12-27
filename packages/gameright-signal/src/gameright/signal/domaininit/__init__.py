@@ -27,11 +27,15 @@ from .manifest import (
     render_manifest,  # noqa: F401
 )
 from .populate import (
+    complete_heal,  # noqa: F401
     gap_reconciliation,  # noqa: F401
+    heal_reconciliation,  # noqa: F401
     populate,  # noqa: F401
 )
 from .pull import (
     _iso,  # noqa: F401
     pull_corpus,  # noqa: F401
+    pull_undated,  # noqa: F401
+    read_undated_numbers,  # noqa: F401
     read_watermark,  # noqa: F401
 )
