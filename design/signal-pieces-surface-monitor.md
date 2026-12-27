@@ -204,13 +204,34 @@ Read when: signal — The pieces: the Surface Monitor
   GR #1723 settled — the watchdog package's filesystem
   events as the accelerator, the kept cursor as the
   truth, a slow backstop cycle behind both, the first
+<<<<<<< HEAD
   cycle a silent baseline. The Grok driver's domain
   form is ``build_grok_monitor`` (GR #2256), riding
-  the same sink. The desk is one main session, the
-  author's contact. The Monitor observes the
+  the same sink. The local surface's main session is
+  the author's contact. The Monitor observes the
   subagents that session spawns; a session with no
   parent is not a worker. Egress is the domain
-  consumer on ``gameright_domain``: a NOTIFY wakes a
-  re-read of the desk's undelivered deliveries, and
-  the main session dispatches a subagent. The
+  consumer on ``gameright_domain`` and the wake
+  channel: a NOTIFY wakes a re-read of the Author's
+  desk — the repository owner — its undelivered
+  deliveries and the exception wakes that name her,
+  and the main session dispatches a subagent. The
   journal-era realizer is not that path.
+
+**The adapter boundary.** What is one is the layer's
+side of the boundary: the normalization that makes a
+surface's records ingestible, the sink they land in,
+and the notice shape — the form in which a surface's
+records enter the layer is the same for every surface.
+The surface's side of its adapter is shaped by where
+the surface lives: a local surface reads its own
+machine's store directly; a cloud surface has no local
+store to read, and its records move by the remote form
+— signed egress and the serve's observation route. A
+difference on the surface's side is its design working,
+not a second dialect of the layer's side. The Monitor
+is the local form of that boundary — the derivation
+above reads the surface's own store on the Monitor's
+own machine; the boundary itself stands in the Surface
+Adapter piece, and the cloud form in the
+reported-path-only ingress piece.

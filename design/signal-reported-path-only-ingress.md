@@ -38,3 +38,21 @@ signal is expected from such an ingress, and none is
 inferred, anywhere in the chain. An agent with no
 declaration stands in the default substrate mode, and its
 reads are exactly what they were before the mode existed.
+
+**The adapter boundary.** What is one is the layer's
+side of the boundary: the normalization that makes a
+surface's records ingestible, the sink they land in,
+and the notice shape — the form in which a surface's
+records enter the layer is the same for every surface.
+The surface's side of its adapter is shaped by where
+the surface lives: a local surface reads its own
+machine's store directly; a cloud surface has no local
+store to read, and its records move by the remote form
+— signed egress and the serve's observation route. A
+difference on the surface's side is its design working,
+not a second dialect of the layer's side. This ingress
+is the cloud form of that boundary — the declared mode
+above is how a surface with no readable substrate
+stands in it; the boundary itself stands in the Surface
+Adapter piece, and the local form in the Surface
+Monitor piece.

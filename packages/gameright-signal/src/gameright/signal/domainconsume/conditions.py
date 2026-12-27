@@ -117,31 +117,49 @@ class ConditionFiring:
                  domainwake.wake_payload(
                      wake_id, instance["key"])))
             result.fired.append(instance["key"])
-        self._escalate_systemic_red(instances, result)
+        self._escalate_unconsumed_stops(instances, result)
 
-    def _escalate_systemic_red(self, instances, result):
-        # The systemic red's second tier (GR #2201):
-        # the desk leg fires in the act, above; a board
-        # red still standing past the standing hour —
-        # the wake fabric's own unclaimed bound, the
-        # one wake-undisposed pictures (GR #2134) —
-        # escalates to main: a second wake for the same
+    def _escalate_unconsumed_stops(self, instances, result):
+        # The escalation tier, generalized (GR #2254;
+        # GR #2201's systemic-red tier is its first
+        # species, folded into this form — no second
+        # generation of the tier stands): the desk leg
+        # fires in the act, above; a stop in the
+        # escalation set (DomainReconciler.
+        # _ESCALATING_CONDITIONS, stated once there)
+        # still standing past the standing hour — the
+        # wake fabric's own unclaimed bound, the one
+        # wake-undisposed pictures (GR #2134), derived
+        # on GR #2182's record from GR #1365's measured
+        # longest live silence — escalates to main as
+        # a decision: a second wake for the same
         # instance, its refs carrying the escalation,
         # which the wake panel's derivation routes to
         # main as an exception form (GR #2184).
-        # Uncleared reads on the condition's standing,
-        # not on the desk wake's paperwork: a desk that
-        # claimed the act while its board still stands
-        # red at the bound is escalated on the
-        # standing. The third tier — the Author, as a
-        # decision main carries — stands stated in the
-        # design record and is not the pass's to fire.
+        # Unconsumed reads on the condition's
+        # standing, not on the desk wake's paperwork:
+        # a desk that disposed the wake while its stop
+        # still stands is escalated on the standing.
+        # The bound is per species, as GR #2254's card
+        # charges: the standing hour past the kind's
+        # own naming lead-in (the span its condition
+        # already waits inside its since — the
+        # course-silence hour), so the desk's hour
+        # runs from its summons for every kind, the
+        # held seat's and the board stop's since being
+        # the stop itself. The third tier — the
+        # Author, as a decision main carries — stands
+        # stated in the design record and is not the
+        # pass's to fire.
         now = datetime.now(timezone.utc)
         for instance in instances:
-            if instance["condition"] != "systemic-red":
+            lead = self._ESCALATING_CONDITIONS.get(
+                instance["condition"])
+            if lead is None:
                 continue
             since = instance["since"]
-            if since is None or now - since <= timedelta(hours=1):
+            if (since is None
+                    or now - since <= lead + timedelta(hours=1)):
                 continue
             since_iso = since.isoformat()
             esc_instance = since_iso + ":escalated"
@@ -151,27 +169,34 @@ class ConditionFiring:
                 " AND refs ->> 'condition' = %s"
                 " AND refs ->> 'instance' = %s",
                 (domainwake.KIND_STANDING_CONDITION,
-                 instance["key"], "systemic-red",
+                 instance["key"], instance["condition"],
                  esc_instance))
             if already is not None:
                 continue
+            worker_id = None
+            pull_request_id = None
+            if instance["table"] == "workers":
+                worker_id = int(instance["row_id"])
+            elif instance["table"] == "pull_requests":
+                pull_request_id = int(instance["row_id"])
             refs = {
-                "condition": "systemic-red",
+                "condition": instance["condition"],
                 "table": instance["table"],
                 "row_id": int(instance["row_id"]),
                 "instance": esc_instance,
                 "since": since_iso,
                 "ground": (
                     instance["ground"]
-                    + " — the red stands uncleared past"
-                    " the standing hour; the condition"
-                    " escalates to main (GR #2201)"),
+                    + " — the stop stands uncleared past"
+                    " the standing hour, unconsumed; the"
+                    " condition escalates to main as a"
+                    " decision (GR #2254)"),
                 "escalated": "main",
             }
             wake_id = domainwake.record_wake(
                 self.db, domainwake.KIND_STANDING_CONDITION,
-                instance["key"],
-                pull_request_id=int(instance["row_id"]),
+                instance["key"], worker_id=worker_id,
+                pull_request_id=pull_request_id,
                 refs=refs)
             self.db.execute(
                 "SELECT pg_notify(%s, %s)",
