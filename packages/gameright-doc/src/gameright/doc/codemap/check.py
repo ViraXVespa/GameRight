@@ -3,9 +3,9 @@ from pathlib import Path
 from .. import docio
 from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root, code_roots
 from gameright.core.doclayout import tree_path
-from .format import CM_MAP_REL, MAP_REL, Row, posix
+from .format import CM_MAP_REL, Row, posix
 from .cm_rows import CM_STATUSES, parse_cm_rows
-from .loading import _MapUnreadable, _coverage, _load_rows, _missing_map, _unreadable_map
+from .loading import _MapUnreadable, _coverage, _load_rows, _missing_map, _unreadable_map, map_source_rel
 from .paths import _parent, listed_file_paths
 from .live import live_code
 
@@ -152,7 +152,7 @@ def build_check(root: Path) -> Found:
     if problem:
         return Found(
             lines=[
-                f"# code-map check: {MAP_REL}",
+                f"# code-map check: {map_source_rel(root)}",
                 f"root: {root}",
                 "design/routes.yaml declares the code roots this check "
                 f"diffs against, but they could not be read: {problem}",
@@ -170,7 +170,7 @@ def build_check(root: Path) -> Found:
     mapped = len(scripts) - len(unmapped)
     roots_label = ", ".join(r + "/" for r in roots)
     lines = [
-        f"# code-map check: {MAP_REL}",
+        f"# code-map check: {map_source_rel(root)}",
         f"root: {root}",
         f"rows: {len(rows)}  scripts: {len(scripts)}  mapped: {mapped}",
         f"measure: live code .gd/.py ({roots_label}) vs code-map ticks; "
@@ -206,10 +206,10 @@ def build_check(root: Path) -> Found:
             "note: the UNMAPPED lines above whose folder exactly "
             "one row claims, and the MISSING lines, are regeneration "
             "notes, not failures — the map's tick coverage "
-            "derives from the tree, and the landing sync "
-            "(`gameright doc code-map sync`, run at landing by the "
-            "auto-render and the watcher's reconcile act) reconciles "
-            "them mechanically; `code-map patch` by hand only to "
+            "derives from the tree, and the sync "
+            "(`gameright doc code-map sync`, run at the Pages "
+            "publish and on demand) reconciles them mechanically "
+            "in the render; `code-map patch` by hand only to "
             "place a file in a different row than its folder's owner"
         )
     if unplaceable:

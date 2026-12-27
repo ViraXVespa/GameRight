@@ -3,9 +3,8 @@ import re
 from pathlib import Path
 from .. import docio
 from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root, code_roots
-from gameright.core.doclayout import tree_path
-from .format import MAP_REL, parse_rows, posix
-from .loading import _missing_map, _unreadable_map
+from .format import parse_rows, posix
+from .loading import _missing_map, _unreadable_map, map_source_path
 from .rewrite import _rewrite_row_line
 from .paths import add_path, format_row, remove_path, rename_path
 from .cm_rows import find_system, system_choices
@@ -106,7 +105,7 @@ def build_patch(
             status="FAIL",
             fields={**fields0, "error": "no-ops"},
         )
-    path = tree_path(root, MAP_REL)
+    path = map_source_path(root)
     if not path.is_file():
         found = _missing_map(root, "patch")
         found.fields = {**fields0, "found": 0, "error": "missing-code-map"}

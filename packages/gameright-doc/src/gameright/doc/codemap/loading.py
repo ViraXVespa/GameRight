@@ -3,7 +3,7 @@ from pathlib import Path
 from .. import docio
 from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root, code_roots
 from gameright.core.doclayout import tree_path
-from .format import MAP_REL, Row, parse_rows, posix
+from .format import MAP_REL, ROWS_REL, Row, parse_rows, posix
 from .paths import _folder_ticks, _is_mapped, duplicate_rows, listed_file_paths
 
 
@@ -12,12 +12,27 @@ from .paths import _folder_ticks, _is_mapped, duplicate_rows, listed_file_paths
 # ---------------------------------------------------------------------------
 
 
+def map_source_rel(root: Path) -> str:
+    """The file the tree's rows stand in: the authored rows
+    source (ROWS_REL) when the tree carries the source/render
+    split, else the map file itself, authored in place."""
+    if tree_path(root, ROWS_REL).is_file():
+        return ROWS_REL
+    return MAP_REL
+
+
+def map_source_path(root: Path) -> Path:
+    return tree_path(root, map_source_rel(root))
+
+
 def _missing_map(root: Path, action: str) -> Found:
     return Found(
         lines=[
             f"No code map at {MAP_REL} under {root}.",
-            "The code map is the tree's system table: design/code-map.md, "
-            "one row per system, live files as backtick-ticked paths.",
+            "The code map is the tree's system table: its rows stand "
+            f"in {ROWS_REL} where the tree carries the source/render "
+            f"split, else in {MAP_REL} — one row per system, live "
+            "files as backtick-ticked paths.",
             "Nothing was read or changed. Pass --root with a tree that "
             "carries one (a game repo does).",
         ],
@@ -33,7 +48,7 @@ class _MapUnreadable(Exception):
 def _unreadable_map(root: Path, action: str, detail: str) -> Found:
     return Found(
         lines=[
-            f"The code map at {MAP_REL} under {root} is not readable UTF-8 text: {detail}",
+            f"The code map's rows under {root} are not readable UTF-8 text: {detail}",
             "The code map is a hand-authored markdown file; re-save it as UTF-8 and try again.",
             "Nothing was read or changed.",
         ],
@@ -43,7 +58,7 @@ def _unreadable_map(root: Path, action: str, detail: str) -> Found:
 
 
 def _load_rows(root: Path) -> tuple[list[Row], str] | None:
-    path = tree_path(root, MAP_REL)
+    path = map_source_path(root)
     if not path.is_file():
         return None
     try:

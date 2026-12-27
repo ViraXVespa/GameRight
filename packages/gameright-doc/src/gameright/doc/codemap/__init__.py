@@ -164,6 +164,8 @@ from .loading import (
     _coverage,  # noqa: F401
     _missing_map,  # noqa: F401
     _unreadable_map,  # noqa: F401
+    map_source_path,  # noqa: F401
+    map_source_rel,  # noqa: F401
 )
 from .patch import build_patch  # noqa: F401
 from .paths import (

@@ -1,12 +1,20 @@
-# Code map
+# Code map — the authored rows
 
 Status: index
-Read when: locating the live code files for a system
+Read when: authoring a system's placement — the rows are decisions
 
-This tree's systems and the live code files that are theirs.
+This file is the code map's **source**: the authored placement
+table, one row per system, standing committed. The map itself
+(`design/code-map.md`) is its render against the live tree,
+produced by `gameright doc code-map sync` at the Pages publish
+and on demand; the render stands unversioned, is never edited
+by hand, and is published at
+https://viraxvespa.github.io/GameRight/design/code-map.md.
+Author rows here — `gameright doc code-map patch` writes this
+file — and let the render reconcile the rest.
+
 A system is one capability with a door in
-`design/routes.yaml`. Open **only the matching system row**,
-not the rest of the table. Each package keeps a row under its
+`design/routes.yaml`. Each package keeps a row under its
 package name (`gameright-core` and the others) for the
 package's shared base and its `tests/` suite; board records
 and labels name those slugs. The root suite row claims the
@@ -18,13 +26,16 @@ serves. A split system is ticked as its facade folder
 split that turns `x.py` into `x/` without updating its row
 fails the check. A folder tick covers every code file under
 it; a bare basename tick sits in the folder of the full-path
-tick before it. `gameright doc code-map check` diffs this map
-against the live files: a code file no row covers is
+tick before it. `gameright doc code-map check` diffs these
+rows against the live files: a code file no row covers is
 UNMAPPED, a ticked path that does not exist is MISSING, a
 file in two rows is a DUPLICATE. Every row has a join
 decision: the `systems:` list of the door that owns it.
-When a slice splits a module, it updates this map in the
-same commit.
+A file whose folder exactly one row claims joins that row
+in the render by derivation, so a routine file addition
+needs no edit here; a placement only a decision can settle
+— a new system's row, a file in a folder no row or two rows
+claim — is authored here, and the check fails it until it is.
 
 | System | Live files |
 | --- | --- |
@@ -43,7 +54,7 @@ same commit.
 | sweep — sweep: the public-surface sweep, its expectation checks, and safe retirement | `packages/gameright-core/src/gameright/core/sweep/`, `packages/gameright-core/src/gameright/core/sweepapi.py`, `sweepcheck.py`, `packages/gameright-core/src/gameright/core/sweepcore/`, `packages/gameright-core/src/gameright/core/sweepcred.py`, `sweepcut.py`, `sweepgrep.py`, `sweepretire.py`, `sweepretireact.py`, `sweepverify.py`, `retireact.py`, `retirecollect.py`, `retirestore.py`, `retireverify.py`, `retirewatch.py` |
 | changelog — changelog: the changelog mechanics, the pending pool, landing assignment | `packages/gameright-core/src/gameright/core/changelog/`, `packages/gameright-core/src/gameright/core/changelogland/`, `packages/gameright-core/src/gameright/core/changelogpool/` |
 | mcp — mcp: the MCP server, declared providers, freshness and attachment verification | `packages/gameright-core/src/gameright/core/mcp/`, `packages/gameright-core/src/gameright/core/mcpclient.py`, `mcpdecl.py`, `mcpdeclfind.py`, `mcpdeclwrite.py`, `mcpderive.py`, `mcpfresh.py`, `mcpfreshcmd.py`, `mcpjudge.py`, `mcpproviders.py`, `mcpproxy.py`, `mcpverify.py`, `mcpwire.py`, `packages/gameright-core/src/gameright/core/progressive/` |
-| generation — generation: generated surfaces from the registry, generate-all, the generate gate, commit-time regeneration, the merge driver, consolidation | `packages/gameright-core/src/gameright/core/generate/`, `packages/gameright-core/src/gameright/core/generateall/`, `packages/gameright-core/src/gameright/core/generategate/`, `packages/gameright-core/src/gameright/core/commitrender/`, `packages/gameright-core/src/gameright/core/mergeregen/`, `packages/gameright-core/src/gameright/core/consolidate/` |
+| generation — generation: generated surfaces from the registry, generate-all, the generate gate, commit-time regeneration, the merge driver, consolidation | `packages/gameright-core/src/gameright/core/generate/`, `packages/gameright-core/src/gameright/core/generateall/`, `packages/gameright-core/src/gameright/core/generategate/`, `packages/gameright-core/src/gameright/core/commitrender/`, `packages/gameright-core/src/gameright/core/mergeregen/`, `packages/gameright-core/src/gameright/core/consolidate/`, `packages/gameright-core/src/gameright/core/mergerender/` |
 | deps — deps: external dependency manifests and the deps check | `packages/gameright-core/src/gameright/core/deps/` |
 | skills — loading, packs, step-languages: the bundled agent skills, packs, placement, typed members, settings renders, the refused-route guard | `packages/gameright-core/src/gameright/core/skills/`, `packages/gameright-core/src/gameright/core/skillguard.py`, `packages/gameright-core/src/gameright/core/skillpackload/`, `packages/gameright-core/src/gameright/core/skillpacks/`, `packages/gameright-core/src/gameright/core/skillpins.py`, `skillplace.py`, `skillregistry.py`, `packages/gameright-core/src/gameright/core/skillsettings/`, `packages/gameright-core/src/gameright/core/memberplace.py`, `packages/gameright-core/src/gameright/core/memberstore/` |
 | agent routes — capabilities, presets, classifying, declaring: the capability model, route declarations, generation, drift and standing | `packages/gameright-core/src/gameright/core/agentroutes/`, `packages/gameright-core/src/gameright/core/routedecl/`, `packages/gameright-core/src/gameright/core/routedrift/`, `packages/gameright-core/src/gameright/core/routegen/`, `packages/gameright-core/src/gameright/core/routestanding/` |
@@ -79,7 +90,7 @@ same commit.
 | gameright-godot — the Godot package's shared base: command definitions, the godot-qa kit, and its test suite | `packages/gameright-godot/src/gameright/godot/__init__.py`, `packages/gameright-godot/src/gameright/godot/definitions/`, `packages/gameright-godot/src/godot_qa/`, `packages/gameright-godot/tests/` |
 | godot look — look: the look find commands, Godot half | `packages/gameright-godot/src/gameright/godot/look/` |
 | godot prove — runtime-gates, script-cap: the prove Godot half and the Godot-runtime gates | `packages/gameright-godot/src/gameright/godot/prove/`, `packages/gameright-godot/src/gameright/godot/gates/`; `packages/gameright-godot/src/gameright/godot/release/` |
-| godot lint — lint: the GDScript hygiene writers | `packages/gameright-godot/src/gameright/godot/lint/` + `hostify.py` |
+| godot lint — lint: the GDScript hygiene writers | `packages/gameright-godot/src/gameright/godot/lint/` |
 | godot ship — targets, export, adopting: the ship group and its engine resolution | `packages/gameright-godot/src/gameright/godot/ship/`, `packages/gameright-godot/src/gameright/godot/shipengine.py` |
 | gameright-godot-shot — the shot package's shared base: command definitions, parsing helpers, the PNG codec and image operations, and its test suite | `packages/gameright-godot-shot/src/gameright/godot_shot/__init__.py`, `packages/gameright-godot-shot/src/gameright/godot_shot/definitions/`, `packages/gameright-godot-shot/src/gameright/godot_shot/definitions_record.py`, `parse.py`, `packages/gameright-godot-shot/src/gameright/godot_shot/pngimg/`, `packages/gameright-godot-shot/src/gameright/godot_shot/imgops/`, `packages/gameright-godot-shot/tests/` |
 | shot protocol — subjects: the shot protocol, its probe and generated consumer surface | `packages/gameright-godot-shot/src/gameright/godot_shot/protocol.py`, `protocol_probe.py`, `protocol_shape.py`, `protocolgen.py` |
