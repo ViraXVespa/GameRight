@@ -106,6 +106,7 @@ class CheckAddressTests(unittest.TestCase):
             routes_join(routes_tree()), routes_jobs_by_door(routes_tree())
         )
         self.assertEqual(addresses["file-cap"], ("prove.static-checks",))
+        self.assertEqual(addresses["conditional-deps"], ("prove.static-checks",))
         self.assertEqual(addresses["mcp-parity"], ("prove.static-checks",))
         self.assertEqual(addresses["selftests"], ("prove.static-checks",))
         self.assertEqual(addresses["word-ban"], ("prove.static-checks",))
@@ -120,7 +121,7 @@ class CheckAddressTests(unittest.TestCase):
         self.assertEqual(
             addresses["gd-load"], ("godot.runtime-gates", "godot-ship")
         )
-        self.assertEqual(len(addresses), 14)
+        self.assertEqual(len(addresses), 15)
 
     def test_a_door_stating_no_jobs_keeps_the_door_stamp(self):
         root = routes_tree(ROUTES_NO_JOBS)

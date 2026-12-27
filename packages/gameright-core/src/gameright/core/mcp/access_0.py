@@ -29,6 +29,7 @@ _ACCESS_0: dict[str, object] = {
     "prove cases": "read",
     "prove catalogs": "read",
     "prove classify": "read",  # derives the CI classification; its only writes are the runner's own GitHub output files, never the tree
+    "prove conditional-deps": lambda a: _flag(a, "exercise"),  # the check reads; --exercise builds venvs, installs and runs suites
     "prove contracts": "read",
     "prove coverage": "read",
     "prove deps": "read",

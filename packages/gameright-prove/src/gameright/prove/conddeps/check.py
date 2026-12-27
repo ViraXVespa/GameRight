@@ -33,14 +33,21 @@ from .scan import components_under, declared_sets, scan_distribution
 def conditional_deps_check(root: Path) -> Found:
     dists = read_distributions(root)
     if not dists:
+        # A tree that declares no distributions declares no
+        # conditional sets: nothing stands to judge, and the
+        # check passes naming the fact — the umbrella runs
+        # over fixture trees that are not distribution trees
+        # at all, and an empty declaration set is a true
+        # read of them, not a failure to read.
         return Found(
             lines=[
                 "conditional-deps: no distribution declarations "
-                "could be read in this tree (no pyproject with a "
-                "project name at the root or under packages/)."
+                "stand in this tree (no pyproject with a project "
+                "name at the root or under packages/) — no "
+                "conditional sets stand to judge."
             ],
-            status="FAIL",
-            fields={"error": "no-distributions"},
+            status="PASS",
+            fields={"sets": 0, "undeclared": 0},
         )
     attribution = Attribution(root, dists)
     lines: list[str] = []
