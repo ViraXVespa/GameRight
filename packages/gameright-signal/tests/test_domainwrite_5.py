@@ -60,6 +60,43 @@ class DomainWritePostgres_part4:
         self.assertEqual(writes, ["worker.opened"])
         self.assertEqual(self._count("work_records"), 0)
 
+    def test_worker_start_short_ref_opens_the_job(self):
+        # The emissions' own form: the wrapper's help and
+        # every desk's records carry the short ref
+        # ("GameRight#1765"), whose head is a bare repo
+        # name. It resolves to the standing repository row
+        # of that name, and the Job opens on the tracked
+        # issue (GR #2143).
+        self._seed_issue()
+        started = self._worker_event(
+            "worker.started", 1000.0, worker="gr-seat-a",
+            sub_contact="GameRight", door="signal.ingress",
+            refs={"issue_ref": "GameRight#1765", "parent": ""},
+            label="x")
+        writes = self.writer.worker_event(started)
+        self.assertEqual(
+            writes, ["worker.opened", "work_record.opened"])
+        job = self._one(
+            "SELECT i.number FROM work_records w"
+            " JOIN issues i ON i.id = w.issue_id")
+        self.assertEqual(job, (1765,))
+        # And no (name, '') repository row is minted by
+        # the resolution.
+        self.assertEqual(
+            self._one("SELECT COUNT(*) FROM repositories"
+                      " WHERE name = ''"), (0,))
+
+    def test_worker_start_unknown_repo_name_opens_no_job(self):
+        started = self._worker_event(
+            "worker.started", 1000.0, worker="gr-seat-a",
+            sub_contact="GameRight", door="signal.ingress",
+            refs={"issue_ref": "NoSuchRepo#1765", "parent": ""},
+            label="x")
+        writes = self.writer.worker_event(started)
+        self.assertEqual(writes, ["worker.opened"])
+        self.assertEqual(self._count("work_records"), 0)
+        self.assertEqual(self._count("repositories"), 0)
+
     def test_worker_exit_clean_writes_finished(self):
         self._start_and_claim()
         writes = self.writer.worker_exit("gr-seat-a", died=False, at=3000.0)
