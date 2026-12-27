@@ -38,13 +38,6 @@ GUARD_FILES = {
 #: named in the map. A reason is a claim a reader can check in the
 #: named file — keep it that way when adding one.
 NAMED_REASONS: dict[str, str] = {
-    "signal adopt-schema": (
-        "gameright-signal's test_domainschema_1.py tests the adoption "
-        "machinery directly (apply_schema under its advisory lock, the "
-        "schema_standings fingerprint). The handler adapts argv to that "
-        "machinery, and its standing proof is the deployment's live "
-        "adoption cycle (GR #2048)."
-    ),
     "look facade": (
         "gameright-godot's test_look.py tests the facade survey directly "
         "(test_facade_cluster_collects_folder_and_loose_helpers and the "
