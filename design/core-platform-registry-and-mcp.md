@@ -12,7 +12,7 @@ Every command in GameRight is defined exactly once, in the package that owns it,
 - the **catalog** (`generated/catalog.md`) — the flag-by-flag reference;
 - the **job index** (`generated/jobs.md`) — one row per command, the first sentence of its help, the routing surface a worker reads first.
 
-The generated surfaces render at the merge, in landing order (the freeze-pull-generate record carries that design); no branch carries a render for a command it does not change. A command that stands in the registry but not in a generated surface is a defect of the render, never a second place to write the command down.
+The generated surfaces are generated at the merge, in landing order, and render at the Pages publish (the decoupling design carries that form; the freeze-pull-generate record is its ancestor); no branch carries a render for a command it does not change. A command that stands in the registry but not in a generated surface is a defect of the render, never a second place to write the command down.
 
 ## The contract kit
 

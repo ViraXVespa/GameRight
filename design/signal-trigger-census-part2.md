@@ -1,7 +1,10 @@
 # Trigger Census (Part 2)
 
-Status: current plan
+Status: record
 Read when: signal — Trigger Census (continued)
+
+The record's second half; the head note stands on the
+census's first part.
 
 PR, its merged-at, the predecessor, the successor);
   a predecessor staging no successor is counted

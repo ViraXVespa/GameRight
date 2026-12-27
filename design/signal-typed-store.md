@@ -1,7 +1,17 @@
 # The typed store (GR #1565)
 
-Status: current plan
+Status: record
 Read when: signal — The typed store (GR #1565)
+
+The record of the journal generation's typed store.
+Superseded as standing design by the domain layer
+(GR #1760's lock-in, GR #1769's cutover, GR #2024: the
+domain layer the only standing generation); the store
+it describes was archived out of the live tree by
+GR #2037 (PR #2054). The standing typed facts live in
+the domain layer's schema and write side, carried in
+the domain docs. What follows stands as the
+generation's own account.
 
 The chain's own traffic once stood dominated by its
 evaluation churn: the journal was one undifferentiated

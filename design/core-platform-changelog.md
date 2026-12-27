@@ -13,7 +13,7 @@ Every change — code, docs, CI, anything; there are no exempt changes — adds 
 
 Entries wait in the unreleased pool until a release takes them. Two derivation modes name how an entry's version label is formed:
 
-- **Pooled mode** — the entry's filename carries the version it is expected to release as, read off the pool when the PR is written. The name is a label, not a promise: the release takes the version its releaser names when it is cut, whether or not the pool's labels expected it.
+- **Pooled mode** — the entry rides versionless: its filename carries the pool's derived version, read off the pool when the PR is written, and the entry takes that derived version at the assignment (GR #2128). The name is a derivation, not a promise: the release takes the version its releaser names when it is cut, whether or not the pool's derivation expected it.
 - **Sequential mode** — the entry carries the versionless working name `next-<slug>.md`. A sequential number is an auto-increment assignment only, given by the landing step when the change lands — so two entries in flight have no number to collide over, and no renumber act exists.
 
 ## Landing assignment

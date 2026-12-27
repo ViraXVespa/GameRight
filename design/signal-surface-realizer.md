@@ -1,7 +1,18 @@
 # The Surface Realizer (GR #1725)
 
-Status: current plan
+Status: record
 Read when: signal — The Surface Realizer (GR #1725)
+
+The record of the journal generation's outbound half.
+Its dispositions stand on GR #1725's face (comment
+7938604831): the board router and the reconciler
+re-homed, the wiring consumer retired under this
+design. The standing system carries the functions in
+the domain layer's consumers — the BoardRouter, the
+DomainReconciler, the WiringConsumer — and the Realizer
+itself stands as the journal layer's module, with no
+domain form (the Surface Monitor piece's statement).
+What follows stands as the generation's own account.
 
 The Adapter's outbound half as a standing consumer:
 notification consumption for a surface stands inside its
