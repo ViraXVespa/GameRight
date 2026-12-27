@@ -34,32 +34,42 @@ nothing to do with "can be detected." The condition
 stands readable either way; the ground states which
 form the instance presents.
 
-The ten, reconciled: the view's branches stand
-enumerated across this record in their building
-order; as one set they are ten — stale-claim,
-orphaned-job, stranded-worktree, stranded-resource,
-order-nonconformance, heavy-job-overrun,
-census-disagreement, quiet-seat-residue,
-unclosed-end, died-unexpectedly. The envisioned
-record enumerates no per-condition design (their
-intended responses are the flow law applied), and
-the built set answers them in three forms: three
-fire a standing-condition wake to main
-(heavy-job-overrun, census-disagreement,
-quiet-seat-residue — the slice's deliberate
-choice); one the pass itself closes as its fifth
-correction (unclosed-end); the rest stand pictured
-only, died-unexpectedly among them, whose consumer
-is the desk's revival rule — an act on a seat's
-conversation, not a wake. The pictured set stands
-wider than the firing set by that deliberate split,
-stated as the standing state; GR #2046 carries the
-question of changing it, condition by condition.
-An eleventh branch stands since GR #1976 —
-stale-course, the view's first PR-side branch,
-fired once through the wake fabric to its standing
-consumer — outside the ten's enumeration, which
-predates it.
+The set, reconciled — the response each kind
+carries, stated per kind (GR #2046, decided against
+the split's original ground; the split itself is
+not re-weighed). **Fired by the pass**, a
+standing-condition wake once per instance:
+heavy-job-overrun, census-disagreement,
+quiet-seat-residue (the slice's choice, GR
+#1945–#1947) — and stale-course (GR #1976), fired
+to its standing consumer, the course. **Corrected by the
+pass**, no wake — the machinery is the response:
+unclosed-end (the fifth correction, GR #1951) and
+the finished forms of stale-claim, orphaned-job,
+stranded-worktree, stranded-resource (GR #1822's
+four; the set is closed on the finished forms,
+guarding a finish that never lands on the write
+side's own path). **Pictured only**, by the split's
+discipline, each with its consumer named:
+died-unexpectedly — the desk's revival rule (a death
+by a write path already fires its own
+`worker-stopped` wake there, so a pass firing would
+report it twice; the bounded form's ground states
+its standing on its face — noticed by reading, as
+the card's split states); the four conditions' died
+and aged forms — pictured under the death, the
+primary fact, for the revival act to read whole;
+order-nonconformance — a judgement (re-seat, except,
+or lift) taken by a reader; wake-undisposed — the
+wakes' own consumers (GR #2134: firing it would
+write a wake about a wake, itself undisposed in the
+same table; the branch names the unclaimed past
+their hour so the claim can be taken by reading).
+The pictured set stands wider than the firing set
+by that deliberate split, now stated per kind here
+and where the conditions are derived: a pictured
+row's kind carries its response on its face —
+fired, corrected, or read.
 
 The second member is the **corrections**: the
 reconciler's own acts, persisted in the

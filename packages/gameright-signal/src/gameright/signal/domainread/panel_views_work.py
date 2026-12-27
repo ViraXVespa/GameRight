@@ -200,6 +200,25 @@ LEFT JOIN LATERAL (
         # landing and is deliberately absent: the
         # automated course carries that class now, and
         # the retirement stands recorded on its card.
+        # A twelfth branch (GR #2134): a wake entry
+        # undisposed past its hour stands as
+        # wake-undisposed, its ground naming its kind,
+        # subject, and age. The responses the kinds
+        # carry (GR #2046, stated per kind in the
+        # noticing's design record): the pass fires
+        # heavy-job-overrun, census-disagreement,
+        # quiet-seat-residue, and stale-course; the
+        # pass corrects unclosed-end and the finished
+        # forms of the four reconciler conditions;
+        # the rest stand pictured only, each with a
+        # named consumer — died-unexpectedly (the
+        # desk's revival rule; a death by a write path
+        # already fires its own wake there), the four
+        # conditions' died and aged forms (pictured
+        # under the death), order-nonconformance (a
+        # judgement, taken by a reader), and
+        # wake-undisposed (the wakes' own consumers;
+        # firing it would write a wake about a wake).
         "standing_conditions",
         _CONDITIONS_VIEW,
     ),
