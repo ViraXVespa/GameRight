@@ -471,6 +471,171 @@ jobs:
                   "runs and earns its verdict here.",
               )
           PYEOF
+
+      # Issue #2090 (act 4): the standing full-verdicts read —
+      # the repetition road for the events the #1652 step does
+      # not cover. On a push or a dispatch this job would run
+      # the full corpus; before it pays the install chain, this
+      # step asks whether a full verdict already stands settled
+      # for the exact tree in front of it: a settled green
+      # tests verdict produced by a push or dispatch run on
+      # this very commit, or an earlier completed run on this
+      # ref whose aggregated step actually ran and passed over
+      # a byte-identical tree. A run that itself stood down
+      # (its aggregated step skipped) never counts, so the
+      # chain always ends at a run that paid the corpus. The
+      # read is bounded — one check-runs read, one runs page,
+      # one jobs read per candidate — and fails closed: any
+      # step it cannot read emits standing=false and the corpus
+      # runs exactly as before. A duplicate run, never a
+      # missed verdict.
+      - name: Standing full verdicts (the verdict this tree already holds)
+        id: standingfull
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWN_ID: ${{ github.run_id }}
+          REF_NAME: ${{ github.ref_name }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          head_tree="$(git rev-parse "HEAD^{tree}")"
+          HEAD_TREE="$head_tree" python3 - <<'PYEOF'
+          import json
+          import os
+          import re
+          import subprocess
+
+          REPO = os.environ["GITHUB_REPOSITORY"]
+          OWN_ID = os.environ["OWN_ID"]
+          REF = os.environ["REF_NAME"]
+          HEAD = os.environ["HEAD_SHA"]
+          TREE = os.environ["HEAD_TREE"]
+
+
+          def gh_json(path):
+              proc = subprocess.run(
+                  ["gh", "api", path], capture_output=True, text=True
+              )
+              if proc.returncode != 0:
+                  return None
+              try:
+                  return json.loads(proc.stdout)
+              except ValueError:
+                  return None
+
+
+          def emit(standing, reason):
+              print(reason)
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+                  fh.write("standing=" + ("true" if standing else "false") + "\n")
+                  fh.write("reason=" + reason + "\n")
+              target = os.environ.get("GITHUB_STEP_SUMMARY")
+              if target:
+                  with open(target, "a", encoding="utf-8") as fh:
+                      fh.write(
+                          "## Standing full verdicts (issue #2090)\n\n"
+                          + reason
+                          + "\n"
+                      )
+
+
+          def settled_full_on_head():
+              """A settled green tests verdict naming HEAD
+              itself, produced by a push or dispatch run — a
+              full-form verdict earned over this commit's own
+              tree."""
+              data = gh_json(f"repos/{REPO}/commits/{HEAD}/check-runs?per_page=100")
+              if not isinstance(data, dict):
+                  return None
+              for check in data.get("check_runs", []):
+                  if not (
+                      check.get("name") == "tests"
+                      and check.get("status") == "completed"
+                      and check.get("conclusion") == "success"
+                  ):
+                      continue
+                  match = re.search(
+                      r"/actions/runs/(\d+)/", check.get("details_url") or ""
+                  )
+                  if not match:
+                      continue
+                  producing = gh_json(f"repos/{REPO}/actions/runs/{match.group(1)}")
+                  if (
+                      isinstance(producing, dict)
+                      and producing.get("event") in ("push", "workflow_dispatch")
+                      and producing.get("head_sha") == HEAD
+                  ):
+                      return (
+                          f"run {match.group(1)} ({producing['event']}) settled "
+                          f"the full tests verdict green on {HEAD[:12]} itself"
+                      )
+              return None
+
+
+          def settled_full_in_history():
+              """An earlier completed run on this ref whose
+              aggregated step actually ran and passed, standing
+              on a commit whose tree is byte-identical to this
+              tree."""
+              data = gh_json(
+                  f"repos/{REPO}/actions/workflows/ci.yml/runs"
+                  f"?branch={REF}&status=completed&per_page=30"
+              )
+              if not isinstance(data, dict):
+                  return None
+              for cand in data.get("workflow_runs", []):
+                  if str(cand.get("id")) == OWN_ID:
+                      continue
+                  if cand.get("event") not in ("push", "workflow_dispatch"):
+                      continue
+                  if cand.get("conclusion") != "success":
+                      continue
+                  commit = gh_json(f"repos/{REPO}/commits/{cand['head_sha']}")
+                  if not isinstance(commit, dict):
+                      continue
+                  if (commit.get("commit") or {}).get("tree", {}).get("sha") != TREE:
+                      continue
+                  jobs = gh_json(
+                      f"repos/{REPO}/actions/runs/{cand['id']}/jobs?per_page=100"
+                  )
+                  if not isinstance(jobs, dict):
+                      continue
+                  for job in jobs.get("jobs", []):
+                      if job.get("name") != "tests":
+                          continue
+                      for step in job.get("steps", []):
+                          if step.get("name", "").startswith(
+                              "All suites"
+                          ) and step.get("conclusion") == "success":
+                              return (
+                                  f"run {cand['id']} ran the full corpus green "
+                                  f"over a byte-identical tree "
+                                  f"({cand['head_sha'][:12]})"
+                              )
+              return None
+
+
+          why = None
+          try:
+              why = settled_full_on_head() or settled_full_in_history()
+          except Exception as exc:  # a failed read fails closed
+              print(f"The standing full-verdicts read failed ({exc}); the corpus runs.")
+              why = None
+          if why:
+              emit(
+                  True,
+                  "tests stood down on a standing full verdict: "
+                  + why
+                  + " — the tree in front of this run already carries its "
+                  "full verdict, so no suite re-runs.",
+              )
+          else:
+              emit(
+                  False,
+                  "No standing full verdict reads for this tree: "
+                  "the full run earns its verdict here.",
+              )
+          PYEOF
       # The pip download cache (issue #332, CI audit S5): every
       # job in this file restores pip's HTTP cache through
       # setup-python, keyed by the hash of the dependency
@@ -482,7 +647,7 @@ jobs:
       # names (Pillow, build, twine) resolve to new URLs when
       # they release, never to a stale cached file.
       - uses: actions/setup-python@v5
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true'
         with:
           python-version: "3.12"
           cache: pip
@@ -507,17 +672,17 @@ jobs:
       # cached run rendered the key with the version missing —
       # the run log is the evidence).
       - name: Name the runner image (for the apt cache key)
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true'
         id: runner-image
         run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
       - name: Restore the apt package archive cache
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true'
         uses: actions/cache@v4
         with:
           path: .apt-cache
           key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
       - name: Install declared external deps (deps.toml)
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true'
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
           sudo apt-get update
@@ -560,7 +725,7 @@ jobs:
       # installing it proves the umbrella installs cleanly over
       # what the loop put on the machine.
       - name: Install the tree's packages (membership and order derived from the tree)
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true'
         run: |
           set -euo pipefail
           python3 - > "$RUNNER_TEMP/install-order.txt" <<'PYEOF'
@@ -637,6 +802,101 @@ jobs:
           echo "::group::Install the gameright package (the pure metapackage)"
           python3 -m pip install .
           echo "::endgroup::"
+
+      # Issue #2090 (act 4): the merged head's road — the second
+      # half of the standing full-verdicts read, judged after
+      # the install chain because it needs the tree's own
+      # derivation. On a push whose head is a merge, the full
+      # verdict for the merged tree stands when the merge's
+      # second parent carries a settled green tests verdict,
+      # the merge introduced no tree of its own (its tree is
+      # byte-identical to that parent's), and the parent's PR
+      # selection — re-derived here with the shipped derivation
+      # over the merge-base, against the whole-corpus plan the
+      # same derivation draws — was the whole corpus, so the
+      # verdict standing on the parent's tree is a full verdict
+      # over this one. A partial selection leaves suites no PR
+      # ran: the corpus runs, the priced backstop, exactly as
+      # designed (design/prove-selection-repetition.md). Every
+      # unreadable step emits standing=false — a duplicate run,
+      # never a missed verdict.
+      - name: Standing full verdicts (the merged head's road)
+        id: standingmerge
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standingfull.outputs.standing != 'true' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          emit() {
+            echo "$2"
+            {
+              echo "standing=$1"
+              echo "reason=$2"
+            } >> "$GITHUB_OUTPUT"
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              printf '## Standing full verdicts — the merged head (issue #2090)\n\n%s\n' "$2" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
+          parents="$(git rev-list --parents -n 1 HEAD)"
+          # shellcheck disable=SC2086
+          set -- $parents
+          if [ "$#" -ne 3 ]; then
+            emit false "The pushed head is not a two-parent merge: the merged head's road does not apply, and the corpus runs."
+            exit 0
+          fi
+          first="$2"; second="$3"
+          # Deepen until the merge-base resolves (the base-ref
+          # step's standing form).
+          depth=32
+          while true; do
+            mb="$(git merge-base "$first" "$second" 2>/dev/null || true)"
+            if [ -n "$mb" ]; then break; fi
+            if [ "$(git rev-parse --is-shallow-repository)" != "true" ] || [ "$depth" -gt 4096 ]; then
+              emit false "The merge's parents could not be read into this checkout: the merged head's road stands down and the corpus runs."
+              exit 0
+            fi
+            depth=$((depth * 2))
+            git fetch --no-tags --deepen=$depth origin "+refs/heads/main:refs/remotes/origin/main"
+          done
+          head_tree="$(git rev-parse "HEAD^{tree}")"
+          second_tree="$(git rev-parse "$second^{tree}")"
+          if [ "$head_tree" != "$second_tree" ]; then
+            emit false "The merge's tree differs from its second parent's: the composed tree earns its verdict here, and the corpus runs."
+            exit 0
+          fi
+          settled=$(gh api "repos/$GITHUB_REPOSITORY/commits/$second/check-runs?per_page=100" --jq '[.check_runs[] | select(.name == "tests" and .status == "completed" and .conclusion == "success")] | length' || echo 0)
+          if [ "${settled:-0}" = "0" ]; then
+            emit false "No settled green tests verdict names the merge's second parent: the corpus runs."
+            exit 0
+          fi
+          if ! python3 -m gameright prove affected-tests --root . --base "$mb" --pr --suites-out "$RUNNER_TEMP/standing-selected.txt" > "$RUNNER_TEMP/standing-derivation.txt" 2>&1; then
+            emit false "The merged range's selection could not be derived: the corpus runs."
+            exit 0
+          fi
+          full=$(python3 - <<'PYEOF'
+          from pathlib import Path
+
+          from gameright.prove.affectedrun import (
+              _suite_of,
+              all_test_files,
+              load_declaration,
+          )
+
+          decl, problem = load_declaration(Path("."))
+          if problem:
+              raise SystemExit(problem)
+          print("\n".join(sorted({_suite_of(decl, t) for t in all_test_files(Path("."), decl)})))
+          PYEOF
+          ) || full=""
+          if [ -z "$full" ]; then
+            emit false "The whole-corpus plan could not be derived: the corpus runs."
+            exit 0
+          fi
+          printf '%s\n' "$full" > "$RUNNER_TEMP/standing-all.txt"
+          if diff -q <(sort "$RUNNER_TEMP/standing-selected.txt") <(sort "$RUNNER_TEMP/standing-all.txt") > /dev/null; then
+            emit true "tests stood down on the merged head's standing full verdict: ${second:0:12} carries a settled green tests verdict, the merge's tree is byte-identical to its tree, and its PR selection was the whole corpus — the full verdict stands over this tree, so no suite re-runs."
+          else
+            emit false "The merged head's PR selection was not the whole corpus: the suites no PR ran earn their verdict here, and the corpus runs."
+          fi
       # Godot is a declared dep too (deps.toml): fetch the pinned
       # release from the Godot project's official GitHub releases,
       # verify the archive against the release's own SHA512 checksums
@@ -650,13 +910,13 @@ jobs:
       # verified against it, so a restored archive is never
       # trusted unverified.
       - name: Restore the Godot archive cache
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/godot-cache
           key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}
       - name: Install Godot (deps.toml)
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
@@ -676,7 +936,7 @@ jobs:
           echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
           "$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
       - name: Prove the declared deps are present
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
         run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
       # On a pull request the suites below are the affected
       # selection, not the aggregation (issue #1399): the base
@@ -814,7 +1074,7 @@ jobs:
       # every-suite-reports shape stands unchanged.
       - name: All suites (aggregated — every suite reports; membership and order derived from the tree)
         id: aggregated
-        if: always() && needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true'
+        if: always() && needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
         env:
           EVENT_NAME: ${{ github.event_name }}
         run: |
@@ -1313,3 +1573,21 @@ jobs:
         if: needs.changes.outputs.tests == 'true' && steps.standing.outputs.standing == 'true'
         run: |
           echo "tests stood down on standing verdicts (issue #1652; the trivial-pass form of issue #1416): ${{ steps.standing.outputs.reason }}"
+      # Issue #2090 (act 4): the standing full form — the
+      # full-verdicts read found this tree's full verdict
+      # already standing, so the job paid no install chain
+      # and ran no suite, and this step reports the standing
+      # sentence as the job's pass.
+      - name: Stood down on a standing full verdict (trivial pass)
+        if: needs.changes.outputs.tests == 'true' && steps.standingfull.outputs.standing == 'true'
+        run: |
+          echo "tests stood down on a standing full verdict (issue #2090; the trivial-pass form of issue #1416): ${{ steps.standingfull.outputs.reason }}"
+      # Issue #2090 (act 4): the merged head's standing form —
+      # the merged head's road found the full verdict standing
+      # on the merge's second parent over a byte-identical
+      # tree, so the job ran no suite, and this step reports
+      # the standing sentence as the job's pass.
+      - name: Stood down on the merged head's standing verdict (trivial pass)
+        if: needs.changes.outputs.tests == 'true' && steps.standingmerge.outputs.standing == 'true'
+        run: |
+          echo "tests stood down on the merged head's standing verdict (issue #2090; the trivial-pass form of issue #1416): ${{ steps.standingmerge.outputs.reason }}"
