@@ -11,10 +11,11 @@ from test_domainread_5 import DomainReadPostgres_part4
 from test_domainread_6 import DomainReadPostgres_part5
 from test_domainread_7 import DomainReadPostgres_part6
 from test_domainread_8 import DomainReadPostgres_part7
+from test_domainread_9 import DomainReadPostgres_part8
 from domainreadfixtures import DomainReadFixtures
 
 
-class DomainReadPostgresTests(unittest.TestCase, DomainReadPostgres_part2, DomainReadPostgres_part3, DomainReadPostgres_part4, DomainReadPostgres_part5, DomainReadPostgres_part6, DomainReadPostgres_part7, DomainReadFixtures):
+class DomainReadPostgresTests(unittest.TestCase, DomainReadPostgres_part2, DomainReadPostgres_part3, DomainReadPostgres_part4, DomainReadPostgres_part5, DomainReadPostgres_part6, DomainReadPostgres_part7, DomainReadPostgres_part8, DomainReadFixtures):
     """The read layer over a real Postgres server: the
     composition, the refresh, and the serve's reads,
     proved on a scratch database the run creates. The

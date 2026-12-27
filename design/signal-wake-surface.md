@@ -84,3 +84,42 @@ disposal remains the consuming act's. The retired
 record classes stand outside that picture: a
 record awaits no consumer, and does not age into
 one.
+
+A third completion stands beside them (GR #2179):
+**disposal re-derived on observation.** The classes
+whose designated consumer was main's hand — and any
+row whose consuming act never comes — are read each
+cycle by a standing disposal consumer, and a row
+whose ground the layer observes as passed ends
+no-act, the passed ground as its stated reason. A
+ground passes in one sense only: the act the wake
+summoned can no longer be taken on its subject, read
+from the subject's standing state — its card closed
+or claimed or out of the class it entered carrying,
+its pull request merged or closed, its worker
+finished, its stop cleared or answered, its
+condition instance no longer standing, its
+grouping's umbrella closed. The disposal's key is
+the observation itself, not a consumer's next
+cycle: grounds pass through writes that fire no
+wake, and a pile that waits for acts grows past
+the disposal that stands — the census that priced
+it (GR #2165) read hundreds of rows whose grounds
+had already passed, waiting. The same ledger's
+routing re-derivation bounds the form from the
+other side: two classes retire as wake classes —
+`seat-unrefilled`, into the refill loop's own
+deliveries record, and `claim-refused`, into the
+refusal record its chain writes — and retired
+classes leave the pile by the route change, not
+by this disposal; the consumer never judges them.
+One class carries a bound, stated: a
+principal-comment row ends on the observation
+only when its card stands closed; on an open card
+the layer holds no observation of the comment's
+consumption — that record is its designated
+consumer's side of the surface (GR #2184) — and
+the row waits for that consumer's hand. What the
+observation does not pass, the pile keeps, and
+`wake-undisposed` pictures exactly that remainder:
+the genuinely standing set.

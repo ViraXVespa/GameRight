@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .conditions_sql_adoption import _CONDITIONS_VIEW_4
 from .conditions_sql_stale import _STALE_COURSE_BRANCH
 
 
@@ -251,4 +252,4 @@ WHERE e.disposition IS NULL
 """
 
 
-_CONDITIONS_VIEW = _CONDITIONS_VIEW_0 + _CONDITIONS_VIEW_1 + _CONDITIONS_VIEW_2 + "\nUNION ALL\n" + _STALE_COURSE_BRANCH + "\nUNION ALL\n" + _CONDITIONS_VIEW_3
+_CONDITIONS_VIEW = _CONDITIONS_VIEW_0 + _CONDITIONS_VIEW_1 + _CONDITIONS_VIEW_2 + "\nUNION ALL\n" + _STALE_COURSE_BRANCH + "\nUNION ALL\n" + _CONDITIONS_VIEW_3 + "\nUNION ALL\n" + _CONDITIONS_VIEW_4

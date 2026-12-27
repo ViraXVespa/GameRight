@@ -3,24 +3,6 @@ from __future__ import annotations
 
 _PANEL_VIEW_PART_1 = (
     (
-        # The current set (GR #1843): the standing
-        # workers the composed current state carries —
-        # every standing but the finished. A finished
-        # worker dissolves out of the composition; the
-        # died stand beside the open until their own
-        # disposition. standing_workers stands whole
-        # beneath this view as the by-id composition
-        # the joins read (the holder's desk, a merged
-        # PR's worker, the relay's desk membership):
-        # those derivations name finished rows for
-        # standing facts, and are not the current set.
-        "standing_current_workers",
-        """CREATE OR REPLACE VIEW standing_current_workers AS
-SELECT *
-FROM standing_workers
-WHERE standing <> 'finished'""",
-    ),
-    (
         "standing_relay_entries",
         """CREATE OR REPLACE VIEW standing_relay_entries AS
 SELECT e.id,

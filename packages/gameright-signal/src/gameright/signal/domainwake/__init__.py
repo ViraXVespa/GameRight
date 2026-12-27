@@ -102,7 +102,9 @@ stand retired as records (below).
   holds no comments table; its disposition class
   is the comment card's owning desk (GR #2184),
   main keeping only comments on cards main owns,
-  whose act is carrying the ruling. A redelivered
+  whose act is carrying the ruling — and a card
+  that stands closed ends it on the observation,
+  no act on it remaining (GR #2179). A redelivered
   creation finds its row standing, judged on the
   comment's own id, and lands no second. Written by
   the GitHub ingress.
@@ -149,6 +151,29 @@ silent-stop defect in a new coat: the row stands
 open until its disposition lands, and the read
 layer's panel (``standing_wake_entries``) carries
 it standing.
+
+Beside the consuming acts, a row ends on its
+**observed ground** (GR #2179): the disposal
+consumer (``domainconsume``) re-reads the standing
+pile each cycle, and a row whose ground the layer
+observes as passed — the act it summoned can no
+longer be taken on its subject: its card closed,
+its pull request merged, its worker finished —
+ends **no-act, the passed ground as its stated
+reason**. The key is the observation, not a
+consumer's next cycle: grounds pass through writes
+that fire no wake, and a pile that waits for acts
+grows past the disposal that stands. Rows whose
+grounds still stand wait for their consumer's act
+as before; the ``principal-comment`` class carries
+the one narrow ground (its card closed) and
+otherwise waits for main's hand, the layer holding
+no observation of a comment's consumption. Two
+classes are outside the disposal entirely
+(GR #2165's routing re-derivation): ``seat-
+unrefilled`` and ``claim-refused`` retire as wake
+classes — their rows leave the pile by the route
+change, not by disposal.
 """
 from __future__ import annotations
 from .disposition import (
