@@ -28,7 +28,16 @@ class InstallTests(unittest.TestCase):
         self.assertIn("gameright.core.commitrender pre-commit", text)
         self.assertIn(commitrender.HOOK_MARKER, text)
         self.assertTrue(os.access(hook, os.X_OK))
-        self.assertIn("roadmap", found.fields["surfaces"])
+        # GR #2027: the plain tree's only surface is the
+        # roadmap, which renders at the merge — the hook
+        # covers no surface in this tree, and the report
+        # names the merge-rendered surfaces as standing
+        # outside its set.
+        self.assertEqual(found.fields["surfaces"], "")
+        self.assertTrue(
+            any("stand outside the hook's set" in line for line in found.lines),
+            found.lines,
+        )
 
     def test_install_is_idempotent_and_check_reads_no_drift(self):
         install_hook(self.tree.work)
@@ -104,20 +113,23 @@ class HookActTests(unittest.TestCase):
         self.assertEqual(found.fields["triggered"], 0)
         self.assertEqual(self.tree.staged(), ["notes.txt"])
 
-    def test_a_roadmap_commit_regenerates_and_stages_the_surfaces(self):
-        # The rename moves ROADMAP.md; the status flip moves
-        # the README progress block with it.
+    def test_a_roadmap_commit_carries_no_rendered_surface(self):
+        # GR #2027: the roadmap renders at the merge, so a
+        # commit touching its source triggers no regeneration
+        # — the commit carries the source alone, and the
+        # rendered copy stands exactly as it was, for the
+        # merge act to re-render on the merged tree. (Before
+        # the decoupling this act regenerated ROADMAP.md and
+        # the README progress block into the same commit.)
         self.stage(
             "design/roadmap.yaml", roadmap_yaml("First piece, renamed", "done")
         )
         found = commit_render_run(self.tree.work)
         self.assertEqual(found.status, "PASS", found.lines)
-        self.assertIn("roadmap", found.fields["surfaces"])
-        staged = self.tree.staged()
-        self.assertIn("ROADMAP.md", staged)
-        self.assertIn("README.md", staged)
+        self.assertEqual(found.fields["triggered"], 0)
+        self.assertEqual(self.tree.staged(), ["design/roadmap.yaml"])
         rendered = (self.tree.work / "ROADMAP.md").read_text(encoding="utf-8")
-        self.assertIn("First piece, renamed", rendered)
+        self.assertNotIn("First piece, renamed", rendered)
         before = self.tree.commit_count()
         git(
             self.tree.work,
@@ -126,20 +138,23 @@ class HookActTests(unittest.TestCase):
         )
         self.assertEqual(self.tree.commit_count(), before + 1)
         shown = git(self.tree.work, "show", "--name-only", "--format=", "HEAD").stdout
-        self.assertIn("ROADMAP.md", shown)
         self.assertIn("design/roadmap.yaml", shown)
+        self.assertNotIn("ROADMAP.md", shown)
 
-    def test_an_unstaged_input_refuses_the_commit(self):
+    def test_an_unstaged_roadmap_input_no_longer_refuses(self):
+        # The unstaged-input refusal guarded a render the
+        # hook no longer runs for this surface: nothing is
+        # triggered, nothing would be baked in, and the act
+        # passes. (The refusal itself stands over the
+        # branch-rendered surfaces — the baselines witness
+        # in test_commitrender_3.)
         self.stage("design/roadmap.yaml", roadmap_yaml("First piece, renamed"))
-        # A further edit standing outside the commit: the
-        # render would read it and bake it in.
         (self.tree.work / "design" / "roadmap.yaml").write_text(
             roadmap_yaml("First piece, renamed again"), encoding="utf-8"
         )
         found = commit_render_run(self.tree.work)
-        self.assertEqual(found.status, "FAIL")
-        self.assertEqual(found.fields["error"], "inputs-outside-the-commit")
-        self.assertIn("design/roadmap.yaml", "\n".join(found.lines))
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["triggered"], 0)
 
     def test_the_installed_hook_runs_inside_a_real_commit(self):
         install_hook(self.tree.work)
@@ -170,7 +185,11 @@ class HookActTests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         shown = git(self.tree.work, "show", "--name-only", "--format=", "HEAD").stdout
-        self.assertIn("ROADMAP.md", shown)
+        # The hook fired and passed the commit through: the
+        # roadmap renders at the merge (GR #2027), so the
+        # commit carries the source alone.
+        self.assertIn("design/roadmap.yaml", shown)
+        self.assertNotIn("ROADMAP.md", shown)
 
     def test_a_bypassed_commit_is_caught_by_the_standing_roadmap_check(self):
         self.stage("design/roadmap.yaml", roadmap_yaml("First piece, renamed"))

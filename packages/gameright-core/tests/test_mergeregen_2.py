@@ -21,8 +21,15 @@ class MergeDriver_part2:
         )
         self.assertEqual(code, 0, stream.getvalue())
         attributes = (self.tree.work / ".gitattributes").read_text(encoding="utf-8")
-        self.assertIn("ROADMAP.md merge=gameright-regen", attributes)
-        self.assertIn("roadmap-badge.json merge=gameright-regen", attributes)
+        # GR #2027: the fixture's only surface is the roadmap,
+        # which renders at the merge — the install routes
+        # nothing for it, and the block stands empty of
+        # patterns while the install's own report names the
+        # surface as standing outside the routing.
+        self.assertNotIn("ROADMAP.md", attributes)
+        self.assertNotIn("roadmap-badge.json", attributes)
+        self.assertIn("merge-rendered surfaces", stream.getvalue())
+        self.assertIn("roadmap", stream.getvalue())
         # The config half is read as file bytes, not through
         # git: this VM's git wrapper strips merge.*.driver
         # config on the next git invocation, so a `git config
@@ -42,6 +49,9 @@ class MergeDriver_part2:
         listed = list_generated(self.tree.work)
         self.assertEqual(listed.status, "PASS", listed.lines)
         self.assertIn("the roadmap surface", "\n".join(listed.lines))
+        self.assertIn(
+            "(rendered at the merge, GR #2027)", "\n".join(listed.lines)
+        )
 
         stream = io.StringIO()
         code = cli.main(

@@ -58,17 +58,34 @@ class ScopedVerifyTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["verified"], 0)
         self.assertEqual(found.fields["surfaces"], "")
-        self.assertEqual(found.fields["untriggered"], "roadmap")
+        self.assertEqual(found.fields["untriggered"], "")
         report = "\n".join(found.lines)
-        self.assertIn("not triggered: the roadmap surface", report)
-        self.assertIn("none of its declared inputs or outputs", report)
+        # GR #2027: the roadmap is not an untriggered branch
+        # surface — it stands outside the read entirely,
+        # named merge-rendered.
+        self.assertIn("merge-rendered: the roadmap surface", report)
+        self.assertNotIn("not triggered: the roadmap surface", report)
 
     def test_a_change_touching_the_source_verifies_the_surface(self):
+        tree = baselines_tree()
+        self._trees.append(tree)
+        found = verify_generated(tree.work, changed=["src/big.py"])
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertIn("baselines", found.fields["surfaces"].split(","))
+        self.assertEqual(found.fields["untriggered"], "")
+
+    def test_a_change_touching_a_merge_rendered_source_judges_nothing(self):
+        # The scoped form of the decoupling: a change that
+        # touches only a merge-rendered surface's source
+        # triggers no judgement — the surface renders at the
+        # merge, and this read names it and moves on.
         tree = self.roadmap_tree()
         found = verify_generated(tree.work, changed=["design/roadmap.yaml"])
         self.assertEqual(found.status, "PASS", found.lines)
-        self.assertIn("roadmap", found.fields["surfaces"].split(","))
-        self.assertEqual(found.fields["untriggered"], "")
+        self.assertEqual(found.fields["verified"], 0)
+        self.assertEqual(found.fields["surfaces"], "")
+        report = "\n".join(found.lines)
+        self.assertIn("merge-rendered: the roadmap surface", report)
 
     def test_a_triggered_stale_surface_still_fails_by_name(self):
         tree = self.stale_baselines_tree()
@@ -91,9 +108,10 @@ class ScopedVerifyTests(unittest.TestCase):
         self.assertEqual(found.fields["stale"], "")
 
     def test_the_scoped_read_runs_through_the_cli(self):
-        tree = self.roadmap_tree()
+        tree = baselines_tree()
+        self._trees.append(tree)
         diff = tree.work / "change.diff"
-        diff.write_text("M\tdesign/roadmap.yaml\n", encoding="utf-8")
+        diff.write_text("M\tsrc/big.py\n", encoding="utf-8")
         stream = io.StringIO()
         code = cli.main(
             ["setup", "verify", "--root", str(tree.work), "--diff", str(diff)],
@@ -102,7 +120,7 @@ class ScopedVerifyTests(unittest.TestCase):
         )
         self.assertEqual(code, 0, stream.getvalue())
         self.assertIn("RESULT PASS", stream.getvalue())
-        self.assertIn("surfaces=roadmap", stream.getvalue())
+        self.assertIn("surfaces=baselines", stream.getvalue())
 
     def test_a_missing_diff_file_refuses_in_plain_words(self):
         tree = self.roadmap_tree()
@@ -155,6 +173,20 @@ class BaselinesTests(unittest.TestCase):
             "# " + "x" * (size - 3) + "\n", encoding="utf-8"
         )
         git(self.tree.work, "add", "--", "src/big.py")
+
+    def test_an_unstaged_input_refuses_the_commit(self):
+        # Ported from the roadmap specimen at GR #2027: the
+        # refusal guards the hook's render against reading
+        # inputs standing outside the commit, and the
+        # baselines — branch-rendered — carry it now.
+        self.grow(180)
+        (self.tree.work / "src" / "big.py").write_text(
+            "# " + "x" * 197 + "\n", encoding="utf-8"
+        )
+        found = commit_render_run(self.tree.work)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "inputs-outside-the-commit")
+        self.assertIn("src/big.py", "\n".join(found.lines))
 
     def test_undeclared_growth_is_refused_by_the_derivation(self):
         self.grow(200)

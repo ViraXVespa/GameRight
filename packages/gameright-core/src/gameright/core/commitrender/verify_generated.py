@@ -48,16 +48,22 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
 
     Each surface is judged in its own adjudicated form —
     the per-surface catches' forms, carried into the one
-    read. A tree-input surface (the registry, the code
-    map, the baselines, the workflows, the showcase)
-    standing behind its render fails the read, naming the
-    surface and its stale paths; a declared output that
-    does not stand in the judged tree at all is judged as
-    a materialization, not a staleness (issue #1747): the
-    unversioned instances — a baseline's folded JSON, the
-    MCP catalogue, the rendered site — carry no committed
-    copy to keep fresh, so the render's settle is their
-    whole judgement, and the read names them materialized.
+    read. A tree-input surface that still rides in a branch
+    (the baselines, the workflows) standing behind its
+    render fails the read, naming the surface and its
+    stale paths; the merge-rendered surfaces (the
+    registry, the code map, the roadmap, the showcase —
+    GR #2027) are not judged at all: they render at the
+    merge, so their committed copies' freshness is the
+    merge act's read-back, and this read names them
+    merge-rendered and renders nothing for them. A
+    declared output that does not stand in the judged
+    tree at all is judged as a materialization, not a
+    staleness (issue #1747): the unversioned instances —
+    a baseline's folded JSON, the MCP catalogue, the
+    rendered site — carry no committed copy to keep
+    fresh, so the render's settle is their whole
+    judgement, and the read names them materialized.
     A render that does not settle fails likewise, as a
     render defect; a render
     that refuses (the baselines derivation's beyond-claim
@@ -117,14 +123,39 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
     excluded = [key for key in EXCLUDED_SURFACES if key in declared]
     for key in excluded:
         del declared[key]
+    # The merge-rendered surfaces are not judged here (GR
+    # #2027): CI checks conformance — the registry definitions
+    # ride as ordinary code and are judged as code — and the
+    # renders are the merge act's, verified by its own
+    # read-back. A committed copy standing behind its sources
+    # is the expected state of a branch, not a staleness this
+    # read fails; the surfaces are named, never rendered.
+    merge_keys = [
+        key for key, surface in declared.items() if surface.placement == "merge"
+    ]
+    for key in merge_keys:
+        del declared[key]
     if not declared:
+        lines = [
+            "This tree carries no generated surface with a "
+            "render, so there is nothing to verify."
+        ]
+        lines += [
+            f"merge-rendered: the {key} surface — it renders "
+            "at the merge by `gameright setup merge-render`, "
+            "so this read does not judge its committed copy "
+            "(GR #2027)."
+            for key in merge_keys
+        ]
         return Found(
-            lines=[
-                "This tree carries no generated surface with a "
-                "render, so there is nothing to verify."
-            ],
+            lines=lines,
             status="PASS",
-            fields={"verified": 0, "surfaces": "", "stale": ""},
+            fields={
+                "verified": 0,
+                "surfaces": "",
+                "stale": "",
+                "untriggered": "",
+            },
         )
 
     # The coupled form's earning rule stands at the read
@@ -185,6 +216,14 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
             f"The {key} surface stands outside the verified "
             "set (its retirement is graded on issue #1231) and "
             "was not rendered."
+        )
+    for key in merge_keys:
+        lines.append(
+            f"merge-rendered: the {key} surface — it renders "
+            "at the merge by `gameright setup merge-render`, "
+            "so this read does not judge its committed copy; "
+            "the merge act's read-back is its verdict "
+            "(GR #2027)."
         )
     for key in untriggered:
         lines.append(

@@ -2,14 +2,18 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 from ..found import Found, _git, _missing_root, _root, code_roots, git_stand_down
-from .surfaces import ATTRIBUTES_REL, BLOCK_BEGIN, BLOCK_END, BLOCK_HEADER, DRIVER_NAME, GeneratedSurface, surface_generated
+from .surfaces import ATTRIBUTES_REL, BLOCK_BEGIN, BLOCK_END, BLOCK_HEADER, DRIVER_NAME, GeneratedSurface, branch_rendered, surface_generated
 
 
 def _attributes_block(declared: dict[str, GeneratedSurface]) -> str:
     """The .gitattributes block the install maintains: one
-    line per declared pattern, surfaces in name order."""
+    line per declared pattern, surfaces in name order. Only
+    the branch-rendered surfaces are routed (GR #2027): a
+    merge-rendered surface's files do not ride in a branch,
+    so there is no branch merge for the driver to own — the
+    merge act renders them on the merged tree."""
     lines = [BLOCK_BEGIN, BLOCK_HEADER]
-    for key in sorted(declared):
+    for key in sorted(branch_rendered(declared)):
         for pattern in declared[key].patterns:
             lines.append(f"{pattern} merge={DRIVER_NAME}")
     lines.append(BLOCK_END)
@@ -132,11 +136,12 @@ def install_driver(root: Path, *, uninstall: bool = False) -> Found:
                 status="FAIL",
                 fields={"error": "config-failed"},
             )
-    patterns = sum(len(surface.patterns) for surface in declared.values())
+    routed = branch_rendered(declared)
+    patterns = sum(len(surface.patterns) for surface in routed.values())
     lines = [
         f".gitattributes now routes {patterns} generated "
-        f"pattern(s) across {len(declared)} surface(s) "
-        f"({', '.join(sorted(declared))}) to the {DRIVER_NAME} "
+        f"pattern(s) across {len(routed)} surface(s) "
+        f"({', '.join(sorted(routed))}) to the {DRIVER_NAME} "
         "merge driver, and this clone's git config names its "
         "command:",
         f"  merge.{DRIVER_NAME}.driver = {_driver_command()}",
@@ -146,13 +151,25 @@ def install_driver(root: Path, *, uninstall: bool = False) -> Found:
         "regenerates every conflicted generated file from the "
         "merged sources and stages it.",
     ]
+    merge_keys = sorted(
+        key for key, surface in declared.items() if surface.placement == "merge"
+    )
+    if merge_keys:
+        lines.append(
+            "The merge-rendered surfaces ("
+            + ", ".join(merge_keys)
+            + ") are not routed: their files do not ride in a "
+            "branch, so no branch merge owns them — "
+            "`gameright setup merge-render` renders them on "
+            "the merged tree (GR #2027)."
+        )
     return Found(
         lines=lines,
         status="PASS",
         fields={
             "driver": DRIVER_NAME,
             "installed": 1,
-            "surfaces": ",".join(sorted(declared)),
+            "surfaces": ",".join(sorted(routed)),
             "patterns": patterns,
         },
     )
@@ -177,8 +194,13 @@ def list_generated(root: Path) -> Found:
     lines: list[str] = []
     for key in sorted(declared):
         surface = declared[key]
+        suffix = (
+            " (rendered at the merge, GR #2027)"
+            if surface.placement == "merge"
+            else ""
+        )
         for pattern in surface.patterns:
-            lines.append(f"{pattern} — the {key} surface")
+            lines.append(f"{pattern} — the {key} surface{suffix}")
     return Found(
         lines=lines,
         status="PASS",

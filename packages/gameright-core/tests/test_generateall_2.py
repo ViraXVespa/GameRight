@@ -70,7 +70,13 @@ class PullTests(unittest.TestCase):
         self.remote = RemoteFixture()
         self.addCleanup(self.remote.close)
 
-    def test_pull_merges_a_moved_main_and_remakes_its_drift(self):
+    def test_pull_merges_a_moved_main_and_leaves_its_render_to_the_merge(self):
+        # The pull still merges a moved main whole; what
+        # changed at GR #2027 is the drift's owner: the
+        # roadmap renders at the merge, so the remake leaves
+        # the merged tree's stale copy standing — the merge
+        # act renders it on the merged tree — and names the
+        # surface as standing outside the remake.
         self.remote.advance_main(
             "design/roadmap.yaml", roadmap_yaml("Moved piece")
         )
@@ -91,8 +97,19 @@ class PullTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(ancestor.returncode, 0)
+        source = (self.remote.seat / "design" / "roadmap.yaml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("Moved piece", source)
         rendered = (self.remote.seat / "ROADMAP.md").read_text(encoding="utf-8")
-        self.assertIn("Moved piece", rendered)
+        self.assertNotIn("Moved piece", rendered)
+        self.assertTrue(
+            any(
+                line.startswith("Merge-rendered:") and "roadmap" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
 
     def test_pull_refuses_unasked_when_main_has_moved(self):
         # Issue #1676: the default pull does not merge. A
@@ -128,7 +145,11 @@ class PullTests(unittest.TestCase):
             found.lines,
         )
 
-    def test_a_generated_conflict_stops_the_pull_and_names_the_resolver(self):
+    def test_a_merge_rendered_conflict_stops_the_pull_and_names_the_merge_act(self):
+        # GR #2027: a conflict on a merge-rendered surface's
+        # file is not the resolver's — the refusal names the
+        # take-a-side form and the merge act that re-renders
+        # the surface on the merged tree.
         self.remote.advance_main("ROADMAP.md", "# Their render\n")
         (self.remote.seat / "ROADMAP.md").write_text(
             "# Our render\n", encoding="utf-8"
@@ -139,6 +160,13 @@ class PullTests(unittest.TestCase):
         self.assertEqual(found.fields["error"], "pull-stopped")
         self.assertIn("ROADMAP.md", found.fields["conflicted"])
         self.assertTrue(
+            any(
+                "render at the merge" in line and "merge-render" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+        self.assertFalse(
             any("setup merge-driver" in line for line in found.lines),
             found.lines,
         )

@@ -10,11 +10,17 @@ so their freshness is the landing regeneration's office
 landing, from the landed tree's own code), and a stale
 surface earns a regeneration note on this check's output,
 never a problem. What still fails is authored: a doc whose
-``gameright`` reference names no registered command, and —
-where ``generated/`` stands — a job index that disagrees with
-the registry (a command with no row, or a row that names no
-command; issue #1811). The shape follows the roadmap check's
-regeneration note (issue #733).
+``gameright`` reference names no registered command. Since
+GR #2027 the job index's agreement with the registry
+(a command with no row, or a row that names no command;
+issue #1811) is stated, not failed, in the same form: the
+index renders at the merge — CI judges the registry
+definitions as ordinary code, and the merge act renders
+and reads the index back — so a branch's standing index
+disagreeing with the branch's registry is the expected
+state of an uncoupled landing, named here as the merge
+act's office, never a problem in the branch. The shape
+follows the roadmap check's regeneration note (issue #733).
 """
 from __future__ import annotations
 
@@ -76,13 +82,32 @@ def _regen_note(name: str) -> str:
     )
 
 
+def _index_note(disagreements: list[str]) -> str:
+    """The note a standing job index that disagrees with the
+    registry earns (GR #2027): the index renders at the
+    merge, and its agreement with the registry is the merge
+    act's read-back, so the disagreement is stated as that
+    act's office — the disagreements are counted, not
+    itemized as failures."""
+    return (
+        f"generated/{_generate.JOBS_FILE} disagrees with the "
+        f"registry this check runs on ({len(disagreements)} "
+        "disagreement(s)): the index renders at the merge by "
+        "`gameright setup merge-render`, whose read-back "
+        "verifies the rendered index against the landed "
+        "registry, so no agreement is owed in this change"
+    )
+
+
 def catalogs_check(root: Path, registry: Registry | None = None) -> Found:
     """Its docs' ``gameright`` command references name real commands;
     the generated surfaces' freshness is stated as a
     regeneration note, never a failure (#732). Where ``generated/``
-    stands, the job index must name each registered command and
-    no other (#1811); a missing index is that failure once, not
-    once per command. A CHANGELOG.md is scanned only down to its
+    stands, the job index's agreement with the registry is
+    stated in the same form (GR #2027): the index renders at
+    the merge and the merge act's read-back verifies it, so a
+    disagreement — or a missing index — is a note, never a
+    failure. A CHANGELOG.md is scanned only down to its
     first release heading — the assembled history below it
     legitimately names retired commands."""
     if not root.is_dir():
@@ -98,15 +123,17 @@ def catalogs_check(root: Path, registry: Registry | None = None) -> Found:
             notes.append(_regen_note(name))
         jobs_path = root / "generated" / _generate.JOBS_FILE
         if jobs_path.is_file():
-            problems.extend(
-                _generate.jobs_disagreements(
-                    jobs_path.read_text(encoding="utf-8"), registry
-                )
+            disagreements = _generate.jobs_disagreements(
+                jobs_path.read_text(encoding="utf-8"), registry
             )
+            if disagreements:
+                notes.append(_index_note(disagreements))
         else:
-            problems.append(
-                "jobs index is absent: generated/jobs.md, so no "
-                "command has an index row"
+            notes.append(
+                "jobs index is absent: generated/jobs.md — the "
+                "merge act renders it at the merge "
+                "(`gameright setup merge-render`), so no index "
+                "is owed in this change (GR #2027)"
             )
     else:
         notes.append(

@@ -161,44 +161,62 @@ class ToolsetEarningTests(unittest.TestCase):
 
     def test_the_verify_read_skips_an_unconsumed_render(self):
         # Issue #826, carried to the verify read (issue
-        # #1307): a coupled tree carrying a roadmap but
-        # consuming no gameright-doc — the render's command
+        # #1307): a coupled tree carrying the baselines but
+        # consuming no gameright-prove — the render's command
         # is not in the coupled install, so the read names
         # the surface not verified instead of failing it,
         # and the judged tree stands exactly as committed.
+        # (The specimen was the roadmap before GR #2027; the
+        # roadmap renders at the merge now and stands outside
+        # this read entirely, so the baselines — the
+        # branch-rendered surface another toolset owns —
+        # carry the rule.)
         files = {
-            "design/roadmap.yaml": (
-                "milestones:\n"
-                '  M1: "The first milestone"\n'
-                "\n"
-                "items:\n"
-                "  - id: first-piece\n"
-                "    title: First piece\n"
-                "    milestone: M1\n"
-                "    status: planned\n"
+            "design/routes.yaml": (
+                "code_roots: [src]\n"
+                "file_types:\n"
+                "  python:\n"
+                "    extensions: [.py]\n"
+                "    limit: 100\n"
+                "    dupes: off\n"
             ),
-            "README.md": (
-                "# Fixture\n\n<!-- roadmap:begin -->\n"
-                "<!-- roadmap:end -->\n"
+            "src/big.py": "# " + "x" * 147 + "\n",
+            "design/file-cap-baseline.json": (
+                "[\n"
+                "  {\n"
+                '    "path": "src/big.py",\n'
+                '    "bytes": 150,\n'
+                '    "raises": [\n'
+                "      {\n"
+                '        "from": null,\n'
+                '        "to": 150,\n'
+                '        "reason": "fixture start",\n'
+                '        "issue": "#1"\n'
+                "      }\n"
+                "    ]\n"
+                "  }\n"
+                "]\n"
             ),
             "coupling.toml": DD_COUPLING_TOML.replace(
-                ', "packages/gameright-doc"', ""
+                '"packages/gameright-prove", ', ""
             ),
             "tools/coupling.py": "# the tree's coupling tool\n",
         }
         tree = GitTree(files)
         try:
             found = verify_generated(tree.work)
-            roadmap_rendered = (tree.work / "ROADMAP.md").exists()
+            baseline = (
+                tree.work / "design" / "file-cap-baseline.json"
+            ).read_text(encoding="utf-8")
             commits = tree.remote_count()
         finally:
             tree.close()
-        self.assertFalse(roadmap_rendered)
         self.assertEqual(found.status, "PASS")
         self.assertEqual(commits, 1)
+        self.assertIn('"bytes": 150', baseline)
         report = "\n".join(found.lines)
-        self.assertIn("not verified: the roadmap surface", report)
-        self.assertIn("gameright-doc", report)
+        self.assertIn("not verified: the baselines surface", report)
+        self.assertIn("gameright-prove", report)
 
 
 if __name__ == "__main__":

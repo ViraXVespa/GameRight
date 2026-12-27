@@ -16,8 +16,11 @@ def generate_all_run(
     full: bool = False,
 ) -> Found:
     """The pre-PR act: pull the default branch in, remake
-    every generated surface over the pulled tree, and stage
-    what the renders changed.
+    every branch-rendered generated surface over the pulled
+    tree, and stage what the renders changed. The
+    merge-rendered surfaces (GR #2027) stand outside the
+    remake: they render at the merge, and the report names
+    them rather than carrying their renders into the branch.
 
     Refuses — in plain words, rendering nothing — when the
     tree is not a git tree, when its surfaces cannot be
@@ -84,6 +87,25 @@ def generate_all_run(
     excluded = [key for key in EXCLUDED_SURFACES if key in declared]
     for key in excluded:
         del declared[key]
+    # The merge-rendered surfaces stand outside the remake
+    # (GR #2027): they render at the merge, so the pre-PR
+    # remake no longer carries them into the branch — the
+    # in-branch form the decoupling retires. They are named
+    # in the report, never rendered here.
+    merge_keys = [
+        key for key, surface in declared.items() if surface.placement == "merge"
+    ]
+    for key in merge_keys:
+        del declared[key]
+    if merge_keys:
+        lines.append(
+            "Merge-rendered: the "
+            + ", ".join(merge_keys)
+            + " surface(s) stand outside the remake — they "
+            "render at the merge by `gameright setup "
+            "merge-render`, so no branch carries their "
+            "renders (GR #2027)."
+        )
     if not declared:
         lines.append(
             "This tree carries no generated surface with a "

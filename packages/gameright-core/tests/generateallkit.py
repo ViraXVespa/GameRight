@@ -101,6 +101,86 @@ def roadmap_tree() -> FixtureTree:
     )
 
 
+import json
+
+
+class PlainTree:
+    """A fixture repo on branch main with the given files
+    committed as its start — no render run over them (the
+    baselines fixture's form: its surface's banked start
+    stands in the files themselves)."""
+
+    def __init__(self, files):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.work = Path(self._tmp.name) / "work"
+        self.work.mkdir(parents=True)
+        git(self.work, "init", "-b", "main")
+        git(self.work, "config", "user.name", "Fixture")
+        git(self.work, "config", "user.email", "fixture@localhost")
+        for rel, text in files.items():
+            path = self.work / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        commit_all(self.work, "Start")
+
+    def close(self):
+        self._tmp.cleanup()
+
+    def staged(self):
+        return git(self.work, "diff", "--cached", "--name-only").stdout.split()
+
+
+BASELINE_ROUTES = (
+    "code_roots: [src]\n"
+    "file_types:\n"
+    "  python:\n"
+    "    extensions: [.py]\n"
+    "    limit: 100\n"
+    "    dupes: off\n"
+)
+
+
+def baseline_json(size, raises):
+    return json.dumps(
+        [{"path": "src/big.py", "bytes": size, "raises": raises}],
+        indent=2,
+    ) + "\n"
+
+
+BASELINE_START = baseline_json(
+    150,
+    [{"from": None, "to": 150, "reason": "fixture start", "issue": "#1"}],
+)
+
+
+# The baselines fixture's drift form: the measured file
+# shrinks below its banked size. A re-bank downward is the
+# derivation's own to make — baselines only ever move down
+# without a recorded raise — so a shrink stands as drift
+# the remake cures, where growth would refuse without a
+# deliberate raise recorded in the same save. (The roadmap
+# carried the drift role before GR #2027 moved it to the
+# merge.)
+BASELINE_RAISED = BASELINE_START
+
+
+def baselines_tree(baseline=BASELINE_START) -> PlainTree:
+    """The baselines fixture: big.py banked at 150."""
+    return PlainTree(
+        {
+            "design/routes.yaml": BASELINE_ROUTES,
+            "src/big.py": "# " + "x" * 147 + "\n",
+            "design/file-cap-baseline.json": baseline,
+        }
+    )
+
+
+def grow_big_py(work, size):
+    (work / "src" / "big.py").write_text(
+        "# " + "x" * (size - 3) + "\n", encoding="utf-8"
+    )
+
+
 class RemoteFixture:
     """A bare repo standing as origin, a seed clone that
     advances its main, and a seat clone working on its own

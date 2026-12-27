@@ -27,8 +27,17 @@ The sync verifies its own reconciliation before it reports:
 the rewritten map is re-parsed and re-diffed, and a derivable
 finding left behind is the sync's defect, reported as a FAIL.
 It is idempotent: a second sync over a reconciled tree changes
-nothing. The landing machinery runs it — the auto-render on
-push to the default branch (cisetup's RENDER_COMMANDS) and the
+nothing. Its derivation is source-pure (GR #2027): it reads
+the authored row set, never the standing file's line
+multiplicity — a textual merge that keeps both copies of one
+row (DD #2882's doubling) leaves one row standing twice, and
+the sync collapses the copy before it plans, so the doubling
+is cured by the derivation instead of preserved as a
+duplicate decision. Rows sharing a system but differing in
+their live cell are not copies and stand as decisions, as
+before. The landing machinery runs it — the merge act
+(`gameright setup merge-render`, cisetup's RENDER_COMMANDS
+carries the render command) on the merged tree, and the
 watcher's reconcile act when a merge conflicts on the map —
 and ``doc code-map check`` names its derivable findings as
 this sync's input instead of taxing a PR for them. The authored

@@ -21,11 +21,52 @@ from ..codemap import (
 from .plan import _plan
 
 
+def _collapse_doubled_rows(
+    rows: list[Row], text: str
+) -> tuple[list[Row], str, list[str]]:
+    """The source-pure row set: (rows, text, collapsed systems).
+
+    The derivation reads the authored row set, never the
+    standing file's line multiplicity (GR #2027, DD #2882's
+    ground): a textual merge that keeps both copies of one
+    row leaves the same row — same system, same live cell —
+    standing twice, and a derivation that folds over the
+    file's lines preserves the doubling as though it were
+    two authored rows claiming the same files. Exact copies
+    are one row: the later copies' lines are dropped and
+    the rows re-parsed from the collapsed text, so every
+    index the rewrite machinery reads names the collapsed
+    file. Rows that share a system but differ in their live
+    cell are not copies — which row owns a file stays the
+    authored decision the coverage reports as a duplicate.
+    """
+    seen: set[tuple[str, str]] = set()
+    dropped: list[Row] = []
+    for row in rows:
+        signature = (row.system, row.live)
+        if signature in seen:
+            dropped.append(row)
+        else:
+            seen.add(signature)
+    if not dropped:
+        return rows, text, []
+    drop_indexes = {row.index for row in dropped}
+    kept_lines = [
+        line
+        for index, line in enumerate(text.splitlines())
+        if index not in drop_indexes
+    ]
+    new_text = "\n".join(kept_lines)
+    if text.endswith("\n"):
+        new_text += "\n"
+    return parse_rows(new_text), new_text, [row.system for row in dropped]
+
+
 def build_sync(root: Path, *, dry_run: bool = False) -> Found:
     """Reconcile the map's ticks with the tree's live code files."""
     fields0: dict = {
         "action": "sync", "added": 0, "removed": 0, "standing": 0,
-        "duplicate": 0, "changed": 0, "dry_run": dry_run,
+        "duplicate": 0, "changed": 0, "deduped": 0, "dry_run": dry_run,
     }
     if not root.is_dir():
         return _missing_root(root, "a code-map sync")
@@ -42,6 +83,7 @@ def build_sync(root: Path, *, dry_run: bool = False) -> Found:
         return found
     text = doc.text
     rows = parse_rows(text)
+    rows, text, deduped = _collapse_doubled_rows(rows, text)
     roots, problem = code_roots(root)
     if problem:
         return Found(
@@ -118,7 +160,8 @@ def build_sync(root: Path, *, dry_run: bool = False) -> Found:
             fields={**fields0, "found": 1, "error": "sync-did-not-take"},
         )
 
-    if changed_rows and not dry_run:
+    written = bool(changed_rows or deduped)
+    if written and not dry_run:
         if not new_text.endswith("\n"):
             new_text += "\n"  # patch's write ensures a trailing newline
         docio.write_text(path, new_text, eol=doc.eol, bom=doc.bom)
@@ -134,6 +177,13 @@ def build_sync(root: Path, *, dry_run: bool = False) -> Found:
         "a missing tick is removed, an unmapped file joins the "
         "one row listing its folder's files; the rest stand",
     ]
+    lines += [
+        f"collapsed: {system} — the same row stood twice "
+        "(a merge's doubling); the derivation reads the row "
+        "set, not the file's line multiplicity, so the copy "
+        "is dropped (GR #2027)"
+        for system in deduped
+    ]
     lines += [f"added: {s} -> {row.system}" for row, s in added_done]
     lines += [f"removed: {p} (from {row.system})" for row, p in removed_done]
     lines += [f"standing: {p} — {reason}" for p, reason in standing]
@@ -142,9 +192,9 @@ def build_sync(root: Path, *, dry_run: bool = False) -> Found:
         "which row owns it is a decision"
         for s, owners in dupes.items()
     ]
-    if dry_run and changed_rows:
+    if dry_run and written:
         lines.append("dry run: nothing was written")
-    elif changed_rows:
+    elif written:
         lines.append(f"map written: {MAP_REL}")
     else:
         lines.append("the map already stands reconciled: nothing was written")
@@ -155,7 +205,8 @@ def build_sync(root: Path, *, dry_run: bool = False) -> Found:
         "removed": len(removed_done),
         "standing": standing_total,
         "duplicate": len(dupes),
-        "changed": int(bool(changed_rows)),
+        "deduped": len(deduped),
+        "changed": int(written),
     }
     if not scripts and not removed_done and not standing_total:
         # Nothing live to reconcile and nothing reconciled: a PASS

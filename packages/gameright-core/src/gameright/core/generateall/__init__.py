@@ -33,13 +33,18 @@ opens:
   merge is the defect, whatever its cost. Asked, the merge
   is the report's headline: its line stands first, before
   any render line, naming itself the act's first act.
-- **The remake** — every generated surface the merge driver
-  declares (the same declarations, from
-  :func:`mergeregen.surface_generated`: the registry
-  surfaces, the roadmap render, the code-map sync, the size
-  baselines, the CI workflows, a carried showcase site) is
-  regenerated over the pulled tree, by its generator, never
-  by hand. Each surface renders through the same dispatch
+- **The remake** — every branch-rendered generated surface
+  the merge driver declares (the same declarations, from
+  :func:`mergeregen.surface_generated`: the size baselines,
+  the CI workflows) is regenerated over the pulled tree, by
+  its generator, never by hand. The merge-rendered surfaces
+  (the registry surfaces, the roadmap render, the code-map
+  sync, a carried showcase site) stand outside the remake
+  since GR #2027: they render at the merge by
+  `gameright setup merge-render`, and the remake names them
+  rather than carrying their renders into the branch — the
+  remake's position for those surfaces moved from before
+  the PR to the merge. Each surface renders through the same dispatch
   the commit-time hook, the merge resolver and the verify
   read run (:func:`commitrender._render_surface`), and each
   renders twice and must settle — the double-render
@@ -75,11 +80,13 @@ tree; surfaces that cannot be read; a merge already in
 progress (that state belongs to the commit and the merge
 resolver, not this call); a detached head (the pull merges
 into a branch, and a detached tree has none to name); a
-pull whose merge stops on conflicts — the generated ones
-name the resolver (`gameright setup merge-driver`), the
-rest are a person's to resolve, the merge is left standing
-exactly as it stopped, and nothing is rendered over a
-half-merged tree. A render that fails, or does not settle,
+pull whose merge stops on conflicts — the branch-rendered
+ones name the resolver (`gameright setup merge-driver`),
+the merge-rendered ones name the take-a-side form (the
+merge act re-renders them, GR #2027), the rest are a
+person's to resolve, the merge is left standing exactly
+as it stopped, and nothing is rendered over a half-merged
+tree. A render that fails, or does not settle,
 refuses likewise and names its surface; the surfaces
 already remade stand remade, and the act is re-runnable —
 a second run over a composed tree renders everything and
