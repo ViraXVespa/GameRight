@@ -32,10 +32,12 @@ on GR #2165) keyed each class to the act it
 occasions, and the read surface now derives each
 row's consumer from the facts the row carries —
 the owning desk of its subject, in the router's
-standing derivation — with main keeping only the
-exception forms: a genuinely outside opening, a
-flag stop, a cross-desk blocked-by. Two classes
-stand retired as records (below).
+standing derivation — with the Author's surface
+keeping the exception forms (GR #2256), their
+consumer the repository owner: a genuinely
+outside opening, a flag stop, a cross-desk
+blocked-by. Two classes stand retired as records
+(below).
 
 - ``blocker-card`` — a card entered carrying the
   board's priority vocabulary (``priority:high``,
@@ -57,8 +59,8 @@ stand retired as records (below).
   observation starts at its entry; the principal's
   own openings from the house's branch forms are
   the house's own work and land no row. Its
-  consumer is main, its act the observation.
-  Written by the GitHub ingress.
+  consumer is the repository owner, its act the
+  observation. Written by the GitHub ingress.
 - ``worker-stopped`` — a worker standing stopped:
   a relay entry standing unanswered (written by
   the relay's ask, ``domainrelay``), a worker
