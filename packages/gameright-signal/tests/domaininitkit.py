@@ -120,6 +120,13 @@ class FixtureFetcher:
         self.requests.append((f"repos/{repo}/contents/{path}", 1))
         return self.documents.get(path)
 
+    def fetch_issue(self, repo, number):
+        self.requests.append((f"repos/{repo}/issues/{number}", 1))
+        for item in self.corpus["issues"]:
+            if int(item["number"]) == int(number):
+                return copy.deepcopy(item)
+        return None
+
     def rate_remaining(self):
         return next(self._rates)
 
@@ -168,6 +175,19 @@ class GapFetcher:
     def fetch_document(self, repo, path):
         self.requests.append((f"repos/{repo}/contents/{path}", 1))
         return DOCUMENTS.get(path)
+
+    def fetch_issue(self, repo, number):
+        """The platform's record for one number,
+        bound or no bound: the heal's read answers
+        from the corpus whole, as the platform's
+        single-record read does — a number the
+        corpus carries no record for is the
+        platform's positive absence."""
+        self.requests.append((f"repos/{repo}/issues/{number}", 1))
+        for item in self.corpus["issues"]:
+            if int(item["number"]) == int(number):
+                return copy.deepcopy(item)
+        return None
 
     def rate_remaining(self):
         return next(self._rates)
