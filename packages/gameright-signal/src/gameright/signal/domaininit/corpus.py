@@ -50,6 +50,16 @@ class CorpusFetcher(Protocol):
         carries no such document (GR #1883)."""
         ...
 
+    def fetch_issue(self, repo: str, number: int) -> dict | None:
+        """One corpus record by its number — the
+        undated heal's read (GR #1917): the record as
+        the platform stands it, or None where the
+        platform positively states the number carries
+        no record (a hard deletion — the heal counts
+        it and lands nothing, as the gap form counts
+        a comment whose issue stands outside it)."""
+        ...
+
     def rate_remaining(self) -> int | None:
         ...
 

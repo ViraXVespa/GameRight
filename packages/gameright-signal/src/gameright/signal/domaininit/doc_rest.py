@@ -50,6 +50,33 @@ sees it, and a gap comment whose issue stands outside
 the gap is counted and lands nothing, under the
 standing rule — the full re-pull reconciles both.
 
+The catch-up carries one further leg, for the rows
+the bound cannot reach at all (GR #1917): a row
+standing without its stamps — no ``opened_at``, or
+no ``updated_at`` — has no key the ``since`` bound
+can match, because the bound asks by the very
+stamps that stand missing; a corpus landed by a
+migration's carry can stand full of such rows, and
+no gap pull, however often run, returns one of
+them. So the catch-up reads **eligibility** off
+the tables beside the watermark: every number
+whose row, in either corpus table, stands undated
+is re-read from the platform by number, regardless
+of the watermark, and lands through the standing
+landing in the same act — one counted request per
+number, stated in the manifest with its own
+reconciliation (eligible, re-read, still undated,
+by number). The write side's upserts make the
+re-read safe to land: a null stamp fills from the
+record, a standing stamp never moves. Where every
+row stands dated — the standing case — the leg
+asks nothing and states so in the manifest, so the
+class cannot stand silently again: an undated row
+is named by the first catch-up that follows it,
+and healed or counted absent (a hard deletion,
+whose full re-pull reconciliation stands as
+above).
+
 **Initialization, and the catch-up.** :func:`initialize`
 is the setup act's per-repo step: it stands the schema
 (``domainschema.apply_schema``, the schema's own

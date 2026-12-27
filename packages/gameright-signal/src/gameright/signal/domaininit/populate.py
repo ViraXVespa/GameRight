@@ -1,6 +1,6 @@
 from __future__ import annotations
 from ..domainwrite import (
-    DESIGN_DOCUMENTS, DomainWriter, upsert_repo_document,
+    DESIGN_DOCUMENTS, DomainWriter, upsert_issue, upsert_repo_document,
 )
 from ..githubadapter import AdapterConfig, parse_ts
 from .pull import _iso, read_watermark
@@ -121,6 +121,74 @@ def populate(db, repo: str, pull: dict, *,
             "SELECT count(*) FROM issues WHERE repository_id = %s"
             " AND claimed_by IS NOT NULL", (repo_id,)).fetchone()[0])
     return counts
+
+
+def complete_heal(db, repo: str, records: list[dict]) -> int:
+    """The undated heal's completion (GR #1917): the
+    landing above heals each re-read record's own
+    table through the standing dispatch — a plain
+    issue's row by its issues delivery, a pull
+    request's by its. A pull request that also
+    stands in ``issues`` (the commented pull
+    requests, which stand there by the comment
+    deliveries' upserts) carries its stamps in that
+    row too, and no delivery in the heal's course
+    writes it. This act writes exactly those rows,
+    through the write side's own issue upsert — the
+    form the comment path lands them by — and only
+    where the row still stands undated after the
+    landing: a dated row is never rewritten here.
+    Returns the rows written; the act commits as it
+    returns, as the landing does."""
+    owner, _, name = repo.partition("/")
+    repo_row = db.execute(
+        "SELECT id FROM repositories WHERE owner = %s AND name = %s",
+        (owner, name)).fetchone()
+    if repo_row is None:
+        return 0
+    repo_id = int(repo_row[0])
+    written = 0
+    for record in records:
+        if "pull_request" not in record:
+            continue
+        number = int(record["number"])
+        row = db.execute(
+            "SELECT opened_at, updated_at FROM issues"
+            " WHERE repository_id = %s AND number = %s",
+            (repo_id, number)).fetchone()
+        if row is None or (row[0] is not None and row[1] is not None):
+            continue
+        upsert_issue(db, repo_id, record)
+        written += 1
+    db.commit()
+    return written
+
+
+def heal_reconciliation(db, repo: str, eligible: list[int],
+                        absent: list[int], re_read: int) -> dict:
+    """The undated heal's reconciliation (GR #1917):
+    eligibility was read off the tables at the
+    catch-up's start; the verdict is read off them
+    again after the landing — the numbers of the
+    eligible set that still stand undated, in
+    either table, are the heal's remainder, stated
+    by number, never summarized away. A number the
+    platform stated absent stands named as absent:
+    its row's stamps stand nowhere to be read, and
+    the full re-pull reconciles it, as it reconciles
+    a hard deletion under the gap form."""
+    from .pull import read_undated_numbers
+
+    still = set(read_undated_numbers(db, repo))
+    remaining = [n for n in eligible if n in still]
+    return {
+        "form": "undated-eligibility",
+        "eligible": len(eligible),
+        "re_read": re_read,
+        "absent_on_platform": list(absent),
+        "remaining_undated": remaining,
+        "reconciled": not remaining,
+    }
 
 
 def gap_reconciliation(db, repo: str, pull: dict) -> dict:
