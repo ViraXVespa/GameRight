@@ -79,7 +79,16 @@ the same act — nothing about its state is cured later:
   status door's axis read (`Row (predicted): <row>`, or
   `Row: none — door:<name>`, or `Row: none — <reason>` for
   an exception class). A record naming a door the routes do
-  not declare is a miss, whoever carries it.
+  not declare is a miss, whoever carries it. **The address
+  derives from the terrain: the code the build will touch,
+  read against the routes map — the subject only names the
+  card.** Two builds that write one module carry the one
+  address of that module's terrain, however their subjects
+  differ, and the shared address is what serializes them:
+  an address derived from what a card is about will keep
+  certifying collisions as separate work (GR #2179 and
+  GR #2180, 2026-12-27 — two subjects, one consumer module,
+  one terrain).
 
 ## The Acceptance head
 
