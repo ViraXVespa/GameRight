@@ -16,7 +16,10 @@ The verdict, over a pull request's changed paths:
 
 - ``tests`` — the change stands outside the declaration's
   no-tests class (words and generated surfaces), so the
-  suites judge it.
+  suites judge it. A change confined to the class still
+  runs the tests when it removes a surface with standing
+  readers (issue #2123): the readers judge the removal,
+  derived by the selection's own consumer graph.
 - ``wheels`` / ``wheelhouse`` — the change touches package
   code, so the wheels are built and the wheelhouse reads
   them.
@@ -62,6 +65,7 @@ class Classification:
     indep: dict[str, bool] = field(default_factory=dict)
     full: bool = False
     reason: str = ""
+    tests_note: str = ""
     changed: list[str] = field(default_factory=list)
 
     @property
@@ -100,7 +104,9 @@ class Classification:
             "",
             f"- tests: **{verdict(self.tests)}** — the change "
             + (
-                "carries paths outside the no-tests class, so "
+                self.tests_note
+                if self.tests_note
+                else "carries paths outside the no-tests class, so "
                 "the suites judge it."
                 if self.tests
                 else "stands entirely in the no-tests class "
@@ -210,11 +216,33 @@ def classify(root: Path, *, event: str, base_ref: str,
     tests = not all(
         any(_matches(p, pattern) for pattern in decl.no_tests)
         for p in changed)
+    tests_note = ""
+    if not tests:
+        # The removal leg (issue #2123): a change confined to
+        # the no-tests class can still remove a surface whose
+        # readers stand in the suites — the class's promise is
+        # that no suite judges these paths, and a deletion
+        # with standing readers breaks it. The selection's
+        # own derivation answers here, so the job the verdict
+        # gates runs the suites that read what was removed.
+        removed = [p for p in changed if not (root / p).exists()]
+        if removed:
+            from gameright.prove.affected import removed_surface_tests
+
+            derived, _answered = removed_surface_tests(root, decl, removed)
+            if derived:
+                tests = True
+                tests_note = (
+                    "stands in the no-tests class, but removes "
+                    "a surface with standing readers: the "
+                    "suites that read it judge its removal "
+                    "(issue #2123)."
+                )
     wheels = any(
         p.startswith("packages/") or p == "pyproject.toml"
         for p in changed)
     return Classification(
-        tests=tests, wheels=wheels,
+        tests=tests, wheels=wheels, tests_note=tests_note,
         indep=_indep(root, packages, changed, full=False),
         changed=changed)
 

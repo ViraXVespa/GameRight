@@ -60,6 +60,24 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
   #2007): the root suite's own files — a test the change
   removes, a fixture the suite reads — earn the root suite,
   not the corpus.
+- **The removal leg** (issue #2123): a changed path that
+  does not stand in the tree is a removal (or a rename
+  away), and a deletion's blast radius is its readers —
+  who stand on paths the change never touches, so no
+  derivation above can see them. The consumer graph
+  (`affected/readers`) derives the tests that reach the
+  removed surface through the tree's path references (a
+  read position: a `read_text` receiver, a read-mode
+  `open`, a module loader's argument) and its imports,
+  each test named with its chain, and they join the
+  selection before the no-tests classes are consulted: a
+  removed surface's class is no answer to its readers. A
+  removed path no standing file reads derives nothing and
+  keeps its standing treatment. Readers standing in
+  non-Python text are not derived, and a path merely
+  named as data (a declaration's tuple, a surface list)
+  is not a read — the boundary stands stated in the
+  module.
 - **The safe default:** a full trigger, an unmapped path, or
   a code change no test imports and no key of any kind
   reaches selects the whole suite; a new module with no

@@ -24,6 +24,12 @@ gameright prove classify [--root <tree>] [--base <ref>]
   packages whose declared dependency closure the change
   reaches). The classification itself is written to the
   step summary.
+- **The removal leg** (issue #2123): a change confined to
+  the no-tests class stands the tests job down — unless it
+  removes a surface with standing readers, derived by the
+  selection's own consumer graph (`affected/readers`):
+  the readers judge the removal, and `tests` runs. An
+  unread removal stands the job down as before.
 - **Every doubt stands the full run**: a non-pull-request
   event, an underivable or empty change set, or a change
   to the gating's own inputs (a full trigger) classifies

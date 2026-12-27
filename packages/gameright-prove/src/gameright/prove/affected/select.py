@@ -12,6 +12,7 @@ from ..affecteddoors import (
 from ..affectedmap import _import_graph, _match, _walk, module_name, test_module
 from .discover import Declaration, Selection
 from .declaration import _module_to_test_file, _reachability, all_test_files
+from .readers import removed_surface_tests
 
 
 def select_affected(
@@ -32,6 +33,24 @@ def select_affected(
                 touched,
             )
     selected: dict[str, str] = dict(touched)
+    # The removal leg (issue #2123): a changed path that
+    # does not stand in the tree is a removal (or a rename
+    # away — the old name is the same shape from here). A
+    # deletion's blast radius is its readers, and the
+    # readers stand on paths the change never touches, so
+    # the derivations above cannot see them: the consumer
+    # graph (readers.py) derives the tests that reach the
+    # removed surface, each with its chain, and they join
+    # the selection before the no-tests skip below — a
+    # removed surface's class is no answer to its readers.
+    # A removed path no standing file consumes derives
+    # nothing and falls through to its standing treatment.
+    removed = [f for f in changed if not (root / f).exists()]
+    answered_removed: set[str] = set()
+    if removed:
+        derived, answered_removed = removed_surface_tests(root, decl, removed)
+        for t, chain in derived.items():
+            selected.setdefault(t, chain)
     # The door keying (issue #1563) answers where the import
     # graph is silent: a changed file no test reaches keys to
     # its doors, and the suites keyed to those doors stand as
@@ -43,7 +62,7 @@ def select_affected(
     doc_addresses = _door_doc_addresses(root)
     unmapped: list[str] = []
     for f in changed:
-        if f in all_set or f in reached_files:
+        if f in all_set or f in reached_files or f in answered_removed:
             continue
         if any(_match(f, p) for p in decl.no_tests):
             continue

@@ -47,6 +47,16 @@ tree's own structure and declaration instead:
   suite — the root suite the map declares a verdict on
   the whole tree — keys to that suite itself (issue
   #2007): its own files are its own suite's to judge.
+- **The removal leg** (issue #2123): a changed path that
+  does not stand in the tree is a removal, and a deletion's
+  blast radius is its readers — who stand on paths the
+  change never touches. The consumer graph (``readers``)
+  derives the tests that reach the removed surface through
+  the tree's path references and imports, each named with
+  its chain, before the no-tests classes are consulted: a
+  removed surface's class is no answer to its readers. A
+  removed path no standing file consumes derives nothing
+  and keeps its standing treatment.
 - **The safe default** is the placeholder's: a full trigger,
   an unmapped path, or a code change no test imports and no
   door keys selects the whole suite. Words-only changes
@@ -71,6 +81,7 @@ from .discover import (
     Declaration,  # noqa: F401
     Selection,  # noqa: F401
 )
+from .readers import removed_surface_tests  # noqa: F401
 from .select import (
     e2e_needed,  # noqa: F401
     guard_needed,  # noqa: F401
