@@ -114,7 +114,7 @@ class MergeRenderedOutsideTests(unittest.TestCase):
         self.assertNotIn("Second piece", rendered)
         self.assertTrue(
             any(
-                line.startswith("Merge-rendered:") and "roadmap" in line
+                line.startswith("Publish-rendered:") and "roadmap" in line
                 for line in found.lines
             ),
             found.lines,
@@ -215,7 +215,7 @@ class IgnoredOutputTests(unittest.TestCase):
         self.assertEqual(rendered, "one\n")
         self.assertTrue(
             any(
-                line.startswith("Merge-rendered:") and "showcase" in line
+                line.startswith("Publish-rendered:") and "showcase" in line
                 for line in found.lines
             ),
             found.lines,

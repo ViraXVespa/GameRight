@@ -28,7 +28,7 @@ class MergeDriver_part2:
         # surface as standing outside the routing.
         self.assertNotIn("ROADMAP.md", attributes)
         self.assertNotIn("roadmap-badge.json", attributes)
-        self.assertIn("merge-rendered surfaces", stream.getvalue())
+        self.assertIn("publish-rendered surfaces", stream.getvalue())
         self.assertIn("roadmap", stream.getvalue())
         # The config half is read as file bytes, not through
         # git: this VM's git wrapper strips merge.*.driver
@@ -50,7 +50,7 @@ class MergeDriver_part2:
         self.assertEqual(listed.status, "PASS", listed.lines)
         self.assertIn("the roadmap surface", "\n".join(listed.lines))
         self.assertIn(
-            "(rendered at the merge, GR #2027)", "\n".join(listed.lines)
+            "(rendered at the publish, GR #2027)", "\n".join(listed.lines)
         )
 
         stream = io.StringIO()

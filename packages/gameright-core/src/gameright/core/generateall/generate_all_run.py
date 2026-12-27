@@ -87,22 +87,22 @@ def generate_all_run(
     excluded = [key for key in EXCLUDED_SURFACES if key in declared]
     for key in excluded:
         del declared[key]
-    # The merge-rendered surfaces stand outside the remake
-    # (GR #2027): they render at the merge, so the pre-PR
-    # remake no longer carries them into the branch — the
-    # in-branch form the decoupling retires. They are named
-    # in the report, never rendered here.
+    # The publish-rendered surfaces stand outside the
+    # remake (GR #2027): they render at the Pages publish,
+    # so the pre-PR remake no longer carries them into the
+    # branch — the in-branch form the decoupling retires.
+    # They are named in the report, never rendered here.
     merge_keys = [
-        key for key, surface in declared.items() if surface.placement == "merge"
+        key for key, surface in declared.items() if surface.placement == "publish"
     ]
     for key in merge_keys:
         del declared[key]
     if merge_keys:
         lines.append(
-            "Merge-rendered: the "
+            "Publish-rendered: the "
             + ", ".join(merge_keys)
             + " surface(s) stand outside the remake — they "
-            "render at the merge by `gameright setup "
+            "render at the Pages publish by `gameright setup "
             "merge-render`, so no branch carries their "
             "renders (GR #2027)."
         )

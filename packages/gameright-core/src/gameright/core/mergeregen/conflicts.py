@@ -14,9 +14,11 @@ def resolve_merges(root: Path) -> Found:
     still conflicted, a render that fails, a regeneration
     that does not settle. Nothing is staged for a refused
     file, and a file no surface owns is never touched. A
-    merge-rendered surface's files (GR #2027) are refused in
-    their own words: they render at the merge, so the take is
-    the person's and either side serves.
+    publish-rendered surface's files (GR #2027) are refused
+    in their own words: they stand unversioned and render at
+    the Pages publish, so a copy standing in a merge is a
+    stale instance and its resolution is its removal, not a
+    take of either side.
     """
     # Looked up on the facade, where tests patch the render seam.
     from gameright.core import mergeregen
@@ -85,24 +87,30 @@ def resolve_merges(root: Path) -> Found:
         refused.append(rel)
         lines.append(f"  refused: {rel} — {reason}")
 
-    # The merge-rendered surfaces stand outside the resolver
-    # (GR #2027): their files do not ride in a branch, so a
-    # conflict standing on one is a stale copy meeting a
-    # moved base — either side serves, because the merge act
-    # re-renders the surface on the merged tree. The resolver
-    # never regenerates them in a branch; it refuses in those
-    # words and leaves the take to the person.
+    # The publish-rendered surfaces stand outside the
+    # resolver (GR #2027): their outputs stand unversioned,
+    # so a copy standing in a merge at all is a stale
+    # instance — a leftover committed copy meeting a moved
+    # base — and its resolution is its removal, not a take
+    # of either side: the surface renders at the Pages
+    # publish from the landed tree, and `gameright setup
+    # merge-render` renders it on demand in any tree. The
+    # resolver never regenerates them in a branch; it
+    # refuses in those words and leaves the removal to the
+    # person.
     for key in sorted(
-        k for k in by_surface if declared[k].placement == "merge"
+        k for k in by_surface if declared[k].placement == "publish"
     ):
         for rel in by_surface.pop(key):
             refuse(
                 rel,
-                f"the {key} surface renders at the merge "
-                "(GR #2027), so its files carry no decisions "
-                "for this resolver to regenerate: take either "
-                "side by hand — `gameright setup merge-render` "
-                "re-renders the surface on the merged tree.",
+                f"the {key} surface renders at the Pages "
+                "publish (GR #2027) and its outputs stand "
+                "unversioned, so this copy is a stale "
+                "instance: remove it rather than taking a "
+                "side — the publish renders the surface from "
+                "the landed tree, and `gameright setup "
+                "merge-render` renders it on demand.",
             )
 
     # The baselines derivation measures the whole merged tree,

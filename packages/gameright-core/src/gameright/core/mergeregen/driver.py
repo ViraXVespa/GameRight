@@ -152,16 +152,17 @@ def install_driver(root: Path, *, uninstall: bool = False) -> Found:
         "merged sources and stages it.",
     ]
     merge_keys = sorted(
-        key for key, surface in declared.items() if surface.placement == "merge"
+        key for key, surface in declared.items() if surface.placement == "publish"
     )
     if merge_keys:
         lines.append(
-            "The merge-rendered surfaces ("
+            "The publish-rendered surfaces ("
             + ", ".join(merge_keys)
-            + ") are not routed: their files do not ride in a "
-            "branch, so no branch merge owns them — "
+            + ") are not routed: their outputs stand "
+            "unversioned, so no branch merge owns them — "
+            "they render at the Pages publish, and "
             "`gameright setup merge-render` renders them on "
-            "the merged tree (GR #2027)."
+            "demand in any tree (GR #2027)."
         )
     return Found(
         lines=lines,
@@ -195,8 +196,8 @@ def list_generated(root: Path) -> Found:
     for key in sorted(declared):
         surface = declared[key]
         suffix = (
-            " (rendered at the merge, GR #2027)"
-            if surface.placement == "merge"
+            " (rendered at the publish, GR #2027)"
+            if surface.placement == "publish"
             else ""
         )
         for pattern in surface.patterns:
