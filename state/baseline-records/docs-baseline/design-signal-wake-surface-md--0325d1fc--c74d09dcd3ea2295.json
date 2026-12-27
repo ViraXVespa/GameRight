@@ -1,0 +1,19 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "design/signal-wake-surface.md"
+  },
+  "entry": {
+    "path": "design/signal-wake-surface.md",
+    "bytes": 8354,
+    "raises": [
+      {
+        "from": null,
+        "to": 8354,
+        "reason": "GR #2292: the NOTIFY registry stands in the wake-surface piece",
+        "issue": "#2292"
+      }
+    ]
+  }
+}

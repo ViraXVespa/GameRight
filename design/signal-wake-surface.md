@@ -131,3 +131,57 @@ the row waits for that consumer's hand. What the
 observation does not pass, the pile keeps, and
 `wake-undisposed` pictures exactly that remainder:
 the genuinely standing set.
+
+## The channels, whole — the NOTIFY registry
+
+Every NOTIFY in the system stands on one of five
+channels, and this registry is their single source
+of truth (GR #2292): a surface reading it can name
+every channel it will meet and what each is for,
+without reading code. A payload is always a key,
+never the record — the row is the record, the
+NOTIFY is the wake, on every channel alike.
+
+- **`gameright_domain`** — the state channel. Fired
+  by the domain writer at commit on a state change,
+  and by the schema's triggers on the domain tables.
+  Listened to by the domain consumers (the refill,
+  revival, and escalation derivations stand on it)
+  and by local egress writers. Purpose: the layer's
+  state changed; re-derive from the rows.
+- **`gameright_presentation`** — the composed
+  picture's channel. Fired by a trigger at commit on
+  a change to any table in the composition's
+  notified set; the payload is the changed table's
+  name. Listened to by the presentation composition
+  (the served state and the page) and by the cloud
+  surfaces' egress relays. Purpose: the composed
+  picture changed; refresh and re-read.
+- **`gameright_wake`** — this piece's channel. Fired
+  by the occasioning writes inside their own
+  transactions, with a key payload naming the wake
+  row. Listened to by the standing wake listener,
+  which hands each arrival's row to its consumer.
+  Purpose: a wake row stands; read it and dispose
+  of it.
+- **`gameright_relay`** — the direction channel.
+  Fired by the relay writer at commit — the ask
+  fires it, and the answer fires it the same way —
+  with the relay entry as its key. Listened to by
+  the waiting worker's own call, which hangs on it,
+  and by the desks and main for their rows.
+  Purpose: a worker asks for direction; the answer
+  wakes the waiter.
+- **`gameright_claims`** — the claims channel. Fired
+  on a claim change, its payload one claim change in
+  the stated notice form. Listened to by the
+  claiming consumer, which stands on it beside the
+  domain channel. Purpose: a claim moved; re-read
+  the claim ground.
+
+The journal generation's channel retired with that
+generation and stands on no row here. A channel
+standing in the code with no row in this registry —
+or a row with no channel standing behind it — is
+drift, and the registry's census ground is the
+code's five channel definitions.
