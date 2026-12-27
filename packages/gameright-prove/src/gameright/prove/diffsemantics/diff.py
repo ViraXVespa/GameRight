@@ -1,5 +1,6 @@
 from __future__ import annotations
 import re
+from collections import Counter
 from pathlib import Path
 from gameright.core.found import Found, _git, _missing_root
 from .drift import _CLAIM_TOKEN
@@ -17,12 +18,24 @@ def diff_claim(root: Path, *, range_spec: str | None = None) -> Found:
     population generalized from its tools/ folder to the tree's
     .py files. Code lines are not prose and never claim; a
     module the same diff touched is the diff's own business and
-    never claims either."""
+    never claims either. A prose line the same diff removed
+    elsewhere is a moved line, not a new one (issue #2018): a
+    split carries its comments with it, and the judge judges
+    new prose — each removed line excuses one identical added
+    line, so a copy beyond the removed count is still new."""
     diff = _load_diff(root, range_spec, "diff-claim")
     if isinstance(diff, Found):
         return diff
     stems = _module_stems(diff)
     changed = diff.changed_paths
+    moved: Counter = Counter()
+    for change in diff.changes:
+        if not change.path.endswith((".py", ".gd")) or not change.removed:
+            continue
+        old_src = diff.old_text(change.old) or ""
+        for no, text in change.removed:
+            if _is_prose(change.old, no, text, old_src):
+                moved[text.strip()] += 1
     hits: list[str] = []
     for change in diff.changes:
         if change.status == "D" or not change.path.endswith((".py", ".gd")):
@@ -30,6 +43,9 @@ def diff_claim(root: Path, *, range_spec: str | None = None) -> Found:
         src = diff.new_text(change.path) or ""
         for no, line in change.added:
             if not _is_prose(change.path, no, line, src):
+                continue
+            if moved[line.strip()]:
+                moved[line.strip()] -= 1
                 continue
             for token in sorted(set(_CLAIM_TOKEN.findall(line))):
                 target = stems.get(token)

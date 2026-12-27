@@ -34,7 +34,9 @@ check, or an empty entry, keeps its default. Each entry takes:
   check does not report — a surviving naming the tree knows is
   deliberate, as a test fixture naming the old form to reject
   it (the demo carried the same confession as `drift_allow` in
-  its rules file).
+  its rules file). A line stating such a pair — the list's own
+  text, in the rules file itself — is not a naming either: the
+  judge does not indict its own exemptions.
 - `tiers:` — docs-size only: named budgets by kind of doc, the
   demo's door / sibling / hard-stop discipline as data. Each tier
   is a mapping with a `limit` and a `when:` list of path patterns

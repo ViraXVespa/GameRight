@@ -61,6 +61,21 @@ def _drift_hits(diff: _Diff, gone: _Gone, allow: set) -> list[str]:
     def record(path: str, no: int, line: str) -> None:
         if f"{path}|{symbol}" in allow:
             return
+        if any(
+            "|" in entry
+            and entry.rsplit("|", 1)[-1] == symbol
+            and entry in line
+            for entry in allow
+        ):
+            # The naming is the confession itself (issue
+            # #2019): a line stating an allow entry for this
+            # symbol — the ruleset's own text, wherever the
+            # list stands — is the exemption declaring
+            # itself, not a survivor naming the removed
+            # thing, so the judge does not indict its own
+            # exemptions. Prose naming the symbol outside
+            # an entry stands judged as before.
+            return
         hits.append(
             f"DRIFT\t{_GONE_LABELS[gone.what]} {symbol} ({owner}) "
             f"still named at {path}:{no}: {line.strip()[:90]}"
@@ -122,8 +137,10 @@ def diff_drift(
     surviving file goes on naming is drift, and each finding
     cites the naming site and its line. ``allow`` carries the
     ruleset's confessed ``file|symbol`` pairs, which are not
-    reported. A change set that removed nothing nameable is a
-    PASS that says so."""
+    reported — and neither is a line stating such a pair: the
+    confession's own text is the exemption declaring itself,
+    not a naming (issue #2019). A change set that removed
+    nothing nameable is a PASS that says so."""
     diff = _load_diff(root, range_spec, "diff-drift")
     if isinstance(diff, Found):
         return diff

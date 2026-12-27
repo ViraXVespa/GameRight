@@ -37,6 +37,72 @@ class DiffClaimTests(DiffRepoTests):
         write(self.root, "claim_beta.py", "VALUE = 3\n")
         self.assertEqual(diff_claim(self.root).status, "PASS")
 
+    def test_moved_comment_lines_during_a_split_pass(self):
+        # Issue #2018's specimen: a split moves the road
+        # half — comments and all — out of split_source.py
+        # into a new file. The moved comments name an
+        # untouched module, but they are not new lines: the
+        # same diff removed them from the source file.
+        write(self.root, "claim_target.py", "VALUE = 9\n")
+        write(
+            self.root,
+            "split_source.py",
+            "# The road half coordinates with claim_target "
+            "for the crossing.\n"
+            "# It keeps the ledger warm while it waits.\n"
+            "def road_half():\n    return 1\n\n\n"
+            "def keep_half():\n    return 2\n",
+        )
+        self.commit()
+        write(
+            self.root,
+            "split_source.py",
+            "def keep_half():\n    return 2\n",
+        )
+        write(
+            self.root,
+            "split_road.py",
+            "# The road half coordinates with claim_target "
+            "for the crossing.\n"
+            "# It keeps the ledger warm while it waits.\n"
+            "def road_half():\n    return 1\n",
+        )
+        found = diff_claim(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_a_copy_beyond_the_removed_count_still_fails(self):
+        # The excuse is counted: the comment was removed
+        # once, so one moved copy is excused — a second
+        # identical addition is new prose and still claims.
+        write(self.root, "claim_target.py", "VALUE = 9\n")
+        write(
+            self.root,
+            "split_source.py",
+            "# The road half coordinates with claim_target "
+            "for the crossing.\n"
+            "def road_half():\n    return 1\n",
+        )
+        self.commit()
+        write(self.root, "split_source.py", "VALUE = 0\n")
+        write(
+            self.root,
+            "split_road.py",
+            "# The road half coordinates with claim_target "
+            "for the crossing.\n"
+            "def road_half():\n    return 1\n",
+        )
+        write(
+            self.root,
+            "split_lane.py",
+            "# The road half coordinates with claim_target "
+            "for the crossing.\n"
+            "def lane_half():\n    return 3\n",
+        )
+        found = diff_claim(self.root)
+        self.assertEqual(found.status, "FAIL")
+        claims = [line for line in found.lines if line.startswith("CLAIM")]
+        self.assertEqual(len(claims), 1, found.lines)
+
     def test_new_code_line_naming_a_module_passes(self):
         self._two_modules()
         write(

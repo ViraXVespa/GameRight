@@ -16,7 +16,9 @@ reports findings under its own class:
     diff-claim  (class claim) a new comment or docstring line in
                 a changed code file names a module this diff did
                 not touch: the comment claims a relationship the
-                change does not have.
+                change does not have. A prose line the same
+                diff removed elsewhere is a moved line, not a
+                new one, and never claims.
     diff-stale  (class stale) a changed module's docstring or
                 help text changed, and an untouched dependent
                 that describes it repeats a token of the new
@@ -53,7 +55,9 @@ must name the old form to reject it — is confessed per tree in
 the ruleset: the diff-drift entry's ``allow`` list carries
 ``file|symbol`` pairs, and a hit on an allowed pair is not
 reported (the demo's ``drift_allow`` in prove_rules.json, in
-this tree's ruleset idiom).
+this tree's ruleset idiom). A line stating such a pair — the
+confession's own text, in the ruleset file itself — is not a
+naming either: the judge does not indict its own exemptions.
 
 A generated surface's declared output is never a removal
 (issue #1747): a change set that untracks one — a baseline's
