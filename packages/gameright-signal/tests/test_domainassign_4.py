@@ -92,18 +92,7 @@ class DomainAssignPostgres_part4:
             0,
         )
 
-    def test_the_queue_takes_stand_as_their_own_acts(self):
-        repo = self._repo()
-        tree = self._tree(repo)
-        taken = domainassign.take_worktree_entry(self.db, repo)
-        self.assertEqual(taken["id"], tree)
-        self.assertEqual(
-            self.db.execute(
-                "SELECT state FROM worktree_queue WHERE id = %s", (tree,)
-            ).fetchone()[0],
-            "taken",
-        )
-        self.assertIsNone(domainassign.take_worktree_entry(self.db, repo))
+    def test_the_queue_take_stands_as_its_own_act(self):
         entry = self.db.execute(
             "INSERT INTO resource_queue (queue, kind)"
             " VALUES ('gpu', 'job') RETURNING id"

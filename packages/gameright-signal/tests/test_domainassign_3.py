@@ -28,7 +28,7 @@ class DomainAssignPostgres_part3:
                 "SELECT state FROM worktree_queue WHERE repository_id = %s",
                 (_repo,),
             ).fetchone()[0],
-            "prepped",
+            "taken",
         )
         # And the caller's commit stands it, whole.
         seating = domainassign.assign_next_in(self.db, seat)

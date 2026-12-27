@@ -1,30 +1,4 @@
 from __future__ import annotations
-from .statements_takes import _WORKTREE_TAKE_SQL
-
-
-def take_worktree_entry(db, repository_id: int) -> dict | None:
-    """The worktree take as its own act: the next
-    prepped entry for the repository, standing 'taken',
-    committed — or None when no prepped entry stands.
-    The Job that takes it in the assignment act links
-    itself in the same transaction there; a caller
-    taking a tree alone names its Job on the row when
-    the Job opens."""
-    try:
-        row = db.execute(
-            _WORKTREE_TAKE_SQL, {"repo": repository_id}
-        ).fetchone()
-        if row is None:
-            db.rollback()
-            return None
-        db.commit()
-    except Exception:
-        try:
-            db.rollback()
-        except Exception:
-            pass
-        raise
-    return {"id": row[0], "name": row[1], "path": row[2]}
 
 
 def take_resource_entry(db, queue: str, *, worker_id: int | None = None,

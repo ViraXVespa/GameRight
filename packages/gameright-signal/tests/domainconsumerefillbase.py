@@ -116,9 +116,16 @@ class DomainRefillBase:
         return issue
 
     def _tree(self, name="wt-1", repo=None):
+        """A dispatch-born tree (GR #2252, off GR
+        #2246): the course's dispatch created it, so
+        its queue row stands taken from that act,
+        named for the course, its Job not yet linked —
+        the form the assigner's draw reads."""
         tree = self.db.execute(
-            "INSERT INTO worktree_queue (name, path, repository_id, preparation)"
-            " VALUES (%s, %s, %s, 'clean tree at the base') RETURNING id",
+            "INSERT INTO worktree_queue (name, path, repository_id,"
+            " preparation, state, taken_at)"
+            " VALUES (%s, %s, %s, 'clean tree at the base', 'taken',"
+            " clock_timestamp()) RETURNING id",
             (name, f"/tmp/{name}", self.repo if repo is None else repo),
         ).fetchone()[0]
         self.db.commit()
