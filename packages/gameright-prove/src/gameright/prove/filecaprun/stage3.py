@@ -69,6 +69,9 @@ class _FileCapRunStage3:
                     allowance=self.allow_raise,
                     components=None if self.sliced else self.component_totals,
                     measured=self.sized,
+                    component_members=(
+                        None if self.sliced else self.component_members
+                    ),
                 )
             if self.defect:
                 self.result = Found(

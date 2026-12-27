@@ -4,13 +4,21 @@ from .. import baselinerecords
 from .records import _baseline_records_at_ref
 from .claimedmap import _claimed_size_map, _merge_base_ref
 from .claim import _dupe_claim_problems
+from .componentcovered import _component_rise_covered
 from .baseline import _prior_baseline_entries
 from .baselinecap import _recorded_paths
 from .baselineform import _recorded_size
 
 
 def change_baseline(
-    root: Path, rel: str, ref: str, *, dupes: bool, components: bool = True
+    root: Path,
+    rel: str,
+    ref: str,
+    *,
+    dupes: bool,
+    components: bool = True,
+    measured: dict[str, int] | None = None,
+    component_members: dict[str, list[str]] | None = None,
 ) -> tuple[
     str,
     dict[str, int] | None,
@@ -40,7 +48,20 @@ def change_baseline(
     fails on them beside its own new and grown debt. problem
     is the hard failure: the ref cannot be read, or the
     baseline standing at it cannot be parsed — the caller
-    refuses the run on it, in its words."""
+    refuses the run on it, in its words.
+
+    measured and component_members carry the component
+    tier's coverage evidence (issue #2026): the owning
+    check's measured sizes for every file it walked, and
+    the members it names for each component. Standing
+    together, an upward component claim the standing
+    claims' own records cover — the versions this judgement
+    already reads: the ref's, the merge base's, the
+    change's own — is excused the pair, under the landing
+    derivation's rule (_component_rise_covered, #1286).
+    Unmeasured or memberless, no claim is excused:
+    coverage is a claim the judgement states only on
+    evidence, as in the derivation."""
     base, problem = _baseline_records_at_ref(root, rel, ref, dupes=dupes)
     if problem:
         return "", None, None, None, [], problem
@@ -128,8 +149,43 @@ def change_baseline(
         rel, ref, base_sizes, claim_sizes, anchor_sizes
     )
     if components:
+        component_coverage = None
+        if measured is not None and component_members is not None:
+            # The claims the coverage rule reads, in the
+            # landing derivation's order (base / ours /
+            # theirs): the merge base's version where one
+            # was read, the change's own, the ref's.
+            coverage_claims: list[
+                tuple[dict[str, dict], dict[str, dict], dict[str, dict]]
+            ] = []
+            if anchor_sizes is not None:
+                coverage_claims.append(
+                    (anchor_sizes, anchor_dupes or {}, anchor_components or {})
+                )
+            coverage_claims.append((claim_sizes, claim_dupes, claim_components))
+            coverage_claims.append((base_sizes, base_dupes, base_components))
+
+            def component_coverage(
+                name: str, base_size: int | None, claim_size: int
+            ) -> bool:
+                if base_size is None:
+                    return False
+                return _component_rise_covered(
+                    coverage_claims,
+                    name,
+                    base_size,
+                    claim_size,
+                    measured,
+                    component_members.get(name),
+                )
+
         component_map, component_problems = _claimed_size_map(
-            rel, ref, base_components, claim_components, anchor_components
+            rel,
+            ref,
+            base_components,
+            claim_components,
+            anchor_components,
+            rise_covered=component_coverage,
         )
         problems += component_problems
     else:

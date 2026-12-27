@@ -14,6 +14,8 @@ def _claimed_entry_problems(
     cur_record: dict,
     anchor_bytes: int | None,
     anchor_record: dict,
+    *,
+    rise_covered: bool = False,
 ) -> list[str]:
     """The change judgement's scoped verdict on one size
     entry's claim (issue #1243): _entry_base_problems' rules
@@ -30,7 +32,14 @@ def _claimed_entry_problems(
     added records chain continuously from there to the
     claimed value; every byte of the claim's move stays
     recorded, and what stops being taxed is the base's own
-    declared movement between the merge base and the ref."""
+    declared movement between the merge base and the ref.
+
+    rise_covered carries the component tier's coverage
+    excuse (issue #2026), as in _entry_base_problems: the
+    missing-pair problem does not stand where the caller
+    has judged the rise covered by the standing claims'
+    own records; the append-only and malformed-record
+    legs stand untouched."""
     problems: list[str] = []
     base_raises = _raises_of(base_record)
     anchor_raises = _raises_of(anchor_record)
@@ -86,7 +95,7 @@ def _claimed_entry_problems(
         expected = record.get("to")
     if covered and expected != cur_bytes:
         covered = False
-    if not covered:
+    if not covered and not rise_covered:
         frm_desc = (
             "no entry" if base_bytes is None else f"{base_bytes} bytes"
         )

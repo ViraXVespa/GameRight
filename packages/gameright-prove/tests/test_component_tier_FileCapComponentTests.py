@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -6,7 +7,7 @@ from gameright.prove.baselines import (
     baseline_base_problems,
 )
 from gameright.prove.filecap import file_cap
-from test_component_tier_FileComponentsDeclarationTests import CAP, ROUTES, component_records, sized, write
+from test_component_tier_FileComponentsDeclarationTests import CAP, ROUTES, component_records, records, sized, write
 
 
 class FileCapComponentTests(unittest.TestCase):
@@ -92,6 +93,97 @@ class FileCapComponentTests(unittest.TestCase):
             ],
         )
         self.assertEqual(file_cap(self.root).status, "PASS")
+
+    def _merge_up_standing_baseline(self):
+        """The state a merge-up leaves standing (issue #2026's
+        specimen, reduced): both members' growth stands in
+        the baseline's per-file records under its own pairs —
+        the sibling landings' authorisations — while the
+        component records stand at the totals one side's
+        resolution kept (whole 250, alpha 150). The tree
+        measures the composed totals, 360 and 200."""
+        write(
+            self.root,
+            CAP,
+            json.dumps(
+                [
+                    {
+                        "path": "src/a.py",
+                        "bytes": 200,
+                        "raises": [
+                            {
+                                "from": 150,
+                                "to": 200,
+                                "reason": "alpha growth",
+                                "issue": "#111",
+                            }
+                        ],
+                    },
+                    {
+                        "path": "src/b.py",
+                        "bytes": 160,
+                        "raises": [
+                            {
+                                "from": 100,
+                                "to": 160,
+                                "reason": "beta growth",
+                                "issue": "#222",
+                            }
+                        ],
+                    },
+                    {"component": "whole", "bytes": 250},
+                    {"component": "alpha", "bytes": 150},
+                    {"component": "empty", "bytes": 0},
+                ]
+            ),
+        )
+
+    def test_resave_of_covered_growth_banks_without_the_pair(self):
+        # Issue #2026: the rise is composed entirely of
+        # growth the standing per-file records already
+        # authorise, so the plain re-save banks it with no
+        # pair and no authored record on the component
+        # entries — the derivation-event tax is gone.
+        sized(self.root, "src/a.py", 200)
+        sized(self.root, "src/b.py", 160)
+        self._merge_up_standing_baseline()
+        saved = self._save()
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        banked = component_records(self.root, CAP)
+        self.assertEqual(banked["whole"]["bytes"], 360)
+        self.assertNotIn("raises", banked["whole"])
+        self.assertEqual(banked["alpha"]["bytes"], 200)
+        self.assertNotIn("raises", banked["alpha"])
+        # The per-file records stand as they stood.
+        by_path = {
+            record["path"]: record
+            for record in records(self.root, CAP)
+            if "path" in record
+        }
+        self.assertEqual(by_path["src/a.py"]["raises"][0]["issue"], "#111")
+        self.assertEqual(by_path["src/b.py"]["raises"][0]["issue"], "#222")
+        self.assertEqual(file_cap(self.root).status, "PASS")
+
+    def test_resave_of_uncovered_growth_still_refuses(self):
+        # The other side of #2026's line: a member grown
+        # beyond every standing record (a.py at 210 against
+        # its recorded 200) is covered by nothing — the
+        # component refusal stands beside the size entry's
+        # own, and nothing is written.
+        sized(self.root, "src/a.py", 210)
+        sized(self.root, "src/b.py", 160)
+        self._merge_up_standing_baseline()
+        refused = self._save()
+        self.assertEqual(refused.status, "FAIL", refused.lines)
+        self.assertEqual(refused.fields["error"], "baseline-raise-refused")
+        self.assertTrue(
+            any(
+                "the component whole would rise 250 -> 370" in line
+                for line in refused.lines
+            ),
+            refused.lines,
+        )
+        self.assertEqual(component_records(self.root, CAP)["whole"]["bytes"], 250)
 
     def test_shrunk_total_is_stale_and_banks_on_a_plain_resave(self):
         self._save()

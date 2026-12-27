@@ -26,6 +26,8 @@ def _claimed_size_map(
     base_records: dict[str, dict],
     claim_records: dict[str, dict],
     anchor_records: dict[str, dict] | None = None,
+    *,
+    rise_covered=None,
 ) -> tuple[dict[str, int], list[str]]:
     """({name: bytes}, problems) — the base's recorded sizes
     for one record kind (files, or the component tier's
@@ -40,7 +42,17 @@ def _claimed_size_map(
     the change's merge base, issue #1243), the scoped rule
     (_claimed_entry_problems) judges instead: the claim is
     taxed for its own moves, not for the base's declared
-    movement after the merge base."""
+    movement after the merge base.
+
+    rise_covered, when given, is the component tier's
+    claims-coverage predicate (issue #2026) —
+    (name, base value, claimed value) -> bool, judged by
+    the caller against the standing claims' own records
+    (_component_rise_covered). An upward claim it covers
+    is excused the pair: the entry judges apply it and
+    raise the claim. Only the component tier's call passes
+    one; size entries are judged by the chain alone, as
+    before."""
     effective: dict[str, int] = {}
     for name, record in base_records.items():
         size = _recorded_size(record)
@@ -54,6 +66,10 @@ def _claimed_size_map(
         base_size = effective.get(name)
         if base_size is not None and claim <= base_size:
             continue
+        excused = bool(
+            rise_covered is not None
+            and rise_covered(name, base_size, claim)
+        )
         if anchor_records is None:
             entry_problems = _entry_base_problems(
                 rel,
@@ -63,6 +79,7 @@ def _claimed_size_map(
                 claim,
                 base_records.get(name) or {},
                 claim_records[name],
+                rise_covered=excused,
             )
         else:
             anchor_record = anchor_records.get(name) or {}
@@ -76,6 +93,7 @@ def _claimed_size_map(
                 claim_records[name],
                 _recorded_size(anchor_record),
                 anchor_record,
+                rise_covered=excused,
             )
         if entry_problems:
             problems += entry_problems

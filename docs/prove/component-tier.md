@@ -31,17 +31,29 @@ total, stale when the total shrank or the component is no
 longer declared — and a re-save raises a component record
 under exactly the size entries' discipline, refused without
 `--allow-raise` and `--raise-issue` together and recorded on
-the entry under the pair. The landing derivation derives
-component records from the merged tree's measurements
-against the claims the same way, with one composition the
-plain re-save has no occasion for: a component rise the
-claims' own per-file records cover in full — two sides'
-recorded growth over a shared ancestor, the merged total
-beyond either side's recorded total — composes at landing
-without a pair (issue #1286), the composed record carrying
-the union of the claims' raises for the component and no
-synthesized one; a rise the claims do not cover refuses
-for a pair exactly as a re-save's does. A component declares no
+the entry under the pair. One composition stands against
+that discipline on every path the tier is banked or judged
+(issue #2026): a component rise the standing claims' own
+per-file records cover in full — every recorded member
+standing at or under the greatest size any claim records
+for it, the unrecorded members within the share they held
+in the fullest claim's total — banks and judges without a
+pair and without an authored record, because the
+authorisation for those bytes already stands in the
+claims. The landing derivation judges it against the two
+landings' claims (issue #1286: two sides' recorded growth
+over a shared ancestor, the merged total beyond either
+side's recorded total — the composed record carrying the
+union of the claims' raises for the component and no
+synthesized one); the plain re-save judges it against the
+baseline's own standing records, the claims the merge-up
+left standing in the tree; the `--change-base` judgement
+judges it against the versions it already reads — the
+ref's, the merge base's, the change's own. A rise any part
+of which the claims do not cover refuses for a pair
+exactly as before, on every path; size entries and dupes
+keep the pair discipline whole, no composition excusing a
+single file's rise. A component declares no
 limit and there is no tree cap: the banked total is the
 budget. (Atlas ADE's per-component budgets are the prior
 art — its absolute caps are its own scar tissue, the size

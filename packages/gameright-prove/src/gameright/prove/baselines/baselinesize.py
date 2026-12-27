@@ -1,6 +1,7 @@
 from __future__ import annotations
 from pathlib import Path
 from .component import RAISES_KEY, _baseline_file_state, _component_payload, _component_raise_moves, _component_refusal_lines, _raise_record, _raises_of, _tracked_sizes
+from .componentcovered import _component_rise_covered
 from .raises import _allowance_problem, _raise_refusal_lines, _size_raise_moves
 from .baseline import _prior_baseline_entries
 from .baselineform import _store_baseline
@@ -13,6 +14,7 @@ def _write_size_baseline(
     allowance: tuple[str, str] | None = None,
     components: dict[str, int] | None = None,
     measured: dict[str, int] | None = None,
+    component_members: dict[str, list[str]] | None = None,
 ) -> list[str]:
     """Write the standing over map as a baseline file: the records
     sorted by path, so the file diffs cleanly as debt is paid down.
@@ -43,10 +45,21 @@ def _write_size_baseline(
     component records are carried forward whole, untouched:
     a save that does not own a record kind never eats it.
 
+    A component rise the standing claims cover banks
+    without the pair and without an authored record (issue
+    #2026): the coverage rule the landing derivation
+    applies (_component_rise_covered, #1286), judged
+    against the baseline's own standing records — the
+    claims the merge-up left standing in this tree — with
+    `component_members` naming each component's files.
+    A rise any part of which the claims do not cover
+    refuses without the pair exactly as before; size
+    entries are judged by the ratchet alone, as before.
+
     Returns the refusal lines when the re-save is refused under
     the never-up ratchet (issue #472; see the raise-records
     section below): an empty list means the file was written."""
-    prior, _prior_dupes, prior_components = _prior_baseline_entries(root, rel)
+    prior, prior_dupes, prior_components = _prior_baseline_entries(root, rel)
     banked = _tracked_sizes(prior, over, over if measured is None else measured)
     moves: list[tuple[str, int | None, int]] = []
     component_moves: list[tuple[str, int | None, int]] = []
@@ -56,16 +69,34 @@ def _write_size_baseline(
             component_moves = _component_raise_moves(
                 prior_components, components
             )
-    if moves or component_moves:
+    claims = [(prior, prior_dupes, prior_components)]
+    covered = {
+        name
+        for name, frm, to in component_moves
+        if allowance is None
+        and frm is not None
+        and _component_rise_covered(
+            claims, name, frm, to, measured,
+            (component_members or {}).get(name),
+        )
+    }
+    uncovered = [
+        move for move in component_moves if move[0] not in covered
+    ]
+    if moves or uncovered:
         if allowance is None:
             return _raise_refusal_lines(
                 rel, moves, []
-            ) + _component_refusal_lines(rel, component_moves)
+            ) + _component_refusal_lines(rel, uncovered)
         problem = _allowance_problem(allowance)
         if problem:
             return [problem]
     moved = {path: (frm, to) for path, frm, to in moves}
-    moved_components = {name: (frm, to) for name, frm, to in component_moves}
+    moved_components = {
+        name: (frm, to)
+        for name, frm, to in component_moves
+        if allowance is not None or name not in covered
+    }
     payload = []
     for path in sorted(banked):
         record = dict(prior.get(path) or {"path": path})

@@ -1,3 +1,4 @@
+import json
 import subprocess
 import tempfile
 import unittest
@@ -10,7 +11,7 @@ from gameright.prove.baselines import (
 from gameright.prove.docssize import docs_size
 from gameright.prove.filecap import file_cap
 from gameright.prove.ruleset import prove_ruleset
-from test_component_tier_FileComponentsDeclarationTests import CAP, DOCS, ROUTES, component_records, sized, write
+from test_component_tier_FileComponentsDeclarationTests import CAP, DOCS, ROUTES, component_records, records, sized, write
 
 
 class DocsSizeComponentTests(unittest.TestCase):
@@ -211,3 +212,84 @@ class ComponentBaseCheckTests(unittest.TestCase):
         self.assertEqual(baseline_base_problems(self.root, CAP, "HEAD"), [])
         judged = file_cap(self.root, baseline_base="HEAD")
         self.assertEqual(judged.status, "PASS", judged.lines)
+
+
+class DocsSizeCoveredResaveTests(unittest.TestCase):
+    """Issue #2026 on the docs-size writer: the coverage
+    rule on the plain re-save. The tier budget is low
+    enough that both guides stand recorded as size
+    entries, so the standing claims carry per-file
+    records for the component's members."""
+
+    TIERS = (("guide", 250, ("docs/*",)),)
+    COMPONENTS = (("guides", ("docs/*.md",)),)
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        sized(self.root, "docs/a.md", 400)
+        sized(self.root, "docs/b.md", 300)
+
+    def _judge(self, **kwargs):
+        return docs_size(
+            self.root,
+            limit=1000,
+            tiers=self.TIERS,
+            components=self.COMPONENTS,
+            **kwargs,
+        )
+
+    def _merge_up_standing_baseline(self):
+        """a.md's growth stands in the per-file records
+        under its own pair; the component record stands
+        at the kept head's total (600) while the tree
+        measures the composed 700."""
+        write(
+            self.root,
+            DOCS,
+            json.dumps(
+                [
+                    {
+                        "path": "docs/a.md",
+                        "bytes": 400,
+                        "raises": [
+                            {
+                                "from": 300,
+                                "to": 400,
+                                "reason": "the guide grew",
+                                "issue": "#111",
+                            }
+                        ],
+                    },
+                    {"path": "docs/b.md", "bytes": 300},
+                    {"component": "guides", "bytes": 600},
+                ]
+            ),
+        )
+
+    def test_covered_growth_banks_without_the_pair(self):
+        self._merge_up_standing_baseline()
+        saved = self._judge(save_baseline=DOCS)
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        record = component_records(self.root, DOCS)["guides"]
+        self.assertEqual(record["bytes"], 700)
+        self.assertNotIn("raises", record)
+        self.assertEqual(self._judge().status, "PASS")
+
+    def test_uncovered_growth_still_refuses(self):
+        sized(self.root, "docs/a.md", 450)
+        self._merge_up_standing_baseline()
+        refused = self._judge(save_baseline=DOCS)
+        self.assertEqual(refused.status, "FAIL", refused.lines)
+        self.assertTrue(
+            any(
+                "the component guides would rise 600 -> 750" in line
+                for line in refused.lines
+            ),
+            refused.lines,
+        )
+        self.assertEqual(
+            component_records(self.root, DOCS)["guides"]["bytes"], 600
+        )
+
