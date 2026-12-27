@@ -22,9 +22,9 @@ class EscalationPostgresTests(unittest.TestCase):
     a second wake routed to main as a decision, read
     on the condition's standing rather than on the
     desk wake's paperwork. Systemic-red's own
-    specimens stand in test_domainconditions_5 as the
-    general form's regression proof. Against one
-    scratch database, in the domain suites' form."""
+    specimens stand in their suite as the general
+    form's regression proof. Against one scratch
+    database, in the domain suites' form."""
 
     _scratch = "gr_conditions_test7"
 
