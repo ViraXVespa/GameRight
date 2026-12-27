@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/tests/test_changelog_weekly_3.py"
+  },
+  "entry": {
+    "path": "packages/gameright-core/tests/test_changelog_weekly_3.py",
+    "bytes": 16700,
+    "raises": [
+      {
+        "from": 14319,
+        "to": 16700,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      }
+    ]
+  }
+}
