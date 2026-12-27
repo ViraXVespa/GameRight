@@ -1,9 +1,9 @@
 # Local tool workflow (pc-offload)
 
 Status: settled
-Read when: a Local / Build session inventories files, runs a tool, reads a run summary, or writes a temporary script
+Read when: a Local session inventories files, runs a tool, reads a run summary, or writes a temporary script
 
-The repository `pc-offload` skill is the default tool workflow for every Local / Build task; load it once after startup and reuse it after context breaks. This grants no local execution, runtime or network permission. These are project workflow conventions, not platform security permissions. The Cloud / Bot surface follows `protocol/surface-cloud.md` and its skills instead. Commands and flags belong to the tool catalogue (`gameright --help`, `generated/catalog.md`); `--help` is authoritative.
+The repository `pc-offload` skill is the default tool workflow for every Local task; load it once after startup and reuse it after context breaks. This grants no local execution, runtime or network permission. These are project workflow conventions, not platform security permissions. The Cloud surface follows `protocol/surface-cloud.md` and its skills instead. Commands and flags belong to the tool catalogue (`gameright --help`, `generated/catalog.md`); `--help` is authoritative.
 
 ## Find and read
 

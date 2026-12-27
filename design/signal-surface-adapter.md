@@ -52,6 +52,38 @@ not a second dialect of the layer's side. The local
 form stands in the Surface Monitor piece; the cloud
 form stands in the reported-path-only ingress piece.
 
+**Surfaces are classified by shape.** A surface is
+classified by where it lives and what it can reach —
+never by the product it happens to be. Four shapes
+stand. **Local:** the surface runs on a house machine
+and reads its own machine's store directly; its wake
+is the LISTEN form, and the Author can open a worktree
+for it there. **Cloud:** the surface runs on hosted
+infrastructure away from the house's machines — no
+local store, no database reach; its records move by
+the remote form, its receiving stands in the support
+configuration below or in deliveries it reads while
+running, and its wake is its platform's subscriptions
+standing as the cloud form of the listener
+configuration. **Chat-only:** the surface cannot write
+the repository at all; its work moves by the Author's
+hand. **Orchestrating:** a cloud-hosted surface
+holding a store the Monitor reads as its ground on
+the same machine — the Muse VM and its desks — whose
+work is routing and orchestration rather than a
+repo's building. Each shape's ingress, egress, wake,
+and identity forms stand in its protocol path
+(`protocol/surface-local.md`, `surface-cloud.md`,
+`surface-web.md`, `surface-orchestrator.md`); the
+named products are instances of shapes — Grok Build's
+local session is local, Grok Bot and Grok Build's
+cloud agent are cloud, Muse main and its desks are
+orchestrating — never the paths themselves. A new
+surface classifies itself by shape and takes that
+shape's forms; a surface matching no shape stops and
+asks, and the stop is correct — the shapes are the
+answer it was missing (GR #2286).
+
 **A full support configuration: a local surface as a
 desk for a cloud surface.** Grok Build's standing
 machinery is its first instance: a local listener on
