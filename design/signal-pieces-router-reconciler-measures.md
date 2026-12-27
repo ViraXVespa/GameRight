@@ -1,7 +1,16 @@
 # The pieces: the router, the reconciler, the measures and derived signals
 
-Status: current plan
+Status: record
 Read when: signal — The pieces: the router, the reconciler, the measures and derived signals
+
+The record of the journal generation's router,
+reconciler, and measures. The standing forms are the
+domain layer's consumers — the BoardRouter and the
+DomainReconciler — and the standing conditions the
+reconciler-noticing design carries; the measures and
+the sustained-condition primitive carry forward in
+those forms. What follows stands as the generation's
+own account.
 
 - **The router** dedupes on each event's source identity, orders,
   live-resolves before acting, runs the timers (claim stalls,

@@ -206,4 +206,32 @@ _TABLES_PART_3 = (
         ),
         "twin": False,
     },
+    {
+        # The schema's own standing record (GR #2048):
+        # one row, written by the apply itself in the
+        # apply's own transaction — the fingerprint of
+        # the statements the database last adopted, the
+        # statement count, and the moment. The read
+        # layer's conditions picture the row when its
+        # fingerprint differs from the fingerprint the
+        # deployed code carries: a schema amendment
+        # landed but unadopted, standing as a condition
+        # rather than surfacing as a surprise. No twin
+        # stands beside it: the row is a standing
+        # record, updated in place at each adoption;
+        # the adoptions' history is the deployment
+        # record's own (the update cycle's acts), not a
+        # second truth in the schema.
+        "name": "schema_standings",
+        "columns": (
+            ("id", "BIGINT PRIMARY KEY"),
+            ("statements_hash", "TEXT NOT NULL"),
+            ("statements", "INTEGER NOT NULL"),
+            ("applied_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+        ),
+        "constraints": (
+            "CHECK (id = 1)",
+        ),
+        "twin": False,
+    },
 )

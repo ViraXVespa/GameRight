@@ -7,7 +7,7 @@ Seven doors span a project's life with the harness: its commands extended, its a
 
 ## Adding-a-command
 
-`docs/adding-a-command.md` — one procedure, taken whole (`jobs: {}`): a command is defined once in its owning package, registered through the federation, and the generated surfaces (catalog, job index, MCP list) render from the definition at the merge. The parts the procedure touches stand under their own doors; the door itself is the sequence, and its design is that there is no second way to add a command — a command that bypasses the registry is invisible to every surface the registry feeds.
+`docs/adding-a-command.md` — one procedure, taken whole (`jobs: {}`): a command is defined once in its owning package, registered through the federation, and the generated surfaces (catalog, job index, MCP list) are generated from the definition at the merge, in landing order, and render at the Pages publish — never in-branch (the decoupling design). The parts the procedure touches stand under their own doors; the door itself is the sequence, and its design is that there is no second way to add a command — a command that bypasses the registry is invisible to every surface the registry feeds.
 
 ## Publishing
 

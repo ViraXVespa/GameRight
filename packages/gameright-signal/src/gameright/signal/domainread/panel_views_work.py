@@ -149,6 +149,97 @@ LEFT JOIN LATERAL (
 ) started ON true""",
     ),
     (
+        # The current set (GR #1843), joined to the
+        # Monitor's observation (GR #2177): the
+        # standing workers the composed current state
+        # carries — every standing but the finished —
+        # with seat existence derived from the
+        # observation, in the Q2 settlement's form
+        # (GR #1724: observation primary, the reported
+        # path the named fallback). The view stands
+        # here, after the standing observation it
+        # joins, as a view's references require.
+        #
+        # The reported branch is GR #1843's set whole:
+        # a row the reported path wrote (a dispatch's
+        # start emission, an assignment, a launcher
+        # write), enriched where an observation of the
+        # same name stands — the observation's state,
+        # its current act and the act's moment ride
+        # the row's end, and the row's `observed` mark
+        # states the observation stands. The reported
+        # row is never the gate: it enriches where it
+        # stands (its label's lineage, its parent, its
+        # issue anchor stand on the row itself), and
+        # a seat it never named stands beside it.
+        #
+        # The observed branch is one row per observed
+        # worker the reported branch does not carry:
+        # existence from the observation alone, marked
+        # observed, standing open, its current act the
+        # observation's, its item the started row's
+        # issue reference where one stands, its desk
+        # joined where the started row's desk names a
+        # standing desk row — and the reported record's
+        # idiom (the row's id, its parent and level,
+        # its quiet ground, its relay, its exit state)
+        # standing null, because the observation states
+        # none of it and the row claims none. The join
+        # key is the worker name, the form the
+        # conditions view already states for its
+        # unclosed-end branch: an observation and an
+        # emission row of the same name are one worker.
+        # A name the two paths key differently (the
+        # desks' slug emissions against the feed's
+        # agent ids) stands as both — the record never
+        # states they are one seat, and the view does
+        # not guess.
+        #
+        # A finished observation dissolves out of the
+        # set on the finish's own key, as a finished
+        # row does (GR #1843); a name whose reported
+        # row finished while its observation stands
+        # unfinished surfaces on the observed branch —
+        # observation is primary for existence, and the
+        # row's finish is the reported path's claim.
+        # standing_workers stands whole beneath this
+        # view as the by-id composition the joins read
+        # (the holder's desk, a merged PR's worker, the
+        # relay's desk membership): those derivations
+        # name finished rows for standing facts, and
+        # are not the current set.
+        "standing_current_workers",
+        """CREATE OR REPLACE VIEW standing_current_workers AS
+SELECT w.id, w.name, w.kind, w.standing, w.current_item,
+       w.parent_id, w.level, w.desk_id, w.desk_name,
+       w.direction_relay_id, w.direction_requested,
+       w.exit_state, w.stale, w.stale_since,
+       w.last_movement, w.quiet_kind, w.quiet_object,
+       (so.worker IS NOT NULL) AS observed,
+       so.state AS surface_state,
+       so.current_act AS current_act,
+       so.current_act_at AS current_act_at
+FROM standing_workers w
+LEFT JOIN standing_surface_observations so
+  ON so.worker = w.name
+WHERE w.standing <> 'finished'
+UNION ALL
+SELECT NULL, so.worker, '', 'open',
+       NULLIF(so.issue_ref, ''), NULL, NULL,
+       d.id, d.name,
+       NULL, false, NULL, false, NULL,
+       so.last_movement_at, NULL, NULL,
+       true, so.state, so.current_act, so.current_act_at
+FROM standing_surface_observations so
+LEFT JOIN workers d
+  ON d.name = so.desk AND d.kind = 'desk'
+WHERE so.state <> 'finished'
+  AND NOT EXISTS (
+      SELECT 1 FROM standing_workers w
+      WHERE w.name = so.worker
+        AND w.standing <> 'finished')""",
+    ),
+    (
         # The noticing's conditions (GR #1822): one row
         # per standing instance — the condition's name
         # in the audit's plain words, the table and row
@@ -203,7 +294,11 @@ LEFT JOIN LATERAL (
         # A twelfth branch (GR #2134): a wake entry
         # undisposed past its hour stands as
         # wake-undisposed, its ground naming its kind,
-        # subject, and age. The responses the kinds
+        # subject, and age. The retired record classes
+        # (GR #2184 — seat-unrefilled, claim-refused)
+        # stand outside the branch: their rows are
+        # records, complete as written, and do not age
+        # into a consumer's picture. The responses the kinds
         # carry (GR #2046, stated per kind in the
         # noticing's design record): the pass fires
         # heavy-job-overrun, census-disagreement,
@@ -219,6 +314,14 @@ LEFT JOIN LATERAL (
         # judgement, taken by a reader), and
         # wake-undisposed (the wakes' own consumers;
         # firing it would write a wake about a wake).
+        # The adoption's branch stands beside them as
+        # the thirteenth (GR #2048): the schema's
+        # standing record carrying a fingerprint the
+        # deployed code does not carry
+        # (schema-unadopted — a schema amendment landed
+        # but unadopted; pictured, not fired, its
+        # consumer the desk by reading and its cure
+        # the adoption act itself).
         "standing_conditions",
         _CONDITIONS_VIEW,
     ),

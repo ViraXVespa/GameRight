@@ -64,12 +64,20 @@ or lift) taken by a reader; wake-undisposed — the
 wakes' own consumers (GR #2134: firing it would
 write a wake about a wake, itself undisposed in the
 same table; the branch names the unclaimed past
-their hour so the claim can be taken by reading).
-The pictured set stands wider than the firing set
-by that deliberate split, now stated per kind here
-and where the conditions are derived: a pictured
-row's kind carries its response on its face —
-fired, corrected, or read.
+their hour so the claim can be taken by reading);
+schema-unadopted — the desk by reading (GR #2048:
+the schema's standing record carrying a fingerprint
+the deployed code does not carry, a schema
+amendment landed but unadopted; its cure is the
+adoption act itself — the deployment update's
+schema step, which applies the landed schema and
+the read layer in the course's order and writes
+the record the branch reads). The pictured set
+stands wider than the firing set by that deliberate
+split, now stated per kind here and where the
+conditions are derived: a pictured row's kind
+carries its response on its face — fired, corrected,
+or read.
 
 The second member is the **corrections**: the
 reconciler's own acts, persisted in the

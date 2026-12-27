@@ -1,7 +1,16 @@
 # The pieces
 
-Status: current plan
+Status: record
 Read when: signal — The pieces
+
+The record of the journal generation's adapter and
+runtime pieces. The standing forms: movement enters
+the domain layer through its ingress (the domain write
+side's docs), and the worker runtime's observed path
+is the Monitor's derivation over the agents folder
+(GR #2009, GR #2168 — the Surface Monitor piece), not
+the session-file source stated below. What follows
+stands as the generation's own account.
 
 - **Adapters** translate each source's movement into envelope
   events: GitHub (webhook-first; polling is the reconciliation

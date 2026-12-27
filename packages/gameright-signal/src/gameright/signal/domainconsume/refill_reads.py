@@ -41,7 +41,7 @@ from __future__ import annotations
 """
 import json
 from .. import (claiming, domainassign, domainorder,
-               domainshadow, domainwake)
+               domainshadow)
 from .results import PRIORITY_LABELS, Unfilled
 
 
@@ -178,27 +178,18 @@ class RefillReads:
             if kind == "seat.refilled":
                 self._cycle_seated[int(refs["grouping_issue_id"])] = (
                     summary)
-        if kind == "seat.unfilled":
-            # The wake surface's unrefilled class (GR
-            # #1855), in its composed form: the loop has
-            # closed the course, so the class's rows are
-            # the loop's own unfilled outcomes announced
-            # to main — the wake row lands in the
-            # outcome's own transaction, carrying its
-            # refs and reason, deduped by the outcome's
-            # own key above, and the wake notice fires
-            # with it (pg_notify inside a transaction is
-            # delivered at its commit, as every notice
-            # in this layer is). A filled seat writes
-            # no wake row.
-            wake_id = domainwake.record_wake(
-                self.db, domainwake.KIND_SEAT_UNREFILLED, summary,
-                worker_id=int(refs["freed_worker_id"]), refs=refs)
-            self.db.execute(
-                "SELECT pg_notify(%s, %s)",
-                (domainwake.WAKE_CHANNEL,
-                 domainwake.wake_payload(
-                     wake_id, str(refs["freed_worker"]))))
+        # The unrefilled wake class stood on the
+        # unfilled outcome here (GR #1855) and stands
+        # retired (GR #2184): its rows were the loop's
+        # own unfilled outcomes announced to main, and
+        # GR #1855's founding clause retired them into
+        # the loop's own record once the loop closed
+        # the course — the loop stands closed, so the
+        # outcome's record is the deliveries row above,
+        # where its readers (the desks, whose refill
+        # discipline is the act) already read it. No
+        # wake row and no wake notice stand on an
+        # outcome from here.
         if kind == "seat.refilled":
             result.refilled.append(outcome)
         else:

@@ -1,7 +1,17 @@
 # The merge-event regeneration
 
-Status: current plan
+Status: record
 Read when: signal — The merge-event regeneration
+
+The record of the merge-event regeneration — the form
+GR #2027's decoupling doctrine superseded whole: no
+standing pusher stands, CI is a conformance gate and
+generates nothing, the merge act performs only the
+necessary generation, and the renders are produced at
+the Pages publish (the on-demand render standing as
+`gameright setup merge-render`). The standing design
+is `design/decoupling.md`. What follows stands as the
+superseded form's own account.
 
 A generated surface derives from the tree's sources, so
 every merge into a watched branch can stale the surfaces

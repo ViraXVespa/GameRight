@@ -5,8 +5,8 @@ from test_domainconsume_6 import DomainRefillPostgres_part2
 from test_domainconsume_7 import DomainRefillPostgres_part3
 from test_domainconsume_8 import DomainRefillPostgres_part4
 from test_domainconsume_9 import DomainRefillPostgres_part5
-from test_domainconsume_10 import DomainRefillPostgres_part6
-from test_domainconsume_11 import DomainRefillPostgres_part7
+from test_domainconsume_12 import DomainRefillPostgres_part6
+from test_domainconsume_13 import DomainRefillPostgres_part7
 from domainconsumerefillbase import DomainRefillBase
 
 

@@ -61,11 +61,13 @@ and a fresh view stands the Surface and the workers.
 The word retires as the organization's name;
 ordinary-language uses of it are not the taxonomy.
 
-The build family stands as GR #2053, sequenced
-behind the surface protocol configuration
-(GR #2049): a surface cannot register or be
+The build family stands as GR #2053. Its sequencing
+ground was the surface protocol configuration
+(GR #2049) — a surface cannot register or be
 configured before surfaces stand as first-class
-configured things. No build is commissioned by this
+configured things — and that ground stands superseded
+by GR #2066's restoration, under which the corpus's
+stands were carried. No build is commissioned by this
 record; it stands so the schema work meets the
 direction as design of record, not as a surprise
 mid-build (the reach as recorded on GR #1760's

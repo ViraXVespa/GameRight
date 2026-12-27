@@ -8,18 +8,43 @@ changed, so the chain's own principle now applies to
 its orchestrator: the writes themselves wake main.
 The surface stands in `domainwake/` —
 `wake_entries`, one row per event of the classes
-main's job turns on, written by the occasioning
+the surface carries, written by the occasioning
 write in its own transaction: a blocker-class card
 entered (carrying the board's priority vocabulary,
 or a native blocked-by entered against standing
 work), a pull request opened by an out-of-house
-worker (judged from the delivery's facts: the
-house's seats open from `seat/` branches in the base
-repository), a worker standing stopped (a relay ask,
-a death, a flag stop), and a finish whose seat
-stands unrefilled — the refill loop's own unfilled
-outcome, announced in its transaction, no second
-detector beside the loop.
+worker (judged from the delivery's facts together —
+the author beside the branch), a worker standing
+stopped (a relay ask, a death, a flag stop), a
+comment landed by the principal, and a claim
+judgment refused.
+
+The routing stands re-derived (GR #2184, from the
+ledger on GR #2165). The surface was the
+orchestrator's by construction, so every class
+inherited main as its consumer; the re-derivation
+keyed each class to the act it occasions, and the
+read surface derives each row's consumer from the
+facts the row carries, desk-keyed by the subject's
+owning desk in the router's standing derivation.
+The blocker, comment, and standing-condition
+classes are the owning desks'; a death and a relay
+ask are the stopped worker's and the addressee's
+desks'; main's surface is the exception surface —
+a genuinely outside opening (its act the
+observation), a flag stop (its act carrying the
+stop to the Author), and a blocked-by whose
+blocking card stands under another desk (a
+cross-desk collision). Two classes stand retired
+as wake classes: a finish whose seat stands
+unrefilled — the refill loop's own unfilled
+outcome, retired into the loop's deliveries record
+under GR #1855's founding clause, now the loop
+stands closed — and the refused claim, whose
+record stands written as a record, carrying no
+wake, no routing, and no disposal queue. Retired
+rows state the consumer `record`: complete as
+written, awaiting no act.
 
 The rows are the record, not the wake. The wake is
 the NOTIFY each occasioning write fires on the wake
@@ -55,4 +80,46 @@ instance, its ground naming its kind, subject, and
 age — pictured, not fired, deliberately: firing it
 would write a wake about a wake, itself undisposed
 in the same table. The naming is the view; the
-disposal remains the consuming act's.
+disposal remains the consuming act's. The retired
+record classes stand outside that picture: a
+record awaits no consumer, and does not age into
+one.
+
+A third completion stands beside them (GR #2179):
+**disposal re-derived on observation.** The classes
+whose designated consumer was main's hand — and any
+row whose consuming act never comes — are read each
+cycle by a standing disposal consumer, and a row
+whose ground the layer observes as passed ends
+no-act, the passed ground as its stated reason. A
+ground passes in one sense only: the act the wake
+summoned can no longer be taken on its subject, read
+from the subject's standing state — its card closed
+or claimed or out of the class it entered carrying,
+its pull request merged or closed, its worker
+finished, its stop cleared or answered, its
+condition instance no longer standing, its
+grouping's umbrella closed. The disposal's key is
+the observation itself, not a consumer's next
+cycle: grounds pass through writes that fire no
+wake, and a pile that waits for acts grows past
+the disposal that stands — the census that priced
+it (GR #2165) read hundreds of rows whose grounds
+had already passed, waiting. The same ledger's
+routing re-derivation bounds the form from the
+other side: two classes retire as wake classes —
+`seat-unrefilled`, into the refill loop's own
+deliveries record, and `claim-refused`, into the
+refusal record its chain writes — and retired
+classes leave the pile by the route change, not
+by this disposal; the consumer never judges them.
+One class carries a bound, stated: a
+principal-comment row ends on the observation
+only when its card stands closed; on an open card
+the layer holds no observation of the comment's
+consumption — that record is its designated
+consumer's side of the surface (GR #2184) — and
+the row waits for that consumer's hand. What the
+observation does not pass, the pile keeps, and
+`wake-undisposed` pictures exactly that remainder:
+the genuinely standing set.

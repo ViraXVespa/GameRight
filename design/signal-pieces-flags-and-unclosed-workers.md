@@ -1,7 +1,16 @@
 # The pieces: flags as journal events and the unclosed-worker cures
 
-Status: current plan
+Status: record
 Read when: signal — The pieces: flags as journal events and the unclosed-worker cures
+
+The record of the journal generation's flag and
+unclosed-worker pieces. The standing forms: the
+reconciler's flags stand in the domain layer's
+standing conditions; the unclosed-worker cures stand
+as GR #2135's work records (a finish writes its
+record), GR #2168's observed finishes, and GR #1951's
+machinery close over them. What follows stands as the
+generation's own account.
 
 - **The reconciler's flags as journal events** (#1183): a
   flag raised on a face arrived nowhere as a signal, so

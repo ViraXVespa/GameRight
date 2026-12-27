@@ -1091,11 +1091,15 @@ jobs:
       # the temp dir, where the miss read below consumes them.
       # Issue #2090: a suite whose pyproject declares
       # suite_shards runs as concurrent weighted shards inside
-      # this same step (gameright.core.suiteshard) — launched
-      # before the serial loop, replayed in derived order after
-      # it — so the heaviest suite's wall stops being the
-      # corpus's floor while the step's one-job, one-context,
+      # this same step (gameright.core.suiteshard), so the
+      # heaviest suite's wall stops being the corpus's floor
+      # while the step's one-job, one-context,
       # every-suite-reports shape stands unchanged.
+      # Issue #2173: every suite runs as a concurrent lane —
+      # a sharded suite through its shards, the rest whole
+      # through suiterun — launched together and replayed in
+      # derived order, so the unsharded suites' serial sum
+      # stops being the step's other floor.
       - name: All suites (aggregated — every suite reports; membership and order derived from the tree)
         id: aggregated
         if: always() && needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
@@ -1372,71 +1376,86 @@ jobs:
           PYEOF
           : > "$RUNNER_TEMP/warning-counts.jsonl"
           : > "$RUNNER_TEMP/failure-summaries.txt"
-          export GAMERIGHT_FAILURE_SUMMARY="$RUNNER_TEMP/failure-summaries.txt"
           failed=""
-          run_suite() {
-            echo "::group::Suite: $1 ($2)"
-            python3 -m gameright.core.suiterun -s "$2" --label "$1" 2>&1 | \
-              python3 "$RUNNER_TEMP/dedupe-warnings.py" \
-                "$RUNNER_TEMP/warning-counts.jsonl"
-            rc=${PIPESTATUS[0]}
-            echo "::endgroup::"
-            if [ $rc -ne 0 ]; then
-              echo "SUITE FAIL: $1"
-              failed="${failed:+$failed, }$1"
-            else
-              echo "SUITE PASS: $1"
-            fi
+          is_sharded() {
+            awk -F'\t' -v n="$1" '$1 == n { found = 1 } END { exit !found }' \
+              "$RUNNER_TEMP/suite-shards.txt"
           }
           # Issue #2090: a suite that declares suite_shards runs
           # sharded — gameright.core.suiteshard deals its files
           # into weighted shards and runs them concurrently, so
           # the suite's wall is its slowest shard's, not its
-          # serial mass. A sharded suite is the plan's long pole:
-          # it launches in the background before the serial loop,
-          # the loop runs the remaining suites beside it, and its
-          # output replays in derived order after the loop,
-          # through this same dedupe and summary machinery; a
-          # failing shard names its suite in the failing list
-          # exactly as a failing suite does. Each sharded suite
-          # collects its failure summaries into its own file,
-          # appended to the collected file at replay — in derived
-          # order while the sharded suites stand last in it, as
-          # the heaviest suites do.
-          is_sharded() {
-            awk -F'\t' -v n="$1" '$1 == n { found = 1 } END { exit !found }' \
-              "$RUNNER_TEMP/suite-shards.txt"
-          }
-          launch_sharded() {
+          # serial mass. Issue #2173: every suite in the derived
+          # order is a lane. A sharded suite launches through
+          # suiteshard as it always has; a suite without shards
+          # launches whole through suiterun, in the background,
+          # beside the shards — the serial loop that ran the
+          # unsharded suites one at a time in the foreground
+          # (root + look/img/signal/doc, ≈256s on the specimen
+          # full-corpus run, root alone ≈152s of it) is dealt:
+          # the step's wall is the slowest lane's, not the
+          # unsharded suites' sum. The suites share no state the
+          # lanes could collide on (issue #2173's Understand, on
+          # its card: every kit writes inside its own per-test
+          # temp root, the checkout is read-only to them, and
+          # the only suite that binds a port — signal — binds
+          # an ephemeral one); the step's own shared surfaces
+          # are kept apart by the sharded form's standing
+          # solution — each lane collects its failure summaries
+          # and its step summary into its own files and writes
+          # its output to its own file, and the collect below
+          # replays every lane in derived order through this
+          # same dedupe and summary machinery, appending the
+          # summaries in that order and reading each verdict
+          # from the lane's rc file, so a failing lane names
+          # its suite in the failing list exactly as a failing
+          # suite does. The one bound the dealing keeps: the
+          # root suite cannot shard (the derivation refuses
+          # it — shard weights live in a package), so root
+          # runs as a lane of one and its wall stands as the
+          # step's priced candidate.
+          launch_lanes() {
             while IFS=$'\t' read -r sname sdir; do
-              is_sharded "$sname" || continue
-              count=$(awk -F'\t' -v n="$sname" '$1 == n { print $2 }' "$RUNNER_TEMP/suite-shards.txt")
-              weights=$(awk -F'\t' -v n="$sname" '$1 == n { print $3 }' "$RUNNER_TEMP/suite-shards.txt")
               : > "$RUNNER_TEMP/failure-summaries-$sname.txt"
-              (
-                export GAMERIGHT_FAILURE_SUMMARY="$RUNNER_TEMP/failure-summaries-$sname.txt"
-                export GITHUB_STEP_SUMMARY="$RUNNER_TEMP/step-summary-$sname.md"
-                python3 -m gameright.core.suiteshard -s "$sdir" --label "$sname" \
-                  --shards "$count" --weights "$weights" \
-                  > "$RUNNER_TEMP/shard-out-$sname.txt" 2>&1
-                echo $? > "$RUNNER_TEMP/shard-rc-$sname.txt"
-              ) &
+              if is_sharded "$sname"; then
+                count=$(awk -F'\t' -v n="$sname" '$1 == n { print $2 }' "$RUNNER_TEMP/suite-shards.txt")
+                weights=$(awk -F'\t' -v n="$sname" '$1 == n { print $3 }' "$RUNNER_TEMP/suite-shards.txt")
+                (
+                  export GAMERIGHT_FAILURE_SUMMARY="$RUNNER_TEMP/failure-summaries-$sname.txt"
+                  export GITHUB_STEP_SUMMARY="$RUNNER_TEMP/step-summary-$sname.md"
+                  python3 -m gameright.core.suiteshard -s "$sdir" --label "$sname" \
+                    --shards "$count" --weights "$weights" \
+                    > "$RUNNER_TEMP/lane-out-$sname.txt" 2>&1
+                  echo $? > "$RUNNER_TEMP/lane-rc-$sname.txt"
+                ) < /dev/null &
+              else
+                (
+                  export GAMERIGHT_FAILURE_SUMMARY="$RUNNER_TEMP/failure-summaries-$sname.txt"
+                  export GITHUB_STEP_SUMMARY="$RUNNER_TEMP/step-summary-$sname.md"
+                  python3 -m gameright.core.suiterun -s "$sdir" --label "$sname" \
+                    > "$RUNNER_TEMP/lane-out-$sname.txt" 2>&1
+                  echo $? > "$RUNNER_TEMP/lane-rc-$sname.txt"
+                ) < /dev/null &
+              fi
             done < "$RUNNER_TEMP/suite-order.txt"
           }
-          collect_sharded() {
+          collect_lanes() {
             while IFS=$'\t' read -r sname sdir; do
-              is_sharded "$sname" || continue
-              echo "::group::Suite: $sname ($sdir) — sharded (ran concurrently)"
+              if is_sharded "$sname"; then
+                echo "::group::Suite: $sname ($sdir) — sharded (ran concurrently)"
+              else
+                echo "::group::Suite: $sname ($sdir) — (ran concurrently)"
+              fi
               python3 "$RUNNER_TEMP/dedupe-warnings.py" \
                 "$RUNNER_TEMP/warning-counts.jsonl" \
-                < "$RUNNER_TEMP/shard-out-$sname.txt"
+                < "$RUNNER_TEMP/lane-out-$sname.txt"
               echo "::endgroup::"
               cat "$RUNNER_TEMP/failure-summaries-$sname.txt" \
                 >> "$RUNNER_TEMP/failure-summaries.txt"
               if [ -n "$GITHUB_STEP_SUMMARY" ] && [ -s "$RUNNER_TEMP/step-summary-$sname.md" ]; then
                 cat "$RUNNER_TEMP/step-summary-$sname.md" >> "$GITHUB_STEP_SUMMARY"
               fi
-              rc=$(cat "$RUNNER_TEMP/shard-rc-$sname.txt" 2>/dev/null)
+              rc=$(cat "$RUNNER_TEMP/lane-rc-$sname.txt" 2>/dev/null)
               rc=${rc:-1}
               if [ "$rc" -ne 0 ]; then
                 echo "SUITE FAIL: $sname"
@@ -1446,17 +1465,14 @@ jobs:
               fi
             done < "$RUNNER_TEMP/suite-order.txt"
           }
-          launch_sharded
-          # Each suite runs with stdin closed: a suite (or a tool it
-          # drives) reading stdin would otherwise eat the order
-          # file's remaining lines and silently skip the suites
-          # after it — the exact silence this step exists to refuse.
-          while IFS=$'\t' read -r suite_name suite_dir; do
-            is_sharded "$suite_name" && continue
-            run_suite "$suite_name" "$suite_dir" < /dev/null
-          done < "$RUNNER_TEMP/suite-order.txt"
+          # Each lane launches with stdin closed: a suite (or a
+          # tool it drives) reading stdin would otherwise eat the
+          # order file's remaining lines and silently skip the
+          # suites after it — the exact silence this step exists
+          # to refuse.
+          launch_lanes
           wait
-          collect_sharded
+          collect_lanes
           python3 "$RUNNER_TEMP/warnings-summary.py" \
             "$RUNNER_TEMP/warning-counts.jsonl"
           # Issue #1563: the failing suites stand written as
@@ -1467,7 +1483,14 @@ jobs:
           # failures" from "never written".
           : > "$RUNNER_TEMP/failing-suites.txt"
           if [ -n "$failed" ]; then
-            printf '%s' "$failed" | tr ',' '\n' | while read -r name; do
+            # The trailing newline is load-bearing (issue
+            # #2173's rehearsal caught it): without it the
+            # list's last line stands unterminated, `read`
+            # reports EOF on it, and the loop never writes
+            # the last failing suite's directory — on a
+            # single-suite failure the file stood empty and
+            # the miss read below stood down in silence.
+            printf '%s\n' "$failed" | tr ',' '\n' | while read -r name; do
               name=$(printf '%s' "$name" | tr -d ' ')
               [ -z "$name" ] && continue
               awk -F'\t' -v n="$name" '$1 == n { print $2 }' \

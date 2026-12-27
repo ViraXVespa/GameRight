@@ -1,7 +1,14 @@
 # Trigger Census
 
-Status: current plan
+Status: record
 Read when: signal — Trigger Census
+
+The record of the trigger census of the journal
+deployment's producer set, as named on GR #1173's face
+at its time. The standing census of the domain layer's
+consumers stands in
+`signal-consumption-wake-and-reread.md`. What follows
+stands as that deployment's account.
 
 The census — every named trigger in the chain, its
 journal presence, and its gap, as named on

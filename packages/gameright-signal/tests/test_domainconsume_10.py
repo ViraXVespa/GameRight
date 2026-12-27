@@ -1,193 +1,438 @@
 from __future__ import annotations
 from domainconsumekit import *  # noqa: F401,F403
-from gameright.signal import (  # noqa: E402
-    domainassign,
-    domainconsume,
-    domainmonitor,
-    domainread,
-    domainschema,
-    domainwake,
-    domainwrite,
-)
-from gameright.signal.envelope import make_event  # noqa: E402
+import os
+import unittest
+from urllib.parse import urlsplit, urlunsplit
+from gameright.signal import domainconsume, domainread, domainschema, domainwake
 
 
-class DomainRefillPostgres_part6:
-    """The observed finish's draw (GR #2180): the
-    Monitor's derivation states a seat's finish in the
-    surface member while its row stands open, and the
-    loop draws on that finish beside the written one —
-    the twins deduped on the span the finish ended."""
+DSN = os.environ.get("GAMERIGHT_TEST_POSTGRES_DSN", "")
 
-    # -- the observed landing, in the Monitor's form --
 
-    def _observed(self, agent, kind, at):
-        """One derivation movement landed through the
-        domain sink, in the agentfeed derivation's own
-        event shape: the worker keyed by its agent id,
-        the movement's source key the derivation's."""
-        stamp = f"{at:.3f}"
-        if kind == "finished":
-            event = make_event(
-                "worker.finished", occurred_at=at,
-                observed_at=at + 100000.0, provenance="derived",
-                source_key=f"runtime:{agent}:finished:{stamp}",
-                source_record={
-                    "worker": agent, "state": "finished",
-                    "finished_at": at,
-                    "ground": "death detection, the design's "
-                              "terms: no sign of life"},
-                ingress="agentfeed", sub_contact="GameRight",
-                worker=agent,
-                refs={"issue_ref": "", "proof_ref": "",
-                      "parent": ""},
-                summary=f"Worker {agent} finished (derived: "
-                        f"no sign of life past the stale age)")
-        else:
-            event = make_event(
-                "worker.started", occurred_at=at,
-                observed_at=at + 100000.0, provenance="derived",
-                source_key=f"runtime:{agent}:started:{stamp}",
-                source_record={
-                    "worker": agent, "state": "running",
-                    "started_at": at,
-                    "ground": "its first recorded act in the feed"},
-                ingress="agentfeed", sub_contact="GameRight",
-                worker=agent,
-                refs={"issue_ref": "", "parent": ""},
-                summary=f"Worker {agent} started (derived: "
-                        f"its first recorded act)",
-                label="")
-        sink = domainmonitor.DomainSurfaceSink(self.db)
-        return sink.append(event)
+def _scratch_dsn() -> str:
+    parts = urlsplit(DSN)
+    return urlunsplit(parts._replace(path="/gr_consume_test10"))
 
-    def _wake_all(self, consumer):
-        """Gather every notice standing, then run the
-        one cycle over them — the twin specimens land
-        two notices before the wake, and the cycle is
-        the act that answers both."""
-        for _ in range(25):
-            consumer.poll(timeout=0.2)
-            if consumer.listener.pending:
-                break
-        for _ in range(10):
-            gathered = consumer.poll(timeout=0.1)
-            if not gathered:
-                break
-        result = consumer.run_pending()
-        self.assertIsNotNone(result)
-        return result
 
-    def _observed_world(self, agent="agent-2180-a"):
-        """The desk, its relation, and a seat at work
-        whose row is named by its agent key — the form
-        the stated join carries — holding a claimless
-        Job on closed work, its finish never written."""
-        self._entry()
-        worker = self._seat(agent)
-        done = self._issue(2181, state="closed")
-        self._claimless_job(worker, done)
-        return worker
+@unittest.skipUnless(DSN, "GAMERIGHT_TEST_POSTGRES_DSN is not set")
+class WakeDisposalPostgresTests(unittest.TestCase):
+    """GR #2179's specimens: the disposal consumer
+    ends a wake no-act where the layer observes its
+    ground as passed, and leaves every other row
+    exactly as it stands — against one scratch
+    database, in the domain suites' form."""
 
-    # -- the proofs --
+    _scratch = "gr_consume_test10"
 
-    def test_an_observed_finish_refills_the_seat(self):
-        # The amendment stands on a schema that already
-        # stands: the apply re-states whole and the
-        # trigger stands after it.
+    @classmethod
+    def setUpClass(cls):
+        import psycopg
+        from psycopg import sql
+
+        cls.dsn = _scratch_dsn()
+        maint = psycopg.connect(DSN, autocommit=True)
+        drop = sql.SQL("DROP DATABASE IF EXISTS {}")
+        create = sql.SQL("CREATE DATABASE {}")
+        maint.execute(drop.format(sql.Identifier(cls._scratch)))
+        maint.execute(create.format(sql.Identifier(cls._scratch)))
+        maint.close()
+
+    @classmethod
+    def tearDownClass(cls):
+        import psycopg
+        from psycopg import sql
+
+        maint = psycopg.connect(DSN, autocommit=True)
+        drop = sql.SQL("DROP DATABASE IF EXISTS {}")
+        maint.execute(drop.format(sql.Identifier(cls._scratch)))
+        maint.close()
+
+    def setUp(self):
+        import psycopg
+
+        self.db = psycopg.connect(self.dsn)
+        self.db.execute("DROP SCHEMA public CASCADE")
+        self.db.execute("CREATE SCHEMA public")
+        self.db.commit()
         domainschema.apply_schema(self.db)
-        agent = "agent-2180-a"
-        worker = self._observed_world(agent)
-        waiting = self._seat("gr-waiting")
-        _umbrella, members = self._grouping(2182, [2183])
-        head = members[0]
-        self._tree("wt-1")
-        consumer = self._consumer()
-        self._observed(agent, "finished", 5000.0)
-        result = self._wake_all(consumer)
-        self.assertEqual(result.observed, 1)
-        self.assertEqual(len(result.refilled), 1)
-        self.assertEqual(result.refilled[0].seated_worker,
-                         "gr-waiting")
-        self.assertEqual(
-            self._one("SELECT claimed_by FROM issues WHERE id = %s",
-                      (head,)), (waiting,))
-        rows = self._outcomes("seat.refilled")
-        self.assertEqual(len(rows), 1)
-        refs = rows[0][3]
-        self.assertEqual(refs["finish_form"], "observed")
-        self.assertEqual(refs["observation_source_key"],
-                         f"runtime:{agent}:finished:5000.000")
-        # The draw reads the row as it stands and
-        # leaves it standing: the close is the sibling
-        # machinery's (GR #1951), not this loop's.
-        self.assertEqual(
-            self._one("SELECT standing FROM workers WHERE id = %s",
-                      (worker,)), ("open",))
+        domainread.apply_read_layer(self.db)
+        self.repo = self.db.execute(
+            "INSERT INTO repositories (owner, name)"
+            " VALUES ('ViraXVespa', 'GameRight') RETURNING id"
+        ).fetchone()[0]
+        self.db.commit()
+        listener = psycopg.connect(self.dsn)
+        self.consumer = domainconsume.WakeDisposalConsumer(
+            listener, self.db)
+        self.addCleanup(listener.close)
+        self.addCleanup(self.db.close)
 
-    def test_an_observed_finish_unfilled_names_its_ground(self):
-        agent = "agent-2180-b"
-        self._observed_world(agent)
-        consumer = self._consumer()
-        self._observed(agent, "finished", 5000.0)
-        result = self._wake_all(consumer)
-        self.assertEqual(result.observed, 1)
-        self.assertEqual(result.refilled, [])
-        self.assertEqual(len(result.unfilled), 1)
-        self.assertEqual(result.unfilled[0].reason, "no-seat")
-        rows = self._outcomes("seat.unfilled")
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0][3]["finish_form"], "observed")
-        self.assertEqual(
-            rows[0][3]["observation_source_key"],
-            f"runtime:{agent}:finished:5000.000")
+    # -- seeding --
 
-    def test_the_twins_draw_once_observed_first(self):
-        agent = "agent-2180-c"
-        self._observed_world(agent)
-        waiting = self._seat("gr-waiting")
-        self._grouping(2184, [2185])
-        self._tree("wt-1")
-        consumer = self._consumer()
-        self._observed(agent, "finished", 5000.0)
-        first = self._wake_all(consumer)
-        self.assertEqual(len(first.refilled), 1)
-        # The written twin lands after: the finish
-        # write closes the row and fires its notice,
-        # and the draw dedupes on the span's key.
-        self._finish(agent, at=6000.0)
-        second = self._wake_all(consumer)
-        self.assertEqual(second.refilled, [])
-        self.assertGreaterEqual(second.deduped, 1)
-        rows = self._outcomes()
-        drawn = [r for r in rows
-                 if r[3].get("freed_worker") == agent]
-        self.assertEqual(len(drawn), 1)
-        self.assertEqual(drawn[0][3]["finish_form"], "observed")
+    def _issue(self, number, *, state="open", claimed_by=None,
+               blocked_by=None):
+        row = self.db.execute(
+            "INSERT INTO issues (repository_id, number, title,"
+            " state, claimed_by, claimed_at, blocked_by)"
+            " VALUES (%s, %s, %s, %s, %s,"
+            " CASE WHEN %s IS NULL THEN NULL ELSE now() END, %s)"
+            " RETURNING id",
+            (self.repo, number, f"issue {number}", state,
+             claimed_by, claimed_by, blocked_by),
+        ).fetchone()[0]
+        self.db.commit()
+        return row
 
-    def test_the_twins_draw_once_written_first(self):
-        agent = "agent-2180-d"
-        worker = self._observed_world(agent)
-        waiting = self._seat("gr-waiting")
-        self._grouping(2186, [2187])
-        self._tree("wt-1")
-        consumer = self._consumer()
-        self._finish(agent, at=5000.0)
-        first = self._wake_all(consumer)
-        self.assertEqual(len(first.refilled), 1)
-        self.assertEqual(first.observed, 0)
-        # The observed twin lands after: its notice
-        # wakes a cycle whose sweep reads the row
-        # standing finished and takes nothing.
-        self._observed(agent, "finished", 4500.0)
-        second = self._wake_all(consumer)
-        self.assertEqual(second.refilled, [])
-        self.assertEqual(second.observed, 0)
-        rows = self._outcomes()
-        drawn = [r for r in rows
-                 if r[3].get("freed_worker") == agent]
-        self.assertEqual(len(drawn), 1)
-        self.assertEqual(drawn[0][3]["finish_form"], "written")
-        self.assertEqual(
-            self._one("SELECT standing FROM workers WHERE id = %s",
-                      (worker,)), ("finished",))
+    def _label(self, issue_id, label):
+        self.db.execute(
+            "INSERT INTO issue_labels (issue_id, label)"
+            " VALUES (%s, %s)", (issue_id, label))
+        self.db.commit()
+
+    def _pr(self, number, *, state="open"):
+        row = self.db.execute(
+            "INSERT INTO pull_requests (repository_id, number,"
+            " title, state) VALUES (%s, %s, %s, %s) RETURNING id",
+            (self.repo, number, f"PR {number}", state),
+        ).fetchone()[0]
+        self.db.commit()
+        return row
+
+    def _worker(self, name, *, standing="open", parent_id=None,
+                kind="seat"):
+        row = self.db.execute(
+            "INSERT INTO workers (name, kind, standing, parent_id)"
+            " VALUES (%s, %s, %s, %s) RETURNING id",
+            (name, kind, standing, parent_id),
+        ).fetchone()[0]
+        self.db.commit()
+        return row
+
+    def _wake(self, kind, subject, **kw):
+        refs = kw.pop("refs", None)
+        wake_id = domainwake.record_wake(
+            self.db, kind, subject, refs=refs, **kw)
+        self.db.execute(
+            "UPDATE wake_entries SET entered_at ="
+            " clock_timestamp() - interval '2 hours'"
+            " WHERE id = %s", (wake_id,))
+        self.db.commit()
+        return wake_id
+
+    def _row(self, wake_id):
+        return self.db.execute(
+            "SELECT disposition, disposition_reason"
+            " FROM wake_entries WHERE id = %s",
+            (wake_id,)).fetchone()
+
+    def _cycle(self):
+        return self.consumer._act([], [])
+
+    # -- blocker-card, label-entry form --
+
+    def test_a_label_entry_on_a_closed_card_disposes(self):
+        card = self._issue(101, state="closed")
+        wake = self._wake(
+            domainwake.KIND_BLOCKER_CARD, "card entered",
+            issue_id=card,
+            refs={"surface": "github issues labeled",
+                  "entered_by": ["priority:high"]})
+        result = self._cycle()
+        self.assertEqual(len(result.disposed), 1)
+        disposition, reason = self._row(wake)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("stands closed", reason)
+
+    def test_a_label_entry_still_carried_stands(self):
+        card = self._issue(102)
+        self._label(card, "priority:high")
+        wake = self._wake(
+            domainwake.KIND_BLOCKER_CARD, "card entered",
+            issue_id=card,
+            refs={"surface": "github issues labeled",
+                  "entered_by": ["priority:high"]})
+        result = self._cycle()
+        self.assertEqual(result.disposed, [])
+        self.assertEqual(self._row(wake), (None, ""))
+
+    def test_a_label_entry_left_the_class_disposes(self):
+        card = self._issue(103)
+        self._label(card, "priority:medium")
+        wake = self._wake(
+            domainwake.KIND_BLOCKER_CARD, "card entered",
+            issue_id=card,
+            refs={"surface": "github issues labeled",
+                  "entered_by": ["priority:high"]})
+        self._cycle()
+        disposition, reason = self._row(wake)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("no longer carries", reason)
+
+    def test_a_label_entry_since_claimed_disposes(self):
+        holder = self._worker("gr-holder")
+        card = self._issue(104, claimed_by=holder)
+        self._label(card, "priority:high")
+        wake = self._wake(
+            domainwake.KIND_BLOCKER_CARD, "card entered",
+            issue_id=card,
+            refs={"surface": "github issues opened",
+                  "entered_by": ["priority:high"]})
+        self._cycle()
+        disposition, reason = self._row(wake)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("stands claimed by gr-holder", reason)
+
+    # -- blocker-card, blocked-by form --
+
+    def test_a_blocked_by_whose_blocker_closed_disposes(self):
+        blocker = self._issue(105, state="closed")
+        card = self._issue(106, blocked_by=blocker)
+        wake = self._wake(
+            domainwake.KIND_BLOCKER_CARD, "card blocked",
+            issue_id=card,
+            refs={"surface":
+                  "github issue_dependencies blocked_by_added",
+                  "blocked_by_repo": "ViraXVespa/GameRight",
+                  "blocked_by_number": 105})
+        self._cycle()
+        disposition, reason = self._row(wake)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("stands closed", reason)
+
+    def test_a_blocked_by_whose_blocker_stands_open_waits(self):
+        blocker = self._issue(107)
+        card = self._issue(108, blocked_by=blocker)
+        wake = self._wake(
+            domainwake.KIND_BLOCKER_CARD, "card blocked",
+            issue_id=card,
+            refs={"surface":
+                  "github issue_dependencies blocked_by_added",
+                  "blocked_by_repo": "ViraXVespa/GameRight",
+                  "blocked_by_number": 107})
+        self._cycle()
+        self.assertEqual(self._row(wake), (None, ""))
+
+    # -- outside-pr --
+
+    def test_an_outside_pr_since_merged_disposes(self):
+        pr = self._pr(109, state="merged")
+        wake = self._wake(
+            domainwake.KIND_OUTSIDE_PR, "pr opened",
+            pull_request_id=pr, refs={"surface": "github"})
+        self._cycle()
+        disposition, reason = self._row(wake)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("stands merged", reason)
+
+    def test_an_outside_pr_still_open_stands(self):
+        pr = self._pr(110)
+        wake = self._wake(
+            domainwake.KIND_OUTSIDE_PR, "pr opened",
+            pull_request_id=pr, refs={"surface": "github"})
+        self._cycle()
+        self.assertEqual(self._row(wake), (None, ""))
+
+    # -- worker-stopped --
+
+    def test_a_flag_stop_since_cleared_disposes(self):
+        worker = self._worker("gr-stopped")
+        stop = self.db.execute(
+            "INSERT INTO flag_stops (worker_id, species, act,"
+            " tree, stopped_at, cleared_at) VALUES (%s,"
+            " 'review-checkpoint', 'the act', 'tree', now(),"
+            " now()) RETURNING id", (worker,)).fetchone()[0]
+        self.db.commit()
+        wake = self._wake(
+            domainwake.KIND_WORKER_STOPPED, "worker stopped",
+            worker_id=worker,
+            refs={"form": "flag-stop", "flag_stop_id": stop})
+        self._cycle()
+        disposition, reason = self._row(wake)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("stands cleared", reason)
+
+    def test_a_flag_stop_uncleared_with_its_worker_open_stands(self):
+        worker = self._worker("gr-stopped")
+        stop = self.db.execute(
+            "INSERT INTO flag_stops (worker_id, species, act,"
+            " tree, stopped_at) VALUES (%s,"
+            " 'review-checkpoint', 'the act', 'tree', now())"
+            " RETURNING id", (worker,)).fetchone()[0]
+        self.db.commit()
+        wake = self._wake(
+            domainwake.KIND_WORKER_STOPPED, "worker stopped",
+            worker_id=worker,
+            refs={"form": "flag-stop", "flag_stop_id": stop})
+        self._cycle()
+        self.assertEqual(self._row(wake), (None, ""))
+
+    def test_a_death_whose_worker_finished_disposes(self):
+        worker = self._worker("gr-died", standing="finished")
+        wake = self._wake(
+            domainwake.KIND_WORKER_STOPPED, "worker died",
+            worker_id=worker,
+            refs={"form": "launcher", "exit_state": "lost"})
+        self._cycle()
+        disposition, reason = self._row(wake)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("stands finished", reason)
+
+    def test_a_relay_entry_since_answered_disposes(self):
+        asker = self._worker("gr-asker")
+        target = self._worker("gr-target")
+        entry = self.db.execute(
+            "INSERT INTO relay_entries (from_worker_id,"
+            " target_worker_id, message, answer, answered_by,"
+            " answered_at) VALUES (%s, %s, 'a question',"
+            " 'an answer', %s, now()) RETURNING id",
+            (asker, target, target)).fetchone()[0]
+        self.db.commit()
+        wake = self._wake(
+            domainwake.KIND_WORKER_STOPPED, "worker asking",
+            worker_id=asker, relay_id=entry,
+            refs={"form": "relay", "target": "gr-target"})
+        self._cycle()
+        disposition, reason = self._row(wake)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("stands answered", reason)
+
+    # -- seat-unrefilled: retired as a wake class
+    # (the routing re-derivation, GR #2165) — its
+    # rows leave by the route change, never by this
+    # consumer's disposal, however filled the desk
+    # stands.
+
+    def test_an_unrefilled_seat_row_is_never_the_consumers(self):
+        root = self._worker("GameRight", kind="desk")
+        freed = self._worker("gr-freed", standing="finished",
+                             parent_id=root)
+        wake = self._wake(
+            domainwake.KIND_SEAT_UNREFILLED, "seat unfilled",
+            worker_id=freed,
+            refs={"freed_worker": "gr-freed", "reason": "no-seat"})
+        self._worker("gr-next", parent_id=root)
+        result = self._cycle()
+        self.assertEqual(result.disposed, [])
+        self.assertEqual(self._row(wake), (None, ""))
+
+    # -- standing-condition --
+
+    def test_a_condition_instance_no_longer_standing_disposes(self):
+        pr = self._pr(111)
+        old = self._wake(
+            domainwake.KIND_OUTSIDE_PR, "pr opened",
+            pull_request_id=pr, refs={"surface": "github"})
+        seen = self._wake(
+            domainwake.KIND_STANDING_CONDITION, "old wake",
+            refs={"condition": "wake-undisposed",
+                  "table": "wake_entries", "row_id": old})
+        self._cycle()
+        # The instance stands (the old wake is undisposed
+        # and aged): the condition's wake waits with it.
+        self.assertEqual(self._row(seen), (None, ""))
+        domainwake.dispose_wake(self.db, old, "acted")
+        self._cycle()
+        disposition, reason = self._row(seen)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("no longer stands", reason)
+
+    def test_a_stale_course_wake_is_never_the_consumers(self):
+        pr = self._pr(112)
+        wake = self._wake(
+            domainwake.KIND_STANDING_CONDITION, "stale pr",
+            pull_request_id=pr,
+            refs={"condition": "stale-course",
+                  "table": "pull_requests", "row_id": pr})
+        self._cycle()
+        self.assertEqual(self._row(wake), (None, ""))
+
+    # -- claim-refused: retired as a wake class
+    # (the routing re-derivation, GR #2165) — the
+    # refusal record stands as a record; its rows
+    # leave by the route change, never by disposal.
+
+    def test_a_refusal_row_is_never_the_consumers(self):
+        first = self._worker("gr-first")
+        second = self._worker("gr-second")
+        card = self._issue(113, claimed_by=first)
+        wake = self._wake(
+            domainwake.KIND_CLAIM_REFUSED, "claim refused",
+            issue_id=card,
+            refs={"holder": "gr-second",
+                  "standing_holder": "gr-first",
+                  "judgment": "take-held-by-another"})
+        self.db.execute(
+            "UPDATE issues SET claimed_by = %s WHERE id = %s",
+            (second, card))
+        self.db.commit()
+        result = self._cycle()
+        self.assertEqual(result.disposed, [])
+        self.assertEqual(self._row(wake), (None, ""))
+
+    # -- grouping-discharged --
+
+    def test_a_discharge_whose_umbrella_closed_disposes(self):
+        umbrella = self._issue(115, state="closed")
+        wake = self._wake(
+            domainwake.KIND_GROUPING_DISCHARGED, "discharged",
+            issue_id=umbrella, refs={"repo": REPO, "number": 115})
+        self._cycle()
+        disposition, reason = self._row(wake)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("no draw can take it", reason)
+
+    def test_a_discharge_whose_umbrella_stands_open_waits(self):
+        umbrella = self._issue(116)
+        wake = self._wake(
+            domainwake.KIND_GROUPING_DISCHARGED, "discharged",
+            issue_id=umbrella, refs={"repo": REPO, "number": 116})
+        self._cycle()
+        self.assertEqual(self._row(wake), (None, ""))
+
+    # -- principal-comment --
+
+    def test_a_principal_comment_on_a_closed_card_disposes(self):
+        card = self._issue(117, state="closed")
+        wake = self._wake(
+            domainwake.KIND_PRINCIPAL_COMMENT, "comment landed",
+            issue_id=card, refs={"comment_id": 42})
+        self._cycle()
+        disposition, reason = self._row(wake)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("stands closed", reason)
+
+    def test_a_principal_comment_on_an_open_card_stands(self):
+        card = self._issue(118)
+        wake = self._wake(
+            domainwake.KIND_PRINCIPAL_COMMENT, "comment landed",
+            issue_id=card, refs={"comment_id": 43})
+        self._cycle()
+        self.assertEqual(self._row(wake), (None, ""))
+
+    # -- the interleaving --
+
+    def test_a_row_ended_by_a_consuming_act_mid_cycle_stands(self):
+        pr = self._pr(119, state="merged")
+        wake = self._wake(
+            domainwake.KIND_OUTSIDE_PR, "pr opened",
+            pull_request_id=pr, refs={"surface": "github"})
+        real = domainwake.dispose_wake
+
+        def interleave(db, wake_id, disposition, *, reason=""):
+            if wake_id == wake:
+                real(db, wake_id, "acted")
+            return real(db, wake_id, disposition, reason=reason)
+
+        domainwake.dispose_wake = interleave
+        try:
+            result = self._cycle()
+        finally:
+            domainwake.dispose_wake = real
+        self.assertEqual(result.disposed, [])
+        self.assertEqual(result.already_ended, 1)
+        disposition, _reason = self._row(wake)
+        self.assertEqual(disposition, "acted")
+
+
+if __name__ == "__main__":
+    unittest.main()

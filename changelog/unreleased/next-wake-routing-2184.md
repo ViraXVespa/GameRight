@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: changed
+
+The wake surface's routing stands re-derived (issue #2184, from the routing ledger on issue #2165). The surface was the orchestrator's by construction, every class inheriting main as its consumer; the read surface now derives each wake row's consumer from the facts the row carries — the owning desk of its subject, in the router's standing derivation — and main keeps only the exception forms: a genuinely outside opening, a flag stop, and a blocked-by whose blocking card stands under another desk. The outside-pr judgment reads the author as a fact beside the branch, so the principal's own openings from the house's branch forms land no row, while a foreign login is outside whatever its branch says. Two classes retire as wake classes: seat-unrefilled, whose unfilled outcomes now stand only in the refill loop's own deliveries record under GR #1855's founding clause, and claim-refused, whose refusal record stands written as a record — no wake notice, no routing, no disposal queue — deriving the consumer `record` and standing outside the wake-undisposed picture.

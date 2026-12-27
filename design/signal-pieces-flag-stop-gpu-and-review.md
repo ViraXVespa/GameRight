@@ -27,7 +27,7 @@ Read when: signal — The pieces: the flag stop, the GPU lane's account and the 
   derived half-formed and never skipped. The clearance is
   the stop's own closing event in the same vocabulary,
   stating its form — the Author's word, a re-seating, or
-  the review's pass. On the one standing projection the
+  the review's pass. On the standing read the
   stopped seat stands as a standing worker state: its
   record carries the stop (species, act, tree, moment),
   its item reads blocked, and the standing-worker count
@@ -51,7 +51,7 @@ Read when: signal — The pieces: the flag stop, the GPU lane's account and the 
   silently.
 - **The GPU lane's account** (`signal gpu-account`, issue
   #1330): the productive account of the GPU channel as a
-  computed fold over the journal's `gpu.*` events, read
+  computed account over the layer's `gpu.*` movements, read
   over a stated window at a stated moment — who held the
   card and for how long, what completed, and the
   productive/background split under the standing
@@ -67,9 +67,9 @@ Read when: signal — The pieces: the flag stop, the GPU lane's account and the 
   or card idle; a work queued before the window and still
   unstarted is named in a standing line, not accrued, the
   record being unable to date its departure. The queue's
-  records are the fold's second source for what the
-  journal does not carry: a job's lane (CPU-lane jobs are
-  journaled through the shared done record's catch-up
+  records are the account's second source for what the
+  layer does not carry: a job's lane (CPU-lane jobs are
+  recorded through the shared done record's catch-up
   chain and stand under their own line, never the card's)
   and the runner's own result stamps, which govern a
   job's final run where they stand, every reconciliation
