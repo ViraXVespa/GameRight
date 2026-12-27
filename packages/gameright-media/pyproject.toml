@@ -61,5 +61,8 @@ namespaces = true
 # directory lacks one: the order is declared here, beside the
 # suite it describes, never hand-listed in the workflow (#378).
 [tool.gameright]
-suite_shards = 2
+# Four shards (GR #2153): dealt across two, this suite's board
+# mass set the aggregated step's floor — the count is the lever,
+# and the weights table beside this file re-deals at any count.
+suite_shards = 4
 suite_seconds = 56
