@@ -59,9 +59,9 @@ definition. To add one:
    toolset invokes is undeclared in that toolset's manifest — deps
    are a requirement (see [Setup](setup.md)), never a surprise on
    someone else's machine.
-6. **Frame it and pin its read-only form.** Add an entry for the
-   command to `tools/showcase/framing.json` (what it produces), or the
-   showcase check fails. If the command writes only under some
+6. **Frame it and pin its read-only form.** Add the command's own
+   framing fragment at `tools/showcase/framing/<command id>.json`
+   (what it produces), or the showcase check fails. If the command writes only under some
    argument, classify that in core's `readonly/` and add its
    specimen to `GATE_SPECIMENS` in
    `packages/gameright-core/tests/readonlykit.py`: one call that

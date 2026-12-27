@@ -21,7 +21,6 @@ class QueueRunning:
         env["GAMERIGHT_RQ_ENTRY"] = json.dumps({
             "name": self.entry.name, "state_dir": self.entry.state_dir,
             "cap": self.entry.cap, "enforcement": self.entry.enforcement,
-            "journal": self.entry.journal,
             "classes": [{"name": r.name, "counts_against_cap": r.counts_against_cap}
                         for r in self.entry.classes],
         })
@@ -40,8 +39,6 @@ class QueueRunning:
                     record["reason"] = f"the executor could not start: {exc}"
                     record["finished_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
                     record["finished_at_epoch"] = time.time()
-                    self._save(record)
-                    self._carry(record, FAILED, reason=record["reason"])
                     self._save(record)
 
     def run_one(self, job_id: str) -> int:
@@ -71,8 +68,6 @@ class QueueRunning:
             record["status"] = SUCCEEDED if code == 0 else FAILED
             record["finished_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
             record["finished_at_epoch"] = time.time()
-            self._save(record)
-            self._carry(record, record["status"])
             self._save(record)
         return code
 
@@ -117,12 +112,8 @@ class QueueRunning:
             "enforcement": self.entry.enforcement,
             "cap": self.entry.cap,
             "state_dir": self.entry.state_dir,
-            "journal": self.entry.journal or "no journal carriage declared",
             "counts": by_status,
             "running": [r["id"] for r in records if r.get("status") == RUNNING],
             "waiting": [r["id"] for r in records if r.get("status") == QUEUED],
-            "carriage_error": self._carriage_error or
-                next((r["carriage_error"] for r in reversed(records)
-                      if r.get("carriage_error")), ""),
         }
         return face

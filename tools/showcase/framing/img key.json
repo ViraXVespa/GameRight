@@ -1,0 +1,3 @@
+{
+  "produces": "Writes the keyed PNG with its alpha matte and reports the key colour, the alpha coverage and the output path."
+}

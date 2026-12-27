@@ -6,8 +6,8 @@ two resources of the one design; admission refuses in plain
 words (an unknown class, an incomplete payload — ready-to-run
 is the price of entry); the runner admits under the cap with
 the gate class standing off it; wait carries the laptop
-queue's exit codes; and every lifecycle transition stands in
-the journal through the system's own carriage.
+queue's exit codes; and every lifecycle transition stands
+in the queue's own records.
 """
 
 from __future__ import annotations
@@ -33,7 +33,6 @@ def _config(tmp: Path, **overrides) -> QueueConfig:
         "enforcement": "on",
         "classes": [{"name": "suite"},
                     {"name": "gate", "counts_against_cap": False}],
-        "journal": str(tmp / "journal.db"),
     }
     entry.update(overrides)
     path = tmp / "queues.json"
@@ -153,19 +152,6 @@ class ResourceQueueTests(unittest.TestCase):
         pending = self._submit(title="pending")
         self.assertEqual(self.queue.wait(pending["id"], timeout=0.2), 2)
 
-    # -- the carriage: the lifecycle stands in the journal ---------
-
-    def test_carriage_failure_is_stamped_never_blocking(self):
-        # Force the failure: the journal's parent path is a plain
-        # file, so no journal can open at the named place.
-        blocker = self.tmp / "blocker"
-        blocker.write_text("not a directory", encoding="utf-8")
-        queue = ResourceQueue(_config(self.tmp, journal=str(blocker / "j.db"))
-                              .entry("heavy-cpu"))
-        record = queue.submit(title="unstamped", submitted_by="seat",
-                              job_class="suite", command="true")
-        self.assertEqual(record["status"], QUEUED)
-        self.assertTrue(record.get("carriage_error"))
 
 
 if __name__ == "__main__":

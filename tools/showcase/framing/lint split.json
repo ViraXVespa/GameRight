@@ -1,0 +1,3 @@
+{
+  "produces": "Writes the facade plus the cluster-folder helpers a split plan names, and reports the new files and their sizes."
+}

@@ -21,8 +21,8 @@ def _save_cursor(state: str | None, cursor) -> None:
 
 def main(argv=None) -> int:
     """The process form: one Adapter process for one
-    surface. Each cycle polls the surface into the journal
-    and prints the notices its realization derives, one
+    surface. Each cycle polls the surface and prints the
+    notices its realization derives, one
     JSON line each, with a cycle result line after. With
     --interval the process stands and cycles; without, it
     runs one cycle and exits."""
@@ -30,8 +30,6 @@ def main(argv=None) -> int:
     parser.add_argument("--surface", default="muse")
     parser.add_argument("--root", default=None,
                         help="the surface's input root (the driver's default if unnamed)")
-    parser.add_argument("--journal", default=None,
-                        help="journal path to append to (without one, events are derived, not appended)")
     parser.add_argument("--state", default=None,
                         help="cursor state file, kept across cycles and restarts")
     parser.add_argument("--interval", type=float, default=0.0,
@@ -39,9 +37,6 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     journal = None
-    if args.journal:
-        from ..journal import open_journal
-        journal = open_journal(args.journal)
     adapter = adapter_for(
         args.surface, root=args.root, journal=journal,
         deliver=lambda notice: print(json.dumps(notice.to_dict(), sort_keys=True)),

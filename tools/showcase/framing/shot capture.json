@@ -1,0 +1,3 @@
+{
+  "produces": "Runs one scene through the game's shot protocol and writes the postcard PNG where --out names it (by default <root>/_logs/shots/<scene>-s<seed>-f<floor>.png), reporting the path and size \u2014 a picture a reviewer can open."
+}

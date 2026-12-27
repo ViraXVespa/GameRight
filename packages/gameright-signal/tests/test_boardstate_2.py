@@ -6,7 +6,7 @@ from gameright.signal.boardstate import (  # noqa: E402
     FLAG_FINDING_NO_DISPOSITION, FLAG_GROUPING_NO_DOOR,
     FLAG_GROUPING_NO_MILESTONE, FLAG_GROUPING_UNDECLARED_DOOR,
     FLAG_SPENT_LINK, FLAG_UNTRIAGED_FILING, FILING_FLAG_FORMS,
-    GROUPING_FLAG_FORMS, JOURNAL_FLAG_FORMS, BlockerRef, BoardIssue,
+    GROUPING_FLAG_FORMS, BlockerRef, BoardIssue,
     DoorReading, acceptance_head, apply_plan, declared_dependents,
     declared_disposition, flag_key, flag_record, named_bars, read_board,
     reconcile_board,
@@ -15,12 +15,11 @@ from gameright.signal.sources import CommentRecord, FixtureGitHub, IssueRecord  
 from boardstatekit import DAY, FixtureHand, NOW, R, door_reading, issue
 
 
-class JournalCarryTests(unittest.TestCase):
-    """The grouping axis's flags are journal-carried (issue
-    #1368): the apply act posts them nowhere — the journal
-    episode is their standing state. The named human
-    exception posts once and stands; a run that journals
-    nothing states so, and the faces carry them as before."""
+class FlagPostingTests(unittest.TestCase):
+    """Every flag posts (GR #2212): the apply act carries no
+    journal — the grouping and filing forms post on their
+    faces like every form, and a posted flag's standing
+    record is what a re-run reads to stand down."""
 
     def family_board(self):
         # An umbrella and its member, both bare of milestone,
@@ -32,67 +31,44 @@ class JournalCarryTests(unittest.TestCase):
                   blocked_by=(), parent=(970,)),
         ]
 
-    def test_the_grouping_forms_are_the_carried_set(self):
+    def test_the_grouping_forms_are_the_axis_set(self):
         self.assertEqual(GROUPING_FLAG_FORMS, {
             FLAG_GROUPING_NO_MILESTONE, FLAG_GROUPING_NO_DOOR,
             FLAG_GROUPING_UNDECLARED_DOOR})
 
-    def test_the_journal_set_carries_the_grouping_and_filing_forms(self):
-        # Issue #1413: the filing form rides the #1368
-        # carriage beside the grouping forms; the label/link
-        # forms stand outside it — their posts stand. The
-        # declarations forms (issues #1517, #1564) ride the
-        # same carriage on the filing axis.
+    def test_the_filing_forms_are_the_axis_set(self):
         self.assertEqual(FILING_FLAG_FORMS, {
             FLAG_FILING_NO_ACCEPTANCE, FLAG_DEPENDENTS_UNWIRED,
             FLAG_FINDING_NO_DISPOSITION})
-        self.assertEqual(JOURNAL_FLAG_FORMS,
-                         GROUPING_FLAG_FORMS | FILING_FLAG_FORMS)
-        self.assertNotIn(FLAG_BLOCKED_UNNAMED, JOURNAL_FLAG_FORMS)
+        self.assertNotIn(FLAG_BLOCKED_UNNAMED, FILING_FLAG_FORMS)
+        self.assertNotIn(FLAG_BLOCKED_UNNAMED, GROUPING_FLAG_FORMS)
 
-    def test_grouping_flags_are_carried_not_posted(self):
+    def test_grouping_flags_post_like_every_flag(self):
         hand = FixtureHand()
         plan = reconcile_board(self.family_board(), NOW)
         lines = apply_plan(plan, hand)
-        # The two blocked-unnamed flags post; neither grouping
-        # flag does — the journal carries those.
-        self.assertEqual(len(hand.comments), 2)
-        self.assertTrue(all("blocked-unnamed" in body
-                            for _r, _n, body in hand.comments))
-        self.assertEqual(
-            sum("carried by the journal" in ln for ln in lines), 2)
-
-    def test_a_run_that_journals_nothing_posts_grouping_flags(self):
-        hand = FixtureHand()
-        plan = reconcile_board(self.family_board(), NOW)
-        apply_plan(plan, hand, journal_forms=frozenset())
+        # All four flags post — the two blocked-unnamed and
+        # the two grouping flags alike; nothing is carried.
         self.assertEqual(len(hand.comments), 4)
         self.assertTrue(any("grouping-no-milestone" in body
                             for _r, _n, body in hand.comments))
+        self.assertFalse(any("carried" in ln for ln in lines))
 
-    def test_the_human_exception_posts_once_and_stands(self):
+    def test_a_posted_flag_stands_and_a_rerun_posts_nothing(self):
         board = self.family_board()
         plan = reconcile_board(board, NOW)
-        member_flag = next(f for f in plan.flags
-                           if f.issue.number == 971
-                           and f.form == FLAG_GROUPING_NO_MILESTONE)
-        key = flag_key(member_flag)
         hand = FixtureHand()
-        lines = apply_plan(plan, hand, face_exceptions=frozenset({key}))
-        posted = [n for _r, n, body in hand.comments
-                  if "grouping-no-milestone" in body]
-        self.assertEqual(posted, [971])
-        self.assertTrue(any("human exception" in ln for ln in lines))
+        apply_plan(plan, hand)
+        self.assertEqual(len(hand.comments), 4)
         # The board as the act leaves it: every posted record
-        # standing on its face. A re-run naming the same
-        # exception posts nothing again — the exception stood
-        # once, and the journal episode carries the rest.
+        # standing on its face. A re-run reads the standing
+        # records and posts nothing again.
         by_number = {i.number: i for i in board}
         for _repo, number, body in hand.comments:
             by_number[number].comments = by_number[number].comments + (body,)
         hand2 = FixtureHand()
         plan2 = reconcile_board(board, NOW + 60)
-        apply_plan(plan2, hand2, face_exceptions=frozenset({key}))
+        apply_plan(plan2, hand2)
         self.assertEqual(hand2.comments, [])
 
 

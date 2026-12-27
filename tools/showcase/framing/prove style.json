@@ -1,0 +1,5 @@
+{
+  "produces": "gdlint's findings over the tree's scripts, each row carrying the file, the line, the rule that fired and the program's words, judged under the tree's own gdlintrc where one stands \u2014 read-only. gdlint is a declared external program of the godot toolset; without gdtoolkit the check names the declared, not-installed state instead of checking.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

@@ -1,0 +1,3 @@
+{
+  "produces": "The pre-tool denial hook registered under .grok/hooks/ with the project's on/off setting in design/pretool.json; --off and --on toggle it per project, --check reports, --uninstall removes only this tool's registration."
+}

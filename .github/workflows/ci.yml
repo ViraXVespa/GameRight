@@ -133,6 +133,23 @@ on:
 # untouched — main's landings earn the full corpus under
 # the completion loop, whose own stood-down form is its
 # standing verdict there.
+#
+# Issue #2208: a verdict also stands in part. When a
+# pull request's head is a merge-up of the base into the
+# branch and the pull request's last settled green run
+# judged the head the merge-up descended from — that
+# run's aggregated step having actually run — the
+# merge-up road in the tests job reads the landed
+# changes from the actual commits (what the merge-up
+# brought in, unioned with everything the base landed
+# since the branch forked), the derivation over that
+# set names the suites the new run re-earns, and every
+# other suite's verdict stands inherited from the prior
+# run over inputs the landed changes do not touch. A
+# prior verdict earned by a run that itself stood down
+# carries nothing to inherit, and any read that cannot
+# settle the question closes the road — the selection
+# derives against the base exactly as before.
 
 permissions:
   contents: read
@@ -935,6 +952,272 @@ jobs:
           else
             emit false "The merged head's PR selection was not the whole corpus: the suites no PR ran earn their verdict here, and the corpus runs."
           fi
+      # Issue #2208: the merge-up road — the partial form
+      # behind issue #1652's whole-head form, judged after
+      # the install chain because it needs the tree's own
+      # derivation. The merged head's road above is gated to
+      # pushes and judges the landing direction; this road
+      # judges the merge-up direction on the pull request
+      # path, where branch protection reads. When the pull
+      # request's head is a merge-up of the base into the
+      # branch — a two-parent merge whose second parent
+      # stands on the base and whose first parent is the
+      # head the pull request's last settled green run
+      # judged, that run's aggregated step having actually
+      # run and passed — the judged tree differs from the
+      # tree that verdict judged only by the landed
+      # changes: what the merge-up brought in (resolution
+      # content included) unioned with everything the base
+      # landed since the branch forked, both read from the
+      # actual commits. The shipped derivation over that
+      # set names the suites this run re-earns; every other
+      # suite's verdict stands inherited from the prior run
+      # over inputs the landed changes do not touch, and
+      # the road writes that set into the selection file in
+      # place of the ordinary derivation's. The chain ends
+      # at a run that paid: a prior run whose aggregated
+      # step stood down carries no verdict this road can
+      # inherit, and the road does not hunt older heads.
+      # Every unreadable leg emits standing=false and the
+      # selection derives against the base exactly as
+      # before — a duplicate run, never a missed verdict.
+      - name: Standing verdicts (the merge-up road)
+        id: standingmergeup
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWN_ID: ${{ github.run_id }}
+          BASE_BRANCH: ${{ github.base_ref }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          base="origin/$BASE_BRANCH"
+          spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+          hspec="+refs/heads/$HEAD_BRANCH:refs/remotes/origin/pr-head"
+          if git rev-parse "HEAD^2" > /dev/null 2>&1; then
+            git fetch --no-tags --depth=32 origin "$spec"
+            git fetch --no-tags --depth=32 origin "$hspec"
+            depth=32
+            prev=""
+            while true; do
+              mb="$(git merge-base "HEAD^2^1" "$base" 2>/dev/null || true)"
+              if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then
+                break
+              fi
+              if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then
+                break
+              fi
+              prev="$mb"
+              if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+                if [ "$depth" -gt 4096 ]; then
+                  git fetch --no-tags --unshallow origin "$spec"
+                  git fetch --no-tags --unshallow origin "$hspec"
+                else
+                  depth=$((depth * 2))
+                  git fetch --no-tags --deepen=$depth origin "$spec"
+                  git fetch --no-tags --deepen=$depth origin "$hspec"
+                fi
+              else
+                break
+              fi
+            done
+          fi
+          python3 - <<'PYEOF'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          REPO = os.environ["GITHUB_REPOSITORY"]
+          OWN_ID = os.environ["OWN_ID"]
+          BASE = "origin/" + os.environ["BASE_BRANCH"]
+          HEAD_BRANCH = os.environ["HEAD_BRANCH"]
+
+
+          def run(args):
+              return subprocess.run(args, capture_output=True, text=True)
+
+
+          def git(*args):
+              proc = run(["git", *args])
+              return proc.stdout.strip() if proc.returncode == 0 else None
+
+
+          def gh_json(path):
+              proc = run(["gh", "api", path])
+              if proc.returncode != 0:
+                  return None
+              try:
+                  return json.loads(proc.stdout)
+              except ValueError:
+                  return None
+
+
+          def parents_of(sha):
+              out = git("rev-list", "--parents", "-n", "1", sha)
+              return out.split()[1:] if out else None
+
+
+          def is_ancestor(a, b):
+              return run(["git", "merge-base", "--is-ancestor", a, b]).returncode == 0
+
+
+          def emit(standing, reason):
+              print(reason)
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+                  fh.write("standing=" + ("true" if standing else "false") + "\n")
+                  fh.write("reason=" + reason + "\n")
+              target = os.environ.get("GITHUB_STEP_SUMMARY")
+              if target:
+                  with open(target, "a", encoding="utf-8") as fh:
+                      fh.write(
+                          "## Standing verdicts — the merge-up road (issue #2208)\n\n"
+                          + reason
+                          + "\n"
+                      )
+
+
+          def down(reason):
+              emit(False, reason + " The selection runs exactly as before.")
+
+
+          def judge():
+              head_parents = parents_of("HEAD")
+              if not head_parents or len(head_parents) != 2:
+                  return down(
+                      "The checked-out head is not a two-parent merge:"
+                      " the merge-up road does not apply."
+                  )
+              merged = head_parents[1]
+              parents = parents_of(merged)
+              if not parents or len(parents) != 2:
+                  return down(
+                      "The pull request's head is not a merge:"
+                      " the merge-up road does not apply."
+                  )
+              prev_head, landed_head = parents
+              if not is_ancestor(landed_head, BASE):
+                  return down(
+                      "The head merge's second parent does not stand on"
+                      " the base branch: not a merge-up of the base."
+                  )
+              if is_ancestor(landed_head, prev_head):
+                  return down(
+                      "The head merge's second parent already stands in"
+                      " the previous head's history: the merge brought"
+                      " nothing in."
+                  )
+              runs = gh_json(
+                  f"repos/{REPO}/actions/workflows/ci.yml/runs"
+                  f"?event=pull_request&branch={HEAD_BRANCH}"
+                  f"&status=completed&per_page=30"
+              )
+              if not isinstance(runs, dict):
+                  return down("The run record could not be read.")
+              prior = None
+              for cand in runs.get("workflow_runs", []):
+                  if str(cand.get("id")) == OWN_ID:
+                      continue
+                  if cand.get("conclusion") != "success":
+                      continue
+                  commit = gh_json(f"repos/{REPO}/commits/{cand['head_sha']}")
+                  if not isinstance(commit, dict):
+                      return down("A prior run's head could not be read.")
+                  cparents = [p.get("sha") for p in commit.get("parents", [])]
+                  if len(cparents) < 2 or cparents[1] != prev_head:
+                      continue
+                  jobs = gh_json(
+                      f"repos/{REPO}/actions/runs/{cand['id']}/jobs?per_page=100"
+                  )
+                  if not isinstance(jobs, dict):
+                      return down("The prior run's jobs could not be read.")
+                  paid = any(
+                      step.get("name", "").startswith("All suites")
+                      and step.get("conclusion") == "success"
+                      for job in jobs.get("jobs", [])
+                      if job.get("name") == "tests"
+                      for step in job.get("steps", [])
+                  )
+                  if not paid:
+                      return down(
+                          f"The run that judged the previous head"
+                          f" {prev_head[:12]} stood its aggregated step"
+                          " down: no paid verdict stands for it, and the"
+                          " road does not hunt older heads."
+                      )
+                  prior = cand
+                  break
+              if prior is None:
+                  return down(
+                      f"No settled green run that judged the previous"
+                      f" head {prev_head[:12]} stands in the record."
+                  )
+              fork = git("merge-base", prev_head, BASE)
+              if not fork:
+                  return down(
+                      "The previous head's merge-base with the base"
+                      " could not be read."
+                  )
+              paths = set()
+              for a, b in ((prev_head, merged), (fork, BASE)):
+                  out = git("diff", "--name-only", a, b)
+                  if out is None:
+                      return down("The landed change set could not be read.")
+                  paths.update(p for p in out.splitlines() if p)
+              selection = Path(
+                  os.environ["RUNNER_TEMP"], "selected-suites.txt"
+              )
+              if paths:
+                  proc = run(
+                      [
+                          "python3", "-m", "gameright", "prove",
+                          "affected-tests", "--root", ".",
+                          "--files", ",".join(sorted(paths)),
+                          "--pr", "--suites-out", str(selection),
+                      ]
+                  )
+                  print(proc.stdout)
+                  if proc.returncode != 0:
+                      return down(
+                          "The landed set's selection could not be"
+                          " derived."
+                      )
+              else:
+                  from gameright.prove.affectedrun import load_declaration
+
+                  decl, problem = load_declaration(Path("."))
+                  if problem:
+                      return down(
+                          "The tree's declaration could not be read:"
+                          " " + problem
+                      )
+                  always = sorted(
+                      s for s in decl.always_suites if s in decl.test_roots
+                  )
+                  selection.write_text(
+                      "".join(f"{s}\n" for s in always), encoding="utf-8"
+                  )
+              emit(
+                  True,
+                  f"tests selection narrowed on the merge-up road:"
+                  f" the previous head {prev_head[:12]} carries a settled"
+                  f" green verdict from run {prior['id']}, whose aggregated"
+                  f" step ran and passed; the landed changes"
+                  f" ({len(paths)} path(s) since that verdict) select the"
+                  " suites this run re-earns, and every other suite's"
+                  " verdict stands inherited from that run over inputs"
+                  " the landed changes do not touch.",
+              )
+
+
+          try:
+              judge()
+          except Exception as exc:
+              emit(
+                  False,
+                  f"The merge-up road's read failed ({exc}):"
+                  " the selection runs exactly as before.",
+              )
+          PYEOF
       # Godot is a declared dep too (deps.toml): fetch the pinned
       # release from the Godot project's official GitHub releases,
       # verify the archive against the release's own SHA512 checksums
@@ -1000,7 +1283,7 @@ jobs:
       # always has — the full run, on main under the
       # completion loop's governance (the full-loop job).
       - name: Fetch the base ref for the diff
-        if: needs.changes.outputs.tests == 'true' && github.event_name == 'pull_request' && steps.standing.outputs.standing != 'true'
+        if: needs.changes.outputs.tests == 'true' && github.event_name == 'pull_request' && steps.standing.outputs.standing != 'true' && steps.standingmergeup.outputs.standing != 'true'
         env:
           BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
           HEAD_REF: ${{ github.ref }}
@@ -1033,7 +1316,7 @@ jobs:
           done
           echo "merge-base $base...HEAD = $prev"
       - name: Affected suites (the selection the change set derives)
-        if: needs.changes.outputs.tests == 'true' && github.event_name == 'pull_request' && steps.standing.outputs.standing != 'true'
+        if: needs.changes.outputs.tests == 'true' && github.event_name == 'pull_request' && steps.standing.outputs.standing != 'true' && steps.standingmergeup.outputs.standing != 'true'
         env:
           BASE_BRANCH: ${{ github.base_ref }}
         run: |

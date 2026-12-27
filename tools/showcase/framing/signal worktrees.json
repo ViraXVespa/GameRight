@@ -1,0 +1,3 @@
+{
+  "produces": "The worktree assignment pool's one act (issue #1731): prepare stands a repo's pool of prepared worktrees at its configured size, each clean at origin/main and verified; assign hands a free tree to a seating worker on the seat's own branch under a lease; release returns it by the reset act; cycle reaps the expired leases and stands the pool back up; list reads the pool's standing state off the journal's derivation \u2014 every act journaled, and a tree whose reset cannot be verified quarantined, never handed out on a hope."
+}

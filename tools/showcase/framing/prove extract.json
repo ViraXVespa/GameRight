@@ -1,0 +1,5 @@
+{
+  "produces": "A verdict on one named extraction: the dupes cluster and its receiving owner, ruled on by the measured-duplication, do-not-merge and owner-floor gates \u2014 PASS when the extraction may proceed, with the arithmetic shown.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

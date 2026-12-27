@@ -1,0 +1,5 @@
+{
+  "produces": "Runs the headless editor import, then a static load of every live script; problems are listed per file under one RESULT line.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

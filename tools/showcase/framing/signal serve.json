@@ -1,0 +1,3 @@
+{
+  "produces": "The deployment's publish endpoint, running: token-authenticated event intake, the GitHub webhook receiver, the journal's live tail read, and the health route."
+}

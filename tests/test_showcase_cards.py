@@ -37,7 +37,7 @@ class ShowcaseCompletenessTests(unittest.TestCase):
 class ShowcaseInstallLineTests(unittest.TestCase):
     """Every card's Try-it names the distribution that actually ships
     the command (issue #198). The generator's mapping is declared in
-    framing.json (a department default plus per-command overrides)
+    the framing (a department default plus per-command overrides)
     because the generator also runs where no toolset is installed —
     the Pages workflow regenerates the site with a bare python3 —
     so, exactly like core's GROUP_PROVIDERS, the declared

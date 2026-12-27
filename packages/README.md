@@ -101,12 +101,11 @@ importable without the `gameright` CLI or the rest of this repo.
 
 - `gameright-signal/` — the signal toolset: the excludable
   movement-signaling module (its commands: `signal setup` /
-  `signal serve` / `signal publish` / `signal tail` /
-  `signal census` / `signal metrics` / `signal handover` /
+  `signal serve` / `signal publish` / `signal census` /
   `signal token` / `signal about`), registered through the same
-  entry point. The domain system a new setup stands up, and
-  the append-only event journal (SQLite, the settled store of
-  that prior generation, standing for uncut deployments) with
+  entry point. The domain system a new setup stands up — the
+  domain layer on PostgreSQL is the store, and the journal
+  read path that preceded it is retired (GR #2212) — with
   the §3.6 envelope, the GitHub and GPU
   queue adapters of record, the router, the reconciler with
   its lost-waits census, the shipped setup surface, and the

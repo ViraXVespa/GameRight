@@ -1,0 +1,3 @@
+{
+  "produces": "Git-moves the facade cluster and rewrites every reference to the old paths; the RESULT line counts the files moved and edited."
+}

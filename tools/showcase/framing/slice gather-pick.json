@@ -1,0 +1,3 @@
+{
+  "produces": "A local-model pick of the functions to inline for the slice; fails closed with the mechanical seed kept and a non-zero exit when no model answers."
+}

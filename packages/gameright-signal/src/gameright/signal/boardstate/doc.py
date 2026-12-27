@@ -8,8 +8,8 @@ outlived #1051's closure; #1091's the same day). **Intake
 decay:** a filing leaves its desk's hand without its state
 whenever the filing act is the only act (#1123/#1124/#1128/
 #1135 filed with no labels and no staging on their faces).
-The cost is not tidiness: the pool-staffing signal (staffing.py)
-reads the board's staging terms to name buildable heads, so a
+The cost is not tidiness: the pool-staffing signal
+read the board's staging terms to name buildable heads, so a
 stale `blocked` hides buildable work from the house's own
 staffing mechanism. This module is the mechanism half of the
 cure: a pure function of a board read that computes the

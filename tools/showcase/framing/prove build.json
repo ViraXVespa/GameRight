@@ -1,0 +1,5 @@
+{
+  "produces": "One verdict for the batch: import, script-cap, load-graph and gd-load over a Godot project, each check named with its own result.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

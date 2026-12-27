@@ -1,0 +1,5 @@
+{
+  "produces": "The correspondence verdict over a built artefact: every stated card judged against its rendered text over the whole population \u2014 the counts stated, presented and judged, and every mismatch named with its card identity (blank, mismatch, unpresented, unstated under --population, duplicate). A build with any blank or mismatched presented card fails the gate before a review pass is convened.",
+  "package": "gameright-prove",
+  "docs": "docs/prove.md"
+}

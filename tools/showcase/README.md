@@ -38,11 +38,16 @@ from three inputs:
 - **`generated/catalog.md`** — the define-once registry's index.
   Departments and cards come from here and nowhere else, so the
   showroom can never claim a command the tool does not have.
-- **`tools/showcase/framing.json`** — the curated layer: the four
+- **The framing, composed at build time** — the curated layer: the
+  authored shell in `tools/showcase/framing-shell.json` (the four
   situations and their proof status, each department's who-it-is-for
-  and situation, the try-it routes, the support lines, and a
-  plain-words *produces* line for every command that has no captured
-  example. It also declares which distribution each card's try-it
+  and situation, the try-it routes, the support lines) plus one
+  fragment per command in `tools/showcase/framing/<command id>.json`
+  (a plain-words *produces* line for every command that has no
+  captured example, and its `package`/`docs` overrides where it
+  carries them). Each command's entry rides with the landing that
+  carries the command; no landing edits a shared registry file
+  (GR #2232). It also declares which distribution each card's try-it
   names: a department's `package` is the default for its commands,
   and a command served by a different distribution than its
   department's default (the Godot halves of `look` and `prove`,

@@ -1,0 +1,3 @@
+{
+  "produces": "Lists, shows and updates the shared task files in design/tasks/ \u2014 a task's state lives in the tree, where the next session finds it, not in a chat."
+}

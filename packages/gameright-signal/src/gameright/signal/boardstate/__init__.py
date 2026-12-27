@@ -40,7 +40,6 @@ from .vocabulary import (
     FLAG_UNTRIAGED_FILING,  # noqa: F401
     Flag,  # noqa: F401
     GROUPING_FLAG_FORMS,  # noqa: F401
-    JOURNAL_FLAG_FORMS,  # noqa: F401
     ReconcileAct,  # noqa: F401
     flag_key,  # noqa: F401
     named_bars,  # noqa: F401

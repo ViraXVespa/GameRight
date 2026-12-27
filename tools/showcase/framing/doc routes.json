@@ -1,0 +1,7 @@
+{
+  "examples": [
+    "doc-routes"
+  ],
+  "package": "gameright-core",
+  "docs": "docs/routes.md"
+}

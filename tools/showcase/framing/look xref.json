@@ -1,0 +1,3 @@
+{
+  "produces": "A per-file hit index for the search text \u2014 or every hit when there are only a few \u2014 with the counts in the RESULT line."
+}

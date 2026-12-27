@@ -1,0 +1,3 @@
+{
+  "produces": "Lists the .import files it flipped to mipmaps/generate=true \u2014 or, with --check, the ones still waiting \u2014 and counts them in the RESULT line."
+}

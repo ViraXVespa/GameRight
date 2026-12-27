@@ -1,0 +1,3 @@
+{
+  "produces": "The text Tesseract read, with its ok/weak/fail rating and the confidence, x-height and contrast behind the rating."
+}

@@ -1,0 +1,3 @@
+{
+  "produces": "The stale-string sweep: a declared list of retired terms \u2014 one per line, verbatim, matched literally and case-sensitively \u2014 against the surfaces the caller names, every standing occurrence reported with its surface and line. A clean set passes; any standing occurrence fails, and a surface that cannot be fetched is named in the report while the rest complete. The sweep reports; fixing a surface is the caller's act on the report."
+}

@@ -1,0 +1,3 @@
+{
+  "produces": "Repaints the plate to exact #FF00FF and reports how many pixels moved and the file written."
+}

@@ -1,0 +1,3 @@
+{
+  "produces": "The lag stamps of the hand-kept surfaces it is named (--surface PATH, repeatable): each surface carries one stamp line naming when it was last reconciled, against what source, and the freshness bound it declares for itself, and the run reports the stamp's age against that bound \u2014 fresh, or the defects stale (past the bound), unstamped (no stamp line stands) and malformed-stamp (an unparseable line, two stamp lines, or an instant in the future). A surface that cannot be read is unverified, never fresh, and a run naming no surface refuses in plain words rather than passing over an empty universe. The check writes nothing."
+}

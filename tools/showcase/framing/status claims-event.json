@@ -1,0 +1,3 @@
+{
+  "produces": "The claims sweep's per-issue pass aimed by one board event, read from the payload the runner hands it: a well-formed /claim block posted gets its label half ensured (and a collision the posting forms named in the same handling), a well-formed /release block posted gets the label reconciled, and an issue closing loses the label if it stands. Anything else \u2014 a plain comment, a malformed block, a bot's comment, a comment on a pull request \u2014 performs no act, and the run's outcome names the reason, so the event stream's noise costs the board nothing."
+}

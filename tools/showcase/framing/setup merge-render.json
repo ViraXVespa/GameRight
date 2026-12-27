@@ -1,0 +1,3 @@
+{
+  "produces": "The merge act of the renders' decoupling (GR #2027): the registry surfaces, the code map, the roadmap and the showcase render at the merge, on the merged tree, and only there \u2014 no pull request carries their rendered copies and CI judges the registry definitions as ordinary code. Each surface renders through the standing dispatch, twice, and must settle; then the act reads its own work back \u2014 the rendered registry surfaces stand fresh against the landed registry and the job index agrees with it. --commit commits exactly the act's outputs under the tool identity; the act never pushes \u2014 the merge-render workflow fires it on the push to the default branch and pushes its commit."
+}

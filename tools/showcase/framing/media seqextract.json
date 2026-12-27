@@ -1,0 +1,3 @@
+{
+  "produces": "One PNG per named frame of a clip, extracted by sequential decode \u2014 the count that stays honest on joined files whose stream parameters change mid-stream \u2014 each with its manifest line: the source, the frame index, the timestamp and the path it landed at."
+}

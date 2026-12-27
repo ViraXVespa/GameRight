@@ -11,9 +11,6 @@ from datetime import datetime
 from pathlib import Path
 
 
-INGRESS = "resource-monitor"
-
-
 QUEUED = "queued"
 
 
@@ -32,20 +29,10 @@ REFUSED = "refused"
 TERMINAL = (SUCCEEDED, FAILED, REFUSED)
 
 
-EVENT_TYPES = {
-    QUEUED: "resource.job_queued",
-    RUNNING: "resource.job_started",
-    SUCCEEDED: "resource.job_finished",
-    FAILED: "resource.job_failed",
-    REFUSED: "resource.job_refused",
-}
-
-
 class QueueRefusal(Exception):
     """An admission refusal, in plain words naming the bad value
     or the missing piece. A refusal is a submit-time outcome:
-    nothing queues, and the carriage journals it — the failed
-    ones are the actionable ones."""
+    nothing queues."""
 
 
 @dataclass(frozen=True)
@@ -78,7 +65,6 @@ class ResourceEntry:
     cap: int = 1
     enforcement: str = "on"
     classes: tuple = ()
-    journal: str = ""
 
     @classmethod
     def from_dict(cls, data: dict, base: Path) -> "ResourceEntry":
@@ -91,7 +77,6 @@ class ResourceEntry:
             cap=int(data.get("cap", 1)),
             enforcement=str(data.get("enforcement", "on")),
             classes=tuple(ClassRule.from_value(c) for c in data.get("classes", ())),
-            journal=str(data.get("journal", "")),
         )
 
     def class_rule(self, name: str) -> ClassRule | None:
@@ -144,58 +129,6 @@ class QueueConfig:
             known = ", ".join(sorted(self.entries)) or "none"
             raise QueueRefusal(f"unknown resource {name!r} (the config declares: {known})")
         return entry
-
-
-class JournalCarriage:
-    """Appends one journal event per lifecycle transition, in
-    the envelope's form. Provenance ``reported``: the queue is
-    the actor, and its record is its own report — the journal
-    is where the system keeps it. A failed append is returned
-    to the caller to stamp on the job's record, never raised
-    into the queue's operation."""
-
-    def __init__(self, journal_target: str):
-        from ..journal import open_journal
-
-        self._journal = open_journal(journal_target)
-
-    def transition(self, entry: ResourceEntry, record: dict, kind: str, *,
-                   reason: str = "") -> str:
-        from ..envelope import make_event
-
-        now = time.time()
-        refs = {
-            "resource": entry.name,
-            "job": record["id"],
-            "class": record.get("class", ""),
-            "submitted_by": record.get("submitted_by", ""),
-        }
-        if record.get("issue"):
-            refs["issue"] = record["issue"]
-        if record.get("door"):
-            refs["door_ref"] = record["door"]
-        if reason:
-            refs["reason"] = reason
-        try:
-            event = make_event(
-                EVENT_TYPES[kind],
-                occurred_at=float(record.get("finished_at_epoch") or now) if kind in TERMINAL else now,
-                observed_at=now,
-                provenance="reported",
-                source_key=f"resource:{entry.name}:{record['id']}",
-                source_record={k: record.get(k) for k in
-                               ("id", "title", "class", "status", "exit_code")},
-                ingress=INGRESS,
-                summary=f"{entry.name} job {kind}: {record.get('title', '')}",
-                refs=refs,
-            )
-            self._journal.append(event)
-            return ""
-        except Exception as exc:  # the carriage never blocks the queue
-            return f"{type(exc).__name__}: {exc}"
-
-    def close(self) -> None:
-        self._journal.close()
 
 
 def _slugify(text: str) -> str:
