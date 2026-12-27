@@ -27,15 +27,30 @@ def _pool_assignment_verdict(cs: ChangeSet) -> Verdict | None:
     missing or extra rename is named against the recomputation. A
     change set outside the shape's outline at all — a labelled entry
     among the deleted, a modification among the entry pairs, any path
-    outside the entry files, no base ref to recompute against —
+    outside the entry files, no base ref to recompute against, no
+    epoch gathered under the weekly derivation —
     returns None, and the standing refusals speak for it: the learned
     shape certifies one exact diff, and everything else is judged as
     it always was. A stale-base assignment fails the same comparison
     (its numbers are no longer the planner's over the moved base) and
     is cured by re-running the planner on the moved base, inside an
     assignment-only PR.
+
+    The recomputation threads the change set's own gathered state
+    (issue #2120): the repo's declared epoch (``cs.epoch``) and the
+    run date (``cs.today``), the weekly label's clock, in the same
+    form the merge act itself passes them — a weekly planner
+    without its epoch raises, and the assignment it produced is
+    the merge act's own output, so the verdict that cannot read
+    the epoch can never certify it.
     """
     if cs.base_ref is None or cs.derivation == "pooled" or cs.migrated:
+        return None
+    if cs.derivation == "weekly" and cs.epoch is None:
+        # No epoch to recompute against: the verdict stands
+        # down, as the re-form's does — the gather's own epoch
+        # problem names the broken declaration, and the
+        # standing refusals speak for the set.
         return None
     if cs.other_paths or not cs.removed:
         return None
@@ -79,7 +94,10 @@ def _pool_assignment_verdict(cs: ChangeSet) -> Verdict | None:
         (entry for entry in cs.base_pending if entry.unlabelled),
         key=lambda entry: entry.name,
     )
-    plan = plan_landing(cs.base, cs.base_pending, pool, mode=cs.derivation)
+    plan = plan_landing(
+        cs.base, cs.base_pending, pool, mode=cs.derivation,
+        epoch=cs.epoch, today=cs.today,
+    )
     problems.extend(plan.problems)
     expected: set[tuple[str, str]] = set()
     for step in plan.steps:
