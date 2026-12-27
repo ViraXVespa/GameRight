@@ -63,8 +63,8 @@ resource's guard). The journal carriage that once carried
 the lifecycle into a journal — stamped on the job's record
 when it failed — is retired (GR #2212, 2026-12-27), with
 the monitor's fold over the journal's events
-(`gameright.signal.resourcemonitor`, `gameright signal
-queue-monitor`): the queue's reads stand on its own
+(`gameright.signal.resourcemonitor`, the queue-monitor
+command): the queue's reads stand on its own
 records, through `queue-status` and the runner's status
 face. The commands stand in the signal group:
 `queue-resources`, `queue-submit`, `queue-status`, `queue-wait`,

@@ -24,8 +24,11 @@ never edited.
 
 ## What ships here
 
-- **The event journal** (`gameright.signal.journal`) — append-only,
-  hash-chained, in the §3.6 envelope (`gameright.signal.envelope`).
+- **The event journal's remains** (`gameright.signal.journal`) —
+  the reference classifier alone: the append-only stores stand
+  archived, their opens and the journal read path retired
+  (GR #2212); the domain layer is the system's store. The
+  §3.6 envelope stands in `gameright.signal.envelope`.
 - **The four conventions** (`gameright.signal.conventions`) — the
   protocol the signals run on, carried on the issues themselves:
   claim records with declared expectations (§4.1), successor
@@ -44,10 +47,6 @@ never edited.
   divergence, flags proof-less closures and stale faces, verifies
   aggregate claims against the board, and runs the lost-waits
   census as its standing measurement.
-- **The measures** (`gameright.signal.metrics`) — the
-  instrumentation the efficiency benchmark will read, shipped with
-  the core rather than bolted on later: movement latency, lost
-  waits, signal coverage, coordination cost per landing.
 - **Setup** (`gameright signal setup`, and the Setup section below)
   — the shipped setup surface: the system stands up from this
   package's own routes alone.
@@ -63,7 +62,9 @@ setup refuses the declaration otherwise), then the operator's
 the initialization, then `signal serve`, which runs the domain
 serve. The steps below, and the printed steps they repeat, are
 the journal form — the prior generation, standing whole for the
-deployments that have not cut over.
+deployments that have not cut over. (The journal form's read
+path is retired, GR #2212: no command reads a journal, and the
+steps below stand as that generation's record.)
 
 The system stands up from this package's own routes alone — no
 house knowledge, no chat context. (`gameright signal setup` with
@@ -134,11 +135,11 @@ time), `provenance` (default: `reported`), `summary`, `repo`,
 `refs`, `source_hash`. The server stamps `ingress` from the
 token. Surfaces share it and name themselves with `--desk` and `--worker`.
 
-**4. Read the journal back.** CLI: `gameright signal tail
---deployment <deployment-dir>`. HTTP (what live pages fetch):
-`GET /tail?from=<seq>` with the deployment's one publish token;
-the reply carries the events plus the journal's latest seq, so
-a reader polls incrementally. `gameright signal token issue`
+**4. Read it back.** The domain serve's state answer:
+`GET /state?initial=1` on the deployment's endpoint — the
+record the page reads, seen whole. (The journal form's read
+command stood here in that generation; the journal read path
+is retired, GR #2212.) `gameright signal token issue`
 refuses: one token per deployment (`list` / `revoke` remain).
 
 **5. Webhooks — only for live GitHub intake.** Register a webhook
@@ -168,8 +169,9 @@ hash chain safely across processes, grows with the file and is
 already ~46× slower at the median and ~540× at p95 at only 5,000
 events — and its tail reads (the router's steady diet) are ~10×
 faster. JSONL remains the journal's export and interchange form
-(`gameright signal tail` reads either store; the JSONL store class
-ships for deployments that want a text file and accept its append
+(the tail command that read either store is retired with the
+journal read path, GR #2212; the JSONL store class shipped for
+deployments that wanted a text file and accepted its append
 curve).
 
 **Publish-endpoint authentication: one bearer token per

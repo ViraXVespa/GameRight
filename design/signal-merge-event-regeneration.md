@@ -28,7 +28,7 @@ trigger: programmatic signal events regenerate the
 generative files whenever a PR merges into a configured
 target branch.
 
-The trigger (`gameright signal merge-regen`,
+The trigger (the merge-regen command,
 `mergeregen/`) is a chain consumer in the one-shot
 form the figure reconciliation pass set: a run reads the
 journal forward from its cursor for `pr.merged` events
