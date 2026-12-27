@@ -149,7 +149,10 @@ def _matview(name: str, source: str, key: str) -> str:
 #: the workers panel's source becomes the current-set
 #: view, and the issues view gains the holder's desk
 #: column at its end, so the issues panel re-states
-#: with it. A materialized view stands as first built
+#: with it. GR #2184 changes one more: the wake
+#: entries view gains the derived consumer column at
+#: its end, so the wake entries panel re-states with
+#: it. A materialized view stands as first built
 #: — it has no OR REPLACE form, and a refresh
 #: recomputes its own stored query — so a build that
 #: changes a panel view's shape re-states that
@@ -165,6 +168,7 @@ def _matview(name: str, source: str, key: str) -> str:
 _RESTATE_PANELS: tuple[str, ...] = (
     "presentation_workers",
     "presentation_issues",
+    "presentation_wake_entries",
     "presentation_state",
 )
 

@@ -294,7 +294,11 @@ WHERE so.state <> 'finished'
         # A twelfth branch (GR #2134): a wake entry
         # undisposed past its hour stands as
         # wake-undisposed, its ground naming its kind,
-        # subject, and age. The responses the kinds
+        # subject, and age. The retired record classes
+        # (GR #2184 — seat-unrefilled, claim-refused)
+        # stand outside the branch: their rows are
+        # records, complete as written, and do not age
+        # into a consumer's picture. The responses the kinds
         # carry (GR #2046, stated per kind in the
         # noticing's design record): the pass fires
         # heavy-job-overrun, census-disagreement,
