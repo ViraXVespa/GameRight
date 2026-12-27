@@ -43,7 +43,22 @@ class WakeDischargeWrites:
         A grouping already standing an undisposed
         discharge wake for this blocker lands no
         second: the discharge is one fact, however
-        many writes carry it."""
+        many writes carry it.
+
+        The discharge also closes the beginning's own
+        record (GR #2134): the wait a blocked-by
+        beginning's wake announced ends at this
+        discharge, and the discharge is its consuming
+        act — the beginning's undisposed blocker-card
+        rows for the relation this write ends are
+        disposed here, in this transaction, acted,
+        whether or not a staged grouping stands behind
+        the member. The grouping wake below is a
+        different row with a different consumer (the
+        draw); the beginning's row ends here."""
+        writes = self._dispose_beginning_wakes(
+            blocker_id, blocker_ref, how=how,
+            member_ids=member_ids)
         rows = self.db.execute(
             "SELECT m.id, u.id"
             " FROM issues m"
@@ -57,7 +72,7 @@ class WakeDischargeWrites:
             wanted = {int(m) for m in member_ids}
             rows = [row for row in rows if int(row[0]) in wanted]
         if not rows:
-            return []
+            return writes
         by_umbrella: dict[int, list[int]] = {}
         for member_id, umbrella_id in rows:
             by_umbrella.setdefault(int(umbrella_id), []).append(
@@ -76,7 +91,6 @@ class WakeDischargeWrites:
                 (sorted(involved),),
             ).fetchall()
         }
-        writes = []
         for umbrella_id, members in sorted(by_umbrella.items()):
             umbrella_ref = refs_by_id[umbrella_id]
             member_refs = [refs_by_id[m] for m in members]
@@ -124,3 +138,48 @@ class WakeDischargeWrites:
             self._note_wake(wake_id, umbrella_ref)
             writes.append("wake.grouping-discharged")
         return writes
+
+    def _dispose_beginning_wakes(self, blocker_id, blocker_ref, *,
+                                 how, member_ids=None):
+        """The beginning's disposal (GR #2134): every
+        undisposed blocker-card row the blocked-by
+        beginning wrote for the relation this discharge
+        ends, disposed in this write's transaction —
+        acted, its reason the discharge itself. The
+        members are the discharge's own set: the named
+        member on a relation's removal, every card
+        standing blocked by the blocker on its close.
+        The beginning's rows are known by their surface
+        (the issue_dependencies entry) — a priority
+        entry's blocker-card row on the same card is a
+        different wake with a different consumer (main's
+        retriage) and stands untouched here."""
+        if member_ids is not None:
+            members = [int(m) for m in member_ids]
+        else:
+            members = [int(row[0]) for row in self.db.execute(
+                "SELECT id FROM issues WHERE blocked_by = %s",
+                (blocker_id,),
+            ).fetchall()]
+        if not members:
+            return []
+        rows = self.db.execute(
+            "SELECT id FROM wake_entries"
+            " WHERE kind = %s AND disposition IS NULL"
+            " AND issue_id = ANY(%s)"
+            " AND refs->>'surface' ="
+            " 'github issue_dependencies blocked_by_added'"
+            " ORDER BY id",
+            (domainwake.KIND_BLOCKER_CARD, members),
+        ).fetchall()
+        if not rows:
+            return []
+        ending = ("closed" if how == "blocker-closed"
+                  else "was removed")
+        reason = (f"the wait it announced ended: {blocker_ref} "
+                  f"{ending} — the discharge is the consuming "
+                  "act (GR #2134)")
+        for row in rows:
+            domainwake.dispose_wake_in(
+                self.db, int(row[0]), "acted", reason=reason)
+        return ["wake.blocker-card.disposed"]

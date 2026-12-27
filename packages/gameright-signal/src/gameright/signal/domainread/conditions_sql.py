@@ -233,4 +233,21 @@ JOIN standing_surface_observations so ON so.worker = w.name
 WHERE w.standing = 'open' AND so.state = 'finished'"""
 
 
-_CONDITIONS_VIEW = _CONDITIONS_VIEW_0 + _CONDITIONS_VIEW_1 + _CONDITIONS_VIEW_2 + "\nUNION ALL\n" + _STALE_COURSE_BRANCH
+_CONDITIONS_VIEW_3 = """SELECT 'wake-undisposed', 'wake_entries', e.id,
+       e.kind || ' wake #' || e.id::text,
+       'the ' || e.kind || ' wake — ' || e.subject ||
+       ' — entered ' || e.entered_at::text ||
+       ' and stands undisposed ' ||
+       (floor(extract(epoch FROM (clock_timestamp()
+           - e.entered_at)) / 60)::int)::text ||
+       ' minutes past its entry, beyond the hour a wake'
+       ' stands unclaimed before it names itself; no'
+       ' consumer has claimed it (GR #2134)',
+       e.entered_at
+FROM wake_entries e
+WHERE e.disposition IS NULL
+  AND e.entered_at < clock_timestamp() - interval '1 hour'
+"""
+
+
+_CONDITIONS_VIEW = _CONDITIONS_VIEW_0 + _CONDITIONS_VIEW_1 + _CONDITIONS_VIEW_2 + "\nUNION ALL\n" + _STALE_COURSE_BRANCH + "\nUNION ALL\n" + _CONDITIONS_VIEW_3

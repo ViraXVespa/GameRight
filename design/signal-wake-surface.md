@@ -38,3 +38,21 @@ acted or named as no-act with its reason
 the `wake_entries` panel and a member of the composed
 document, standing open until their disposition
 lands.
+
+Two completions close the lifecycle (GR #2134). A
+blocked-by beginning's wake is consumed by its own
+cycle's end: the discharge — the relation removed,
+or the blocking card closed — disposes the
+beginning's row in the discharge write's own
+transaction, acted, its reason the discharge itself,
+whether or not a staged grouping stands behind the
+member; the grouping's discharge wake is a different
+row, consumed by the draw. And an entry no consumer
+claims ages into a standing condition rather than
+silence: past one hour undisposed it stands in
+`standing_conditions` as a `wake-undisposed`
+instance, its ground naming its kind, subject, and
+age — pictured, not fired, deliberately: firing it
+would write a wake about a wake, itself undisposed
+in the same table. The naming is the view; the
+disposal remains the consuming act's.
