@@ -304,7 +304,11 @@ WHERE so.state <> 'finished'
         # naming a divergence, not a death) — keyed on
         # the observed feed joined to the course, where
         # the set's other worker conditions key on the
-        # reported row. The responses the kinds
+        # reported row. The retired record classes
+        # (GR #2184 — seat-unrefilled, claim-refused)
+        # stand outside the branch: their rows are
+        # records, complete as written, and do not age
+        # into a consumer's picture. The responses the kinds
         # carry (GR #2046, stated per kind in the
         # noticing's design record): the pass fires
         # heavy-job-overrun, census-disagreement,

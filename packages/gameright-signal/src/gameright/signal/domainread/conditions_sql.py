@@ -248,6 +248,7 @@ _CONDITIONS_VIEW_3 = """SELECT 'wake-undisposed', 'wake_entries', e.id,
        e.entered_at
 FROM wake_entries e
 WHERE e.disposition IS NULL
+  AND e.kind NOT IN ('seat-unrefilled', 'claim-refused')
   AND e.entered_at < clock_timestamp() - interval '1 hour'
 """
 

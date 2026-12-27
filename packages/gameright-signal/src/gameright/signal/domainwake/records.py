@@ -78,6 +78,22 @@ DISPOSITIONS = ("acted", "no-act")
 PRIORITY_LABELS = ("priority:high", "priority:critical")
 
 
+#: The outside surfaces of record, as branch
+#: namespaces (GR #2184): the surfaces that have
+#: stood outside the house's seats while working
+#: under the house's shared account login — the
+#: Grok Build session's ``grok/`` (GR #1855's
+#: standing instance) and the restoration's
+#: ``bot/``. The outside-pr judgment reads the
+#: author as a fact beside the branch: a foreign
+#: login is outside whatever its branch says, and
+#: these namespaces are how the delivery states an
+#: outside surface working under the shared login.
+#: A surface with its own login needs no namespace
+#: here — the author fact carries it.
+OUTSIDE_BRANCH_NAMESPACES = ("grok/", "bot/")
+
+
 class WakeRefusal(ValueError):
     """A wake act that cannot stand, in plain words:
     a disposition over a row that stands disposed
