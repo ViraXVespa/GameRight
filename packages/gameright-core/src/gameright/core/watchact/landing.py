@@ -1,21 +1,37 @@
 from __future__ import annotations
 
-"""The standing landing act (issue #2188): a
-critical-marked pull request standing settled green
-lands as a standing act — the emergency course's
-missing leg.
+"""The standing landing act (issue #2188): a pull
+request standing settled green lands as a standing
+act — every PR, as machinery.
+
+The build opened on the emergency lane: a
+critical-marked PR standing settled green waited on
+a hand — PR #2187 stood fully green and clean for an
+hour and landed only when the Author's prod put
+main's hand in the path. The Author widened it on
+the build's own PR (2026-12-27, verbatim: "Why don't
+all PRs resolve as machinery?"): the mark's case
+stands as the first application and its specimen,
+and the default is the general form — every
+settled-green PR lands as machinery, and hands enter
+only on the exceptions machinery cannot perform (a
+conflict needing judgment, a red needing a cure),
+each itself a build's act, not a landing's. The
+closest existing art was read firsthand before the
+build and stands refused on its facts: GitHub
+auto-merge (``allow_auto_merge`` reads false on this
+repo) lands any armed PR, reads no cure standing,
+and its arming is a hand act on every PR — the hand
+the machinery exists to remove, kept.
 
 The watcher's standing boundary holds: the verdict
 core surfaces and never merges, the landing queue
 (issue #745) states an order and lands nothing, the
 reconcile course (issue #1929) carries a PR to green
 and never lands the PR it serves. What none of them
-holds is the landing itself, so a green emergency PR
-waited on a hand — PR #2187 stood fully green and
-clean and landed only when the Author's prod put
-main's hand in the path. This act is that leg: the
-watcher's hands beside the reconcile act, judging one
-PR and, on a whole pass, landing it.
+holds is the landing itself. This act is that leg:
+the watcher's hands beside the reconcile act,
+judging one PR and, on a whole pass, landing it.
 
 The judgment, every leg read from the board at act
 time (the course's posture — the board is the act's
@@ -23,12 +39,6 @@ only eye):
 
 - **Open and standing.** The PR stands open and is
   not a draft.
-- **The mark.** A card the PR names carries the
-  emergency mark: the body's ``Refs``/``Closes`` lines
-  name its cards (the house PR form), and any named
-  card standing open with ``priority:critical`` marks
-  the PR — or the PR carries ``priority:critical``
-  itself.
 - **Settled green.** The head's check runs settle
   green under the verdict core, and every required
   context in the base branch's protection — read live
@@ -47,19 +57,27 @@ only eye):
   a cure this act can read; the design record states
   that limit rather than pretending past it.
 
+The emergency mark is read for the record, not as a
+gate: a card the PR names on its ``Refs``/``Closes``
+lines standing open with ``priority:critical`` — or
+the PR carrying ``priority:critical`` itself — names
+the landing's emergency form on its face, and the
+emergency lane's transfer stands on that form. An
+unmarked landing carries the act's ordinary
+statement.
+
 On a whole pass the act posts its statement on the
-PR's face — the mark's card, the head, the judged
-contexts with their conclusions, the mergeable read
-— and merges by merge commit through the caller's
-GitHub access, naming the judged head so a head that
-moved under the act refuses the merge itself. A
-refusal on a marked PR is posted with its ground,
-once per head; a wait (unsettled, mergeable unread,
-a draft) posts nothing. An unmarked PR's stand-down
-is silent on the face and named only in the outcome:
-this act has nothing to say to a PR outside the
-emergency lane. The act is idempotent per head — its
-own standing statement for a head is read before any
+PR's face — the head, the judged contexts with their
+conclusions, the mergeable read, the mark where one
+stands — and merges by merge commit through the
+caller's GitHub access, naming the judged head so a
+head that moved under the act refuses the merge
+itself. A refusal is posted with its ground, once
+per head: the refusal is the exception's signal, the
+point where a hand is genuinely needed. A wait
+(unsettled, mergeable unread, a draft) posts
+nothing. The act is idempotent per head — its own
+standing statement for a head is read before any
 second act over that head.
 
 The crank is the domain layer's LandingConsumer
@@ -156,8 +174,6 @@ def judge_landing(facts: dict) -> dict:
                 mark_card = number
                 legs["mark"] = f"GR #{number} carries the mark"
                 break
-    if mark_card is None:
-        return fail("unmarked")
     runs = facts.get("runs") or []
     verdict = watchverdict.verdict_for_runs(runs)
     if not verdict["settled"]:
@@ -207,16 +223,22 @@ def judge_landing(facts: dict) -> dict:
 
 def statement(facts: dict, outcome: dict) -> str:
     """The act's statement on the PR's face, posted in
-    the same act as the merge: the mark, the judged
-    head, the settled-green evidence, the mergeable
-    read — the landing readable from the record."""
+    the same act as the merge: the judged head, the
+    settled-green evidence, the mergeable read, the
+    mark where one stands — the landing readable from
+    the record. A marked landing carries the emergency
+    form; an unmarked one the act's ordinary form."""
     legs = outcome["legs"]
-    return "\n".join([
+    lines = [
         f"**{STATEMENT_HEAD} — head {facts.get('head_sha', '')}.**",
         "",
-        f"- the mark: GR #{outcome['mark_card']} carries "
-        f"`{MARK_LABEL}` standing open — this PR stands in the "
-        "emergency lane",
+    ]
+    if outcome["mark_card"] is not None:
+        lines.append(
+            f"- the mark: GR #{outcome['mark_card']} carries "
+            f"`{MARK_LABEL}` standing open — this PR stands in "
+            "the emergency lane")
+    lines += [
         f"- settled green: the head's whole settled set stands "
         f"green ({legs.get('runs', 0)} runs); the base protection's "
         "required contexts stand green among them: "
@@ -226,15 +248,19 @@ def statement(facts: dict, outcome: dict) -> str:
         "a change request; neither of the sweep's labels stands "
         "on the PR",
         "",
-        "The lane lands this PR as a standing act in the same "
-        "act as this statement — no desk's or main's hand in the "
-        "path (GR #2188).",
-    ])
+        "Landed as a standing act in the same act as this "
+        "statement — every settled-green PR resolves as "
+        "machinery, and no desk's or main's hand stands in "
+        "the path (GR #2188).",
+    ]
+    return "\n".join(lines)
 
 
 def refusal(facts: dict, outcome: dict) -> str:
-    """The refusal's statement on a marked PR's face:
-    the ground that held, stated once per head."""
+    """The refusal's statement on the PR's face: the
+    ground that held, stated once per head — the
+    exception's signal, the point where a hand is
+    genuinely needed."""
     legs = outcome["legs"]
     ground = {
         "red": "the head stands settled red — failing: "
@@ -258,15 +284,24 @@ def refusal(facts: dict, outcome: dict) -> str:
                       f"({legs.get('label')}) stands on the PR — "
                       "a cure stands outstanding",
     }.get(outcome["reason"], outcome["reason"])
-    return "\n".join([
+    lines = [
         f"**{STATEMENT_HEAD} — head {facts.get('head_sha', '')}: "
         "the act refuses.**",
         "",
-        f"- the mark: GR #{outcome['mark_card']} carries "
-        f"`{MARK_LABEL}` standing open — this PR stands in the "
-        "emergency lane, and the lane's refusal stands on its face",
+    ]
+    if outcome["mark_card"] is not None:
+        lines.append(
+            f"- the mark: GR #{outcome['mark_card']} carries "
+            f"`{MARK_LABEL}` standing open — this PR stands in "
+            "the emergency lane, and its refusal stands on its "
+            "face")
+    lines += [
         f"- the ground: {ground}",
         "",
-        "The PR stands unlanded. The refusal is stated once per "
-        "head; a moved head is judged fresh (GR #2188).",
-    ])
+        "The PR stands unlanded — this is an exception, the "
+        "point where a hand is genuinely needed, and the cure "
+        "is a build's act, not a landing's. The refusal is "
+        "stated once per head; a moved head is judged fresh "
+        "(GR #2188).",
+    ]
+    return "\n".join(lines)

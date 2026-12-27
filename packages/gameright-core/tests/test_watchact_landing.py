@@ -1,5 +1,9 @@
 from __future__ import annotations
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 
 from gameright.core.watchact import landing, landingact
 
@@ -90,17 +94,26 @@ class JudgeTests(unittest.TestCase):
         self.assertTrue(outcome["land"])
         self.assertEqual(outcome["mark_card"], 2200)
 
-    def test_an_unmarked_pr_stands_down(self):
+    def test_an_unmarked_pr_lands_in_the_general_form(self):
+        # The widening (the Author, on PR #2197): every
+        # settled-green PR resolves as machinery — the
+        # mark names the emergency form, it does not
+        # gate the landing.
         outcome = landing.judge_landing(_facts(
             cards={2188: {"state": "open",
                           "labels": ["priority:high"]}}))
-        self.assertEqual(outcome["reason"], "unmarked")
+        self.assertTrue(outcome["land"])
+        self.assertIsNone(outcome["mark_card"])
 
     def test_a_closed_cards_mark_does_not_stand(self):
+        # The closed card's mark does not stand as a
+        # mark — and the landing proceeds anyway, in
+        # the ordinary form.
         outcome = landing.judge_landing(_facts(
             cards={2188: {"state": "closed",
                           "labels": ["priority:critical"]}}))
-        self.assertEqual(outcome["reason"], "unmarked")
+        self.assertTrue(outcome["land"])
+        self.assertIsNone(outcome["mark_card"])
 
     def test_unsettled_checks_wait(self):
         outcome = landing.judge_landing(_facts(
@@ -250,15 +263,38 @@ class ActTests(unittest.TestCase):
         self.assertEqual(calls["records"], [])
         self.assertEqual(events, [])
 
-    def test_an_unmarked_stand_down_is_silent(self):
+    def test_an_unmarked_pr_lands_with_the_ordinary_statement(self):
         facts = _facts(cards={2188: {"state": "open", "labels": []}})
         calls, board, record, merge, face = self._seams(facts)
         events, outcome = landingact.run_land(
             {}, self._entry(), board=board, record=record,
             merge=merge, face=face)
-        self.assertEqual(outcome["reason"], "unmarked")
-        self.assertEqual(calls["records"], [])
-        self.assertEqual(events, [])
+        self.assertTrue(outcome["acted"])
+        self.assertEqual(len(calls["merges"]), 1)
+        self.assertEqual(len(calls["records"]), 1)
+        self.assertIn("Standing landing act",
+                      calls["records"][0])
+        self.assertNotIn("the mark:", calls["records"][0])
+        self.assertIn("every settled-green PR resolves as "
+                      "machinery", calls["records"][0])
+
+    def test_an_unmarked_refusal_stands_on_the_face(self):
+        # The refusal is the exception's signal under
+        # the general form too: an unmarked red PR's
+        # ground is stated once per head.
+        facts = _facts(
+            cards={2188: {"state": "open", "labels": []}},
+            runs=[_run("tests", conclusion="failure"),
+                  _run("prove"), _run("changelog-entry")])
+        calls, board, record, merge, face = self._seams(facts)
+        events, outcome = landingact.run_land(
+            {}, self._entry(), board=board, record=record,
+            merge=merge, face=face)
+        self.assertEqual(outcome["reason"], "red")
+        self.assertEqual(len(calls["records"]), 1)
+        self.assertIn("the act refuses", calls["records"][0])
+        self.assertEqual(events[0]["transition"],
+                         "standing-landing-refused")
 
     def test_a_refused_merge_stands_on_the_face(self):
         calls, board, record, merge, face = self._seams(
@@ -279,6 +315,69 @@ class ActTests(unittest.TestCase):
             merge=lambda *a: (True, "m"), face=lambda *a: [])
         self.assertEqual(outcome["reason"], "board-unreadable")
         self.assertEqual(events, [])
+
+
+class LandCommandTests(unittest.TestCase):
+    """The "watch land" command itself: the registry
+    handler — an unregistered PR registered under the
+    act's own destination in the act, the act run
+    through its seams, the verdict and fields the
+    registry carries out."""
+
+    def _ctx(self, tmp):
+        lines = []
+
+        class Out:
+            def line(self, text):
+                lines.append(text)
+
+        args = SimpleNamespace(
+            repo="ViraXVespa/GameRight", pr=2200,
+            state=str(Path(tmp) / "watch.json"), sink="")
+        ctx = SimpleNamespace(args=args, out=Out())
+        return ctx, lines
+
+    def _drive(self, facts):
+        original = landingact.run_land
+
+        def run(state, entry):
+            return original(
+                state, entry,
+                board=lambda repo, pr: facts,
+                record=lambda repo, pr, text: True,
+                merge=lambda repo, pr, sha: (True, "m1"),
+                face=lambda repo, pr: [])
+
+        landingact.run_land = run
+        self.addCleanup(
+            setattr, landingact, "run_land", original)
+
+    def test_the_command_lands_a_marked_green_pr(self):
+        self._drive(_facts())
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx, lines = self._ctx(tmp)
+            status, fields = landingact.land_command(ctx)
+            self.assertEqual(status, "PASS")
+            self.assertTrue(fields["acted"])
+            self.assertEqual(fields["merge_sha"], "m1")
+            self.assertEqual(fields["registered"], "watch-land")
+            self.assertIn("landed as a standing act", lines[0])
+            state = json.loads(
+                Path(ctx.args.state).read_text())
+            self.assertEqual(
+                state["registrations"][0]["destination"],
+                "watch-land")
+
+    def test_the_command_stands_down_on_a_wait(self):
+        self._drive(_facts(
+            runs=[_run("tests", status="queued",
+                       conclusion=None)]))
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx, lines = self._ctx(tmp)
+            status, fields = landingact.land_command(ctx)
+            self.assertEqual(status, "PASS")
+            self.assertFalse(fields["acted"])
+            self.assertEqual(fields["reason"], "unsettled")
 
 
 if __name__ == "__main__":

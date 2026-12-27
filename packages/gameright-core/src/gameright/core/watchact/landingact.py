@@ -2,11 +2,11 @@ from __future__ import annotations
 
 """The standing landing act and its command (issue
 #2188): the judgment in :mod:`.landing` performed —
-the statement and the merge in one act, a marked
-refusal stated on the PR's face, an unmarked PR's
-stand-down named only in the outcome. The seams (the
-board, the record, the merge, the face read) inject
-for the suite's proof, as the reconcile act's do.
+the statement and the merge in one act, a refusal
+stated on the PR's face as the exception's signal.
+The seams (the board, the record, the merge, the
+face read) inject for the suite's proof, as the
+reconcile act's do.
 """
 from pathlib import Path
 
@@ -27,8 +27,8 @@ def run_land(state, entry, *, board=default_board,
     """Run the landing act for one PR. Returns
     (events, outcome): the outcome names ``acted``
     and the reason; the events carry the one
-    standing-landing event on an act or a marked
-    refusal, for the caller's sink."""
+    standing-landing event on an act or a refusal,
+    for the caller's sink."""
     if record is None:
         record = default_record
     if merge is None:
@@ -65,7 +65,7 @@ def run_land(state, entry, *, board=default_board,
                 "",
                 f"- the ground: {detail}",
                 "",
-                "The PR stands unlanded; the lane re-judges "
+                "The PR stands unlanded; the act re-judges "
                 "on the next movement (GR #2188).",
             ]))
             return [], {**outcome, "acted": False,
@@ -80,8 +80,7 @@ def run_land(state, entry, *, board=default_board,
             "destination": entry.get("destination"),
         })
         return events, outcome
-    if outcome["mark_card"] is not None and \
-            outcome["reason"] not in _WAITS:
+    if outcome["reason"] not in _WAITS:
         posted = bool(record(repo, pr, refusal(facts, outcome)))
         outcome = {**outcome, "acted": False, "recorded": posted}
         events.append({
@@ -96,14 +95,12 @@ def run_land(state, entry, *, board=default_board,
 
 def land_command(ctx) -> tuple[str, dict]:
     """Handler for ``gameright watch land``: judge one
-    PR and, where it stands critical-marked and
-    settled green, land it as a standing act — the
-    statement and the merge in the same act, the
-    refusal of a marked PR stated on its face, an
-    unmarked PR's stand-down named only here. An
-    unregistered PR is registered in the act under
-    the act's own destination (``watch unregister``
-    reverses it)."""
+    PR and, where it stands settled green, land it as
+    a standing act — the statement and the merge in
+    the same act, a refusal stated on its face as the
+    exception's signal. An unregistered PR is
+    registered in the act under the act's own
+    destination (``watch unregister`` reverses it)."""
     repo, pr, problem = watch._repo_pr(ctx)
     if problem:
         return watch._refusal(
@@ -132,11 +129,13 @@ def land_command(ctx) -> tuple[str, dict]:
         fields["registered"] = "watch-land"
     head = f"watch land: {repo} #{pr}"
     if outcome.get("acted"):
+        mark = outcome.get("mark_card")
+        form = (f" for critical-marked GR #{mark}"
+                if mark is not None else "")
         ctx.out.line(
             f"{head} — landed as a standing act at "
-            f"{outcome.get('merge_sha', '')} for critical-marked "
-            f"GR #{outcome.get('mark_card')}; the statement "
-            "stands on the PR's face.")
+            f"{outcome.get('merge_sha', '')}{form}; the "
+            "statement stands on the PR's face.")
         fields["merge_sha"] = outcome.get("merge_sha", "")
         return "PASS", fields
     reason = outcome.get("reason", "")
@@ -147,9 +146,9 @@ def land_command(ctx) -> tuple[str, dict]:
         return "FAIL", fields
     if reason == "merge-refused":
         ctx.out.line(
-            f"{head} — judged settled green and marked, but the "
-            f"merge refused: {outcome.get('error', '')}. The "
-            "refusal stands on the PR's face.")
+            f"{head} — judged settled green, but the merge "
+            f"refused: {outcome.get('error', '')}. The refusal "
+            "stands on the PR's face.")
         return "FAIL", fields
     ctx.out.line(
         f"{head} — stood down ({reason}); no hand was needed "

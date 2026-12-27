@@ -6,8 +6,10 @@ landing act's crank, in the CourseConsumer's form.
 The act itself — `gameright watch land`, the
 watcher's hands in `gameright.core.watchact` — judges
 one PR from its board and lands it where it stands
-critical-marked and settled green. This consumer is
-only its crank: it stands on the domain channel (a
+settled green (the general form, widened on the
+Author's word from the emergency lane's first
+application). This consumer is only its crank: it
+stands on the domain channel (a
 check write moves a pull request row and fires its
 notice there) and the wake channel, and on a wake it
 re-reads the standing open pull request rows whole —

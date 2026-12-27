@@ -140,7 +140,9 @@ cutover's act), and GR #1730's ingress route, which
 stages from this build and the write side.
 
 The landing consumer (GR #2188) is the CourseConsumer's
-form turned on the emergency lane's last hand act. It
+form turned on the landing's last hand act — the
+emergency lane's first, and, on the Author's widening
+of the build, every PR's. It
 stands on the domain channel and the wake channel, and
 on a wake it re-reads the standing open pull request
 rows whole — the rows are the ground, as the disposal
@@ -166,7 +168,7 @@ the act's board read is the proof, and the merge is
 the act's, never the consumer's. Its limit is the
 layer's: the pull request rows carry no link to the
 card a PR serves during flight, so the emergency mark
-is judged by the act from the board (the PR's named
+is read by the act from the board (the PR's named
 cards and their labels), not from layer state — the
-layer gates on green alone, and an unmarked green PR
-costs the act one board read and a silent stand-down.
+layer gates on green alone, and the act's board read
+carries the rest of the judgment whole.
