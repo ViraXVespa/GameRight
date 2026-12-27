@@ -148,8 +148,75 @@ def run_emit(args) -> Found:
     lines = [f"emitted {kind}: {worker_id} ({worker.issue_ref}) -> {target}"]
     if door_note:
         lines.append(door_note)
+    fields = {"ok": True, "kind": kind, "worker": worker_id,
+              "file": str(target), "door": door}
+    course = str(getattr(args, "course", "") or "")
+    if kind == "started" and course:
+        tree, refusal = _dispatch_tree(args, course, worker_id, now)
+        if refusal is not None:
+            lines.append(refusal)
+            return Found(
+                lines=lines, status="FAIL",
+                fields={**fields, "ok": False,
+                        "reason": "dispatch tree refused",
+                        "course": course})
+        lines.append(
+            f"dispatch tree: {tree['path']} on {tree['branch']} "
+            f"({'created' if tree['created'] else 'standing, read back'})"
+            f" — the queue row records the take")
+        fields = {**fields, "course": course,
+                  "tree": tree["path"], "branch": tree["branch"],
+                  "created": tree["created"]}
     return Found(
         lines=lines,
-        status="PASS", fields={"ok": True, "kind": kind, "worker": worker_id,
-                                "file": str(target), "door": door},
+        status="PASS", fields=fields,
     )
+
+
+def _dispatch_tree(args, course: str, worker_id: str,
+                   now: float) -> tuple[dict | None, str | None]:
+    """The dispatch emission's tree leg (GR #2246):
+    the course's branch and tree, born in the act,
+    the queue row recording the take. Returns
+    (standing, None) or (None, the refusal's line).
+    The DSN's value is never printed."""
+    from ..domaininit import names_domain_database
+    from ..domaindispatch import (
+        DispatchRefusal, create_course_tree, dispatch_dsn,
+    )
+
+    repo = str(getattr(args, "repo", "") or "")
+    if not repo:
+        issue = str(getattr(args, "issue", "") or "")
+        repo = issue.partition("#")[0]
+    if not repo:
+        return None, (
+            "refused: the dispatch names its repo "
+            "(--repo, or an issue ref that carries it) "
+            "— a course's tree is born in its repo's clone")
+    dsn = dispatch_dsn(str(getattr(args, "deployment", "") or ""))
+    if not dsn or not names_domain_database(dsn):
+        return None, (
+            "refused: the dispatch tree stands on the "
+            "domain layer's PostgreSQL: name its DSN (a "
+            "deployment declaring the domain layer, or "
+            "the GAMERIGHT_DOMAIN_DSN environment "
+            "variable)")
+    try:
+        import psycopg
+    except ImportError:
+        return None, (
+            "refused: psycopg is not installed — the "
+            "postgres extra is the cure "
+            "(gameright-signal[postgres])")
+    db = psycopg.connect(dsn)
+    try:
+        tree = create_course_tree(
+            db, repo=repo, course=course,
+            worker=worker_id, at=now)
+    except DispatchRefusal as refusal:
+        db.rollback()
+        return None, f"refused: {refusal}"
+    finally:
+        db.close()
+    return tree, None

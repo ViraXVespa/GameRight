@@ -1,3 +1,1 @@
-{
-  "produces": "The worktree assignment pool's one act (issue #1731): prepare stands a repo's pool of prepared worktrees at its configured size, each clean at origin/main and verified; assign hands a free tree to a seating worker on the seat's own branch under a lease; release returns it by the reset act; cycle reaps the expired leases and stands the pool back up; list reads the pool's standing state off the journal's derivation \u2014 every act journaled, and a tree whose reset cannot be verified quarantined, never handed out on a hope."
-}
+{"produces":"The worktree queue's standing rows, read off the domain layer: each standing tree with its state and, where a take stands, its holding worker and Job. The pool's fill retired at issue #2246 — no prepared tenancy stands; a course's branch and tree are born at its dispatch (signal emit, started, naming the course), and the queue records the take."}

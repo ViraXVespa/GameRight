@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: changed
+
+Worktrees are born at dispatch, and the generic worktree pool retires (issue #2246, stoppage step 4). A started emission naming a course (`gameright signal emit started --course <course>`) now creates the course's branch (`seat/<course>`) and tree (`worktrees/<repo>/<course>`) from `origin/main` in the act — verified standing on its branch, clean — and writes the take to the domain layer's `worktree_queue` through the write side's bridge, so a seat never runs a raw worktree creation again. The generic pool (GR #1731/#1958) — prepared `pool-<n>` tenancy filled by `signal worktrees prepare|release|cycle` on a deployment runner's interval — is retired whole: GR #2137's charged reads found it filled once at its stand-up and taken zero times in the eight hours after, because the house's work binds to course-named trees and no act made a prepared tree a course's tree. `signal worktrees` keeps only its list, the queue's standing read; the retired acts refuse by name; `domainpool` keeps only the queue read the list stands on.

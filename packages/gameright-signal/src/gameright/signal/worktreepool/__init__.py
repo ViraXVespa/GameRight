@@ -2,11 +2,15 @@
 against GR #1506): prepared worktrees assigned to seats
 as the system's own act. This module carries the
 pool's substrate and its journal derivation; the
-pool's acts — prepare, release, cycle — stand on the
-domain layer now (``domainpool``, GR #1958, the
-re-homing GR #1506's closing record named), and the
-journal actor that ran them here retired in that
-crossing.
+pool's acts — prepare, release, cycle — stood on the
+domain layer (``domainpool``, GR #1958, the re-homing
+GR #1506's closing record named) until the generic
+pool retired at GR #2246: nobody took the prepared
+trees, and a course's branch and tree are now born at
+its dispatch (``domaindispatch``), running on this
+substrate, the take written through the same bridge.
+The journal actor that ran the acts here retired in
+the #1958 crossing.
 
 The Author's idea, in GR #1506's record (her words,
 2026-12-19): "a series of worktrees that can be quickly
@@ -42,14 +46,18 @@ What stands here:
   write side's bridge still consumes
   (``domainwrite.worktree_movement``), which is the
   path the acts took across. The domain form's
-  division: the fill prepares and releases
-  (``domainpool``), and the assignment itself is the
-  draw's act (``domainassign``) — no lease stands on a
-  tree, and the seat makes its own branch in the tree
-  it is sent to. A release remains the reset act: the
-  seat's branch deleted, the tree cleaned and back at
-  ``origin/main``, verified before the release stands;
-  a tree that fails the reset is quarantined.
+  division while the pool stood: the fill prepared
+  and released (``domainpool``), and the assignment
+  itself was the draw's act (``domainassign``) — no
+  lease stands on a tree, and the seat makes its own
+  branch in the tree it is sent to. A release remains
+  the reset act: the seat's branch deleted, the tree
+  cleaned and back at ``origin/main``, verified before
+  the release stands; a tree that fails the reset is
+  quarantined. At GR #2246 the division itself
+  retired: the dispatch creates the course's branch
+  in the act the tree is born, and no prepared
+  tenancy stands for a draw to take.
 - **The derivation.** The pool's standing state is a
   derivation of the journal, in claiming's form
   (GR #1729): :func:`pool_change` states the movement
@@ -86,6 +94,16 @@ cycle stands as an invoked act in the domain form
 (``gameright signal worktrees cycle`` over the domain
 layer), and the deployment's runner is that act on
 its interval.
+
+**The retirement, GR #2246.** The runner's interval
+and the cycle it drove are retired with the pool:
+the pool filled once at its stand-up and was taken
+zero times in the eight hours that followed (GR
+#2137's charged reads), because the house's work
+binds to course-named trees and no act made a
+prepared tree a course's tree. What stands in its
+place is the dispatch act itself — the substrate
+above, driven by the emission that seats the work.
 """
 from __future__ import annotations
 from .changes import (
