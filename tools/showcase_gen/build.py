@@ -15,8 +15,25 @@ def _version(root: Path) -> str:
     return match.group(1) if match else "unknown"
 
 
+def _catalog_text(root: Path) -> str:
+    """The catalog text the build stands on. A materialization
+    standing in the tree is read as it stands; where none
+    stands, the catalog renders from its sources on demand —
+    the command registry, through the generator's own render
+    (GR #2027: the catalog stands unversioned, so no build
+    reads a committed copy; the publish build and the
+    test-time build carry the one form)."""
+    path = root / "generated" / "catalog.md"
+    if path.is_file():
+        return path.read_text(encoding="utf-8")
+    from gameright.core.generate.render import catalog_md
+    from gameright.core.registry import load_registry
+
+    return catalog_md(load_registry())
+
+
 def load_inputs(root: Path) -> tuple[list[dict], dict, dict[str, str], str]:
-    groups = parse_catalog((root / "generated" / "catalog.md").read_text(encoding="utf-8"))
+    groups = parse_catalog(_catalog_text(root))
     framing = json.loads(
         (root / "tools" / "showcase" / "framing.json").read_text(encoding="utf-8")
     )
@@ -92,16 +109,16 @@ def _build_site(
 ) -> tuple[dict[str, str], list[str], list[dict], dict | None]:
     """build()'s workhorse, also returning the parsed catalog groups and
     the catalog's producer stamp, so main can report the command count
-    and run --check against them without reading or parsing
-    generated/catalog.md again."""
+    and run --check against them without rendering or reading
+    the catalog again."""
     groups, framing, examples, version = load_inputs(root)
     problems = validate(groups, framing, examples, root)
-    catalog_text = (root / "generated" / "catalog.md").read_text(encoding="utf-8")
+    catalog_text = _catalog_text(root)
     stamp = catalog_stamp(catalog_text)
     if stamp is None:
         problems.append(
-            "generated/catalog.md carries no producer stamp — regenerate "
-            "it with `python -m gameright.core.generate` so the site can "
+            "the catalog carries no producer stamp — render it "
+            "with `gameright setup merge-render` so the site can "
             "name the registry it was generated from"
         )
     if problems:

@@ -42,8 +42,12 @@ class ShowcaseFreshnessTests(unittest.TestCase):
             root = Path(tmp)
             (root / "generated").mkdir()
             shutil.copy(ROOT / "pyproject.toml", root / "pyproject.toml")
-            shutil.copy(
-                ROOT / "generated" / "catalog.md", root / "generated" / "catalog.md"
+            # The catalog stands unversioned (GR #2027): the
+            # scratch tree's copy is a materialization the
+            # test renders from the registry on demand, in
+            # the build's own form.
+            (root / "generated" / "catalog.md").write_text(
+                showcase._catalog_text(ROOT), encoding="utf-8"
             )
             shutil.copytree(ROOT / "tools" / "showcase", root / "tools" / "showcase")
             # The framing links docs pages, and the generator
@@ -77,7 +81,7 @@ class ShowcaseStampTests(unittest.TestCase):
     truncated catalog is detectable from the pages themselves."""
 
     def _catalog_stamp(self, showcase):
-        text = (ROOT / "generated" / "catalog.md").read_text(encoding="utf-8")
+        text = showcase._catalog_text(ROOT)
         stamp = showcase.catalog_stamp(text)
         self.assertIsNotNone(stamp, "generated/catalog.md carries no producer stamp")
         return stamp
@@ -123,9 +127,7 @@ class ShowcaseHeaderTests(unittest.TestCase):
         showcase = _load_generator()
         groups, _framing, _examples, version = showcase.load_inputs(ROOT)
         total = sum(len(g["commands"]) for g in groups)
-        stamp = showcase.catalog_stamp(
-            (ROOT / "generated" / "catalog.md").read_text(encoding="utf-8")
-        )
+        stamp = showcase.catalog_stamp(showcase._catalog_text(ROOT))
         self.assertIsNotNone(stamp, "generated/catalog.md carries no producer stamp")
         self.assertEqual(version, stamp["gameright"])
         self.assertEqual(total, stamp["commands"])
