@@ -209,10 +209,13 @@ panel routes to main — when the red stands
 uncleared past the standing hour, the wake fabric's
 own unclaimed bound, uncleared read on the
 condition's standing rather than on the desk wake's
-paperwork; and the Author as the third step, a
-decision main carries when the escalation itself
-stands unanswered — stated here as the form's third
-step, not fired by the pass. The tier stands
+paperwork; and past main the chain's routing ends —
+what stands unanswered at main is a decision main
+carries to the Author: not a third tier the pass
+fires, and not a consumer the derivation routes to,
+but the owner's ruling, which main carries back.
+She stands outside the tier, as the authority it
+answers to. The tier stands
 general over the stop family (GR #2254): the
 escalation set — seat-held, open-course-silence,
 systemic-red, stated once on the reconciler beside

@@ -27,7 +27,12 @@ Idempotency is the natural-key constraint's: a
 redelivered signal updates in place or no-ops, and no
 path double-records.
 
-The GitHub ingress writes issues and pull_requests from
+The owner's acts enter through the GitHub ingress:
+the Author's comments, merges, closures and rulings
+arrive as GitHub deliveries and land as the owner's
+acts — the chain's authority writing through its
+ordinary ingress, never as a desk's or a worker's
+movement. The GitHub ingress writes issues and pull_requests from
 their deliveries — the checks onto the PR row's jsonb,
 merged per run name — and the relations from the
 relation events: `issue_dependencies` writes and clears
