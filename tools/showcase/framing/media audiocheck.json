@@ -1,0 +1,3 @@
+{
+  "produces": "Verdicts in plain words, with the measured numbers: the template's offset in the delivered file in milliseconds with its correlation strength, the attack peak's frame, the RMS continuity windows (a silent interior window is a dropout), and the closing fade's fall. Nothing is written \u2014 it is proof about a delivered file, not an edit."
+}

@@ -1,0 +1,4 @@
+{
+  "produces": "The schema adoption act (issue #2048): the landed schema applied to the domain layer's database under its advisory lock, the schema's standing record (its fingerprint over the applied statements) written by the act and read back as its evidence. The deployment update fires it on every code-changed cycle between the install and the restart, so a schema-carrying landing carries its adoption with it; run by hand it is the course's rehearsal form. The DSN is never printed.",
+  "example": "gameright signal adopt-schema --deployment ./signaling"
+}

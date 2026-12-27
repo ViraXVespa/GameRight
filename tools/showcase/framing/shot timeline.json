@@ -1,0 +1,3 @@
+{
+  "produces": "Records a declared timeline stage's frames with the movie maker, checks them against the declaration (count, size, no errors), writes a per-frame sha256 manifest beside them, and encodes the MP4."
+}

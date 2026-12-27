@@ -1,0 +1,3 @@
+{
+  "produces": "Reads the change set, names the checks it picked and why, runs them, and ends in one verdict for the whole diff."
+}

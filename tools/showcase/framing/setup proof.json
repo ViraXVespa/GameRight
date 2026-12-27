@@ -1,0 +1,3 @@
+{
+  "produces": "Reads or keeps the proof record in SETUP_NOTES.md: --check renders each closing check PROVED, STALE (naming the changed input), FAILED, UNRECORDED, EXCLUDED or ABSENT without running any of them; --record runs only the owed steps and rewrites the record, so a returning session never re-runs a proved step."
+}

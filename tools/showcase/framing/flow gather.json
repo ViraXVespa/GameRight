@@ -1,0 +1,4 @@
+{
+  "produces": "One run of the declared pipeline's gather step, and its run record (flow-runs/<run-id>/record.json) beside the packet artefact the later steps consume. The assembly arm derives its targets from the task \u2014 the declared code-map areas and routes the task names \u2014 and assembles one look context packet per target, deterministically (the same tree and task assemble a byte-identical packet); the agent arm records its assignment (the task, the step's language text, the artefact's contracted path) with the step awaiting, and completes when the session's packet is deposited (--packet) and validated against the contract. A disabled gather is recorded as skipped with its why; an arm that cannot complete records a failed step \u2014 never a fabricated packet. It executes a step and writes the record, so MCP refuses it.",
+  "docs": "docs/flow.md"
+}

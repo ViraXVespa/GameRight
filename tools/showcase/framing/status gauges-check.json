@@ -1,0 +1,3 @@
+{
+  "produces": "The roadmap gauges cross-checked at read time: each watched repo's committed roadmap-badge.json read through the same transport as its roadmap in the same run and compared against the packet's recomputed figures \u2014 a divergence named with both figures and failing the run, a badge that cannot be read leaving the gauge UNMEASURED with its reason, never a stale figure carried as current \u2014 and every configured checkout named with its measured state (missing, unversioned, current, behind with the commit count, ahead, diverged, or unmeasured with its reason), whatever the read mode, writing nothing and moving no watermark."
+}

@@ -1,0 +1,3 @@
+{
+  "produces": "A worker's question standing in the relay (issue #1821): the entry written and the asker flagged direction_requested in one transaction, the call then hanging on the relay channel until the answer lands \u2014 and the answer printed as the call's own return, the flag cleared in the act of resuming. The wait is re-enterable by relay id; the parked state stands in the row, not the call."
+}

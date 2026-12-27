@@ -1,0 +1,3 @@
+{
+  "produces": "The finished status report as an editable file under status-flow/, composed from populate's staging file and the caller's per-repo notables file under the composition rule \u2014 live state in the report, standing history as counts \u2014 ready for the caller to edit and return verbatim. No watermark moves."
+}

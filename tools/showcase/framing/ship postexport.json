@@ -1,0 +1,3 @@
+{
+  "produces": "Stamps the export folder in place \u2014 build id from the binary, cache-busted shell, notes script, streamed music \u2014 and reports the build id; missing streamed music is a FAIL."
+}

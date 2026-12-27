@@ -13,8 +13,11 @@ The floor is GENERATED, never hand-written:
   demand where no materialization stands (GR #2027) — so the
   showroom can never claim a command the tool does not have;
 - the framing (the four situations, who each department is for, the
-  try-it routes, the support lines) lives in
-  ``tools/showcase/framing.json``;
+  try-it routes, the support lines) is composed at build time from
+  the authored shell in ``tools/showcase/framing-shell.json`` and
+  one fragment per command in ``tools/showcase/framing/`` — each
+  command's entry rides with the landing that carries the command,
+  so no landing edits a shared registry file (GR #2232);
 - the "what it looks like when it works" blocks are real captured
   command output in ``tools/showcase/examples/`` — verbatim, each
   carrying the RESULT line the command actually printed. A command

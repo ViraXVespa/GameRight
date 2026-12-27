@@ -1,0 +1,5 @@
+{
+  "produces": "Lists each scene's nodes and attached scripts as a compact outline \u2014 the scene's shape without opening the scene file.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

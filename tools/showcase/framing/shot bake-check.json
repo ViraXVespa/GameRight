@@ -1,0 +1,3 @@
+{
+  "produces": "Compares each committed bake PNG the tree declares in tools/data/bakes.json against the stamp in its light source and fails on any mismatch \u2014 the same mismatch the game itself crashes on."
+}

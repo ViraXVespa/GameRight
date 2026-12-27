@@ -1,0 +1,3 @@
+{
+  "produces": "Copies the tree's version and changelog JSON into the site's data/ folder and writes the notes.js payload, reporting the files and the version label."
+}

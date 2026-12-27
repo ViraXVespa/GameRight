@@ -1,0 +1,7 @@
+{
+  "examples": [
+    "doc-skills"
+  ],
+  "package": "gameright-core",
+  "docs": "docs/skills.md"
+}

@@ -1,0 +1,4 @@
+{
+  "produces": "One run of the declared pipeline's implement step, standing in the run record (flow-runs/<run-id>/record.json) beside the diff artefact the prove step consumes. The step is an agent step: the first invocation records the assignment \u2014 the task, the step's language text, its resolved inputs (the understand's approach standing in the record, or, with understand off, the recorded absence with the task and the packet as the whole brief) \u2014 with the step awaiting, and the completing invocation deposits the session's diff (--diff), validated against the contract (present at the contracted path, non-empty) and sealed with its digest. An input that does not stand refuses in plain words; a disabled implement is recorded as skipped; a session that deposits nothing records a failed step \u2014 never a fabricated diff. It executes a step and writes the record, so MCP refuses it.",
+  "docs": "docs/flow.md"
+}

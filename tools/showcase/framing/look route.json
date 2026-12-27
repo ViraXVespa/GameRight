@@ -1,0 +1,3 @@
+{
+  "produces": "Prints the named door or job card from design/routes.yaml \u2014 the docs it routes to and its gates \u2014 or the list of doors when neither is named."
+}

@@ -1,0 +1,3 @@
+{
+  "produces": "One small table per path: bytes, lines, BOM, line endings and indent style \u2014 the facts, never the file body."
+}

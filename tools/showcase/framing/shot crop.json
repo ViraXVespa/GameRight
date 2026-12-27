@@ -1,0 +1,3 @@
+{
+  "produces": "Writes the cropped, enlarged PNG and reports its new dimensions and path."
+}

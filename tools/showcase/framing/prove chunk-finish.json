@@ -1,0 +1,5 @@
+{
+  "produces": "A finish check for one unused-sweep chunk: the sweep plus the verify phases the changed files need, GDScript and Python, with one rerun of a failing phase.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

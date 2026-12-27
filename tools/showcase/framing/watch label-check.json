@@ -1,0 +1,3 @@
+{
+  "produces": "The named 'entry label stale: the chain moved' transition, fired into the watcher's sink when a landing ahead of a waiting PR has taken the changelog label its entry claims \u2014 read through the landing step's own plan, so the name reported stale is the name the landing step assigns. Claimed names only: a versionless entry claims nothing and fires nothing."
+}

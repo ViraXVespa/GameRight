@@ -1,0 +1,4 @@
+{
+  "produces": "One run of the declared pipeline's understand step, standing in the run record (flow-runs/<run-id>/record.json) beside the approach artefact the implement step consumes. The step is an agent step: the first invocation records the assignment \u2014 the task, the step's language text, its resolved inputs (the gather's packet standing in the record, or the recorded absence with gather off) \u2014 with the step awaiting, and the completing invocation deposits the session's approach (--approach), validated against the contract (present at the contracted path, non-empty) and sealed with its digest. An input that does not stand refuses in plain words; a disabled understand is recorded as skipped; a session that deposits nothing records a failed step \u2014 never a fabricated approach. It executes a step and writes the record, so MCP refuses it.",
+  "docs": "docs/flow.md"
+}

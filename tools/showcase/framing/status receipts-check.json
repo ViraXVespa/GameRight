@@ -1,0 +1,3 @@
+{
+  "produces": "A completeness verdict on a receipts batch: the merges on the named board in the batch's window (--since to --until, both inclusive and named on the verdict) derived from the board through gh, each required to appear in the batch in the checkable form \u2014 its PR number named as a PR. A merge the batch never names is missing; one it names only bare is ambiguous, counted neither way; one it names that the board does not confirm (no such PR, an issue, a PR open or closed-unmerged) is unconfirmed with its reason; an unread board leaves the run unverified, never complete \u2014 so a desk's hourly receipts cron can hold its send until the board agrees the batch is complete. Coverage only: the gloss stays hand-written, and the check writes nothing."
+}

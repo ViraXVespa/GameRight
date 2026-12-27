@@ -1,0 +1,3 @@
+{
+  "produces": "Lists the run logs it would delete to meet the size budget (dry-run), or deletes them with --apply, and reports the bytes freed."
+}

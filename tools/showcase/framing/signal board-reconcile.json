@@ -1,0 +1,3 @@
+{
+  "produces": "The board-state reconciler's one run over the named repos' boards: the reconcile set \u2014 blocked labels whose native blockers have all closed and whose faces name no other bar \u2014 and the flag set (a blocked label with no link and no bar named, a spent link whose stated bar has moved on, a filing with no triage state past the grace window), reported, and under --apply acted and posted."
+}

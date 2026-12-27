@@ -1,0 +1,3 @@
+{
+  "produces": "Writes the shot-protocol artifact \u2014 the flag family, the flow keys, the SHOT: mark formats, and the error needles \u2014 at the path the consumer names."
+}

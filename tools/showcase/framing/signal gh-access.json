@@ -1,0 +1,4 @@
+{
+  "produces": "The GitHub access token's standing read (GR #1586): the host's access classified from gh auth status plus one bounded read per watched repo \u2014 standing (account named, watched repos read back), absent (no gh, or no authentication standing), rejected (GitHub refuses the read), or cannot-read naming the repo (absent there, or scoped under the watched set). The token component's verification act; the token's value is never read \u2014 the account login is the most it names.",
+  "example": "gameright signal gh-access --deployment ./signaling"
+}

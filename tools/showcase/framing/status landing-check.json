@@ -1,0 +1,3 @@
+{
+  "produces": "The done-before-open verdict over the tree's own declared landing checks: the declaration (--config, the landing: path in design/status.yaml, or design/landing.yaml) names each preventable check's command and the fix its miss prints, every entry runs in declaration order, and the verdict is PASS, or MISS with each miss's fix printed verbatim beside the bounded tail of its output. An entry that cannot run is named unrunnable, never skipped; a malformed declaration runs nothing; no declaration anywhere is unverified, never a pass. Test suites are excluded by design and the verdict says so on its face. The gate writes nothing itself, and it is a local CLI surface \u2014 MCP dispatch refuses it outright, because it executes config-declared commands."
+}

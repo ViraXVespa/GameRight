@@ -1,0 +1,3 @@
+{
+  "produces": "Per-clip freeze statistics in plain words, with the measured numbers: the freeze runs, the frozen total and the worst run \u2014 and a verdict per clip when a limit is named. Nothing is written \u2014 it is the first-pass motion check on captured clips."
+}
