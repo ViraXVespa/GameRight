@@ -13,7 +13,7 @@ from ..changelog import (
     git_tags,
     parse_diff,
 )
-from ..changelogpool import Entry, EntryError, Version, load_entries, read_mode
+from ..changelogpool import Entry, EntryError, Version, load_entries, next_version, read_mode
 
 
 @dataclass(frozen=True)
@@ -66,8 +66,12 @@ def plan_landing(
     #1994) stands with labelled: a carried label is provisional,
     and the assignment is the calendar's — the landing week's
     next count. A ``reset:`` declaration under the weekly mode
-    is a problem the plan names: the scheme carries none.
+    is a problem the plan names: the scheme carries none. The
+    pooled mode (issue #2128) is not a chain at all: its plan
+    is the pool assignment, computed by ``_plan_pooled``.
     """
+    if mode == "pooled":
+        return _plan_pooled(base, base_pending, added)
     steps: list[LandingStep] = []
     standing = 0
     problems: list[str] = []
@@ -104,6 +108,61 @@ def plan_landing(
         steps.append(LandingStep(entry.name, new_name, want, kind))
         taken.add(new_name)
         chain.append(replace(entry, name=new_name, label=want))
+    return LandingPlan(steps, standing, problems)
+
+
+def _plan_pooled(
+    base: Version,
+    base_pending: list[Entry],
+    added: list[Entry],
+) -> LandingPlan:
+    """Plan a pooled pool's assignment (issue #2128).
+
+    The pooled derivation names one version for the whole pool:
+    the base raised by the largest bump standing in it — a
+    declared reset wins outright, as ``next_version`` reads it —
+    computed over the pool as it will stand, the base pool plus
+    the subjects. Every subject takes that one name: an
+    unlabelled subject is assigned it; a subject already naming
+    it stands; a subject naming any other version is assigned
+    over its stale copy — under pooled a carried name is a copy
+    of a derivation, and the recomputation replaces the copy,
+    never chains from it. There are no chain steps: two
+    subjects take the same version, told apart by their slugs,
+    and a subject whose assignment name a standing entry
+    already holds is a problem the plan names, as the chain
+    planner names its collisions.
+    """
+    steps: list[LandingStep] = []
+    standing = 0
+    problems: list[str] = []
+    derived = next_version(base, [*base_pending, *added])
+    taken = {entry.name for entry in base_pending}
+    for entry in added:
+        if derived is None:
+            # No subject can be assigned: the pool as it will
+            # stand derives no version (it carries no bump the
+            # arithmetic reads — unreachable for parsed entries,
+            # whose bump is required, and stated rather than
+            # defaulted if the shape ever changes).
+            problems.append(
+                f"{entry.name}: the pool as it will stand derives "
+                "no version, so the assignment names nothing for it"
+            )
+            continue
+        new_name = f"{derived}-{entry.slug}.md"
+        if entry.name == new_name:
+            standing += 1
+            continue
+        if new_name in taken:
+            problems.append(
+                f"{entry.name}: its assignment name {new_name} is "
+                "already pending at the base — two entries cannot "
+                "take one name; the later one renames its slug"
+            )
+            continue
+        steps.append(LandingStep(entry.name, new_name, derived, "assign"))
+        taken.add(new_name)
     return LandingPlan(steps, standing, problems)
 
 

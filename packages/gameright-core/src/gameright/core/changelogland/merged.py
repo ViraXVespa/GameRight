@@ -52,9 +52,10 @@ def land_merged(
     standing judge (see ``_verify_merged_plan``), then —
     unless ``dry_run`` — the renames are performed and
     committed as one mechanical commit; the tree must be
-    clean, as the branch step's tree must. A pooled repo has
-    nothing to assign and refuses, as the branch step refuses
-    there. ``today`` is the weekly mode's landing date
+    clean, as the branch step's tree must. A pooled repo
+    refuses, as the branch step refuses there: its assignment
+    is the pool assignment's own act (issue #2128), not the
+    merge act's. ``today`` is the weekly mode's landing date
     (default: the date the step runs) — the one clock the
     step reads, passed in so a caller can name the day the
     merge lands on.
@@ -66,9 +67,11 @@ def land_merged(
     if derivation == "pooled":
         raise EntryError(
             "landing assigns chain numbers; this repo derives "
-            "pooled — every entry names the one derived "
-            "version, so its names cannot collide and there is "
-            "nothing to assign"
+            "pooled — its entries ride versionless and take "
+            "the one derived version at the pool assignment "
+            "(issue #2128), an assignment-only change set "
+            "judged against the planner's recomputation, so "
+            "there is nothing for the merge act to assign"
         )
     epoch: date | None = None
     if derivation == "weekly":

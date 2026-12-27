@@ -58,11 +58,15 @@ class JurisdictionSplitTests(unittest.TestCase):
             )
 
     def test_pooled_jurisdictions(self):
-        # In a pooled repo the directory load's own per-entry
-        # rule (a versionless working name is no entry there)
-        # splits by the same jurisdiction: a standing working
-        # name is a finding; the change's own working name fails
-        # its verdict.
+        # In a pooled repo a versionless working name is an
+        # entry in both jurisdictions now (issue #2128: the
+        # loader admits the working name under pooled, as
+        # under every other mode) — what splits by jurisdiction
+        # is the judgment each copy receives: a standing working
+        # name is read into the pool the verdict derives over,
+        # no finding on the gather; the change's own working
+        # name is judged by its derived position, recorded on
+        # the verdict.
         with tempfile.TemporaryDirectory() as tmp:
             root = make_git_repo(
                 Path(tmp), {"next-standing-work.md": PATCH}, mode="mode: pooled\n"
@@ -70,24 +74,22 @@ class JurisdictionSplitTests(unittest.TestCase):
             branch_change(root, lambda r: write_entry(r, "0.2.0-new.md", MINOR))
             cs, verdict = self._gather(root)
             self.assertTrue(verdict.ok, verdict.problems)
-            self.assertTrue(
+            self.assertFalse(
                 any(
-                    "next-standing-work.md" in p and "versionless" in p
+                    "next-standing-work.md" in p
                     for p in cs.standing_problems
                 ),
                 cs.standing_problems,
             )
+            standing = [e for e in cs.pending if e.name == "next-standing-work.md"]
+            self.assertEqual(len(standing), 1)
         with tempfile.TemporaryDirectory() as tmp:
             root = make_git_repo(Path(tmp), mode="mode: pooled\n")
             branch_change(root, lambda r: write_entry(r, "next-my-work.md", PATCH))
             cs, verdict = self._gather(root)
-            self.assertFalse(verdict.ok)
-            self.assertTrue(
-                any(
-                    "next-my-work.md" in p and "versionless" in p
-                    for p in verdict.problems
-                ),
-                verdict.problems,
+            self.assertTrue(verdict.ok, verdict.problems)
+            self.assertEqual(
+                verdict.positions.get("next-my-work.md"), cl.Version(0, 1, 1)
             )
 
     def test_a_kindless_standing_entry_stands_in_derivation(self):

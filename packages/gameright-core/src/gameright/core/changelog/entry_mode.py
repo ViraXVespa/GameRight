@@ -24,6 +24,7 @@ from .headings import UNRELEASED_REL
 from .banned import _census_only_correction
 from .release_scope import _format_only_correction
 from .expectedlabel import chain_head, expected_label
+from .versions import derive_version
 
 
 def _entry_mode_problems(cs: ChangeSet, problems: list[str], renames, positions) -> None:
@@ -185,3 +186,25 @@ def _entry_mode_problems(cs: ChangeSet, problems: list[str], renames, positions)
                     "correction's whole content, its prose and "
                     "bump byte-identical"
                 )
+    if cs.derivation == "pooled":
+        for entry in cs.touched:
+            if entry.name not in cs.added_names or entry.name in renames:
+                continue  # a correction keeps its standing name
+            if not entry.unlabelled:
+                continue  # a labelled entry names the pool's
+                # version in the standing form; the versionless
+                # ride is the gap this block judges (issue #2128)
+            # A pooled entry rides versionless like a sequential
+            # one (issue #2128): it claims no number, so there is
+            # nothing to refuse — the check judges it by its
+            # derived position, the one version the pool as it
+            # will stand derives, and records that position on
+            # the verdict for the handler to print. The pool
+            # assignment renames it with that version when the
+            # assignment runs, computed over the pool standing
+            # then, so a pool that moves before the assignment
+            # moves the position with it — no hand copy of the
+            # derivation is ever the author's to make or keep.
+            derived = derive_version(cs.base, cs.pending, cs.derivation)
+            if derived is not None:
+                positions[entry.name] = derived

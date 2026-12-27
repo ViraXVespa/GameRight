@@ -87,9 +87,11 @@ def land(
     if derivation == "pooled":
         raise EntryError(
             "landing assigns sequential chain numbers; this repo "
-            "derives pooled — every entry names the one derived "
-            "version, so its names cannot collide and there is "
-            "nothing to assign"
+            "derives pooled — its entries ride versionless and "
+            "take the one derived version at the pool assignment "
+            "(issue #2128), an assignment-only change set judged "
+            "against the planner's recomputation, so there is "
+            "nothing for the branch step to assign"
         )
     _base_names, base_entries, base_text, base_problems = _base_pool(
         root, base_ref

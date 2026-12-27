@@ -43,8 +43,18 @@ def _pool_assignment_verdict(cs: ChangeSet) -> Verdict | None:
     without its epoch raises, and the assignment it produced is
     the merge act's own output, so the verdict that cannot read
     the epoch can never certify it.
+
+    Under the pooled derivation (issue #2128) the shape is the
+    pool's own landing step, not a repair of skipped ones: pooled
+    entries ride versionless by design, and this assignment is
+    the act that numbers them — every standing versionless entry
+    renamed to the one version the planner derives over the base
+    pool, contents byte-exact, in an assignment-only change set.
+    The planner's pooled plan is the recomputation; a rename to
+    any other version — a hand copy of the derivation, a chain
+    step — fails the comparison like any wrong number.
     """
-    if cs.base_ref is None or cs.derivation == "pooled" or cs.migrated:
+    if cs.base_ref is None or cs.migrated:
         return None
     if cs.derivation == "weekly" and cs.epoch is None:
         # No epoch to recompute against: the verdict stands
