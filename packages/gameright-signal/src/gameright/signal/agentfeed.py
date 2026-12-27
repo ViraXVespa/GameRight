@@ -1,0 +1,586 @@
+"""The Muse surface's standing store, read by observation
+(GR #2009): the agents folder the current runtime writes,
+and the derivation the Surface Monitor states over it.
+
+The store the Muse driver was built on — session
+transcripts under ``agent-<agent_id>/sessions/`` — is the
+previous runtime generation's: the current runtime writes
+no transcripts to any folder on this machine (the proof
+record stands on GR #2009's face). What it writes is the
+agents folder: one directory per agent, named by the
+agent's own id, holding the artifacts of the agent's acts
+as they happen —
+
+- ``exec-logs/proc_<id>.log``: a backgrounded exec
+  session's output, appended live while its process runs.
+  The file's birth is the exec's start; its text is the
+  output and nothing else — no tool name, no stamp inside.
+- ``tool-output/<tool>-call_<id>.<ext>``: a tool result's
+  snapshot, written when the result overflows its inline
+  bound. The tool's qualified name and the call's id stand
+  in the filename; the file's mtime is the call's
+  completion.
+
+The derivation over this store states what those records
+carry, and no more. It is the Monitor's second derivation
+(the first, ``surfacemonitor``, stands for stores that
+carry session transcripts, Grok Build's among them), and
+it lands through the same domain sink, so a movement
+either derivation states lands as the same
+``surface_observations`` row.
+
+Derived, on the feed's own ground:
+
+- **activity** — each artifact write is an observed act
+  of its worker: a proc log's growth (the worker ran an
+  exec; the new bytes are its output), a tool-output
+  snapshot's arrival (the named tool's call completed).
+  The summary is the reader screen's discipline over what
+  the feed carries — the tool's name, and a screened
+  digest of the first substantive line, the withholding
+  stated where the screen withholds. The stamp is the
+  write's mtime, the moment the act landed in the record.
+  The supply is partial by the feed's nature: a call that
+  neither backgrounds an exec nor overflows writes
+  nothing here, and the design statement says so.
+- **screen** — the worker's newest artifact write states
+  its current act, as the transcript derivation's newest
+  own call states its screen.
+
+Not derived, and the absence is the design's, stated on
+GR #2009's face with its evidence: **started** (this feed
+states no birth and no spawn — a directory's first
+artifact postdates its worker's birth by an unbounded
+gap, and some workers write no artifact ever; a first
+artifact is an activity, not a birth, and carries no
+label, no lineage, no issue reference) and **finished**
+(no completion handoff stands in this feed; the one
+finish-adjacent trace, a child's report file in its
+parent's ``subagent-output/``, stands in a handful of
+directories, only where a report rode a file, with no
+status and no stamp of its own — and a finish read from
+a worker's own report is the reported path, not
+observation; silence-inference is death detection, which
+the design keeps the runtime adapter's, not the
+Monitor's). A worker this derivation observes stands
+``observed`` in the standing view, its current act
+stated, no lifecycle claimed — the read layer's own
+composition for movements without a lifecycle row.
+
+The wake is GR #1723's settled form: the watchdog
+package's filesystem events as the accelerator (the
+``watch`` extra), the kept cursor as the truth, a slow
+backstop cycle covering event loss and restart, and the
+first cycle a silent baseline, as every adapter's is.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+from .envelope import make_event
+from .runtime_source import presence_key
+from .surfacemonitor.digests import _TYPE_ORDER, _screen_digest
+
+__all__ = [
+    "AgentFeedMonitor",
+    "AgentFeedReader",
+    "FeedMonitorRunner",
+    "accelerator_standing",
+    "run_feed_monitor",
+]
+
+#: The tool name a proc log's activity states: the surface
+#: a backgrounded exec session's output is an act of.
+EXEC_TOOL = "muse.exec"
+
+#: The digest reads a write's head: the reader screen
+#: takes the first substantive line, and no digest needs
+#: the ground past this cap to find it.
+_DIGEST_CAP_BYTES = 65536
+
+_LOG_DIR = "exec-logs"
+_OUTPUT_DIR = "tool-output"
+
+
+def _first_substantive_line(text: str) -> str:
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line:
+            return line
+    return ""
+
+
+def _write_summary(name: str, text: str) -> str:
+    """The readable line one artifact write states, in the
+    reader screen's sentence shapes (the transcript
+    derivation's own): the tool's name and its screened
+    digest; the withholding stated where the screen trips
+    on a line that stands; the name alone where the write
+    carries no substantive line to digest."""
+    if not _first_substantive_line(text):
+        return name
+    digest = _screen_digest(text)
+    if not digest:
+        return f"{name} — detail withheld by the reader screen"
+    return f"{name}: {digest}"
+
+
+def _tool_of(filename: str) -> str:
+    """The tool a tool-output snapshot's filename names:
+    ``<tool>-call_<id>.<ext>`` — everything before the
+    call marker; a filename without the marker states its
+    whole stem."""
+    stem = filename.rsplit(".", 1)[0] if "." in filename else filename
+    marker = stem.rfind("-call_")
+    if marker > 0:
+        return stem[:marker]
+    return stem
+
+
+class AgentFeedReader:
+    """The agents folder's incremental read: a census of
+    the root's per-agent directories, tailing each proc
+    log past a per-file byte cursor and taking each
+    tool-output snapshot once. The cursor is
+    ``{"logs": {relpath: byte offset}, "outputs":
+    {relpath: mtime}}`` — JSON-shaped, the state a process
+    persists beside its deployment and hands back at
+    start, so a restart resumes where it stopped.
+
+    A read may name the paths it answers for (the wake's
+    paths, on an accelerated cycle): the census then
+    covers those files alone. An unnamed read covers the
+    whole root — the backstop's reconciliation, and the
+    only read that discovers agents the events missed.
+    """
+
+    def __init__(self, root):
+        self.root = Path(root)
+
+    # -- the census --
+
+    def _agent_dirs(self):
+        if not self.root.is_dir():
+            return []
+        return sorted(
+            entry for entry in self.root.iterdir() if entry.is_dir())
+
+    def _files_of(self, agent_dir):
+        """(form, path) for every record file standing in
+        one agent's directory, in the feed's two forms."""
+        found = []
+        logs = agent_dir / _LOG_DIR
+        if logs.is_dir():
+            for path in sorted(logs.glob("*.log")):
+                found.append(("exec", path))
+        outputs = agent_dir / _OUTPUT_DIR
+        if outputs.is_dir():
+            for path in sorted(outputs.iterdir()):
+                if path.is_file():
+                    found.append(("output", path))
+        return found
+
+    def _read_log(self, agent, path, rel, offset, writes):
+        try:
+            size = path.stat().st_size
+            mtime = path.stat().st_mtime
+        except OSError:
+            return offset
+        if size < offset:
+            offset = 0  # a replaced file: its ranges key
+            # anew, and the sink's conflict rule lands each
+            # once, as the transcript driver's shrink rule
+            # states for its store
+        if size == offset:
+            return offset
+        try:
+            with path.open("rb") as handle:
+                handle.seek(offset)
+                head = handle.read(_DIGEST_CAP_BYTES)
+        except OSError:
+            return offset
+        writes.append({
+            "agent": agent, "form": "exec", "rel": rel,
+            "seq": f"{rel}@{offset}-{size}",
+            "at": mtime,
+            "text": head.decode("utf-8", "replace"),
+        })
+        return size
+
+    def _read_output(self, agent, path, rel, writes):
+        try:
+            mtime = path.stat().st_mtime
+            with path.open("rb") as handle:
+                head = handle.read(_DIGEST_CAP_BYTES)
+        except OSError:
+            return None
+        writes.append({
+            "agent": agent, "form": "output", "rel": rel,
+            "seq": rel,
+            "at": mtime,
+            "tool": _tool_of(path.name),
+            "text": head.decode("utf-8", "replace"),
+        })
+        return mtime
+
+    def read(self, cursor, only=None):
+        """The writes standing past the cursor. ``only``,
+        where given, is a set of root-relative paths the
+        read answers for; every other standing file waits
+        for a fuller read, its cursor untouched."""
+        cursor = {
+            "logs": dict((cursor or {}).get("logs") or {}),
+            "outputs": dict((cursor or {}).get("outputs") or {}),
+        }
+        writes = []
+        if only is None:
+            agents = [(d.name, d) for d in self._agent_dirs()]
+        else:
+            named = {}
+            for rel in only:
+                parts = Path(rel).parts
+                if len(parts) >= 2:
+                    named.setdefault(parts[0], None)
+            agents = [(name, self.root / name) for name in sorted(named)]
+        for agent, agent_dir in agents:
+            if not agent_dir.is_dir():
+                continue
+            for form, path in self._files_of(agent_dir):
+                rel = str(path.relative_to(self.root))
+                if only is not None and rel not in only:
+                    continue
+                if form == "exec":
+                    offset = int(cursor["logs"].get(rel, 0))
+                    cursor["logs"][rel] = self._read_log(
+                        agent, path, rel, offset, writes)
+                else:
+                    if rel in cursor["outputs"]:
+                        continue
+                    seen = self._read_output(agent, path, rel, writes)
+                    if seen is not None:
+                        cursor["outputs"][rel] = seen
+        writes.sort(key=lambda w: (w["at"], w["rel"]))
+        return writes, cursor
+
+
+class AgentFeedMonitor:
+    """The Monitor's derivation over the agents folder
+    (GR #2009): artifact writes in, activity and screen
+    movements out, through any sink carrying
+    ``append(event)`` — the domain sink in the deployment
+    form. The first poll is the silent baseline, as every
+    adapter's is: standing writes mark derived and land
+    nothing; movement is what changes after it. Within
+    one process a movement derives once (the derived keys
+    are the derivation's scaffolding); across processes
+    the sink's idempotent landing on the source key is
+    the backstop, so a restart re-deriving a standing
+    screen lands it once."""
+
+    name = "agentfeed"
+
+    def __init__(self, reader=None, *, root=None, sub_contacts=None,
+                 sink=None, cursor=None):
+        if reader is None:
+            reader = AgentFeedReader(root)
+        self.reader = reader
+        self.sub_contacts = dict(sub_contacts or {})
+        self.sink = sink
+        self._cursor = cursor
+        self._baseline = False
+        self._derived: set[str] = set()
+        self._screens: dict[str, str] = {}
+
+    # -- the kept frontier --
+
+    def frontier(self):
+        """The reader cursor as this derivation keeps it:
+        the state a process persists beside its deployment
+        and hands back at start."""
+        return self._cursor
+
+    # -- the derivation --
+
+    def _desk_of(self, agent: str) -> str:
+        return self.sub_contacts.get(agent) or presence_key(agent)
+
+    def _activity_key(self, agent: str, seq: str) -> str:
+        return f"worker.activity|runtime:{agent}:activity:{seq}"
+
+    def _screen_key(self, agent: str, seq: str) -> str:
+        return f"worker.screen|runtime:{agent}:screen:{seq}"
+
+    def _activity_event(self, write, now: float):
+        agent = write["agent"]
+        name = EXEC_TOOL if write["form"] == "exec" else write["tool"]
+        summary = _write_summary(name, write["text"])
+        return make_event(
+            "worker.activity", occurred_at=write["at"],
+            observed_at=now, provenance="observed",
+            source_key=f"runtime:{agent}:activity:{write['seq']}",
+            source_record={"worker": agent, "seq": write["seq"],
+                           "summary": summary},
+            ingress=self.name,
+            sub_contact=self._desk_of(agent), worker=agent,
+            refs={"parent": ""},
+            summary=summary,
+        ), summary
+
+    def _screen_event(self, agent: str, seq: str, occurred: float,
+                      summary: str, now: float):
+        return make_event(
+            "worker.screen", occurred_at=occurred,
+            observed_at=now, provenance="observed",
+            source_key=f"runtime:{agent}:screen:{seq}",
+            source_record={"worker": agent, "seq": seq,
+                           "summary": summary},
+            ingress=self.name,
+            sub_contact=self._desk_of(agent), worker=agent,
+            refs={"screen_status": "standing", "parent": ""},
+            summary=summary,
+        )
+
+    def poll(self, now: float, only=None) -> list:
+        """One derivation cycle: read the feed through its
+        reader, and derive the movements that stand new
+        since the baseline. ``only`` carries the wake's
+        paths on an accelerated cycle; the backstop's
+        cycle names none and reconciles the whole root."""
+        writes, self._cursor = self.reader.read(self._cursor, only)
+        first = not self._baseline
+        self._baseline = True
+        events = []
+        newest: dict[str, dict] = {}
+        summaries: dict[str, str] = {}
+        for write in writes:
+            key = self._activity_key(write["agent"], write["seq"])
+            event, summary = self._activity_event(write, now)
+            summaries[write["seq"]] = summary
+            if key in self._derived:
+                continue
+            self._derived.add(key)
+            if first:
+                continue
+            events.append(event)
+            current = newest.get(write["agent"])
+            if current is None or write["at"] >= current["at"]:
+                newest[write["agent"]] = write
+        if first:
+            for write in writes:
+                self._screens[write["agent"]] = write["seq"]
+            return []
+        for agent, write in newest.items():
+            screen_key = self._screen_key(agent, write["seq"])
+            if self._screens.get(agent) == write["seq"]:
+                continue
+            self._screens[agent] = write["seq"]
+            if screen_key in self._derived:
+                continue
+            self._derived.add(screen_key)
+            events.append(self._screen_event(
+                agent, write["seq"], write["at"],
+                summaries[write["seq"]], now))
+        events.sort(key=lambda e: (e.occurred_at,
+                                   _TYPE_ORDER.get(e.type, 9)))
+        if self.sink is not None:
+            for event in events:
+                self.sink.append(event)
+        return events
+
+
+# -- the standing runner: GR #1723's wake form --
+
+
+def _load_watchdog():
+    """The accelerator's engine, or None where the
+    ``watch`` extra does not stand in this install."""
+    try:
+        from watchdog.events import FileSystemEventHandler
+        from watchdog.observers import Observer
+    except ImportError:
+        return None
+    return Observer, FileSystemEventHandler
+
+
+def accelerator_standing() -> str:
+    """The wake's accelerator, stated for a runner's log:
+    standing, or absent with the extra that carries it —
+    named, never silent, in the house's engine form."""
+    if _load_watchdog() is not None:
+        return "the watchdog accelerator stands (the watch extra)"
+    return ("the watchdog accelerator does not stand — the "
+            "signal package's watch extra carries it; cycles "
+            "run on the backstop alone until it stands")
+
+
+class FeedMonitorRunner:
+    """The Monitor's standing process over the agents
+    folder: watchdog events fire the cycle the moment a
+    write lands (a burst settles, then one cycle answers
+    for its paths), the kept cursor is the truth the
+    events advance, and a slow backstop cycle reconciles
+    the whole root behind them — event loss, an
+    unwatched corner, a restart. The cursor persists
+    after every cycle that moves it, to the standing
+    place the deployment names."""
+
+    def __init__(self, monitor, *, cursor_path=None,
+                 backstop_seconds=120.0, settle_seconds=1.0,
+                 max_wait_seconds=5.0, log=print,
+                 on_cycle_error=None):
+        self.monitor = monitor
+        self.cursor_path = Path(cursor_path) if cursor_path else None
+        self.backstop_seconds = float(backstop_seconds)
+        self.settle_seconds = float(settle_seconds)
+        self.max_wait_seconds = float(max_wait_seconds)
+        self.log = log
+        # The deployment's recovery for a failed cycle (a
+        # dropped database connection, re-made): called
+        # with the failure, itself guarded — a recovery
+        # that fails is the next cycle's to retry.
+        self.on_cycle_error = on_cycle_error
+        self._pending: set[str] = set()
+        self._wake = None  # a threading.Event, while serving
+        self.cycles = 0
+
+    # -- one cycle --
+
+    def cycle(self, only=None) -> int:
+        """One derivation cycle over the named paths (the
+        whole root where none are named): the movements
+        land through the monitor's sink, and the cursor
+        persists. Returns the movements derived."""
+        events = self.monitor.poll(time.time(), only)
+        self.cycles += 1
+        self._persist()
+        return len(events)
+
+    def _persist(self):
+        if self.cursor_path is None:
+            return
+        try:
+            tmp = self.cursor_path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(self.monitor.frontier()))
+            tmp.replace(self.cursor_path)
+        except OSError as exc:
+            self.log(f"monitor-runner: the cursor's standing "
+                     f"place refused its write ({exc}) — the "
+                     f"in-process cursor stands, and the next "
+                     f"cycle retries the persist")
+
+    # -- the wake --
+
+    def _handler_class(self, base):
+        runner = self
+
+        class _Wake(base):
+            def on_any_event(self, event):
+                path = getattr(event, "dest_path", "") \
+                    or getattr(event, "src_path", "")
+                if path:
+                    try:
+                        rel = str(Path(path).relative_to(
+                            runner.monitor.reader.root))
+                    except (ValueError, AttributeError):
+                        return
+                    runner._pending.add(rel)
+                if runner._wake is not None:
+                    runner._wake.set()
+
+        return _Wake
+
+    def serve(self, *, stop_after_cycles=None):
+        """Stand the loop: the baseline cycle, then
+        event-fired cycles on the accelerator and backstop
+        cycles on the interval, until stopped from outside
+        (the deployment supervisor owns the process) or
+        ``stop_after_cycles`` cycles have run (a test's
+        bound). A cycle that fails is logged and the loop
+        stands — the next wake or backstop retries it."""
+        import threading
+
+        self._wake = threading.Event()
+        self.log(f"monitor-runner: {accelerator_standing()}")
+        observer = None
+        loaded = _load_watchdog()
+        if loaded is not None:
+            Observer, base = loaded
+            observer = Observer()
+            observer.schedule(
+                self._handler_class(base)(),
+                str(self.monitor.reader.root), recursive=True)
+            observer.start()
+        try:
+            self.cycle()  # the baseline: silent, whole-root
+            while stop_after_cycles is None \
+                    or self.cycles < stop_after_cycles:
+                fired = self._wake.wait(self.backstop_seconds)
+                if fired:
+                    # a burst settles before its cycle: writes
+                    # landing inside the settle join the same
+                    # cycle's paths, up to the wait's bound
+                    deadline = time.time() + self.max_wait_seconds
+                    while time.time() < deadline:
+                        self._wake.clear()
+                        if not self._wake.wait(self.settle_seconds):
+                            break
+                    paths = set(self._pending)
+                    self._pending.clear()
+                    self._wake.clear()
+                    self._guarded_cycle(paths or None)
+                else:
+                    self._guarded_cycle(None)
+        finally:
+            if observer is not None:
+                observer.stop()
+                observer.join(timeout=5)
+
+    def _guarded_cycle(self, only):
+        try:
+            landed = self.cycle(only)
+            if landed:
+                self.log(f"monitor-runner: cycle "
+                         f"{self.cycles} landed {landed} "
+                         f"movement(s)")
+        except Exception as exc:
+            self.log(f"monitor-runner: cycle failed: {exc} — "
+                     f"the loop stands, the next wake retries")
+            if self.on_cycle_error is not None:
+                try:
+                    self.on_cycle_error(exc)
+                except Exception:
+                    pass  # the failure stands logged above;
+                    # a failed recovery is the next cycle's
+                    # ground, not a second error to stack
+
+
+def run_feed_monitor(db, root, *, sub_contacts=None, **runner_kw):
+    """The deployment's standing form: the Monitor over
+    the agents folder at ``root``, its movements landing
+    through the domain sink on ``db``, served on
+    GR #1723's wake. Blocks; the deployment supervisor
+    owns the process."""
+    from .domainmonitor import DomainSurfaceSink
+
+    monitor = AgentFeedMonitor(
+        AgentFeedReader(root), sub_contacts=sub_contacts,
+        sink=DomainSurfaceSink(db),
+        cursor=_kept_cursor(runner_kw.get("cursor_path")))
+    runner = FeedMonitorRunner(monitor, **runner_kw)
+    runner.serve()
+    return runner
+
+
+def _kept_cursor(cursor_path):
+    """The cursor standing at the deployment's place, or
+    None where none stands (a first stand baselines over
+    the standing root)."""
+    if not cursor_path:
+        return None
+    try:
+        return json.loads(Path(cursor_path).read_text())
+    except (OSError, ValueError):
+        return None

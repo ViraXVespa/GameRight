@@ -36,6 +36,13 @@ postgres = ["psycopg[binary]>=3.1"]
 # without it has every other signal command exactly as before, and
 # capture-review names this extra when the engine is absent.
 capture = ["playwright>=1.40", "Pillow>=10"]
+# The Surface Monitor's wake engine (GR #1723's weighing, GR #2009):
+# watchdog's filesystem events accelerate the Monitor's cycle over
+# the surface's store; the kept cursor is the truth and a slow
+# backstop covers event loss, so an install without it observes on
+# the backstop alone, the absence named. The Monitor's runner names
+# this extra when the accelerator does not stand.
+watch = ["watchdog>=4"]
 
 # The federated registry: gameright-core discovers this entry point
 # (group "gameright.commands") and calls register(registry) to add the
