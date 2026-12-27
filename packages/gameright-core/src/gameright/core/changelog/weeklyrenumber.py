@@ -46,12 +46,9 @@ def _weekly_targeted_renumber_verdict(cs: ChangeSet) -> Verdict | None:
     A doubled count could form only while the weekly assignment
     stood on the branch, against a base that could move before
     the merge; the assignment now stands at the merge
-    (``doc changelog land --merged``), where the merged chain
-    is the read set and a count cannot be taken twice, so no
-    new doubling can form. Doublings already standing in a
-    landed pool — the branch-assignment era's record — remain
-    this verdict's to cure, judged on the claim below; nothing
-    in the standing flow routes a change here.
+    (``doc changelog land --merged``), so no new doubling can
+    form. Doublings already standing from that era remain this
+    verdict's to cure, judged on the claim below.
 
     The weekly re-form judges a rename of standing entries by
     recomputation — the whole pool renamed to its landing

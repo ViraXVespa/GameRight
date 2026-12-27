@@ -55,8 +55,8 @@ from .land import (
     LandingOutcome,  # noqa: F401
     labelled_slug_renames,  # noqa: F401
     land,  # noqa: F401
-    land_merged,  # noqa: F401
 )
+from .merged import land_merged  # noqa: F401
 from .plan import (
     LandingPlan,  # noqa: F401
     LandingStep,  # noqa: F401
