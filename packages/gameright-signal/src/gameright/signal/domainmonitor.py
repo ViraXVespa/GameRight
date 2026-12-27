@@ -31,13 +31,15 @@ what a record means is the Monitor's; this module
 only lands it.
 
 ``build_monitor`` stands the Monitor up over the
-Muse surface's driver for a deployment runner: the
-driver reads the surface's session store at the root
-the deployment names, the sink writes the deployment's
-domain database, and the runner's poll cadence is the
-deployment's own. The Grok surface's driver
-(GR #1955) builds its Monitor through the same sink
-when its turn comes.
+Muse surface's standing store for a deployment
+runner: the agents folder the current runtime writes
+(``agentfeed``, GR #2009), the sink writing the
+deployment's domain database, and the runner's wake
+the deployment's own. The transcript derivation
+(``surfacemonitor`` over the Muse driver's session
+files) stands for the stores that carry transcripts,
+Grok Build's among them, and builds its Monitor
+through the same sink when its turn comes.
 """
 
 from __future__ import annotations
@@ -113,16 +115,17 @@ class DomainSurfaceSink:
 
 def build_monitor(db, root, *, sub_contacts=None):
     """The Surface Monitor standing over the Muse
-    surface's session store at ``root``, its movements
-    landing through the domain sink on ``db`` — the
-    form a deployment runner polls. ``sub_contacts``
-    maps a lineage root's agent id to its desk's name,
-    where the deployment declares one."""
-    from .musedriver import ClaudeIngestion
-    from .surfacemonitor import SurfaceMonitor
+    surface's standing store at ``root`` — the agents
+    folder the current runtime writes — its movements
+    landing through the domain sink on ``db``: the form
+    a deployment runner stands (``agentfeed``'s runner
+    carries its wake). ``sub_contacts`` maps an agent id
+    to its desk's name, where the deployment declares
+    one."""
+    from .agentfeed import AgentFeedMonitor, AgentFeedReader
 
-    return SurfaceMonitor(
-        ClaudeIngestion(root),
+    return AgentFeedMonitor(
+        AgentFeedReader(root),
         sub_contacts=sub_contacts,
         sink=DomainSurfaceSink(db),
     )

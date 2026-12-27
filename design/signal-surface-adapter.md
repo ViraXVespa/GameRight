@@ -26,12 +26,20 @@ A new surface is added by writing its drivers and
 registering their factory, never by forking the app.
 
 The first driver set is Muse's (`musedriver`): its
-sessions stand as folders under one root —
-`agent-<agent_id>/sessions/<session_id>.jsonl` — and its
-ingestion driver reads new transcript lines past a per-file
-byte cursor, making each record ingestible as a
+ingestion driver reads new transcript lines past a
+per-file byte cursor, making each record ingestible as a
 `surface.record` event keyed by the record's own identity,
-so the same record read twice keys identically. What a
+so the same record read twice keys identically. The
+transcript layout it reads — sessions as folders under
+one root, `agent-<agent_id>/sessions/<session_id>.jsonl` —
+is the previous runtime generation's store, proved over
+the store that then stood (GR #1724's face, PR #1740);
+the current runtime writes no such file on this machine,
+and its standing store is the agents folder — one
+directory per agent, its exec logs and tool-output
+snapshots written as the work happens — whose Monitor
+derivation the Surface Monitor piece states whole, with
+its proving read (GR #2009). What a
 record means — the lifecycle the Monitor derives from
 session data — is GR #1724's build on the ingestion
 driver's shape; the response machinery that answers a

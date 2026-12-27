@@ -13,7 +13,8 @@ Read when: signal — The pieces: the Surface Monitor
   stands readable. The Monitor stands on an ingestion
   driver's read (GR #1723: the driver makes the surface's
   records ingestible, whole and keyed) and derives what
-  the records mean: a spawned session's `worker.started`
+  the records mean: over a store that carries session
+  transcripts, a spawned session's `worker.started`
   and `worker.finished`, keyed exactly as the runtime
   adapter's observed derivation keys them, so a movement
   both paths derive fires once — the finish from the
@@ -33,28 +34,73 @@ Read when: signal — The pieces: the Surface Monitor
   Its second home — an internal writer standing after the
   Monitor — stands staged under GR #1727. The Monitor's
   first poll is a silent baseline, as every adapter's is:
-  movement is what changes after it. Two drivers stand
-  beside each other under it: the Muse driver, over the
-  session files the runtime writes on the Monitor's own
-  machine, and the Grok Build driver (GR #1742,
-  `gameright.signal.grokdriver`), over Grok Build's
-  session store on its own machine — the layout the
-  Author's Question 4 answer names, organized first by
-  working directory and second by session id. The Grok
-  driver reads the three records that state a session's
-  movement and nothing else: `summary.json` states the
-  session and its birth; `subagents/<child>/meta.json`,
-  the surface's own spawn record, states the join (its
-  brief riding the spawn call, so the label derivation
-  reads it unchanged) and the finish (its header's fields
-  alone — the child's report body is never read into a
-  record); and `updates.jsonl` states the session's tool
-  calls, for the activity supply. A child whose own
-  session directory stands outside the store the driver
-  is pointed at still has its birth stated, by its spawn
+  movement is what changes after it. Two store shapes
+  stand under it, one per surface's own records. Grok
+  Build's is its session store, on its own machine — the
+  layout the Author's Question 4 answer names, organized
+  first by working directory and second by session id —
+  and the Grok Build driver (GR #1742,
+  `gameright.signal.grokdriver`) reads the three records
+  that state a session's movement and nothing else:
+  `summary.json` states the session and its birth;
+  `subagents/<child>/meta.json`, the surface's own spawn
+  record, states the join (its brief riding the spawn
+  call, so the label derivation reads it unchanged) and
+  the finish (its header's fields alone — the child's
+  report body is never read into a record); and
+  `updates.jsonl` states the session's tool calls, for
+  the activity supply. A child whose own session
+  directory stands outside the store the driver is
+  pointed at still has its birth stated, by its spawn
   record's start. The driver reads its store and never
   writes it; the deployment's route to the store is the
   deployment's act, as the Monitor's wiring is.
+  Muse's standing store is the agents folder the
+  current runtime writes on the Monitor's own machine
+  (GR #2009, `gameright.signal.agentfeed`): one directory
+  per agent, named by the agent's own id, holding a
+  backgrounded exec session's output appended live
+  (`exec-logs/`) and a tool result's snapshot where the
+  result overflowed (`tool-output/`) — the surface's own
+  records, read by observation; the shape is proved on
+  GR #2009's face (a live census of the standing root:
+  6,088 agent directories, the two record forms as
+  stated). The derivation over this store states what
+  its records carry: an `activity` for each artifact
+  write — the tool's name (a snapshot's from its
+  filename; a proc log's is the exec surface) and a
+  screened digest of the first substantive line, under
+  the reader screen's discipline — stamped at the
+  write's own moment, and a `screen` stating the
+  worker's current act from its newest write. It
+  derives no lifecycle: this store states no birth, no
+  spawn, and no completion handoff, so no `started` and
+  no `finished` stands over it — a first artifact is an
+  activity, not a birth, and no finish is inferred from
+  silence, death detection standing where the design
+  puts it, with the runtime adapter's heartbeat-missed
+  derivation. A worker this derivation observes stands
+  observed in the read layer's standing view, its
+  current act stated, no lifecycle claimed. The supply
+  is partial by the store's nature — a call that neither
+  backgrounds an exec nor overflows writes nothing here
+  — and the statement of this feed is this one, not the
+  fuller one the transcript store carried. The
+  transcript layout this piece carried before —
+  `agent-<agent_id>/sessions/<session_id>.jsonl`, one
+  transcript per session — was the previous runtime
+  generation's store, and the statement stood wrong
+  from the moment the runtime changed under it: the
+  derivation over transcripts stands proved over the
+  store that then stood (GR #1724's face: PR #1740,
+  live transcripts on this machine, the reader census's
+  14 canonical root transcripts), and its reader stands
+  in the tree for any store that carries that shape; the
+  current runtime writes no such file on this machine
+  (the bounded search stands on GR #2009's face). A
+  design statement about a surface's store cites the
+  live read it was proved against; this one cites the
+  census above.
   **The Monitor's domain landing (GR #1957)** carries
   the derivation onto the domain layer, where the
   deployment now stands: the Monitor's sink is
@@ -69,11 +115,15 @@ Read when: signal — The pieces: the Surface Monitor
   `surface_observations` member, the member the page's
   dynamic components read: a seat's status as an
   observation, not a stamp. A deployment runner stands
-  the Monitor up over the Muse driver's store on its
-  poll cadence, beside the domain consumers; the Grok
-  driver's domain form is GR #1955's piece, riding the
-  same sink. The realization half of the journal-era
-  Adapter (surfacerealizer) has no domain form in this
-  build: notices ride the domain layer's own relay and
+  the Monitor up over the Muse surface's standing
+  store beside the domain consumers, on the wake
+  GR #1723 settled — the watchdog package's filesystem
+  events as the accelerator, the kept cursor as the
+  truth, a slow backstop cycle behind both, the first
+  cycle a silent baseline; the Grok driver's domain
+  form is GR #1955's piece, riding the same sink. The
+  realization half of the journal-era Adapter
+  (surfacerealizer) has no domain form in this build:
+  notices ride the domain layer's own relay and
   deliveries, and the module stands as the journal
   layer's, beside the drivers' journal forms.
