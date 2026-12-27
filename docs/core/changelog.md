@@ -23,17 +23,27 @@ files deleted. When a release PR merges, CI places the tag. The full
 format and rules live in
 [changelog/README.md](../../changelog/README.md).
 
-Under the weekly derivation, the change check also guards the
-parallel landing race (issue #2067): a new entry carrying a count
-the base pool already holds under another entry is named as a
-collision in the diff-scoped check — before the merge can land the
-count twice — with the landing step's re-run against the current
-base prescribed as the cure. And a landed doubling is corrected by
-a **targeted renumber** (issue #2069): the later landing of each
-doubled count renamed to the week's next free count, contents
-byte-identical, under a Corrections entry naming the collisions —
-judged on its own claim beside the weekly re-form, which stands
-untouched for change sets that claim the whole pool's recomputation.
+Under the weekly derivation, the assignment stands at the merge
+(GR #2027, the Author's settled form). An entry rides in its
+change unnumbered, under the versionless working name, and the
+change check judges its form only — a carried number is refused
+as a form problem, naming the working name the entry must carry.
+The merge act (`doc changelog land --merged`) then assigns each
+standing working entry its count from the merged tree's own
+chain, in landing order, as one mechanical commit — CI conforms
+the change to the merge and generates nothing; the merge act
+performs the generation and only the generation. The collision
+prevention the diff check once carried (issue #2067) is struck:
+it policed the doubled count the branch-side assignment made
+possible — two branches deriving one count off one chain head —
+and under assignment at the merge that state cannot form. A
+doubling already standing from that era is still corrected by a
+**targeted renumber** (issue #2069), which stands as the
+historical cure: the later landing of each doubled count renamed
+to the week's next free count, contents byte-identical, under a
+Corrections entry naming the collisions — judged on its own claim
+beside the weekly re-form, which stands untouched for change sets
+that claim the whole pool's recomputation.
 
 A version may stand **reserved** (issue #1327): `changelog/reservations`
 declares it as data — the version, the reason, the board conditions

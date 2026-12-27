@@ -3,7 +3,7 @@
 Generated from the command registry by `python -m gameright.core.generate`.
 Do not edit by hand; change the definition and regenerate.
 
-Producer: gameright 0.3.9 · registry: 240 commands · sha256: b5334d4d99f66e603df76efc3fcd34001d2f31096050b667d8db9ad78399d0e9
+Producer: gameright 0.3.9 · registry: 240 commands · sha256: e8f46bc37e997bb0c19e0b1dd0b7271052c558d6f5e59f3cc1e5d627723afdca
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 
@@ -1296,7 +1296,8 @@ Arguments:
 - `--root` (option, str) — Repo tree to work on (default: the project tree the working directory is in).
 - `--diff` (option, str) — File holding `git diff --name-status` output for the change set (check only).
 - `--range` (option, str) — Git range to diff for the change set, e.g. origin/main...HEAD (check only).
-- `--base-ref` (option, str) — Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), `next` suggests against its pending pool and changelog instead of this tree's alone (next), or `land` assigns and corrects entry names against its live chain (land; required there). Without one, `next` anchors to the base discovered for the tree — the remote's default branch (origin/HEAD, else origin/main) — and refuses when a remote stands but no base can be discovered.
+- `--base-ref` (option, str) — Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), `next` suggests against its pending pool and changelog instead of this tree's alone (next), or `land` assigns and corrects entry names against its live chain (land; required there unless --merged stands). Without one, `next` anchors to the base discovered for the tree — the remote's default branch (origin/HEAD, else origin/main) — and refuses when a remote stands but no base can be discovered.
+- `--merged` (flag) — Land only: run the landing step as the merge act, on the merged tree — every versionless entry standing in the merged pool takes its number from the merged chain itself, in landing order, as one mechanical commit. The weekly derivation's only landing form (a branch-side weekly assignment reads a base that can move before the merge); --base-ref does not stand with it, because the merged tree is the base.
 - `--date` (option, str) — Release date for the assembled heading, YYYY-MM-DD (assemble only; default: today).
 - `--version` (option, str) — The version the releaser names for the release (assemble only; required there): the release is assembled under exactly this name — the entry files feed the changelog, and no derivation names or gates the version; `next`'s suggestion stands as advice beside the name.
 - `--dry-run` (flag) — Preview without writing anything: the assembled release (assemble) or the landing step's assignments and corrections (land).

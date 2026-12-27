@@ -32,7 +32,12 @@ def register_doc_changelog(registry: Registry) -> None:
                 ),
                 Arg(
                     "base-ref",
-                    help="Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), `next` suggests against its pending pool and changelog instead of this tree's alone (next), or `land` assigns and corrects entry names against its live chain (land; required there). Without one, `next` anchors to the base discovered for the tree — the remote's default branch (origin/HEAD, else origin/main) — and refuses when a remote stands but no base can be discovered.",
+                    help="Git ref whose pool a derivation reads: the change set is measured against it, its base entries and changelog read from it (check), `next` suggests against its pending pool and changelog instead of this tree's alone (next), or `land` assigns and corrects entry names against its live chain (land; required there unless --merged stands). Without one, `next` anchors to the base discovered for the tree — the remote's default branch (origin/HEAD, else origin/main) — and refuses when a remote stands but no base can be discovered.",
+                ),
+                Arg(
+                    "merged",
+                    kind="flag",
+                    help="Land only: run the landing step as the merge act, on the merged tree — every versionless entry standing in the merged pool takes its number from the merged chain itself, in landing order, as one mechanical commit. The weekly derivation's only landing form (a branch-side weekly assignment reads a base that can move before the merge); --base-ref does not stand with it, because the merged tree is the base.",
                 ),
                 Arg(
                     "date",

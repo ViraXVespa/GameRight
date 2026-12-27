@@ -16,7 +16,25 @@ act over the calendar: the label is the landing date's week
 under the repo's declared epoch, and the count one past the
 week's standing counts in the live chain — so a landing ahead
 of this one in the same week stands read, and the count it
-took is never taken twice. A same-label slug rename is not this step's
+took is never taken twice.
+
+The weekly shape's home moved (GR #2027, the Author's settled
+form): a branch-side weekly assignment reads a base that can
+move between the assignment and the merge, and the count it
+took can be taken again by a landing that slips in between —
+the coupling whose doubled counts the diff check policed
+(issue #2067) and the targeted renumber cured (issue #2069).
+The weekly assignment therefore stands at the merge, in
+``land_merged``: the step runs on the merged tree, reads the
+merged chain from the tree itself, and assigns the standing
+working entries their counts in landing order, as one
+mechanical commit — no landing can slip between the
+assignment and the merge, because the merge has already
+happened. The branch step refuses under the weekly derivation,
+naming the merge act. ``land_merged`` serves the other
+derivations the planner serves, for a pool that reached the
+merged tree unnumbered; the branch step remains their form.
+A same-label slug rename is not this step's
 act: the change check certifies it (``labelled_slug_renames``,
 issue #1294) — the removed and added names are the one entry,
 and a label that is dropped or changed is still a deletion.
@@ -37,6 +55,7 @@ from .land import (
     LandingOutcome,  # noqa: F401
     labelled_slug_renames,  # noqa: F401
     land,  # noqa: F401
+    land_merged,  # noqa: F401
 )
 from .plan import (
     LandingPlan,  # noqa: F401
