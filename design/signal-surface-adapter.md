@@ -30,7 +30,7 @@ the cursor's keeping, the notify cycle's shape — identical
 on every surface, and its per-surface difference carried
 entirely by its drivers. An ingestion driver reads its surface's input
 and makes each record an envelope event; a realization
-driver makes a journal event into the surface's notice.
+driver makes a store event into the surface's notice.
 A new surface is added by writing its drivers and
 registering their factory, never by forking the app.
 
