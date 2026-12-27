@@ -44,3 +44,23 @@ surface refuses a deployment that does not declare
 the domain layer rather than dispatching to the other
 form. The domain serve is the one composition a setup
 can stand up.
+
+The prepared document stands in the layer, not the
+process (GR #2142): a serve restart — the deployment
+updater's, on every landing — opens no empty window,
+because `/state` draws the last composition from the
+database and the refresher's first cycle only brings
+it current; the document carries its own record
+(generation, refreshed_at, the keys that drove it),
+so a reader can always name the age of what it
+holds. Where the serve cannot vouch for a document
+it declares not-ready, by name: no composition has
+landed on the layer (a fresh stand-up before the
+setup act's initialization), or the layer does not
+answer — `/state` and the sibling read routes answer
+503 with the state named, in the form `/health`
+carries, and `/health` states `presentation_ready`
+beside the layer's standing. No route drops a
+connection unnamed, and no answer carries an empty
+document a consumer could mistake for an empty
+world.

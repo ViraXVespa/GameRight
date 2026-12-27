@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "godot"
+  },
+  "entry": {
+    "component": "godot",
+    "bytes": 781345,
+    "raises": [
+      {
+        "from": 780904,
+        "to": 781345,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      }
+    ]
+  }
+}

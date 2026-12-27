@@ -7,23 +7,42 @@ from .receipts import PAGE_ORIGIN
 
 
 class DomainHandlerReads:
+    def _refuse_layer(self, exc: Exception, cors_origin: str = "*") -> None:
+        """A read the domain layer could not answer,
+        refused named in GR #1346's form (GR #2142):
+        the serve declares not-ready rather than drop
+        the connection with no answer at all."""
+        self._send(503, {
+            "error": f"the domain layer does not answer: {exc}",
+        }, cors_origin=cors_origin)
+
     def do_GET(self) -> None:  # noqa: N802 - the server's own naming
         if self.path == "/" or self.path == "/page":
             self._send_page()
             return
         if self.path == "/state" or self.path.startswith("/state?"):
-            # The prepared document (GR #1769): the
-            # read layer's standing state, served as it
-            # stands — the panels hold the document
-            # whole and discriminate by its shape (the
-            # GR #1732 page form). The sample lands in
-            # the domain samples table. A repo under the
-            # deployment's privacy marks has its rows'
-            # titles withheld by the privacy censorship.
+            # The prepared document (GR #1769), served
+            # as it stands — the panels hold it whole
+            # and discriminate by its shape (GR #1732).
+            # The sample lands in the samples table;
+            # marked repos' titles are withheld below.
             served_at = time.time()
             watching = self.__class__._serve.viewers.note(
                 self._viewer_identity(), served_at)
-            document = self.__class__._serve.domain.read_state()
+            # Not-ready is declared by name (GR #2142):
+            # a standing composition is served whole,
+            # across restarts — it stands in the layer.
+            try:
+                document = self.__class__._serve.domain.read_state()
+            except Exception as exc:
+                self._refuse_layer(exc, cors_origin=PAGE_ORIGIN)
+                return
+            if document["presentation"].get("generation") is None:
+                self._send(503, {
+                    "error": "the prepared state does not stand yet"
+                             " — no composition has landed on this layer",
+                }, cors_origin=PAGE_ORIGIN)
+                return
             presentation = dict(document["presentation"])
             refreshed_at = presentation.get("refreshed_at")
             if refreshed_at is not None and not isinstance(
@@ -45,12 +64,8 @@ class DomainHandlerReads:
                 "viewers": watching,
                 "view_scope": (
                     list(self.__class__._serve.view_scope) if self.__class__._serve.view_scope else None),
-                # The sibling series read (GR #1818,
-                # the truth pass): the samples series
-                # beside the composed document, never
-                # inside it — the monitors' serving
-                # reads the layer's derived table, not
-                # a page-side accumulation.
+                # The sibling series read (GR #1818):
+                # beside the document, never inside it.
                 "series": self.__class__._serve.domain.read_series(served_at),
             }
             self.__class__._serve.domain.note_sample(served_at, watching, document)
@@ -58,12 +73,9 @@ class DomainHandlerReads:
             return
         if self.path == "/feed" or self.path.startswith("/feed?"):
             # The feed is the retired journal layer's
-            # read (GR #1769): this deployment stands on
-            # the domain layer, whose reads are /state
-            # and /pr-verdict. The refusal names the
+            # read (GR #1769): the refusal names the
             # retirement rather than serving a stale
-            # fold — a signpost, not a store: no journal
-            # stands in this process to read.
+            # fold — a signpost, not a store.
             self._send(410, {
                 "error": "the feed reads the retired journal "
                          "layer — this deployment stands on "
@@ -81,8 +93,12 @@ class DomainHandlerReads:
             query = urllib.parse.parse_qs(
                 urllib.parse.urlparse(self.path).query)
             desk = (query.get("desk") or [""])[0]
-            self._send(200, {
-                "deliveries": self.__class__._serve.domain.deliveries(desk or None)})
+            try:
+                rows = self.__class__._serve.domain.deliveries(desk or None)
+            except Exception as exc:
+                self._refuse_layer(exc)
+                return
+            self._send(200, {"deliveries": rows})
             return
         if self.path.startswith("/claims"):
             # The claims read on the settled tables
@@ -94,7 +110,11 @@ class DomainHandlerReads:
             if self._agent() is None:
                 self._send(401, {"error": "a valid per-agent publish token is required"})
                 return
-            claims = self.__class__._serve.domain.claims()
+            try:
+                claims = self.__class__._serve.domain.claims()
+            except Exception as exc:
+                self._refuse_layer(exc)
+                return
             marks = self.__class__._serve.current_marks()
             claims = [
                 claim for claim in claims
@@ -144,12 +164,9 @@ class DomainHandlerReads:
                 return
             # An ``issue=`` parameter names the journal
             # form's issue walk, which does not stand
-            # in this composition: the read layer's
-            # verdict is composed whole from the PR's
-            # own row. The parameter is refused in
-            # plain words (GR #1837) — never accepted
-            # and silently unused, the compat form the
-            # landed domain branch carried.
+            # in this composition; the verdict composes
+            # whole from the PR's own row. The parameter
+            # is refused in plain words (GR #1837).
             if issue_raw:
                 self._send(400, {
                     "error": "this serve composes the verdict "
@@ -164,8 +181,12 @@ class DomainHandlerReads:
                              "privacy marks — its verdict is not served"
                 })
                 return
-            answer = self.__class__._serve.domain.pr_verdict(
-                parts[0], parts[1], pr_number)
+            try:
+                answer = self.__class__._serve.domain.pr_verdict(
+                    parts[0], parts[1], pr_number)
+            except Exception as exc:
+                self._refuse_layer(exc, cors_origin=PAGE_ORIGIN)
+                return
             answer["served_at"] = served_at
             self._send(200, answer, cors_origin=PAGE_ORIGIN)
             return
@@ -180,9 +201,7 @@ class DomainHandlerReads:
             try:
                 standing = self.__class__._serve.domain.health()
             except Exception as exc:
-                self._send(503, {
-                    "error": f"the domain layer does not answer: {exc}",
-                })
+                self._refuse_layer(exc)
                 return
             self._send(200, {"domain": standing})
             return
