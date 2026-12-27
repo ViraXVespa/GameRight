@@ -132,6 +132,10 @@ indexes:
   prove-selection-budgets: design/prove-selection-budgets.md
   prove-selection-two-halves: design/prove-selection-two-halves.md
   prove-selection-repetition: design/prove-selection-repetition.md
+  decoupling: design/decoupling.md
+  decoupling-the-division: design/decoupling-the-division.md
+  decoupling-the-surfaces: design/decoupling-the-surfaces.md
+  decoupling-the-measure: design/decoupling-the-measure.md
 
 # doors: one per manual in docs/ — the manual is the room the
 # README's table opens onto, and the door is how the tools name
