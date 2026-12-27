@@ -52,3 +52,20 @@ def register_watch_reconcile_act(registry: Registry) -> None:
             ),
         )
     )
+
+
+def register_watch_land(registry: Registry) -> None:
+    registry.register(
+        Command(
+            name="land",
+            group="watch",
+            help="The standing landing act (issue #2188): judge one PR (--repo, --pr) from its board — the PR, its head's check runs, the base branch protection's required contexts, its reviews, the cards its Refs lines name, the sweep's settings — and, where it stands critical-marked and settled green, land it as a standing act: the statement posted on the PR's face and the merge performed by merge commit in the same act, naming the judged head so a moved head refuses the merge itself. The mark: a named card standing open with priority:critical, or the PR carrying it. Settled green: the head's runs settled green under the verdict core, with every required context standing green among them. No cure standing: no reviewer's standing change request, and neither of the sweep's labels (its block label, its cure label — read from the repo's own pr-sweep settings at act time) on the PR. A refusal on a marked PR is posted on its face with its ground, once per head; a wait (unsettled, mergeable unread, draft) posts nothing; an unmarked PR's stand-down is named only in the outcome. The act is the emergency lane's landing leg — the domain layer's LandingConsumer cranks it; a hand may also run it. An unregistered PR is registered in the act under the act's own destination (watch unregister reverses it). Writes the watch state (--state) and the sink (--sink); merges the PR.",
+            handler="gameright.core.watchact:land_command",
+            args=(
+                Arg("repo", help="The repo, as OWNER/REPO."),
+                Arg("pr", type="int", help="The PR to judge and, on a whole pass, land."),
+                Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
+                Arg("sink", help="The event sink file to append the act's events to (JSON lines)."),
+            ),
+        )
+    )

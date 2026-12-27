@@ -45,7 +45,7 @@ from .status_friction_scrape import register_status_friction_scrape
 from .flow_about import register_flow_about
 from .flow_implement import register_flow_implement
 from .watch_about import register_watch_about
-from .watch_reconcile_act import register_watch_reconcile_act
+from .watch_reconcile_act import register_watch_land, register_watch_reconcile_act
 from .watch_queue import register_watch_queue
 from .sweep_about import register_sweep_about
 from .sweep_read_back import register_sweep_read_back
@@ -76,6 +76,7 @@ def register(registry: Registry) -> None:
     register_flow_implement(registry)
     register_watch_about(registry)
     register_watch_reconcile_act(registry)
+    register_watch_land(registry)
     register_watch_queue(registry)
     register_sweep_about(registry)
     register_sweep_read_back(registry)

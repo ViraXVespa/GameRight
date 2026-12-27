@@ -1,0 +1,272 @@
+from __future__ import annotations
+
+"""The standing landing act (issue #2188): a
+critical-marked pull request standing settled green
+lands as a standing act — the emergency course's
+missing leg.
+
+The watcher's standing boundary holds: the verdict
+core surfaces and never merges, the landing queue
+(issue #745) states an order and lands nothing, the
+reconcile course (issue #1929) carries a PR to green
+and never lands the PR it serves. What none of them
+holds is the landing itself, so a green emergency PR
+waited on a hand — PR #2187 stood fully green and
+clean and landed only when the Author's prod put
+main's hand in the path. This act is that leg: the
+watcher's hands beside the reconcile act, judging one
+PR and, on a whole pass, landing it.
+
+The judgment, every leg read from the board at act
+time (the course's posture — the board is the act's
+only eye):
+
+- **Open and standing.** The PR stands open and is
+  not a draft.
+- **The mark.** A card the PR names carries the
+  emergency mark: the body's ``Refs``/``Closes`` lines
+  name its cards (the house PR form), and any named
+  card standing open with ``priority:critical`` marks
+  the PR — or the PR carries ``priority:critical``
+  itself.
+- **Settled green.** The head's check runs settle
+  green under the verdict core, and every required
+  context in the base branch's protection — read live
+  at act time, never restated here — stands among the
+  head's runs completed with a green conclusion.
+- **Mergeable.** The PR read's mergeable condition
+  is clean, or behind with the flag standing true:
+  GitHub has computed the merge and found it
+  takeable. Any other word refuses, naming the word.
+- **No cure standing.** No reviewer's standing
+  decision is a change request, and neither of the
+  sweep's labels stands on the PR — the block label
+  and the cure label, read from the sweep's own
+  settings file in the PR's repo at act time, never
+  restated here. A hold stated only in prose is not
+  a cure this act can read; the design record states
+  that limit rather than pretending past it.
+
+On a whole pass the act posts its statement on the
+PR's face — the mark's card, the head, the judged
+contexts with their conclusions, the mergeable read
+— and merges by merge commit through the caller's
+GitHub access, naming the judged head so a head that
+moved under the act refuses the merge itself. A
+refusal on a marked PR is posted with its ground,
+once per head; a wait (unsettled, mergeable unread,
+a draft) posts nothing. An unmarked PR's stand-down
+is silent on the face and named only in the outcome:
+this act has nothing to say to a PR outside the
+emergency lane. The act is idempotent per head — its
+own standing statement for a head is read before any
+second act over that head.
+
+The crank is the domain layer's LandingConsumer
+(``gameright.signal.domainconsume``): it re-reads
+standing open PR rows, gates cheaply on the read
+layer's verdict, and invokes this command once per
+standing head. This module is the judgment; the
+board seams stand in :mod:`.landingboard`, the act
+and its command in :mod:`.landingact`.
+"""
+import re
+
+from .. import watchverdict
+
+#: The emergency mark, the board's own label: a card
+#: carrying it, or a PR carrying it, stands in the
+#: emergency lane (the Author's ruling, 2026-12-26:
+#: priority work is marked critical).
+MARK_LABEL = "priority:critical"
+
+#: The act's face statement opens with this line; the
+#: head it names is the dedupe — a statement standing
+#: for the standing head ends any second act over it.
+STATEMENT_HEAD = "Standing landing act (issue #2188)"
+
+_REF_LINE = re.compile(r"^(?:Refs|Closes|Ref|Close)\b.*$", re.M)
+_CARD_REF = re.compile(r"#(\d+)")
+
+
+def named_cards(body: str) -> list[int]:
+    """The cards a PR body names, in its standing
+    reference lines (``Refs #2188, #2165`` — the house
+    form: a standalone Refs line, no closing keywords
+    doing the naming). Numbers elsewhere in the body
+    — a title's, a sentence's — name nothing here."""
+    cards: list[int] = []
+    for line in _REF_LINE.finditer(body or ""):
+        for digits in _CARD_REF.findall(line.group(0)):
+            number = int(digits)
+            if number not in cards:
+                cards.append(number)
+    return cards
+
+
+def standing_changes_requested(reviews: list[dict]) -> bool:
+    """A change request stands when some reviewer's
+    latest submitted review is a change request: an
+    approval after it clears it, a dismissal clears
+    the reviewer's slate, and a comment states
+    nothing."""
+    latest: dict[str, str] = {}
+    for review in reviews or []:
+        state = str(review.get("state") or "")
+        if state in ("COMMENTED", "PENDING"):
+            continue
+        login = str((review.get("user") or {}).get("login") or "")
+        if not login:
+            continue
+        if state == "DISMISSED":
+            latest.pop(login, None)
+        else:
+            latest[login] = state
+    return "CHANGES_REQUESTED" in latest.values()
+
+
+def judge_landing(facts: dict) -> dict:
+    """The landing judgment, pure over the board's
+    facts: ``{land, reason, mark_card, legs}``. The
+    legs judge in the order the outcome names — the
+    first failing leg is the stated reason, so a
+    refusal names the ground that actually held."""
+    legs: dict = {}
+    mark_card = None
+
+    def fail(reason: str) -> dict:
+        return {"land": False, "reason": reason,
+                "mark_card": mark_card, "legs": legs}
+
+    if str(facts.get("state") or "") != "open":
+        return {"land": False, "reason": "not-open",
+                "mark_card": None, "legs": legs}
+    if facts.get("draft"):
+        return {"land": False, "reason": "draft",
+                "mark_card": None, "legs": legs}
+    labels = set(facts.get("labels") or [])
+    if MARK_LABEL in labels:
+        mark_card = int(facts.get("number") or 0) or None
+        legs["mark"] = "the PR itself carries the mark"
+    else:
+        for number in named_cards(str(facts.get("body") or "")):
+            card = (facts.get("cards") or {}).get(number) or {}
+            if (str(card.get("state") or "") == "open"
+                    and MARK_LABEL in set(card.get("labels") or [])):
+                mark_card = number
+                legs["mark"] = f"GR #{number} carries the mark"
+                break
+    if mark_card is None:
+        return fail("unmarked")
+    runs = facts.get("runs") or []
+    verdict = watchverdict.verdict_for_runs(runs)
+    if not verdict["settled"]:
+        return fail("unsettled")
+    if verdict["verdict"] != "green":
+        legs["failing"] = [run["name"] for run in verdict["failing"]]
+        return fail("red")
+    legs["runs"] = len(runs)
+    by_name = {str(run.get("name") or ""): run for run in runs}
+    missing, not_green = [], []
+    for context in facts.get("required") or []:
+        run = by_name.get(context)
+        if run is None:
+            missing.append(context)
+        elif str(run.get("status") or "") != "completed" or \
+                run.get("conclusion") not in \
+                watchverdict.GREEN_CONCLUSIONS:
+            not_green.append(context)
+    if missing:
+        legs["missing"] = missing
+        return fail("required-missing")
+    if not_green:
+        legs["not_green"] = not_green
+        return fail("required-not-green")
+    mergeable = watchverdict.mergeable_from_pr(facts)
+    word = str(facts.get("mergeable_state") or "")
+    if mergeable == "conflicting":
+        return fail("conflicting")
+    if mergeable == "unknown":
+        return fail("mergeable-unread")
+    if word not in ("clean", "behind"):
+        legs["mergeable_state"] = word
+        return fail("mergeable-state")
+    legs["mergeable"] = word
+    if facts.get("changes_requested"):
+        return fail("changes-requested")
+    sweep = facts.get("sweep_labels") or {}
+    if sweep.get("block") and sweep["block"] in labels:
+        legs["label"] = sweep["block"]
+        return fail("blocked-label")
+    if sweep.get("cure") and sweep["cure"] in labels:
+        legs["label"] = sweep["cure"]
+        return fail("cure-label")
+    return {"land": True, "reason": "settled-green",
+            "mark_card": mark_card, "legs": legs}
+
+
+def statement(facts: dict, outcome: dict) -> str:
+    """The act's statement on the PR's face, posted in
+    the same act as the merge: the mark, the judged
+    head, the settled-green evidence, the mergeable
+    read — the landing readable from the record."""
+    legs = outcome["legs"]
+    return "\n".join([
+        f"**{STATEMENT_HEAD} — head {facts.get('head_sha', '')}.**",
+        "",
+        f"- the mark: GR #{outcome['mark_card']} carries "
+        f"`{MARK_LABEL}` standing open — this PR stands in the "
+        "emergency lane",
+        f"- settled green: the head's whole settled set stands "
+        f"green ({legs.get('runs', 0)} runs); the base protection's "
+        "required contexts stand green among them: "
+        + ", ".join(facts.get("required") or []),
+        f"- mergeable: {legs.get('mergeable', '')}",
+        "- no cure standing: no reviewer's standing decision is "
+        "a change request; neither of the sweep's labels stands "
+        "on the PR",
+        "",
+        "The lane lands this PR as a standing act in the same "
+        "act as this statement — no desk's or main's hand in the "
+        "path (GR #2188).",
+    ])
+
+
+def refusal(facts: dict, outcome: dict) -> str:
+    """The refusal's statement on a marked PR's face:
+    the ground that held, stated once per head."""
+    legs = outcome["legs"]
+    ground = {
+        "red": "the head stands settled red — failing: "
+               + ", ".join(legs.get("failing") or []),
+        "required-missing": "a required context stands missing "
+                            "from the head's runs: "
+                            + ", ".join(legs.get("missing") or []),
+        "required-not-green": "a required context stands not "
+                              "green: "
+                              + ", ".join(legs.get("not_green") or []),
+        "conflicting": "the PR stands conflicting against its base",
+        "mergeable-state": "the mergeable state stands "
+                           f"{legs.get('mergeable_state')!r}, "
+                           "neither clean nor behind",
+        "changes-requested": "a reviewer's standing decision is "
+                             "a change request — a cure stands "
+                             "outstanding on this PR",
+        "blocked-label": f"the sweep's block label "
+                         f"({legs.get('label')}) stands on the PR",
+        "cure-label": f"the sweep's cure label "
+                      f"({legs.get('label')}) stands on the PR — "
+                      "a cure stands outstanding",
+    }.get(outcome["reason"], outcome["reason"])
+    return "\n".join([
+        f"**{STATEMENT_HEAD} — head {facts.get('head_sha', '')}: "
+        "the act refuses.**",
+        "",
+        f"- the mark: GR #{outcome['mark_card']} carries "
+        f"`{MARK_LABEL}` standing open — this PR stands in the "
+        "emergency lane, and the lane's refusal stands on its face",
+        f"- the ground: {ground}",
+        "",
+        "The PR stands unlanded. The refusal is stated once per "
+        "head; a moved head is judged fresh (GR #2188).",
+    ])
