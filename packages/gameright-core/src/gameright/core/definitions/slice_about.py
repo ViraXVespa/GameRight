@@ -12,7 +12,7 @@ def register_slice_about(registry: Registry) -> None:
         Command(
             name="open",
             group="slice",
-            help="Open a worktree for one door.job and seed its session-plan card from the carried map (design/routes.yaml + design/code-map.md) before any work begins: git worktree add on the slice's branch (slice/<area>, or --branch), the card seeded in the new worktree, the packet written beside it (session-context.md), and both names recorded in the repo's .git/info/exclude — no tracked file edited, no week model, no agent config touched. The address is judged against the map before anything is created; a gather halt standing in the source tree (_logs/gather/halt) refuses the launch, naming its reason. Local only: it creates a worktree and writes files, and MCP refuses it.",
+            help="Open a worktree for one door.job and seed its session-plan card from the carried map (design/routes.yaml + the code map's rows) before any work begins: git worktree add on the slice's branch (slice/<area>, or --branch), the card seeded in the new worktree, the packet written beside it (session-context.md), and both names recorded in the repo's .git/info/exclude — no tracked file edited, no week model, no agent config touched. The address is judged against the map before anything is created; a gather halt standing in the source tree (_logs/gather/halt) refuses the launch, naming its reason. Local only: it creates a worktree and writes files, and MCP refuses it.",
             handler="gameright.core.sliceopen:open_slice",
             args=(
                 Arg("area", kind="positional", help="The slice's area label: it names the worktree folder and the branch."),

@@ -23,7 +23,7 @@ def register_code_map(registry: Registry) -> None:
         Command(
             name="code-map",
             group="doc",
-            help="The design/code-map.md table: check coverage, print a row, patch a row, sync the map with the tree, sweep a system.",
+            help="The code map's rows (design/code-map-rows.md): check coverage, print a row, patch a row, sync the map with the tree, sweep a system.",
             handler="gameright.doc.codemap:code_map",
             args=(
                 Arg(
