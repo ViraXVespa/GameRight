@@ -1,0 +1,31 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "design/signal-reconciler-noticing-and-launcher.md"
+  },
+  "entry": {
+    "path": "design/signal-reconciler-noticing-and-launcher.md",
+    "bytes": 13315,
+    "raises": [
+      {
+        "from": null,
+        "to": 8715,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      },
+      {
+        "from": 8715,
+        "to": 12347,
+        "reason": "Bank guides growth from the Grok Bot driver design page and self-setup doc updates (GR #2250)",
+        "issue": "#2250"
+      },
+      {
+        "from": 12347,
+        "to": 13315,
+        "reason": "Re-bank docs-size growth after merging current main into the Grok Bot driver branch (GR #2250)",
+        "issue": "#2250"
+      }
+    ]
+  }
+}
