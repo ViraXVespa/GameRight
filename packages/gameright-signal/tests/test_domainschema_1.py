@@ -24,7 +24,7 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "reconciler_corrections", "relay_entries",
                 "wake_entries", "assignment_shadow",
                 "surface_observations", "pushes",
-                "schema_standings",
+                "schema_standings", "deployment_cycle_standings",
             },
         )
 
