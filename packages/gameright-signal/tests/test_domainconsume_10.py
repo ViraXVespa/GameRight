@@ -73,10 +73,12 @@ class WakeDisposalPostgresTests(unittest.TestCase):
                blocked_by=None):
         row = self.db.execute(
             "INSERT INTO issues (repository_id, number, title,"
-            " state, claimed_by, blocked_by)"
-            " VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
+            " state, claimed_by, claimed_at, blocked_by)"
+            " VALUES (%s, %s, %s, %s, %s,"
+            " CASE WHEN %s IS NULL THEN NULL ELSE now() END, %s)"
+            " RETURNING id",
             (self.repo, number, f"issue {number}", state,
-             claimed_by, blocked_by),
+             claimed_by, claimed_by, blocked_by),
         ).fetchone()[0]
         self.db.commit()
         return row
