@@ -35,6 +35,7 @@ Multi-agent movement signaling for teams running several seats at once. Signal w
 | The finely-tuned machine (GR #2035) | [signal-finely-tuned-machine.md](signal-finely-tuned-machine.md) |
 | The GitHub access token (GR #1586) | [signal-github-access-token.md](signal-github-access-token.md) |
 | The Grok Bot Surface Adapter drivers (GR #2250) | [signal-grok-bot-driver.md](signal-grok-bot-driver.md) |
+| The Grok Build Cloud surface (GR #2287) | [signal-grok-build-cloud.md](signal-grok-build-cloud.md) |
 | The Grok Build driver's conformance (GR #1851) | [signal-grok-build-driver-conformance.md](signal-grok-build-driver-conformance.md) |
 | The house order (GR #1558) | [signal-house-order.md](signal-house-order.md) |
 | The journal is the record | [signal-journal-record.md](signal-journal-record.md) |
