@@ -3,18 +3,19 @@ logics stand uniform while the surface's difference rides
 its drivers — and a new surface is added by registering
 its drivers, never by forking the app.
 
-The Muse driver set is exercised against a specimen
-agents root in the surface's own layout: one folder per
-agent, one transcript per session under ``sessions/``.
+The Muse driver set is exercised against a specimen row
+source in the runtime store's own shape (GR #2144): agent
+rows keyed by agent id, and transcript item rows per agent
+— a subagent's transcript keyed on its agent id, as the
+store keys it.
 """
 
-import json
-import tempfile
 import unittest
-from pathlib import Path
 
 from gameright.signal.envelope import make_event
-from gameright.signal.musedriver import ClaudeIngestion, ClaudeRealization
+from gameright.signal.musedriver import (
+    ClaudeRealization, ClaudeTableIngestion, RowSource,
+)
 from gameright.signal.surfaceadapter import (
     IngestionDriver, RealizationDriver, SurfaceAdapter, SurfaceNotice,
     adapter_for, register_driver,
@@ -94,54 +95,71 @@ class AppTest(unittest.TestCase):
         self.assertIn("registering", str(caught.exception))
 
 
-def write_session(root: Path, agent: str, session: str, lines: list) -> Path:
-    folder = root / f"agent-{agent}" / "sessions"
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{session}.jsonl"
-    path.write_text("".join(json.dumps(line) + "\n" for line in lines),
-                    encoding="utf-8")
-    return path
+BORN = 1_800_000_000.0
 
 
-HEADER = {"type": "session_header", "version": 1, "session_id": "s-1",
-          "agent_id": "a-1", "created_at": "2026-12-21T00:00:00+00:00"}
-ITEM = {"type": "item", "seq": 0, "source": "runtime",
-        "created_at": "2026-12-21T00:00:01+00:00",
-        "item": {"type": "message", "role": "user"}}
+class FixtureSource(RowSource):
+    """The runtime store's shape in miniature: agent rows
+    and per-agent item rows, appended as the work happens."""
+
+    def __init__(self):
+        self.agents = []
+        self._rows = {}
+
+    def add_agent(self, agent_id, born):
+        self.agents.append({"agent_id": agent_id, "created_at": born})
+
+    def add_item(self, agent_id, seq, item, *, source="runtime",
+                 row_created_at=None):
+        self._rows.setdefault(agent_id, []).append({
+            "seq": seq, "source": source, "item": item,
+            "row_created_at": row_created_at,
+            "created_at": "2026-12-21T00:00:01+00:00",
+        })
+
+    def agents_since(self, watermark):
+        return [row for row in self.agents
+                if float(row["created_at"]) > watermark]
+
+    def items(self, agent_id, after_seq):
+        rows = [row for row in self._rows.get(agent_id, [])
+                if int(row["seq"]) > after_seq]
+        return sorted(rows, key=lambda row: int(row["seq"]))
 
 
 class ClaudeDriverTest(unittest.TestCase):
-    def test_ingest_reads_sessions_and_keys_stably(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            write_session(root, "a-1", "s-1", [HEADER, ITEM])
-            app = adapter_for("muse", root=str(root), journal=ListJournal())
-            events = app.poll(T0)
-            self.assertEqual([e.type for e in events],
-                             ["surface.record", "surface.record"])
-            self.assertEqual(events[0].source_key, "muse:a-1:s-1:@0")
-            self.assertEqual(events[1].source_key, "muse:a-1:s-1:0")
-            self.assertEqual(events[1].refs["item_type"], "message")
-            self.assertEqual(app.poll(T0 + 1), [])  # nothing new
-            # A fresh process over the same ground keys identically.
-            fresh = adapter_for("muse", root=str(root))
-            self.assertEqual([e.dedupe_key for e in fresh.poll(T0)], 
-                             [e.dedupe_key for e in events])
+    def test_ingest_reads_tables_and_keys_stably(self):
+        source = FixtureSource()
+        source.add_agent("a-1", BORN)
+        source.add_item("a-1", 0, {"type": "message", "role": "user"},
+                        row_created_at=BORN + 1)
+        app = adapter_for("muse", source=source, journal=ListJournal())
+        events = app.poll(T0)
+        self.assertEqual([e.type for e in events],
+                         ["surface.record", "surface.record"])
+        self.assertEqual(events[0].source_key, "muse:a-1:a-1:@0")
+        self.assertEqual(events[1].source_key, "muse:a-1:a-1:0")
+        self.assertEqual(events[1].refs["item_type"], "message")
+        self.assertEqual(app.poll(T0 + 1), [])  # nothing new
+        # A fresh process over the same ground keys identically.
+        fresh = adapter_for("muse", source=source)
+        self.assertEqual([e.dedupe_key for e in fresh.poll(T0)],
+                         [e.dedupe_key for e in events])
 
-    def test_ingest_takes_only_new_lines(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            path = write_session(root, "a-1", "s-1", [HEADER])
-            driver = ClaudeIngestion(root)
-            raw, cursor = driver.read(None)
-            self.assertEqual(len(raw), 1)
-            with path.open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps(ITEM) + "\n")
-            raw, cursor = driver.read(cursor)
-            self.assertEqual(len(raw), 1)
-            self.assertEqual(raw[0]["record"]["type"], "item")
-            raw, _ = driver.read(cursor)
-            self.assertEqual(raw, [])
+    def test_ingest_takes_only_new_rows(self):
+        source = FixtureSource()
+        source.add_agent("a-1", BORN)
+        driver = ClaudeTableIngestion(source)
+        raw, cursor = driver.read(None)
+        self.assertEqual(len(raw), 1)
+        self.assertEqual(raw[0]["record"]["type"], "session_header")
+        source.add_item("a-1", 0, {"type": "message", "role": "user"},
+                        row_created_at=BORN + 1)
+        raw, cursor = driver.read(cursor)
+        self.assertEqual(len(raw), 1)
+        self.assertEqual(raw[0]["record"]["type"], "item")
+        raw, _ = driver.read(cursor)
+        self.assertEqual(raw, [])
 
     def test_realization_addresses_the_named_session(self):
         event = make_event(

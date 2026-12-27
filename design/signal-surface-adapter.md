@@ -26,12 +26,30 @@ A new surface is added by writing its drivers and
 registering their factory, never by forking the app.
 
 The first driver set is Muse's (`musedriver`): its
-sessions stand as folders under one root —
-`agent-<agent_id>/sessions/<session_id>.jsonl` — and its
-ingestion driver reads new transcript lines past a per-file
-byte cursor, making each record ingestible as a
-`surface.record` event keyed by the record's own identity,
-so the same record read twice keys identically. What a
+sessions stand in the runtime's own store as tables —
+`agent.agents`, `agent.subagent_items`,
+`agent.context_items` — on the platform's side by design,
+answering through the runtime's own interface,
+agent-mediated, with no file, CLI, or DSN on the
+deployment's machine (GR #1310's probe census; the
+statement's proving reads stand whole in the Monitor
+piece, `signal-pieces-surface-monitor.md`, and on
+GR #2144's face). Its ingestion driver reads the agents
+born past its watermark and each known agent's items
+past a per-agent sequence frontier — a session header
+synthesized from the agent's birth, a subagent's
+transcript keyed on its agent id — making each record
+ingestible as a `surface.record` event keyed by the
+record's own identity, so the same record read twice
+keys identically. The store's former shape — session
+transcripts as JSONL under one root,
+`agent-<agent_id>/sessions/<session_id>.jsonl`, read
+past a per-file byte cursor — stood and was proved
+(GR #1723's landing record, PR #1744; GR #1724's proof,
+PR #1740; the 2026-12-19 census's 11,217 session files)
+and was removed when the runtime changed its store's
+form in the window 2026-12-22–27; the folder reader is
+struck, and the table form stands in its place. What a
 record means — the lifecycle the Monitor derives from
 session data — is GR #1724's build on the ingestion
 driver's shape; the response machinery that answers a

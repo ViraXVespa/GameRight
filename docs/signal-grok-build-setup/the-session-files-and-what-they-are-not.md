@@ -4,9 +4,13 @@ The files stand at `~/.grok/sessions`
 (`%USERPROFILE%\.grok\sessions` on Windows): one directory
 per workspace, and under it a folder per session, with the
 session's own jsonl transcripts. That is a readable
-substrate. It is not a Muse agents tree. The shipped
-session reader looks for `agent-*/sessions/*.jsonl` under
-an agents root. It does not read this folder.
+substrate. It is not a Muse agents tree. No Muse
+session reader reads folders: the Muse driver reads
+the runtime's session tables through the runtime's own
+interface (GR #2144) — the folder form it replaced read
+`agent-*/sessions/*.jsonl` under an agents root until
+the runtime changed its store's form in December 2026.
+Neither form reads this folder.
 
 Do not point the deployment's `agents_root` at
 `~/.grok/sessions`. Do not add this agent to

@@ -32,12 +32,17 @@ only lands it.
 
 ``build_monitor`` stands the Monitor up over the
 Muse surface's driver for a deployment runner: the
-driver reads the surface's session store at the root
-the deployment names, the sink writes the deployment's
-domain database, and the runner's poll cadence is the
-deployment's own. The Grok surface's driver
-(GR #1955) builds its Monitor through the same sink
-when its turn comes.
+driver reads the runtime's session tables through the
+row source the deployment supplies (GR #2144 — the
+tables are the surface's store; the source is the
+transport the runtime's interface answers through),
+the sink writes the deployment's domain database, and
+the cycle's wake is the deployment's own — filesystem
+events on the runtime's agents-folder feed as the
+accelerator, the driver's kept cursor as the truth
+(GR #1723's weighing, on its face). The Grok surface's
+driver (GR #1955) builds its Monitor through the same
+sink when its turn comes.
 """
 
 from __future__ import annotations
@@ -111,18 +116,19 @@ class DomainSurfaceSink:
         return cursor.rowcount > 0
 
 
-def build_monitor(db, root, *, sub_contacts=None):
+def build_monitor(db, source, *, sub_contacts=None):
     """The Surface Monitor standing over the Muse
-    surface's session store at ``root``, its movements
-    landing through the domain sink on ``db`` — the
-    form a deployment runner polls. ``sub_contacts``
-    maps a lineage root's agent id to its desk's name,
-    where the deployment declares one."""
-    from .musedriver import ClaudeIngestion
+    surface's table driver on the row source the
+    deployment supplies, its movements landing through
+    the domain sink on ``db`` — the form a deployment
+    runner cycles. ``sub_contacts`` maps a lineage
+    root's agent id to its desk's name, where the
+    deployment declares one."""
+    from .musedriver import ClaudeTableIngestion
     from .surfacemonitor import SurfaceMonitor
 
     return SurfaceMonitor(
-        ClaudeIngestion(root),
+        ClaudeTableIngestion(source),
         sub_contacts=sub_contacts,
         sink=DomainSurfaceSink(db),
     )
