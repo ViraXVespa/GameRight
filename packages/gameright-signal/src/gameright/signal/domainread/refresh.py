@@ -32,6 +32,22 @@ _READ_LAYER_STANDING_WRITE = (
 )
 
 
+#: The apply's lock-wait bound (GR #2210, the second
+#: diagnosis), in the schema apply's form and for its
+#: reasons: every lock wait this apply stands in — a
+#: changed view's replacement above all — is bounded
+#: at a minute, set on the session at the apply's
+#: opening and restored at its close. A wait past the
+#: bound names a standing holder, not a slow
+#: statement: the statement aborts, the apply fails
+#: in plain words, and the deployment's next cycle
+#: retries — and no backend can strand the layer's
+#: locks past its own client's death.
+_LOCK_WAIT_BOUND = "SET lock_timeout = '60s'"
+
+_LOCK_WAIT_RESTORE = "SET lock_timeout = '0'"
+
+
 def read_layer_fingerprint() -> str:
     """The read layer's fingerprint: a hash of the
     statements this build would apply, in their
@@ -191,6 +207,8 @@ def apply_read_layer(db) -> dict:
     executed = 0
     skipped = 0
     try:
+        db.execute(_LOCK_WAIT_BOUND)
+        db.commit()
         db.execute(_READ_LAYER_STANDINGS)
         db.commit()
         row = db.execute(
@@ -288,6 +306,15 @@ def apply_read_layer(db) -> dict:
             pass  # a lost connection has nothing to roll
             # back; the original failure is the record
         raise
+    finally:
+        try:
+            db.execute(_LOCK_WAIT_RESTORE)
+            db.commit()
+        except Exception:
+            pass  # the caller's setting stands unrestored
+            # only where the connection itself is gone;
+            # the session that carries it is over either
+            # way
 
 
 def refresh_presentation(db, keys=()) -> dict:
