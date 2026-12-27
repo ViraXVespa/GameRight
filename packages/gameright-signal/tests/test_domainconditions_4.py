@@ -168,8 +168,8 @@ class OpenCourseSilencePostgresTests(unittest.TestCase):
         # The instance's own wake, counted apart from
         # the escalation tier's second wake (GR #2254):
         # this specimen's silence stands past that
-        # tier's bound too, and its specimens stand in
-        # test_domainconditions_7.
+        # tier's bound too, and the tier's specimens
+        # stand in their own suite.
         wakes = [w for w in self._wakes()
                  if w[0] == "gr-seat-stalled"
                  and not w[2]["instance"].endswith(":escalated")]
