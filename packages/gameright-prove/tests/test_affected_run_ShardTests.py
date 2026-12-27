@@ -10,9 +10,11 @@ shards, with its weights table beside the declaration.
 """
 from __future__ import annotations
 from affectedrunkit import *  # noqa: F401,F403
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 from gameright.prove.affectedrun import affected
 from affectedrunkit import PASSING, write
 
@@ -55,6 +57,22 @@ class ShardRunTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
+        # The shard children append their failure summaries to
+        # the caller's collection file: keep the ambient one (the
+        # board step's collected file, on CI) out of these
+        # fixtures — a planted fixture failure must never stand
+        # in a real run's collection.
+        environ = {
+            key: value
+            for key, value in os.environ.items()
+            if key not in ("GAMERIGHT_FAILURE_SUMMARY",
+                           "GITHUB_STEP_SUMMARY")
+        }
+        environ["GAMERIGHT_FAILURE_SUMMARY"] = str(
+            Path(self._tmp.name) / "collected.txt")
+        patcher = mock.patch.dict(os.environ, environ, clear=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def test_a_sharded_group_runs_every_module_once_and_passes(self):
         root = make_sharded_tree(Path(self._tmp.name))
