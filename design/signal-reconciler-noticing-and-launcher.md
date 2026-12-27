@@ -34,6 +34,33 @@ nothing to do with "can be detected." The condition
 stands readable either way; the ground states which
 form the instance presents.
 
+The ten, reconciled: the view's branches stand
+enumerated across this record in their building
+order; as one set they are ten — stale-claim,
+orphaned-job, stranded-worktree, stranded-resource,
+order-nonconformance, heavy-job-overrun,
+census-disagreement, quiet-seat-residue,
+unclosed-end, died-unexpectedly. The envisioned
+record enumerates no per-condition design (their
+intended responses are the flow law applied), and
+the built set answers them in three forms: three
+fire a standing-condition wake to main
+(heavy-job-overrun, census-disagreement,
+quiet-seat-residue — the slice's deliberate
+choice); one the pass itself closes as its fifth
+correction (unclosed-end); the rest stand pictured
+only, died-unexpectedly among them, whose consumer
+is the desk's revival rule — an act on a seat's
+conversation, not a wake. The pictured set stands
+wider than the firing set by that deliberate split,
+stated as the standing state; GR #2046 carries the
+question of changing it, condition by condition.
+An eleventh branch stands since GR #1976 —
+stale-course, the view's first PR-side branch,
+fired once through the wake fabric to its standing
+consumer — outside the ten's enumeration, which
+predates it.
+
 The second member is the **corrections**: the
 reconciler's own acts, persisted in the
 `reconciler_corrections` table in the pass's own
@@ -112,7 +139,7 @@ starts and finishes, its claims, its flag stops — and
 the head is the record's own latest movement, never
 the wall clock, so the prepared state changes only
 when the record changes. A worker stands aged when it
-stands open, is no desk or Orchestrator root (the
+stands open, is no desk or Surface root (the
 assignments table names the roots; a root's silence
 is its standing), stands under no open flag stop (a
 stopped worker never ages — the stop explains the

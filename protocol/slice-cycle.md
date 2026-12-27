@@ -5,7 +5,7 @@ Read when: any surface gathers, understands, implements, proves, or finishes a s
 
 The agent implements the requested work. Vira owns design and scope.
 
-The cycle's steps are **GUIP — Gather, Understand, Implement, Prove**. Understand stands as its own step: folding it into Gather is the failure the form exists to prevent, and its skipping is the house's named recurring failure. Prove is the step the cycle's older form called Verify. **Finish** is the landing act that follows Prove — docs, the commit, the report — not a fifth step of the loop.
+The cycle's steps are **GUIP — Gather, Understand, Implement, Prove**. Understand stands as its own step: folding it into Gather is the failure the form exists to prevent, and its skipping is the house's named recurring failure. Prove is the step the cycle's older form called Verify. **Finish** is the landing act that follows Prove — docs, the commit, the report — not a fifth step of the loop. The loop stated whole stands in [guip.md](guip.md); this cycle is its slice form.
 
 A **slice** is an Vira-opened worktree/session; a **unit** is one piece of its task. A route **door** owns a system, and `door.job` selects one part. **Q0** means opening look, reference, and bounds questions. **Door/job batching:** one PR carries a batch of related jobs; one commit carries one job.
 

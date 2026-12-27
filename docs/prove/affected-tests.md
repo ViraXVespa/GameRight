@@ -166,6 +166,37 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
   verdict. The full corpus on the default branch is
   untouched — a landing's verdict is earned on main,
   under the completion loop.
+- **Standing full verdicts** (issue #2090, act 4): the
+  repetition machinery's other direction — a full verdict
+  already standing is not re-earned either. On a push or
+  a dispatch, the tests job asks before its install chain
+  whether a full verdict stands settled for the exact
+  tree in front of it: a settled green `tests` verdict
+  produced by a push or dispatch run on this very commit,
+  or an earlier completed run on the same ref whose
+  aggregated step actually ran and passed over a
+  byte-identical tree (a run that itself stood down never
+  counts, so the chain ends at a run that paid the
+  corpus). On a push whose head is a merge, a second road
+  is judged after the install chain with the shipped
+  derivation: the verdict stands when the merge's second
+  parent carries a settled green `tests` verdict, the
+  merge's tree is byte-identical to that parent's, and
+  the parent's PR selection — re-derived over the
+  merge-base — was the whole corpus. A partial selection
+  leaves suites no PR ran, and the corpus runs: the
+  priced backstop, exactly as designed. The local `--run`
+  reads the same standing verdicts for its head on the
+  default derivation — a clean tree, one canonical
+  check-runs read, never a poll: a full-form verdict
+  naming the head stands the run down outright, and a
+  PR's verdict stands it down where the PR's merge tree
+  is byte-identical to the head's tree and the local
+  selection stands inside the PR selection the board
+  judged. Every road fails closed — an unreadable board,
+  a dirty tree, a moved tree — the run proceeds exactly
+  as before and names the read's standing-down in its
+  account: a duplicate run, never a missed verdict.
 - **The generated workflow carries its provenance:** every
   job it emits installs the latest published gameright at
   run time, names the build it resolved on its face, and

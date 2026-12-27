@@ -78,6 +78,7 @@ from .affected import (
 )
 from .affectedci import render_ci_workflow
 from .affectedmap import test_module
+from .affectedverdict import standing_verdict
 
 
 def _suite_of(decl: Declaration, rel: str) -> str:

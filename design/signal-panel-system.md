@@ -88,3 +88,16 @@ the record carries one; directions stand nowhere in
 it, under the standing discipline). Working now is not
 among them: it was never lost — it stands as the work
 in hand, in the Work panel.
+
+The settlement's remaining legs stand with the
+views (GR #1733): the Board's views carry
+**filtering by repo and by milestone** — a filter
+configuration narrows the views to a repo, a
+milestone, or both, and the views re-form under it
+— and **sortable column headers**: a Board table's
+columns sort by their headers, the sort standing in
+the view until the reader changes it. Filtering and
+sorting are the reader's configuration of the
+standing views, not new views: the four views above
+are the set, and the legs govern how a reader
+narrows and orders them.

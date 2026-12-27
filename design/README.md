@@ -58,7 +58,10 @@ Each system has one flat facade door `design/<system>.md` and flat single-concer
 | The workflow doors — the door/job system and the fourteen workflow doors | `workflow-doors.md` |
 | The root suite — the tree's doorless guard layer | `root-suite.md` |
 | Setup beyond generation — the starter, standup, scenario profiles, the CI checks | `setup.md` |
+| The one-breath loop — design landings in one breath, the re-triage signal, the state document check | `one-breath-loop.md` |
 | Splitting/extracting/relocating Python modules (recipe) | `refactor.md` |
+| Hostify splits, GDScript types on moved lines, shared calculations (recipe) | `refactor-hostify.md` |
 | Refolding or splitting design docs into `design/` (recipe) | `doc-refactor.md` |
+| Session carry — the settled scope of the slice carry, transcribed from GR #1334's record (record) | `session-carry.md` |
 
 Remaining package/subsystem families still in `docs/` are being refolded into `design/` against the `signal.md` specimen (GR #2066, #2055).

@@ -38,6 +38,7 @@ Multi-agent movement signaling for teams running several seats at once. Signal w
 | Livestream Mode | [signal-livestream-mode.md](signal-livestream-mode.md) |
 | The merge-event regeneration | [signal-merge-event-regeneration.md](signal-merge-event-regeneration.md) |
 | The locked design's open questions (GR #1760, GR #2035 | [signal-open-questions-of-the-locked-design.md](signal-open-questions-of-the-locked-design.md) |
+| The locked design's open texture (GR #1760) | [signal-open-texture-of-the-locked-design.md](signal-open-texture-of-the-locked-design.md) |
 | Panel System | [signal-panel-system.md](signal-panel-system.md) |
 | The pieces | [signal-pieces-adapters-and-runtime.md](signal-pieces-adapters-and-runtime.md) |
 | The pieces | [signal-pieces-flag-stop-gpu-and-review.md](signal-pieces-flag-stop-gpu-and-review.md) |
@@ -56,6 +57,7 @@ Multi-agent movement signaling for teams running several seats at once. Signal w
 | The shadow discipline and the assignment record (GR #1 | [signal-shadow-discipline.md](signal-shadow-discipline.md) |
 | The standing state, journal form (the prior generation | [signal-standing-state.md](signal-standing-state.md) |
 | The standing state, journal form (the prior generation (part2) | [signal-standing-state-part2.md](signal-standing-state-part2.md) |
+| Surface registration, display, and triage (GR #2053) | [signal-surface-registration.md](signal-surface-registration.md) |
 | The Surface Adapter (GR #1723) | [signal-surface-adapter.md](signal-surface-adapter.md) |
 | The Surface Realizer (GR #1725) | [signal-surface-realizer.md](signal-surface-realizer.md) |
 | Trigger Census | [signal-trigger-census.md](signal-trigger-census.md) |

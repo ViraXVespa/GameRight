@@ -21,7 +21,7 @@ bar: **Triggers**, **Lanes**, **Boards**, **GPU chain**
 and **Job holders**, in the surface's switch form. The
 defaults are the Author's (GR #1464): every layer off
 by default except the lanes — a fresh view stands the
-Orchestrator and the workers alone. Triggers off, no
+Surface and the workers alone. Triggers off, no
 trigger point stands in any home — desk, lane, or
 root — while the homes stand; lanes off, the GPU block
 does not stand and the dealing re-forms without it.

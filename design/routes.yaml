@@ -127,6 +127,8 @@ indexes:
   freeze-pull-generate-what-survives: design/freeze-pull-generate/what-survives.md
   coupling: design/coupling.md
   test-ratio: design/test-ratio.md
+  session-carry: design/session-carry.md
+  session-carry-scope: design/session-carry-scope.md
   prove-selection: design/prove-selection.md
   prove-selection-by-reach: design/prove-selection-by-reach.md
   prove-selection-budgets: design/prove-selection-budgets.md
@@ -173,6 +175,7 @@ indexes:
   setup: design/setup.md
   setup-starter-and-standup: design/setup-starter-and-standup.md
   setup-scenarios-and-ci: design/setup-scenarios-and-ci.md
+  one-breath-loop: design/one-breath-loop.md
 
 # doors: one per manual in docs/ — the manual is the room the
 # README's table opens onto, and the door is how the tools name
@@ -327,6 +330,7 @@ doors:
       livestream-mode: design/signal-livestream-mode.md
       merge-regen: design/signal-merge-event-regeneration.md
       open-questions-of-the-locked-design: design/signal-open-questions-of-the-locked-design.md
+      open-texture-of-the-locked-design: design/signal-open-texture-of-the-locked-design.md
       panel-system: design/signal-panel-system.md
       adapters: design/signal-pieces-adapters-and-runtime.md
       pieces-flag-stop-gpu-and-review: design/signal-pieces-flag-stop-gpu-and-review.md
@@ -345,6 +349,7 @@ doors:
       shadow-discipline: design/signal-shadow-discipline.md
       page: design/signal-standing-state.md
       page-part2: design/signal-standing-state-part2.md
+      surface-registration: design/signal-surface-registration.md
       surface-adapter: design/signal-surface-adapter.md
       surface-realizer: design/signal-surface-realizer.md
       trigger-census: design/signal-trigger-census.md
@@ -532,9 +537,12 @@ worker_jobs:
 # gates: the standing charters a session runs under — the
 # maintenance charter, whose job table stands in the
 # worker_jobs section above.
-# recipes: standing refactor and doc-refactor recipes.
+# recipes: standing refactor and doc-refactor recipes, and
+# the hostify recipe beside them (GR #2080) — the demo's
+# recipe family carried whole.
 recipes:
   refactor: design/refactor.md
+  refactor_hostify: design/refactor-hostify.md
   doc_refactor: design/doc-refactor.md
 
 # skills: on-disk repo skills for Local / Build sessions (not the Grok Bot private library).
@@ -556,6 +564,27 @@ gates:
 # buckets are declared, deliberately empty.
 conflicts_with: {}
 fetch_ban: {}
+
+# human: root docs for people, not agents — no role routes to
+# them. Every other root .md is routed (AGENTS.md the agents
+# file, CONVENTIONS.md a boot path file) or a render
+# (ROADMAP.md and CHANGELOG.md are generated surfaces). This
+# tree's own declaration of the bucket its starter ships to
+# every consumer tree (GR #2086).
+human:
+  - README.md
+
+# exempt: doc bodies that stand outside routing by design —
+# the generated surfaces, which render at the merge
+# (GR #2027) and are judged by their read-back there, and
+# the changelog's unreleased fragments, which are entries
+# awaiting the merge act's numbering, not docs. The demo's
+# form names this bucket notes_exempt; the starter's shipped
+# form, which this declaration follows, names it exempt.
+exempt:
+  - generated/catalog.md
+  - generated/jobs.md
+  - changelog/unreleased/
 
 # boot_max: the boot chain's whole read set, per path —
 # the agents file, the path file, and the requires read
