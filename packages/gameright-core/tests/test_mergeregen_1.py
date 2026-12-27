@@ -13,6 +13,7 @@ from gameright.core.mergeregen import (
     resolve_merges,
     surface_generated,
 )
+from gameright.core.mergerender import merge_render_run
 from mergeregenkit import MergeTree, commit_all, git, merge, render, roadmap_yaml
 from test_mergeregen_2 import MergeDriver_part2  # noqa: F401
 
@@ -39,26 +40,35 @@ class MergeDriverTests(unittest.TestCase, MergeDriver_part2):
         )
         self.assertEqual(declared["roadmap"].sources, ("design/roadmap.yaml",))
 
-    def test_installed_driver_stops_the_merge_on_the_generated_file(self):
-        # On a stock git the installed config makes git invoke
-        # the driver mid-merge, and its finding stands on the
-        # merge's stderr (witnessed directly in
-        # test_drive_names_the_surface_and_never_merges). This
-        # VM's git wrapper strips merge.*.driver config before
-        # git acts, so here the same merge stops on the textual
-        # conflict instead; the stop and the standing conflict
-        # are what both environments share, and they are what
-        # this test pins.
+    def test_a_merge_of_two_rerendered_branches_stops_on_the_textual_conflict(self):
+        # The fixture's branches both re-render the roadmap —
+        # the pre-decoupling branch form — so their rendered
+        # copies conflict as text. Under GR #2027 the surface
+        # is not routed (the install writes no pattern for
+        # it), so nothing regenerates the file mid-merge: the
+        # merge stops on the genuine same-lines conflict, the
+        # residual the decoupling keeps, and the resolver
+        # test below walks the new form from here. (In the
+        # decoupled branch form a branch carries no rendered
+        # copy at all, and this conflict never forms.)
         found = install_driver(self.tree.work)
         self.assertEqual(found.status, "PASS", found.lines)
+        attributes = (self.tree.work / ".gitattributes").read_text(encoding="utf-8")
+        self.assertNotIn("ROADMAP.md", attributes)
         proc = self.tree.stop_merge()
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("ROADMAP.md", conflicted_paths(self.tree.work))
         self.assertIn("design/roadmap.yaml", conflicted_paths(self.tree.work))
 
-    def test_drive_names_the_surface_and_never_merges(self):
-        # git runs a merge driver at the tree's top level; the
-        # direct call stands in that place.
+    def test_drive_stands_down_for_a_merge_rendered_surface(self):
+        # GR #2027: the roadmap renders at the merge, so its
+        # files are not routed to the driver — a file that
+        # still arrives here stands on a stale routing, and
+        # the driver stands down: the standing copy is taken
+        # (exit 0), the merge proceeds, and the merge act
+        # re-renders the surface on the merged tree. git runs
+        # a merge driver at the tree's top level; the direct
+        # call stands in that place.
         stderr = io.StringIO()
         previous = Path.cwd()
         try:
@@ -69,13 +79,19 @@ class MergeDriverTests(unittest.TestCase, MergeDriver_part2):
                 code = drive(["base", "ours", "theirs", "7", "ROADMAP.md"])
         finally:
             os.chdir(previous)
-        self.assertEqual(code, 1)
+        self.assertEqual(code, 0)
         text = stderr.getvalue()
         self.assertIn("ROADMAP.md", text)
         self.assertIn("the roadmap surface", text)
-        self.assertIn("will not be merged as text", text)
+        self.assertIn("renders at the merge", text)
 
-    def test_resolver_refuses_over_a_conflicted_source_then_resolves(self):
+    def test_resolver_refuses_a_merge_rendered_surface_then_the_merge_act_renders(self):
+        # GR #2027's whole form in one merge: the roadmap's
+        # rendered file conflicts, the resolver refuses it —
+        # the surface carries no decisions for a regeneration
+        # to adjudicate — the person takes a side by hand,
+        # the merge lands, and the merge act renders the
+        # surface correct on the merged tree.
         proc = self.tree.stop_merge()
         self.assertNotEqual(proc.returncode, 0)
         conflicts = conflicted_paths(self.tree.work)
@@ -86,8 +102,9 @@ class MergeDriverTests(unittest.TestCase, MergeDriver_part2):
         first = resolve_merges(self.tree.work)
         self.assertEqual(first.status, "FAIL", first.lines)
         text = "\n".join(first.lines)
-        self.assertIn("still conflicted", text)
-        self.assertIn("design/roadmap.yaml", text)
+        self.assertIn("renders at the merge", text)
+        self.assertIn("take either side by hand", text)
+        self.assertIn("by hand: design/roadmap.yaml", text)
         self.assertIn("by hand: notes.txt", text)
         # The hand-authored file is never touched: its markers
         # stand exactly as the merge left them.
@@ -95,8 +112,9 @@ class MergeDriverTests(unittest.TestCase, MergeDriver_part2):
         self.assertIn("<<<<<<<", notes)
         self.assertIn("ROADMAP.md", conflicted_paths(self.tree.work))
 
-        # The person resolves the source and the hand file;
-        # the generated file is then the resolver's.
+        # The person resolves the source and the hand file,
+        # and takes a side for the rendered file — either
+        # side, because the merge act re-renders it.
         (self.tree.work / "design" / "roadmap.yaml").write_text(
             roadmap_yaml("First piece, final"), encoding="utf-8"
         )
@@ -105,77 +123,27 @@ class MergeDriverTests(unittest.TestCase, MergeDriver_part2):
             "alpha, settled\nbeta\ngamma\n", encoding="utf-8"
         )
         git(self.tree.work, "add", "notes.txt")
+        git(self.tree.work, "checkout", "--ours", "ROADMAP.md")
+        git(self.tree.work, "add", "ROADMAP.md")
 
         second = resolve_merges(self.tree.work)
         self.assertEqual(second.status, "PASS", second.lines)
         self.assertEqual(conflicted_paths(self.tree.work), {})
-        rendered = (self.tree.work / "ROADMAP.md").read_text(encoding="utf-8")
-        self.assertIn("First piece, final", rendered)
-        self.assertNotIn("<<<<<<<", rendered)
         commit_all(self.tree.work, "Merge branch two")
         self.assertEqual(
             git(self.tree.work, "log", "-1", "--format=%s").stdout.strip(),
             "Merge branch two",
         )
 
-    def test_resolver_refuses_a_delete_against_a_change(self):
-        git(self.tree.work, "checkout", "-q", "-b", "one", "main")
-        (self.tree.work / "design" / "roadmap.yaml").write_text(
-            roadmap_yaml("First piece, renamed"), encoding="utf-8"
-        )
-        render(self.tree.work)
-        commit_all(self.tree.work, "Rename and render")
-        git(self.tree.work, "checkout", "-q", "-b", "two", "main")
-        git(self.tree.work, "rm", "-q", "ROADMAP.md")
-        commit_all(self.tree.work, "Delete the rendered file")
-        git(self.tree.work, "checkout", "-q", "one")
-        proc = merge(self.tree.work, "two")
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("ROADMAP.md", conflicted_paths(self.tree.work))
-        found = resolve_merges(self.tree.work)
-        self.assertEqual(found.status, "FAIL", found.lines)
-        self.assertIn("deleted a file", "\n".join(found.lines))
-        self.assertIn("ROADMAP.md", conflicted_paths(self.tree.work))
-
-    def _stopped_merge_with_sources_settled(self):
-        self.tree.stop_merge()
-        (self.tree.work / "design" / "roadmap.yaml").write_text(
-            roadmap_yaml("First piece, final"), encoding="utf-8"
-        )
-        git(self.tree.work, "add", "design/roadmap.yaml")
-        (self.tree.work / "notes.txt").write_text(
-            "alpha, settled\nbeta\ngamma\n", encoding="utf-8"
-        )
-        git(self.tree.work, "add", "notes.txt")
-
-    def test_resolver_refuses_a_failed_render(self):
-        self._stopped_merge_with_sources_settled()
-        with mock.patch.object(
-            mergeregen, "run_surface_render", return_value=(1, "kaboom\n")
-        ):
-            found = resolve_merges(self.tree.work)
-        self.assertEqual(found.status, "FAIL", found.lines)
-        text = "\n".join(found.lines)
-        self.assertIn("render failed", text)
-        self.assertIn("kaboom", text)
-        self.assertIn("ROADMAP.md", conflicted_paths(self.tree.work))
-
-    def test_resolver_refuses_a_regeneration_that_never_settles(self):
-        self._stopped_merge_with_sources_settled()
-        target = self.tree.work / "ROADMAP.md"
-
-        def unsettling_render(root, key):
-            with target.open("a", encoding="utf-8") as handle:
-                handle.write("another line\n")
-            return 0, ""
-
-        with mock.patch.object(
-            mergeregen, "run_surface_render", side_effect=unsettling_render
-        ):
-            found = resolve_merges(self.tree.work)
-        self.assertEqual(found.status, "FAIL", found.lines)
-        self.assertIn("did not converge", "\n".join(found.lines))
-        self.assertIn("ROADMAP.md", conflicted_paths(self.tree.work))
+        # The merge act renders the surface on the merged
+        # tree: the taken side's stale copy is replaced by
+        # the merged sources' render.
+        found = merge_render_run(self.tree.work)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["rendered"], "roadmap")
+        rendered = (self.tree.work / "ROADMAP.md").read_text(encoding="utf-8")
+        self.assertIn("First piece, final", rendered)
+        self.assertNotIn("<<<<<<<", rendered)
 
     def test_resolver_noops_on_a_clean_tree(self):
         found = resolve_merges(self.tree.work)

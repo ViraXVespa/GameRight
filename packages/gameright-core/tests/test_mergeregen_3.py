@@ -2,6 +2,8 @@ from mergeregenkit import *  # noqa: F401,F403
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
+from gameright.core import mergeregen
 from gameright.core.mergeregen import (
     conflicted_paths,
     drive,
@@ -93,6 +95,90 @@ class BaselinesSurfaceTests(unittest.TestCase):
             surface.gate_sources,
             ("src/", "design/", "docs/", ".grok/skills/"),
         )
+
+    def _stopped_merge(self):
+        self._branch("one", 200)
+        self._branch("two", 180)
+        git(self.work, "checkout", "-q", "one")
+        proc = merge(self.work, "two")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn(self.CAP, conflicted_paths(self.work))
+
+    def _settle_the_source(self):
+        self._size("src/big.py", 200)
+        git(self.work, "add", "src/big.py")
+
+    def test_resolver_refuses_over_a_conflicted_source_then_resolves(self):
+        # The baselines derivation measures the whole merged
+        # tree, so a standing source conflict refuses it;
+        # once the person settles the source, the generated
+        # file is the resolver's. (Ported from the roadmap
+        # specimen at GR #2027: the roadmap renders at the
+        # merge now, and the baselines — branch-rendered —
+        # carry the resolver's form.)
+        self._stopped_merge()
+        first = resolve_merges(self.work)
+        self.assertEqual(first.status, "FAIL", first.lines)
+        text = "\n".join(first.lines)
+        self.assertIn("still conflicted", text)
+        self.assertIn("src/big.py", text)
+        self.assertIn(self.CAP, conflicted_paths(self.work))
+
+        self._settle_the_source()
+        second = resolve_merges(self.work)
+        self.assertEqual(second.status, "PASS", second.lines)
+        self.assertEqual(conflicted_paths(self.work), {})
+
+    def test_resolver_refuses_a_delete_against_a_change(self):
+        git(self.work, "checkout", "-q", "-b", "one", "main")
+        self._size("src/big.py", 200)
+        self._baseline(
+            200,
+            [{"from": 150, "to": 200, "reason": "growth on one", "issue": "#1567"}],
+        )
+        commit_all(self.work, "Branch one: big.py at 200")
+        git(self.work, "checkout", "-q", "-b", "two", "main")
+        git(self.work, "rm", "-q", self.CAP)
+        commit_all(self.work, "Delete the baseline")
+        git(self.work, "checkout", "-q", "one")
+        proc = merge(self.work, "two")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn(self.CAP, conflicted_paths(self.work))
+        found = resolve_merges(self.work)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertIn("deleted a file", "\n".join(found.lines))
+        self.assertIn(self.CAP, conflicted_paths(self.work))
+
+    def test_resolver_refuses_a_failed_render(self):
+        self._stopped_merge()
+        self._settle_the_source()
+        with mock.patch.object(
+            mergeregen, "run_surface_render", return_value=(1, "kaboom\n")
+        ):
+            found = resolve_merges(self.work)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        text = "\n".join(found.lines)
+        self.assertIn("render failed", text)
+        self.assertIn("kaboom", text)
+        self.assertIn(self.CAP, conflicted_paths(self.work))
+
+    def test_resolver_refuses_a_regeneration_that_never_settles(self):
+        self._stopped_merge()
+        self._settle_the_source()
+        target = self.work / self.CAP
+
+        def unsettling_render(root, key):
+            with target.open("a", encoding="utf-8") as handle:
+                handle.write("another line\n")
+            return 0, ""
+
+        with mock.patch.object(
+            mergeregen, "run_surface_render", side_effect=unsettling_render
+        ):
+            found = resolve_merges(self.work)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertIn("did not converge", "\n".join(found.lines))
+        self.assertIn(self.CAP, conflicted_paths(self.work))
 
     def test_resolver_resolves_with_only_one_baseline_standing(self):
         self._branch("one", 200)

@@ -15,9 +15,10 @@ from commitrenderkit import FixtureTree, README_WITH_MARKERS, baselines_tree, co
 class VerifyTests(unittest.TestCase):
     """The verify-only read (issue #1307): the committed
     files checked against their sources, authoring nothing.
-    The roadmap is the note-form witness (its render takes
-    the live board); the baselines are the stale-form
-    witness (a tree-input surface)."""
+    The baselines are the stale-form witness (a tree-input
+    surface the branch still carries); the roadmap is the
+    merge-rendered witness since GR #2027 — named by the
+    read, never judged by it."""
 
     def setUp(self):
         ids = {c.id for c in load_registry().commands()}
@@ -44,25 +45,22 @@ class VerifyTests(unittest.TestCase):
         )
 
     def test_a_clean_tree_passes_and_the_judged_tree_is_untouched(self):
-        tree = self.roadmap_tree()
-        render_roadmap(tree.work)
-        commit_all(tree.work, "Render the roadmap")
+        tree = baselines_tree()
+        self._trees.append(tree)
         before = git(tree.work, "status", "--porcelain").stdout
         found = verify_generated(tree.work)
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["stale"], "")
-        self.assertIn("roadmap", found.fields["surfaces"].split(","))
+        self.assertIn("baselines", found.fields["surfaces"].split(","))
         # Nothing was written: the tree stands exactly as
         # committed, and the scratch worktree is gone.
         self.assertEqual(git(tree.work, "status", "--porcelain").stdout, before)
         worktrees = git(tree.work, "worktree", "list", "--porcelain").stdout
         self.assertEqual(worktrees.count("worktree "), 1)
-        self.assertEqual(tree.commit_count(), 2)
 
     def test_the_verify_command_runs_through_the_cli(self):
-        tree = self.roadmap_tree()
-        render_roadmap(tree.work)
-        commit_all(tree.work, "Render the roadmap")
+        tree = baselines_tree()
+        self._trees.append(tree)
         stream = io.StringIO()
         code = cli.main(
             ["setup", "verify", "--root", str(tree.work)],
@@ -72,11 +70,15 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(code, 0, stream.getvalue())
         self.assertIn("RESULT PASS", stream.getvalue())
 
-    def test_a_roadmap_behind_its_render_is_a_note_not_a_failure(self):
-        # The roadmap's render takes the live board — an
-        # input outside the tree — so standing behind the
-        # render is a regeneration note (the roadmap check's
-        # standing discipline), never a failure.
+    def test_a_roadmap_behind_its_render_is_named_merge_rendered_not_judged(self):
+        # GR #2027: the roadmap renders at the merge, so a
+        # committed copy standing behind its source is the
+        # expected state of a branch — the read names the
+        # surface merge-rendered and judges nothing for it.
+        # (The note form this replaces stood on the render
+        # taking the live board; the decoupling retires the
+        # question from this read entirely — the merge act's
+        # read-back is the surface's verdict.)
         tree = self.roadmap_tree()
         render_roadmap(tree.work)
         commit_all(tree.work, "Render the roadmap")
@@ -86,9 +88,11 @@ class VerifyTests(unittest.TestCase):
         commit_all(tree.work, "Rename without regenerating")
         found = verify_generated(tree.work)
         self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["stale"], "")
+        self.assertEqual(found.fields["surfaces"], "")
         report = "\n".join(found.lines)
-        self.assertIn("regeneration note, not a failure", report)
-        self.assertIn("ROADMAP.md", report)
+        self.assertIn("merge-rendered: the roadmap surface", report)
+        self.assertNotIn("stale: the roadmap", report)
 
     def test_an_unversioned_baseline_is_materialized_not_stale(self):
         # The records form (issue #1747): the baseline's
