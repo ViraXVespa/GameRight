@@ -47,7 +47,11 @@ LEFT JOIN workers a ON a.id = e.answered_by""",
         # named on GR #2184's face: the genuinely
         # outside opening, the flag stop, and the
         # blocked-by whose blocking card stands under
-        # another desk (a cross-desk collision). The
+        # another desk (a cross-desk collision) — and,
+        # by GR #2201, the standing condition whose
+        # refs carry its escalation, a board red that
+        # stood uncleared past its bound past the
+        # owning desk. The
         # retired classes state `record`: complete as
         # written, awaiting no act. A row whose facts
         # derive no desk states NULL — unrouted in
@@ -131,6 +135,8 @@ SELECT e.id, e.kind, e.subject,
                    OR oa.repository_id IS NULL
                 ORDER BY (oa.repository_id IS NULL), oa.id
                 LIMIT 1)
+           WHEN e.kind = 'standing-condition'
+                AND e.refs ->> 'escalated' = 'main' THEN 'main'
            WHEN e.kind = 'standing-condition'
                 AND e.worker_id IS NOT NULL THEN
                (SELECT ww.desk_name FROM standing_workers ww

@@ -125,6 +125,7 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
         "quiet-seat-residue",
         "stale-course",
         "open-course-silence",
+        "systemic-red",
     )
 
 
