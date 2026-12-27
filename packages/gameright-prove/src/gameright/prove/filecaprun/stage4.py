@@ -44,7 +44,13 @@ class _FileCapRunStage4:
                 self.recorded_components,
                 self.change_claim_problems,
                 self.change_problem,
-            ) = change_baseline(self.root, self.baseline_rel, self.change_base, dupes=True)
+            ) = change_baseline(
+                self.root, self.baseline_rel, self.change_base, dupes=True,
+                measured=self.sized,
+                component_members=(
+                    None if self.sliced else self.component_members
+                ),
+            )
             if self.change_problem:
                 self.result = Found(
                     lines=[self.header] + self.lines + [self.change_problem],

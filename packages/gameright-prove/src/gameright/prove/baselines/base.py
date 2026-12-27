@@ -54,10 +54,21 @@ def _entry_base_problems(
     cur_bytes: int,
     base_record: dict,
     cur_record: dict,
+    *,
+    rise_covered: bool = False,
 ) -> list[str]:
     """The base check's verdict on one size entry standing in
     the tree: its raise records against the move between the
-    ref and now (see the section header for the rules)."""
+    ref and now (see the section header for the rules).
+
+    rise_covered is the component tier's coverage excuse
+    (issue #2026): the caller has judged the rise covered by
+    the standing claims' own records (_component_rise_covered),
+    so the missing-pair problem — the ceremony's demand —
+    does not stand. The append-only leg and the malformed-
+    record leg are not the pair and stand untouched: a
+    record that cannot stand, or one edited away, is judged
+    on its own whatever covers the rise."""
     problems: list[str] = []
     base_raises = _raises_of(base_record)
     cur_raises = _raises_of(cur_record)
@@ -111,7 +122,7 @@ def _entry_base_problems(
         expected = record.get("to")
     if covered and expected != cur_bytes:
         covered = False
-    if not covered:
+    if not covered and not rise_covered:
         frm_desc = (
             "no entry" if base_bytes is None else f"{base_bytes} bytes"
         )

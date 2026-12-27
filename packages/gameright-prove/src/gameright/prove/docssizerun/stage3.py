@@ -58,6 +58,7 @@ class _DocsSizeRunStage3:
                     allowance=self.allow_raise,
                     components=self.component_totals,
                     measured=self.measured,
+                    component_members=self.component_members,
                 )
             if self.defect:
                 self.result = Found(

@@ -35,7 +35,11 @@ class _DocsSizeRunStage4:
                 self.recorded_components,
                 self.change_claim_problems,
                 self.change_problem,
-            ) = change_baseline(self.root, self.baseline_rel, self.change_base, dupes=False)
+            ) = change_baseline(
+                self.root, self.baseline_rel, self.change_base, dupes=False,
+                measured=self.measured,
+                component_members=self.component_members,
+            )
             if self.change_problem:
                 self.result = Found(
                     lines=self.lines + [self.change_problem],

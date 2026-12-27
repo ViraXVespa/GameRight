@@ -1,6 +1,7 @@
 from __future__ import annotations
 from pathlib import Path
 from .component import RAISES_KEY, _baseline_file_state, _component_payload, _component_raise_moves, _component_refusal_lines, _raise_record, _raises_of, _tracked_sizes
+from .componentcovered import _component_rise_covered
 from .raises import _allowance_problem, _raise_refusal_lines, _size_raise_moves
 from .baselinecap import _dupe_raise_moves
 from .baseline import _prior_baseline_entries
@@ -15,6 +16,7 @@ def _write_cap_baseline(
     allowance: tuple[str, str] | None = None,
     components: dict[str, int] | None = None,
     measured: dict[str, int] | None = None,
+    component_members: dict[str, list[str]] | None = None,
 ) -> list[str]:
     """Write the standing over map and dupe map as one baseline
     file: size records sorted by path, then dupe records sorted
@@ -38,6 +40,18 @@ def _write_cap_baseline(
     means it judges no components, and standing component
     records are carried forward whole (see _component_payload).
 
+    A component rise the standing claims cover banks
+    without the pair and without an authored record (issue
+    #2026): the coverage rule the landing derivation
+    applies (_component_rise_covered, #1286), judged
+    against the baseline's own standing records — the
+    claims the merge-up left standing in this tree — with
+    `component_members` naming each component's files.
+    A rise any part of which the claims do not cover
+    refuses without the pair exactly as before; size
+    entries and dupes are judged by the ratchet alone,
+    as before.
+
     Returns the refusal lines when the re-save is refused under
     the never-up ratchet (issue #472), for any part of the
     file: an empty list means the file was written."""
@@ -53,17 +67,35 @@ def _write_cap_baseline(
             component_moves = _component_raise_moves(
                 prior_components, components
             )
-    if size_moves or dupe_moves or component_moves:
+    claims = [(prior, prior_dupes, prior_components)]
+    covered = {
+        name
+        for name, frm, to in component_moves
+        if allowance is None
+        and frm is not None
+        and _component_rise_covered(
+            claims, name, frm, to, measured,
+            (component_members or {}).get(name),
+        )
+    }
+    uncovered = [
+        move for move in component_moves if move[0] not in covered
+    ]
+    if size_moves or dupe_moves or uncovered:
         if allowance is None:
             return _raise_refusal_lines(
                 rel, size_moves, dupe_moves
-            ) + _component_refusal_lines(rel, component_moves)
+            ) + _component_refusal_lines(rel, uncovered)
         problem = _allowance_problem(allowance)
         if problem:
             return [problem]
     moved_sizes = {path: (frm, to) for path, frm, to in size_moves}
     moved_dupes = {base: (frm, to) for base, frm, to in dupe_moves}
-    moved_components = {name: (frm, to) for name, frm, to in component_moves}
+    moved_components = {
+        name: (frm, to)
+        for name, frm, to in component_moves
+        if allowance is not None or name not in covered
+    }
     payload = []
     for path in sorted(banked):
         record = dict(prior.get(path) or {"path": path})
