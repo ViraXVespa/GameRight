@@ -19,6 +19,7 @@ from ..affectedrun import (
     render_ci_workflow,
     run_selection,
     select_affected,
+    standing_verdict,
     test_module,
 )
 
@@ -43,6 +44,51 @@ class _AffectedRunStage3:
                 self.fields["state"] = "unmeasured"
                 self.result = Found(lines=self.lines, status="INFO", fields=self.fields)
                 return True
+            if self.files_arg is None and self.base is None and not self.all_tests:
+                # The standing-verdict read (issue #2090, act
+                # 4): on the default derivation — the one the
+                # board shares — a head whose board verdict
+                # already stands is not re-performed locally.
+                # The read fails closed: any question it cannot
+                # settle runs the selection exactly as before,
+                # and its standing-down is named in the account.
+                self.vkind, self.vreason, self.vpr = standing_verdict(self.root)
+                self.stands = self.vkind == "full"
+                if self.vkind == "pr":
+                    # Road two covers the local selection only
+                    # where it stands inside the PR selection
+                    # the board judged.
+                    self.pr_selection = (
+                        self.selection
+                        if self.pr
+                        else select_affected(self.root, self.decl, self.files, pr=True)
+                    )
+                    self.stands = set(self.selection.selected) <= set(
+                        self.pr_selection.selected
+                    )
+                    if not self.stands:
+                        self.vreason = (
+                            "the local selection reaches past PR "
+                            f"#{self.vpr}'s judged selection"
+                        )
+                if self.stands:
+                    self.lines.insert(
+                        1,
+                        "affected: stood down on the standing board "
+                        f"verdict — {self.vreason}; no suite re-ran "
+                        "(issue #2090).",
+                    )
+                    self.fields["state"] = "standing"
+                    self.fields["standing_verdict"] = self.vreason
+                    self.fields["run_groups"] = []
+                    self.result = Found(
+                        lines=self.lines, status="PASS", fields=self.fields
+                    )
+                    return True
+                self.lines.append(
+                    "affected: the standing-verdict read stood down — "
+                    f"{self.vreason}; the selection runs."
+                )
             self.results = run_selection(self.root, self.decl, sorted(self.selection.selected), self.timeout)
             self.worst = 0
             self.run_groups = []
