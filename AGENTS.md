@@ -9,16 +9,16 @@ Inside a settled design an agent decides freely; anything unsettled is asked fir
 
 ## Surfaces
 
-Surfaces are classified by shape — where the surface lives and what it can reach — never by the product it happens to be (GR #2286; the classification stands in `design/signal-surface-adapter.md`).
+Surfaces are classified by shape, never by product (GR #2286; the classification stands in `design/signal-surface-adapter.md`). Every path below continues to `protocol/worker.md` + `protocol/slice-cycle.md` unless named otherwise.
 
-| Surface | Recognize | Short path |
-|---------|-----------|------------|
-| **Local** | You run on a house machine and can write a worktree the Author opened there | `protocol/surface-local.md` -> `protocol/worker.md` + `protocol/slice-cycle.md` |
-| **Cloud** | You run on hosted infrastructure, with no store or database reach on a house machine | `protocol/surface-cloud.md` -> `protocol/worker.md` + `protocol/slice-cycle.md` |
-| **Orchestrating** | You run on the Muse VM — cloud-hosted, the agents store the Monitor reads on the same machine — and your work is routing and desks | `protocol/surface-orchestrator.md` -> `protocol/worker.md` + `protocol/slice-cycle.md` |
+| Surface | Recognize | Path |
+|---------|-----------|------|
+| **Local** | You run on a house machine and can write a worktree the Author opened there | `protocol/surface-local.md` |
+| **Cloud** | Hosted infrastructure; no store or database reach on a house machine | `protocol/surface-cloud.md` |
+| **Orchestrating** | You run on the Muse VM, its agents store readable on the same machine; your work is routing and desks | `protocol/surface-orchestrator.md` |
 | **Chat-only** | You cannot write the repo directly | `protocol/surface-web.md` -> `protocol/web-phases.md` + `protocol/worker.md` |
 
-The named products are instances of shapes: Grok Build's local session is Local; Grok Bot and Grok Build's cloud agent are Cloud; Muse main and its desks are Orchestrating. If unsure which shape applies: ask, then default to **Chat-only** (no repo writes).
+Instances: Grok Build local is Local; Grok Bot and Grok Build cloud are Cloud; Muse main and its desks are Orchestrating. Unsure: ask, then default to **Chat-only**.
 
 ## Shared rules
 

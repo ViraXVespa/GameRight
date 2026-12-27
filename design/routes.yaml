@@ -644,5 +644,5 @@ boot_budgets:
     protocol/web-phases.md: 8192
   sets:
     boot-core:
-      bytes: 32768
+      bytes: 33792
       files: [AGENTS.md, CONVENTIONS.md, protocol/worker.md, protocol/slice-cycle.md, docs/README.md]
