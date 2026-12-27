@@ -26,4 +26,4 @@ Hard invariants that every change in GameRight must uphold.
 ## Verification & delivery invariants
 
 - **Prove against intent**: State the intended outcome in one line before changing behavior and verify against intent and real checks — report "gates pass", never "proved" without owner confirmation on visual/audio outcomes.
-- **Never push `main`, never force-push, never merge PRs**: Work on a feature/bot branch, keep commits clean and logical, include a `changelog/unreleased/` entry, and open a PR for owner review.
+- **Never push `main` directly, never force-push; a seat never merges PRs**: Work on a feature/bot branch, keep commits clean and logical, include a `changelog/unreleased/` entry, and open a PR. The landing itself is the desk's act — a settled board is landed by the desk (or main's hand), never by the seat that built it.
