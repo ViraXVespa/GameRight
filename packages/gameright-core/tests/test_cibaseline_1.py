@@ -118,6 +118,32 @@ class ChangeBaseRenderTests(unittest.TestCase):
         self.assertIn('git merge-base "origin/main" HEAD', block)
         self.assertIn('echo "merge-base origin/main...HEAD = $prev"', block)
 
+    def test_fetch_deepen_loop_is_bounded_with_an_unshallow_terminal(self):
+        # Issue #2017: the merge-base deepen loop's doubling
+        # is bounded — past the standing cap the loop
+        # unshallows both sides and the loop's own exits
+        # decide on the full history. Unbounded, the
+        # doubling reaches 2^31 on a stacked branch whose
+        # deepens never move the shallow boundary, and git
+        # dies on the value itself ("fatal: negative depth
+        # in --deepen is not supported"). The rendered form
+        # carries the cap and both unshallow lines, with the
+        # deepen lines standing inside the bound's else.
+        text = render_workflow(["prove"], "9.9.9", change_bases=BASES)
+        block = job_block(text, "prove")
+        self.assertIn('if [ "$depth" -gt 4096 ]; then', block)
+        self.assertIn(
+            'git fetch --no-tags --unshallow origin "$spec"', block
+        )
+        self.assertIn(
+            'git fetch --no-tags --unshallow origin '
+            '"+$HEAD_REF:refs/remotes/origin/pr-head"',
+            block,
+        )
+        cap = block.index('if [ "$depth" -gt 4096 ]; then')
+        deepen = block.index("git fetch --no-tags --deepen=$depth")
+        self.assertLess(cap, deepen)
+
     def test_prove_fetch_carries_the_baseline_base_branch(self):
         # Issue #977, the same read for the baseline base:
         # a ref the prove command names is a ref its fetch

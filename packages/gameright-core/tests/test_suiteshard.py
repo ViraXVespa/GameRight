@@ -26,7 +26,11 @@ from gameright.core.suiteshard import (
     run_shards,
     suite_modules,
 )
-from gameright.core.suiteshardemit import emit_weights
+from gameright.core.suiteshardemit import (
+    board_shard_lines,
+    emit_weights,
+    emit_weights_from_board,
+)
 
 PASSING = (
     "import unittest\n\n"
@@ -194,6 +198,106 @@ class EmitWeightsTests(unittest.TestCase):
                 suite_modules(str(root / "tests")),
                 ["test_one", "test_two"],
             )
+
+
+def _board_log(shard_lines, suite: str = "pkg") -> str:
+    """A board log in the aggregated step's shape: a serial
+    suite's group first (its Ran line is not the suite's), then
+    the suite's sharded group carrying one Ran line per shard."""
+    lines = [
+        "2026-01-01T00:00:00.0000000Z ##[group]Suite: other "
+        "(packages/other/tests)",
+        "2026-01-01T00:00:01.0000000Z Ran 12 tests in 9.5s",
+        "2026-01-01T00:00:02.0000000Z ##[endgroup]",
+        f"2026-01-01T00:01:00.0000000Z ##[group]Suite: {suite} "
+        f"(packages/{suite}/tests) — sharded (ran concurrently)",
+    ]
+    for tests, seconds in shard_lines:
+        lines.append(
+            f"2026-01-01T00:02:00.0000000Z Ran {tests} tests "
+            f"in {seconds}s")
+        lines.append("2026-01-01T00:02:00.1000000Z OK")
+    lines.append("2026-01-01T00:03:00.0000000Z ##[endgroup]")
+    return "\n".join(lines)
+
+
+class BoardEmitTests(unittest.TestCase):
+    """The board re-earn (issue #2130): the deal reproduced
+    from the committed table — test_one (50) alone in shard 1,
+    test_two (30) + test_three (20) dealt 50 in shard 2 — and
+    each shard's files rescaled by the board's own ratios."""
+
+    def _fixture(self, tmp: str) -> Path:
+        root = _package(tmp, shards=2, seconds=100)
+        for name in ("test_one", "test_two", "test_three"):
+            _write(root, f"tests/{name}.py", PASSING)
+        _write(root, "shard-weights.json", json.dumps({
+            "weights": {"test_one": 50.0, "test_two": 30.0,
+                        "test_three": 20.0}}))
+        return root
+
+    def test_board_shard_lines_reads_only_the_suites_group(self):
+        log = _board_log([(5, 25.0), (9, 150.0)])
+        self.assertEqual(board_shard_lines(log, "pkg"),
+                         [(5, 25.0), (9, 150.0)])
+        self.assertEqual(board_shard_lines(log, "other"), [])
+
+    def test_emit_from_board_rescales_each_shard_by_its_ratio(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture(tmp)
+            out = root / "shard-weights.json"
+            weights = emit_weights_from_board(
+                str(root / "tests"), out,
+                [("run-a", _board_log([(5, 25.0), (9, 150.0)]))])
+            self.assertEqual(weights, {
+                "test_one": 25.0, "test_two": 90.0,
+                "test_three": 60.0})
+            self.assertEqual(load_weights(out), weights)
+            table = json.loads(out.read_text(encoding="utf-8"))
+            self.assertIn("run-a", table["source"])
+            self.assertEqual(table["board_suite_seconds"], 175.0)
+
+    def test_emit_from_board_averages_ratios_geometrically(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture(tmp)
+            out = root / "shard-weights.json"
+            weights = emit_weights_from_board(
+                str(root / "tests"), out,
+                [("run-a", _board_log([(5, 25.0), (9, 150.0)])),
+                 ("run-b", _board_log([(5, 100.0), (9, 50.0)]))])
+            # Shard 1's ratios 0.5 and 2.0 cancel; shard 2's
+            # 3.0 and 1.0 average to sqrt(3).
+            self.assertEqual(weights["test_one"], 50.0)
+            self.assertEqual(weights["test_two"], 52.0)
+            self.assertEqual(weights["test_three"], 34.6)
+
+    def test_emit_from_board_refuses_a_log_off_the_deal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture(tmp)
+            out = root / "shard-weights.json"
+            with self.assertRaises(ValueError):
+                emit_weights_from_board(
+                    str(root / "tests"), out,
+                    [("run-a", _board_log([(5, 25.0)]))])
+
+    def test_emit_from_board_refuses_logs_off_one_deal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture(tmp)
+            out = root / "shard-weights.json"
+            with self.assertRaises(ValueError):
+                emit_weights_from_board(
+                    str(root / "tests"), out,
+                    [("run-a", _board_log([(5, 25.0), (9, 150.0)])),
+                     ("run-b", _board_log([(6, 25.0), (8, 150.0)]))])
+
+    def test_emit_from_board_requires_a_declaration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _package(tmp, shards=None)
+            _write(root, "tests/test_one.py", PASSING)
+            with self.assertRaises(ValueError):
+                emit_weights_from_board(
+                    str(root / "tests"), root / "shard-weights.json",
+                    [("run-a", _board_log([(5, 25.0)]))])
 
 
 if __name__ == "__main__":
