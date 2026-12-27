@@ -10,7 +10,7 @@ found the drift standing in four families at once — a
 worker standing twice under two ids, job holders counted
 over jobs the queue had already closed, a GPU tenant
 standing as running ten hours after the queue closed it,
-the journal node's count reading its window as its length
+the record node's count reading its window as its length
 — reconciled against their primaries by nothing, so the
 divergence was invisible until a census was commissioned
 by hand. The cures and the standing watch:
@@ -18,7 +18,7 @@ by hand. The cures and the standing watch:
 - **Identity is canonical at ingest.** A worker is keyed
   by its runtime id. The publish intake binds a
   desk-emitted name to that id as an alias — by a binding
-  the journal already carries, or by the same-item
+  the layer already carries, or by the same-item
   standing join (exactly one runtime-id worker at the
   desk standing on the event's item) — rewrites the
   emission under the id with the name carried in its
@@ -27,14 +27,16 @@ by hand. The cures and the standing watch:
   A name never binds to another name, and never on an
   ambiguous join; an unprovable name stands as emitted.
 - **Job holders read the channel's jobs map.** A job
-  item confers holder standing only while the fold's (or
+  item confers holder standing only while the read
+  layer's (or
   the view's) own jobs map holds the job queued or
   running — never from the item's latest event alone, so
   a holder falls the act its job's terminal lands. A
   lifecycle standing on an item the board has closed (a
   merged or closed PR, a closed issue) confers no
   standing at all.
-- **The tenant reads the queue's reads.** The fold and
+- **The tenant reads the queue's reads.** The read
+  layer and
   the view carry the latest queue read's standing
   (`gpu.queue_unreadable` / `gpu.queue_readable`, the
   record's `queueRead`): while an unreadable read stands
@@ -43,9 +45,10 @@ by hand. The cures and the standing watch:
   unknown, not idle. A job the queue has no record of is
   closed by a derived `gpu.job_retracted`, never left
   standing as running.
-- **The journal's count is the journal's length.** The
-  record's journal leg carries `total` — the journal's
-  own count at the record's head — and `window`, the
+- **The record's count is the record's length.** The
+  served record's count leg carries `total` — the
+  layer's
+  own movement count at the record's head — and `window`, the
   window's count under its own name; the page's node
   reads both, labelled. (Sequences are not dense: the
   total is a count, never a maximum sequence.)
@@ -64,9 +67,9 @@ deployment's own cycle it compares each served figure
 against its primary derivation — the worker set against
 the runtime's live seat record (the worker-set check's
 comparison), the job holders and the GPU tenant against
-the queue's own snapshot, the journal figure against the
-journal's own count. A divergence appends a
-`reconcile.diverged` event naming the figure, the
+the queue's own snapshot, the record figure against the
+layer's own count. A divergence stands as a
+`reconcile.diverged` record naming the figure, the
 derived value, and the primary value, keyed by the
 judged state's fingerprint, so a standing divergence
 re-derived next cycle dedupes and a changed one fires
@@ -76,10 +79,10 @@ holds terminal earns the queue adapter's own terminal
 event (the adapter's source key, so the adapter's later
 derivation dedupes to one), and a record-standing job no
 queue record anywhere names earns its retraction once
-its last journal movement stands an hour old. The pass
+its last recorded movement stands an hour old. The pass
 writes no receipt for its own cycle (GR #1728, the
 receipts rule): a cycle is a successful firing whatever
-it finds, and its findings stand in their own events. A
+it finds, and its findings stand in their own records. A
 figure whose primary cannot be read is named, never
 improvised around: a failed queue read marks its figures
 unreadable for the cycle and retracts nothing, and an

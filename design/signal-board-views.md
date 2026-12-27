@@ -64,7 +64,7 @@ three distinct forms. And
 the state answers' **view scope** (GR #1323) is honored
 in the drawing: a desk the scope does not name does not
 stand — in the scene, in the counts, in the tiles —
-while the record is served whole, the fold untouched,
+while the record is served whole, its composition untouched,
 and the frame (the head, the lane, the chains standing
 as the chain's own, attached to the chain and parented
 to nothing drawn — GR #1461) stands as it stands, the
@@ -106,7 +106,7 @@ one piece of queued work is one item however many of the
 queue's surfaces carry it: the feeder's movement and the
 queue poller's catch-up key by different job identifiers,
 and both name the feeder entry the work was staged from,
-so the fold keys a job by its feeder entry where a
+so the read keys a job by its feeder entry where a
 movement carries one — one job, one standing entry, and
 the lane reads it as the tenant it is, never as its own
 staged twin.
@@ -114,21 +114,22 @@ staged twin.
 The board's **movement figures** (#1081, the same
 direction: "issues per hour/prs per hour. Things like
 that.") stand as their own row of monitors in the
-tiles' subpanel: rates the journal states from its own
-events, and from nothing else. The counted kinds stand
+tiles' subpanel: rates the layer states from its own
+record, and from nothing else. The counted kinds stand
 stated — an issue opened, a PR opened, a PR merged
 (a landing), a worker started, a worker finished — and a
-figure the journal cannot state from its own events is
+figure the layer cannot state from its own record is
 not shown. The window is stated, never silently
 chosen: the figures read the **last hour**; when the hour
 holds no counted movement at all, the row reads the
-**last day** together — the served feed's own tail — so
+**last day** together — the served record's own
+movements — so
 the row always speaks of one window, and every figure's
 label names its window in plain words. A rate over the
 day is the day's count divided by its hours, stated to
-one decimal where it is not whole. An empty journal
-states no figures at all: the board says the journal is
+one decimal where it is not whole. An empty record
+states no figures at all: the board says the record is
 empty, and a row of zeroes would read a stillness into
 silence. Neither the view nor the figures adds an
-emission or a field — both are reads of the journal as it
+emission or a field — both are reads of the record as it
 stands.
