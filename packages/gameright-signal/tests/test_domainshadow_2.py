@@ -111,8 +111,10 @@ class DomainShadowPostgresTests(unittest.TestCase, DomainShadowPostgres_part2, D
 
     def _tree(self, name="wt-1"):
         tree = self.db.execute(
-            "INSERT INTO worktree_queue (name, path, repository_id, preparation)"
-            " VALUES (%s, %s, %s, 'clean tree at the base') RETURNING id",
+            "INSERT INTO worktree_queue (name, path, repository_id, preparation,"
+            " state, taken_at)"
+            " VALUES (%s, %s, %s, 'clean tree at the base', 'taken',"
+            " clock_timestamp()) RETURNING id",
             (name, f"/tmp/{name}", self.repo),
         ).fetchone()[0]
         self.db.commit()
@@ -202,14 +204,15 @@ class DomainShadowPostgresTests(unittest.TestCase, DomainShadowPostgres_part2, D
             [m["issue_id"] for m in pick["members"]], members)
         self.assertEqual(pick["members"][0]["worktree_name"], "wt-1")
         # And nothing the computation took stands: no
-        # claim, the tree unprepped-and-untaken, no Job,
+        # claim, the tree standing taken and unlinked as
+        # its dispatch left it, no Job,
         # no delivery.
         self.assertEqual(
             self._one("SELECT claimed_by FROM issues WHERE id = %s",
                       (members[0],)), (None,))
         self.assertEqual(
             self._one("SELECT state, job_id FROM worktree_queue"
-                      " WHERE id = %s", (tree,)), ("prepped", None))
+                      " WHERE id = %s", (tree,)), ("taken", None))
         self.assertEqual(
             self._one("SELECT count(*) FROM work_records"), (0,))
         self.assertEqual(

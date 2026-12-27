@@ -105,16 +105,30 @@ WHERE h.claimed_by IN (SELECT id FROM desk_tree)
 """
 
 
-# The worktree take: the documented queue form. An
-# entry stands 'prepped' only once its preparation is
-# done; the take is oldest-prepped first.
+# The worktree take: the draw over the dispatch-born
+# rows (GR #2252, the assigner's evolution off GR
+# #2246). Since the pool retired, no act preps a row:
+# a course's tree is born at its dispatch, and its
+# queue row stands 'taken' from that act, named for
+# the course, its Job not yet linked. The seating's
+# draw is the repository's oldest dispatch-born row
+# standing unlinked — the update re-stamps the state
+# it already stands in, which is the row's lock in
+# the act's transaction (the take stands as its own
+# act, in the standing form), and the act's link
+# statement binds the seating's Job to the drawn row.
+# The act carries no course input, so the draw takes
+# the repository's oldest unlinked row; course-exact
+# matching awaits a course input the act does not
+# carry (named on GR #2252's Understand).
 _WORKTREE_TAKE_SQL = """
 UPDATE worktree_queue
-SET state = 'taken', taken_at = clock_timestamp()
+SET state = 'taken'
 WHERE id = (
     SELECT id FROM worktree_queue
-    WHERE state = 'prepped' AND repository_id = %(repo)s
-    ORDER BY prepped_at, id
+    WHERE state = 'taken' AND job_id IS NULL
+      AND repository_id = %(repo)s
+    ORDER BY taken_at, id
     LIMIT 1
     FOR UPDATE SKIP LOCKED
 )

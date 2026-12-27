@@ -90,8 +90,8 @@ class SeatGrouping:
                 domainassign.LEG_HEAD_UNPREPARED: (
                     f"the grouping {umbrella_ref}'s member "
                     f"{member_ref} stands claimable but no "
-                    f"prepped worktree stands for its "
-                    f"repository — its preparation is "
+                    f"dispatch-born worktree stands for its "
+                    f"repository — its dispatch is "
                     f"incomplete, and the refill fills nothing "
                     f"past the grouping"),
                 domainassign.LEG_GATE_EMPTY: (

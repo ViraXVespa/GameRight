@@ -26,6 +26,14 @@ class RefillDraw:
         if standing is not None:
             result.deduped += 1
             return
+        # The cycle's own answered set (GR #2252): an
+        # outcome is not the only answer a draw gives —
+        # a refusal writes no row — so the standing-rows
+        # derivation reads this set beside the outcomes,
+        # and no path answers a finish twice in a cycle.
+        answered = getattr(self, "_cycle_answered", None)
+        if answered is not None:
+            answered.add(source_key)
         desk_id = int(freed["desk_id"])
         desk = freed["desk_name"]
         # The shadow's other grading occasion (GR

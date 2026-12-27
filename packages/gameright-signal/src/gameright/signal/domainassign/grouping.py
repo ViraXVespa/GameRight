@@ -75,7 +75,7 @@ def assign_grouping_in(db, worker_id: int, grouping: GroupingHead, *,
     it; then, for every member standing open, in the
     record's order: the claim taken by the claim
     statement's form narrowed to the member, the
-    prepped worktree taken for the member's repository,
+    dispatch-born worktree drawn for the member's repository,
     and the Job opened — the named gate, where one
     stands, taken once for the seating and carried on
     its first Job. A member standing closed is work

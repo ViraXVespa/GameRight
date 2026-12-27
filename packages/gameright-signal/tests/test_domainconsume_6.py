@@ -105,8 +105,8 @@ class DomainRefillPostgres_part2:
         done = self._issue(1835, state="closed")
         self._claimless_job(worker, done)
         self._seat("gr-waiting")
-        # The head grouping's member: no tree prepped
-        # for its repository.
+        # The head grouping's member: no tree born at a
+        # dispatch for its repository.
         _u1, members = self._grouping(1902, [1836])
         head = members[0]
         _u2, ready_members = self._grouping(1903, [1837], repo=other)
@@ -120,7 +120,7 @@ class DomainRefillPostgres_part2:
         unfilled = result.unfilled[0]
         self.assertEqual(unfilled.reason, "head-unprepared")
         self.assertIn("GameRight#1836", unfilled.detail)
-        self.assertIn("preparation is incomplete", unfilled.detail)
+        self.assertIn("dispatch is incomplete", unfilled.detail)
         # Nothing filled past the grouping: the ready
         # grouping in the other repository stands
         # untouched.
@@ -129,7 +129,7 @@ class DomainRefillPostgres_part2:
                       (ready,)), (None,))
         self.assertEqual(
             self._one("SELECT state FROM worktree_queue WHERE id = %s",
-                      (ready_tree,)), ("prepped",))
+                      (ready_tree,)), ("taken",))
         self.assertEqual(
             self._one("SELECT claimed_by FROM issues WHERE id = %s",
                       (head,)), (None,))
