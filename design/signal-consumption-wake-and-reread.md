@@ -138,3 +138,35 @@ live database is touched here; standing the
 deployment's processes over onto these forms is the
 cutover's act), and GR #1730's ingress route, which
 stages from this build and the write side.
+
+The landing consumer (GR #2188) is the CourseConsumer's
+form turned on the emergency lane's last hand act. It
+stands on the domain channel and the wake channel, and
+on a wake it re-reads the standing open pull request
+rows whole — the rows are the ground, as the disposal
+consumer reads its pile. Each row is gated cheaply on
+the read layer's own verdict (`pr_verdict`: settled
+green on the row's standing head, judged from the
+checks the write side lands on the row); a row the
+gate turns away is counted, not acted on, and its next
+movement wakes a fresh read. For each row passing the
+gate the consumer executes the standing landing act
+(`gameright watch land`) once per standing ground —
+the ground fingerprinted by the row's head and judged
+check set, held in the cycle's memory, so a burst of
+notices over one standing green head cranks once. The
+durable dedupe is the act's own: its statement stands
+on the PR's face per head, and a consumer restarted
+against a ground it already cranked meets the act's
+already-stated stand-down. A crank the act could not
+answer is not marked — the next cycle the ground's
+movement wakes retries it. The consumer adds no
+judgment of its own: the layer's verdict is its gate,
+the act's board read is the proof, and the merge is
+the act's, never the consumer's. Its limit is the
+layer's: the pull request rows carry no link to the
+card a PR serves during flight, so the emergency mark
+is judged by the act from the board (the PR's named
+cards and their labels), not from layer state — the
+layer gates on green alone, and an unmarked green PR
+costs the act one board read and a silent stand-down.
