@@ -116,6 +116,30 @@ class LandingConsumerPostgresTests(unittest.TestCase):
         self.assertEqual(len(self.cranks), 1)
         self.assertEqual(again.deduped, 1)
 
+    def test_the_judging_pass_closes_before_any_crank(self):
+        # GR #2240: the cycle's judging reads are one
+        # transaction, closed before an execution runs —
+        # an execution is a subprocess act and must not
+        # hold the judging read's locks across its run,
+        # nor leave them standing across the idle.
+        from psycopg.pq import TransactionStatus
+
+        seen = []
+        consumer = self.consumer
+
+        def execute(repo, number):
+            seen.append(self.db.info.transaction_status)
+            return True, "watch land: landed"
+
+        consumer._execute_fn = execute
+        self._pr(2207)
+        result = self._cycle()
+        self.assertEqual(len(result.cranked), 1)
+        self.assertEqual(seen, [TransactionStatus.IDLE])
+        self.assertEqual(
+            self.db.info.transaction_status,
+            TransactionStatus.IDLE)
+
     def test_a_red_pr_is_not_cranked(self):
         self._pr(2201, checks=_checks("abc123", tests="failure"))
         result = self._cycle()

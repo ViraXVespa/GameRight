@@ -115,31 +115,44 @@ class WakeDisposalConsumer(WakeReread):
     CHANNELS = (domainwake.WAKE_CHANNEL, DOMAIN)
 
     def _act(self, notices, dead):
-        result = DisposalResult(dead_letters=list(dead))
-        rows = self._rows(
-            "SELECT id, kind, subject, issue_id,"
-            " pull_request_id, worker_id, relay_id, refs,"
-            " entered_at FROM wake_entries"
-            " WHERE disposition IS NULL ORDER BY id")
-        for row in rows:
-            reason = self._passed_ground(row)
-            if reason is None:
-                result.standing += 1
-                continue
-            try:
-                domainwake.dispose_wake(
-                    self.db, int(row["id"]), "no-act",
-                    reason=reason)
-            except domainwake.WakeRefusal:
-                # A consuming act ended the row between
-                # the read and the write: its record
-                # stands as that act ended it.
-                result.already_ended += 1
-                continue
-            result.disposed.append(ObservedDisposal(
-                int(row["id"]), str(row["kind"]),
-                str(row["subject"]), reason))
-        return result
+        # The cycle is one transaction, in the standing
+        # WakeReread discipline its siblings keep: the
+        # per-row-committing dispose_wake left a cycle
+        # that disposed nothing with no commit at all —
+        # its judgments' reads held their locks open
+        # across the consumer's idle, and one such cycle
+        # dammed the layer's adoption whole (GR #2240).
+        # Inside the transaction the in-transaction
+        # disposition form stands, and the cycle's
+        # commit closes its reads with its writes.
+        def cycle():
+            result = DisposalResult(dead_letters=list(dead))
+            rows = self._rows(
+                "SELECT id, kind, subject, issue_id,"
+                " pull_request_id, worker_id, relay_id, refs,"
+                " entered_at FROM wake_entries"
+                " WHERE disposition IS NULL ORDER BY id")
+            for row in rows:
+                reason = self._passed_ground(row)
+                if reason is None:
+                    result.standing += 1
+                    continue
+                try:
+                    domainwake.dispose_wake_in(
+                        self.db, int(row["id"]), "no-act",
+                        reason=reason)
+                except domainwake.WakeRefusal:
+                    # A consuming act ended the row between
+                    # the read and the write: its record
+                    # stands as that act ended it.
+                    result.already_ended += 1
+                    continue
+                result.disposed.append(ObservedDisposal(
+                    int(row["id"]), str(row["kind"]),
+                    str(row["subject"]), reason))
+            return result
+
+        return self._transact(cycle)
 
     # -- the grounds --
 

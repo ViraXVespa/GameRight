@@ -96,6 +96,14 @@ class CourseConsumer(WakeReread):
             " AND refs ->> 'condition' = 'stale-course'"
             " ORDER BY id",
             (domainwake.KIND_STANDING_CONDITION,))
+        # The read is the cycle's only standing
+        # transaction: close it before the cranks run.
+        # A crank is external work (a checkout, a course
+        # run) and each disposition commits in its own
+        # form; left open, the read's locks stood across
+        # the consumer's idle and dammed the layer's
+        # adoption whole (GR #2240).
+        self.db.commit()
         for row in rows:
             self._crank(result, row)
         return result

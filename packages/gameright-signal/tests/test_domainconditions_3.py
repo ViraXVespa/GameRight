@@ -225,6 +225,32 @@ class StaleCoursePostgresTests(unittest.TestCase):
             (wake,)).fetchone()
         self.assertEqual(row[0], "acted")
 
+    def test_the_wake_read_closes_before_the_crank(self):
+        # GR #2240: the cycle's wake read is one
+        # transaction, closed before a crank runs — a
+        # crank is external work and must not hold the
+        # read's locks across its run, nor leave them
+        # standing across the consumer's idle.
+        from psycopg.pq import TransactionStatus
+
+        pr = self._pr(2112, {}, updated_ago="2 hours")
+        self._standing_wake("ViraXVespa/GameRight#2112", pr)
+        seen = []
+
+        def execute(repo, number, checkout):
+            seen.append(self.db.info.transaction_status)
+            return True, "PASS"
+
+        consumer = self._course_consumer(
+            lambda repo, number: "/checkout/pr", execute)
+        result = consumer._act([], [])
+        self.assertEqual(
+            result.cranked, ["ViraXVespa/GameRight#2112"])
+        self.assertEqual(seen, [TransactionStatus.IDLE])
+        self.assertEqual(
+            self.db.info.transaction_status,
+            TransactionStatus.IDLE)
+
     def test_a_course_that_cannot_run_ends_no_act_with_its_reason(self):
         pr = self._pr(2110, {}, updated_ago="2 hours")
         wake = self._standing_wake("ViraXVespa/GameRight#2110", pr)

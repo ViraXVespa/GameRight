@@ -232,6 +232,40 @@ class WakeDisposalPostgresTests(unittest.TestCase):
         self._cycle()
         self.assertEqual(self._row(wake), (None, ""))
 
+    # -- the cycle's transaction discipline (GR #2240) --
+
+    def test_a_cycle_that_disposes_nothing_closes_its_transaction(self):
+        from psycopg.pq import TransactionStatus
+
+        pr = self._pr(111)
+        self._wake(
+            domainwake.KIND_OUTSIDE_PR, "pr opened",
+            pull_request_id=pr, refs={"surface": "github"})
+        result = self._cycle()
+        self.assertEqual(result.standing, 1)
+        self.assertEqual(
+            self.db.info.transaction_status,
+            TransactionStatus.IDLE)
+
+    def test_a_disposing_cycle_commits_as_one_act(self):
+        import psycopg
+        from psycopg.pq import TransactionStatus
+
+        pr = self._pr(112, state="merged")
+        wake = self._wake(
+            domainwake.KIND_OUTSIDE_PR, "pr opened",
+            pull_request_id=pr, refs={"surface": "github"})
+        self._cycle()
+        self.assertEqual(
+            self.db.info.transaction_status,
+            TransactionStatus.IDLE)
+        other = psycopg.connect(self.dsn)
+        self.addCleanup(other.close)
+        row = other.execute(
+            "SELECT disposition FROM wake_entries"
+            " WHERE id = %s", (wake,)).fetchone()
+        self.assertEqual(row[0], "no-act")
+
     # -- worker-stopped --
 
     def test_a_flag_stop_since_cleared_disposes(self):
