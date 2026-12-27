@@ -35,7 +35,7 @@ the worker protocol — ``gameright slice open / start / plan /
 adjust / expand`` over session-plan.md, in
 ``gameright.core.sliceindex`` / ``sliceplan`` / ``sliceadjust``
 / ``sliceexpand`` / ``sliceopen``, generalized on the carried
-map: the seed keyed on design/routes.yaml + design/code-map.md
+map: the seed keyed on design/routes.yaml + the code map's rows
 rather than the demo's own tree, the flow's records bound in
 as the kept heads' content source, and the Approach carrying
 its weighing behind the card's refusal. The lifecycle that

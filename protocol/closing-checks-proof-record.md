@@ -91,7 +91,7 @@ implements):
 | `prove gd-load` | `project.godot`; the `.gd` files; the Godot program version |
 | `doc changelog next` | `CHANGELOG.md` and the unreleased entries at the base ref (the remote's default branch, or `--base-ref`'s); the git tags |
 | `prove load-graph` | `design/routes.yaml`; the `design/`, `protocol/` and `docs/` docs |
-| `doc code-map check` | `design/code-map.md`; the code files under the code roots |
+| `doc code-map check` | `design/code-map-rows.md` (the map's committed source; its render publishes); the code files under the code roots |
 | `shot flows` | the shot-flow files (`tools/data/shot-flows/*.json` except `states.json`) |
 | `shot gaps` | `states.json`; the shot-flow files |
 

@@ -6,6 +6,9 @@ from pathlib import Path
 CONFIG_REL = ".github/issue-sort.yml"
 
 
+CODEMAP_SOURCE_REL = "design/code-map-rows.md"
+
+
 CODEMAP_REL = "design/code-map.md"
 
 

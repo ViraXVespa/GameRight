@@ -105,7 +105,7 @@ class PullTests(unittest.TestCase):
         self.assertNotIn("Moved piece", rendered)
         self.assertTrue(
             any(
-                line.startswith("Merge-rendered:") and "roadmap" in line
+                line.startswith("Publish-rendered:") and "roadmap" in line
                 for line in found.lines
             ),
             found.lines,
@@ -161,7 +161,7 @@ class PullTests(unittest.TestCase):
         self.assertIn("ROADMAP.md", found.fields["conflicted"])
         self.assertTrue(
             any(
-                "render at the merge" in line and "merge-render" in line
+                "render at the Pages publish" in line and "merge-render" in line
                 for line in found.lines
             ),
             found.lines,

@@ -16,10 +16,10 @@ import unittest
 from pathlib import Path
 from gameright.core import cli, mergeregen
 from gameright.core.mergeregen import (
-    MERGE_RENDER_KEYS,
+    PUBLISH_RENDER_KEYS,
     GeneratedSurface,
     branch_rendered,
-    merge_rendered,
+    publish_rendered,
     surface_generated,
 )
 from gameright.core.mergerender import merge_render_run
@@ -39,9 +39,9 @@ def _require_doc_toolset(case: unittest.TestCase) -> None:
 
 
 class PlacementTests(unittest.TestCase):
-    def test_the_merge_rendered_keys_are_the_decouplings_set(self):
+    def test_the_publish_rendered_keys_are_the_decouplings_set(self):
         self.assertEqual(
-            MERGE_RENDER_KEYS,
+            PUBLISH_RENDER_KEYS,
             ("registry", "code-map", "roadmap", "showcase"),
         )
 
@@ -52,7 +52,7 @@ class PlacementTests(unittest.TestCase):
                 paths=("generated/catalog.md",),
                 patterns=("generated/catalog.md",),
                 sources=(),
-                placement="merge",
+                placement="publish",
             ),
             "baselines": GeneratedSurface(
                 key="baselines",
@@ -68,18 +68,18 @@ class PlacementTests(unittest.TestCase):
                 sources=(),
             ),
         }
-        self.assertEqual(sorted(merge_rendered(declared)), ["registry"])
+        self.assertEqual(sorted(publish_rendered(declared)), ["registry"])
         self.assertEqual(
             sorted(branch_rendered(declared)), ["baselines", "workflows"]
         )
 
-    def test_a_declared_roadmap_surface_stamps_merge(self):
+    def test_a_declared_roadmap_surface_stamps_publish(self):
         _require_doc_toolset(self)
         tree = MergeTree()
         try:
             declared, problems = surface_generated(tree.work)
             self.assertEqual(problems, [])
-            self.assertEqual(declared["roadmap"].placement, "merge")
+            self.assertEqual(declared["roadmap"].placement, "publish")
         finally:
             tree.close()
 
@@ -195,7 +195,7 @@ class DriverStandDownTests(unittest.TestCase):
             self.assertEqual(code, 0)
             text = stderr.getvalue()
             self.assertIn("the roadmap surface", text)
-            self.assertIn("renders at the merge", text)
+            self.assertIn("renders at the Pages publish", text)
         finally:
             tree.close()
 

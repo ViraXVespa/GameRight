@@ -210,14 +210,25 @@ def input_groups(root: Path, key: str, registry) -> list[tuple[str, str]]:
             ))
         return groups
     if key == "code-map":
+        # The check's inputs are the rows and claims — the
+        # source's content (GR #2027): the authored rows
+        # source where the tree carries the split, else
+        # the map file itself.
+        rows_file = tree_path(root, 'design') / "code-map-rows.md"
         map_file = tree_path(root, 'design') / "code-map.md"
+        source = rows_file if rows_file.is_file() else map_file
+        source_rel = (
+            "design/code-map-rows.md"
+            if source is rows_file
+            else "design/code-map.md"
+        )
         roots, _problem = code_roots(root)
         universe: list[Path] = []
         for rel in roots:
             universe.extend(_walk_files(root, root / rel, CODE_SUFFIXES))
         return [
-            ("design/code-map.md", _files_hash(
-                root, [map_file] if map_file.is_file() else [])),
+            (source_rel, _files_hash(
+                root, [source] if source.is_file() else [])),
             ("the code files under the code roots",
              _files_hash(root, universe)),
         ]

@@ -18,7 +18,6 @@ from gameright.core.found import (
     read_only_stand_down,
     read_routes,
 )
-from .constants import CODEMAP_REL
 from .model import Roadmap
 from .board_snapshot import _board_snapshot_text
 from .evidence import _door_evidence, _load_codemap, _load_doors, _read_closing_prs, _row_evidence
@@ -80,12 +79,12 @@ def _derive_area(
     row_note = ""
     if map_rows is None:
         row_note = (
-            f"area axis UNMEASURED: no {CODEMAP_REL} in this tree "
-            "— rows not derived"
+            "area axis UNMEASURED: no code-map rows in this "
+            "tree — rows not derived"
         )
     elif not map_rows:
         row_note = (
-            f"area axis UNMEASURED: {CODEMAP_REL} declares no "
+            "area axis UNMEASURED: the code map declares no "
             "system rows — rows not derived"
         )
     else:

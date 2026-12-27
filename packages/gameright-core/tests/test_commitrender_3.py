@@ -63,7 +63,7 @@ class ScopedVerifyTests(unittest.TestCase):
         # GR #2027: the roadmap is not an untriggered branch
         # surface — it stands outside the read entirely,
         # named merge-rendered.
-        self.assertIn("merge-rendered: the roadmap surface", report)
+        self.assertIn("publish-rendered: the roadmap surface", report)
         self.assertNotIn("not triggered: the roadmap surface", report)
 
     def test_a_change_touching_the_source_verifies_the_surface(self):
@@ -85,7 +85,7 @@ class ScopedVerifyTests(unittest.TestCase):
         self.assertEqual(found.fields["verified"], 0)
         self.assertEqual(found.fields["surfaces"], "")
         report = "\n".join(found.lines)
-        self.assertIn("merge-rendered: the roadmap surface", report)
+        self.assertIn("publish-rendered: the roadmap surface", report)
 
     def test_a_triggered_stale_surface_still_fails_by_name(self):
         tree = self.stale_baselines_tree()

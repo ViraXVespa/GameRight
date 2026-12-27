@@ -18,12 +18,19 @@ What stands already, and what this module is not:
 
 - **The render act stands** — gameright-core's
   ``generate_all_run`` (``gameright setup generate``'s
-  remake half): every surface the merge driver declares,
-  rendered over a tree through the one render dispatch,
-  each render run twice and required to settle, what the
-  renders changed staged in the index. Seats fire it by
-  hand before a PR opens and again at landing merge-ups.
-  This module duplicates none of it; it reaches it.
+  remake half): every branch-rendered surface the merge
+  driver declares, rendered over a tree through the one
+  render dispatch, each render run twice and required to
+  settle, what the renders changed staged in the index.
+  The remake already stands the publish set outside
+  itself (GR #2027's settled form: the registry
+  surfaces, the code map, the roadmap and the showcase
+  render at the Pages publish and stand unversioned, so
+  no landing act carries them) — this consumer's object
+  is the branch-rendered remainder, the baselines and
+  the workflows. Seats fire it by hand before a PR opens
+  and again at landing merge-ups. This module duplicates
+  none of it; it reaches it.
 - **The freeze stands** — the merge itself, per GR #1403's
   design record (``design/freeze-pull-generate.md``): a
   merge to the target branch fixes the source tree the

@@ -41,10 +41,15 @@ def _name_matches(name: str, lowered_task: str, task_words: set[str]) -> bool:
 def _codemap_areas(root: Path) -> list[str]:
     """The tree's declared areas, in code-map order: the
     first cell of each table row, its text before the —
-    gloss, from design/codemap.md or design/code-map.md
-    (the candidates look context reads)."""
+    gloss, from the code map's rows — the authored source
+    design/code-map-rows.md where the split stands, else a
+    materialized map (the candidates look context reads)."""
     path = None
-    for candidate in ("design/codemap.md", "design/code-map.md"):
+    for candidate in (
+        "design/code-map-rows.md",
+        "design/code-map.md",
+        "design/codemap.md",
+    ):
         if (root / candidate).is_file():
             path = root / candidate
             break

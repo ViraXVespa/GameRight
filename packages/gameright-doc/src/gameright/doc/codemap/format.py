@@ -7,6 +7,20 @@ from .. import docio
 MAP_REL = "design/code-map.md"
 
 
+# The map's authored source (GR #2027, the publish form):
+# the placement table — one row per system, its claims —
+# standing committed, where MAP_REL is the map itself, the
+# render of these rows against the live tree. A tree that
+# carries the rows file carries the split: every codemap
+# read stands on the rows, `sync` renders them into
+# MAP_REL as a materialization (unversioned, published at
+# the Pages publish), and `patch` authors the rows. A tree
+# carrying none reads its map file as it always has — there
+# the table is authored in place and sync maintains it in
+# place.
+ROWS_REL = "design/code-map-rows.md"
+
+
 CM_MAP_REL = "design/codemap.md"
 
 

@@ -139,7 +139,7 @@ def install_hook(
     covered = sorted(
         key
         for key, surface in declared.items()
-        if key not in EXCLUDED_SURFACES and surface.placement != "merge"
+        if key not in EXCLUDED_SURFACES and surface.placement != "publish"
     )
     lines = [
         f"The pre-commit hook stands at {path}: a commit in "
@@ -159,15 +159,16 @@ def install_hook(
             "does."
         )
     merge_keys = sorted(
-        key for key, surface in declared.items() if surface.placement == "merge"
+        key for key, surface in declared.items() if surface.placement == "publish"
     )
     if merge_keys:
         lines.append(
-            "The merge-rendered surfaces ("
+            "The publish-rendered surfaces ("
             + ", ".join(merge_keys)
             + ") stand outside the hook's set: they render at "
-            "the merge by `gameright setup merge-render`, so "
-            "no commit regenerates them (GR #2027)."
+            "the Pages publish by `gameright setup "
+            "merge-render`, so no commit regenerates them "
+            "(GR #2027)."
         )
     if any(key in declared for key in EXCLUDED_SURFACES):
         lines.append(

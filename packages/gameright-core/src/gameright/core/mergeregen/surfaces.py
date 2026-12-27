@@ -62,21 +62,24 @@ SHOWCASE_DIR_REL = "site"
 SHOWCASE_SCRIPT_REL = "tools/showcase.py"
 
 
-# The surfaces that render at the merge, not in a branch
-# (GR #2027, the decoupling): the registry surfaces, the
-# code map, the roadmap and the showcase carry no decisions
-# a branch could adjudicate — every generative process
-# allocates and renders at the serializing point, the merge
-# onto the default branch, in landing order — so their
-# outputs do not ride in a pull request's payload, no
-# in-branch machinery renders or judges them, and the merge
-# act (`gameright setup merge-render`, fired by the push to
-# the default branch) renders them on the merged tree and
-# commits the result itself. The surfaces that still ride
-# — the baselines, whose derivation banks claims a branch
+# The surfaces that render at the publish, not in a branch
+# (GR #2027, the decoupling, in its settled form): the
+# registry surfaces, the code map, the roadmap and the
+# showcase carry no decisions a branch could adjudicate —
+# every generative process allocates and renders at the
+# serializing point — so their single source of truth is
+# their sources, their outputs stand unversioned as
+# instances (issue #1747's set, joined), and they render
+# at the Pages publish from the landed tree, by the
+# standing on-demand render (`gameright setup
+# merge-render`), which is also a seat's materialization
+# of them. No reader is owed a committed copy: tooling
+# reads pull the published render or render from the
+# sources on demand. The surfaces that still ride — the
+# baselines, whose derivation banks claims a branch
 # records, and the workflows, whose own trigger cannot
 # render itself into being — keep the branch placement.
-MERGE_RENDER_KEYS = ("registry", "code-map", "roadmap", "showcase")
+PUBLISH_RENDER_KEYS = ("registry", "code-map", "roadmap", "showcase")
 
 
 class GeneratedSurface(NamedTuple):
@@ -102,9 +105,10 @@ class GeneratedSurface(NamedTuple):
     standing. ``placement`` names where the surface renders:
     ``branch`` (the standing form — the commit-time hook,
     the pre-PR remake and the verify read carry it, and the
-    merge driver routes its files) or ``merge`` (the
-    decoupling's form, GR #2027: the surface renders at the
-    merge by `gameright setup merge-render`, and no
+    merge driver routes its files) or ``publish`` (the
+    decoupling's settled form, GR #2027: the surface
+    renders at the Pages publish by `gameright setup
+    merge-render`, its outputs stand unversioned, and no
     in-branch machinery renders, judges or routes it).
     """
 
@@ -148,7 +152,7 @@ def surface_generated(root: Path) -> tuple[dict[str, GeneratedSurface], list[str
         return {}, problems
     declared: dict[str, GeneratedSurface] = {}
     for key in renderable_surfaces(surfaces):
-        placement = "merge" if key in MERGE_RENDER_KEYS else "branch"
+        placement = "publish" if key in PUBLISH_RENDER_KEYS else "branch"
         if key == "registry":
             paths = tuple(
                 f"{GENERATED_DIR_REL}/{name}"
@@ -217,19 +221,19 @@ def surface_generated(root: Path) -> tuple[dict[str, GeneratedSurface], list[str
     return declared, []
 
 
-def merge_rendered(
+def publish_rendered(
     declared: dict[str, GeneratedSurface],
 ) -> dict[str, GeneratedSurface]:
-    """The declared surfaces that render at the merge (GR
-    #2027): the merge act's set, in declaration order. Every
-    in-branch consumer — the commit-time hook, the pre-PR
-    remake, the verify read, the merge driver — leaves these
-    standing; `gameright setup merge-render` is their only
-    renderer."""
+    """The declared surfaces that render at the publish (GR
+    #2027): the publish act's set, in declaration order.
+    Every in-branch consumer — the commit-time hook, the
+    pre-PR remake, the verify read, the merge driver —
+    leaves these standing; `gameright setup merge-render`
+    is their only renderer."""
     return {
         key: surface
         for key, surface in declared.items()
-        if surface.placement == "merge"
+        if surface.placement == "publish"
     }
 
 
@@ -241,7 +245,7 @@ def branch_rendered(
     return {
         key: surface
         for key, surface in declared.items()
-        if surface.placement != "merge"
+        if surface.placement != "publish"
     }
 
 

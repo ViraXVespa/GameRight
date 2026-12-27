@@ -39,7 +39,7 @@ performs the mechanical half of the birth rule:
   where the record says ``Row: none``); a
   multi-label issue is trimmed to the record's
   row. Only where the record's slug is declared in
-  the board's own ``design/code-map.md`` vocabulary
+  the board's own code-map rows vocabulary
   — an undeclared row is named on the issue, never
   labelled, since the check would still fail it.
   A board whose code-map cannot be read earns no
@@ -129,6 +129,7 @@ from .commands import (
 )
 from .config import (
     CODEMAP_REL,  # noqa: F401
+    CODEMAP_SOURCE_REL,  # noqa: F401
     CONFIG_REL,  # noqa: F401
     ROUTES_REL,  # noqa: F401
     ROUTE_MARK,  # noqa: F401

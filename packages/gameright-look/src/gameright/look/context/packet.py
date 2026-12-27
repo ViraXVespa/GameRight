@@ -20,7 +20,14 @@ def build_packet(root, target: str, registry) -> Packet:
     root_ok = root.is_dir()
     routes_path = _first_existing(root, ["design/routes.yaml"]) if root_ok else None
     codemap_path = (
-        _first_existing(root, ["design/codemap.md", "design/code-map.md"])
+        _first_existing(
+            root,
+            [
+                "design/code-map-rows.md",
+                "design/code-map.md",
+                "design/codemap.md",
+            ],
+        )
         if root_ok
         else None
     )
@@ -37,7 +44,7 @@ def build_packet(root, target: str, registry) -> Packet:
 
     for label, path in (
         ("design/routes.yaml", routes_path),
-        ("design/codemap.md or design/code-map.md", codemap_path),
+        ("design/code-map-rows.md or design/code-map.md", codemap_path),
         ("generated/catalog.md", catalog_path),
         ("README.md", readme_path),
         ("CONVENTIONS.md", conventions_path),

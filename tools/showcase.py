@@ -7,9 +7,11 @@ one feature card.
 
 The floor is GENERATED, never hand-written:
 
-- the departments and cards come from ``generated/catalog.md`` — the
-  define-once registry's index — so the showroom can never claim a
-  command the tool does not have;
+- the departments and cards come from the command catalog — the
+  define-once registry's index, standing unversioned at
+  ``generated/catalog.md`` and rendered from the registry on
+  demand where no materialization stands (GR #2027) — so the
+  showroom can never claim a command the tool does not have;
 - the framing (the four situations, who each department is for, the
   try-it routes, the support lines) lives in
   ``tools/showcase/framing.json``;
@@ -65,7 +67,7 @@ _TOOLS = str(Path(__file__).resolve().parent)
 if _TOOLS not in sys.path:
     sys.path.insert(0, _TOOLS)
 
-from showcase_gen.build import _build_site, _version, build, load_inputs, validate  # noqa: E402,F401
+from showcase_gen.build import _build_site, _catalog_text, _version, build, load_inputs, validate  # noqa: E402,F401
 from showcase_gen.cards import command_docs, command_package  # noqa: E402,F401
 from showcase_gen.catalog import (  # noqa: E402,F401
     GENERATED_NOTE, GITHUB, PYPI, _COMMAND_RE, _GROUP_RE, _STAMP_TEXT_RE, catalog_stamp, parse_catalog, stamp_text,

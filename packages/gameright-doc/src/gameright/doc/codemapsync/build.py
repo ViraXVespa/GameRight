@@ -14,6 +14,8 @@ from ..codemap import (
     format_row,
     listed_file_paths,
     live_code,
+    map_source_path,
+    map_source_rel,
     parse_rows,
     posix,
     remove_path,
@@ -70,7 +72,7 @@ def build_sync(root: Path, *, dry_run: bool = False) -> Found:
     }
     if not root.is_dir():
         return _missing_root(root, "a code-map sync")
-    path = root / MAP_REL
+    path = map_source_path(root)
     if not path.is_file():
         found = _missing_map(root, "sync")
         found.fields = {**fields0, "found": 0, "error": "missing-code-map"}
@@ -160,11 +162,20 @@ def build_sync(root: Path, *, dry_run: bool = False) -> Found:
             fields={**fields0, "found": 1, "error": "sync-did-not-take"},
         )
 
-    written = bool(changed_rows or deduped)
+    # The write target is the map itself (MAP_REL): where the
+    # tree carries the source/render split, the rows file was
+    # the read and this write is the render's materialization
+    # — owed even when no row changed, if the render does not
+    # stand yet; where it does not, read and write are the
+    # one file, maintained in place as they always were.
+    out_path = root / MAP_REL
+    written = bool(changed_rows or deduped) or (
+        path != out_path and not out_path.is_file()
+    )
     if written and not dry_run:
         if not new_text.endswith("\n"):
             new_text += "\n"  # patch's write ensures a trailing newline
-        docio.write_text(path, new_text, eol=doc.eol, bom=doc.bom)
+        docio.write_text(out_path, new_text, eol=doc.eol, bom=doc.bom)
 
     standing_total = len(standing) + len(dupes)
     lines = [

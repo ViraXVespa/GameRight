@@ -117,8 +117,10 @@ def _settle_conflicts(
         if map_unioned:
             # The union settled the rows' authored text; the
             # sync now re-derives the ticks over the merged
-            # tree, and its changes commit as the act's own
-            # correction, before the push.
+            # tree — under the split (GR #2027) its write is
+            # the render's materialization, and the unioned
+            # source is the correction the commit carries —
+            # before the push.
             map_standing, refusal = sync_map(git.root)
             if refusal is not None:
                 outcome = _flag_failure(

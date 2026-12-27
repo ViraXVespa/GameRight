@@ -6,7 +6,7 @@ from ..cisetup import COMMIT_EMAIL, COMMIT_NAME
 from ..commitrender import README_REL, _invocation, _render_surface
 from ..found import Found, _git, _ignored_paths, _missing_root, _root, git_stand_down
 from ..generateall.all import _merge_in_progress
-from ..mergeregen import merge_rendered, surface_generated
+from ..mergeregen import publish_rendered, surface_generated
 from ..registry import load_registry
 
 
@@ -17,7 +17,7 @@ def _refuse(lines: list[str], fields: dict, error: str) -> Found:
 
 
 def _registry_read_back(top: Path) -> list[str]:
-    """The merge act's read-back over the registry surfaces:
+    """The render's read-back over the registry surfaces:
     the rendered files stand fresh against the landed
     registry, and the rendered job index agrees with it.
     Returns the disagreements, in plain words; an empty list
@@ -43,28 +43,35 @@ def _registry_read_back(top: Path) -> list[str]:
 
 
 def merge_render_run(root: Path, *, commit: bool = False) -> Found:
-    """The merge act over the tree at root: render every
-    merge-rendered surface on the (merged) tree, read the
-    registry surfaces back, and — under commit — commit
-    exactly the act's own outputs under the tool identity.
+    """The on-demand render over the tree at root: render
+    every publish-rendered surface on the tree as it
+    stands, read the registry surfaces back, and — under
+    commit — commit exactly the act's own outputs under
+    the tool identity.
 
-    Refuses, rendering nothing, when the tree is not a git
-    tree, when a merge stands in progress (a render over a
+    This is the Pages publish's act and a seat's
+    materialization in one command: the publish pipeline
+    fires it on the landed tree, and a seat fires it in
+    its own tree to stand the renders it reads. Refuses,
+    rendering nothing, when the tree is not a git tree,
+    when a merge stands in progress (a render over a
     half-merged tree would bake the merge's unfinished
     state in), when its surfaces cannot be read, and —
     under commit — when the tree carries standing changes
     or stands on a detached head: the act's commit carries
-    its own outputs only, onto a branch. A render that
+    its own outputs only, onto a branch. In a tree
+    carrying the publish form the act's outputs are
+    unversioned instances, so under commit it makes no
+    commit, as the staging below provides. A render that
     fails or does not settle, and a read-back that
     disagrees, fail the act after their surface, naming it;
     the surfaces already rendered stand rendered in the
     working tree and the act is re-runnable. The act never
-    pushes: its landing route is the caller's (the
-    merge-render workflow pushes the act's commit).
+    pushes: its landing route is the caller's.
     """
     base_fields: dict = {"surfaces": "", "rendered": "", "files": "", "committed": ""}
     if not root.is_dir():
-        return _missing_root(root, "a tree to render the merge-rendered surfaces of")
+        return _missing_root(root, "a tree to render the publish-rendered surfaces of")
     code, out, _err = _git(root, "rev-parse", "--show-toplevel")
     if code != 0:
         return _refuse(
@@ -125,14 +132,14 @@ def merge_render_run(root: Path, *, commit: bool = False) -> Found:
         ]
         lines += [f"  problem: {problem}" for problem in problems]
         return _refuse(lines, base_fields, "surfaces-unreadable")
-    targets = merge_rendered(declared)
+    targets = publish_rendered(declared)
     if not targets:
         return Found(
             lines=[
-                "This tree carries no merge-rendered surface "
+                "This tree carries no publish-rendered surface "
                 "(no registry, code map, roadmap or showcase "
-                "stands in it), so the merge act renders "
-                "nothing."
+                "stands in it), so the render stands down: "
+                "nothing was rendered."
             ],
             status="PASS",
             fields=base_fields,
@@ -141,7 +148,7 @@ def merge_render_run(root: Path, *, commit: bool = False) -> Found:
     landed = out.strip() if code == 0 else ""
     lines = [
         "Merge render: the surfaces that render at the "
-        f"merge, over the tree at {landed or 'HEAD'} — "
+        f"publish, over the tree at {landed or 'HEAD'} — "
         + ", ".join(targets)
         + "."
     ]
@@ -288,8 +295,8 @@ def merge_render_run(root: Path, *, commit: bool = False) -> Found:
         return Found(lines=lines, status="PASS", fields=fields)
     if not rendered:
         lines.append(
-            "Every merge-rendered surface already stands as "
-            "its render derives it, so the act makes no "
+            "Every publish-rendered surface already stands "
+            "as its render derives it, so the act makes no "
             "commit."
         )
         return Found(lines=lines, status="PASS", fields=fields)
@@ -344,14 +351,15 @@ def merge_render_run(root: Path, *, commit: bool = False) -> Found:
         )
         return Found(lines=lines, status="PASS", fields=fields)
     subject = (
-        "Generated surfaces, rendered at the merge "
-        "(gameright setup merge-render)"
+        "Generated surfaces, rendered by "
+        "gameright setup merge-render"
     )
     body = (
-        f"Rendered at the merge of {landed or 'HEAD'}: "
+        f"Rendered over {landed or 'HEAD'}: "
         + ", ".join(sorted(rendered))
         + ". Every file in this commit is a render of the "
-        "landed tree; no decisions stand in it (GR #2027)."
+        "tree it stands on; no decisions stand in it "
+        "(GR #2027)."
     )
     code, _out, err = _git(
         top,
@@ -371,8 +379,7 @@ def merge_render_run(root: Path, *, commit: bool = False) -> Found:
         "Committed under the tool identity: "
         + ", ".join(staged)
         + f" ({fields['committed']}). The act never pushes; "
-        "its caller — the merge-render workflow — pushes "
-        "the commit to the default branch."
+        "its caller lands the commit."
     )
     return Found(lines=lines, status="PASS", fields=fields)
 
