@@ -97,6 +97,27 @@ class DomainServeWrites:
                 return writer.resource_transition(
                     "gpu", record, kind,
                     reason=str(refs.get("reason") or "")), []
+            if etype.startswith("heavy."):
+                kind = {
+                    "heavy.job_queued": "queued",
+                    "heavy.job_started": "started",
+                    "heavy.job_finished": "finished",
+                    "heavy.job_failed": "failed",
+                }.get(etype)
+                if kind is None:
+                    return [], [etype]
+                job = refs.get("job") or {}
+                record = {
+                    "submitted_by": job.get("submitted_by") or "",
+                    "class": job.get("kind") or "",
+                    "issue": job.get("issue") or "",
+                    "submitted_at": job.get("created_at") or "",
+                    "started_at": event.get("occurred_at") or "",
+                    "finished_at": event.get("occurred_at") or "",
+                }
+                return writer.resource_transition(
+                    "heavy-cpu", record, kind,
+                    reason=str(refs.get("reason") or "")), []
             if etype == "trigger.fired":
                 return writer.trigger_firing(
                     str(refs.get("trigger") or ""),

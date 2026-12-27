@@ -32,8 +32,10 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth):
     lifecycle publication lands through ``worker_event``
     (a ``worker.heartbeat_missed`` publication takes the
     router's standing turn and lands as the worker's
-    death); the queue carriage's job movements land
-    through ``resource_transition`` on the gpu queue; a
+    death); the queues' job movements land
+    through ``resource_transition`` on their own queue
+    (the gpu queue, and the heavy-cpu queue since
+    GR #2047); a
     ``trigger.fired`` publication lands through
     ``trigger_firing`` — the trigfire adoption (GR #1728's
     remainder, completed here). A publication whose type

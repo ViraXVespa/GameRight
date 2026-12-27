@@ -79,3 +79,27 @@ adapter above remains the read path for the laptop queue's
 movements until a cutover is commissioned as its own act.
 The shipped entries declare no journal; a deployment's own
 config names the journal its queues are carried into.
+
+**The heavy-CPU leg (GR #2047).** The domain layer's
+carriage of the queues' movements — `resource_queue`'s
+rows, landed by the domain serve through
+`resource_transition` — stood carrying the GPU
+queue alone, because only the GPU queue had a reader. The
+heavy-CPU queue's leg now stands in the GPU leg's form:
+`gameright.signal.heavy_adapter` diffs the heavy queue's
+own records (one JSON record per job in its state
+directory) under the GPU adapter's discipline — the first
+poll primes silently, a job first seen done completes its
+chain, a failed read is unknown and never idle — and the
+queue poller runs it in the same cycle, through the same
+outbox, as the GPU adapter. The serve routes `heavy.job_*`
+publications to the heavy-cpu queue's rows beside the GPU
+queue's, each row carrying the class its record declares.
+With both queues' rows standing, the heavy-job-overrun
+standing condition's derivation — a started heavy-cpu row
+past its class's bound — has the ground it was written
+against. The heavy queue's submit refusals write no
+record, so no refused row is derived from its records;
+a spilled job stands non-terminal in the read until its
+record reaches its terminal through the spill result,
+exactly as its own queue reads it.
