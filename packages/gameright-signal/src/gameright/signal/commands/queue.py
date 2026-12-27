@@ -2,8 +2,7 @@ from __future__ import annotations
 import time
 from gameright.core.found import Found
 from ..resourcequeue import QueueConfig, QueueRefusal, ResourceQueue
-from ..resourcemonitor import monitor_snapshot, render_snapshot
-from .common import _emit, _journal_for
+from .common import _emit
 
 
 def _queue_config(ctx) -> QueueConfig:
@@ -25,8 +24,7 @@ def queue_resources_cmd(ctx) -> tuple[str, dict]:
             for rule in entry.classes) or "none"
         lines.append(
             f"{entry.name}: cap {entry.cap}, enforcement {entry.enforcement}, "
-            f"classes {classes} — state {entry.state_dir}, "
-            f"journal {entry.journal or 'no carriage declared'}")
+            f"classes {classes} — state {entry.state_dir}")
     lines.append(f"config: {config.source}")
     return _emit(ctx, Found(lines=lines, status="PASS",
                             fields={"resources": sorted(config.entries)}))
@@ -83,10 +81,7 @@ def queue_status_cmd(ctx) -> tuple[str, dict]:
         f"{face['resource']}: enforcement {face['enforcement']}, cap {face['cap']} — {counts}",
         f"running: {', '.join(face['running']) or 'none'}",
         f"waiting: {', '.join(face['waiting']) or 'none'}",
-        f"journal: {face['journal']}",
     ]
-    if face["carriage_error"]:
-        lines.append(f"carriage error: {face['carriage_error']}")
     return _emit(ctx, Found(lines=lines, status="PASS",
                             fields={"resource": face["resource"], "counts": face["counts"]}))
 
@@ -129,11 +124,3 @@ def queue_run_cmd(ctx) -> tuple[str, dict]:
     except KeyboardInterrupt:
         return _emit(ctx, Found(lines=["runner stood down"], status="PASS", fields={}))
 
-
-def queue_monitor_cmd(ctx) -> tuple[str, dict]:
-    journal, _config = _journal_for(ctx)
-    snapshot = monitor_snapshot(journal, getattr(ctx.args, "resource", "") or "")
-    journal.close()
-    return _emit(ctx, Found(lines=render_snapshot(snapshot), status="PASS",
-                            fields={"resources": snapshot["resources"],
-                                    "events_folded": snapshot["events_folded"]}))

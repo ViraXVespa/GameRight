@@ -11,13 +11,11 @@ from .protocol_version import _ParamsError, _value
 
 
 _ACCESS_3: dict[str, object] = {
-    "signal tail": "read",
     # wake-script reads the typed store's desk registry and
     # prints the generated hook; it writes nothing.
     "signal wake-script": "read",
     # worktrees reads on list; its pool acts (prepare,
-    # assign, release, cycle) write trees and journal
-    # events.
+    # assign, release, cycle) write trees and domain rows.
     "signal worktrees": lambda a: _value(a, "action") != "list",
     "signal emit": "write",
     # populate pulls a repo's corpus and lands it in the
@@ -35,7 +33,6 @@ _ACCESS_3: dict[str, object] = {
     # privacy writes the marks file it derives.
     "signal privacy": "write",
     "signal publish": "write",
-    "signal staffing": "write",
     "signal serve": "write",
     "signal setup": "write",
     "signal token": lambda a: _value(a, "action") in ("issue", "revoke"),

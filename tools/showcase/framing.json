@@ -569,14 +569,10 @@
       "produces": "The assignment record read whole (issue #1187): the refill outcomes — which seat each finish seated, on what grouping — and the shadow record beside them: what the standing draw would have seated at each finish, computed under a savepoint it always rolled back, and how each computation graded against the seating that followed (agreement, chose-differently, shadow-unfilled, actual-over-leg, stale-face)."
     },
     "signal adapter": {
-      "produces": "One cycle of a surface's Surface Adapter (issue #1723): the surface's new input read through its registered drivers, made ingestible, and appended to the journal — and the notices its realization driver derives from the cycle's own events, printed in the uniform notice form. The app is the same on every surface; a surface's difference rides its drivers alone."
+      "produces": "One cycle of a surface's Surface Adapter (issue #1723): the surface's new input read through its registered drivers, made ingestible — and the notices its realization driver derives from the cycle's own events, printed in the uniform notice form. The app is the same on every surface; a surface's difference rides its drivers alone."
     },
     "signal board-reconcile": {
       "produces": "The board-state reconciler's one run over the named repos' boards: the reconcile set — blocked labels whose native blockers have all closed and whose faces name no other bar — and the flag set (a blocked label with no link and no bar named, a spent link whose stated bar has moved on, a filing with no triage state past the grace window), reported, and under --apply acted and posted."
-    },
-    "signal figcheck": {
-      "produces": "The standing figure reconciliation pass's one run: each served figure of the signal record compared against its primary derivation — the worker set against the runtime's live seat record, the job holders and the GPU tenant against the queue's own snapshot, the journal figure against the journal's own count — reported, and under --apply landed in the journal: the queue figures' corrections in the queue adapter's own form, one reconcile.diverged per standing divergence naming the figure, the derived value, and the primary value, the queue read's own standing, and the pass's health receipt under the figure-reconciler trigger. A figure whose primary cannot be read stands named unreadable in the report, never improvised around.",
-      "example": "gameright signal figcheck --deployment ./signaling --apply"
     },
     "signal gh-access": {
       "produces": "The GitHub access token's standing read (GR #1586): the host's access classified from gh auth status plus one bounded read per watched repo — standing (account named, watched repos read back), absent (no gh, or no authentication standing), rejected (GitHub refuses the read), or cannot-read naming the repo (absent there, or scoped under the watched set). The token component's verification act; the token's value is never read — the account login is the most it names.",
@@ -591,24 +587,11 @@
     "signal emit": {
       "produces": "One worker emission, appended: the dispatch/finish wrapper's started or finished record in the runtime adapter's contract shape, written to the deployment's emissions file for the adapter's poll to carry into the journal — the worker's own viewer line required on the act, refused without one and never trimmed."
     },
-    "signal gpu-account": {
-      "produces": "The GPU lane's productive account over a stated window, folded from the journal's gpu.* events with the queue's records as the lane's second source: who held the card and for how long, what completed, the productive/background split with productive time named by issue, and waiting with its causes — the account batch reports quote, in place of a hand tally."
-    },
-    "signal handover": {
-      "produces": "A seat's handover brief generated from the records alone: open claims with their declared expectations and deadlines, in-flight PRs with their CI state, pending decision packets with their defaults, and the gates in force."
-    },
-    "signal merge-regen": {
-      "produces": "The merge-event regeneration trigger's one run over the journal's new pr.merged events: each merge into a configured target branch resolved live against its PR's own record and fired — the standing render act (gameright setup generate's remake) run on the target's managed checkout, positioned at the branch's current head, its changes committed to the branch and pushed under a declared render identity — reported, and under --apply landed in the journal as exactly one outcome per fire: regen.rendered, regen.current (the stand-down as its own fact), or regen.failed with the failure in plain words, plus the run's health receipt under the merge-render trigger. A failed fire lags the generated surfaces, never breaks the sources, and the next merge's fire re-derives the whole tree.",
-      "example": "gameright signal merge-regen --deployment ./signaling --apply"
-    },
-    "signal metrics": {
-      "produces": "The signaling measures over a deployment's journal and signal record: movement latency, lost waits, signal coverage, and coordination cost per landing — the instrumentation the efficiency benchmark reads."
-    },
     "signal privacy": {
       "produces": "The deployment's privacy marks, derived: each repo's own GitHub visibility read through the gh CLI and the marks file written beside the deployment — the serve layer's censorship set (issue #1471), refreshed on the census rhythm and never hand-kept; a marked repo's content strings never leave the server."
     },
     "signal publish": {
-      "produces": "One movement event, published: to a deployment's endpoint with the deployment's one publish token (the server stamps the ingress from the token it accepted; the surface names itself with --desk and --worker), or straight into a journal file."
+      "produces": "One movement event, published: to a deployment's endpoint with the deployment's one publish token (the server stamps the ingress from the token it accepted; the surface names itself with --desk and --worker)."
     },
     "signal populate": {
       "produces": "A repository's corpus landed on a fresh signal server: the pull's manifest — what was pulled, over how many pages, at what measured cost, and its counts reconciled — with the corpus standing in the domain tables through the write side's own forms."
@@ -619,17 +602,8 @@
     "signal setup": {
       "produces": "A signaling deployment stood up from the package's own routes: the journal, the token file (hashes only), the inbox and the deployment config, the one publish token shown once, and the stand-up proved against itself — or, with no directory named, the steps."
     },
-    "signal staffing": {
-      "produces": "The pool-staffing signal's one evaluation: each declared pool's open worker set folded from the journal against its standing order and its boards' buildable heads — firing once per episode, to the owning desk and the orchestrator, naming the heads standing unstaffed."
-    },
-    "signal tail": {
-      "produces": "The journal read in order: each event's type, summary, provenance and ingress, dead letters named, and the hash chain's verdict over the whole journal."
-    },
     "signal token": {
       "produces": "The deployment's one publish token, managed: listed, or revoked. issue refuses: one token per deployment; surfaces share that bearer and name themselves with --desk and --worker."
-    },
-    "signal queue-monitor": {
-      "produces": "The Resource Monitor's read: the fold over the journal's resource.* events — each resource's tenant, its waiting, its last terminal outcome and its last refusal — composed as the prepared view a consumer pulls at start, with the basis it folded named."
     },
     "signal queue-resources": {
       "produces": "The resource queue system's config entries, listed: each resource with its cap, its enforcement setting, the classes it accepts (the off-cap classes marked), its state directory, and the journal its lifecycle is carried into."

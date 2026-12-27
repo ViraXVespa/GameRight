@@ -34,7 +34,6 @@ def _register_1(registry: Registry) -> None:
         "serve_cmd",
         args=(
             Arg("deployment", help="Deployment directory (reads its deployment.json)."),
-            Arg("journal", help="Journal path (without --deployment)."),
             Arg("tokens", help="Token file path (without --deployment)."),
             Arg("webhook-secret", help="GitHub webhook secret (without --deployment)."),
             Arg("port", type="int", default=8790, help="Endpoint port (default 8790)."),
@@ -43,7 +42,7 @@ def _register_1(registry: Registry) -> None:
     ))
     registry.register(_cmd(
         "publish",
-        "Publish one movement event — to a deployment endpoint (--url + --token) or straight into a journal.",
+        "Publish one movement event to a deployment endpoint (--url + --token): the serve writes it to the domain layer and answers with the writes it performed.",
         "publish_cmd",
         args=(
             Arg("type", kind="positional", help="Event type, e.g. worker.started."),
@@ -56,10 +55,8 @@ def _register_1(registry: Registry) -> None:
             Arg("desk", help="The desk the movement names (the envelope's sub_contact) — for a direction event (type principal.directed, issue #1082), the desk the Author directed."),
             Arg("worker", help="The worker the movement names — for a direction event, the worker the Author directed, where the direction was aimed at one."),
             Arg("source-key", help="The source record's identity (default: a CLI-stamped key)."),
-            Arg("ingress", help="Ingress name for a direct journal publish (default: cli)."),
+            Arg("ingress", help="Ingress name the event carries (default: cli)."),
             Arg("url", help="Deployment endpoint base URL (with --token)."),
             Arg("token", help="The deployment's one publish token (with --url). Surfaces share it and name themselves with --desk and --worker."),
-            Arg("deployment", help="Deployment directory (for a direct journal publish)."),
-            Arg("journal", help="Journal path (for a direct journal publish)."),
         ),
     ))

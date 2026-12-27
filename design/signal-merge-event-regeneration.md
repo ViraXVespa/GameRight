@@ -10,7 +10,9 @@ generates nothing, the merge act performs only the
 necessary generation, and the renders are produced at
 the Pages publish (the on-demand render standing as
 `gameright setup merge-render`). The standing design
-is `design/decoupling.md`. What follows stands as the
+is `design/decoupling.md`. The `merge-regen` command and
+its module were removed with the journal read path
+(GR #2212, 2026-12-27). What follows stands as the
 superseded form's own account.
 
 A generated surface derives from the tree's sources, so
@@ -26,7 +28,7 @@ trigger: programmatic signal events regenerate the
 generative files whenever a PR merges into a configured
 target branch.
 
-The trigger (`gameright signal merge-regen`,
+The trigger (the merge-regen command,
 `mergeregen/`) is a chain consumer in the one-shot
 form the figure reconciliation pass set: a run reads the
 journal forward from its cursor for `pr.merged` events

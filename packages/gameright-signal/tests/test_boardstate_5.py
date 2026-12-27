@@ -6,7 +6,7 @@ from gameright.signal.boardstate import (  # noqa: E402
     FLAG_FINDING_NO_DISPOSITION, FLAG_GROUPING_NO_DOOR,
     FLAG_GROUPING_NO_MILESTONE, FLAG_GROUPING_UNDECLARED_DOOR,
     FLAG_SPENT_LINK, FLAG_UNTRIAGED_FILING, FILING_FLAG_FORMS,
-    GROUPING_FLAG_FORMS, JOURNAL_FLAG_FORMS, BlockerRef, BoardIssue,
+    GROUPING_FLAG_FORMS, BlockerRef, BoardIssue,
     DoorReading, acceptance_head, apply_plan, declared_dependents,
     declared_disposition, flag_key, flag_record, named_bars, read_board,
     reconcile_board,
@@ -112,24 +112,14 @@ class AcceptanceBirthCheckTests(unittest.TestCase):
         self.assertEqual([f.form for f in second.flags],
                          [FLAG_FILING_NO_ACCEPTANCE])
 
-    def test_the_flag_is_journal_carried_and_posts_nowhere(self):
+    def test_the_filing_flag_posts_on_the_face(self):
         board = [issue(807, labels=("priority:low",), blocked_by=(),
                        body="## The ask\n\nNo head.")]
         hand = FixtureHand()
         plan = reconcile_board(board, NOW)
         lines = apply_plan(plan, hand)
-        # The specimen face's comment count is unchanged:
-        # the journal carries the flag, in the #1368 form.
-        self.assertEqual(hand.comments, [])
-        self.assertEqual(
-            sum("carried by the journal" in ln for ln in lines), 1)
-        self.assertTrue(any(FLAG_FILING_NO_ACCEPTANCE in ln for ln in lines))
-
-    def test_a_run_that_journals_nothing_posts_the_filing_flag(self):
-        board = [issue(808, labels=("priority:low",), blocked_by=(),
-                       body="## The ask\n\nNo head.")]
-        hand = FixtureHand()
-        plan = reconcile_board(board, NOW)
-        apply_plan(plan, hand, journal_forms=frozenset())
+        # The filing flag posts on the face (GR #2212): no
+        # journal carries it anywhere.
         self.assertEqual(len(hand.comments), 1)
         self.assertIn(FLAG_FILING_NO_ACCEPTANCE, hand.comments[0][2])
+        self.assertFalse(any("carried" in ln for ln in lines))

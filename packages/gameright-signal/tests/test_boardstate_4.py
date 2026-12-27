@@ -5,7 +5,7 @@ from gameright.signal.boardstate import (  # noqa: E402
     FLAG_FINDING_NO_DISPOSITION, FLAG_GROUPING_NO_DOOR,
     FLAG_GROUPING_NO_MILESTONE, FLAG_GROUPING_UNDECLARED_DOOR,
     FLAG_SPENT_LINK, FLAG_UNTRIAGED_FILING, FILING_FLAG_FORMS,
-    GROUPING_FLAG_FORMS, JOURNAL_FLAG_FORMS, BlockerRef, BoardIssue,
+    GROUPING_FLAG_FORMS, BlockerRef, BoardIssue,
     DoorReading, acceptance_head, apply_plan, declared_dependents,
     declared_disposition, flag_key, flag_record, named_bars, read_board,
     reconcile_board,

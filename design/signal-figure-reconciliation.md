@@ -1,7 +1,13 @@
 # The figure reconciliation pass
 
-Status: current plan
+Status: record — retired (GR #2212, 2026-12-27)
 Read when: signal — The figure reconciliation pass
+
+The pass stood as a journal read path: GR #2212 retired
+it with the route — the `figcheck` command and its module
+are removed, and the domain layer is the only store a
+figure is read from. What follows stands as the retired
+form's own account.
 
 The served record's figures are derivations, and a
 derivation can drift from the thing it derives from. The
@@ -62,7 +68,7 @@ by hand. The cures and the standing watch:
   has never spoken for.
 
 Over those derivations stands the pass itself
-(`gameright signal figcheck`, `figcheck/`): on the
+(the figcheck command, `figcheck/`): on the
 deployment's own cycle it compares each served figure
 against its primary derivation — the worker set against
 the runtime's live seat record (the worker-set check's

@@ -2,14 +2,11 @@ from __future__ import annotations
 import json
 import time
 from gameright.core.found import Found
-from ..envelope import DIRECTED_TYPE, make_event
-from ..journal import open_journal
+from ..envelope import DIRECTED_TYPE
 from ..tokens import TokenStore
 from ..publish import publish_event
-from ..setup import (
-    ONE_TOKEN_REASON, SETUP_STEPS, guided_root, load_deployment, run_setup,
-)
-from .common import _emit, _journal_for
+from ..setup import ONE_TOKEN_REASON, load_deployment
+from .common import _emit
 
 
 def _remote_publish_found(result: dict):
@@ -57,6 +54,14 @@ def publish_cmd(ctx) -> tuple[str, dict]:
     url = getattr(ctx.args, "url", None)
     desk = getattr(ctx.args, "desk", "") or ""
     worker = getattr(ctx.args, "worker", "") or ""
+    if not url:
+        return _emit(ctx, Found(
+            lines=["name the deployment endpoint (--url + --token): "
+                   "publish writes through the serve, to the domain "
+                   "layer — there is no direct journal publish"],
+            status="FAIL",
+            fields={"ok": False, "reason": "no endpoint named"},
+        ))
     if event_type == DIRECTED_TYPE:
         # A direction event (issue #1082) builds through its
         # deriver, so its key and record line take the
@@ -79,43 +84,18 @@ def publish_cmd(ctx) -> tuple[str, dict]:
                 lines=[f"refused: {exc}"],
                 status="FAIL", fields={"ok": False, "reason": "direction refused"},
             ))
-        if url:
-            result = publish_event(url, getattr(ctx.args, "token") or "",
-                                   event.to_dict())
-            return _emit(ctx, _remote_publish_found(result))
-        journal, _config = _journal_for(ctx)
-        result = journal.append(event)
-        journal.close()
-        return _emit(ctx, Found(
-            lines=[f"journaled at seq {result.seq} (inserted: {result.inserted})"],
-            status="PASS", fields={"seq": result.seq, "inserted": result.inserted},
-        ))
-    if url:
-        result = publish_event(url, getattr(ctx.args, "token") or "", {
-            "type": event_type, "occurred_at": now, "provenance": "reported",
-            "source_key": getattr(ctx.args, "source_key") or f"cli:{event_type}:{now}",
-            "source_hash": "", "repo": getattr(ctx.args, "repo", "") or "",
-            "sub_contact": desk, "worker": worker,
-            "refs": refs, "summary": getattr(ctx.args, "summary", "") or "",
-            "line": getattr(ctx.args, "line", "") or "",
-        })
+        result = publish_event(url, getattr(ctx.args, "token") or "",
+                               event.to_dict())
         return _emit(ctx, _remote_publish_found(result))
-    journal, _config = _journal_for(ctx)
-    event = make_event(
-        event_type, occurred_at=now, observed_at=now, provenance="reported",
-        source_key=getattr(ctx.args, "source_key") or f"cli:{event_type}:{now}",
-        ingress=getattr(ctx.args, "ingress", "") or "cli",
-        sub_contact=desk, worker=worker,
-        repo=getattr(ctx.args, "repo", "") or "", refs=refs,
-        summary=getattr(ctx.args, "summary", "") or "",
-        line=getattr(ctx.args, "line", "") or "",
-    )
-    result = journal.append(event)
-    journal.close()
-    return _emit(ctx, Found(
-        lines=[f"journaled at seq {result.seq} (inserted: {result.inserted})"],
-        status="PASS", fields={"seq": result.seq, "inserted": result.inserted},
-    ))
+    result = publish_event(url, getattr(ctx.args, "token") or "", {
+        "type": event_type, "occurred_at": now, "provenance": "reported",
+        "source_key": getattr(ctx.args, "source_key") or f"cli:{event_type}:{now}",
+        "source_hash": "", "repo": getattr(ctx.args, "repo", "") or "",
+        "sub_contact": desk, "worker": worker,
+        "refs": refs, "summary": getattr(ctx.args, "summary", "") or "",
+        "line": getattr(ctx.args, "line", "") or "",
+    })
+    return _emit(ctx, _remote_publish_found(result))
 
 
 def emit_cmd(ctx) -> tuple[str, dict]:
@@ -127,46 +107,23 @@ def emit_cmd(ctx) -> tuple[str, dict]:
     return _emit(ctx, run_emit(ctx.args))
 
 
-def tail_cmd(ctx) -> tuple[str, dict]:
-    journal, _config = _journal_for(ctx)
-    from_seq = int(getattr(ctx.args, "from_seq", 1) or 1)
-    limit = int(getattr(ctx.args, "limit", 50) or 50)
-    read = journal.read(from_seq=from_seq, limit=limit)
-    lines = [
-        f"{seq}\t{ev.type}\t{ev.summary} [{ev.provenance} via {ev.ingress}]"
-        for seq, ev in read.events
-    ]
-    for seq, detail in read.dead_letters:
-        lines.append(f"{seq}\tDEAD LETTER: {detail}")
-    verdict = journal.verify()
-    lines.append(f"chain verifies: {verdict.ok} over {verdict.checked} events; total {journal.count()}")
-    journal.close()
-    return _emit(ctx, Found(lines=lines, status="PASS" if verdict.ok else "FAIL",
-                            fields={"events": len(read.events), "chain_ok": verdict.ok}))
-
-
 def adapter_cmd(ctx) -> tuple[str, dict]:
     """One cycle of a surface's Surface Adapter (issue #1723):
-    the app's process form, run once — poll the surface into
-    the journal through its registered drivers, and print the
-    notices its realization derives from the cycle's events.
+    the app's process form, run once — poll the surface
+    through its registered drivers, and print the notices
+    its realization derives from the cycle's events.
     The cursor state file is the process's kept frontier."""
     from ..surfaceadapter import _load_cursor, _save_cursor, adapter_for
 
     args = ctx.args
-    journal = open_journal(args.journal) if getattr(args, "journal", None) else None
     notices: list = []
-    try:
-        adapter = adapter_for(
-            getattr(args, "surface", None) or "muse",
-            root=getattr(args, "root", None), journal=journal,
-            deliver=notices.append,
-            cursor=_load_cursor(getattr(args, "state", None)))
-        events, _ = adapter.cycle(time.time())
-        _save_cursor(getattr(args, "state", None), adapter.cursor)
-    finally:
-        if journal is not None:
-            journal.close()
+    adapter = adapter_for(
+        getattr(args, "surface", None) or "muse",
+        root=getattr(args, "root", None), journal=None,
+        deliver=notices.append,
+        cursor=_load_cursor(getattr(args, "state", None)))
+    events, _ = adapter.cycle(time.time())
+    _save_cursor(getattr(args, "state", None), adapter.cursor)
     lines = [json.dumps(notice.to_dict(), sort_keys=True) for notice in notices]
     return _emit(ctx, Found(
         lines=lines, status="PASS",

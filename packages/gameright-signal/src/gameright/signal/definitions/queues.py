@@ -27,13 +27,4 @@ def _register_5(registry: Registry) -> None:
             Arg("interval", type="float", default=2.0, help="Seconds between passes under --serve (default 2)."),
         ),
     ))
-    registry.register(_cmd(
-        "queue-monitor",
-        "The Resource Monitor's read (issue #1726): the fold over the journal's resource.* events — each resource's tenant, waiting, and last outcome, as a prepared view.",
-        "queue_monitor_cmd",
-        args=(
-            Arg("deployment", help="Deployment directory (for the journal)."),
-            Arg("journal", help="Journal path (without --deployment)."),
-            Arg("resource", help="One resource to read (default: every resource the fold holds)."),
-        ),
-    ))
+

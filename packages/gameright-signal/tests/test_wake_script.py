@@ -52,14 +52,22 @@ class WakeScriptFormTests(unittest.TestCase):
 class WakeScriptCommandTests(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
-        self.journal_path = Path(self._tmpdir.name) / "journal.db"
+        # The deployment form (GR #2212): a deployment whose
+        # record declares the domain layer's reference; the
+        # command's store open is patched to the fixture
+        # store below, so the reference is never dialed.
+        self.deployment = Path(self._tmpdir.name) / "deployment"
+        self.deployment.mkdir()
+        (self.deployment / "deployment.json").write_text(
+            '{"domain": "postgres://fixture.invalid/db"}',
+            encoding="utf-8")
 
     def tearDown(self):
         self._tmpdir.cleanup()
 
     def _ctx(self, desk: str):
         args = types.SimpleNamespace(
-            deployment=None, journal=str(self.journal_path), desk=desk,
+            deployment=str(self.deployment), desk=desk,
             endpoint=None, token_file="/deploy/orchestrator.token")
         return types.SimpleNamespace(args=args, out=[])
 

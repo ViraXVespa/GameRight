@@ -46,17 +46,19 @@ The four legs, each failing on its own evidence:
 
 One answer form is classed, not failed: a read op whose
 handler refuses a bare call in its own plain words before its
-contract (the standing members are the signal deployment
-family: "name a deployment (--deployment DIR) or a journal
-(--journal PATH)", raised from one helper) answers identically
-in substance on the CLI — the parity relation is not what
-fails there, and the contract form of that refusal is its own
-defect, filed apart from this check. Which further ops stand
-in the class is the caller's environment: an op whose bare
-call reads a packaged or discovered configuration refuses
-where that configuration does not stand, and answers where it
-does. Such ops are named on this check's output every run,
-so the set is never silent.
+contract answers identically in substance on the CLI — the
+parity relation is not what fails there, and the contract
+form of that refusal is its own defect, filed apart from
+this check. The class's standing membership stood in the
+signal deployment family ("name a deployment (--deployment
+DIR) or a journal (--journal PATH)", raised from one helper)
+until GR #2212 retired the family and the helper together;
+the class stands empty on a bare install since. Which
+further ops stand in the class is the caller's environment:
+an op whose bare call reads a packaged or discovered
+configuration refuses where that configuration does not
+stand, and answers where it does. Such ops are named on
+this check's output every run, so the set is never silent.
 """
 from __future__ import annotations
 from .exercise import (

@@ -11,11 +11,12 @@ see gameright.signal.definitions — never by core importing it: the
 module is excludable, and core standing without it is the property
 this package's whole design turns on.)
 
-The probe also exercises the journal dispatch, not just the
-registry: the shape verdict names each reference's form, and the
-open refuses every one in contract form (GR #2037 — the journal
-stores stand archived and the domain layer on PostgreSQL is the
-system's store) — the module working, not merely importing.
+The probe also exercises the reference classifier, not just the
+registry: the shape verdict names each reference's form, and no
+journal opens from the package at all (GR #2037 archived the
+stores; GR #2212 retired the read path — the domain layer on
+PostgreSQL is the system's store) — the module working, not
+merely importing.
 """
 from __future__ import annotations
 
@@ -38,7 +39,7 @@ from gameright.core import definitions as core_definitions
 from gameright.core.registry import Registry
 from gameright.signal import definitions as signal_definitions
 from gameright.signal.envelope import make_event
-from gameright.signal.journal import journal_backend_for, open_journal
+from gameright.signal.journal import journal_backend_for
 
 assert "wdbtools" not in sys.modules, "gameright-signal imported wdbtools at import time"
 
@@ -51,10 +52,10 @@ assert ids == [
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "prove deps", "setup about", "setup ci", "setup consolidate", "setup generate", "setup hooks", "setup install-check", "setup merge-driver", "setup merge-render", "setup pretool", "setup proof", "setup starter",
     "setup verify",
-    "signal about", "signal adapter", "signal adopt-schema", "signal assignment-record", "signal board-reconcile", "signal capture-review", "signal census", "signal emit", "signal figcheck", "signal gh-access", "signal gpu-account", "signal handover", "signal merge-regen", "signal metrics", "signal populate", "signal privacy", "signal publish",
-    "signal queue-monitor", "signal queue-resources", "signal queue-run", "signal queue-status", "signal queue-submit", "signal queue-wait",
+    "signal about", "signal adapter", "signal adopt-schema", "signal assignment-record", "signal board-reconcile", "signal capture-review", "signal census", "signal emit", "signal gh-access", "signal populate", "signal privacy", "signal publish",
+    "signal queue-resources", "signal queue-run", "signal queue-status", "signal queue-submit", "signal queue-wait",
     "signal relay-answer", "signal relay-ask",
-    "signal serve", "signal setup", "signal staffing", "signal tail", "signal token", "signal wake-script", "signal worktrees",
+    "signal serve", "signal setup", "signal token", "signal wake-script", "signal worktrees",
     "slice about", "slice adjust", "slice commit", "slice expand", "slice gather-pick", "slice open", "slice plan",  "slice py", "slice references", "slice start",
     "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",  "status closure-sweep",
     "status decisions-check",  "status dispatch",  "status dispatch-check",  "status figures-check",  "status friction-scrape",  "status gate-check", "status gates-check",  "status gauges-check",  "status generate",
@@ -65,10 +66,11 @@ assert ids == [
     "watch serve", "watch unregister", "watch verdict",
 ], ids
 
-# The journal dispatch works, not just imports (GR #2037): the
-# envelope builds, the shape verdict names each reference's form,
-# and the open refuses every reference in contract form — the
-# stores stand archived, and the domain layer is the store.
+# The reference classifier works, not just imports (GR #2037,
+# GR #2212): the envelope builds, the shape verdict names each
+# reference's form, and the journal open itself is gone — the
+# stores stand archived, the read path retired, and the domain
+# layer is the store.
 event = make_event(
     "issue.updated",
     occurred_at=2000.0,
@@ -84,13 +86,12 @@ assert event.dedupe_key.endswith("guard:probe:1"), event
 assert journal_backend_for("postgres://u@h/db") == "postgres"
 assert journal_backend_for("journal.db") == "sqlite"
 assert journal_backend_for("journal.jsonl") == "jsonl"
-for ref in ("postgres://u@h/db", "journal.db", "journal.jsonl"):
-    try:
-        open_journal(ref)
-    except ValueError as exc:
-        assert "archived" in str(exc), exc
-    else:
-        raise AssertionError(f"open_journal opened {ref!r}")
+try:
+    from gameright.signal.journal import open_journal
+except ImportError:
+    pass
+else:
+    raise AssertionError("open_journal stands in the package — the journal read path is retired")
 
 print("STANDALONE OK")
 """
