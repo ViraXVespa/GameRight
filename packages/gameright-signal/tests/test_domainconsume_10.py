@@ -471,18 +471,24 @@ class WakeDisposalPostgresTests(unittest.TestCase):
         wake = self._wake(
             domainwake.KIND_OUTSIDE_PR, "pr opened",
             pull_request_id=pr, refs={"surface": "github"})
-        real = domainwake.dispose_wake
+        # The interleave stands on the seam the cycle
+        # disposes through: since GR #2240 the cycle is
+        # one transaction and disposes in-transaction,
+        # so the consuming act ends the row inside that
+        # transaction, ahead of the consumer's own
+        # disposition write judging it.
+        real = domainwake.dispose_wake_in
 
         def interleave(db, wake_id, disposition, *, reason=""):
             if wake_id == wake:
                 real(db, wake_id, "acted")
             return real(db, wake_id, disposition, reason=reason)
 
-        domainwake.dispose_wake = interleave
+        domainwake.dispose_wake_in = interleave
         try:
             result = self._cycle()
         finally:
-            domainwake.dispose_wake = real
+            domainwake.dispose_wake_in = real
         self.assertEqual(result.disposed, [])
         self.assertEqual(result.already_ended, 1)
         disposition, _reason = self._row(wake)
