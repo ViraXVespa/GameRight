@@ -1,9 +1,9 @@
 """suiterun modules-form tests (issue #2090).
 
-Split from test_suiterun.py at the file cap: the modules form
-runs a named subset of a suite's modules in the runner's
-fresh child — the shard runner's per-shard invocation — and
-reports with the same summary standing last.
+The modules form runs a named subset of a suite's modules
+in the runner's fresh child — the shard runner's per-shard
+invocation — and reports with the same summary standing
+last. These cases stand in their own file at the file cap.
 """
 import io
 import sys
