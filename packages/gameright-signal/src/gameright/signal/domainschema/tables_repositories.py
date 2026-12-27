@@ -66,6 +66,17 @@ _TABLES_PART_0 = (
             # (the two name each other), in the worktree
             # queue's job-reference form below.
             ("direction_relay_id", "BIGINT"),
+            # Liveness written at observation (GR
+            # #2239): the Surface Monitor's stamp on
+            # the row its movements describe — alive
+            # where the latest lifecycle movement is
+            # no finish, last_seen the newest
+            # movement's own moment. Both stand null
+            # on a row observation has never reached:
+            # never observed is stated by the stamp's
+            # absence, not by a value.
+            ("alive", "BOOLEAN"),
+            ("last_seen", "TIMESTAMPTZ"),
             ("sys_period", _PERIOD),
         ),
         "constraints": (

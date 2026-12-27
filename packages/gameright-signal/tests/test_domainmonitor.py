@@ -13,7 +13,12 @@ the same movement appended twice lands once; the
 composed member states the worker's last movement,
 its current act, and its lifecycle state — standing
 while it works, finished once the handoff lands; and
-an event of no movement kind refuses loudly.
+an event of no movement kind refuses loudly. The
+liveness stamp (GR #2239) stands proved beside them:
+a landed chain stands the worker's row up alive with
+its last-seen at the newest movement, a handoff's
+finish flips the row not-alive, and a replayed
+movement re-stamps nothing.
 """
 
 from __future__ import annotations
@@ -190,6 +195,58 @@ class DomainMonitorPostgresTests(unittest.TestCase):
         self.assertIn("finished", kinds)
         member = self._member()
         self.assertEqual(member[0]["state"], "finished")
+
+    def _worker_row(self, name=WORKER):
+        return self.db.execute(
+            "SELECT standing, alive,"
+            " extract(epoch FROM last_seen) FROM workers"
+            " WHERE name = %s",
+            (name,),
+        ).fetchone()
+
+    def test_a_landed_chain_stands_the_row_up_alive(self):
+        # GR #2239: the sink stamps the worker's row in
+        # the landing's own transaction — the row
+        # stands up at the first landed movement,
+        # alive, its last-seen the newest movement's
+        # own moment.
+        mon = _world(_spawn_chain(), self.sink)
+        mon.poll(T0 + 10)
+        self.assertIsNone(self._worker_row())
+        mon.poll(T0 + 120)
+        standing, alive, last_seen = self._worker_row()
+        self.assertEqual(standing, "open")
+        self.assertTrue(alive)
+        self.assertEqual(last_seen, T0 + 62)
+
+    def test_a_handoff_flips_the_row_not_alive(self):
+        batches = _spawn_chain() + [
+            [handoff(ROOT, 3, T0 + 300, WORKER, T0 + 290)],
+        ]
+        mon = _world(batches, self.sink)
+        mon.poll(T0 + 10)
+        mon.poll(T0 + 120)
+        mon.poll(T0 + 400)
+        standing, alive, last_seen = self._worker_row()
+        self.assertEqual(standing, "open")
+        self.assertFalse(alive)
+        self.assertGreaterEqual(last_seen, T0 + 290)
+
+    def test_a_replay_does_not_restamp(self):
+        mon = _world(_spawn_chain(), self.sink)
+        mon.poll(T0 + 10)
+        events = mon.poll(T0 + 120)
+        self.assertTrue(events)
+        self.db.execute(
+            "UPDATE workers SET last_seen = to_timestamp(%s)"
+            " WHERE name = %s",
+            (T0 + 600, WORKER),
+        )
+        self.db.commit()
+        for event in events:
+            self.assertFalse(self.sink.append(event))
+        _standing, _alive, last_seen = self._worker_row()
+        self.assertEqual(last_seen, T0 + 600)
 
     def test_an_unknown_event_type_refuses(self):
         class Event:

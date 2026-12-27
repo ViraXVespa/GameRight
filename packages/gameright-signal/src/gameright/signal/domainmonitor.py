@@ -30,6 +30,25 @@ movement's own moment. Nothing is re-derived here —
 what a record means is the Monitor's; this module
 only lands it.
 
+The landing also writes the worker's liveness onto
+its row, in the same transaction (GR #2239): a row
+under the movement's worker name stands up where
+none stands — existence from observation, the form
+GR #2177's joined view stated as a branch and this
+write states as a row — and an open row under that
+name takes the stamp, alive where the movement is
+no finish and not alive where it is one, last-seen
+the movement's own moment, never moved backwards.
+The stamp lands only where the movement itself
+stands new: a replayed movement (its source key
+taken) re-stamps nothing, so the row states the
+newest observation the layer has landed, in the
+order it landed. A row the reported path wrote
+under another name for the same seat keeps no
+stamp; the stamp keys on the observation's own
+name, and joining the two names is a spawn-record
+fact outside this sink.
+
 ``build_monitor`` stands the Monitor up over the
 Muse surface's standing store for a deployment
 runner: the agents folder the current runtime writes
@@ -62,15 +81,35 @@ VALUES (%s, %s, %s, %s, %s, %s,
 ON CONFLICT (source_key) DO NOTHING
 """
 
+_ENSURE_WORKER_SQL = """
+INSERT INTO workers (name, kind, standing)
+SELECT %s, '', 'open'
+WHERE NOT EXISTS (
+    SELECT 1 FROM workers WHERE name = %s)
+"""
+
+_STAMP_SQL = """
+UPDATE workers
+SET alive = %s,
+    last_seen = GREATEST(last_seen, to_timestamp(%s))
+WHERE name = %s AND standing = 'open'
+  AND (last_seen IS NULL
+       OR to_timestamp(%s) >= last_seen)
+"""
+
 
 class DomainSurfaceSink:
     """The Monitor's sink over one domain connection:
     ``append(event)`` lands the event's row, committed,
     or stands silent where the movement already stands
-    (its source key taken). An event whose type is not
-    one of the Monitor's four movements is refused
-    loudly — a sink that drops what it does not know
-    would lose signal without a trace."""
+    (its source key taken). A movement that stands new
+    also stamps its worker's row in the same
+    transaction — the row stood up where none stands,
+    its liveness written at the observation. An event
+    whose type is not one of the Monitor's four
+    movements is refused loudly — a sink that drops
+    what it does not know would lose signal without
+    a trace."""
 
     def __init__(self, db):
         self.db = db
@@ -87,20 +126,30 @@ class DomainSurfaceSink:
                 f"movements are started, finished, activity, "
                 f"screen")
         refs = event.refs or {}
+        worker = str(event.worker or "")
+        occurred = float(event.occurred_at)
         try:
             cursor = self.db.execute(
                 _INSERT_SQL,
                 (
-                    str(event.worker or ""),
+                    worker,
                     kind,
                     str(event.summary or ""),
                     str(getattr(event, "label", "") or ""),
                     str(event.sub_contact or ""),
                     str(refs.get("issue_ref") or ""),
-                    float(event.occurred_at),
+                    occurred,
                     str(event.source_key),
                 ),
             )
+            if cursor.rowcount > 0:
+                self.db.execute(
+                    _ENSURE_WORKER_SQL, (worker, worker))
+                self.db.execute(
+                    _STAMP_SQL,
+                    (kind != "finished", occurred,
+                     worker, occurred),
+                )
             self.db.commit()
         except Exception:
             try:
