@@ -1,7 +1,7 @@
 # The surfaces, form by form
 
 Status: current plan  
-Read when: how each generated surface decouples — what its PR carries, what the merge act performs, and the one named exception
+Read when: how each generated surface decouples — what its PR carries, where its generation is performed, and the one named exception
 
 Each surface below is stated in the same shape: the coupling as it stands, and the form the doctrine gives it ([decoupling.md](decoupling.md)). A surface's form is priced on GR #2027's face; this record is the design the builds conform to.
 
@@ -21,17 +21,17 @@ The form: PRs carry the bank's **claims** — the decision (baseline, kind, key,
 
 `generated/catalog.md`, `generated/jobs.md`, `generated/mcp_tools.json` are pure renders of the command registry. Today any PR touching a command regenerates them in-branch, and the `prove catalogs` guard holds the rendered files against the definitions inside the PR — which is what makes the render a PR payload at all.
 
-The form: the renders leave the PR payload and render on main at the merge. The guard's object changes: the PR-side check verifies the registry's definitions, which ride as ordinary code; the render's freshness on main is the landing act's output, verified by the act's own read-back. A PR tree's catalog describes the base's registry — priced at near zero, because the catalog is a render and anything a reader needs from it is derivable from the sources standing in the tree. GR #1811's job-first index keeps its measured win: the same render, moved, not lost.
+The form: the renders leave the PR payload, and they leave the tree. The registry's definitions are the single source of truth; a render is a derived view of them, and no reader is owed a committed copy — the committed files were a cache, and they give way to the sources and a pointer to the published render. The surfaces render at the **Pages publish**, from the landed tree, always fresh against what stands on main; a reader who needs one sooner pulls the published render, or renders from the sources on demand — the merge-render tool stands as that on-demand render. The guard's object changes: the PR-side check verifies the registry's definitions, which ride as ordinary code. GR #1811's job-first index keeps its measured win: the same render, published, not lost.
 
 ## The code-map — rendered from sources only
 
 `design/code-map.md` renders from the code roots and `design/routes.yaml`. Its coupling specimen (DD #2882): on a merge-up, the regeneration over the textually auto-merged tree doubled a row — the row stood on both sides of the merge, the auto-merge kept both copies, and the render, reading the standing file's rows as part of its input, kept both. A path routed to no merge driver, folding over its own output.
 
-The form: the map renders at the serializing point **from sources only** — code roots and routes, never the standing file — and leaves the PR payload. A render that derives from sources is idempotent over any tree it is given, so the doubling cannot form. The one priced requirement: the sync's derivation must be proved source-pure. GR #2021's judge keeps its read; the render is what changes.
+The form: the map renders **from sources only** — code roots and routes, never a standing copy — at the Pages publish, and leaves the PR payload and the tree: the committed map was a cache of its own render, which is what the doubling fed on. A render that derives from sources is idempotent over any tree it is given, so the doubling cannot form. The one priced requirement: the sync's derivation must be proved source-pure. GR #2021's judge keeps its read; the render is what changes.
 
 ## The roadmap, the showcase — pure renders
 
-`ROADMAP.md` and `roadmap-badge.json` render from `design/roadmap.yaml`; the showcase site renders from its script over the packages. Both take the registry surfaces' form whole: leave the PR payload, render on main at the merge — which also makes the roadmap's render and its stored state the same act, the parting GR #2039 priced in the other direction.
+`ROADMAP.md` and `roadmap-badge.json` render from `design/roadmap.yaml`; the showcase site renders from its script over the packages. Both take the registry surfaces' form whole: leave the PR payload and the tree, and render at the Pages publish — the showcase is the publish's own site, and the roadmap's stored state is its source file, so render and state cannot part the way GR #2039 priced.
 
 ## The fingerprints — earned on the merged tree
 
