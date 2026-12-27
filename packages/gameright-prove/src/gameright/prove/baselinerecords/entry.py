@@ -1,8 +1,45 @@
 from __future__ import annotations
 import json
 from pathlib import Path
-from .fold import _parse_record_texts, fold_records
-from .record import _record_files_in, _record_texts_at_ref, record_digest
+from .fold import _parse_record_texts, _record_problem, fold_records
+from .record import _record_files_in, _record_texts_at_ref, is_claim, record_digest
+
+
+def claims_standing(
+    root: Path, rel: str
+) -> tuple[list[tuple[str, dict]], str]:
+    """([(filename, claim)], problem) — the claims standing
+    in the tree for the baseline at rel: the bank's
+    decisions carried unchained (issue #2027), each
+    grammar-checked in the records' own grammar. No
+    records standing is no claims, not a problem. A
+    record that fails the grammar is the fold's problem,
+    returned in its words — a malformed record is not a
+    claim, and no read prices claims over one."""
+    files = _record_files_in(root, rel)
+    if not files:
+        return [], ""
+    texts: list[tuple[str, str]] = []
+    for path in files:
+        try:
+            texts.append((path.name, path.read_text(encoding="utf-8-sig")))
+        except OSError as exc:
+            return [], (
+                f"{rel}: the record {path.name} could not be "
+                f"read: {exc}"
+            )
+    records, problem = _parse_record_texts(texts, source=rel)
+    if problem:
+        return [], problem
+    assert records is not None
+    claims: list[tuple[str, dict]] = []
+    for filename, record in records:
+        problem = _record_problem(record, f"{rel}: {filename}")
+        if problem:
+            return [], problem
+        if is_claim(record):
+            claims.append((filename, record))
+    return claims, ""
 
 
 def fold_baseline(

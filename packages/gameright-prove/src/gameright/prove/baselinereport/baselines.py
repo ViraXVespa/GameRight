@@ -2,6 +2,7 @@ from __future__ import annotations
 from pathlib import Path
 from gameright.core.found import Found, _missing_root
 from .. import baselinejudge as _judge_mod
+from .. import baselinerecords
 from ..baselines import (
     DOCS_BASELINE,
     FILE_CAP_BASELINE,
@@ -85,6 +86,26 @@ def baselines_report(
         fields[key] = verdict
         lines += _member_lines(check, rel, judged, verdict, counts)
         if not save:
+            standing_claims, claims_problem = baselinerecords.claims_standing(
+                root, rel
+            )
+            if claims_problem:
+                lines.append(f"{check}: {claims_problem}")
+                clean = False
+            elif standing_claims:
+                # The chain's verdict is the landing
+                # act's; a read names claims standing
+                # unchained wherever it finds them — in a
+                # branch that is the conforming state, and
+                # on a landed tree it is the signal that
+                # the landing act has not chained them.
+                fields[f"{key}_claims"] = len(standing_claims)
+                lines.append(
+                    f"{check}: {len(standing_claims)} claim(s) "
+                    f"stand unchained for {rel} — they chain "
+                    "at the landing, in landing order; a "
+                    "landed tree does not stand so."
+                )
             if verdict in ("bankable", "raise") and check in gate_offs:
                 gate_off_members.append(check)
                 lines.append(
@@ -163,7 +184,11 @@ def baselines_report(
             line
             for line in result.lines
             if line.startswith(
-                ("baseline: wrote", "baseline: re-derived at landing")
+                (
+                    "baseline: wrote",
+                    "baseline: claimed",
+                    "baseline: re-derived at landing",
+                )
             )
         ]
         lines += wrote or [f"{check}: the re-save wrote {rel}."]
@@ -191,11 +216,28 @@ def baselines_report(
                 "baseline is not verified."
             )
         else:
-            fields[key] = "banked"
-            lines.append(
-                f"{check}: re-judged after the save — CURRENT; "
-                "the banked sizes stand as recorded debt."
+            standing_claims, _claims_problem = (
+                baselinerecords.claims_standing(root, rel)
             )
+            if landing_with is None and standing_claims:
+                # The in-branch save over a records-form
+                # baseline banks nothing: it claims. The
+                # re-judgement reads CURRENT because the
+                # fold applies the claims; the state the
+                # report names is the claimed one, chained
+                # at the landing.
+                fields[key] = "claimed"
+                lines.append(
+                    f"{check}: re-judged after the save — "
+                    "CURRENT; the claimed sizes stand as "
+                    "claims, chained at the landing."
+                )
+            else:
+                fields[key] = "banked"
+                lines.append(
+                    f"{check}: re-judged after the save — CURRENT; "
+                    "the banked sizes stand as recorded debt."
+                )
             if landing_with is not None:
                 lines.append(
                     f"{check}: the derivation stands "

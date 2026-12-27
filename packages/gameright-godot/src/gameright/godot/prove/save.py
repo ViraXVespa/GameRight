@@ -1,6 +1,7 @@
 from __future__ import annotations
 from pathlib import Path
 from gameright.core.found import Found
+from gameright.prove import baselinerecords
 from gameright.prove.baselines import _load_cap_baseline, _write_cap_baseline, _write_cap_baseline_at_landing, landing_claims
 
 
@@ -82,6 +83,14 @@ def _script_cap_save(
                 "tree's measurements, judged against the two "
                 "landings' recorded claims, and verified "
                 "idempotent before writing"
+            )
+        elif baselinerecords.records_stand(root, save_baseline):
+            lines.append(
+                f"baseline: claimed {written} standing "
+                f"script(s) and {len(dupe_map)} duplicate basename(s) "
+                f"for {save_baseline} — the claims stand "
+                "unchained and chain at the landing; no "
+                "baseline file was written"
             )
         else:
             lines.append(
