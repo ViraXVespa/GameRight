@@ -160,7 +160,11 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
   which stays the serial measure). Core declares four
   shards: its 623.1s serial mass becomes a ~163s longest
   pole, inside the card's ≤300s budget for a core-keyed
-  change.
+  change. The root suite declares four the same way
+  (issue #2202), its weights in `shard-weights.json` at
+  the tree root beside its own pyproject — the last
+  serial suite's wall is its slowest shard's too, and
+  no suite stands as a lane of one.
 - **Standing verdicts** (issue #1652): the tests context
   consumes the selection as its verdict source, and a
   verdict already standing is not re-earned. On a pull
