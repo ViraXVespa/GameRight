@@ -40,7 +40,11 @@ class DomainServeHealth:
     def health(self) -> dict:
         """The domain layer's standing for the health
         answer: the presentation's generation and the
-        domain tables' presence."""
+        domain tables' presence — and, beside the
+        standing, the readiness (GR #2142): whether a
+        composition stands at all, the one fact a
+        consumer needs to tell a standing serve from
+        one that has not composed yet."""
         db = self._connect()
         try:
             row = db.execute(
@@ -57,6 +61,7 @@ class DomainServeHealth:
             db.close()
         return {
             "tables_standing": int(tables),
+            "presentation_ready": row is not None,
             "presentation_generation": row[0] if row else None,
             "presentation_refreshed_at": (
                 row[1].isoformat() if row and row[1] else None),
