@@ -70,7 +70,9 @@ class DomainWritePostgres_part3:
                      blocked_issue=_issue(1765),
                      blocking_issue=_issue(1700),
                      blocking_issue_repo={"full_name": REPO}))
-        self.assertEqual(writes, ["issue.blocked_by_cleared"])
+        self.assertEqual(
+            writes,
+            ["wake.blocker-card.disposed", "issue.blocked_by_cleared"])
         self.assertEqual(
             self._one("SELECT blocked_by FROM issues WHERE number = 1765"),
             (None,))

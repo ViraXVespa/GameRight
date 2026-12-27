@@ -35,6 +35,7 @@ NOTIFIED_TABLES: tuple[str, ...] = (
     "relay_entries",
     "wake_entries",
     "surface_observations",
+    "pushes",
 )
 
 

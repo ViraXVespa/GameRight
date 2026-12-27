@@ -28,5 +28,6 @@ class DomainWakeShapeTests(unittest.TestCase):
             set(domainwake.KINDS),
             {"blocker-card", "outside-pr", "worker-stopped",
              "seat-unrefilled", "grouping-discharged",
-             "standing-condition"},
+             "standing-condition", "principal-comment",
+             "claim-refused"},
         )

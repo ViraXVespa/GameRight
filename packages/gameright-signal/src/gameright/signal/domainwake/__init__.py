@@ -72,6 +72,28 @@ the surface that entered it, the instant it landed):
   reason — through the in-transaction disposition
   form (:func:`dispose_wake_in`). A discharge with
   no staged grouping behind it lands no row.
+- ``principal-comment`` — a comment landing by the
+  deployment's declared principal (GR #2138): the
+  one comment class the design carries as
+  first-class (the journal design's §5 #19 named it
+  beside ``comment.created`` itself). The row is a
+  record of the landing, never state — this layer
+  holds no comments table and the row derives no
+  routing; its disposition class is main's, as the
+  blocker and outside classes are. A redelivered
+  creation finds its row standing, judged on the
+  comment's own id, and lands no second. Written by
+  the GitHub ingress.
+- ``claim-refused`` — a claim judgment refused
+  (GR #2138): a take against another's live hold, a
+  release by a non-holder, a take naming no holder.
+  The attempt stands in the record as the attempt
+  it was (GR #1729's form), naming the would-be
+  holder, the standing holder where one stands, and
+  the judgment; a successful movement writes no
+  row — the receipts rule's shape, only the failure
+  leaves a record. Its reader is the desk that must
+  act on the refusal. Written by the GitHub ingress.
 
 **The listener, and its last hop, named.** This
 module stands the listener's form
@@ -111,8 +133,10 @@ from .records import (
     DISPOSITIONS,  # noqa: F401
     KINDS,  # noqa: F401
     KIND_BLOCKER_CARD,  # noqa: F401
+    KIND_CLAIM_REFUSED,  # noqa: F401
     KIND_GROUPING_DISCHARGED,  # noqa: F401
     KIND_OUTSIDE_PR,  # noqa: F401
+    KIND_PRINCIPAL_COMMENT,  # noqa: F401
     KIND_SEAT_UNREFILLED,  # noqa: F401
     KIND_STANDING_CONDITION,  # noqa: F401
     KIND_WORKER_STOPPED,  # noqa: F401
@@ -131,6 +155,8 @@ __all__ = [
     "KIND_WORKER_STOPPED",
     "KIND_SEAT_UNREFILLED",
     "KIND_GROUPING_DISCHARGED",
+    "KIND_PRINCIPAL_COMMENT",
+    "KIND_CLAIM_REFUSED",
     "KINDS",
     "DISPOSITIONS",
     "WakeRefusal",

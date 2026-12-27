@@ -155,6 +155,24 @@ exactly one. The widening lands on a standing
 database by the constraint amendment below, which
 replaces the two checks in their widened, named
 form; on a fresh database the spec states them.
+
+The chains amendment (GR #2138) joins in the same
+forms: ``pushes``, one row per push — the event
+itself beside the effects it lands, carrying the
+delivery's stated facts under its natural key
+(repository, ref, after-head), written once and
+never rewritten, so no twin stands beside it — and
+the wake table's kind set gains two kinds:
+``principal-comment``, a comment landing by the
+deployment's declared principal (the one comment
+class the design carries as first-class; the layer
+holds no comments table, and the row is a record of
+the landing, never state), and ``claim-refused``, a
+claim judgment refused, the attempt standing in the
+record as the attempt it was (GR #1729). The
+widening lands on a standing database by the
+constraint amendment in the statements' standing
+order; on a fresh database the spec states it.
 """
 from __future__ import annotations
 from .apply import (
