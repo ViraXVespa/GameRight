@@ -162,6 +162,122 @@ class DomainWritePostgres_part4:
                       (issue_id,))[0],
             seat)
 
+    # -- the finish writes its record whole (GR #2135) --
+
+    def _stand_row_without_a_job(self, worker="gr-seat-a"):
+        """A worker row standing with no Job open: the
+        start names no issue, so the opening act opens
+        nothing — the row stands, current_item empty."""
+        return self.writer.worker_event(self._worker_event(
+            "worker.started", 1000.0, worker=worker,
+            sub_contact="GameRight", door="signal.ingress",
+            refs={"issue_ref": "", "parent": ""}, label=""))
+
+    def test_finish_without_an_open_job_writes_the_record_whole(self):
+        self._stand_row_without_a_job()
+        self.assertEqual(self._count("work_records"), 0)
+        self._seed_issue()
+        writes = self._finish()
+        self.assertEqual(writes, ["worker.finished", "work_record.written"])
+        job = self._one(
+            "SELECT desk, door, outcome, proof,"
+            " started_at IS NOT NULL, finished_at FROM work_records")
+        from datetime import datetime, timezone
+        self.assertEqual(
+            job, ("GameRight", "signal.ingress", "finished",
+                  "PR #1825", True,
+                  datetime.fromtimestamp(2000.0, timezone.utc)))
+
+    def test_finish_writes_from_the_workers_standing_item(self):
+        # The start names the issue before the domain
+        # tracks it: no Job opens, and the row carries
+        # the ref as its standing item. The finish names
+        # no issue of its own — the record resolves from
+        # the standing item.
+        self.writer.worker_event(self._worker_event(
+            "worker.started", 1000.0, worker="gr-seat-a",
+            sub_contact="GameRight", door="signal.ingress",
+            refs={"issue_ref": f"{REPO}#1765", "parent": ""},
+            label="x"))
+        self.assertEqual(self._count("work_records"), 0)
+        self._seed_issue()
+        writes = self.writer.worker_event(self._worker_event(
+            "worker.finished", 2000.0, worker="gr-seat-a",
+            sub_contact="GameRight", door="signal.ingress",
+            refs={"proof_ref": "PR #1825"}))
+        self.assertEqual(writes, ["worker.finished", "work_record.written"])
+        self.assertEqual(
+            self._one("SELECT outcome, proof FROM work_records"),
+            ("finished", "PR #1825"))
+
+    def test_finish_naming_no_resolvable_item_writes_no_record(self):
+        self._stand_row_without_a_job()
+        writes = self.writer.worker_event(self._worker_event(
+            "worker.finished", 2000.0, worker="gr-seat-a",
+            sub_contact="GameRight", door="signal.ingress",
+            refs={}))
+        self.assertEqual(writes, ["worker.finished"])
+        self.assertEqual(self._count("work_records"), 0)
+
+    def test_finish_for_a_never_started_worker_writes_no_record(self):
+        # The finish mints the row it closes (the
+        # noticing's specimen): no record stands for a
+        # row the finish itself created.
+        self._seed_issue()
+        writes = self._finish(worker="gr-seat-ghost")
+        self.assertEqual(writes, ["worker.finished"])
+        self.assertEqual(self._count("work_records"), 0)
+        self.assertEqual(
+            self._one("SELECT standing FROM workers"
+                      " WHERE name = 'gr-seat-ghost'"),
+            ("finished",))
+
+    def test_a_redelivered_finish_writes_no_second_record(self):
+        self._stand_row_without_a_job()
+        self._seed_issue()
+        self._finish()
+        writes = self._finish()
+        self.assertEqual(writes, ["worker.finished"])
+        self.assertEqual(self._count("work_records"), 1)
+
+    def test_a_reported_death_without_an_open_job_writes_its_record(self):
+        self._stand_row_without_a_job()
+        self._seed_issue()
+        writes = self.writer.worker_event(self._worker_event(
+            "worker.died", 2000.0, worker="gr-seat-a",
+            sub_contact="GameRight", door="signal.ingress",
+            refs={"issue_ref": f"{REPO}#1765"}))
+        self.assertEqual(
+            writes, ["worker.finished", "work_record.written",
+                     "wake.worker-stopped"])
+        self.assertEqual(
+            self._one("SELECT outcome FROM work_records"), ("died",))
+
+    def test_worker_exit_without_an_open_job_writes_the_record_whole(self):
+        # The launcher's clean exit, the row standing
+        # with its item in ref form and no Job open:
+        # the record stands, its desk and door the
+        # schema's empty form — the launcher states
+        # neither, and the write fills neither.
+        self.writer.worker_event(self._worker_event(
+            "worker.started", 1000.0, worker="gr-seat-a",
+            sub_contact="GameRight", door="signal.ingress",
+            refs={"issue_ref": f"{REPO}#1765", "parent": ""},
+            label="x"))
+        self.assertEqual(self._count("work_records"), 0)
+        self._seed_issue()
+        writes = self.writer.worker_exit("gr-seat-a", died=False, at=3000.0)
+        self.assertEqual(writes, ["worker.finished", "work_record.written"])
+        self.assertEqual(
+            self._one("SELECT desk, door, outcome FROM work_records"),
+            ("", "", "finished"))
+
+    def test_worker_exit_for_a_never_standing_worker_writes_no_record(self):
+        writes = self.writer.worker_exit("gr-seat-ghost", died=False,
+                                         at=3000.0)
+        self.assertEqual(writes, ["worker.finished"])
+        self.assertEqual(self._count("work_records"), 0)
+
     def test_explicit_parent_governs_over_the_derivation(self):
         root = self._desk_root()
         started = self._worker_event(

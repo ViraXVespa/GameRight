@@ -3,7 +3,22 @@ from __future__ import annotations
 """- ``worker.finished`` closes the worker's standing and
   its open Job (the moment and the outcome stamped
   together, as the schema's CHECK requires; the proof
-  the event carries rides the row) and clears every
+  the event carries rides the row); where no Job stands
+  open — the start opened none, because its issue stood
+  untracked at the start or the row stood by another
+  path — the finish writes the record whole in its own
+  transaction (GR #2135), so a finish records its
+  engagement even where the opening act could not:
+  the item from the finish's own refs, else from the
+  worker's standing ``current_item`` in ref form; the
+  span's opening from the worker's twin; the desk and
+  door the finish event carries, or the schema's empty
+  form where it carries neither. No record stands
+  where the finish names no resolvable item (the Job's
+  item is a foreign key, not a string), and none for a
+  row the finish itself minted — a finish for a
+  never-started worker is the noticing's specimen
+  (GR #1822), not an engagement. And it clears every
   claim the worker holds — the automated table clear at
   the claim layer (GR #1823): the claim pair clears on
   each held issue row in the finish's own transaction,
@@ -23,18 +38,25 @@ from __future__ import annotations
 import time
 from .. import claiming, domainwake
 from .payload import _field, _ts
-from .upsert import ensure_worker
+from .upsert import ensure_repository, ensure_worker
+from .documents import issue_id_for
 
 
 class WorkerCloseWrites:
     def _close_job(self, worker_id, name, issue_id, outcome, at,
-                   proof) -> list[str]:
+                   proof, *, desk: str = "", door: str = "",
+                   current_item=None, stood: bool = False) -> list[str]:
         """The closing worker's open Job, closed in the
         close's own act: the latest open Job — the one
         the event's issue names, where it names a tracked
         one — stamped with the moment and the outcome
         together, as the schema's CHECK requires, the
-        proof riding the row."""
+        proof riding the row. Where no Job stands open,
+        the finish writes the record whole instead
+        (:meth:`_write_job_whole`, GR #2135): a finish is
+        the system's most informative act, and it records
+        its engagement even where the opening act could
+        not open the Job."""
         query = (
             "SELECT id FROM work_records WHERE worker_id = %s"
             " AND finished_at IS NULL"
@@ -46,7 +68,10 @@ class WorkerCloseWrites:
         query += " ORDER BY started_at DESC LIMIT 1"
         job = self.db.execute(query, params).fetchone()
         if job is None:
-            return []
+            return self._write_job_whole(
+                worker_id, name, issue_id, outcome, at, proof,
+                desk=desk, door=door, current_item=current_item,
+                stood=stood)
         self.db.execute(
             "UPDATE work_records SET finished_at = %s, outcome = %s,"
             " proof = %s WHERE id = %s",
@@ -54,6 +79,97 @@ class WorkerCloseWrites:
         )
         self._note("work_records", int(job[0]), name)
         return ["work_record.closed"]
+
+    def _write_job_whole(self, worker_id, name, issue_id, outcome,
+                         at, proof, *, desk: str, door: str,
+                         current_item, stood: bool) -> list[str]:
+        """The finish's own record, written whole where
+        no Job stands open (GR #2135), in the finish's
+        own transaction: the worker's row stood before
+        the finish (``stood`` — read by the caller before
+        its ensure, the only moment the fact stands
+        exact; a row the finish itself minted is the
+        noticing's specimen, not an engagement), and the
+        item resolves — from the finish's own refs first
+        (the caller resolved them), else from the
+        worker's standing ``current_item`` where it
+        carries the ref form. Where neither names a
+        tracked item, no record stands: the Job's item
+        is a foreign key, not a string. The span's
+        opening is the worker's twin moment
+        (:meth:`_twin_opening`); the moment and the
+        outcome stamp together, as the schema's CHECK
+        requires, the proof riding the row. The record's
+        natural key is the worker, the item, and the
+        twin's opening — a redelivered finish writes
+        nothing twice, as a redelivered start opens
+        nothing twice."""
+        if not stood:
+            return []
+        if issue_id is None:
+            issue_id = self._issue_from_ref(current_item)
+        if issue_id is None:
+            return []
+        started = self._twin_opening(worker_id)
+        if started is None:
+            return []
+        standing = self.db.execute(
+            "SELECT id FROM work_records WHERE worker_id = %s"
+            " AND issue_id = %s AND started_at = %s",
+            (worker_id, issue_id, started),
+        ).fetchone()
+        if standing is not None:
+            return []
+        job_id = int(self.db.execute(
+            "INSERT INTO work_records"
+            " (worker_id, issue_id, desk, door, started_at,"
+            " finished_at, outcome, proof)"
+            " VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+            (worker_id, issue_id, desk, door, started,
+             _ts(at), outcome, proof),
+        ).fetchone()[0])
+        self._note("work_records", job_id, name)
+        return ["work_record.written"]
+
+    def _twin_opening(self, worker_id):
+        """The worker's opening moment, from its twin:
+        the earliest ``lower(sys_period)`` across the
+        live row and its history — the moment the row
+        first stood, which no column on the row itself
+        states once its versions have turned over."""
+        row = self.db.execute(
+            "SELECT MIN(opened) FROM ("
+            " SELECT lower(sys_period) AS opened FROM workers"
+            " WHERE id = %s"
+            " UNION ALL"
+            " SELECT lower(sys_period) FROM workers_history"
+            " WHERE id = %s"
+            ") AS openings",
+            (worker_id, worker_id),
+        ).fetchone()
+        return row[0] if row else None
+
+    def _issue_from_ref(self, ref) -> int | None:
+        """The domain issue one standing item reference
+        names ("Repo#N"), or None — ``_worker_issue``'s
+        parsing, carried for a ``current_item`` string
+        the worker's row holds. An untracked issue
+        resolves to nothing, on the Job's standing
+        discipline."""
+        ref = str(ref or "")
+        repo = ""
+        number = 0
+        if "#" in ref:
+            head, _, tail = ref.rpartition("#")
+            repo = head
+            if tail.isdigit():
+                number = int(tail)
+        elif ref.isdigit():
+            number = int(ref)
+        if not repo or not number:
+            return None
+        repo_id = ensure_repository(self.db, repo)
+        return issue_id_for(self.db, repo_id, number)
 
     def worker_exit(self, name: str, *, died: bool,
                     exit_state: str = "", at: float = 0.0) -> list[str]:
@@ -86,6 +202,22 @@ class WorkerCloseWrites:
                 "death without it records nothing true")
 
         def act() -> list[str]:
+            # The row as it stands before this act's
+            # ensure (GR #2135): whether it stood, and
+            # the item it carries — the finish's
+            # write-whole reads both, and the ensure
+            # below would mint the row and erase the
+            # distinction. The launcher states no desk
+            # or door; the record it writes carries the
+            # schema's empty form for both, stated, not
+            # filled.
+            standing = self.db.execute(
+                "SELECT current_item FROM workers WHERE name = %s"
+                " ORDER BY id LIMIT 1",
+                (name,),
+            ).fetchone()
+            stood = standing is not None
+            current_item = standing[0] if standing else None
             worker_id = ensure_worker(self.db, name)
             stamp = at or time.time()
             if not died:
@@ -97,7 +229,8 @@ class WorkerCloseWrites:
                 writes = ["worker.finished"]
                 self._note("workers", worker_id, name)
                 writes.extend(self._close_job(
-                    worker_id, name, None, "finished", stamp, ""))
+                    worker_id, name, None, "finished", stamp, "",
+                    current_item=current_item, stood=stood))
             else:
                 self.db.execute(
                     "UPDATE workers SET standing = 'died',"
@@ -109,7 +242,8 @@ class WorkerCloseWrites:
                 self._note("workers", worker_id, name)
                 writes.extend(self._close_job(
                     worker_id, name, None, "died", stamp,
-                    str(exit_state)))
+                    str(exit_state),
+                    current_item=current_item, stood=stood))
                 # The wake surface's stopped class (GR
                 # #1855): the death's wake row lands in
                 # the death write's own transaction.

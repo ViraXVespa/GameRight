@@ -175,6 +175,21 @@ class WorkerWrites:
         name = str(_field(event, "worker") or "")
         if not name:
             return []
+        # The row as it stands before this finish's
+        # ensure (GR #2135): whether it stood, and the
+        # item it carries — the finish's write-whole
+        # reads both, and the ensure below would mint
+        # the row (the noticing's specimen: a finish
+        # closing a row the finish itself created) and
+        # the update after it would clear the item
+        # before either could be read.
+        standing = self.db.execute(
+            "SELECT current_item FROM workers WHERE name = %s"
+            " ORDER BY id LIMIT 1",
+            (name,),
+        ).fetchone()
+        stood = standing is not None
+        current_item = standing[0] if standing else None
         worker_id = ensure_worker(self.db, name)
         self.db.execute(
             "UPDATE workers SET standing = 'finished', current_item = NULL,"
@@ -191,7 +206,10 @@ class WorkerWrites:
         at = float(_field(event, "occurred_at") or 0.0)
         writes.extend(self._close_job(
             worker_id, name, self._worker_issue(event), outcome, at,
-            str(refs.get("proof_ref") or "")))
+            str(refs.get("proof_ref") or ""),
+            desk=str(_field(event, "sub_contact") or ""),
+            door=str(_field(event, "door") or ""),
+            current_item=current_item, stood=stood))
         writes.extend(self._claims_cleared_at_close(worker_id, name, at))
         if kind == "worker.died":
             # The wake surface's stopped class (GR
