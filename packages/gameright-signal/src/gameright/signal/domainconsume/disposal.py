@@ -50,7 +50,12 @@ The grounds, per class:
 - ``worker-stopped`` — the stop it announced has
   ended on the layer's own record: its relay entry
   stands answered, its flag stop stands cleared, or
-  its worker's row stands finished. (The routing
+  its worker's row stands finished. The class's
+  clearance form (GR #2245) ends on its own ground:
+  the hold it announced stands released — its seat
+  observed acting since its clearance — or its
+  worker's row stands finished, by the same clause
+  below. (The routing
   re-derivation splits the class by species —
   the flag-stop species is main's, death and
   relay-unanswered the owning desks' — and the
@@ -286,6 +291,27 @@ class WakeDisposalConsumer(WakeReread):
                 return ("the flag stop it announced "
                         "stands cleared — the stop it "
                         "announced has ended")
+        if form == "flag-clearance" \
+                and refs.get("flag_stop_id") is not None \
+                and row["worker_id"] is not None:
+            stop = self._row(
+                "SELECT f.cleared_at, w.name FROM flag_stops f"
+                " JOIN workers w ON w.id = f.worker_id"
+                " WHERE f.id = %s",
+                (int(refs["flag_stop_id"]),))
+            if stop is not None \
+                    and stop["cleared_at"] is not None:
+                resumed = self._row(
+                    "SELECT MIN(occurred_at) AS at"
+                    " FROM surface_observations"
+                    " WHERE worker = %s AND occurred_at > %s",
+                    (stop["name"], stop["cleared_at"]))
+                if resumed is not None \
+                        and resumed["at"] is not None:
+                    return ("the hold it announced stands "
+                            "released — its seat stands "
+                            "observed acting since its "
+                            "clearance")
         if row["worker_id"] is not None:
             worker = self._row(
                 "SELECT name, standing FROM workers"

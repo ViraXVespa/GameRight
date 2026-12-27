@@ -18,9 +18,23 @@ FROM triggers t""",
         """CREATE OR REPLACE VIEW standing_flag_stops AS
 SELECT f.id, f.worker_id, w.name AS worker_name,
        f.species, f.act, f.tree, f.stopped_at, f.cleared_at,
-       (f.cleared_at IS NULL) AS open
+       (f.cleared_at IS NULL) AS open,
+       f.clearance,
+       CASE
+           WHEN f.cleared_at IS NULL THEN 'held'
+           WHEN resumed.at IS NOT NULL THEN 'released'
+           ELSE 'cleared'
+       END AS hold_state,
+       resumed.at AS resumed_at
 FROM flag_stops f
-JOIN workers w ON w.id = f.worker_id""",
+JOIN workers w ON w.id = f.worker_id
+LEFT JOIN LATERAL (
+    SELECT MIN(so.occurred_at) AS at
+    FROM surface_observations so
+    WHERE so.worker = w.name
+      AND f.cleared_at IS NOT NULL
+      AND so.occurred_at > f.cleared_at
+) resumed ON true""",
     ),
     (
         "standing_work_records",

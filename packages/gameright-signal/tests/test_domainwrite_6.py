@@ -91,9 +91,28 @@ class DomainWritePostgres_part5:
             sub_contact="GameRight",
             refs={"issue_ref": "", "parent": "", "clearance": "author-word"})
         writes = self.writer.worker_event(cleared)
-        self.assertEqual(writes, ["flag_stop.cleared"])
-        self.assertIsNotNone(
-            self._one("SELECT cleared_at FROM flag_stops")[0])
+        # The managed hold's release (GR #2245): the
+        # clearance stamps its form on the row — a stop
+        # closes only on a clearance the record holds —
+        # and lands as a wake in the same act, carrying
+        # the form, for the seat's owning desk.
+        self.assertEqual(
+            writes, ["flag_stop.cleared", "wake.flag-clearance"])
+        row = self._one(
+            "SELECT cleared_at, clearance FROM flag_stops")
+        self.assertIsNotNone(row[0])
+        self.assertEqual(row[1], "author-word")
+        self.assertEqual(self._count("wake_entries"), 2)
+        self.assertEqual(
+            self._one(
+                "SELECT refs ->> 'form' FROM wake_entries"
+                " ORDER BY id DESC LIMIT 1")[0],
+            "flag-clearance")
+        self.assertEqual(
+            self._one(
+                "SELECT refs ->> 'clearance' FROM wake_entries"
+                " ORDER BY id DESC LIMIT 1")[0],
+            "author-word")
 
     def test_resource_transitions_progress_one_row(self):
         self._seed_issue()

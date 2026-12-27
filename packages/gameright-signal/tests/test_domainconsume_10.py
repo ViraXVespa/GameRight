@@ -306,6 +306,39 @@ class WakeDisposalPostgresTests(unittest.TestCase):
         self.assertEqual(disposition, "no-act")
         self.assertIn("stands cleared", reason)
 
+    def test_a_flag_clearance_disposes_once_its_seat_resumes(self):
+        # The managed hold's release (GR #2245): the
+        # clearance's wake stands while its seat shows
+        # no act since the clearance, and disposes once
+        # an observed act stands after it — the hold
+        # released on the layer's own record.
+        worker = self._worker("gr-held")
+        stop = self.db.execute(
+            "INSERT INTO flag_stops (worker_id, species, act,"
+            " tree, stopped_at, cleared_at, clearance) VALUES"
+            " (%s, 'approval', 'the act', 'tree',"
+            " now() - interval '2 hours',"
+            " now() - interval '1 hour', 'author-word')"
+            " RETURNING id", (worker,)).fetchone()[0]
+        self.db.commit()
+        wake = self._wake(
+            domainwake.KIND_WORKER_STOPPED, "worker cleared",
+            worker_id=worker,
+            refs={"form": "flag-clearance",
+                  "clearance": "author-word",
+                  "flag_stop_id": stop})
+        self._cycle()
+        self.assertEqual(self._row(wake), (None, ""))
+        self.db.execute(
+            "INSERT INTO surface_observations (worker, kind,"
+            " summary, occurred_at, source_key) VALUES"
+            " ('gr-held', 'started', '', now(), 'held:resume')")
+        self.db.commit()
+        self._cycle()
+        disposition, reason = self._row(wake)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("stands released", reason)
+
     def test_a_flag_stop_uncleared_with_its_worker_open_stands(self):
         worker = self._worker("gr-stopped")
         stop = self.db.execute(

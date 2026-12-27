@@ -46,7 +46,11 @@ to its standing consumer, the course — and
 open-course-silence (GR #2182), fired to the owning
 desk under the re-derived routing, and systemic-red
 (GR #2201), fired to the owning desk and escalated
-to main past its bound, in the tiers stated below.
+to main past its bound, in the tiers stated below —
+and seat-held (GR #2245), the managed hold's
+standing picture: an uncleared flag stop on an open
+worker, fired to the owning desk under the same
+routing, standing for as long as the hold stands.
 **Corrected by the
 pass**, no wake — the machinery is the response:
 unclosed-end (the fifth correction, GR #1951) and
