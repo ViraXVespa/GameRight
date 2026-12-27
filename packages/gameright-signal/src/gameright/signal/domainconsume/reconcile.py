@@ -124,6 +124,7 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
         "census-disagreement",
         "quiet-seat-residue",
         "stale-course",
+        "systemic-red",
     )
 
 

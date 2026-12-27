@@ -108,6 +108,17 @@ class _ProveDiffRunStage5:
                     self.failed_classes.update(self.rules[self.name]["classes"])
             if self.gate_off:
                 self.parts.append("gate off by configuration — measured, not blocking")
+            if self.found.fields.get("findings"):
+                # A check that counts its findings states the
+                # count on its verdict line (issue #2126): the
+                # verdict line is what every render of the
+                # umbrella preserves, so the total stands on
+                # the face a reader cures from — the body whole,
+                # or the line names the whole a served slice
+                # is part of.
+                self.parts.append(
+                    f"{self.found.fields['findings']} finding(s)"
+                )
             self.parts += [
                 f"door: {address}"
                 for address in self.addresses_by_check.get(self.name, ())

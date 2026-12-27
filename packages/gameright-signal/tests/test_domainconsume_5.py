@@ -5,10 +5,12 @@ from test_domainconsume_6 import DomainRefillPostgres_part2
 from test_domainconsume_7 import DomainRefillPostgres_part3
 from test_domainconsume_8 import DomainRefillPostgres_part4
 from test_domainconsume_9 import DomainRefillPostgres_part5
+from test_domainconsume_12 import DomainRefillPostgres_part6
+from test_domainconsume_13 import DomainRefillPostgres_part7
 from domainconsumerefillbase import DomainRefillBase
 
 
-class DomainRefillPostgresTests(DomainRefillPostgres_part2, DomainRefillPostgres_part3, DomainRefillPostgres_part4, DomainRefillPostgres_part5, DomainRefillBase, unittest.TestCase):
+class DomainRefillPostgresTests(DomainRefillPostgres_part2, DomainRefillPostgres_part3, DomainRefillPostgres_part4, DomainRefillPostgres_part5, DomainRefillPostgres_part6, DomainRefillPostgres_part7, DomainRefillBase, unittest.TestCase):
     """The seat-refill loop (GR #1826) over a real
     Postgres server: a worker's finish — written through
     the write side, so the notice is the layer's own —
