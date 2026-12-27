@@ -32,7 +32,11 @@ from __future__ import annotations
 - ``worker.flag_stopped`` writes the ``flag_stops``
   row the event states (worker, species, act, tree,
   the stop's moment); ``worker.flag_cleared`` stamps
-  its clearance on the standing open stop.
+  its clearance on the standing open stop — the
+  clearance's form beside the moment, as the record
+  holds it (GR #2245) — and lands the clearance as a
+  wake in the same transaction (the managed hold's
+  release signal, below).
 - ``worker.activity`` writes nothing: an activity line
 """
 import time
@@ -339,13 +343,40 @@ class WorkerCloseWrites:
         name = str(_field(event, "worker") or "")
         if not name:
             return []
+        refs = _field(event, "refs") or {}
         worker_id = ensure_worker(self.db, name)
-        changed = self.db.execute(
-            "UPDATE flag_stops SET cleared_at = %s"
-            " WHERE id = (SELECT id FROM flag_stops WHERE worker_id = %s"
-            " AND cleared_at IS NULL ORDER BY stopped_at DESC LIMIT 1)",
-            (_ts(float(_field(event, "occurred_at") or 0.0)), worker_id),
-        ).rowcount
-        if changed:
-            return ["flag_stop.cleared"]
-        return []
+        standing = self.db.execute(
+            "SELECT id FROM flag_stops WHERE worker_id = %s"
+            " AND cleared_at IS NULL"
+            " ORDER BY stopped_at DESC LIMIT 1",
+            (worker_id,),
+        ).fetchone()
+        if standing is None:
+            return []
+        stop_id = int(standing[0])
+        clearance = str(refs.get("clearance") or "")
+        self.db.execute(
+            "UPDATE flag_stops SET cleared_at = %s, clearance = %s"
+            " WHERE id = %s",
+            (_ts(float(_field(event, "occurred_at") or 0.0)),
+             clearance or None, stop_id),
+        )
+        # The managed hold's release (GR #2245): the
+        # clearance lands as a wake in the clearance's
+        # own transaction, as the stop's wake landed in
+        # the stop's — the wake surface's stopped class,
+        # carrying the clearance's form, routed by the
+        # panel's standing derivation to the seat's
+        # owning desk, the revival's actor. A clearance
+        # that stamps in silence leaves the held seat
+        # waiting on a reader; this row is the landing.
+        wake_id = domainwake.record_wake(
+            self.db, domainwake.KIND_WORKER_STOPPED,
+            f"{name} stands cleared of its flag stop"
+            f" ({clearance})",
+            worker_id=worker_id,
+            refs={"form": "flag-clearance",
+                  "clearance": clearance,
+                  "flag_stop_id": stop_id})
+        self._note_wake(wake_id, name)
+        return ["flag_stop.cleared", "wake.flag-clearance"]

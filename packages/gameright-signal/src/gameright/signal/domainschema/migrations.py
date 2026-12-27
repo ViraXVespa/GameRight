@@ -68,6 +68,11 @@ _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
     # the workers row.
     "ALTER TABLE workers ADD COLUMN IF NOT EXISTS alive BOOLEAN",
     "ALTER TABLE workers ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ",
+    # The managed hold's clearance form (GR #2245),
+    # on a database that already stands, in the
+    # same form: a stop closes only on a clearance
+    # the record holds, so the row carries it.
+    "ALTER TABLE flag_stops ADD COLUMN IF NOT EXISTS clearance TEXT",
 )
 
 
