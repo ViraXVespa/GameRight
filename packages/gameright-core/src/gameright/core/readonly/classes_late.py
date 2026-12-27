@@ -75,9 +75,13 @@ LATE: dict[str, Entry] = {
         "The flow understand surface", "its step execution"
     ),
     # watch — register, unregister, reconcile, queue and serve
-    # write the watch state; label-check and reconcile-act
-    # stand down in their handler (issue #944).
+    # write the watch state; land writes the state and the
+    # sink and performs the merge itself; label-check and
+    # reconcile-act stand down in their handler (issue #944).
     "watch label-check": _handler(STAND_DOWN),
+    "watch land": _down(
+        "The watch land surface", "its landing and watch-state writes"
+    ),
     "watch queue": _down("The watch queue surface", "its watch-state writes"),
     "watch reconcile": _down(
         "The watch reconcile surface", "its watch-state writes"

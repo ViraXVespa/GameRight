@@ -25,6 +25,20 @@ class DomainSchemaPostgres_part2:
             " wake_entries_kind_check CHECK (kind IN"
             " ('blocker-card', 'outside-pr', 'worker-stopped',"
             " 'seat-unrefilled'))")
+        # The staged state whole (GR #2210): a database
+        # stood by the earlier build carries that
+        # build's standing record beside its earlier
+        # check — the record is struck to the older
+        # form with the constraint, the state the
+        # migration's ground actually presents. (The
+        # diff apply's fast path reads the record: a
+        # record naming this build's form is an
+        # adoption that already stands, and no
+        # production act leaves the two disagreeing.)
+        self.db.execute(
+            "UPDATE schema_standings"
+            " SET statements_hash = 'an-earlier-build'"
+            " WHERE id = 1")
         self.db.commit()
         with self.assertRaises(Exception):
             self.db.execute(

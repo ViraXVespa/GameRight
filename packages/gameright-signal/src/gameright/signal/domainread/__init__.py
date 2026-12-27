@@ -24,6 +24,7 @@ from .reads import (
 from .refresh import (
     PresentationRefresher,  # noqa: F401
     apply_read_layer,  # noqa: F401
+    read_layer_fingerprint,  # noqa: F401
     refresh_presentation,  # noqa: F401
 )
 from .verdict import pr_verdict  # noqa: F401

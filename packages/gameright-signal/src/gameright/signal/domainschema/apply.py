@@ -1,6 +1,7 @@
 from __future__ import annotations
 from .migrations import ISSUE_CLAIM_VIEW, _COLUMN_ADDITIONS, _DIRECTION_RELAY_FK, _HISTORY_INDEXES, _INDEXES, _LIVE_COLUMN_ENSURES, _OBSERVED_FINISH_NOTICE_MIGRATION, _TWIN_COLUMN_ADDITIONS, _TWIN_COLUMN_ENSURES
-from .ddl import TABLES, _ISSUES_PARENTAGE_FUNCTION, _ISSUES_PARENTAGE_TRIGGER, _PARENTAGE_FUNCTION, _PARENTAGE_TRIGGER, _WORKTREE_JOB_FK, _closing_function, _closing_trigger, _create_table, _create_twin
+from .ddl import HISTORY_TABLES, TABLE_NAMES, TABLES, _ISSUES_PARENTAGE_FUNCTION, _ISSUES_PARENTAGE_TRIGGER, _PARENTAGE_FUNCTION, _PARENTAGE_TRIGGER, _WORKTREE_JOB_FK, _closing_function, _closing_trigger, _create_table, _create_twin
+from .plan import build_plan
 
 
 #: The launcher's standing, carried onto a schema that
@@ -212,17 +213,29 @@ def schema_fingerprint() -> str:
     return digest.hexdigest()
 
 
-#: The apply's own lock (GR #2016): a transaction-
-#: scoped advisory lock keyed to this schema, taken
-#: as the apply's first statement. Two applies racing
-#: — the desk's adoption and a twin the deployment's
-#: own path fires — met a UniqueViolation on the
-#: concurrent creates before this stood; under the
-#: lock the second apply waits for the first to
-#: commit, then re-states the idempotent set against
-#: the standing schema: a no-op, not a violation.
+#: The apply's own lock (GR #2016): an advisory lock
+#: keyed to this schema, held for the apply's whole
+#: duration. Two applies racing — the desk's adoption
+#: and a twin the deployment's own path fires — met
+#: a UniqueViolation on the concurrent creates before
+#: this stood; under the lock the second apply waits
+#: for the first to finish, then reads the standing
+#: record the first wrote and stands down as the
+#: record's agreement, a no-op instead of a
+#: violation. The lock is session-scoped (GR #2210):
+#: the apply commits statement by statement now, in
+#: the read layer's act form, so no one transaction
+#: spans the apply for a transaction-scoped lock to
+#: ride; the session form spans the same ground and
+#: releases on the connection's close if the apply's
+#: own unlock is never reached.
 _APPLY_LOCK = (
-    "SELECT pg_advisory_xact_lock("
+    "SELECT pg_advisory_lock("
+    "hashtext('gameright.domainschema.apply'))"
+)
+
+_APPLY_UNLOCK = (
+    "SELECT pg_advisory_unlock("
     "hashtext('gameright.domainschema.apply'))"
 )
 
@@ -243,27 +256,141 @@ _SCHEMA_STANDING_WRITE = (
 )
 
 
-def apply_schema(db) -> None:
-    """Stand the domain schema on a Postgres connection:
-    every statement in :data:`SCHEMA_STATEMENTS`, in
-    order, committed as one act — a failure rolls the
-    whole standing back, so a database holds the schema
-    whole or not at all. The act opens by taking the
-    apply's advisory lock (GR #2016), so a concurrent
-    twin apply waits and lands as a no-op re-statement
-    rather than a violation, and it closes by writing
-    the schema's standing record (GR #2048) in the
-    same transaction. The connection is the caller's;
-    this build stands no store of its own over it."""
+#: The apply's plan (GR #2210): the statements
+#: paired with their standing probes, built once
+#: from the standing set — see plan.py for the
+#: form and its bounds.
+_PLAN = build_plan(
+    SCHEMA_STATEMENTS,
+    direction_relay_fk=_DIRECTION_RELAY_FK,
+    worktree_job_fk=_WORKTREE_JOB_FK,
+)
+
+
+def _record_agrees(db) -> bool:
+    """Whether the schema already stands in this
+    build's form: the adoption's fast path, in two
+    reads. The standing record names this build's
+    fingerprint, and the object census — every table
+    the schema stands, every history twin, and the
+    claim view, each of its stated kind — stands
+    whole beside it. The record alone is not the
+    ground: an object lost under an agreeing record
+    (the incident a hand re-adoption is the named
+    cure for) must meet the diff, not the fast path,
+    so the census is the agreement's second leg.
+    Both reads are catalog reads — they take no lock
+    on any domain relation — and each closes its own
+    transaction before answering. A database where
+    the record's table does not stand yet (a fresh
+    database, or one stood before GR #2048) agrees
+    with nothing and answers False."""
+    import psycopg
+
+    try:
+        row = db.execute(
+            "SELECT statements_hash, statements"
+            " FROM schema_standings WHERE id = 1"
+        ).fetchone()
+    except psycopg.errors.UndefinedTable:
+        db.rollback()
+        return False
+    db.commit()
+    if (
+        row is None
+        or row[0] != schema_fingerprint()
+        or row[1] != len(SCHEMA_STATEMENTS)
+    ):
+        return False
+    expected = {name: "r" for name in TABLE_NAMES}
+    expected.update({name: "r" for name in HISTORY_TABLES})
+    expected["issue_claim"] = "v"
+    found = dict(db.execute(
+        "SELECT u.n, c.relkind"
+        " FROM unnest(%s::text[]) AS u(n)"
+        " LEFT JOIN pg_class c ON c.oid = to_regclass(u.n)",
+        (list(expected),),
+    ).fetchall())
+    db.commit()
+    return found == expected
+
+
+def _stands(db, probe: tuple[str, tuple]) -> bool:
+    """One plan probe's answer, read in its own
+    transaction: the object the probe names stands
+    in this build's form."""
+    sql, params = probe
+    row = db.execute(sql, params).fetchone()
+    db.commit()
+    return bool(row and row[0])
+
+
+def apply_schema(db) -> dict:
+    """Stand the domain schema on a Postgres
+    connection — as a diff (GR #2210), in the read
+    layer's act form (GR #1889): the apply opens by
+    taking its advisory lock for its whole duration
+    (GR #2016), reads the schema's standing record,
+    and where the record already names this build's
+    fingerprint and the object census stands whole
+    beside it the apply stands down at once,
+    having taken no lock on any domain relation.
+    Where it does not, the apply walks its plan:
+    each entry whose probe finds its object standing
+    is skipped whole, each entry that runs commits
+    before the next begins, and the standing
+    record's write closes the apply in its own
+    transaction — so the record can only ever name
+    a schema that stands whole, exactly as the
+    one-transaction form it replaces guaranteed,
+    while a failure leaves the acts before it
+    standing and the record at the older form, the
+    gap the schema-unadopted condition exists to
+    picture. Every statement stays an idempotent
+    re-statement, so a later apply's diff resumes
+    where a failed one stopped. Returns the apply's
+    own account: whether the record already stood
+    (``standing``), and how many of the set's
+    statements ran and how many the diff skipped.
+    The connection is the caller's; this build
+    stands no store of its own over it."""
+    executed = 0
+    skipped = 0
     try:
         db.execute(_APPLY_LOCK)
-        for statement in SCHEMA_STATEMENTS:
-            db.execute(statement)
-        db.execute(
-            _SCHEMA_STANDING_WRITE,
-            (schema_fingerprint(), len(SCHEMA_STATEMENTS)),
-        )
         db.commit()
+        try:
+            if _record_agrees(db):
+                return {
+                    "standing": True,
+                    "executed": 0,
+                    "skipped": len(SCHEMA_STATEMENTS),
+                }
+            for probe, statements in _PLAN:
+                if probe is not None and _stands(db, probe):
+                    skipped += len(statements)
+                    continue
+                for statement in statements:
+                    db.execute(statement)
+                db.commit()
+                executed += len(statements)
+            db.execute(
+                _SCHEMA_STANDING_WRITE,
+                (schema_fingerprint(), len(SCHEMA_STATEMENTS)),
+            )
+            db.commit()
+            return {
+                "standing": False,
+                "executed": executed,
+                "skipped": skipped,
+            }
+        finally:
+            try:
+                db.execute(_APPLY_UNLOCK)
+                db.commit()
+            except Exception:
+                pass  # the connection's close releases
+                # the lock; the unlock is the tidy form
     except Exception:
         try:
             db.rollback()

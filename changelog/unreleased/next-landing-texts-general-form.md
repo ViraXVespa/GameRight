@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: changed
+
+The standing landing's texts catch up with its general form (issue #2188). The build landed in the widened form — every settled-green pull request lands as machinery, the emergency mark read for the record rather than as a gate — but two standing texts still stated the critical-only form the build opened with: `gameright watch land`'s help text ("where it stands critical-marked and settled green, land it as a standing act... The act is the emergency lane's landing leg") and the protocol corpus's Prove text ("A critical-marked PR lands as a standing act"). Both now state the general form as landed: every settled-green PR resolves as machinery, hands entering only on the exceptions; a marked landing carries the statement's emergency form, with the mark's face record and the emergency transfer standing on it; and a refusal stands as the exception's signal for every PR. The corpus change rides the packaged template and its render, from the single source.
