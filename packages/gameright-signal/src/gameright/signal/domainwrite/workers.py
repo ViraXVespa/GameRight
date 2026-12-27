@@ -76,8 +76,31 @@ class WorkerWrites:
             number = int(refs["issue"])
         if not repo or not number:
             return None
-        repo_id = ensure_repository(self.db, repo)
+        repo_id = self._repository_id(repo)
+        if repo_id is None:
+            return None
         return issue_id_for(self.db, repo_id, number)
+
+    def _repository_id(self, repo: str) -> int | None:
+        """The repository row one worker event's repo
+        string names, or None. A full "owner/name"
+        resolves through the ingress's own upsert,
+        standing or created. A bare name — the short ref
+        form the emissions carry ("GameRight#2143") —
+        resolves to the standing row of that name, and
+        to nothing where none stands: an upsert on the
+        bare name partitions it as an owner with an
+        empty name and mints a row no issue stands
+        under, so the Job silently never opened for
+        every short-form start (GR #2143)."""
+        if "/" in repo:
+            return ensure_repository(self.db, repo)
+        row = self.db.execute(
+            "SELECT id FROM repositories WHERE name = %s"
+            " ORDER BY id LIMIT 1",
+            (repo,),
+        ).fetchone()
+        return int(row[0]) if row is not None else None
 
     def _parent_id(self, event, name: str) -> int | None:
         """The worker's parent, as one event states it: the
