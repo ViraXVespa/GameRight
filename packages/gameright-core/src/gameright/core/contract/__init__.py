@@ -24,6 +24,9 @@ from .reporter import (
 from .result import (
     DEFAULT_MAX_BYTES,  # noqa: F401
     DEFAULT_MAX_LINES,  # noqa: F401
+    WHOLE_BODY_COMMANDS,  # noqa: F401
+    WHOLE_BODY_MAX_BYTES,  # noqa: F401
+    WHOLE_BODY_MAX_LINES,  # noqa: F401
     EXIT_FINDINGS,  # noqa: F401
     EXIT_OK,  # noqa: F401
     EXIT_USAGE,  # noqa: F401

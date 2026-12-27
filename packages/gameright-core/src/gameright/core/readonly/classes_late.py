@@ -126,6 +126,10 @@ LATE: dict[str, Entry] = {
     "signal adapter": _down(
         "The signal adapter surface", "its journal append and cursor-state writes"
     ),
+    "signal adopt-schema": _down(
+        "The signal schema-adoption surface",
+        "its schema application and schema_standings write",
+    ),
     "signal capture-review": _down(
         "The signal capture-review surface", "its capture-set writes"
     ),

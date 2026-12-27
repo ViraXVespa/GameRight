@@ -52,13 +52,6 @@ class RefillReads:
             " FROM standing_workers WHERE id = %s",
             (worker_id,))
 
-    def _version(self, worker_id):
-        row = self._row(
-            "SELECT lower(sys_period) AS version FROM workers"
-            " WHERE id = %s",
-            (worker_id,))
-        return str(row["version"]) if row else ""
-
     def _parked(self, worker_id):
         """The relay's parked state, by its standing
         form (GR #1821): the worker row's relay flag
@@ -161,6 +154,14 @@ class RefillReads:
         return "stands open and unclaimable"
 
     def _record(self, result, desk, kind, summary, refs, outcome):
+        # The finish's ground rides the outcome's refs
+        # (GR #2180): which path's finish freed the
+        # seat, and on the observed path the
+        # observation's own key and stamp. The entry
+        # sets it per draw, never across one.
+        ground = getattr(self, "_finish_ground", None)
+        if ground:
+            refs = {**refs, **ground}
         self._row(
             "INSERT INTO deliveries (desk, kind, summary, refs)"
             " VALUES (%s, %s, %s, %s) RETURNING id",
