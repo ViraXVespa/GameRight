@@ -195,7 +195,7 @@ def import_targets(cset: ConditionalSet, attribution: Attribution) -> list[str]:
                 elif "." not in dotted:
                     targets.append(dotted)
         else:
-            targets.extend(sorted(attribution.modules_of(key)))
+            targets.extend(sorted(attribution.import_names(key)))
     return targets
 
 

@@ -4,9 +4,9 @@ attribution, the static judgement (every conditional import
 carries a declared dep), and the derivations the exercise
 stands on (components under a set, suites gated on a set).
 
-The command this coverage stands for is "prove
-conditional-deps"; its handler adapts argv to the check and
-the exercise tested here and in test_conddeps_exercise.py.
+The command this coverage stands for is "prove conditional-deps";
+its handler adapts argv to the check and the exercise tested
+here and in test_conddeps_exercise.py.
 """
 import sys
 import tempfile
@@ -212,6 +212,48 @@ class DerivationTests(unittest.TestCase):
         self.assertEqual([p.name for p in heavy], ["test_engine.py"])
         friend = gated_suites(self.root, self.sets["friend"], self.attribution)
         self.assertEqual([p.name for p in friend], ["test_uses_beta.py"])
+
+    def test_import_names_prefers_the_stated_module(self):
+        # A dep whose module the manifest states is loaded by
+        # that name alone — the normalized distribution name
+        # is a fallback guess, never loaded beside the real
+        # name (Pillow's module is PIL, not "pillow").
+        write(
+            self.root,
+            "packages/alpha/pyproject.toml",
+            pyproject(
+                "fixture-alpha",
+                extras=(
+                    'heavy = ["wobble>=1"]\n'
+                    'friend = ["fixture-beta"]\n'
+                    'pic = ["Zebra>=1"]'
+                ),
+            ),
+        )
+        write(
+            self.root,
+            "packages/alpha/src/alpha/data/deps.toml",
+            '[Zebra]\nkind = "python-module"\nmodule = "zbr"\n',
+        )
+        dists = read_distributions(self.root)
+        attribution = Attribution(self.root, dists)
+        sets = {cset.extra: cset for cset in declared_sets(dists)}
+        self.assertEqual(import_targets(sets["pic"], attribution), ["zbr"])
+
+    def test_install_residue_is_no_prefix(self):
+        # An egg-info folder an install leaves in a src tree
+        # ships no module and stands as no prefix.
+        write(
+            self.root,
+            "packages/beta/src/gameright_beta.egg-info/PKG-INFO",
+            "Metadata-Version: 2.1\n",
+        )
+        dists = read_distributions(self.root)
+        attribution = Attribution(self.root, dists)
+        self.assertFalse(
+            any("egg-info" in dotted for dotted in attribution.prefixes),
+            attribution.prefixes,
+        )
 
     def test_scan_counts_the_conditional_form(self):
         alpha = next(d for d in self.dists if d.name == "fixture-alpha")

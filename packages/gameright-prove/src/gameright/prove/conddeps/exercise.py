@@ -178,7 +178,7 @@ def exercise_conditional_deps(root: Path, runner=None) -> Found:
             )
             if code != 0:
                 failures.append(f"{cset.name}: gated suites failed")
-                tail = "\n    ".join(out.strip().splitlines()[-6:])
+                tail = "\n    ".join(out.strip().splitlines()[-30:])
                 lines.append(f"  suites: FAIL\n    {tail}")
             else:
                 ran = out.strip().splitlines()[-3] if out.strip() else ""

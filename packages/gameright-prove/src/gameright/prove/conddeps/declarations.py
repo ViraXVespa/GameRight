@@ -134,6 +134,16 @@ def repo_prefixes(dists: list[Distribution]) -> dict[str, str]:
             continue
         for path in sorted(dist.src.rglob("*")):
             rel = path.relative_to(dist.src)
+            # Only an importable name stands as a prefix: a
+            # part that is no identifier (an egg-info folder
+            # an install left in the tree, a data folder with
+            # a dash or a dot in its name) ships no module,
+            # and a __pycache__ folder ships only bytecode.
+            if any(
+                not part.isidentifier() or part == "__pycache__"
+                for part in rel.parts
+            ):
+                continue
             if path.is_dir():
                 prefixes.setdefault(".".join(rel.parts), dist.key)
             elif path.suffix == ".py":
@@ -213,6 +223,22 @@ class Attribution:
         modules |= self.manifest.get(key, set())
         modules |= self.installed.get(key, set())
         modules.add(_module_name(key))
+        return modules
+
+    def import_names(self, key: str) -> set[str]:
+        """The import names to actually load for a key: the
+        names the derived sources state (a manifest's module
+        field, the installed metadata, the tree's layouts).
+        The normalized distribution name is a fallback for
+        when no source states a name — stated as a guess in
+        modules_of for matching, but never loaded beside a
+        real name: Pillow's module is PIL, and importing the
+        guess 'pillow' beside it fails a sound set."""
+        modules = set(self.repo_tops.get(key, set()))
+        modules |= self.manifest.get(key, set())
+        modules |= self.installed.get(key, set())
+        if not modules:
+            modules.add(_module_name(key))
         return modules
 
     def provider_of_top(self, top: str) -> str | None:
