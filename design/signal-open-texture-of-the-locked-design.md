@@ -31,7 +31,12 @@ the three never held a row in the live system
 components registry held fifteen). They stand in
 the design marked as questioned, for a design act
 to strike or keep on that ground — not as settled
-parts of it.
+parts of it. One of the three has since been
+decided: the components registry is struck — it
+does not stand in the recreated design (the Author's
+ruling, 2026-12-27, recorded on GR #1760's face) —
+and no document names it as a shelf; deliveries and
+evaluations stand questioned as before.
 
 **The inefficiency note.** The reconciler and the
 wiring consumer "sound like programmatic
