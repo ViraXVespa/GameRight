@@ -26,6 +26,7 @@ from ..selftests import _negative_timeout  # noqa: F401
 from ..doorjoin import case_addresses  # noqa: F401
 from ..casederive import case_universe  # noqa: F401
 from ..catalogs import catalogs_check  # noqa: F401
+from ..conddeps import conditional_deps_check  # noqa: F401
 from ..caserunner import changed_statuses  # noqa: F401
 from ..doorjoin import check_addresses  # noqa: F401
 from ..casereach import code_map_coverage  # noqa: F401

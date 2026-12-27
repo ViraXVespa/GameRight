@@ -8,6 +8,9 @@ from domaininitkit import DSN_ENV, REPO
 from test_domaininit_8 import SetupActPostgres_part2
 
 
+@unittest.skipUnless(os.environ.get(DSN_ENV),
+                     f"{DSN_ENV} is not set — no Postgres server "
+                     "stands for this proof")
 class SetupActPostgresTests(unittest.TestCase, SetupActPostgres_part2):
     """The setup act's initialization (GR #1834): the
     serve's startup reduced to the Author's sentence —

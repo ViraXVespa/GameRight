@@ -66,6 +66,10 @@ from ..catalogs import (
 from ..mcpparity import (
     mcp_parity_check,
 )
+from ..conddeps import (
+    conditional_deps_check,
+    exercise_conditional_deps,
+)
 from ..messagescan import (
     MESSAGE_SCAN_CONFIG,
     Refusal,
@@ -153,6 +157,12 @@ def contracts(ctx) -> tuple[str, dict]:
 
 def catalogs(ctx) -> tuple[str, dict]:
     return _emit(ctx, catalogs_check(_root(ctx), ctx.registry))
+
+
+def conditional_deps(ctx) -> tuple[str, dict]:
+    if bool(getattr(ctx.args, "exercise", False)):
+        return _emit(ctx, exercise_conditional_deps(_root(ctx)))
+    return _emit(ctx, conditional_deps_check(_root(ctx)))
 
 
 def mcp_parity(ctx) -> tuple[str, dict]:

@@ -88,6 +88,7 @@ GATE_SPECIMENS: dict[str, tuple[dict, dict]] = {
     "prove chunk-finish": ({"plan_out": "plan.md"}, {}),
     "prove affected-tests": ({"emit_ci": "ci.yml"}, {}),
     "prove baselines": ({"save": True}, {}),
+    "prove conditional-deps": ({"exercise": True}, {}),
     "prove docs-size": ({"save_baseline": "b.json"}, {}),
     "prove file-cap": ({"save_baseline": "b.json"}, {}),
     "prove script-cap": ({"save_baseline": "b.json"}, {}),

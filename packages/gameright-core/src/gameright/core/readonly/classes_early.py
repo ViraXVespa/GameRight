@@ -28,6 +28,9 @@ EARLY: dict[str, Entry] = {
         (("emit_ci", None),), "the judgement, without the CI emission"
     ),
     "prove baselines": _form((("save", False),), "the baselines read, unsaved"),
+    "prove conditional-deps": _form(
+        (("exercise", False),), "the declaration judged, unexercised"
+    ),
     "prove docs-size": _form(_NO_SAVE, _SAVE_FORM),
     "prove file-cap": _form(_NO_SAVE, _SAVE_FORM),
     "prove script-cap": _form(_NO_SAVE, _SAVE_FORM),

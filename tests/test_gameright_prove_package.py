@@ -44,7 +44,7 @@ assert ids == [
     "doc changelog", "doc mcp", "doc mcp-fresh", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
     "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
     "flow understand", "prove about", "prove affected-tests", "prove baselines", "prove caption-correspondence", "prove cases", "prove catalogs",
-    "prove classify", "prove contracts", "prove coverage", "prove deps", "prove docs-size",
+    "prove classify", "prove conditional-deps", "prove contracts", "prove coverage", "prove deps", "prove docs-size",
     "prove facade-graph", "prove file-cap", "prove floor-check", "prove load-audit", "prove load-graph", "prove mcp-parity", "prove message-scan",
     "prove prove",  "prove re-gate",  "prove selftests",  "prove triage",  "prove word-ban",  "setup about",  "setup ci", "setup consolidate", "setup generate",  "setup hooks",  "setup install-check",  "setup merge-driver", "setup merge-render",  "setup pretool", "setup proof",  "setup starter",  "setup verify",  "slice about",  "slice adjust",  "slice commit",  "slice expand",  "slice gather-pick", "slice open",  "slice plan",  "slice py",  "slice references", "slice start",  "status about",
     "status active-check",  "status bot-status",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",  "status closure-sweep",

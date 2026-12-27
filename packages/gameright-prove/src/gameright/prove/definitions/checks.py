@@ -33,6 +33,22 @@ def register_checks(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="conditional-deps",
+            group="prove",
+            help="Judge the declared conditional dependency sets (issue #2121): every conditional import in the product carries a declared dep — each distribution's third-party imports attributed to a distribution it declares in base or in an extra, the sets enumerated from the declarations themselves. With --exercise, the tests half: each declared set is installed in an isolated venv from this checkout and loaded — its deps and the components under it importing, its gated suites running — so a missing or broken conditional dep fails as a test result.",
+            handler="gameright.prove.prove:conditional_deps",
+            args=(
+                prove_root,
+                Arg(
+                    "exercise",
+                    kind="flag",
+                    help="Exercise the declared sets instead of judging them: build an isolated venv per set from this checkout, install the set's declared deps, import its deps and components, and run the suites gated on it.",
+                ),
+            ),
+        )
+    )
+    registry.register(
+        Command(
             name="mcp-parity",
             group="prove",
             help="Check MCP parity over the status, signal and watch roots (issue #1191): the server's tools/list against the registry, every scope op classified in the server's ACCESS table, the dispatch refusal set exact, and every scope op exercised through an in-process read-only server. Checks this install's own registry, so it takes no --root.",

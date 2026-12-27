@@ -15,6 +15,16 @@ tree, with no Godot runtime:
                 classified in the server's ACCESS table, the dispatch
                 refusal set exact, and every op exercised through an
                 in-process read-only server
+    conditional-deps
+                the declared conditional dependency sets
+                (issue #2121): every conditional import in
+                the product carries a declared dep — each
+                distribution's third-party imports attributed
+                to a distribution it declares in base or in
+                an extra, the sets enumerated from the
+                declarations themselves; its --exercise mode
+                is the tests half, installing each set in an
+                isolated venv and loading it
     load-graph  design/routes.yaml vs the design docs it routes,
                 and the design/protocol folder indexes vs the
                 filesystem (demo: load-graph, its generic core)
@@ -234,6 +244,7 @@ from ..diffprove import (
 from .allowance import (
     _emit,  # noqa: F401
     catalogs,  # noqa: F401
+    conditional_deps,  # noqa: F401
     contracts,  # noqa: F401
     facade_graph_cmd,  # noqa: F401
     floor_check_cmd,  # noqa: F401
