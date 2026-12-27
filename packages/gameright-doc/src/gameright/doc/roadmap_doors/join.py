@@ -78,7 +78,7 @@ def build_join(
                 join.problems.append(
                     f"door {door.name}'s `systems:` in "
                     "design/routes.yaml names "
-                    f"{system!r}, which design/code-map.md does "
+                    f"{system!r}, which the code map's rows do "
                     "not declare — correct the name, add the "
                     "system to the map, or declare it in "
                     "`external_systems:` with the tree whose "
@@ -93,7 +93,7 @@ def build_join(
             f"system {external_by_slug[slug].system!r} is "
             "declared in `external_systems:` (tree "
             f"{external_by_slug[slug].tree!r}) and stands in "
-            "this tree's own design/code-map.md — the two "
+            "this tree's own code map — the two "
             "declarations contradict: keep one"
         )
     doorless_slugs: set[str] = set()

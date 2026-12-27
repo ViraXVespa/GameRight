@@ -61,7 +61,7 @@ class RowSurfaceTests(TreeCase):
         text = "\n".join(found.lines)
         self.assertIn("row: (none) (5)", text)
         self.assertIn(
-            "area axis UNMEASURED: no design/code-map.md in this "
+            "area axis UNMEASURED: no code-map rows in this "
             "tree — rows not derived",
             text,
         )

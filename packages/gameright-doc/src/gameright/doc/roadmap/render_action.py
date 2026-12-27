@@ -65,13 +65,17 @@ def _do_render(
     sync — flagged or not — moves a stored status for it."""
     readme_path, readme = _readme(root)
     span = _readme_span(readme.text)
-    if span is None:
-        raise _Refused(
-            f"{README_REL} has no {BEGIN} ... {END} markers; add the markers "
-            "where the progress belongs, then render again. Nothing was written."
-        )
-    block = "\n".join([BEGIN, readme_block(rm), END])
-    new_readme = readme.text[:span[0]] + block + readme.text[span[1]:]
+    # The README block is a committed copy of this render
+    # inside an authored file: a tree that keeps its markers
+    # is served the block, and a tree whose README carries
+    # none has retired its own (GR #2027 — this tree's form,
+    # the block replaced by pointer prose to the published
+    # roadmap) — the render then writes the document and
+    # the badge alone, and says the block stood down.
+    new_readme = readme.text
+    if span is not None:
+        block = "\n".join([BEGIN, readme_block(rm), END])
+        new_readme = readme.text[:span[0]] + block + readme.text[span[1]:]
     doc_path = root / DOC_REL
     doc_before: docio.TextFile | None = None
     if doc_path.is_file():
@@ -123,6 +127,12 @@ def _do_render(
         docio.write_text(readme_path, new_readme, eol=readme.eol, bom=readme.bom)
         changed += 1
         lines.append(f"{README_REL}: roadmap block refreshed")
+    elif span is None:
+        lines.append(
+            f"{README_REL}: no roadmap block stands in this "
+            "tree — the block stands retired, the document "
+            "and the badge render alone"
+        )
     else:
         lines.append(f"{README_REL}: roadmap block already current")
     if doc_before is None or not _doc_current(doc_before.text, doc_text):

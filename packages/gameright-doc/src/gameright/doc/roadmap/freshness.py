@@ -95,28 +95,28 @@ def _freshness(
 def _regen_note(subject: str, state: str, cause: str | None) -> str:
     """The regeneration note a behind-or-missing surface earns
     on the check's output (#733): the surface is derived
-    content, so its freshness is the landing regeneration's
+    content, so its freshness is the publish render's
     office — the note names the surface, the basis this judge
     read it on, and its cause when the derivation ran, and
     states plainly that no hand-render is owed in the change.
     A surface behind only against board state is not even the
-    regeneration's to refresh: the landing regeneration
+    regeneration's to refresh: the publish render
     renders on the stored basis and leaves it standing — the
     lag is the stored statuses', and the sync bridge is its
     remedy."""
     if state == "missing":
         return (
-            f"{subject} is not rendered: the landing "
-            "regeneration (the auto-render) writes it — a "
-            "missing derived surface is the regeneration's "
-            "input, not this change's defect"
+            f"{subject} is not rendered in this tree: it "
+            "renders at the Pages publish from the landed "
+            "tree — a missing derived surface is the "
+            "publish's input, not this change's defect"
         )
     if cause == roadmap_diagnose.BOARD:
         return (
             f"{subject} is behind the board's derived state "
             "— it still agrees with the source as stored (the "
-            "board moved since the render), so the landing "
-            "regeneration, which renders on the stored basis, "
+            "board moved since the render), so the publish "
+            "render, which renders on the stored basis, "
             "leaves it standing: the lag is the stored "
             "statuses', and `gameright doc roadmap render "
             "--sync-stored` (or `sync`) is the bridge — no "
@@ -126,13 +126,12 @@ def _regen_note(subject: str, state: str, cause: str | None) -> str:
         return (
             f"{subject} is behind the source as stored — "
             "this change's own source edits left it behind: "
-            "the landing regeneration (the auto-render) "
-            "refreshes it on the stored basis — no "
-            "hand-render is owed in this change"
+            "the publish render refreshes it on the stored "
+            "basis — no hand-render is owed in this change"
         )
     return (
         f"{subject} is behind the source as stored "
         "(source-state, UNMEASURED against the board): the "
-        "landing regeneration (the auto-render) refreshes "
-        "it — no hand-render is owed in this change"
+        "publish render refreshes it — no hand-render is "
+        "owed in this change"
     )

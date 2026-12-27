@@ -146,7 +146,7 @@ class DerivationSurfaceTests(TreeCase):
         # by the source under both the stored and the derived
         # render). The surfaces now disagree with the source
         # itself, so the regeneration note names the change
-        # as the cause — and the landing regeneration, not
+        # as the cause — and the publish render, not
         # this change, refreshes them.
         self.run_action("render", derive_gh())
         self.write(
@@ -163,7 +163,7 @@ class DerivationSurfaceTests(TreeCase):
             "this change's own source edits left it behind",
             joined,
         )
-        self.assertIn("the landing regeneration", joined)
+        self.assertIn("the publish render", joined)
         self.assertNotIn("behind the board's derived state", joined)
 
     def test_check_offline_note_names_no_cause(self):
