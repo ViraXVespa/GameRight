@@ -141,6 +141,17 @@ def _merge_base_loop(ref: str, spec_var: str) -> list[str]:
     # branch, a literal origin/<branch> for an extra branch
     # the fetch carries); `spec_var` names the shell variable
     # holding its refspec.
+    #
+    # The doubling is bounded (issue #2017): past the
+    # standing cap the loop unshallows both sides instead —
+    # the terminal changelog-audit's fetch already uses —
+    # and the loop's own exits decide on the full history.
+    # Unbounded, the doubling reaches 2^31 on a stacked
+    # branch whose deepens never move the shallow boundary,
+    # and git dies on the value itself ("fatal: negative
+    # depth in --deepen is not supported"). An unshallowed
+    # repository cannot re-enter the deepen branch, so no
+    # deepen value above the cap's double is ever issued.
     return [
         "depth=32",
         'prev=""',
@@ -155,9 +166,14 @@ def _merge_base_loop(ref: str, spec_var: str) -> list[str]:
         "  fi",
         '  prev="$mb"',
         '  if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then',
-        "    depth=$((depth * 2))",
-        f'    git fetch --no-tags --deepen=$depth origin "${spec_var}"',
-        '    git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"',
+        '    if [ "$depth" -gt 4096 ]; then',
+        f'      git fetch --no-tags --unshallow origin "${spec_var}"',
+        '      git fetch --no-tags --unshallow origin "+$HEAD_REF:refs/remotes/origin/pr-head"',
+        "    else",
+        "      depth=$((depth * 2))",
+        f'      git fetch --no-tags --deepen=$depth origin "${spec_var}"',
+        '      git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"',
+        "    fi",
         "  fi",
         "done",
         f'echo "merge-base {ref}...HEAD = $prev"',
