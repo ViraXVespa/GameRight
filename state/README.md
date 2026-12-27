@@ -4,6 +4,7 @@ Where this project stands now, and where that differs from the design of record,
 
 | page | what it holds |
 |---|---|
+| [current-state.md](current-state.md) | the glance: where the codebase stands now, and where that diverges from the design of record |
 | [course-correction-working-list.md](course-correction-working-list.md) | the plan's operative surface: what is being built, who owns it, and where each piece stands |
 | [benchmarks/README.md](benchmarks/README.md) | the token-efficiency benchmark suite: its method, and the results under [benchmarks/results/](benchmarks/results/) |
 | `baseline-records/` | the recorded size baselines, one record per banked decision |
