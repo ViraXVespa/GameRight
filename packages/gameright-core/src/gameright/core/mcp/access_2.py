@@ -59,7 +59,8 @@ _ACCESS_2: dict[str, object] = {
     # watch — the PR watcher: list and verdict read (verdict
     # judges a recorded payload over a throwaway state and
     # writes nothing); register and unregister write the
-    # watch state; reconcile writes state and sink; serve
+    # watch state; reconcile writes state and sink; land
+    # merges the PR itself and writes state and sink; serve
     # executes a server and writes both — a write, refused
     # by a read-only server like the other executing
     # surfaces.
@@ -73,6 +74,7 @@ _ACCESS_2: dict[str, object] = {
     "watch reconcile-course": "write",
     "watch label-check": "write",
     "watch queue": "write",
+    "watch land": "write",
     "watch serve": "write",
     # slice — the worker protocol: about reads; open creates
     # a worktree and seeds its card, start and plan write the

@@ -38,6 +38,7 @@ from __future__ import annotations
 from .board import BoardRouter  # noqa: F401
 from .course import CourseConsumer  # noqa: F401
 from .disposal import WakeDisposalConsumer  # noqa: F401
+from .landing import LandingConsumer  # noqa: F401
 from .notices import (
     BoardRouteRefused,  # noqa: F401
     CLAIMS,  # noqa: F401
@@ -53,6 +54,7 @@ from .results import (
     Correction,  # noqa: F401
     CourseResult,  # noqa: F401
     DisposalResult,  # noqa: F401
+    LandingResult,  # noqa: F401
     ObservedDisposal,  # noqa: F401
     PRIORITY_LABELS,  # noqa: F401
     ReconcileResult,  # noqa: F401
