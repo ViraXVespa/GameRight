@@ -7,7 +7,9 @@ shards only when its package declares suite_shards, with its
 weights table beside the declaration), the concurrent run's
 verdict shape (every shard reports, in shard order, a failing
 shard failing the deal and landing its summary in the caller's
-collection file), and the weights table's re-earn round trip.
+collection file), the suite label the tables carry and the
+board re-earn matches by (a package's name; "root" for the
+tree's own suite), and the weights table's re-earn round trip.
 """
 import io
 import json
@@ -24,6 +26,7 @@ from gameright.core.suiteshard import (
     declared_shards,
     load_weights,
     run_shards,
+    suite_label,
     suite_modules,
 )
 from gameright.core.suiteshardemit import (
@@ -60,6 +63,21 @@ def _package(tmp: str, shards: int | None = 4, seconds: int = 100) -> Path:
     if shards is not None:
         gameright += f"suite_shards = {shards}\n"
     _write(root, "pyproject.toml", "[tool.gameright]\n" + gameright)
+    (root / "tests").mkdir(parents=True, exist_ok=True)
+    return root
+
+
+def _tree(tmp: str, shards: int | None = 4, seconds: int = 100) -> Path:
+    """A fixture tree root (issue #2202): the tree's own
+    pyproject + tests dir, with a packages/ directory beside
+    them — the shape that makes the suite the root suite,
+    whatever the directory itself is named."""
+    root = Path(tmp) / "tree"
+    gameright = f"suite_seconds = {seconds}\n"
+    if shards is not None:
+        gameright += f"suite_shards = {shards}\n"
+    _write(root, "pyproject.toml", "[tool.gameright]\n" + gameright)
+    (root / "packages").mkdir(parents=True, exist_ok=True)
     (root / "tests").mkdir(parents=True, exist_ok=True)
     return root
 
@@ -117,6 +135,15 @@ class DeclarationTests(unittest.TestCase):
             root = _package(tmp, shards=1)
             self.assertIsNone(declared_shards(str(root / "tests")))
 
+    def test_declared_shards_reads_the_root_declaration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _tree(tmp, shards=4)
+            declared = declared_shards(str(root / "tests"))
+            self.assertIsNotNone(declared)
+            count, weights_path = declared
+            self.assertEqual(count, 4)
+            self.assertEqual(weights_path, root / "shard-weights.json")
+
     def test_load_weights_tolerates_absence_and_damage(self):
         with tempfile.TemporaryDirectory() as tmp:
             missing = Path(tmp) / "nope.json"
@@ -129,6 +156,23 @@ class DeclarationTests(unittest.TestCase):
             )
             self.assertEqual(load_weights(good),
                              {"test_a": 2.0, "test_b": 1.5})
+
+
+class LabelTests(unittest.TestCase):
+    """The suite label (issue #2202): the name the weights
+    table carries and the board re-earn matches a board
+    group by — a package's own name, "root" for the tree's
+    own suite, never the checkout directory's name."""
+
+    def test_a_package_suite_takes_its_packages_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _package(tmp)
+            self.assertEqual(suite_label(str(root / "tests")), "pkg")
+
+    def test_the_root_suite_is_named_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _tree(tmp)
+            self.assertEqual(suite_label(str(root / "tests")), "root")
 
 
 class RunShardsTests(unittest.TestCase):
@@ -327,6 +371,36 @@ class BoardEmitTests(unittest.TestCase):
                 emit_weights_from_board(
                     str(root / "tests"), root / "shard-weights.json",
                     [("run-a", _board_log([(5, 25.0)]))])
+
+    def test_emit_from_board_reads_the_root_suites_group(self):
+        # Issue #2202: the root suite's board group is named
+        # "root" with the bare tests dir — the re-earn finds
+        # it by the suite label, not by the checkout's name.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _tree(tmp, shards=2, seconds=100)
+            for name in ("test_one", "test_two", "test_three"):
+                _write(root, f"tests/{name}.py", PASSING)
+            out = root / "shard-weights.json"
+            _write(root, "shard-weights.json", json.dumps({
+                "weights": {"test_one": 50.0, "test_two": 30.0,
+                            "test_three": 20.0}}))
+            lines = [
+                "2026-01-01T00:01:00.0000000Z ##[group]Suite: root "
+                "(tests) — sharded (ran concurrently)",
+                "2026-01-01T00:02:00.0000000Z Ran 5 tests in 25.0s",
+                "2026-01-01T00:02:00.1000000Z OK",
+                "2026-01-01T00:02:30.0000000Z Ran 9 tests in 150.0s",
+                "2026-01-01T00:02:30.1000000Z OK",
+                "2026-01-01T00:03:00.0000000Z ##[endgroup]",
+            ]
+            weights = emit_weights_from_board(
+                str(root / "tests"), out,
+                [("run-a", "\n".join(lines))])
+            self.assertEqual(weights, {
+                "test_one": 25.0, "test_two": 90.0,
+                "test_three": 60.0})
+            table = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(table["suite"], "root")
 
 
 if __name__ == "__main__":

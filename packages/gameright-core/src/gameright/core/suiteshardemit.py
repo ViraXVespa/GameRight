@@ -43,7 +43,7 @@ from .suiteshard import (
     declared_seconds,
     declared_shards,
     load_weights,
-    package_root,
+    suite_label,
     suite_modules,
 )
 
@@ -84,7 +84,7 @@ def emit_weights(suite_dir: str, out_path: Path) -> dict[str, float]:
             share = durations.get(name, 0.0) / total or median_share
             weights[name] = max(0.1, round(share * declared, 1))
     table = {
-        "suite": package_root(suite_dir).name,
+        "suite": suite_label(suite_dir),
         "source": "Per-file shares of a full-suite timing run "
                   "(gameright.core.suiteshard --emit-weights), "
                   "scaled to the suite's declared suite_seconds.",
@@ -150,8 +150,7 @@ def emit_weights_from_board(
     ratios: list[list[float]] = [[] for _ in parts]
     counts: list[int] | None = None
     for name, text in logs:
-        lines = board_shard_lines(
-            text, package_root(suite_dir).name)
+        lines = board_shard_lines(text, suite_label(suite_dir))
         if len(lines) != len(parts):
             raise ValueError(
                 f"{name} carries {len(lines)} shard lines for "
@@ -187,7 +186,7 @@ def emit_weights_from_board(
                            * factors[idx], 1))
     names = ", ".join(name for name, _ in logs)
     table = {
-        "suite": package_root(suite_dir).name,
+        "suite": suite_label(suite_dir),
         "source": "Re-earned from the board's per-shard lines "
                   "(gameright.core.suiteshard "
                   "--emit-weights-from-board): each shard's "

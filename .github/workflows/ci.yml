@@ -1113,6 +1113,10 @@ jobs:
       # through suiterun — launched together and replayed in
       # derived order, so the unsharded suites' serial sum
       # stops being the step's other floor.
+      # Issue #2202: the root suite shards too — the last
+      # lane of one joins the sharded form, its weights in
+      # shard-weights.json at the tree root, beside its own
+      # pyproject, under the derivation's same rules.
       - name: All suites (aggregated — every suite reports; membership and order derived from the tree)
         id: aggregated
         if: always() && needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
@@ -1141,12 +1145,6 @@ jobs:
           problems = []
 
           root_seconds = declared_seconds(Path("pyproject.toml"))
-          if declared_shards(Path("pyproject.toml")) is not None:
-              problems.append(
-                  "the root suite (tests/) declares suite_shards in "
-                  "pyproject.toml; shard weights live in a package, "
-                  "so the root suite cannot run sharded"
-              )
           if Path("tests").is_dir():
               if root_seconds is None:
                   problems.append(
@@ -1155,6 +1153,29 @@ jobs:
                   )
               else:
                   suites.append((root_seconds, "root", "tests"))
+                  # Issue #2202: the root suite shards like a
+                  # package — its weights live beside its own
+                  # pyproject, at the tree root — under the same
+                  # declaration rules the package loop below
+                  # enforces.
+                  shards = declared_shards(Path("pyproject.toml"))
+                  if shards is not None:
+                      weights = Path("shard-weights.json")
+                      if not isinstance(shards, int) or shards <= 1:
+                          problems.append(
+                              f"the root suite (tests/) declares "
+                              f"suite_shards={shards!r}; declare an "
+                              "integer above 1, or remove it"
+                          )
+                      elif not weights.is_file():
+                          problems.append(
+                              "the root suite (tests/) declares "
+                              "suite_shards but carries no "
+                              "shard-weights.json beside its pyproject"
+                          )
+                      else:
+                          sharded.append(
+                              ("root", shards, "shard-weights.json"))
           elif root_seconds is not None:
               problems.append(
                   "pyproject.toml declares suite_seconds but tests/ does not exist"
@@ -1422,11 +1443,11 @@ jobs:
           # summaries in that order and reading each verdict
           # from the lane's rc file, so a failing lane names
           # its suite in the failing list exactly as a failing
-          # suite does. The one bound the dealing keeps: the
-          # root suite cannot shard (the derivation refuses
-          # it — shard weights live in a package), so root
-          # runs as a lane of one and its wall stands as the
-          # step's priced candidate.
+          # suite does. Issue #2202: the dealing's last bound
+          # is lifted — the root suite declares its shards in
+          # the tree's own pyproject and carries its weights
+          # beside it, so it launches through suiteshard like
+          # any package and no suite stands as a lane of one.
           # Issue #2107: one shared failure-details directory
           # for every lane — the runners write label-keyed
           # files into it (a sharded suite's children key by

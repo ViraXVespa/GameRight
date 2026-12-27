@@ -15,8 +15,9 @@ locally by ``--emit-weights`` (a timing run's shares) and from
 the board by ``--emit-weights-from-board`` (the per-shard
 lines of board logs, issue #2130).
 
-The weights live beside the suite, in the package's
-``shard-weights.json``: per-module seconds, measured, provenance
+The weights live beside the suite's pyproject, in its
+``shard-weights.json`` (at the tree root for the tree's own
+suite, issue #2202): per-module seconds, measured, provenance
 stated in the file — DepthDriver's shard-table discipline carried
 here (its matrix-job form does not: this tree's tests verdict is
 one job, one context, the install chain paid once). A suite
@@ -44,6 +45,22 @@ WEIGHTS_NAME = "shard-weights.json"
 
 def package_root(suite_dir: str) -> Path:
     return Path(suite_dir).parent
+
+
+def suite_label(suite_dir: str) -> str:
+    """The suite's name where suites are named — the CI
+    derivation's form: a package suite takes its package's
+    name; the tree's own suite, whose root is the tree
+    itself (it carries ``packages/``), is named "root".
+    The weights tables carry this label, and the board
+    re-earn matches a suite's group in the board log by
+    it — by package_root's name the root suite's group
+    would never be found, the checkout's directory being
+    named for the tree, not the suite (issue #2202)."""
+    root = package_root(suite_dir)
+    if (root / "packages").is_dir():
+        return "root"
+    return root.name
 
 
 def _gameright_table(suite_dir: str) -> dict:

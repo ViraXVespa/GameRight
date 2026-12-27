@@ -43,9 +43,11 @@ heavy-job-overrun, census-disagreement,
 quiet-seat-residue (the slice's choice, GR
 #1945–#1947) — and stale-course (GR #1976), fired
 to its standing consumer, the course — and
-systemic-red (GR #2201), fired to the owning desk
-and escalated to main past its bound, in the tiers
-stated below. **Corrected by the
+open-course-silence (GR #2182), fired to the owning
+desk under the re-derived routing, and systemic-red
+(GR #2201), fired to the owning desk and escalated
+to main past its bound, in the tiers stated below.
+**Corrected by the
 pass**, no wake — the machinery is the response:
 unclosed-end (the fifth correction, GR #1951) and
 the finished forms of stale-claim, orphaned-job,
@@ -130,6 +132,26 @@ observed end as the correction's ground. No desk hand
 and no seat act stands in the finish path; the desk's
 hand-appends of 2026-12-24 stand as the last of their
 kind.
+
+A later slice adds the course's own silence
+(GR #2182): `open-course-silence`, a seat whose
+observed acts cease past the hour while its course
+stands open, in two legs on separate grounds — the
+stall (a start derived, no finish, the last act aged
+past the hour, no named wait explaining the quiet)
+and the never-stood (a row claimed past the hour,
+the feed stating no act for it — a divergence
+pictured as itself, the feed's supply being partial,
+never a death). It is a sibling of
+quiet-seat-residue, not a widening: the residue keys
+on the row's reported quiet at the backstop age with
+no ground; this kind keys on the feed's silence at
+the course's cadence with the course as its ground.
+The death it neighbours stands pictured, not fired,
+in its bounded form under died-unexpectedly — the
+process read that would state a runtime seat's death
+stands in no store the layer reads; the leg and its
+boundary stand in the Surface Monitor's record.
 
 The firing classes — overrun, disagreement, residue —
 are carried by the pass to main through the wake
