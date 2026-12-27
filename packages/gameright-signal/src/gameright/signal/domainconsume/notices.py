@@ -135,13 +135,48 @@ class WakeReread:
         notice has landed since the last cycle. The
         cycle is handed the wake's readable notices and
         its dead letters apart, so each result names the
-        letters it passed."""
+        letters it passed.
+
+        The cycle's transaction discipline stands here,
+        at the framework's boundary (GR #2210): the
+        cycle's reads and writes run over the acting
+        connection, and the boundary closes the
+        transaction the cycle leaves standing — a
+        commit on the cycle's completion, a rollback
+        where it fails — so no consumer the framework
+        carries can hold a transaction open across its
+        wait for the next wake. The form this cures: a
+        cycle's reads opened a transaction nothing
+        closed — a disposal committed only where a
+        disposal landed inside the cycle — so a cycle
+        that acted on nothing left its whole read
+        standing, share locks and all, for the whole
+        of its idle, and the schema adoption's changed
+        statements waited behind it past every bound.
+        A consumer whose act already keeps the form by
+        hand (the _transact wrap, a per-write commit)
+        meets a boundary close that opens nothing: it
+        closes only what the cycle left standing — the
+        tail read after a cycle's last inside commit,
+        and the whole read of a cycle that wrote
+        nothing."""
         if not self.listener.pending:
             return None
         items = self.listener.take_pending()
         notices = [n for n in items if isinstance(n, Notice)]
         dead = [n for n in items if isinstance(n, DeadLetter)]
-        return self._act(notices, dead)
+        try:
+            result = self._act(notices, dead)
+        except Exception:
+            try:
+                self.db.rollback()
+            except Exception:
+                pass  # a lost connection has nothing to
+                # roll back; the original failure is the
+                # record
+            raise
+        self.db.commit()
+        return result
 
     def _act(self, notices, dead):  # pragma: no cover - the form
         raise NotImplementedError

@@ -155,6 +155,40 @@ class WakeDisposalPostgresTests(unittest.TestCase):
         self.assertEqual(result.disposed, [])
         self.assertEqual(self._row(wake), (None, ""))
 
+    def test_a_cycle_that_disposes_nothing_leaves_no_transaction(self):
+        # The standing holder's specimen (GR #2210, the
+        # second diagnosis): a cycle whose every ground
+        # still stands disposes nothing — and must
+        # leave the acting connection with no
+        # transaction open. The form this cures read
+        # the whole layer and held the read's
+        # transaction, share locks and all, across the
+        # consumer's wait for the next wake — the
+        # session the schema adoption waited behind
+        # past every bound. The cycle here runs the
+        # framework's own path (a real notice, gathered
+        # and run), not the bare act.
+        import psycopg
+        from psycopg.pq import TransactionStatus
+
+        card = self._issue(190)
+        self._label(card, "priority:high")
+        self.consumer.listen()
+        self._wake(
+            domainwake.KIND_BLOCKER_CARD, "card entered",
+            issue_id=card,
+            refs={"surface": "github issues labeled",
+                  "entered_by": ["priority:high"]})
+        gathered = self.consumer.poll(timeout=5.0)
+        self.assertTrue(gathered)
+        result = self.consumer.run_pending()
+        self.assertIsNotNone(result)
+        self.assertEqual(result.disposed, [])
+        self.assertEqual(result.standing, 1)
+        self.assertEqual(
+            self.db.info.transaction_status,
+            TransactionStatus.IDLE)
+
     def test_a_label_entry_left_the_class_disposes(self):
         card = self._issue(103)
         self._label(card, "priority:medium")

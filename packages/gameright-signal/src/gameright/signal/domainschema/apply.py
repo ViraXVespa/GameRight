@@ -240,6 +240,29 @@ _APPLY_UNLOCK = (
 )
 
 
+#: The apply's lock-wait bound (GR #2210, the second
+#: diagnosis): every lock wait the apply stands in —
+#: the advisory lock's acquisition first — is bounded
+#: at a minute, set on the session at the apply's
+#: opening and restored at its close. A wait past the
+#: bound names a standing holder, not a slow
+#: statement: the statement aborts, the apply fails
+#: in the driver's plain words, and the deployment's
+#: next cycle retries. The bound is also the stranded
+#: backend's cure: a backend whose client died
+#: mid-wait — the deployment's timeout kills the
+#: command, and a backend in the lock manager never
+#: polls its socket to learn it — wakes at the bound,
+#: fails to deliver its error, and exits, releasing
+#: the advisory lock instead of holding it past its
+#: own death (the form that froze the live layer
+#: behind a dead apply, its successor applies queued
+#: behind it at the lock, executing nothing).
+_LOCK_WAIT_BOUND = "SET lock_timeout = '60s'"
+
+_LOCK_WAIT_RESTORE = "SET lock_timeout = '0'"
+
+
 #: The standing record's write (GR #2048): the
 #: apply's last act in its own transaction — the
 #: fingerprint and count of the statements just
@@ -342,7 +365,12 @@ def apply_schema(db) -> dict:
     record's write closes the apply in its own
     transaction — so the record can only ever name
     a schema that stands whole, exactly as the
-    one-transaction form it replaces guaranteed,
+    one-transaction form it replaces guaranteed.
+    Every lock wait the apply stands in is bounded
+    (``_LOCK_WAIT_BOUND``): a standing holder fails
+    the apply inside a minute, in plain words,
+    instead of holding it — and the layer behind
+    its pending requests — for the holder's life,
     while a failure leaves the acts before it
     standing and the record at the older form, the
     gap the schema-unadopted condition exists to
@@ -357,6 +385,8 @@ def apply_schema(db) -> dict:
     executed = 0
     skipped = 0
     try:
+        db.execute(_LOCK_WAIT_BOUND)
+        db.commit()
         db.execute(_APPLY_LOCK)
         db.commit()
         try:
@@ -398,3 +428,12 @@ def apply_schema(db) -> dict:
             pass  # a lost connection has nothing to roll
             # back; the original failure is the record
         raise
+    finally:
+        try:
+            db.execute(_LOCK_WAIT_RESTORE)
+            db.commit()
+        except Exception:
+            pass  # the caller's setting stands unrestored
+            # only where the connection itself is gone;
+            # the session that carries it is over either
+            # way
