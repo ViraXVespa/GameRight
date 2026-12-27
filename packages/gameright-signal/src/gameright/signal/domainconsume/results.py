@@ -105,6 +105,35 @@ class CourseResult:
 
 
 @dataclass
+class ObservedDisposal:
+    """One wake the disposal cycle ended no-act on
+    its observed ground (GR #2179): the row, its
+    kind, its subject, and the passed ground stated
+    as its reason."""
+
+    wake_id: int
+    kind: str
+    subject: str
+    reason: str
+
+
+@dataclass
+class DisposalResult:
+    """One disposal cycle's record (GR #2179): the
+    wakes ended on their observed grounds, the rows
+    a consuming act ended between the cycle's read
+    and its write (their records stand as that act
+    ended them), the rows left standing on grounds
+    that have not passed, and the wake's dead
+    letters."""
+
+    disposed: list = field(default_factory=list)
+    already_ended: int = 0
+    standing: int = 0
+    dead_letters: list = field(default_factory=list)
+
+
+@dataclass
 class WiringResult:
     """One wiring pass's record: the conditions that
     fired (their trigger names), and the firings that
