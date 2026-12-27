@@ -1,5 +1,5 @@
 from __future__ import annotations
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, stand_down
 from .standup import _cmd
 
 
@@ -14,7 +14,7 @@ def _register_5(registry: Registry) -> None:
             Arg("job", required=True, help="The job id to wait on."),
             Arg("timeout", type="float", help="The wait's bound in seconds (default: no bound)."),
             Arg("tail", type="int", default=0, help="Lines of the job's log to print at the end (default 0)."),
-        ),
+        ), access="read",
     ))
     registry.register(_cmd(
         "queue-run",
@@ -25,6 +25,8 @@ def _register_5(registry: Registry) -> None:
             Arg("resource", required=True, help="The resource entry's name."),
             Arg("serve", kind="flag", help="Keep passing until interrupted."),
             Arg("interval", type="float", default=2.0, help="Seconds between passes under --serve (default 2)."),
-        ),
+        ), access="write", posture=stand_down(
+        "The signal queue-run surface", "its runner's admissions and job starts"
+    ),
     ))
 

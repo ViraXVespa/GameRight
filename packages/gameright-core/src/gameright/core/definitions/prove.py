@@ -17,5 +17,6 @@ def register_prove(registry: Registry) -> None:
                     help="Tree whose carried deps.toml is judged with the toolsets' manifests (default: the tree the working directory stands in, found by walking up for the nearest deps.toml).",
                 ),
             ),
+            access="read",
         )
     )

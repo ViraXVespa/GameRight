@@ -1,7 +1,7 @@
 """Core's setup command definitions, from ``setup consolidate`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, stand_down
 
 
 def register_setup_consolidate(registry: Registry) -> None:
@@ -22,5 +22,9 @@ def register_setup_consolidate(registry: Registry) -> None:
                     help="Commit the act's outputs under the tool identity and verify the committed tree. The tree must stand clean before the act and on a branch: the commit carries exactly the act's outputs, so standing changes are refused in plain words rather than swept in, and a detached head is refused rather than committed onto. Without the flag the outputs stand in the working tree, uncommitted.",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The consolidation surface", "its stamps, renders and commit"
+    ),
         )
     )

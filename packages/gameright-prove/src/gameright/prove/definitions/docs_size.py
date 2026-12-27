@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, NO_SAVE, SAVE_FORM, read_form, value
 
 from gameright.core.definitions import register_about
 
@@ -34,5 +34,7 @@ def register_docs_size(registry: Registry) -> None:
                 Arg("min-chars", type="int", default=60, help="--dupes: minimum normalized sentence length to compare (default 60)."),
                 Arg("allow", help="--dupes: allow file naming the confessed repeats (default design/doc-dupes-allow.json)."),
             ),
+            access=lambda a: bool(value(a, "save_baseline")),
+            posture=read_form(NO_SAVE, SAVE_FORM, specimens=({"save_baseline": "b.json"}, {})),
         )
     )

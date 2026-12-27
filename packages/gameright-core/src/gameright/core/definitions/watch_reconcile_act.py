@@ -1,7 +1,7 @@
 """Core's watch command definitions, from ``watch reconcile-act`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, STAND_DOWN, handler_wired, stand_down
 
 
 def register_watch_reconcile_act(registry: Registry) -> None:
@@ -19,6 +19,8 @@ def register_watch_reconcile_act(registry: Registry) -> None:
                 Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
                 Arg("sink", help="The event sink file to append the act's events to (JSON lines)."),
             ),
+            access="write",
+            posture=handler_wired(STAND_DOWN),
         )
     )
     registry.register(
@@ -34,6 +36,8 @@ def register_watch_reconcile_act(registry: Registry) -> None:
                 Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
                 Arg("sink", help="The event sink file to append the course's events to (JSON lines)."),
             ),
+            access="write",
+            posture=handler_wired(STAND_DOWN),
         )
     )
     registry.register(
@@ -50,6 +54,8 @@ def register_watch_reconcile_act(registry: Registry) -> None:
                 Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
                 Arg("sink", help="The event sink file to append the fired transition to (JSON lines)."),
             ),
+            access="write",
+            posture=handler_wired(STAND_DOWN),
         )
     )
 
@@ -67,5 +73,9 @@ def register_watch_land(registry: Registry) -> None:
                 Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
                 Arg("sink", help="The event sink file to append the act's events to (JSON lines)."),
             ),
+            access="write",
+            posture=stand_down(
+        "The watch land surface", "its landing and watch-state writes"
+    ),
         )
     )

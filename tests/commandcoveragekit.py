@@ -36,56 +36,13 @@ GUARD_FILES = {
 #: command's handler is in every case a thin adapter from argv to
 #: the named surface, and its registration is pinned by the guard
 #: named in the map. A reason is a claim a reader can check in the
-#: named file — keep it that way when adding one.
+#: named file — keep it that way when adding one. The reasons ride
+#: on the command definitions themselves (``Command.coverage_reason``,
+#: issue #2237); this map composes them from the registry at load.
 NAMED_REASONS: dict[str, str] = {
-    "look facade": (
-        "gameright-godot's test_look.py tests the facade survey directly "
-        "(test_facade_cluster_collects_folder_and_loose_helpers and the "
-        "scenes/inventory tests around it). The handler adapts argv to "
-        "that survey."
-    ),
-    "look scripts": (
-        "gameright-godot's test_look.py tests the scripts inventory "
-        "directly (test_inventory_lists_funcs_largest_first, "
-        "test_gd_funcs_sizes). The handler adapts argv to that inventory."
-    ),
-    "look stat": (
-        "gameright-look's test_look.py tests the stat reading directly "
-        "(test_stat_reports_shape_without_a_body). The handler adapts "
-        "argv to that reading."
-    ),
-    "prove build": (
-        "gameright-godot's test_gates_*.py files drive build_gate directly, "
-        "including the relative-root case "
-        "(test_build_relative_root_passes). build_cmd adapts argv to "
-        "build_gate."
-    ),
-    "prove extract": (
-        "gameright-godot's test_extract_*.py files drive the extract engine "
-        "(extract.run) and its gate (extract_check) over fixture trees, "
-        "refusals included. extract_cmd adapts argv to that engine."
-    ),
-    "prove gd-load": (
-        "gameright-godot's test_gates_*.py files drive gd_load directly — "
-        "good, broken, all-files, and changed cases "
-        "(test_gd_load_good_and_broken, test_gd_load_all_and_changed). "
-        "gd_load_cmd adapts argv to gd_load."
-    ),
-    "prove selftests": (
-        "Discovery and verdict classification are unit-tested in "
-        "gameright-prove's test_prove.py (SelftestsTests, including the "
-        "malformed-output refusal), and the generated CI workflow's "
-        "prove-prove run composes selftests over this tree on every PR. "
-        "The handler adapts argv to the runner."
-    ),
-    "prove word-ban": (
-        "gameright-prove's test_wordban.py tests the census directly "
-        "(test_clean_tree_passes, test_planted_specimen_in_judged_text_fails, "
-        "test_hit_names_never_carry_the_string, "
-        "test_reported_ground_is_censused_not_failed, "
-        "test_excluded_ground_is_never_read). word_ban_cmd adapts argv "
-        "to that census."
-    ),
+    command.id: command.coverage_reason
+    for command in load_registry().commands()
+    if command.coverage_reason
 }
 
 

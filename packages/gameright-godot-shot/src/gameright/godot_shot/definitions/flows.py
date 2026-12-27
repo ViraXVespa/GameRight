@@ -11,6 +11,7 @@ def _register_flows(registry: Registry) -> None:
             help="Survey the shot flows in a tree: one line per flow, no pictures taken.",
             handler="gameright.godot_shot.flows:flows",
             args=(shot_root_arg,),
+            access="read",
         )
     )
 
@@ -28,6 +29,7 @@ def _register_gaps(registry: Registry) -> None:
                 Arg("changed", help="Also list states that are new since this git ref (e.g. origin/main); an uncovered new state fails."),
                 Arg("advisory", kind="flag", help="Report failures as INFO instead of failing."),
             ),
+            access="read",
         )
     )
 
@@ -40,5 +42,6 @@ def _register_bake_check(registry: Registry) -> None:
             help="Committed bake PNGs vs the stamps in their light sources (the game crashes on a mismatch); the pairs are the tree's declaration in tools/data/bakes.json.",
             handler="gameright.godot_shot.flows:bake_check",
             args=(shot_root_arg,),
+            access="read",
         )
     )

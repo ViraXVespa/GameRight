@@ -1,7 +1,7 @@
 """Core's status command definitions, from ``status pr-verify`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, stand_down
 
 
 def register_status_pr_verify(registry: Registry) -> None:
@@ -41,6 +41,7 @@ def register_status_pr_verify(registry: Registry) -> None:
                     help="The closing issue number the serve form names, judged only for a landing.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -60,6 +61,7 @@ def register_status_pr_verify(registry: Registry) -> None:
                     help="The repo (OWNER/REPO) a bare --pr number belongs to. A --pr in OWNER/REPO#NNN form names its own repo and wins.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -94,5 +96,9 @@ def register_status_pr_verify(registry: Registry) -> None:
                     help="The record file's format config (TOML): heading and index_line templates naming {date} and {title} (either also {timestamp}), and at most one of index_file / index_heading. No config stands on the stated defaults.",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The record-append surface", "its append to the record file"
+    ),
         )
     )

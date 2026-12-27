@@ -8,7 +8,7 @@ docs/prove.md)."""
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, stand_down
 
 root_arg = Arg("root", help="Tree to look in (default: the working directory's project tree).")
 
@@ -25,5 +25,9 @@ def register_capture(registry: Registry) -> None:
             Arg("wait", type="int", default=1000, help="Milliseconds to let each page settle after its load before its capture (default: 1000)."),
             root_arg,
         ),
+        access="write",
+        posture=stand_down(
+        "The capture-review-media surface", "its capture writes"
+    ),
         )
     )

@@ -15,6 +15,7 @@ def _register_gdformat(registry: Registry) -> None:
                 Arg("limit", type="int", default=24, help="Max finding rows printed; the counts always cover all (default 24)."),
                 Arg("timeout", type="int", default=120, help="Seconds allowed for the gdformat run (default 120)."),
             ),
+            access="read",
         )
     )
 
@@ -29,5 +30,6 @@ def _register_gdformat(registry: Registry) -> None:
                 Arg("limit", type="int", default=24, help="Max finding rows printed; the counts always cover all (default 24)."),
                 Arg("timeout", type="int", default=120, help="Seconds allowed for the gdlint run (default 120)."),
             ),
+            access="read",
         )
     )

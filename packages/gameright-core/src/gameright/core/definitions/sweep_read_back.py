@@ -15,6 +15,7 @@ def register_sweep_read_back(registry: Registry) -> None:
                 Arg("surface", help="The published surface to verify: a file path, or an http(s) URL."),
                 Arg("intended", help="The intended text: the staging copy the edit was made from."),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -27,5 +28,6 @@ def register_sweep_read_back(registry: Registry) -> None:
                 Arg("terms", help="The retired-terms list: one term per line, verbatim."),
                 Arg("surface", many=True, help="A surface to sweep: a file path, or an http(s) URL. Repeatable."),
             ),
+            access="read",
         )
     )

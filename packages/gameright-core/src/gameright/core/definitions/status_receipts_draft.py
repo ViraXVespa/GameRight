@@ -26,6 +26,7 @@ def register_status_receipts_draft(registry: Registry) -> None:
                     help="The window's closing instant (ISO, inclusive; default: the run's instant).",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -48,6 +49,7 @@ def register_status_receipts_draft(registry: Registry) -> None:
                     help="The approval-gates registry to verify, named directly: overrides the configured gates: path and the gates.md default, and the config is not loaded at all.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -79,6 +81,7 @@ def register_status_receipts_draft(registry: Registry) -> None:
                     help="One stated scope term of the act (repeatable): matched exactly — case-folded, whitespace squeezed — against each gate's Scope field terms. At least one term is required; an act stating no terms cannot be checked.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -98,6 +101,7 @@ def register_status_receipts_draft(registry: Registry) -> None:
                     help="The filing's claimed figures, one per line as '<name> = <figure>' (or '<file> :: <name> = <figure>' naming the figure in one source): each is printed beside the extracted figure it names, and disagreements are flagged. Without it, the run prints the extracted figures alone.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -116,5 +120,6 @@ def register_status_receipts_draft(registry: Registry) -> None:
                     help="The decision document the claims were drawn from: named in the run's provenance, not itself read for claims.",
                 ),
             ),
+            access="read",
         )
     )

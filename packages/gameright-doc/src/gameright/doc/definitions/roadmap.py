@@ -8,7 +8,7 @@ imported by core."""
 from __future__ import annotations
 
 from gameright.core.definitions import register_about
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, STAND_DOWN, flag, handler_wired, value
 
 from .. import roadmap_labels
 
@@ -56,5 +56,11 @@ def register_roadmap(registry: Registry) -> None:
                 Arg("by", help="A group's display-only target date, YYYY-MM-DD (pillar/milestone, no --title; empty clears it)."),
                 Arg("want", help="The item's want text (add/set; empty clears it on set)."),
             ),
+            access=lambda a: value(a, "action")
+    in ("init", "pillar", "milestone", "add", "set", "render")
+    or (value(a, "action") == "sync" and not flag(a, "dry_run"))
+    or (value(a, "action") == "milestones" and not flag(a, "dry_run"))
+    or (value(a, "action") == "diagnose" and flag(a, "fix")),
+            posture=handler_wired(STAND_DOWN),
         )
     )

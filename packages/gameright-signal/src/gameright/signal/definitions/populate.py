@@ -1,5 +1,5 @@
 from __future__ import annotations
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, stand_down
 from .standup import _cmd
 
 
@@ -15,7 +15,9 @@ def _register_1(registry: Registry) -> None:
             Arg("close", kind="flag", help="Close the entry by hand instead of answering it: an answer-shaped write, never a silent end."),
             Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
             Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
-        ),
+        ), access="write", posture=stand_down(
+        "The signal relay-answer surface", "its answer write to the entry's row"
+    ),
     ))
     registry.register(_cmd(
         "assignment-record",
@@ -26,7 +28,7 @@ def _register_1(registry: Registry) -> None:
             Arg("limit", type="int", default=50, help="Max rows of each half to print, newest first (default 50)."),
             Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
             Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
-        ),
+        ), access="read",
     ))
     registry.register(_cmd(
         "serve",
@@ -38,7 +40,9 @@ def _register_1(registry: Registry) -> None:
             Arg("webhook-secret", help="GitHub webhook secret (without --deployment)."),
             Arg("port", type="int", default=8790, help="Endpoint port (default 8790)."),
             Arg("host", help="Endpoint host (default 127.0.0.1)."),
-        ),
+        ), access="write", posture=stand_down(
+        "The signal serve surface", "its server writes"
+    ),
     ))
     registry.register(_cmd(
         "publish",
@@ -58,5 +62,7 @@ def _register_1(registry: Registry) -> None:
             Arg("ingress", help="Ingress name the event carries (default: cli)."),
             Arg("url", help="Deployment endpoint base URL (with --token)."),
             Arg("token", help="The deployment's one publish token (with --url). Surfaces share it and name themselves with --desk and --worker."),
-        ),
+        ), access="write", posture=stand_down(
+        "The signal publish surface", "its event publish to the deployment's endpoint"
+    ),
     ))

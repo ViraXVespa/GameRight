@@ -1,7 +1,7 @@
 """Core's status command definitions, from ``status claims-check`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, STAND_DOWN, handler_wired
 
 
 def register_status_claims_check(registry: Registry) -> None:
@@ -26,6 +26,7 @@ def register_status_claims_check(registry: Registry) -> None:
                     help="Watch this repo (owner/name) instead of the configured pool; repeatable.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -70,6 +71,8 @@ def register_status_claims_check(registry: Registry) -> None:
                     help="Perform the release act instead: post the /release block ending the named agent's hold, and reconcile the claimed label on the verification re-read.",
                 ),
             ),
+            access="write",
+            posture=handler_wired(STAND_DOWN),
         )
     )
     registry.register(
@@ -93,6 +96,8 @@ def register_status_claims_check(registry: Registry) -> None:
                     help="Print what the sweep would do and change nothing: no comments, no labels.",
                 ),
             ),
+            access="write",
+            posture=handler_wired(STAND_DOWN),
         )
     )
     registry.register(
@@ -111,6 +116,8 @@ def register_status_claims_check(registry: Registry) -> None:
                     help="The tree the sweep's settings and the status config stand in: .github/claims-sweep.yml and design/status.yaml under it (default: the working directory's tree).",
                 ),
             ),
+            access="write",
+            posture=handler_wired(STAND_DOWN),
         )
     )
     registry.register(
@@ -134,6 +141,8 @@ def register_status_claims_check(registry: Registry) -> None:
                     help="Print what the sorter would do and change nothing: no comments, no labels.",
                 ),
             ),
+            access="write",
+            posture=handler_wired(STAND_DOWN),
         )
     )
     registry.register(
@@ -152,5 +161,7 @@ def register_status_claims_check(registry: Registry) -> None:
                     help="The tree the sorter's settings stand in: .github/issue-sort.yml under it (default: the working directory's tree).",
                 ),
             ),
+            access="write",
+            posture=handler_wired(STAND_DOWN),
         )
     )

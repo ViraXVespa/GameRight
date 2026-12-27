@@ -26,6 +26,7 @@ def register_status_bullets_gather(registry: Registry) -> None:
                     help="Gather for this repo (owner/name) instead of the configured pool; repeatable.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -49,6 +50,7 @@ def register_status_bullets_gather(registry: Registry) -> None:
                     help="Watch this repo (owner/name) instead of the configured pool; repeatable.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -67,6 +69,7 @@ def register_status_bullets_gather(registry: Registry) -> None:
                     help="The watching tree: holds design/status.yaml (default: the project tree the working directory is in). Used for file citations when the entry does not stand in a dispatch.d store.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -93,6 +96,7 @@ def register_status_bullets_gather(registry: Registry) -> None:
                     help="The approval-gates registry the gates half compares against, named directly: overrides the configured gates: path and the gates.md default.",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -116,5 +120,6 @@ def register_status_bullets_gather(registry: Registry) -> None:
                     help="A claims source to verify, named directly (a receipts batch, the checkpoint, any file carrying claims); repeatable. Overrides the configured claims: list, and the config is not loaded at all.",
                 ),
             ),
+            access="read",
         )
     )

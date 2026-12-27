@@ -8,7 +8,7 @@ imported by core."""
 from __future__ import annotations
 
 from gameright.core.definitions import register_about
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, ACTION_DRY_FORM, DRY, flag, read_form, value
 
 from .. import roadmap_labels
 
@@ -46,6 +46,9 @@ def register_task_tunable(registry: Registry) -> None:
                 Arg("changelog", help="With done: a markdown file to append the '- Finished task ...' bullet to."),
                 Arg("dry-run", kind="flag", help="Report what would change; write nothing (new/update/done/index)."),
             ),
+            access=lambda a: value(a, "action") in ("new", "update", "done", "index")
+    and not flag(a, "dry_run"),
+            posture=read_form(DRY, ACTION_DRY_FORM, specimens=({"action": "new"}, {"action": "list"})),
         )
     )
 
@@ -73,5 +76,8 @@ def register_task_tunable(registry: Registry) -> None:
                 Arg("step", help="Range step, optional (range)."),
                 Arg("dry-run", kind="flag", help="Report what would change; write nothing (set/add/range)."),
             ),
+            access=lambda a: value(a, "action") in ("set", "add")
+    and not flag(a, "dry_run"),
+            posture=read_form(DRY, ACTION_DRY_FORM, specimens=({"action": "set"}, {"action": "get"})),
         )
     )

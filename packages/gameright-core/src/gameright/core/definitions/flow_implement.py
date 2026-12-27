@@ -1,7 +1,7 @@
 """Core's flow command definitions, from ``flow implement`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, stand_down
 
 
 def register_flow_implement(registry: Registry) -> None:
@@ -41,6 +41,10 @@ def register_flow_implement(registry: Registry) -> None:
                     help="The diff file the agent session produced, deposited as the run's diff artefact and validated against the step's contract (present at the contracted path, non-empty).",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The flow implement surface", "its step execution"
+    ),
         )
     )
     registry.register(
@@ -81,6 +85,10 @@ def register_flow_implement(registry: Registry) -> None:
                     help="Seconds allowed per prove case (default 120).",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The flow prove surface", "its step execution and verdict records"
+    ),
         )
     )
     registry.register(
@@ -115,5 +123,9 @@ def register_flow_implement(registry: Registry) -> None:
                     help="The review file the reviewer session produced: deposited at the contracted path (flow-runs/<id>/review.md) and read under the verdict grammar — APPROVE on the first line, or a patch.",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The flow review surface", "its step execution and run record"
+    ),
         )
     )

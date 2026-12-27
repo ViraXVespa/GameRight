@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, DRY, DRY_FORM, flag, read_form
 
 from gameright.core.definitions import register_about
 
@@ -25,6 +25,7 @@ def register_reports(registry: Registry) -> None:
                 Arg("timeout", type="int", default=120, help="Seconds allowed per selftest when selftests are selected (default 120)."),
                 Arg("gates", kind="flag", help="Also run the Godot-runtime gate gd-load over the changed scripts."),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -38,6 +39,7 @@ def register_reports(registry: Registry) -> None:
                 Arg("job", help="Stamp this job id (from the tree's constitution table) into the emitted skeleton."),
                 Arg("check", help="Validate the filled report at this path instead of emitting the skeleton."),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -50,5 +52,7 @@ def register_reports(registry: Registry) -> None:
                 prove_root,
                 Arg("dry-run", kind="flag", help="Measure and report, but record nothing: the wake state in design/bot-status.json does not move."),
             ),
+            access=lambda a: not flag(a, "dry_run"),
+            posture=read_form(DRY, DRY_FORM, specimens=({}, {"dry_run": True})),
         )
     )

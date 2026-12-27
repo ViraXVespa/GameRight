@@ -1,5 +1,5 @@
 from __future__ import annotations
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, flag, read_form
 from .standup import _cmd
 
 
@@ -11,7 +11,7 @@ def _register_3(registry: Registry) -> None:
         args=(
             Arg("repos", help="Comma-separated watched repos, e.g. owner/repo,owner/repo (without --deployment)."),
             Arg("deployment", help="Deployment directory: the watched repos are its config's own."),
-        ),
+        ), access="read",
     ))
     registry.register(_cmd(
         "board-reconcile",
@@ -21,5 +21,6 @@ def _register_3(registry: Registry) -> None:
             Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo."),
             Arg("grace-hours", type="float", help="The untriaged-filing grace window in hours (default 24)."),
             Arg("apply", kind="flag", help="Act the plan: remove the discharged blocked labels, record the acts, post the flags. Without it the run only reports."),
-        ),
+        ), access=lambda a: flag(a, "apply"), posture=read_form(
+        (("apply", False),), "the reconcile read, unapplied", specimens=({"apply": True}, {})),
     ))
