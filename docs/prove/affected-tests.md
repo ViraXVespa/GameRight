@@ -147,9 +147,12 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
   in exactly one shard) and runs the shards through the
   same per-suite runner, so the suite's wall is its slowest
   shard's, not its serial mass. The board's aggregated step
-  launches a sharded suite before its serial loop and
-  replays its output in derived order through the same
-  dedupe and summary machinery; the local `--run` deals a
+  launches every suite as a concurrent lane — a sharded
+  suite through its shards, the rest whole — and replays
+  each lane's output in derived order through the same
+  dedupe and summary machinery (issue #2173; the serial
+  loop the unsharded suites once paid one at a time is
+  dealt); the local `--run` deals a
   sharded group through the same partition. The weights
   table is re-earned from a timing run
   (`suiteshard --emit-weights`, shares of the suite's
