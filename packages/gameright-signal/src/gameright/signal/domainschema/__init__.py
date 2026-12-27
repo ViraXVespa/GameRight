@@ -190,6 +190,37 @@ condition reads: code carrying one fingerprint
 standing deployed against a database whose last
 adoption was an older form is pictured, not
 discovered by traffic.
+
+The adoption's apply is re-formed (GR #2210) after
+its first standing failure: an adoption whose
+statements changed the standing-conditions
+composition timed out on every cycle of the
+deployment's bound, because the apply re-stated
+every statement in one transaction — each ALTER,
+trigger pair, and view replacement taking its
+relation's exclusive lock whether or not anything
+had changed — and one standing open transaction
+anywhere in the set (a consumer whose cycle holds
+its transaction across long work, the species
+GR #2134's finding named) stalled the whole apply
+for the holder's remaining life. The apply is now
+a diff, in the read layer's act form (GR #1889):
+the standing record is read first, and where it
+already names the build's fingerprint the apply
+stands down having taken no lock on any domain
+relation; where it does not, each statement whose
+object already stands is skipped on a catalog
+probe that takes no domain lock, each statement
+that runs commits before the next begins, and the
+record's write still closes the apply, so the
+record names only a schema that stands whole. The
+apply's lock is session-scoped, spanning the
+apply's whole duration as the transaction-scoped
+form spanned the one transaction it rode. The
+read layer's apply carries the same form (its own
+standing record, its views replaced only where
+their deparsed definitions differ), stated in
+domainread's own record.
 """
 from __future__ import annotations
 from .apply import (
