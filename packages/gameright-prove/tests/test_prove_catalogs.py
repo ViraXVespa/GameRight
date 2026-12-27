@@ -87,9 +87,9 @@ class CatalogsTests(unittest.TestCase):
             found.lines,
         )
 
-    def test_absent_jobs_index_is_a_merge_render_note(self):
-        # GR #2027: the index renders at the merge, so its
-        # absence in a change is a note naming the merge act
+    def test_absent_jobs_index_is_a_publish_render_note(self):
+        # GR #2027: the index renders at the publish, so its
+        # absence in a change is a note naming the publish act
         # — never a failure, and never a per-command cascade.
         (self.root / "generated" / generate.JOBS_FILE).unlink()
         found = catalogs_check(self.root, self.registry)
@@ -98,7 +98,7 @@ class CatalogsTests(unittest.TestCase):
             line for line in found.lines if "jobs index is absent" in line
         ]
         self.assertEqual(len(absent), 1, found.lines)
-        self.assertIn("renders it at the merge", absent[0])
+        self.assertIn("the publish act renders it at the publish", absent[0])
         self.assertFalse(
             any("carries no row" in line for line in found.lines),
             found.lines,
@@ -110,7 +110,7 @@ class CatalogsTests(unittest.TestCase):
 
     def test_row_naming_no_command_notes_the_index(self):
         # The index's disagreement with the registry is the
-        # merge act's read-back to settle, so it stands as a
+        # publish act's read-back to settle, so it stands as a
         # note; the failure that stands here is the authored
         # one — the bogus row's own backticked reference names
         # no registered command, and the reference scan reads
@@ -125,7 +125,7 @@ class CatalogsTests(unittest.TestCase):
         self.assertEqual(found.status, "FAIL", found.lines)
         self.assertTrue(
             any("disagrees with the registry" in line
-                and "renders at the merge" in line
+                and "renders at the publish" in line
                 for line in found.lines),
             found.lines,
         )
@@ -139,7 +139,7 @@ class CatalogsTests(unittest.TestCase):
             found.lines,
         )
 
-    def test_command_with_no_index_row_is_a_merge_render_note(self):
+    def test_command_with_no_index_row_is_a_publish_render_note(self):
         path = self.root / "generated" / generate.JOBS_FILE
         kept = "\n".join(
             line for line in path.read_text(encoding="utf-8").splitlines()
@@ -150,7 +150,7 @@ class CatalogsTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertTrue(
             any("disagrees with the registry" in line
-                and "renders at the merge" in line
+                and "renders at the publish" in line
                 for line in found.lines),
             found.lines,
         )

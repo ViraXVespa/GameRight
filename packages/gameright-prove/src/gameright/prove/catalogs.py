@@ -70,16 +70,15 @@ def _changelog_current(text: str) -> str:
 def _regen_note(name: str) -> str:
     """The regeneration note a stale generated surface earns
     (#732): the surface is derived content, so its freshness
-    is the landing regeneration's office — the note names the
+    is the publish render's office — the note names the
     surface and states plainly that no regeneration is owed
     in the change being judged. The staleness is read against
-    the registry this check runs on; the landing regeneration
+    the registry this check runs on; the publish render
     renders from the landed tree's own code, which is the
     read that settles it."""
     return (
         f"generated/{name} is stale against the registry this "
-        "check runs on — derived content: the landing "
-        "regeneration (the auto-render, the reconcile act) "
+        "check runs on — derived content: the publish render "
         "regenerates it from the landed tree's own code, so "
         "no regeneration is owed in this change"
     )
