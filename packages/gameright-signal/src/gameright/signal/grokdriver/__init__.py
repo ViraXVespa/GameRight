@@ -86,8 +86,13 @@ builds the surface's Adapter from the same app as every
 surface. The app's half consumes the driver's own raw
 records; it introduces no second read of the store, and
 the Monitor's observation over the read half stands
-unchanged. The surface carries the ingestion half only:
-no realization driver stands for it yet.
+unchanged. The factory carries the ingestion half
+only. The desk's egress is not a realization driver
+on this factory: the main session is woken by
+PostgreSQL NOTIFY on the domain channel
+(``grokdriver.egress``, GR #2256), re-reads the
+undelivered deliveries for the desk, and dispatches
+a subagent for each.
 """
 from __future__ import annotations
 from .driver import (

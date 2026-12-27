@@ -16,10 +16,13 @@ ingestible -> Surface Processes NOTIFY — and the
 made-ingestible step is the swappable drivers. As
 designed, that store was the journal; the ingestion half
 now stands on the domain layer (the Monitor's landing,
-GR #1957, stated in the Surface Monitor piece), and the
-realization half has no domain form — it stands as the
-journal layer's module, its notices riding the domain
-layer's own relay and deliveries.
+GR #1957, stated in the Surface Monitor piece). The
+journal-era realization module is that generation's
+outbound half. A desk's egress in this generation is a
+consumer woken by PostgreSQL NOTIFY (the consumption
+piece, GR #1768): the notice wakes a re-read of the
+standing outbox, and the desk's main session acts.
+Grok Build's egress is that consumer (GR #2256).
 
 `surfaceadapter` is that app: one process per surface, its
 governing logics — the wake's shape (filesystem events as
@@ -58,8 +61,9 @@ Monitor's Grok driver standing under the same interface,
 its records made ingestible in the same form and its
 factory registered beside Muse's, so the app reads the
 Grok store under the same wake as it reads Muse's
-standing store; it carries the ingestion half only, no
-realization driver standing for the surface yet. The
+standing store. The factory carries the ingestion half
+only. The desk's egress is the NOTIFY consumer, not a
+realization driver on the factory (GR #2256). The
 process form stands as `gameright signal adapter` (one
 cycle), and the module's `main` with `--interval` stands
 as the per-surface process; the Monitor's standing

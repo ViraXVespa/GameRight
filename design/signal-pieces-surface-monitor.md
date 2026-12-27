@@ -204,10 +204,13 @@ Read when: signal — The pieces: the Surface Monitor
   GR #1723 settled — the watchdog package's filesystem
   events as the accelerator, the kept cursor as the
   truth, a slow backstop cycle behind both, the first
-  cycle a silent baseline; the Grok driver's domain
-  form is GR #1955's piece, riding the same sink. The
-  realization half of the journal-era Adapter
-  (surfacerealizer) has no domain form in this build:
-  notices ride the domain layer's own relay and
-  deliveries, and the module stands as the journal
-  layer's, beside the drivers' journal forms.
+  cycle a silent baseline. The Grok driver's domain
+  form is ``build_grok_monitor`` (GR #2256), riding
+  the same sink. The desk is one main session, the
+  author's contact. The Monitor observes the
+  subagents that session spawns; a session with no
+  parent is not a worker. Egress is the domain
+  consumer on ``gameright_domain``: a NOTIFY wakes a
+  re-read of the desk's undelivered deliveries, and
+  the main session dispatches a subagent. The
+  journal-era realizer is not that path.
