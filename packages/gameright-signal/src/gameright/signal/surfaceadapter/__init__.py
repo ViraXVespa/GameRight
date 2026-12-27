@@ -39,9 +39,10 @@ Grok Build set (``grokdriver``, GR #1749) stands
 registered beside it, carrying the ingestion half. The
 Monitor's ingestion logic (GR #1724) builds on the
 ingestion driver's shape; the Realizer's response machinery
-(GR #1725) builds on the notice form and stands in
-``surfacerealizer``. This module carries the app and the
-interface both halves stand on.
+(GR #1725) builds on the notice form — its journal-fed
+form stood in ``surfacerealizer``, retired with the
+journal read path (GR #2212). This module carries the
+app and the interface both halves stand on.
 """
 from __future__ import annotations
 from .cli import (

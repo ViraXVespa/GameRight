@@ -118,14 +118,14 @@ class LegFourSpecimenTests(unittest.TestCase):
     def test_a_protocol_answer_from_a_read_op_fails(self):
         outcomes = {
             "status orient": ("contract", ""),
-            "signal tail": (
+            "signal census": (
                 "error",
                 "a read op answered a protocol error -32602: bad arguments",
             ),
         }
         problems = _exercise_problems(outcomes)
         self.assertEqual(len(problems), 1)
-        self.assertIn("signal tail", problems[0])
+        self.assertIn("signal census", problems[0])
 
     def test_an_unrefused_write_op_fails(self):
         outcomes = {
@@ -143,7 +143,7 @@ class LegFourSpecimenTests(unittest.TestCase):
             "status orient": ("contract", ""),
             "signal token": ("params", ""),
             "signal serve": ("refused", ""),
-            "signal tail": ("plain-refusal", "name a deployment ..."),
+            "signal census": ("plain-refusal", "name a deployment ..."),
         }
         self.assertEqual(_exercise_problems(outcomes), [])
 
@@ -156,13 +156,16 @@ class StandingCheckTests(unittest.TestCase):
     design record's census was 82 at authoring, and GR #1926's
     assignment-record op — the design's own no-exception case —
     is the first increment the derived form absorbs. The
-    plain-refusal pin is the journal family standing in the
-    set, not an exact census: which further ops join the set is
-    the caller's environment (an op reading a packaged or
-    discovered configuration — signal queue-resources — refuses
-    where that configuration does not stand), so the set is
-    pinned by its ground, never by a count of one machine's
-    surroundings."""
+    plain-refusal pin is the journal family's absence from the
+    set, not an exact census: the family stood in the set
+    while its commands resolved through the one journal
+    helper, and GR #2212 retired the family and the helper
+    together, so the set stands empty on this install. Which
+    ops join the set is the caller's environment (an op
+    reading a packaged or discovered configuration — signal
+    queue-resources — refuses where that configuration does
+    not stand), so the set is pinned by its ground, never by
+    a count of one machine's surroundings."""
 
     def test_the_check_passes_on_the_standing_registry(self):
         registry = load_registry()
@@ -175,8 +178,9 @@ class StandingCheckTests(unittest.TestCase):
         self.assertEqual(found.fields["ops"], len(scope))
         self.assertEqual(found.fields["roots"], 3)
 
-    def test_the_journal_family_stands_in_the_plain_refusal_set(self):
-        found = mcp_parity_check(load_registry())
+    def test_the_journal_family_stands_nowhere_in_the_plain_refusal_set(self):
+        registry = load_registry()
+        found = mcp_parity_check(registry)
         refused = {
             line.split("\t", 1)[1].split(":", 1)[0]
             for line in found.lines
@@ -189,9 +193,15 @@ class StandingCheckTests(unittest.TestCase):
             "signal merge-regen",
             "signal metrics",
             "signal queue-monitor",
+            "signal staffing",
             "signal tail",
         }
-        self.assertTrue(family <= refused, refused)
+        registered = {c.id for c in registry.commands()}
+        # The family is retired whole (GR #2212): no member
+        # stands in the registry, and none stands in the
+        # plain-refusal set its journal helper once filled.
+        self.assertFalse(family & registered, family & registered)
+        self.assertFalse(family & refused, family & refused)
         self.assertTrue(
             all(op.startswith("signal ") for op in refused), refused
         )

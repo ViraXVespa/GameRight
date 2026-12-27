@@ -17,9 +17,11 @@ def _deployment_config(
     """The deployment.json record setup writes: a domain
     deployment's record, the only form that stands (GR #2037).
     A record carrying a "journal" key instead declares the
-    archived journal form: the serve and the journal commands
-    refuse it in contract form — the deployment does not
-    declare the domain layer, and no journal opens from it."""
+    archived journal form: the serve refuses it in contract
+    form — the deployment does not declare the domain layer,
+    and no journal opens from it (GR #2212: the journal
+    commands themselves are retired; the domain commands are
+    the only read path)."""
     config = {
         # The deployment's database, under its own layer's
         # name (GR #1837): the domain layer's home named as

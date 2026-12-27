@@ -50,7 +50,8 @@ Read when: signal — The pieces: the flag stop, the GPU lane's account and the 
   orchestrator's, and neither half waits on the other
   silently.
 - **The GPU lane's account** (`signal gpu-account`, issue
-  #1330): the productive account of the GPU channel as a
+  #1330 — the command retired with the journal read path,
+  GR #2212, 2026-12-27): the productive account of the GPU channel as a
   computed account over the layer's `gpu.*` movements, read
   over a stated window at a stated moment — who held the
   card and for how long, what completed, and the

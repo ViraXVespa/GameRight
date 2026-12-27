@@ -1,15 +1,16 @@
-"""The journal dispatch (GR #2037): the reference's shape,
-and the refusal.
+"""The reference classifier (GR #2212).
 
 The event journal's stores — SQLite, JSONL, and the journal's
 own Postgres store — stand archived out of the live tree,
-preserved on the archive branch ``archive/journal-stores-2037``.
-The system's one standing store is the domain layer on
-PostgreSQL. What stands here is the dispatch the consumers
-were written against, in its re-formed shape:
-``journal_backend_for`` names the store a reference names,
-and ``open_journal`` refuses every open in contract form,
-naming the archived state and the domain layer's road.
+preserved on the archive branch ``archive/journal-stores-2037``
+(GR #2037), and the journal read path that resolved through
+them stands retired: no journal opens from this package, and
+no command resolves through one. The system's one standing
+store is the domain layer on PostgreSQL, read by the domain
+commands. What stands here is the classifier the domain
+surfaces read references with — ``journal_backend_for`` names
+the store a reference names, and setup and the typed store
+refuse a non-Postgres reference by its verdict.
 
 Publish-endpoint authentication is the ``TokenStore`` in
 ``gameright.signal.tokens``: one bearer <redacted> per agent
@@ -20,7 +21,4 @@ names its agent on every event it publishes — the envelope's
 publisher merely claims.
 """
 from __future__ import annotations
-from .backend import (
-    journal_backend_for,  # noqa: F401
-    open_journal,  # noqa: F401
-)
+from .backend import journal_backend_for  # noqa: F401

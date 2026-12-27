@@ -56,9 +56,12 @@ Verify, all of these:
   the started's lower than the finished's. A domain
   serve names the writes it performed and any unmapped
   type. That answer is the proof the publish landed.
-- `gameright signal tail --deployment ~/signal-deployment`
-  shows the pair. The ingress is the token's agent name.
-  The summary is this desk's line.
+- The serve's state answer (`curl
+  "http://127.0.0.1:8790/state?initial=1"`) shows the pair.
+  The ingress is the token's agent name. The summary is
+  this desk's line. (The journal read path that once
+  carried this read is retired, GR #2212; the domain
+  serve's state is the read-back.)
 - `http://127.0.0.1:8790/` names the desk Grok Build and
   the worker `grok-build-enroll`, in the lines just sent.
   A chain you cannot read back is not enrolled.

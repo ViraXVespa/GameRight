@@ -6,7 +6,7 @@ from gameright.signal.boardstate import (  # noqa: E402
     FLAG_FINDING_NO_DISPOSITION, FLAG_GROUPING_NO_DOOR,
     FLAG_GROUPING_NO_MILESTONE, FLAG_GROUPING_UNDECLARED_DOOR,
     FLAG_SPENT_LINK, FLAG_UNTRIAGED_FILING, FILING_FLAG_FORMS,
-    GROUPING_FLAG_FORMS, JOURNAL_FLAG_FORMS, BlockerRef, BoardIssue,
+    GROUPING_FLAG_FORMS, BlockerRef, BoardIssue,
     DoorReading, acceptance_head, apply_plan, declared_dependents,
     declared_disposition, flag_key, flag_record, named_bars, read_board,
     reconcile_board,
@@ -156,7 +156,7 @@ class DeclarationsTests(unittest.TestCase):
         self.assertEqual(plan.flags, [])
         self.assertEqual([i.number for i in plan.standing], [915])
 
-    def test_the_declarations_forms_are_journal_carried(self):
+    def test_the_declarations_forms_post_on_their_faces(self):
         board = [
             issue(920, labels=("audit",),
                   body="## The finding\n\nA drift.\n\nDependents: #921"
@@ -170,9 +170,10 @@ class DeclarationsTests(unittest.TestCase):
                          [FLAG_DEPENDENTS_UNWIRED,
                           FLAG_FINDING_NO_DISPOSITION])
         lines = apply_plan(plan, hand)
-        self.assertEqual(hand.comments, [])
-        self.assertEqual(
-            sum("carried by the journal" in ln for ln in lines), 2)
+        # Both declarations flags post on the face (GR #2212):
+        # no journal carries them anywhere.
+        self.assertEqual(len(hand.comments), 2)
+        self.assertFalse(any("carried" in ln for ln in lines))
 
 
 if __name__ == "__main__":

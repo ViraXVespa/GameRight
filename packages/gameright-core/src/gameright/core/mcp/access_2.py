@@ -114,21 +114,16 @@ _ACCESS_2: dict[str, object] = {
     "sweep read-back": "read",
     "sweep stale": "read",
     # signal — the movement-signaling module: the reads (about,
-    # tail, census, metrics, handover, gh-access) resolve live or read the
-    # journal and write nothing; setup lays down a deployment,
-    # publish appends to a journal (or posts to an endpoint),
-    # emit appends one record to an emissions file,
-    # serve executes the intake server, staffing persists its
-    # episode state on every evaluation and appends its firing
-    # to the journal, board-reconcile reads the boards and
-    # writes only under --apply (the discharged labels and the
-    # face records), merge-regen reads the journal and writes
-    # only under --apply (the outcome events, and the render
-    # commits it pushes to the target branches), and token
-    # writes when it issues or revokes — list only reads.
+    # census, gh-access) resolve live and write nothing; setup
+    # lays down a deployment, publish posts to a deployment
+    # endpoint, emit appends one record to an emissions file,
+    # serve executes the intake server, board-reconcile reads
+    # the boards and writes only under --apply (the discharged
+    # labels and the face records), and token writes when it
+    # issues or revokes — list only reads.
     "signal about": "read",
-    # adapter appends its cycle's events to the journal and
-    # persists its cursor state beside it.
+    # adapter persists its cursor state beside the surface's
+    # input.
     "signal adapter": "write",
     "signal adopt-schema": "write",
     "signal board-reconcile": lambda a: _flag(a, "apply"),
@@ -136,18 +131,12 @@ _ACCESS_2: dict[str, object] = {
     # PNGs and the set's manifest).
     "signal capture-review": "write",
     "signal census": "read",
-    "signal figcheck": lambda a: _flag(a, "apply"),
     "signal gh-access": "read",
-    "signal gpu-account": "read",
-    "signal queue-monitor": "read",
     "signal queue-resources": "read",
     "signal queue-status": "read",
     "signal queue-wait": "read",
     # queue-run admits and starts jobs; queue-submit writes
-    # the job's record and journals its lifecycle.
+    # the job's record.
     "signal queue-run": "write",
     "signal queue-submit": "write",
-    "signal handover": "read",
-    "signal merge-regen": lambda a: _flag(a, "apply"),
-    "signal metrics": "read",
 }

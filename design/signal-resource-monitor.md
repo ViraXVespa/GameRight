@@ -59,18 +59,16 @@ this system journals its lifecycle as it moves — `resource.job_queued`,
 `resource.job_refused`, ingress `resource-monitor` — instead of
 an outside poller deriving the same movements later. The
 queue's records remain its operational truth (a queue is its
-resource's guard, and a journal outage must never idle the
-resource), so a carriage failure is stamped on the job's
-record and named in the entry's status: visible, never
-silent, never blocking. The monitor's read is the fold over
-those events (`gameright.signal.resourcemonitor`, `gameright
-signal queue-monitor`): each resource's tenant, its waiting,
-its last terminal outcome and its last refusal, composed as
-the prepared view a consumer pulls at start, naming the
-basis it folded. The commands stand in the signal group:
+resource's guard). The journal carriage that once carried
+the lifecycle into a journal — stamped on the job's record
+when it failed — is retired (GR #2212, 2026-12-27), with
+the monitor's fold over the journal's events
+(`gameright.signal.resourcemonitor`, `gameright signal
+queue-monitor`): the queue's reads stand on its own
+records, through `queue-status` and the runner's status
+face. The commands stand in the signal group:
 `queue-resources`, `queue-submit`, `queue-status`, `queue-wait`,
-`queue-run` (one runner pass; `--serve` keeps it standing),
-and `queue-monitor`.
+and `queue-run` (one runner pass; `--serve` keeps it standing).
 
 What this build does not do, named: the standing house
 queues are not cut over — the laptop queue and the heavy-job

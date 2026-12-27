@@ -52,9 +52,9 @@ def run_setup(
     archived with its stores: a stand-up that does not declare
     the domain layer is refused in contract form, before
     anything is laid down, and a standing "journal" record is
-    refused by the serve and the journal commands in the same
-    form. The guided form declares the domain layer itself —
-    it is the guide's one standing form.
+    refused by the serve in the same form. The guided form
+    declares the domain layer itself — it is the guide's one
+    standing form.
 
     The stand-up stands no schema and lands no corpus
     (GR #1834): initialization is the operator's populate act,

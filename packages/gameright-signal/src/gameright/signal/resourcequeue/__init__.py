@@ -8,10 +8,9 @@ GameRight monitor for the resources the signal chain tracks, and
 so they should both be separate config entries in a single
 resoure queue system in GameRight" ("resoure" as transmitted).
 This module is that system. It replaces the built state the
-series supersedes: the GPU queue journaled by an outside poller
+series supersedes: the GPU queue read by an outside poller
 (the queue adapter), the heavy-CPU queue standing in a house
-system writing nothing to the journal — one resource inside the
-system's carriage, the other outside it entirely.
+system of its own — two specimens, one design, adopted here.
 
 The general design is the two house specimens' shared shape
 (the laptop queue, the local heavy-job queue — one design
@@ -46,33 +45,23 @@ already standing twice, adopted here rather than reinvented):
   when it was refused, 2 when the wait timed out or the job is
   unknown.
 
-What differs from the specimens is the carriage. A queue
-standing in this system journals its own lifecycle — queued,
-started, finished, failed, refused — into the signal journal
-through the system's own carriage (the ``JournalCarriage``
-below, ingress ``resource-monitor``), instead of an outside
-poller deriving the same movements from its files after the
-fact. The queue's records remain its operational truth (the
-queue is a resource's guard: a journal outage must never idle
-the card), so a carriage failure is stamped on the job's record
-and named in the entry's status — visible, never silent, never
-blocking. The monitor's read of that carriage — the fold a
-consumer pulls at start — stands in ``resourcemonitor.py``.
+The queue's records are its operational truth: one JSON record
+per job, read by any seat — the lifecycle (queued, started,
+finished, failed, refused) stands on the records themselves,
+and the Resource Monitor's domain read (GR #2047) folds the
+standing rows from the layer, not from a journal.
 
 Execution note: an admitted job's executor is this module
 re-invoked (``_run-one``) as a detached process under the same
 interpreter; it runs the job's command (an argv list directly,
 or a command string through the platform shell), writes the
 combined output to the job's log, and stamps the terminal state
-on the record before journaling it.
+on the record.
 """
 from __future__ import annotations
 from .model import (
     ClassRule,  # noqa: F401
-    EVENT_TYPES,  # noqa: F401
     FAILED,  # noqa: F401
-    INGRESS,  # noqa: F401
-    JournalCarriage,  # noqa: F401
     QUEUED,  # noqa: F401
     QueueConfig,  # noqa: F401
     QueueRefusal,  # noqa: F401

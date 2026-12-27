@@ -23,7 +23,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.signal import ghaccess, github_live, mergeregen, privacy, sources_live  # noqa: E402
+from gameright.signal import ghaccess, github_live, privacy, sources_live  # noqa: E402
 from gameright.signal.ghaccess import (  # noqa: E402
     GitHubAccessRefused, read_access, render_access, run_gh,
 )
@@ -158,11 +158,6 @@ class DelegationTests(unittest.TestCase):
             self.assertEqual(sources_live._gh_json(["repos/x/issues"]), [{"n": 1}])
         fake.assert_called_once_with(
             ["gh", "api", "--paginate", "repos/x/issues"])
-
-    def test_the_merge_trigger_resolution_delegates(self):
-        with mock.patch.object(mergeregen, "run_gh", return_value="{}") as fake:
-            self.assertEqual(mergeregen._gh_runner(["gh", "api", "x"]), "{}")
-        fake.assert_called_once_with(["gh", "api", "x"])
 
     def test_the_privacy_derivation_delegates(self):
         with mock.patch.object(privacy.marks, "run_gh", return_value="true\n") as fake:

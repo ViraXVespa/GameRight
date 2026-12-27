@@ -110,21 +110,15 @@ LATE: dict[str, Entry] = {
         "The retire-verify surface", "its origin fetch"
     ),
     "sweep surface": _handler(STAND_DOWN),
-    # signal — the journal writers stand down; board-reconcile
-    # writes only under --apply, so its read form is the
-    # reconcile read with the apply cleared; token's issue and
-    # revoke write, its list reads and proceeds per call.
+    # signal — board-reconcile writes only under --apply, so
+    # its read form is the reconcile read with the apply
+    # cleared; token's issue and revoke write, its list reads
+    # and proceeds per call.
     "signal board-reconcile": _form(
         (("apply", False),), "the reconcile read, unapplied"
     ),
-    "signal figcheck": _form(
-        (("apply", False),), "the figure reconciliation read, unapplied"
-    ),
-    "signal merge-regen": _form(
-        (("apply", False),), "the merge regeneration read, unapplied"
-    ),
     "signal adapter": _down(
-        "The signal adapter surface", "its journal append and cursor-state writes"
+        "The signal adapter surface", "its cursor-state writes"
     ),
     "signal adopt-schema": _down(
         "The signal schema-adoption surface",
@@ -144,13 +138,13 @@ LATE: dict[str, Entry] = {
         "The signal privacy surface", "its marks-file write"
     ),
     "signal publish": _down(
-        "The signal publish surface", "its append to the journal"
+        "The signal publish surface", "its event publish to the deployment's endpoint"
     ),
     "signal queue-run": _down(
         "The signal queue-run surface", "its runner's admissions and job starts"
     ),
     "signal queue-submit": _down(
-        "The signal queue-submit surface", "its job-record and journal writes"
+        "The signal queue-submit surface", "its job-record writes"
     ),
     "signal relay-answer": _down(
         "The signal relay-answer surface", "its answer write to the entry's row"
@@ -160,20 +154,16 @@ LATE: dict[str, Entry] = {
         "its entry write and its flag writes on the asker's row",
     ),
     "signal serve": _down(
-        "The signal serve surface", "its server and journal writes"
+        "The signal serve surface", "its server writes"
     ),
     "signal setup": _down(
         "The signal setup surface", "its deployment lay-down"
-    ),
-    "signal staffing": _down(
-        "The signal staffing surface",
-        "its journal append and episode-state writes",
     ),
     "signal token": _down(
         "The signal token surface", "its token issue and revocation"
     ),
     "signal worktrees": _down(
-        "The signal worktrees surface", "its pool acts' tree and journal writes"
+        "The signal worktrees surface", "its pool acts' domain and tree writes"
     ),
     # slice — the worker protocol's writers: open creates a
     # worktree and seeds its card, start and plan write the

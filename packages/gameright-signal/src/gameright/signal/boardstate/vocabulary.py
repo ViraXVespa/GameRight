@@ -36,9 +36,7 @@ FLAG_DEPENDENTS_UNWIRED = "dependents-unwired"
 FLAG_FINDING_NO_DISPOSITION = "finding-no-disposition"
 
 
-#: The grouping axis's flag forms — journal-carried since
-#: issue #1368 (this module's docstring states the move).
-#: The label/link forms are not in it: their posts stand.
+#: The grouping axis's flag forms.
 GROUPING_FLAG_FORMS = frozenset({
     FLAG_GROUPING_NO_MILESTONE,
     FLAG_GROUPING_NO_DOOR,
@@ -47,8 +45,7 @@ GROUPING_FLAG_FORMS = frozenset({
 
 
 #: The filing axis's flag forms (issue #1413; the
-#: declarations forms, issues #1517 and #1564) — journal-
-#: carried on the #1368 precedent, stated in the docstring.
+#: declarations forms, issues #1517 and #1564).
 FILING_FLAG_FORMS = frozenset({
     FLAG_FILING_NO_ACCEPTANCE,
     FLAG_DEPENDENTS_UNWIRED,
@@ -56,17 +53,10 @@ FILING_FLAG_FORMS = frozenset({
 })
 
 
-#: Every flag form the journal carries when a journal is
-#: named: the grouping forms and the filing form. The
-#: label/link forms are not in it: their posts stand.
-JOURNAL_FLAG_FORMS = GROUPING_FLAG_FORMS | FILING_FLAG_FORMS
-
-
 def flag_key(flag: "Flag") -> str:
-    """One flag's identity in the journal latch's form — the
-    board, the issue, and the form (flagemit.py's key, shared:
-    the episode the latch carries and the exception a caller
-    names are the same flag)."""
+    """One flag's identity — the board, the issue, and the
+    form (flagemit.py's key, shared: an episode and a flag
+    named anywhere are the same flag)."""
     return f"{flag.issue.repo}#{flag.issue.number}:{flag.form}"
 
 

@@ -4,7 +4,7 @@ import os
 import time
 from datetime import datetime
 from pathlib import Path
-from .model import ClassRule, JournalCarriage, QUEUED, QueueRefusal, REFUSED, RUNNING, ResourceEntry, _locked, _new_job_id
+from .model import ClassRule, QUEUED, QueueRefusal, REFUSED, RUNNING, ResourceEntry, _locked, _new_job_id
 from .running import QueueRunning
 
 
@@ -12,29 +12,8 @@ class ResourceQueue(QueueRunning):
     """The queue over one config entry: submit, admit, run,
     wait, status — the one general design."""
 
-    def __init__(self, entry: ResourceEntry, carriage: JournalCarriage | None = None):
+    def __init__(self, entry: ResourceEntry):
         self.entry = entry
-        self._carriage = carriage
-        self._carriage_error = ""
-
-    # -- the carriage, resolved lazily and held open -----------
-    def _journal(self) -> JournalCarriage | None:
-        if self._carriage is None and self.entry.journal and not self._carriage_error:
-            try:
-                self._carriage = JournalCarriage(self.entry.journal)
-            except Exception as exc:
-                self._carriage_error = f"{type(exc).__name__}: {exc}"
-        return self._carriage
-
-    def _carry(self, record: dict, kind: str, reason: str = "") -> None:
-        carriage = self._journal()
-        if carriage is None:
-            if self.entry.journal and self._carriage_error:
-                record["carriage_error"] = self._carriage_error
-            return
-        error = carriage.transition(self.entry, record, kind, reason=reason)
-        if error:
-            record["carriage_error"] = error
 
     # -- records -------------------------------------------------
     @property
@@ -89,12 +68,6 @@ class ResourceQueue(QueueRunning):
             title=title, submitted_by=submitted_by, job_class=job_class,
             command=command, argv=argv, cwd=cwd)
         if refusal:
-            record = {
-                "id": _new_job_id(title or "job"), "title": title,
-                "submitted_by": submitted_by, "class": job_class,
-                "status": REFUSED, "reason": refusal,
-            }
-            self._carry(record, REFUSED, reason=refusal)
             raise QueueRefusal(refusal)
         with _locked(self.entry):
             record = {
@@ -116,8 +89,6 @@ class ResourceQueue(QueueRunning):
                 "finished_at": None,
                 "exit_code": None,
             }
-            self._save(record)
-            self._carry(record, QUEUED)
             self._save(record)
         if self.entry.enforcement == "off":
             self.admit()
@@ -168,8 +139,6 @@ class ResourceQueue(QueueRunning):
                     continue
                 record["status"] = RUNNING
                 record["started_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
-                self._save(record)
-                self._carry(record, RUNNING)
                 self._save(record)
                 if counts:
                     room -= 1

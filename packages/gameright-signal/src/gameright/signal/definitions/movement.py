@@ -32,24 +32,12 @@ def _register_2(registry: Registry) -> None:
         ),
     ))
     registry.register(_cmd(
-        "tail",
-        "Read the journal: events in order, dead letters named, the chain verified.",
-        "tail_cmd",
-        args=(
-            Arg("deployment", help="Deployment directory."),
-            Arg("journal", help="Journal path (without --deployment)."),
-            Arg("from-seq", type="int", default=1, help="First sequence to read (default 1)."),
-            Arg("limit", type="int", default=50, help="Max events to print (default 50)."),
-        ),
-    ))
-    registry.register(_cmd(
         "adapter",
-        "One cycle of a surface's Surface Adapter process (issue #1723): poll the surface's input into the journal through its drivers, and print the notices its realization derives from the cycle's own events.",
+        "One cycle of a surface's Surface Adapter process (issue #1723): poll the surface's input through its drivers, and print the notices its realization derives from the cycle's own events.",
         "adapter_cmd",
         args=(
             Arg("surface", default="muse", help="The surface whose Adapter runs (default muse). A surface is added by registering its drivers, never by forking the app."),
             Arg("root", help="The surface's input root (the driver's default if unnamed; for Muse, the agents root)."),
-            Arg("journal", help="Journal path to append the cycle's events to (without one, events are derived, not appended)."),
             Arg("state", help="Cursor state file, kept across cycles and restarts."),
         ),
     ))

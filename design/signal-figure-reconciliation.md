@@ -1,7 +1,13 @@
 # The figure reconciliation pass
 
-Status: current plan
+Status: record — retired (GR #2212, 2026-12-27)
 Read when: signal — The figure reconciliation pass
+
+The pass stood as a journal read path: GR #2212 retired
+it with the route — the `figcheck` command and its module
+are removed, and the domain layer is the only store a
+figure is read from. What follows stands as the retired
+form's own account.
 
 The served record's figures are derivations, and a
 derivation can drift from the thing it derives from. The
