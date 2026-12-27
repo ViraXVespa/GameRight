@@ -1,0 +1,25 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "design/signal-surface-adapter.md"
+  },
+  "entry": {
+    "path": "design/signal-surface-adapter.md",
+    "bytes": 9946,
+    "raises": [
+      {
+        "from": null,
+        "to": 9712,
+        "reason": "GR #2286: the surface paths re-derived by shape \u2014 the Adapter piece gains the classification section and protocol gains the Orchestrating shape path",
+        "issue": "#2286"
+      },
+      {
+        "from": 9712,
+        "to": 9946,
+        "reason": "GR #2286: the surface paths re-derived by shape \u2014 three residence shapes, orchestration stated as a mode",
+        "issue": "#2286"
+      }
+    ]
+  }
+}

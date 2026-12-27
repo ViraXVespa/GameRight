@@ -3,7 +3,7 @@
 Status: settled
 Read when: starting or resuming a surface that runs on a house machine and can write a worktree {{owner}} opened there
 
-Surfaces are classified by shape, never by product (GR #2286). The Local shape: the surface runs on a machine in the house, reads its own machine's store directly (the Surface Monitor's local form), is woken by the LISTEN form on the layer's channels, and works in a worktree {{owner}} opened on that machine. Standing instance in this house: Grok Build's local session on {{owner}}'s laptop.
+Surfaces are classified by shape, never by product (GR #2286). The Local shape: a driver on the surface's own machine reads its store directly (the Surface Monitor's local form), its wake is the LISTEN form on the layer's channels, and it works in checkouts on that machine — the machine may be {{owner}}'s own or a hosted one; the directly-read store is what makes it local. Standing instances in this house: Grok Build's local session on {{owner}}'s laptop, working the slice cycle below; and Muse main with its desks on the Muse VM, whose store is the agents folder the Monitor reads and whose dispatch and routing law stands in `protocol/worker.md` and their own records, not in the slice steps.
 
 The agent implements the requested work. {{owner}} owns design and scope.
 Inside a settled design an agent decides freely; anything unsettled is asked first and waits for the answer.
