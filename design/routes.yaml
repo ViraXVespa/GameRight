@@ -127,6 +127,8 @@ indexes:
   freeze-pull-generate-what-survives: design/freeze-pull-generate/what-survives.md
   coupling: design/coupling.md
   test-ratio: design/test-ratio.md
+  session-carry: design/session-carry.md
+  session-carry-scope: design/session-carry-scope.md
   prove-selection: design/prove-selection.md
   prove-selection-by-reach: design/prove-selection-by-reach.md
   prove-selection-budgets: design/prove-selection-budgets.md
@@ -491,9 +493,12 @@ worker_jobs:
 # gates: the standing charters a session runs under — the
 # maintenance charter, whose job table stands in the
 # worker_jobs section above.
-# recipes: standing refactor and doc-refactor recipes.
+# recipes: standing refactor and doc-refactor recipes, and
+# the hostify recipe beside them (GR #2080) — the demo's
+# recipe family carried whole.
 recipes:
   refactor: design/refactor.md
+  refactor_hostify: design/refactor-hostify.md
   doc_refactor: design/doc-refactor.md
 
 # skills: on-disk repo skills for Local / Build sessions (not the Grok Bot private library).
@@ -515,6 +520,27 @@ gates:
 # buckets are declared, deliberately empty.
 conflicts_with: {}
 fetch_ban: {}
+
+# human: root docs for people, not agents — no role routes to
+# them. Every other root .md is routed (AGENTS.md the agents
+# file, CONVENTIONS.md a boot path file) or a render
+# (ROADMAP.md and CHANGELOG.md are generated surfaces). This
+# tree's own declaration of the bucket its starter ships to
+# every consumer tree (GR #2086).
+human:
+  - README.md
+
+# exempt: doc bodies that stand outside routing by design —
+# the generated surfaces, which render at the merge
+# (GR #2027) and are judged by their read-back there, and
+# the changelog's unreleased fragments, which are entries
+# awaiting the merge act's numbering, not docs. The demo's
+# form names this bucket notes_exempt; the starter's shipped
+# form, which this declaration follows, names it exempt.
+exempt:
+  - generated/catalog.md
+  - generated/jobs.md
+  - changelog/unreleased/
 
 # boot_max: the boot chain's whole read set, per path —
 # the agents file, the path file, and the requires read

@@ -48,6 +48,8 @@ Each system has one flat facade door `design/<system>.md` and flat single-concer
 | Test-ratio target and righting course (record) | `test-ratio.md` |
 | Prove selection — what a change must prove, where it runs, budgets, repetition | `prove-selection.md` |
 | Splitting/extracting/relocating Python modules (recipe) | `refactor.md` |
+| Hostify splits, GDScript types on moved lines, shared calculations (recipe) | `refactor-hostify.md` |
 | Refolding or splitting design docs into `design/` (recipe) | `doc-refactor.md` |
+| Session carry — the settled scope of the slice carry, transcribed from GR #1334's record (record) | `session-carry.md` |
 
 Remaining package/subsystem families still in `docs/` are being refolded into `design/` against the `signal.md` specimen (GR #2066, #2055).
