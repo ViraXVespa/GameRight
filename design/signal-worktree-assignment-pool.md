@@ -1,63 +1,66 @@
-# The worktree assignment pool (GR #1731, #1958)
+# Worktrees born at dispatch (GR #2246; the pool, GR #1731/#1958, retired)
 
 Status: current plan
-Read when: signal — The worktree assignment pool (GR #1731, #1958)
+Read when: signal — Worktrees born at dispatch (GR #2246)
 
 A seat's second need, beside its claim, is a tree to
-work in. The pool keeps that need as a system: per
-repo, a standing set of prepared worktrees under the
-library bucket (`worktrees/<repo>/pool-<n>`), created,
-synced, and reaped by the pool itself — not prepared
-by each seat ad hoc, and not read off git's registry
-live, where the router once read it (GR #1716's D6).
-A prepared tree stands clean at `origin/main`,
-verified: the reset is the pool's first discipline,
-GR #1506's hazard being a standing checkout silently
-diverged, and a tree whose reset cannot be verified
-is quarantined — removed, its queue row spent — never
-handed out on a hope.
-
-The pool's state is the domain layer's
-`worktree_queue`: a row stands `prepped` once its
-preparation is done, `taken` while a Job holds it,
-`spent` when it retires. The fill and the draw meet
-on the queue. The fill (`gameright.signal.domainpool`)
-prepares, releases, and cycles: a release is the reset
-act — the seat's branch deleted, the tree cleaned and
-back at `origin/main`, verified — retiring the taken
-row and standing a fresh prepped row in its place; a
-cycle reaps the takes whose Job stands finished by
-the release act, then stands the pool back at its
-configured size. Every movement the fill makes is
+work in. The tree is born at the dispatch: the desk's
+dispatch emission — `gameright signal emit started`,
+naming the course (`--course`) — creates the course's
+branch (`seat/<course>`) and its tree
+(`worktrees/<repo>/<course>`) from `origin/main` in
+one git act, verified (the tree stands on its branch,
+clean) before the seat's first act, and the domain
+layer's `worktree_queue` records the take in the same
+act: a `prepared` movement, then an `assigned` one,
 written through the write side's bridge
-(`domainwrite.worktree_movement`), so the queue rows
-are the record. The assignment itself is the draw's
-act (the assignment act, above): a surface seats
-itself — it takes its claim at the trigger (claiming,
-above) and its tree from the pool in the same act; no
-desk's hand places it. The seat makes its own branch
-in the tree it is sent to, as a seat does in any tree;
-no lease stands on a tree — a take's age is its row's
-`taken_at`, and the claims system's expiry judges
-holds, not trees. A take whose worker stands finished
-but whose Job stands open is the reconciler's
-stranded class: the reconciler spends the row, and
-the cycle's prepare adopts the tree it leaves
-standing. The acts stand as one command —
-`gameright signal worktrees <prepare|release|cycle|list>`
-— the list reading the queue and touching nothing.
+(`domainwrite.worktree_movement`), so the row stands
+`taken` with the course as its name. The act is
+`gameright.signal.domaindispatch`, running on the
+pool's surviving git substrate
+(`gameright.signal.worktreepool` — the ops and the
+config shape: a repo's primary clone at the workspace
+root, its trees under the library bucket
+`worktrees/<repo>`). Refusals are plain and final for
+the act — a failed fetch, the course's branch already
+standing, the course's path already standing off the
+act, an unverifiable result — and the emission itself
+stands first, so a refused dispatch is still a
+dispatch on the record. A dispatch repeated for a
+course whose tree stands on its branch, clean, with
+its row taken, reads its own earlier act back and
+creates nothing. The bridge links the row's Job
+where the worker's open Job already stands; at a
+first dispatch it does not yet — the emission's own
+ingestion opens it — and the row records the take
+without the link. A taken row whose course's work
+stands finished is retired by the landing act's tree
+removal and the reconciler's stranded class, as both
+already stood; no lease stands on a tree — a take's
+age is its row's `taken_at`, and the claims system's
+expiry judges holds, not trees. The queue's standing
+rows read through `gameright signal worktrees list`,
+off the domain layer, never git's registry.
 
-The placement question GR #1731 left open — which
-standing process drives the cycle — stands settled by
-the deployment act on GR #1958's face: a runner among
-the deployment's internal writers, under its
-supervisor discipline beside the domain consumers,
-running the cycle on its interval for each repo the
-deployment serves. The pool's first form (GR #1731)
-ran the same acts on the journal, with the assignment
-as the pool's own journaled act under a lease; that
-actor retired when the fill moved (GR #1958) — the
-journal derivation stands in `worktreepool` as the
-journal layer's own read of its historical pool
-events, and the git substrate and the movement shape
-both forms run on stand there with it.
+The pool's form, retired in this act (its record
+stands on GR #1731, #1958, and #2137): per repo, a
+standing set of prepared worktrees
+(`worktrees/<repo>/pool-<n>`), created, synced, and
+reaped by a fill (`gameright.signal.domainpool`'s
+prepare, release, cycle) standing on a deployment
+runner's interval, the assignment draw
+(`domainassign`) taking `prepped` rows. It retired
+because nobody took it: GR #2137's charged reads
+(2026-12-27) found the queue filled once at its
+stand-up and taken zero times in the eight hours
+after, across three desks dispatching continuously —
+the house's work binds to course-named trees on
+course branches (briefs, start records, landing acts,
+and cleanup all key on the course name), and no act
+existed by which a prepared tree became a course's
+tree, so seats ran the raw `git worktree add` the
+pool existed to pre-empt. Tenancy follows the course
+now; the generic pool does not stand beside the
+dispatch form. The draw's own candidates are step
+2's derivation (GR #2233's course); the draw reads
+the queue's taken rows as they stand.

@@ -142,6 +142,20 @@ class WorktreeOps:
             self.pool.clone, "worktree", "add", "--detach",
             path, base).returncode == 0
 
+    def add_tree_on_branch(self, path: str, branch: str,
+                           base: str) -> bool:
+        """A course's tree, born on its own branch: one
+        ``worktree add -b`` act — the branch and the tree
+        stand or fall together (GR #2246)."""
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        return _git(
+            self.pool.clone, "worktree", "add", "-b",
+            branch, path, base).returncode == 0
+
+    def branch_stands(self, branch: str) -> bool:
+        return _git(self.pool.clone, "rev-parse", "--verify",
+                    f"refs/heads/{branch}").returncode == 0
+
     def remove_tree(self, path: str) -> bool:
         gone = _git(self.pool.clone, "worktree", "remove",
                     "--force", path).returncode == 0
