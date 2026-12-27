@@ -1059,6 +1059,19 @@ jobs:
       # re-prints them after the failing-suites verdict, so the
       # job's tail answers "what failed" directly.
       #
+      # Issue #2107: the tail is the ONLY printing of the
+      # summaries, and the full tracebacks are not the log's
+      # body. Every lane also names a failure-details directory
+      # (GAMERIGHT_FAILURE_DETAILS): the runner writes each
+      # failing suite's full FAIL/ERROR blocks to a label-keyed
+      # file there and holds them back from the lane output the
+      # collect replays, and with a collector named beside the
+      # details directory the summary goes to the collector
+      # only — so a red job's log states each failing test
+      # once, in the summary at the tail, and the step after
+      # this one uploads the details directory as the
+      # tests-failure-details artifact, which the tail names.
+      #
       # Membership and order are DERIVED, not listed (issue #378 —
       # the same second-copy shape #372 removed from the install
       # chain above, which hand-named the nine suites here until
@@ -1435,6 +1448,12 @@ jobs:
           # the tree's own pyproject and carries its weights
           # beside it, so it launches through suiteshard like
           # any package and no suite stands as a lane of one.
+          # Issue #2107: one shared failure-details directory
+          # for every lane — the runners write label-keyed
+          # files into it (a sharded suite's children key by
+          # their shard labels), so no two writers ever share
+          # a file and the collect needs no merge of it.
+          mkdir -p "$RUNNER_TEMP/failure-details"
           launch_lanes() {
             while IFS=$'\t' read -r sname sdir; do
               : > "$RUNNER_TEMP/failure-summaries-$sname.txt"
@@ -1443,6 +1462,7 @@ jobs:
                 weights=$(awk -F'\t' -v n="$sname" '$1 == n { print $3 }' "$RUNNER_TEMP/suite-shards.txt")
                 (
                   export GAMERIGHT_FAILURE_SUMMARY="$RUNNER_TEMP/failure-summaries-$sname.txt"
+                  export GAMERIGHT_FAILURE_DETAILS="$RUNNER_TEMP/failure-details"
                   export GITHUB_STEP_SUMMARY="$RUNNER_TEMP/step-summary-$sname.md"
                   python3 -m gameright.core.suiteshard -s "$sdir" --label "$sname" \
                     --shards "$count" --weights "$weights" \
@@ -1452,6 +1472,7 @@ jobs:
               else
                 (
                   export GAMERIGHT_FAILURE_SUMMARY="$RUNNER_TEMP/failure-summaries-$sname.txt"
+                  export GAMERIGHT_FAILURE_DETAILS="$RUNNER_TEMP/failure-details"
                   export GITHUB_STEP_SUMMARY="$RUNNER_TEMP/step-summary-$sname.md"
                   python3 -m gameright.core.suiterun -s "$sdir" --label "$sname" \
                     > "$RUNNER_TEMP/lane-out-$sname.txt" 2>&1
@@ -1525,9 +1546,23 @@ jobs:
             if [ -s "$RUNNER_TEMP/failure-summaries.txt" ]; then
               cat "$RUNNER_TEMP/failure-summaries.txt"
             fi
+            echo "Full tracebacks: the tests-failure-details artifact of this run — one file per failing suite or shard, each failure standing under its FAIL/ERROR header."
             exit 1
           fi
           echo "All suites passed."
+      # Issue #2107: the failure details the aggregated step's
+      # runners wrote (each failing suite's full FAIL/ERROR
+      # blocks, one label-keyed file per suite or shard) ride
+      # as this run's artifact, so a red job's tracebacks are
+      # reachable from its report without re-running. A green
+      # run writes no details and uploads nothing.
+      - name: Upload the failure details of a red aggregated run
+        if: always() && steps.aggregated.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests-failure-details
+          path: ${{ runner.temp }}/failure-details
+          if-no-files-found: ignore
       # Issue #1563: the miss read — the feedback loop that
       # keeps the keying honest. When this full run failed a
       # suite, the read finds the last full run's head in the

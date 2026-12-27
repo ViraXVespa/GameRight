@@ -19,6 +19,21 @@ all, and to the file ``$GAMERIGHT_FAILURE_SUMMARY`` names when a
 caller (the aggregated CI step) collects every suite's summary to
 re-print at the very end of a multi-suite job.
 
+The details form (``$GAMERIGHT_FAILURE_DETAILS``, issue #2107):
+when a caller names a details directory, the full FAIL/ERROR
+blocks are the report's evidence, not its body — each suite's
+blocks are written, in their original form and order, to a
+label-keyed file in that directory, and held back from the
+stream, so the aggregated job's log carries the suites' output
+without the traceback mass and ends with the one collected
+summary, each failing test named once. The summary's closing
+line names the detail file, so any failure's full traceback is
+reachable from the report without re-running. With a collector
+named beside the details directory the summary goes to the
+collector only — its one printing is the aggregator's. Callers
+that name no details directory (a standalone run, prove's
+affected run) get the standing form byte for byte.
+
 The modules form (``--modules-from``, issue #2090) runs a named
 subset of a suite's modules in the same fresh child, the suite
 directory on the child's path, with the same failure summary.
@@ -132,16 +147,28 @@ def _append(path: str, text: str) -> None:
         fh.write(text)
 
 
+def detail_filename(label: str) -> str:
+    """The detail file's name for a suite label: the label with
+    every run of non-name characters folded to one dash, so a
+    sharded label (``suite [shard 2/4]``) keys its own file and
+    no two writers in one details directory share a name."""
+    name = re.sub(r"[^A-Za-z0-9._-]+", "-", label).strip("-.") or "suite"
+    return f"{name}.txt"
+
+
 def _emit_summary(
     label: str,
     entries: list[tuple[str, str, str]],
     detail: str,
     stream,
     environ: dict[str, str],
+    *,
+    to_stream: bool = True,
 ) -> None:
     text = plain_summary(label, entries, detail)
-    print(text, file=stream)
-    stream.flush()
+    if to_stream:
+        print(text, file=stream)
+        stream.flush()
     collected = environ.get("GAMERIGHT_FAILURE_SUMMARY")
     if collected:
         _append(collected, text + "\n")
@@ -189,28 +216,83 @@ def run_suite(
         errors="replace",
         env=child_env,
     )
+    details_dir = environ.get("GAMERIGHT_FAILURE_DETAILS")
     captured: list[str] = []
+    detail_lines: list[str] = []
     assert proc.stdout is not None
-    for line in proc.stdout:
-        stream.write(line)
-        captured.append(line)
+    if not details_dir:
+        for line in proc.stdout:
+            stream.write(line)
+            captured.append(line)
+    else:
+        # The details form: stream the child's output as it
+        # comes, holding back the FAIL/ERROR blocks (the same
+        # grammar parse_failure_blocks reads: a block opens at a
+        # separator line followed by a FAIL/ERROR header and runs
+        # to the next separator or the Ran footer). A separator
+        # line is held one line back until the next line decides
+        # whether it opens a block.
+        in_block = False
+        pending_sep: str | None = None
+        for line in proc.stdout:
+            captured.append(line)
+            if in_block:
+                if _SEPARATOR_RE.match(line) or _RAN_RE.match(line):
+                    in_block = False
+                else:
+                    detail_lines.append(line)
+                    continue
+            if pending_sep is not None and not in_block:
+                if _HEADER_RE.match(line):
+                    detail_lines.append(pending_sep)
+                    detail_lines.append(line)
+                    pending_sep = None
+                    in_block = True
+                    continue
+                stream.write(pending_sep)
+                pending_sep = None
+            if not in_block:
+                if _SEPARATOR_RE.match(line):
+                    pending_sep = line
+                else:
+                    stream.write(line)
+        if pending_sep is not None:
+            stream.write(pending_sep)
     stream.flush()
     rc = proc.wait()
     if rc == 0:
         return 0
     entries = parse_failure_blocks("".join(captured))
     if entries:
-        detail = (
-            f"{len(entries)} test(s) failed or errored; "
-            "this summary stands last in the suite's output."
-        )
+        if details_dir:
+            filename = detail_filename(label)
+            target = Path(details_dir) / filename
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("".join(detail_lines), encoding="utf-8")
+            detail = (
+                f"{len(entries)} test(s) failed or errored; "
+                f"full tracebacks stand in {filename} "
+                "(the failure-details file for this suite)."
+            )
+        else:
+            detail = (
+                f"{len(entries)} test(s) failed or errored; "
+                "this summary stands last in the suite's output."
+            )
     else:
         detail = (
             f"the suite exited {rc} with no FAIL/ERROR blocks in its "
             "output to name — the failure stands in the output above, "
             "not in any test's assertion."
         )
-    _emit_summary(label, entries, detail, stream, environ)
+    _emit_summary(
+        label,
+        entries,
+        detail,
+        stream,
+        environ,
+        to_stream=not (details_dir and environ.get("GAMERIGHT_FAILURE_SUMMARY")),
+    )
     return rc if rc > 0 else 1
 
 

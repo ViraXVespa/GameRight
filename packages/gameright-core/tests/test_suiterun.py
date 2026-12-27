@@ -8,7 +8,10 @@ to a temp dir — a failing suite's summary stands last in the output
 and names the test and its assertion, a passing suite emits no
 summary, a suite that dies without blocks is named as such, and the
 step-summary and collection files receive the summary when their
-variables are set.
+variables are set. The details form (issue #2107) is pinned too:
+with a details directory named, the blocks stand in the suite's
+detail file and never in the stream, and the summary's one
+printing is the collector's when a collector stands beside it.
 """
 import io
 import os
@@ -199,6 +202,120 @@ class SummaryFiles(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertFalse(step.exists())
             self.assertFalse(collected.exists())
+
+
+class DetailsForm(unittest.TestCase):
+    """Issue #2107: with a details directory named, the full
+    blocks stand in the suite's detail file and never in the
+    stream, and with a collector named beside it the summary's
+    one printing is the collector's."""
+
+    def test_details_and_collector_hold_back_blocks_and_summary(self):
+        tmp, module = _fixture(FAILING_SUITE, "test_fixture_fail")
+        with tmp as start, tempfile.TemporaryDirectory() as out:
+            details = Path(out) / "details"
+            collected = Path(out) / "collected.txt"
+            stream = io.StringIO()
+            rc = run_suite(
+                start,
+                label="fixture",
+                stream=stream,
+                environ={
+                    "GAMERIGHT_FAILURE_DETAILS": str(details),
+                    "GAMERIGHT_FAILURE_SUMMARY": str(collected),
+                },
+            )
+            self.assertEqual(rc, 1)
+            output = stream.getvalue()
+            summary = collected.read_text(encoding="utf-8")
+            detail = (details / "fixture.txt").read_text(encoding="utf-8")
+        # The stream carries the suite's run, not its blocks
+        # and not the summary.
+        self.assertIn("FAILED (failures=1)", output)
+        self.assertNotIn("Traceback", output)
+        self.assertNotIn("failure summary", output)
+        # The collector carries the summary once, its closing
+        # line naming the detail file.
+        self.assertEqual(summary.count("---- failure summary: fixture ----"), 1)
+        self.assertIn(
+            f"FAIL: {_header(module, 'test_the_planted_failure')} "
+            "— AssertionError: 5 != 4",
+            summary,
+        )
+        self.assertIn("full tracebacks stand in fixture.txt", summary)
+        # The detail file carries the block whole: header,
+        # traceback, assertion.
+        self.assertIn(
+            f"FAIL: {_header(module, 'test_the_planted_failure')}", detail
+        )
+        self.assertIn("Traceback (most recent call last):", detail)
+        self.assertIn("AssertionError: 5 != 4", detail)
+
+    def test_details_without_collector_prints_the_summary_once(self):
+        tmp, _module = _fixture(FAILING_SUITE, "test_fixture_fail")
+        with tmp as start, tempfile.TemporaryDirectory() as out:
+            details = Path(out) / "details"
+            stream = io.StringIO()
+            rc = run_suite(
+                start,
+                label="fixture",
+                stream=stream,
+                environ={"GAMERIGHT_FAILURE_DETAILS": str(details)},
+            )
+            self.assertEqual(rc, 1)
+            output = stream.getvalue()
+            self.assertTrue((details / "fixture.txt").exists())
+        self.assertNotIn("Traceback", output)
+        self.assertEqual(output.count("---- failure summary: fixture ----"), 1)
+        self.assertIn("full tracebacks stand in fixture.txt", output)
+
+    def test_erroring_suite_writes_its_block_to_the_detail_file(self):
+        tmp, module = _fixture(ERRORING_SUITE, "test_fixture_error")
+        with tmp as start, tempfile.TemporaryDirectory() as out:
+            details = Path(out) / "details"
+            stream = io.StringIO()
+            rc = run_suite(
+                start,
+                label="fixture",
+                stream=stream,
+                environ={"GAMERIGHT_FAILURE_DETAILS": str(details)},
+            )
+            self.assertEqual(rc, 1)
+            detail = (details / "fixture.txt").read_text(encoding="utf-8")
+        self.assertIn(
+            f"ERROR: {_header(module, 'test_the_planted_error')}", detail
+        )
+        self.assertIn("RuntimeError: planted boom", detail)
+        self.assertNotIn("Traceback", stream.getvalue())
+
+    def test_sharded_label_keys_its_own_detail_file(self):
+        tmp, _module = _fixture(FAILING_SUITE, "test_fixture_fail")
+        with tmp as start, tempfile.TemporaryDirectory() as out:
+            details = Path(out) / "details"
+            stream = io.StringIO()
+            rc = run_suite(
+                start,
+                label="fixture [shard 2/4]",
+                stream=stream,
+                environ={"GAMERIGHT_FAILURE_DETAILS": str(details)},
+            )
+            self.assertEqual(rc, 1)
+            self.assertTrue((details / "fixture-shard-2-4.txt").exists())
+
+    def test_passing_suite_writes_no_detail_file(self):
+        tmp, _module = _fixture(PASSING_SUITE, "test_fixture_pass")
+        with tmp as start, tempfile.TemporaryDirectory() as out:
+            details = Path(out) / "details"
+            stream = io.StringIO()
+            rc = run_suite(
+                start,
+                label="fixture",
+                stream=stream,
+                environ={"GAMERIGHT_FAILURE_DETAILS": str(details)},
+            )
+            self.assertEqual(rc, 0)
+            self.assertFalse(details.exists())
+        self.assertNotIn("failure summary", stream.getvalue())
 
 
 class ParseFailureBlocks(unittest.TestCase):
