@@ -47,6 +47,11 @@ _ACCESS_1: dict[str, object] = {
     # `merge-driver` resolves and installs — both write — except
     # a --list run, which only prints the declarations.
     "setup merge-driver": lambda a: not _flag(a, "list"),
+    # `merge-render` is the merge act (GR #2027): it renders
+    # the merge-rendered surfaces on the tree — every form
+    # writes, the uncommitted form included (the renders
+    # stand in the working tree), and --commit commits them.
+    "setup merge-render": "write",
     "setup pretool": lambda a: not _flag(a, "check"),
     "setup proof": lambda a: _flag(a, "record") or _flag(a, "run"),
     "setup starter": lambda a: not _flag(a, "classify"),
