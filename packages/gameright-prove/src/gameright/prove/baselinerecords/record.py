@@ -148,6 +148,20 @@ def records_stand_at_ref(root: Path, rel: str, ref: str) -> bool:
     return not problem and texts is not None
 
 
+def is_claim(record) -> bool:
+    """Whether a record stands in the claim form: the
+    decision (baseline, kind, key, entry) with no "after" —
+    a bank's move carried unchained, written by a save
+    in-branch and chained only at the landing (issue
+    #2027's decoupling: generation is allocated at the
+    serializing point, never in-branch against a moving
+    base). A claim's identity is its digest like any
+    record's, so the same decision claimed on two
+    branches is the same file and merges by standing
+    beside itself."""
+    return isinstance(record, dict) and "after" not in record
+
+
 def record_digest(record: dict) -> str:
     """A record's identity: the sha256 of its canonical
     form. One decision carries one digest however it is

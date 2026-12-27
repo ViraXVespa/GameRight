@@ -57,6 +57,26 @@ the cure's own words. The fold itself never cures: a
 read judges the records as they stand, and the cure is
 a write, recorded like every other decision.
 
+Since issue #2027 the chain is allocated at the
+serializing point, never in-branch: a save in a branch
+writes **claims** (:func:`append_claims`) — the decision
+(baseline, kind, key, entry) with no ``after`` — and the
+landing act chains them (:func:`chain_claims`), serially,
+in landing order, and materializes the baseline file in
+the same act. Two branches claiming against the same
+head therefore cannot fork what the merge joins: their
+claim files are different files, or the same file when
+the decision is the same, and no chain exists until the
+one act that serializes writes it. A claim is not a
+link: the fold partitions claims out of every chain and
+applies them over the chain's standing form, so a read
+in a tree carrying claims judges the tree's claimed form
+— the moves a claim covers are the baseline's recorded
+state for every judgement, and the chain's verdict is
+the landing act's alone. The cure above stands for the
+chains earlier forms wrote; it chains nothing of a
+save's own decisions, which are claims until they land.
+
 A tree declares the form by carrying the records: a
 baseline whose records stand is judged, saved and read at
 refs through the fold, and its JSON file is a materialized
@@ -67,9 +87,11 @@ declaration.
 """
 from __future__ import annotations
 import subprocess
-from .append import append_records  # noqa: F401
+from .append import append_claims, append_records  # noqa: F401
+from .chain import chain_claims  # noqa: F401
 from .cure import cure_forks  # noqa: F401
 from .entry import (
+    claims_standing,  # noqa: F401
     fold_baseline,  # noqa: F401
     fold_baseline_at_ref,  # noqa: F401
     materialize,  # noqa: F401
@@ -78,6 +100,7 @@ from .entry import (
 from .fold import fold_records  # noqa: F401
 from .record import (
     RECORDS_REL,  # noqa: F401
+    is_claim,  # noqa: F401
     record_digest,  # noqa: F401
     record_filename,  # noqa: F401
     records_dir_rel,  # noqa: F401

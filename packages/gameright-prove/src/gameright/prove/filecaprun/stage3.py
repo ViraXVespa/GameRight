@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .. import baselinerecords
 from ..filecap import (
     FILE_CAP_BASELINE,
     FILE_CAP_BYTES,
@@ -133,17 +134,32 @@ class _FileCapRunStage3:
                     },
                 )
                 return True
-            self.lines.append(
-                f"baseline: wrote {self.written} standing file(s) and "
-                f"{len(self.dupe_map)} duplicate basename(s) "
-                f"to {self.save_baseline}"
-                + (
-                    f"; {len(self.component_totals)} component total(s) "
-                    "banked with them"
-                    if self.component_totals
-                    else ""
+            if baselinerecords.records_stand(self.root, self.save_baseline):
+                self.lines.append(
+                    f"baseline: claimed {self.written} standing "
+                    f"file(s) and {len(self.dupe_map)} duplicate "
+                    f"basename(s) for {self.save_baseline} — the "
+                    "claims stand unchained and chain at the "
+                    "landing; no baseline file was written"
+                    + (
+                        f"; {len(self.component_totals)} component "
+                        "total(s) claimed with them"
+                        if self.component_totals
+                        else ""
+                    )
                 )
-            )
+            else:
+                self.lines.append(
+                    f"baseline: wrote {self.written} standing file(s) and "
+                    f"{len(self.dupe_map)} duplicate basename(s) "
+                    f"to {self.save_baseline}"
+                    + (
+                        f"; {len(self.component_totals)} component total(s) "
+                        "banked with them"
+                        if self.component_totals
+                        else ""
+                    )
+                )
             self.result = Found(
                 lines=[self.header] + self.lines,
                 status="PASS",

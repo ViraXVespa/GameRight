@@ -140,18 +140,49 @@ def _baseline_text(root: Path, rel: str, payload: list) -> str:
     return head + gap.join(rendered) + tail
 
 
-def _store_baseline(root: Path, rel: str, payload: list) -> None:
+def _store_baseline(
+    root: Path, rel: str, payload: list, *, landing: bool = False
+) -> None:
     """Write payload as the baseline at rel. In the file
     form, the standing file's own form is preserved wherever
-    the save changes nothing (issue #562). Where decision
-    records stand (issue #1747), the save is recorded first
-    — one new record per changed entry, chained from its
-    standing head — and the file is then materialized as
-    the fold's canonical text: the records are the write,
-    the file only ever their projection. A fold that
-    refuses (a fork standing uncured) refuses the save with
-    it, in the fold's own words."""
+    the save changes nothing (issue #562) — the file form
+    has no chain to allocate, and a landing derivation over
+    it writes the file exactly as a plain save does.
+
+    Where decision records stand (issue #1747), the two
+    acts divide (issue #2027's decoupling; the Author's
+    division of labor: CI conforms, the merge generates):
+
+    - An in-branch save (landing=False) records the moves
+      as claims — one claim per changed entry, the decision
+      with no "after" — and writes no baseline file: the
+      materialized file is the landing act's output, not
+      the branch's payload, and a branch that carried it
+      would re-derive it against a moving base at every
+      merge-up.
+    - The landing store (landing=True, the derivation's
+      own save over the merged tree) chains the claims
+      standing in the tree first (chain_claims — a refusal
+      there refuses the store, in its words), appends the
+      derivation's own moves as chained records, and
+      materializes the file as the fold's canonical text:
+      the records are the write, the file only ever their
+      projection, produced in the same act that chained
+      them.
+
+    A fold that refuses (a fork standing uncured) refuses
+    the save with it, in the fold's own words."""
     if baselinerecords.records_stand(root, rel):
+        if not landing:
+            _written, problem = baselinerecords.append_claims(
+                root, rel, payload
+            )
+            if problem:
+                raise ValueError(problem)
+            return
+        _chained, problem = baselinerecords.chain_claims(root, rel)
+        if problem:
+            raise ValueError(problem)
         _written, problem = baselinerecords.append_records(root, rel, payload)
         if problem:
             raise ValueError(problem)

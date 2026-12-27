@@ -128,7 +128,12 @@ class RecordsBackedReadTests(unittest.TestCase):
         self.assertEqual(dupes, {"x.py": ["src/x.py"]})
         self.assertEqual(components, {})
 
-    def test_a_store_records_the_move_and_materializes_the_fold(self):
+    def test_a_plain_store_records_the_move_as_claims_and_writes_no_file(self):
+        # Issue #2027's decoupling: an in-branch store
+        # claims the moves — the decisions stand unchained
+        # — and writes no baseline file; the materialized
+        # file is the landing act's output, not the
+        # branch's payload.
         bank(self.root, CAP, {"path": "src/a.py", "bytes": 100}, {"path": "src/a.py"})
         baselines._store_baseline(
             self.root,
@@ -144,10 +149,50 @@ class RecordsBackedReadTests(unittest.TestCase):
                 {"path": "src/b.py", "bytes": 40},
             ],
         )
+        claims, problem = baselinerecords.claims_standing(self.root, CAP)
+        self.assertEqual(problem, "")
+        self.assertEqual(len(claims), 2)
+        for _filename, claim in claims:
+            self.assertNotIn("after", claim)
+        self.assertFalse((self.root / CAP).is_file())
         payload, _heads, problem = baselinerecords.fold_baseline(self.root, CAP)
         self.assertEqual(problem, "")
         self.assertEqual(
             [entry["path"] for entry in payload], ["src/a.py", "src/b.py"]
         )
+
+    def test_a_landing_store_chains_the_claims_and_materializes_the_fold(self):
+        first = bank(
+            self.root, CAP, {"path": "src/a.py", "bytes": 100},
+            {"path": "src/a.py"},
+        )
+        payload = [
+            {
+                "path": "src/a.py",
+                "bytes": 150,
+                "raises": [
+                    {"from": 100, "to": 150, "reason": "g", "issue": "#1"}
+                ],
+            },
+            {"path": "src/b.py", "bytes": 40},
+        ]
+        baselines._store_baseline(self.root, CAP, payload)
+        baselines._store_baseline(self.root, CAP, payload, landing=True)
+        claims, problem = baselinerecords.claims_standing(self.root, CAP)
+        self.assertEqual((claims, problem), ([], ""))
+        folded, heads, problem = baselinerecords.fold_baseline(self.root, CAP)
+        self.assertEqual(problem, "")
+        self.assertEqual(
+            [entry["path"] for entry in folded], ["src/a.py", "src/b.py"]
+        )
         on_disk = json.loads((self.root / CAP).read_text())
-        self.assertEqual(on_disk, payload)
+        self.assertEqual(on_disk, folded)
+        folder = self.root / baselinerecords.records_dir_rel(CAP, self.root)
+        chained = [
+            json.loads(path.read_text(encoding="utf-8"))
+            for path in sorted(folder.glob("*.json"))
+        ]
+        raised = next(r for r in chained if r["kind"] == "raise")
+        self.assertEqual(
+            raised["after"], [baselinerecords.record_digest(first)]
+        )

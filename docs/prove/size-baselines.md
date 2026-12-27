@@ -148,8 +148,7 @@ resolve to. The fold itself never cures: a read judges
 the records as they stand, and the cure is a write,
 recorded like every other decision. Every read
 above stands on the fold wherever records stand: the
-loaders, a re-save (which appends one record per changed
-entry and materializes the fold), the base and change
+loaders, a re-save, the base and change
 judgements (whose anchors read the base's records at the
 ref — a change carrying a raised baseline JSON in its
 own tree is judged against the base's recorded values,
@@ -158,6 +157,51 @@ derivation's claims. A baseline with no records stands
 in the file form above, untouched; the records'
 standing is the whole declaration, and the two forms
 never mix for one baseline.
+
+The chain itself is allocated at the serializing point,
+never in-branch (issue #2027's decoupling — every
+generative process allocates at the merge, in landing
+order, never in-branch against a moving base). A re-save
+in a branch writes **claims**: one file per changed
+entry carrying the decision — baseline, kind, key,
+entry — with no `after`, and writes no baseline JSON;
+the materialized file is the landing act's output, not
+the branch's payload. A claim's identity is its content
+digest like any record's, so the same decision claimed
+on two branches is the same file and merges by standing
+beside itself, and two different decisions are two
+files. The landing act — the check's own
+`--save-baseline --landing-with` derivation over the
+merged tree — chains every standing claim from its
+entry's standing head, serially, in landing order,
+appends the derivation's own moves as chained records,
+and materializes the fold, all in the one act; a fork
+cannot be written, because no chain exists until the
+one act that serializes writes it. (The fork-and-cure
+account above stands for the chains earlier forms
+wrote: the cure still composes its resolve records
+inside the derivation's append, and a claim standing
+on a forked entry waits for that cure — the chaining
+act leaves it standing, and the next landing chains it
+over the cured chain.) A claim is not a link: the fold
+partitions claims out of every chain and applies them
+over the chain's standing form — the greatest claim's
+entry stands, a discharge claim removes the entry, and
+a discharge standing against a standing-form claim
+refuses as the genuine conflict it is — so a read in a
+tree carrying claims judges the tree's claimed form:
+the moves a claim covers are the baseline's recorded
+state for the check's conformance verdict (the claim
+present, in form, priced under the raise pair where it
+raises), and no read in a branch renders a chain
+verdict. The report names claims standing unchained
+wherever it reads them; on a landed tree that naming
+is the signal that the landing act has not chained
+them. The division is the architecture's: CI makes
+sure a change conforms to the merge — the required
+pieces present, in form — and the act of the merge
+does, only, the necessary generation: the chaining
+and the materialization.
 
 The cap checks' baselines also record duplicate basenames
 (issue #338): a `{"dupe", "paths"}` record beside the size

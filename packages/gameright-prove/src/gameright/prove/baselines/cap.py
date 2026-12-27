@@ -154,7 +154,7 @@ def _write_cap_baseline_at_landing(
     if payload is None:
         return refusal, defect
     try:
-        _store_baseline(root, rel, payload)
+        _store_baseline(root, rel, payload, landing=True)
     except ValueError as exc:
         # As in the plain writers: the store's refusal is
         # this save's stated refusal, in its own words

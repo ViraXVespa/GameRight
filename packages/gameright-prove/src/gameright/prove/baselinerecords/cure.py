@@ -2,7 +2,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from .fold import _entry_key_of, _parse_record_texts, _record_problem
-from .record import _record_files_in, record_digest, record_filename, records_dir_rel
+from .record import _record_files_in, is_claim, record_digest, record_filename, records_dir_rel
 from .entry import _resolved_entry
 
 
@@ -49,6 +49,12 @@ def cure_forks(root: Path, rel: str) -> tuple[list[str], str]:
             return [], problem
     by_key: dict[tuple[str, str], dict[str, tuple[str, dict]]] = {}
     for filename, record in records:
+        if is_claim(record):
+            # A claim is not a link and never the cure's
+            # business: it chains at the landing, and a
+            # fork among the chained records is cured
+            # exactly as if the claim did not stand.
+            continue
         digest = record_digest(record)
         by_key.setdefault(_entry_key_of(record["key"]), {})[digest] = (
             filename,
