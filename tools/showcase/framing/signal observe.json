@@ -1,0 +1,3 @@
+{
+  "produces": "One surface observation (started, activity, finished, or screen) pushed to the domain serve's POST /observations, landing through the surface sink so the worker's alive and last_seen stamps update. A repeated source_key lands once."
+}

@@ -1,0 +1,3 @@
+{
+  "produces": "A 0600 HMAC signing secret file and a machine-readable grok-bot-driver.json setup bundle for one Grok Bot desk: the domain serve URLs, the webhook routine spec, and the house-side relay target. The secret is written to its file and never printed."
+}

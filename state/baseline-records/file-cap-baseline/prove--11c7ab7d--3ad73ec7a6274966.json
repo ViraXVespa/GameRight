@@ -1,0 +1,31 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "prove"
+  },
+  "entry": {
+    "component": "prove",
+    "bytes": 1837442,
+    "raises": [
+      {
+        "from": 1677300,
+        "to": 1680957,
+        "reason": "act 3 of the tests-job cure: core gains the suiteshard partition and prove's selection runner consumes it",
+        "issue": "#2090"
+      },
+      {
+        "from": 1680957,
+        "to": 1833138,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      },
+      {
+        "from": 1833138,
+        "to": 1837442,
+        "reason": "Bank file-cap growth standing on origin/main plus the Grok Bot driver files (GR #2250)",
+        "issue": "#2250"
+      }
+    ]
+  }
+}

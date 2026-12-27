@@ -165,8 +165,14 @@ class OpenCourseSilencePostgresTests(unittest.TestCase):
         self.assertIn("silent past the hour", pictured[0][0])
         result = self._pass()
         self.assertIn("gr-seat-stalled", result.fired)
+        # The instance's own wake, counted apart from
+        # the escalation tier's second wake (GR #2254):
+        # this specimen's silence stands past that
+        # tier's bound too, and the tier's specimens
+        # stand in their own suite.
         wakes = [w for w in self._wakes()
-                 if w[0] == "gr-seat-stalled"]
+                 if w[0] == "gr-seat-stalled"
+                 and not w[2]["instance"].endswith(":escalated")]
         self.assertEqual(len(wakes), 1)
         self.assertEqual(wakes[0][1], seat)
         self.assertEqual(
@@ -175,7 +181,8 @@ class OpenCourseSilencePostgresTests(unittest.TestCase):
         self.assertNotIn("gr-seat-stalled", again.fired)
         self.assertEqual(
             len([w for w in self._wakes()
-                 if w[0] == "gr-seat-stalled"]), 1)
+                 if w[0] == "gr-seat-stalled"
+                 and not w[2]["instance"].endswith(":escalated")]), 1)
 
     def test_stall_inside_the_hour_is_silence(self):
         self._seat("gr-seat-working")
@@ -233,7 +240,8 @@ class OpenCourseSilencePostgresTests(unittest.TestCase):
         result = self._pass()
         self.assertIn("gr-seat-never-stood", result.fired)
         wakes = [w for w in self._wakes()
-                 if w[0] == "gr-seat-never-stood"]
+                 if w[0] == "gr-seat-never-stood"
+                 and not w[2]["instance"].endswith(":escalated")]
         self.assertEqual(len(wakes), 1)
         self.assertEqual(wakes[0][1], seat)
         again = self._pass()
@@ -257,4 +265,5 @@ class OpenCourseSilencePostgresTests(unittest.TestCase):
         self.assertIn("gr-seat-aged-act", result.fired)
         self.assertEqual(
             len([w for w in self._wakes()
-                 if w[0] == "gr-seat-aged-act"]), 1)
+                 if w[0] == "gr-seat-aged-act"
+                 and not w[2]["instance"].endswith(":escalated")]), 1)

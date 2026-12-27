@@ -71,3 +71,26 @@ class CliDispatch_part3:
                 os.environ["GAMERIGHT_DOMAIN_DSN"] = saved
         self.assertEqual(code, 1, out)
         self.assertIn("PostgreSQL: name its DSN", out)
+
+    def test_stamp_cycle_refuses_without_a_dsn_via_cli(self):
+        """GR #2255's command, named in the suites by its
+        standing refusal: with no DSN named by flag,
+        deployment, or environment, `signal stamp-cycle`
+        answers in plain words naming the DSN routes and
+        lands nothing — the rehearsal form's guard, proved
+        without a server. (The stamp itself is proved
+        against scratch databases in the domainconditions
+        suites and stands proved live by the deployment's
+        own cycle.)"""
+        import os
+        logs = self.tmp_path / "logs"
+        saved = os.environ.pop("GAMERIGHT_DOMAIN_DSN", None)
+        try:
+            code, out = _run(
+                ["signal", "stamp-cycle", "--result", "current"],
+                logs)
+        finally:
+            if saved is not None:
+                os.environ["GAMERIGHT_DOMAIN_DSN"] = saved
+        self.assertEqual(code, 1, out)
+        self.assertIn("PostgreSQL: name its DSN", out)

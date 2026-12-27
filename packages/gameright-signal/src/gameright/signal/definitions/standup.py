@@ -75,6 +75,20 @@ def _register_0(registry: Registry) -> None:
     ),
     ))
     registry.register(_cmd(
+        "stamp-cycle",
+        "The deployment cycle's completion stamp (issue #2255): the cycle's own write of its standing record — the moment it completed, its result word, the head it carried — read back as the act's evidence. The deployment update fires this step at every cycle's completion, current and failed alike, beside its status write, so the layer carries the cycle's last completion as a row the read layer's conditions hold against the cycle's bound (900 seconds, derived in the conditions' own record from the two-minute cadence and the longest healthy run): a cycle that stops completing derives its condition from the row's aging while it is happening, not at the next human read of its log — the unwatched-cycle species GR #2210 priced. Run by hand it is the rehearsal form. The DSN is never printed.",
+        "stamp_cycle_cmd",
+        args=(
+            Arg("result", required=True, help="The cycle's own result word (current, updated, failed) — the stamp refuses without it."),
+            Arg("head", help="The head the cycle carried (its checkout's commit, where the cycle reached one)."),
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
+        ), access="write", posture=stand_down(
+        "The signal cycle-stamp surface",
+        "its deployment_cycle_standings write",
+    ),
+    ))
+    registry.register(_cmd(
         "relay-ask",
         "The relay (issue #1821): a worker that hits something it cannot understand to continue asks instead of despawning. One call, one transaction — the entry written to the relay table, the worker's own row flagged with the entry's id (direction_requested in the read layer), the notice fired at commit — and then the call's second half: it LISTENs and hangs until the answer's write wakes it, prints the answer as its own return, and clears its flag in the act of resuming. No polling stands in the path. The wait is re-enterable: the state lives in the row, not the call — a cut call re-fires the ask against the same entry (--relay-id, or the standing flag itself), and an answer that landed meanwhile returns immediately. --no-wait writes the ask and returns with the entry standing; --timeout bounds the wait at the caller's bound, the platform's, never the machinery's.",
         "relay_ask_cmd",

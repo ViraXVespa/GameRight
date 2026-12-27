@@ -12,6 +12,7 @@ Multi-agent movement signaling for teams running several seats at once. Signal w
 - **Domain system only (GR #2024)**: `gameright signal serve` runs the domain composition on Postgres (`signal setup --domain-init`, `signal populate`, `signal serve`). Non-domain deployments are refused. Journal-generation siblings below stand as historical records of what the domain layer replaced.
 - **Two movement doors**: `signal publish` is the outside HTTP/CLI door (`POST /events` with bearer token, `--desk`, `--worker`); `signal emit` is the deployment-local wrapper appending to the shared-disk emissions file.
 - **The adapter boundary**: what is one is the layer's side of the boundary — the normalization, the sink, the notice shape; the surface's side of its adapter is shaped by where the surface lives (a local surface reads its own machine's store directly; a cloud surface has no local store to read, and its records move by the remote form — signed egress and the serve's observation route). Stated in the Surface Adapter piece, the Surface Monitor piece, and the reported-path-only ingress piece.
+- **The Author is the owner, not an actor in the chain**: the Author is the GitHub user and repo owner. Her acts — comments, merges, closures, rulings — enter the chain through the GitHub ingress as the owner's acts. She is not a desk, not a worker, and not a wake consumer, and no derivation routes work to her as a queue; her authority stands outside the chain's form taxonomy — a form may answer to her word, it never enumerates it as one of its values. Escalations terminate at main as her router, and what reaches her reaches her as the owner's ruling, complete, never as a desk's blocked traffic.
 - **One-shot setup guides** live outside the harness in `docs/`: [signal-setup-guide.md](../docs/signal-setup-guide.md), [signal-grok-build-setup.md](../docs/signal-grok-build-setup.md), [signal-grok-self-setup.md](../docs/signal-grok-self-setup.md).
 
 ## Jobs
@@ -33,6 +34,7 @@ Multi-agent movement signaling for teams running several seats at once. Signal w
 | The figure reconciliation pass | [signal-figure-reconciliation.md](signal-figure-reconciliation.md) |
 | The finely-tuned machine (GR #2035) | [signal-finely-tuned-machine.md](signal-finely-tuned-machine.md) |
 | The GitHub access token (GR #1586) | [signal-github-access-token.md](signal-github-access-token.md) |
+| The Grok Bot Surface Adapter drivers (GR #2250) | [signal-grok-bot-driver.md](signal-grok-bot-driver.md) |
 | The Grok Build driver's conformance (GR #1851) | [signal-grok-build-driver-conformance.md](signal-grok-build-driver-conformance.md) |
 | The house order (GR #1558) | [signal-house-order.md](signal-house-order.md) |
 | The journal is the record | [signal-journal-record.md](signal-journal-record.md) |
