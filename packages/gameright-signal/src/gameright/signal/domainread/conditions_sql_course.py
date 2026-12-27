@@ -28,19 +28,33 @@ from __future__ import annotations
 #   is worker-stopped's species; a desk root stands
 #   open by design. The ground states the course; it
 #   claims a silence, never a death.
-# - the never-stood: a row claimed past the hour with
-#   its course open, and no stamp on the row — the
-#   feed states no act for the worker's name, stated
-#   by the stamp's absence. Its ground
-#   states the divergence as itself — a claim standing
-#   unobserved; the feed's supply is partial (a seat
-#   that neither backgrounds an exec nor overflows a
-#   result writes nothing), so the picture names the
-#   divergence, not a death. The process read that
-#   would state a runtime seat's death — a process
-#   identity written at spawn, its exit reaped — stands
-#   in no store the layer reads; the leg's design and
-#   that boundary stand in the Surface Monitor's record
+# - the never-stood: a row claimed past the
+#   observation bound with its course open, and no
+#   stamp on the row — the feed states no act for
+#   the worker's name, stated by the stamp's absence.
+#   Its bound is proportioned to the observation
+#   interval, not the silence hour (GR #2285): a seat
+#   that has shown no act has no silence between
+#   movements to weigh — the measure is the feed's
+#   own chance to state it, three whole-root
+#   reconciliations at the Monitor's backstop
+#   interval (120 seconds), 360 seconds in all. The
+#   hour this leg first carried priced a killed
+#   seat's invisibility at the stall's measure and
+#   left the stop unnamed for up to an hour, by
+#   construction (GR #2282's specimens: a seat
+#   killed inside its first sweep, and standing
+#   seats the feed never stated at any lifetime).
+#   Its ground states the divergence as itself — a
+#   claim standing unobserved; the feed's supply is
+#   partial (a seat that neither backgrounds an
+#   exec nor overflows a result writes nothing), so
+#   the picture names the divergence, not a death.
+#   The process read that would state a runtime
+#   seat's death — a process identity written at
+#   spawn, its exit reaped — stands in no store the
+#   layer reads; the leg's design and that boundary
+#   stand in the Surface Monitor's record
 #   (GR #1069, #1584, #1822, re-derived on GR #2182's
 #   face).
 _COURSE_SILENCE_BRANCH = """SELECT 'open-course-silence', 'workers', w.id, w.name,
@@ -78,10 +92,11 @@ SELECT 'open-course-silence', 'workers', w.id, w.name,
        'the seat ' || w.name || ' stands claimed from '
        || lower(w.sys_period)::text || ' with its course '
        || 'open on ' || course.ref || ', and the feed '
-       || 'states no act for it — a claim standing '
-       || 'unobserved; the feed''s supply is partial, so '
-       || 'the picture names the divergence, not a death '
-       || '(GR #2182)',
+       || 'states no act for it past three observation '
+       || 'sweeps — a claim standing unobserved; the '
+       || 'feed''s supply is partial, so the picture '
+       || 'names the divergence, not a death '
+       || '(GR #2182, #2285)',
        lower(w.sys_period)
 FROM workers w
 JOIN standing_workers sw ON sw.id = w.id
@@ -97,7 +112,7 @@ JOIN LATERAL (
 ) course ON true
 WHERE w.standing = 'open'
   AND lower(w.sys_period)
-      < clock_timestamp() - interval '1 hour'
+      < clock_timestamp() - interval '360 seconds'
   AND w.last_seen IS NULL
   AND (sw.quiet_kind IS NULL OR sw.quiet_kind = 'local-course')
   AND NOT EXISTS (

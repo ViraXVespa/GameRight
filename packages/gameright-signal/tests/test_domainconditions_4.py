@@ -19,12 +19,13 @@ class OpenCourseSilencePostgresTests(unittest.TestCase):
     course, in its two legs — the stall (a start
     observed, the last act aged past the hour, the
     course open) and the never-stood (a row claimed
-    past the hour, the feed stating no act for it) —
-    against one scratch database, in the domain
-    suites' form. Each leg fires once per instance
-    through the reconciler's pass; the exclusions
-    (inside the hour, a named wait, a closed course)
-    stand as silence."""
+    past the observation bound — three of the
+    Monitor's whole-root sweeps, GR #2285 — the feed
+    stating no act for it) — against one scratch
+    database, in the domain suites' form. Each leg
+    fires once per instance through the reconciler's
+    pass; the exclusions (inside the leg's bound, a
+    named wait, a closed course) stand as silence."""
 
     _scratch = "gr_conditions_test4"
 
@@ -91,8 +92,16 @@ class OpenCourseSilencePostgresTests(unittest.TestCase):
         ).fetchone()[0]
         db.commit()
 
-    def _seat(self, name, aged=False):
-        if aged:
+    def _seat(self, name, aged=False, claimed_ago=None):
+        if claimed_ago is not None:
+            seat = self.db.execute(
+                "INSERT INTO workers (name, kind, parent_id,"
+                " sys_period) VALUES (%s, 'seat', %s,"
+                " tstzrange(clock_timestamp()"
+                " - %s::interval, NULL)) RETURNING id",
+                (name, self.desk, claimed_ago),
+            ).fetchone()[0]
+        elif aged:
             seat = self.db.execute(
                 "INSERT INTO workers (name, kind, parent_id,"
                 " sys_period) VALUES (%s, 'seat', %s,"
@@ -247,12 +256,33 @@ class OpenCourseSilencePostgresTests(unittest.TestCase):
         again = self._pass()
         self.assertNotIn("gr-seat-never-stood", again.fired)
 
-    def test_never_stood_inside_the_hour_is_silence(self):
-        self._seat("gr-seat-fresh")
+    def test_never_stood_inside_the_sweeps_is_silence(self):
+        self._seat("gr-seat-fresh", claimed_ago="2 minutes")
         self.db.commit()
         self.assertEqual(self._pictured("gr-seat-fresh"), [])
         result = self._pass()
         self.assertNotIn("gr-seat-fresh", result.fired)
+
+    def test_never_stood_past_the_sweeps_fires_inside_the_hour(self):
+        # GR #2285's specimen: a seat claimed thirty
+        # minutes ago — past three observation sweeps,
+        # well inside the silence hour the leg first
+        # carried — stands pictured as the divergence,
+        # its wake fired, on the observation bound.
+        seat = self._seat(
+            "gr-seat-unseen", claimed_ago="30 minutes")
+        self.db.commit()
+        pictured = self._pictured("gr-seat-unseen")
+        self.assertEqual(len(pictured), 1)
+        self.assertIn("no act for it", pictured[0][0])
+        self.assertIn("three observation", pictured[0][0])
+        result = self._pass()
+        self.assertIn("gr-seat-unseen", result.fired)
+        wakes = [w for w in self._wakes()
+                 if w[0] == "gr-seat-unseen"
+                 and not w[2]["instance"].endswith(":escalated")]
+        self.assertEqual(len(wakes), 1)
+        self.assertEqual(wakes[0][1], seat)
 
     def test_an_aged_act_is_the_stall_leg_only(self):
         self._seat("gr-seat-aged-act", aged=True)

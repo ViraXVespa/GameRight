@@ -134,11 +134,25 @@ Read when: signal — The pieces: the Surface Monitor
   wake layer's standing bound, inside the stale
   age's backstop), an open Job's issue standing
   open, no named wait explaining the quiet — and,
-  in its second leg, a row claimed past the hour
-  whose name the feed states no act for, pictured
-  as the divergence it is: the supply above is
-  partial, so the picture names a claim standing
-  unobserved, not a death. The death itself is the
+  in its second leg, a row claimed past the
+  observation bound whose name the feed states no
+  act for, pictured as the divergence it is: the
+  supply above is partial, so the picture names a
+  claim standing unobserved, not a death. That
+  leg's bound is proportioned to the observation
+  interval, not the silence hour (GR #2285): a
+  seat that has shown no act has no silence between
+  movements to weigh, so the measure is the feed's
+  own chance to state it — three whole-root
+  reconciliations at the backstop interval — and a
+  stop the feed cannot state names itself inside
+  minutes of the claim, not up to an hour behind
+  it. The hour the leg first carried was the
+  stall's measure borrowed, and GR #2282's
+  specimens priced it: a seat killed inside its
+  first sweep, and standing seats the feed never
+  stated at any lifetime, all invisible until it
+  aged. The death itself is the
   older leg this piece lost and now carries
   restored: the process read — a process identity
   recorded at a start, liveness read from the
