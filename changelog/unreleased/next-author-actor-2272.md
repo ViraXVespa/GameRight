@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: fixed
+
+The Author's place in the signal actor model stands corrected in the design corpus (GR #2272, her correction of 2026-12-27 15:13 CST). `design/signal.md`'s invariants now state it once: the Author is the GitHub user and repo owner — her acts enter the chain through the GitHub ingress as the owner's acts (stated at the ingress in `design/signal-write-side.md`); she is not a desk, not a worker, and not a wake consumer, and her authority stands outside the chain's form taxonomy. The flag-stop piece's clearance passage no longer enumerates her word as a clearance form beside a re-seating and the review's pass — where the stop's species is `approval`, the clearance records that the owner's word was given. The noticing piece's escalation tier no longer names her as its third step: the chain's routing ends at main, and what stands unanswered there is a decision main carries to the owner. The live code's `author-word` clearance value stands named on GR #2272 for a follow-on cure; this landing is the corpus.
