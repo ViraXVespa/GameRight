@@ -31,12 +31,12 @@ def standing_weekly_problems(entries: list[Entry]) -> list[str]:
     alone: every label stands on the scheme's line (``0.<week>.
     <count>``, week from 1), and within each week the counts
     stand contiguous from 1 — no gap, no duplicate — because the
-    landing step assigns each count exactly once, from the live
+    merge act assigns each count exactly once, from the merged
     chain. A label outside the scheme, a count taken twice, and
     a count no entry stands under are each a hand-carried number
     standing where an assignment belongs, and are named. A
     versionless working entry standing in the pool was merged
-    without its landing step, and is named the same way the
+    without its merge act, and is named the same way the
     release scope names one; an entry carrying a ``reset:``
     declaration stands outside the scheme, which restarts its
     line by a new epoch, never by an entry; an entry standing
@@ -49,9 +49,10 @@ def standing_weekly_problems(entries: list[Entry]) -> list[str]:
         if entry.unlabelled:
             problems.append(
                 f"{entry.name}: a versionless working entry standing "
-                "in the pool — its number is assigned by its landing "
-                "step (doc changelog land) before it merges; one "
-                "standing in the pool was merged without it"
+                "in the pool — its number is assigned by the merge "
+                "act (doc changelog land --merged) on the merged "
+                "tree; one standing unassigned in the pool is an "
+                "assignment the merge act has not performed"
             )
         if entry.kind is None:
             problems.append(
@@ -79,7 +80,7 @@ def standing_weekly_problems(entries: list[Entry]) -> list[str]:
                 f"{entry.name}: the label {label} stands outside "
                 "the weekly scheme — a weekly label reads "
                 "0.<week>.<count>, its week from 1, assigned by "
-                "the landing step from the entry's landing date; "
+                "the merge act from the entry's landing date; "
                 "a number outside the scheme is a hand-carried "
                 "number standing where an assignment belongs"
             )
@@ -99,10 +100,10 @@ def standing_weekly_problems(entries: list[Entry]) -> list[str]:
                 problems.append(
                     f"{entry.name}: the count 0.{week}.{count} "
                     "stands taken by another entry in week "
-                    f"{week} — the landing step assigns each "
-                    "count in a week exactly once, from the live "
+                    f"{week} — the merge act assigns each "
+                    "count in a week exactly once, from the merged "
                     "chain; two entries under one count are a "
-                    "collision no landing step computed"
+                    "collision no merge act computed"
                 )
                 continue
             seen.add(count)
@@ -116,7 +117,7 @@ def standing_weekly_problems(entries: list[Entry]) -> list[str]:
                     f"0.{week}.{count} — {missing} stand(s) "
                     "unassigned in the record; a weekly pool's "
                     "counts stand contiguous from 1, each the "
-                    "landing step's assignment at its landing"
+                    "merge act's assignment at its landing"
                 )
             expected = max(expected, count + 1)
     return problems

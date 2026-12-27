@@ -5,7 +5,7 @@ Do not edit by hand; change the definition and regenerate.
 
 One row per command: the command, the first sentence of its help, and its group.
 
-Producer: gameright 0.3.9 · registry: 240 commands · sha256: b5334d4d99f66e603df76efc3fcd34001d2f31096050b667d8db9ad78399d0e9
+Producer: gameright 0.3.9 · registry: 240 commands · sha256: e8f46bc37e997bb0c19e0b1dd0b7271052c558d6f5e59f3cc1e5d627723afdca
 
 ## look — Find things: lookups, summaries, route cards (read-only).
 

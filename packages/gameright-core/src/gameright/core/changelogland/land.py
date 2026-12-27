@@ -47,7 +47,10 @@ def land(
     EntryError, naming the refusal, when there is nothing sound
     to land: an unreadable base, a pooled repo, a malformed pool,
     a plan the check refuses, or a tree that is not the clean
-    branch checkout the step contracts for. ``today`` is the
+    branch checkout the step contracts for. Under the weekly
+    derivation the step refuses outright, naming the merge act:
+    the weekly assignment stands at the merge (``land_merged``),
+    never on a branch. ``today`` is the
     weekly mode's landing date (default: the date the step runs)
     — the one clock the step reads, passed in so a caller can
     name the day it lands on.
@@ -64,6 +67,23 @@ def land(
         epoch, epoch_problem = read_epoch(unreleased.parent)
         if epoch_problem:
             raise EntryError(epoch_problem)
+        # The weekly assignment stands at the merge, not on the
+        # branch (the settled form, GR #2027): the count is the
+        # merged chain's to give, assigned by this step on the
+        # merged tree (land_merged, --merged). A branch-side
+        # assignment reads a base that can move between the
+        # assignment and the merge — the coupling the form
+        # retires, whose doubled counts the old check policed
+        # (issue #2067) and the renumber cured (issue #2069).
+        raise EntryError(
+            "the weekly assignment stands at the merge, not on "
+            "the branch: the entry rides unnumbered and its "
+            "count is assigned from the merged chain by the "
+            "landing step on the merged tree (doc changelog "
+            "land --merged); a branch-side assignment reads a "
+            "base that can move before the merge and take the "
+            "count first"
+        )
     if derivation == "pooled":
         raise EntryError(
             "landing assigns sequential chain numbers; this repo "
@@ -100,13 +120,27 @@ def land(
     _verify_plan(root, base_ref, plan)
     if dry_run:
         return LandingOutcome(plan, committed=False, dry_run=True)
+    _commit_steps(
+        root, unreleased, plan,
+        "the landing step renames and commits entry files; it "
+        "runs on a clean checkout of the branch about to merge, "
+        "and this tree has uncommitted changes",
+    )
+    return LandingOutcome(plan, committed=True, dry_run=False)
+
+
+def _commit_steps(
+    root: Path, unreleased: Path, plan: LandingPlan, dirty_refusal: str
+) -> None:
+    """Perform a landing plan's renames as one mechanical
+    commit: the tree must be clean (the refusal is the
+    caller's to word — the branch step's checkout and the
+    merged tree state the same contract in their own terms),
+    each rename touches the filename only, and the commit
+    message names every step it carries."""
     code, out, _err = _git(root, "status", "--porcelain")
     if code != 0 or out.strip():
-        raise EntryError(
-            "the landing step renames and commits entry files; it "
-            "runs on a clean checkout of the branch about to merge, "
-            "and this tree has uncommitted changes"
-        )
+        raise EntryError(dirty_refusal)
     for step in plan.steps:
         (unreleased / step.old_name).rename(unreleased / step.new_name)
     paths: list[str] = []
@@ -125,7 +159,6 @@ def land(
     code, _out, err = _git(root, "commit", "-m", message)
     if code != 0:
         raise EntryError(f"git could not commit the landing renames: {err.strip()}")
-    return LandingOutcome(plan, committed=True, dry_run=False)
 
 
 def _verify_plan(root: Path, base_ref: str, plan: LandingPlan) -> None:

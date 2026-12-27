@@ -6,7 +6,7 @@ from pathlib import Path
 from gameright.core import changelog as cl
 from gameright.core import changelogland as land_mod
 from gameright.core import changelogpool as cp
-from changelogweeklykit import EPOCH, PATCH, STANDING, WEEK3, add_entry, changeset, check_against, entry, git, make_weekly_repo
+from changelogweeklykit import EPOCH, PATCH, STANDING, WEEK3, add_entry, changeset, check_against, entry, git, local_check, make_weekly_repo
 
 
 class DeclarationTests(unittest.TestCase):
@@ -102,7 +102,7 @@ class InFlightCheckTests(unittest.TestCase):
     def standing(self) -> list[cl.Entry]:
         return [entry(name, text) for name, text in STANDING]
 
-    def test_working_entry_is_judged_by_its_position_to_be(self):
+    def test_working_entry_is_judged_by_its_form_only(self):
         new = entry("next-new-thing.md", PATCH)
         cs = changeset(
             touched=[new], added_names={"next-new-thing.md"},
@@ -110,23 +110,23 @@ class InFlightCheckTests(unittest.TestCase):
         )
         verdict = cl.check_changeset(cs)
         self.assertTrue(verdict.ok, verdict.problems)
-        # Week 3 stands empty in the base pool, so the position
-        # is its first count.
-        self.assertEqual(
-            verdict.positions["next-new-thing.md"], cl.Version(0, 3, 1)
-        )
+        # No number is judged in flight (GR #2027): the count is
+        # the merge act's to assign, so no position-to-be stands
+        # on the verdict for a weekly entry.
+        self.assertEqual(verdict.positions, {})
 
-    def test_a_carried_label_is_provisional_too(self):
+    def test_a_carried_label_is_refused_as_a_form_problem(self):
         new = entry("0.3.7-mine.md", PATCH)
         cs = changeset(
             touched=[new], added_names={"0.3.7-mine.md"},
             base_pending=self.standing(), pending=[*self.standing(), new],
         )
         verdict = cl.check_changeset(cs)
-        self.assertTrue(verdict.ok, verdict.problems)
-        self.assertEqual(
-            verdict.positions["0.3.7-mine.md"], cl.Version(0, 3, 1)
-        )
+        self.assertFalse(verdict.ok)
+        named = [p for p in verdict.problems if "0.3.7-mine.md" in p]
+        self.assertTrue(named, verdict.problems)
+        self.assertIn("next-mine.md", named[0])
+        self.assertIn("assigned at the merge", named[0])
 
     def test_a_reset_declaration_is_named(self):
         text = "bump: patch\nship: yes\nkind: fixed\nreset: 0.9.0\n\nA change.\n"
@@ -141,55 +141,3 @@ class InFlightCheckTests(unittest.TestCase):
             any("no reset" in p for p in verdict.problems),
             verdict.problems,
         )
-
-
-class LandingTests(unittest.TestCase):
-    def test_working_entry_is_assigned_the_weeks_next_count(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = make_weekly_repo(Path(tmp))
-            git(root, "checkout", "-q", "-b", "feature")
-            add_entry(root, "next-new-thing.md", PATCH, "change")
-            outcome = land_mod.land(root, "main", today=WEEK3)
-            self.assertTrue(outcome.committed)
-            step = outcome.plan.steps[0]
-            self.assertEqual(step.kind, "assign")
-            self.assertEqual(step.new_name, "0.3.1-new-thing.md")
-            verdict = check_against(root, "main")
-            self.assertTrue(verdict.ok, verdict.problems)
-
-    def test_a_taken_count_is_assigned_the_next_not_corrected(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = make_weekly_repo(Path(tmp))
-            git(root, "checkout", "-q", "-b", "feature")
-            add_entry(root, "0.3.1-mine.md", PATCH, "feature change")
-            git(root, "checkout", "-q", "main")
-            add_entry(root, "0.3.1-theirs.md", PATCH, "the landing ahead")
-            git(root, "checkout", "-q", "feature")
-            outcome = land_mod.land(root, "main", today=WEEK3)
-            step = outcome.plan.steps[0]
-            self.assertEqual(step.kind, "assign")
-            self.assertEqual(step.new_name, "0.3.2-mine.md")
-            verdict = check_against(root, "main")
-            self.assertTrue(verdict.ok, verdict.problems)
-
-    def test_two_entries_landing_together_chain_their_counts(self):
-        plan = land_mod.plan_landing(
-            cl.Version(0, 2, 0),
-            [entry(name, text) for name, text in STANDING],
-            [entry("next-one.md", PATCH), entry("next-two.md", PATCH)],
-            mode="weekly", epoch=EPOCH, today=WEEK3,
-        )
-        self.assertEqual(plan.problems, [])
-        self.assertEqual(
-            [step.new_name for step in plan.steps],
-            ["0.3.1-one.md", "0.3.2-two.md"],
-        )
-
-    def test_a_reset_entry_is_a_named_problem_in_the_plan(self):
-        text = "bump: patch\nship: yes\nkind: fixed\nreset: 0.9.0\n\nA change.\n"
-        plan = land_mod.plan_landing(
-            cl.Version(0, 2, 0), [], [entry("next-restart.md", text)],
-            mode="weekly", epoch=EPOCH, today=WEEK3,
-        )
-        self.assertEqual(plan.steps, [])
-        self.assertTrue(any("no reset" in p for p in plan.problems))

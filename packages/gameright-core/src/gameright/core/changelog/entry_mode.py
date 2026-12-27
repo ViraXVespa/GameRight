@@ -147,15 +147,22 @@ def _entry_mode_problems(cs: ChangeSet, problems: list[str], renames, positions)
         for entry in cs.touched:
             if entry.name not in cs.added_names or entry.name in renames:
                 continue  # a standing entry keeps its landed label
-            # A weekly repo's new entry claims no number, as a
-            # labelled repo's does: the check judges it by its
-            # position-to-be — the label the landing step would
-            # assign today against the standing chain — and
-            # records that position on the verdict. The count
-            # is computed at landing, from the chain standing
-            # then, so a landing ahead of this one in the same
-            # week moves the position and no rename cycle can
-            # arise from it (issue #1994).
+            # A weekly entry rides in its change unnumbered, and
+            # the check judges its form only — never its number
+            # (GR #2027, the Author's division: CI makes sure the
+            # change conforms to the merge; the merge act does
+            # the generation). The count is assigned at the
+            # merge, in landing order, from the merged chain
+            # (doc changelog land --merged), so there is no
+            # position-to-be to record and no carried count to
+            # collide: a number carried in the change is an
+            # allocation made in-branch against a moving base,
+            # and it is refused as a form problem, naming the
+            # working name the entry must carry. The collision
+            # refusal this replaces (issue #2067) policed the
+            # doubled count the branch-side assignment made
+            # possible; under assignment at the merge the state
+            # it policed cannot form.
             if entry.reset is not None:
                 problems.append(
                     f"{entry.name}: the weekly scheme carries "
@@ -165,46 +172,16 @@ def _entry_mode_problems(cs: ChangeSet, problems: list[str], renames, positions)
                 )
                 continue
             if not entry.unlabelled:
-                # A carried label the base pool already holds under
-                # another entry is not a position-to-be but a
-                # collision (issue #2067): two branches derived one
-                # count off one chain head, the first has landed,
-                # and this branch's merge-up carried its count into
-                # a pool that now holds it — merged, the change
-                # lands the count twice. The standing judge names
-                # a doubled count only on the landed tree, after
-                # the second merge has written it, so the diff
-                # check names it here, where the merge can still
-                # be refused, and prescribes the cure: the landing
-                # step re-run against the current base, which
-                # re-derives the count from the live chain. A label
-                # the base does not hold, and a versionless working
-                # name, claim nothing the base can contradict and
-                # judge by position-to-be as they always have.
-                holder = next(
-                    (
-                        other
-                        for other in cs.base_pending
-                        if other.name != entry.name
-                        and other.label == entry.label
-                    ),
-                    None,
-                )
-                if holder is not None:
-                    problems.append(
-                        f"{entry.name}: the count {entry.label} "
-                        "this entry carries already stands taken "
-                        f"in the base pool by {holder.name} — two "
-                        "branches derived one count off one chain "
-                        "head and the first has landed, so this "
-                        "change would land the count twice. Re-run "
-                        "the landing step (doc changelog land) "
-                        "against the current base: it re-derives "
-                        "the count from the live chain and renames "
-                        "this entry to the name it assigns"
-                    )
-            if cs.epoch is not None:
-                positions[entry.name] = expected_label(
-                    cs.base, cs.base_pending, entry,
-                    mode="weekly", epoch=cs.epoch, today=cs.today,
+                problems.append(
+                    f"{entry.name}: a weekly entry rides in its "
+                    "change under the versionless working name "
+                    f"next-{entry.slug}.md — its count is "
+                    "assigned at the merge, in landing order, "
+                    "from the merged chain (doc changelog land "
+                    "--merged), and a number carried in the "
+                    "change is an allocation made in-branch "
+                    "against a moving base. Rename the entry to "
+                    f"next-{entry.slug}.md: the rename is the "
+                    "correction's whole content, its prose and "
+                    "bump byte-identical"
                 )

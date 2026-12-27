@@ -3,18 +3,22 @@ import tempfile
 import unittest
 from pathlib import Path
 from gameright.core import changelog as cl
-from changelogweeklykit import CHANGELOG_TEXT, EPOCH, PATCH, PATCH_INTERNAL, STANDING, add_entry, check_against, changeset, dated, entry, git, make_weekly_repo
+from gameright.core import changelogland as land_mod
+from changelogweeklykit import CHANGELOG_TEXT, EPOCH, PATCH, PATCH_INTERNAL, STANDING, WEEK3, add_entry, check_against, changeset, dated, entry, git, local_check, make_weekly_repo
 
 
-class CarriedLabelCollisionTests(unittest.TestCase):
-    """Issue #2067: a carried label the base pool already holds
-    is named by the diff-scoped check, before the merge writes
-    the doubled count."""
+class CarriedLabelFormTests(unittest.TestCase):
+    """GR #2027: a weekly entry rides in its change unnumbered —
+    the diff-scoped check judges its form only, and a carried
+    number is refused as a form problem, taken or not. The
+    collision naming this replaces (issue #2067) policed the
+    doubled count the branch-side assignment made possible;
+    under assignment at the merge the state cannot form."""
 
     def standing(self) -> list[cl.Entry]:
         return [entry(name, text) for name, text in STANDING]
 
-    def test_a_carried_label_taken_in_the_base_is_named(self):
+    def test_a_carried_label_taken_in_the_base_is_named_as_form(self):
         new = entry("0.1.1-mine.md", PATCH)
         cs = changeset(
             touched=[new], added_names={"0.1.1-mine.md"},
@@ -24,41 +28,89 @@ class CarriedLabelCollisionTests(unittest.TestCase):
         self.assertFalse(verdict.ok)
         named = [p for p in verdict.problems if "0.1.1-mine.md" in p]
         self.assertTrue(named, verdict.problems)
-        self.assertIn("0.1.1-a.md", named[0])
-        self.assertIn("already stands taken", named[0])
-        self.assertIn("doc changelog land", named[0])
+        self.assertIn("next-mine.md", named[0])
+        self.assertIn("assigned at the merge", named[0])
 
-    def test_a_carried_label_the_base_does_not_hold_stays_provisional(self):
+    def test_a_carried_label_the_base_does_not_hold_is_form_too(self):
         new = entry("0.3.7-mine.md", PATCH)
         cs = changeset(
             touched=[new], added_names={"0.3.7-mine.md"},
             base_pending=self.standing(), pending=[*self.standing(), new],
         )
         verdict = cl.check_changeset(cs)
-        self.assertTrue(verdict.ok, verdict.problems)
+        self.assertFalse(verdict.ok)
+        self.assertTrue(
+            any("next-mine.md" in p for p in verdict.problems),
+            verdict.problems,
+        )
+        self.assertEqual(verdict.positions, {})
 
-    def test_the_second_branch_is_named_after_the_first_lands(self):
-        # The card's fixture: two branches derive one count off
-        # one chain head; the second's check reads green until
-        # the first lands, and names the collision against the
-        # new base before the second can merge.
+
+class TwoLandingsSpecimenTests(unittest.TestCase):
+    """The settled form's specimen (GR #2027): two entries in
+    flight at once, landing in sequence against a moving base.
+    Each rides unnumbered; each is numbered at its own merge,
+    in landing order; no count is taken twice and no renumber
+    act stands between the landings — where the branch-side
+    form derived one count off one chain head for both."""
+
+    def test_two_entries_land_in_sequence_against_a_moving_base(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_weekly_repo(Path(tmp))
+            git(root, "checkout", "-q", "-b", "first")
+            add_entry(root, "next-alpha.md", PATCH, "the first change")
+            git(root, "checkout", "-q", "main")
             git(root, "checkout", "-q", "-b", "second")
-            add_entry(root, "0.3.1-mine.md", PATCH, "the second branch")
+            add_entry(root, "next-beta.md", PATCH, "the second change")
+            # In flight, the check judges form only: green, and
+            # no position stands on the verdict.
             verdict = check_against(root, "main")
             self.assertTrue(verdict.ok, verdict.problems)
+            self.assertEqual(verdict.positions, {})
+            # The first lands; the merge act numbers it from the
+            # merged chain.
             git(root, "checkout", "-q", "main")
-            add_entry(root, "0.3.1-theirs.md", PATCH, "the first landing")
+            git(root, "merge", "-q", "--no-ff", "first",
+                "-m", "merge first")
+            outcome = land_mod.land_merged(root, today=WEEK3)
+            self.assertTrue(outcome.committed)
+            self.assertEqual(
+                [step.new_name for step in outcome.plan.steps],
+                ["0.3.1-alpha.md"],
+            )
+            # The base has moved under the second — its check
+            # still reads green, because it judges no number.
             git(root, "checkout", "-q", "second")
             verdict = check_against(root, "main")
-            self.assertFalse(verdict.ok)
-            self.assertTrue(
-                any(
-                    "0.3.1-theirs.md" in p and "taken" in p
-                    for p in verdict.problems
+            self.assertTrue(verdict.ok, verdict.problems)
+            # It merges carrying no number, and the merge act
+            # numbers it next in landing order.
+            git(root, "checkout", "-q", "main")
+            git(root, "merge", "-q", "--no-ff", "second",
+                "-m", "merge second")
+            outcome = land_mod.land_merged(root, today=WEEK3)
+            self.assertTrue(outcome.committed)
+            self.assertEqual(
+                [step.new_name for step in outcome.plan.steps],
+                ["0.3.2-beta.md"],
+            )
+            # The standing pool is lawful whole: contiguous
+            # counts, none taken twice, both entries' bytes
+            # untouched by their renames.
+            code, out = local_check(root)
+            self.assertEqual(code, 0, out)
+            unreleased = root / "changelog" / "unreleased"
+            self.assertEqual(
+                (unreleased / "0.3.1-alpha.md").read_text(
+                    encoding="utf-8"
                 ),
-                verdict.problems,
+                PATCH,
+            )
+            self.assertEqual(
+                (unreleased / "0.3.2-beta.md").read_text(
+                    encoding="utf-8"
+                ),
+                PATCH,
             )
 
 

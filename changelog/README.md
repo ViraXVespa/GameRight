@@ -311,6 +311,26 @@ own plan with the change check's naming verdict — then the merge
 proceeds. `--dry-run` previews the assignments and writes
 nothing. Landing is sequential's machinery: a pooled repo's
 names cannot collide, so the step refuses there, naming why.
+
+The step's second form runs as the **merge act**, on the merged
+tree:
+
+```
+gameright doc changelog land --merged
+```
+
+It reads the merged chain from the tree itself — no base ref
+stands with it, because the merged tree is the base — and assigns
+every versionless entry standing in the merged pool its number,
+in the pool's order, as one mechanical commit. This is the
+weekly derivation's only landing form: a branch-side weekly
+assignment reads a base that can move between the assignment and
+the merge, and the count it took can be taken again by a landing
+that slips in between, so the branch step refuses under the
+weekly derivation and the assignment stands at the merge, where
+no landing can slip between it and the merge. The change check
+judges a weekly entry's form only, never its number; the merge
+act performs the assignment and only the assignment.
 An entry that reaches the merged pool still versionless was
 merged without its landing step; the release machinery names it
 rather than releasing it under no number. Such a pool is numbered
