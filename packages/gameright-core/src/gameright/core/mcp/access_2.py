@@ -130,6 +130,7 @@ _ACCESS_2: dict[str, object] = {
     # adapter appends its cycle's events to the journal and
     # persists its cursor state beside it.
     "signal adapter": "write",
+    "signal adopt-schema": "write",
     "signal board-reconcile": lambda a: _flag(a, "apply"),
     # capture-review writes its capture set (the view
     # PNGs and the set's manifest).
