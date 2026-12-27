@@ -62,6 +62,23 @@ SHOWCASE_DIR_REL = "site"
 SHOWCASE_SCRIPT_REL = "tools/showcase.py"
 
 
+# The surfaces that render at the merge, not in a branch
+# (GR #2027, the decoupling): the registry surfaces, the
+# code map, the roadmap and the showcase carry no decisions
+# a branch could adjudicate — every generative process
+# allocates and renders at the serializing point, the merge
+# onto the default branch, in landing order — so their
+# outputs do not ride in a pull request's payload, no
+# in-branch machinery renders or judges them, and the merge
+# act (`gameright setup merge-render`, fired by the push to
+# the default branch) renders them on the merged tree and
+# commits the result itself. The surfaces that still ride
+# — the baselines, whose derivation banks claims a branch
+# records, and the workflows, whose own trigger cannot
+# render itself into being — keep the branch placement.
+MERGE_RENDER_KEYS = ("registry", "code-map", "roadmap", "showcase")
+
+
 class GeneratedSurface(NamedTuple):
     """One renderable surface's generated-file declaration.
 
@@ -82,7 +99,13 @@ class GeneratedSurface(NamedTuple):
     by the gate's own rule beside them — so the gate
     prices that set, and a change outside it (a
     regenerated catalog, a workflow) leaves the surface
-    standing.
+    standing. ``placement`` names where the surface renders:
+    ``branch`` (the standing form — the commit-time hook,
+    the pre-PR remake and the verify read carry it, and the
+    merge driver routes its files) or ``merge`` (the
+    decoupling's form, GR #2027: the surface renders at the
+    merge by `gameright setup merge-render`, and no
+    in-branch machinery renders, judges or routes it).
     """
 
     key: str
@@ -91,6 +114,7 @@ class GeneratedSurface(NamedTuple):
     sources: tuple[str, ...]
     tree_wide: bool = False
     gate_sources: tuple[str, ...] | None = None
+    placement: str = "branch"
 
 
 def _showcase_paths(root: Path) -> tuple[str, ...]:
@@ -124,22 +148,26 @@ def surface_generated(root: Path) -> tuple[dict[str, GeneratedSurface], list[str
         return {}, problems
     declared: dict[str, GeneratedSurface] = {}
     for key in renderable_surfaces(surfaces):
+        placement = "merge" if key in MERGE_RENDER_KEYS else "branch"
         if key == "registry":
             paths = tuple(
                 f"{GENERATED_DIR_REL}/{name}"
                 for name in generate.REGISTRY_FILES
             )
-            declared[key] = GeneratedSurface(key, paths, paths, ("packages/",))
+            declared[key] = GeneratedSurface(
+                key, paths, paths, ("packages/",), placement=placement
+            )
         elif key == "roadmap":
             paths = (ROADMAP_DOC_REL, ROADMAP_BADGE_REL)
             declared[key] = GeneratedSurface(
-                key, paths, paths, (ROADMAP_SOURCE_REL,)
+                key, paths, paths, (ROADMAP_SOURCE_REL,), placement=placement
             )
         elif key == "code-map":
             roots, _problem = code_roots(root)
             sources = tuple(f"{rel}/" for rel in roots) + (ROUTES_REL,)
             declared[key] = GeneratedSurface(
-                key, (CODE_MAP_REL,), (CODE_MAP_REL,), sources
+                key, (CODE_MAP_REL,), (CODE_MAP_REL,), sources,
+                placement=placement,
             )
         elif key == "baselines":
             roots, roots_problem = code_roots(root)
@@ -184,8 +212,37 @@ def surface_generated(root: Path) -> tuple[dict[str, GeneratedSurface], list[str
                 _showcase_paths(root),
                 (f"{SHOWCASE_DIR_REL}/**",),
                 (SHOWCASE_SCRIPT_REL, "packages/"),
+                placement=placement,
             )
     return declared, []
+
+
+def merge_rendered(
+    declared: dict[str, GeneratedSurface],
+) -> dict[str, GeneratedSurface]:
+    """The declared surfaces that render at the merge (GR
+    #2027): the merge act's set, in declaration order. Every
+    in-branch consumer — the commit-time hook, the pre-PR
+    remake, the verify read, the merge driver — leaves these
+    standing; `gameright setup merge-render` is their only
+    renderer."""
+    return {
+        key: surface
+        for key, surface in declared.items()
+        if surface.placement == "merge"
+    }
+
+
+def branch_rendered(
+    declared: dict[str, GeneratedSurface],
+) -> dict[str, GeneratedSurface]:
+    """The declared surfaces that still ride in a branch:
+    the in-branch machinery's set, in declaration order."""
+    return {
+        key: surface
+        for key, surface in declared.items()
+        if surface.placement != "merge"
+    }
 
 
 def _pattern_matches(pattern: str, rel: str) -> bool:

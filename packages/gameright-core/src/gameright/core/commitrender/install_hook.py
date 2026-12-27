@@ -136,7 +136,11 @@ def install_hook(
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(fresh, encoding="utf-8")
     path.chmod(0o755)
-    covered = sorted(key for key in declared if key not in EXCLUDED_SURFACES)
+    covered = sorted(
+        key
+        for key, surface in declared.items()
+        if key not in EXCLUDED_SURFACES and surface.placement != "merge"
+    )
     lines = [
         f"The pre-commit hook stands at {path}: a commit in "
         "this clone regenerates the generated surfaces it "
@@ -153,6 +157,17 @@ def install_hook(
             "No generated surface stands in this tree today; "
             "the hook passes each commit in one read until one "
             "does."
+        )
+    merge_keys = sorted(
+        key for key, surface in declared.items() if surface.placement == "merge"
+    )
+    if merge_keys:
+        lines.append(
+            "The merge-rendered surfaces ("
+            + ", ".join(merge_keys)
+            + ") stand outside the hook's set: they render at "
+            "the merge by `gameright setup merge-render`, so "
+            "no commit regenerates them (GR #2027)."
         )
     if any(key in declared for key in EXCLUDED_SURFACES):
         lines.append(

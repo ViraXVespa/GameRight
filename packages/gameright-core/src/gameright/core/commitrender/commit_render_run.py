@@ -52,6 +52,15 @@ def commit_render_run(root: Path) -> Found:
     excluded = [key for key in EXCLUDED_SURFACES if key in declared]
     for key in excluded:
         del declared[key]
+    # The merge-rendered surfaces stand outside the
+    # commit-time set (GR #2027): they render at the merge,
+    # so a commit touching their inputs regenerates nothing
+    # here and a change standing on their outputs is not
+    # this commit's business.
+    for key in [
+        key for key, surface in declared.items() if surface.placement == "merge"
+    ]:
+        del declared[key]
     if not declared:
         return Found(
             lines=[

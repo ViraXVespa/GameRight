@@ -13,7 +13,10 @@ def resolve_merges(root: Path) -> Found:
     leaves conflicted: a delete against a change, a source
     still conflicted, a render that fails, a regeneration
     that does not settle. Nothing is staged for a refused
-    file, and a file no surface owns is never touched.
+    file, and a file no surface owns is never touched. A
+    merge-rendered surface's files (GR #2027) are refused in
+    their own words: they render at the merge, so the take is
+    the person's and either side serves.
     """
     # Looked up on the facade, where tests patch the render seam.
     from gameright.core import mergeregen
@@ -81,6 +84,26 @@ def resolve_merges(root: Path) -> Found:
     def refuse(rel: str, reason: str) -> None:
         refused.append(rel)
         lines.append(f"  refused: {rel} — {reason}")
+
+    # The merge-rendered surfaces stand outside the resolver
+    # (GR #2027): their files do not ride in a branch, so a
+    # conflict standing on one is a stale copy meeting a
+    # moved base — either side serves, because the merge act
+    # re-renders the surface on the merged tree. The resolver
+    # never regenerates them in a branch; it refuses in those
+    # words and leaves the take to the person.
+    for key in sorted(
+        k for k in by_surface if declared[k].placement == "merge"
+    ):
+        for rel in by_surface.pop(key):
+            refuse(
+                rel,
+                f"the {key} surface renders at the merge "
+                "(GR #2027), so its files carry no decisions "
+                "for this resolver to regenerate: take either "
+                "side by hand — `gameright setup merge-render` "
+                "re-renders the surface on the merged tree.",
+            )
 
     # The baselines derivation measures the whole merged tree,
     # so it resolves last, over whatever the other surfaces

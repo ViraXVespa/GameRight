@@ -1,0 +1,70 @@
+# Merge render (GR #2027) — hand-kept, like ci.yml's own
+# exceptions. The merge act of the renders' decoupling:
+# the registry surfaces, the code map, the roadmap and the
+# showcase render at the merge, on the merged tree, and
+# only there — a pull request carries no rendered copy of
+# them, and CI judges the registry definitions as ordinary
+# code (the freeze-pull-generate decision's form: a
+# workflow fired by the push to the default branch
+# regenerates the generated surfaces in place on the
+# merged tree and commits the result to the branch
+# itself).
+#
+# The tool is installed from this checkout — the merged
+# tree — so the act's read-back reads the landed registry,
+# never a published build's. The render commit is made by
+# `gameright setup merge-render --commit` under the tool
+# identity; this workflow only fires the act and pushes
+# its commit. A push made with the workflow's token does
+# not retrigger workflows, so the render commit cannot
+# loop the act; a second render over the rendered tree
+# settles fresh and commits nothing.
+name: merge-render
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: merge-render
+  cancel-in-progress: false
+
+jobs:
+  merge-render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the merged tree
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install gameright from this checkout
+        run: |
+          python -m venv "$RUNNER_TEMP/merge-render-venv"
+          "$RUNNER_TEMP/merge-render-venv/bin/pip" install --quiet \
+            . \
+            packages/gameright-core \
+            packages/gameright-doc \
+            packages/gameright-godot \
+            packages/gameright-godot-shot \
+            packages/gameright-img \
+            packages/gameright-look \
+            packages/gameright-media \
+            packages/gameright-prove \
+            packages/gameright-signal
+      - name: Render the merge-rendered surfaces
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          "$RUNNER_TEMP/merge-render-venv/bin/gameright"
+          setup merge-render --commit
+      - name: Push the render commit
+        run: git push origin HEAD:main

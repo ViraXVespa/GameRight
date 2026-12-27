@@ -76,6 +76,7 @@ from .surfaces import (
     DRIVER_NAME,  # noqa: F401
     GENERATED_DIR_REL,  # noqa: F401
     GeneratedSurface,  # noqa: F401
+    MERGE_RENDER_KEYS,  # noqa: F401
     ROADMAP_BADGE_REL,  # noqa: F401
     ROADMAP_DOC_REL,  # noqa: F401
     ROADMAP_SOURCE_REL,  # noqa: F401
@@ -84,7 +85,9 @@ from .surfaces import (
     SHOWCASE_SCRIPT_REL,  # noqa: F401
     _pattern_matches,  # noqa: F401
     _showcase_paths,  # noqa: F401
+    branch_rendered,  # noqa: F401
     conflicted_paths,  # noqa: F401
+    merge_rendered,  # noqa: F401
     surface_for_path,  # noqa: F401
     surface_generated,  # noqa: F401
 )

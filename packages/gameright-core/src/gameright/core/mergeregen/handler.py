@@ -15,7 +15,12 @@ def drive(argv: list[str]) -> int:
     stands on stderr, where git passes it through to the
     person running the merge. Exit 1 in every case — a file
     routed here that no surface declares is a stale routing,
-    named as such, and it stands conflicted too.
+    named as such, and it stands conflicted too. The one
+    stand-down (GR #2027): a file a merge-rendered surface
+    declares is a stale routing of the other kind — that
+    surface renders at the merge and carries no decisions,
+    so the driver takes the standing copy and exits 0,
+    naming the staleness on stderr.
     """
     path = argv[4] if len(argv) > 4 else "this file"
     root = Path.cwd()
@@ -25,6 +30,25 @@ def drive(argv: list[str]) -> int:
         root = Path(out.strip())
         declared, _problems = surface_generated(root)
     key = surface_for_path(declared, path) if declared else None
+    if key is not None and declared[key].placement == "merge":
+        # A merge-rendered surface routed here is a stale
+        # routing (the install no longer writes it, GR
+        # #2027): the file carries no decisions and renders
+        # at the merge, so the driver stands down — the
+        # standing copy is taken and the merge proceeds,
+        # which is the decoupling's whole point: the default
+        # branch moving under this file is a non-issue.
+        print(
+            f"merge driver: {path} is a generated file (the {key} "
+            "surface) that renders at the merge, so it is not "
+            "merged as text and not stopped on: the standing "
+            "copy is taken, and `gameright setup merge-render` "
+            "re-renders it on the merged tree. The routing that "
+            "sent it here is stale for this surface; refresh it "
+            "with `gameright setup merge-driver --install`.",
+            file=sys.stderr,
+        )
+        return 0
     if key is None:
         print(
             f"merge driver: {path} was routed to the {DRIVER_NAME} "

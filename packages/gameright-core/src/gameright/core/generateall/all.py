@@ -61,19 +61,29 @@ def _conflicted_paths(root: Path) -> list[str]:
 
 def _pull_refusal(root: Path, ref: str, err: str) -> Found:
     """The refusal for a pull whose merge stopped: the
-    generated conflicts name the merge resolver, the rest
-    are a person's, the merge stands exactly as it stopped,
-    and nothing was rendered over it."""
+    branch-rendered conflicts name the merge resolver, the
+    merge-rendered conflicts name the take-a-side form (the
+    merge act re-renders them, GR #2027), the rest are a
+    person's, the merge stands exactly as it stopped, and
+    nothing was rendered over it."""
     conflicts = _conflicted_paths(root)
     declared, problems = surface_generated(root)
     generated: list[str] = []
+    merge_rendered: list[str] = []
     if not problems:
-        generated = [
-            path
-            for path in conflicts
-            if mergeregen.surface_for_path(declared, path) is not None
-        ]
-    hands = [path for path in conflicts if path not in generated]
+        for path in conflicts:
+            key = mergeregen.surface_for_path(declared, path)
+            if key is None:
+                continue
+            if declared[key].placement == "merge":
+                merge_rendered.append(path)
+            else:
+                generated.append(path)
+    hands = [
+        path
+        for path in conflicts
+        if path not in generated and path not in merge_rendered
+    ]
     lines = [
         f"The pull of {ref} stopped on conflicts, so nothing "
         "was rendered: a remake over a half-merged tree would "
@@ -87,6 +97,15 @@ def _pull_refusal(root: Path, ref: str, err: str) -> Found:
             "the merged tree: `gameright setup merge-driver`."
         )
         lines += [f"  generated: {path}" for path in generated]
+    if merge_rendered:
+        lines.append(
+            "These conflicted files belong to surfaces that "
+            "render at the merge (GR #2027), so no resolver "
+            "regenerates them: take either side by hand — "
+            "`gameright setup merge-render` re-renders them "
+            "on the merged tree."
+        )
+        lines += [f"  merge-rendered: {path}" for path in merge_rendered]
     if hands:
         lines.append(
             "These conflicted files are a person's to resolve "
