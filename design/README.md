@@ -47,6 +47,7 @@ Each system has one flat facade door `design/<system>.md` and flat single-concer
 | GameRight ↔ DepthDriver coupling instantiation (record) | `coupling.md` |
 | Test-ratio target and righting course (record) | `test-ratio.md` |
 | Prove selection — what a change must prove, where it runs, budgets, repetition | `prove-selection.md` |
+| The one-breath loop — design landings in one breath, the re-triage signal, the state document check | `one-breath-loop.md` |
 | Splitting/extracting/relocating Python modules (recipe) | `refactor.md` |
 | Refolding or splitting design docs into `design/` (recipe) | `doc-refactor.md` |
 
