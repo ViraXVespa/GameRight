@@ -115,6 +115,36 @@ def populate_cmd(ctx) -> tuple[str, dict]:
                 fields={"ok": False, "reason": "read layer refused"}))
         lines.append("read layer: standing views and prepared "
                      "presentation state applied")
+        # The assignment record stands with the corpus
+        # (GR #2043): the deployment's declared
+        # repositories and the caps it rules for them,
+        # carried into the assignments table — the
+        # ground issue_claim, standing_relations, the
+        # router's owning-desk join, and the assignment
+        # draw all read, and the ground no initialization
+        # carried before this leg. The record is the
+        # deployment's whole, not the run's: every repo
+        # the deployment declares, or the repos this run
+        # named where no deployment stands.
+        from ..domainassign.record import AssignmentRecordError
+        from ..domaininit import (
+            carry_assignment_record, render_assignment_manifest,
+        )
+        record_repos = [str(r) for r in config.get("repos", [])] or repos
+        caps = {
+            str(k): (None if v is None else int(v))
+            for k, v in dict(config.get("assignment_caps", {})).items()
+        }
+        try:
+            record_manifest = carry_assignment_record(
+                db, record_repos, caps)
+        except AssignmentRecordError as refusal:
+            return _emit(ctx, Found(
+                lines=[*lines, str(refusal)], status="FAIL",
+                fields={"ok": False,
+                        "reason": "assignment record refused"}))
+        db.commit()
+        lines.extend(render_assignment_manifest(record_manifest))
     finally:
         db.close()
     out = getattr(ctx.args, "out", None)
