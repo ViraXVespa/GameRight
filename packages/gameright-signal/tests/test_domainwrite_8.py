@@ -79,7 +79,7 @@ class DomainWritePostgres_part7:
             "issue_comment", self._comment_payload(
                 "/claim", author="seat-b"))
         self.assertIn("claim.take_held_by_another", writes)
-        self.assertIn("wake.claim-refused", writes)
+        self.assertIn("record.claim-refused", writes)
         rows = self._wake_rows("claim-refused")
         self.assertEqual(len(rows), 1)
         _, _, refs = rows[0]
@@ -92,6 +92,28 @@ class DomainWritePostgres_part7:
             " JOIN workers w ON w.id = i.claimed_by"
             " WHERE i.number = 1765")
         self.assertEqual(holder[0], "seat-a")
+
+    def test_refused_take_fires_no_wake_notice(self):
+        import psycopg
+
+        self._seed_issue()
+        self.writer.github_webhook(
+            "issue_comment", self._comment_payload(
+                "/claim", author="seat-a"))
+        listener = psycopg.connect(self.dsn, autocommit=True)
+        try:
+            listener.execute("LISTEN gameright_wake")
+            self.writer.github_webhook(
+                "issue_comment", self._comment_payload(
+                    "/claim", author="seat-b"))
+            got = [n.payload for n in listener.notifies(timeout=2)]
+            self.assertFalse(
+                any('"table":"wake_entries"' in p for p in got),
+                f"a wake notice fired on the record: {got}")
+        finally:
+            listener.close()
+        # The record itself stands, as a record.
+        self.assertEqual(len(self._wake_rows("claim-refused")), 1)
 
     def test_refused_release_leaves_its_record(self):
         self._seed_issue()

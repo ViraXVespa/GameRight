@@ -14,9 +14,10 @@ from domainwakekit import DESK, DSN_ENV, REPO, SEAT, _issue, _payload, _pr
 from test_domainwake_3 import DomainWakePostgres_part2
 from test_domainwake_4 import DomainWakePostgres_part3
 from test_domainwake_5 import DomainWakePostgres_part4
+from test_domainwake_6 import DomainWakePostgres_part5
 
 
-class DomainWakePostgresTests(unittest.TestCase, DomainWakePostgres_part2, DomainWakePostgres_part3, DomainWakePostgres_part4):
+class DomainWakePostgresTests(unittest.TestCase, DomainWakePostgres_part2, DomainWakePostgres_part3, DomainWakePostgres_part4, DomainWakePostgres_part5):
     """The wake surface over a real Postgres server, in
     the domain tests' standing form: the class stands
     only where ``GAMERIGHT_TEST_POSTGRES_DSN`` names a
