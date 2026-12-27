@@ -53,7 +53,7 @@ The act, :func:`assign_next`, is one transaction:
   done — assignment sends the worker to a prepped
   worktree; it does not seat the worker and then
   prepare one (the Author's direction, GR #1760). No
-  dispatch-born worktree standing, no issue taken: the acts
+  takeable worktree standing, no issue taken: the acts
   stand or fall together, as the transaction they are.
 - **The gate is taken in the same transaction.** When
   the seating names a resource queue, the next
@@ -128,7 +128,7 @@ desk's live holds). :func:`assign_grouping_in` is the
 draw in the caller's transaction: the grouping taken
 whole — every member standing open claimed in the
 record's order, each claim the claim statement's own
-form narrowed to the member, a dispatch-born worktree drawn
+form narrowed to the member, a takeable worktree drawn
 per member, the named gate taken once for the seating
 and carried on its first Job, a Job opened per member
 — the members' acts standing or falling together, as

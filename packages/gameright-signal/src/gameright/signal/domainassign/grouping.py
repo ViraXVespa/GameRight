@@ -1,7 +1,7 @@
 from __future__ import annotations
 from .vocabulary import Assignment, GROUPING_UNREADY_LABEL, GroupingHead, GroupingMember, GroupingSeating, LEG_AT_CAP, LEG_CONTENDED, LEG_GATE_EMPTY, LEG_HEAD_UNPREPARED, LEG_MEMBER_STANDING
 from .statements import _ADMITTING_FULL_SQL, _ADMITTING_SQL
-from .statements_takes import _CLAIM_ONE_SQL, _GROUPING_SQL, _HOLDS_SQL, _JOB_SQL, _LINK_SQL, _MEMBERS_SQL, _RESOURCE_TAKE_SQL, _WORKTREE_TAKE_SQL, _desk_root, _worker
+from .statements_takes import _ASSIGNMENT_WORKTREE_TAKE_SQL, _CLAIM_ONE_SQL, _GROUPING_SQL, _HOLDS_SQL, _JOB_SQL, _LINK_SQL, _MEMBERS_SQL, _RESOURCE_TAKE_SQL, _desk_root, _worker
 
 
 def staged_grouping(db, worker_id: int, *,
@@ -75,7 +75,7 @@ def assign_grouping_in(db, worker_id: int, grouping: GroupingHead, *,
     it; then, for every member standing open, in the
     record's order: the claim taken by the claim
     statement's form narrowed to the member, the
-    dispatch-born worktree drawn for the member's repository,
+    takeable worktree drawn for the member's repository,
     and the Job opened — the named gate, where one
     stands, taken once for the seating and carried on
     its first Job. A member standing closed is work
@@ -121,7 +121,7 @@ def assign_grouping_in(db, worker_id: int, grouping: GroupingHead, *,
                 member.repository_id)
         issue_id, repository_id, number, claimed_at = claimed
         tree = db.execute(
-            _WORKTREE_TAKE_SQL, {"repo": repository_id}
+            _ASSIGNMENT_WORKTREE_TAKE_SQL, {"repo": repository_id}
         ).fetchone()
         if tree is None:
             return GroupingSeating(

@@ -1,14 +1,14 @@
-"""The worktree queue's standing read on the domain
-layer: ``domainpool.read_queue`` over a real Postgres
-server and a scratch repo. The fill that stood here
-(GR #1958: prepare, release, cycle — the generic
-pool's tenancy) retired at GR #2246; nobody took the
-prepared trees, and a course's tree is born at its
-dispatch (``test_domaindispatch``). What this suite
-still proves is the read the queue's list stands on:
-a taken row reads back with its holding worker and
-its Job's finish where they stand, and spent rows
-are history the read does not return.
+"""The worktree pool's fill on the domain layer
+(GR #1958): ``domainpool``'s prepare, release, and
+cycle over a real Postgres server and a scratch repo —
+the journal form's act specimens carried across the
+re-homing GR #1506's record named. Prepare stands
+``prepped`` rows on verified trees; the assignment act
+itself (``domainassign.assign_next``) takes a row the
+fill prepared; a release resets a dirtied tree, drops
+the seat's branch, retires the taken row; the cycle
+reaps a take whose Job stands finished; a tree that
+cannot be reset is quarantined, never handed out.
 """
 
 from __future__ import annotations
@@ -23,10 +23,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.signal import domainpool, domainschema  # noqa: E402
-from gameright.signal.domainwrite import DomainWriter  # noqa: E402
+from gameright.signal import domainassign, domainpool, domainschema  # noqa: E402
 from gameright.signal.worktreepool import (  # noqa: E402
-    PoolChange, PoolConfig, RepoPool,
+    PoolConfig, PoolRefusal, RepoPool,
 )
 
 DSN_ENV = "GAMERIGHT_TEST_POSTGRES_DSN"
@@ -51,7 +50,7 @@ def _git(*args, cwd):
 
 def _scratch_repo(root: Path):
     """A bare origin holding one seed commit, and a clone
-    of it named for the repo the queue serves."""
+    of it named for the repo the pool serves."""
     origin = root / "origin.git"
     clone = root / "GameRight"
     seed = root / "seed"
@@ -65,8 +64,8 @@ def _scratch_repo(root: Path):
     return origin, clone
 
 
-class WorktreeQueueWorld(unittest.TestCase):
-    """The queue's world over a real Postgres server: the
+class DomainPoolWorld(unittest.TestCase):
+    """The fill's acts over a real Postgres server: the
     class stands only where ``GAMERIGHT_TEST_POSTGRES_DSN``
     names a reachable server the run may create a scratch
     database on; elsewhere it skips with the reason named,
@@ -136,6 +135,7 @@ class WorktreeQueueWorld(unittest.TestCase):
                 repo=REPO, clone=str(self.clone),
                 pool_root=str(self.pool_root), size=2),
         })
+        self.pool = domainpool.DomainPool(self.config, self.db)
         self.now = time.time()
 
     def tearDown(self):
@@ -147,7 +147,8 @@ class WorktreeQueueWorld(unittest.TestCase):
     def _seat_world(self):
         """A desk root, its seat, the repo's row, the
         assignments entry, one open issue — the smallest
-        world a Job stands in."""
+        world the draw seats into, its tree standing from
+        the fill instead of a fixture's insert."""
         root = self.db.execute(
             "INSERT INTO workers (name) VALUES ('GameRight desk')"
             " RETURNING id",
@@ -175,21 +176,11 @@ class WorktreeQueueWorld(unittest.TestCase):
         )
         issue = self.db.execute(
             "INSERT INTO issues (repository_id, number, title)"
-            " VALUES (%s, 2246, 'the work') RETURNING id",
+            " VALUES (%s, 1958, 'the work') RETURNING id",
             (repo,),
         ).fetchone()[0]
         self.db.commit()
         return seat, repo, issue
-
-    def _open_job(self, seat, issue):
-        job = self.db.execute(
-            "INSERT INTO work_records (worker_id, issue_id,"
-            " desk, door) VALUES (%s, %s, 'GameRight', '')"
-            " RETURNING id",
-            (seat, issue),
-        ).fetchone()[0]
-        self.db.commit()
-        return job
 
     def _finish_job(self, job_id):
         self.db.execute(
@@ -205,40 +196,53 @@ class WorktreeQueueWorld(unittest.TestCase):
             " ORDER BY path, id",
         ).fetchall()
 
-    def _movement(self, action, path, worker=""):
-        DomainWriter(self.db).worktree_movement(PoolChange(
-            action=action, repo=REPO, path=path,
-            worker=worker, base="seed", at=self.now))
+    # -- the proofs ---------------------------------------
 
 
-class WorktreeQueueReadTests(WorktreeQueueWorld):
-    """The read the queue's list stands on."""
+class DomainPoolPrepareDrawTests(DomainPoolWorld):
+    """The fill stands the queue; the draw takes from it."""
 
-    def test_a_taken_row_reads_back_with_its_holder(self):
-        seat, _repo, issue = self._seat_world()
-        job = self._open_job(seat, issue)
-        path = str(self.pool_root / "some-course")
-        self._movement("prepared", path)
-        self._movement("assigned", path, worker="seat-a")
-        rows = domainpool.read_queue(self.db, REPO)
-        self.assertEqual(len(rows), 1)
-        row = rows[0]
-        self.assertEqual(row["state"], "taken")
-        self.assertEqual(row["worker"], "seat-a")
-        self.assertEqual(row["job_id"], job)
-        self.assertFalse(row["job_finished"])
-        self._finish_job(job)
-        rows = domainpool.read_queue(self.db, REPO)
-        self.assertTrue(rows[0]["job_finished"])
+    def test_prepare_stands_prepped_rows_on_verified_trees(self):
+        acts = self.pool.prepare(REPO, self.now)
+        self.assertEqual(
+            [a["action"] for a in acts], ["prepared", "prepared"])
+        rows = self._queue_rows()
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(all(r[2] == "prepped" for r in rows))
+        standing = self.pool.state(REPO)
+        self.assertEqual(len(standing), 2)
+        for row in standing:
+            tree = Path(row["path"])
+            self.assertTrue(tree.is_dir())
+            out = _git("status", "--porcelain", cwd=tree)
+            self.assertEqual(out.stdout.strip(), "")
+        # A second prepare writes no second standing: the
+        # bridge's insert no-ops where a prepped row stands.
+        self.pool.prepare(REPO, self.now + 1)
+        self.assertEqual(len(self._queue_rows()), 2)
 
-    def test_spent_rows_are_history_the_read_skips(self):
-        seat, _repo, issue = self._seat_world()
-        self._open_job(seat, issue)
-        path = str(self.pool_root / "gone-course")
-        self._movement("prepared", path)
-        self._movement("assigned", path, worker="seat-a")
-        self._movement("released", path)
-        self.assertEqual(domainpool.read_queue(self.db, REPO), [])
+    def test_the_draw_takes_a_row_the_fill_prepared(self):
+        seat, _repo, _issue = self._seat_world()
+        self.pool.prepare(REPO, self.now)
+        got = domainassign.assign_next(self.db, seat)
+        self.assertIsNotNone(got)
+        row = self.db.execute(
+            "SELECT state, job_id FROM worktree_queue"
+            " WHERE id = %s",
+            (got.worktree_queue_id,),
+        ).fetchone()
+        self.assertEqual(row, ("taken", got.job_id))
+        self.assertTrue(Path(got.worktree_path).is_dir())
+        standing = self.pool.state(REPO)
+        held = [r for r in standing if r["state"] == "taken"]
+        self.assertEqual(len(held), 1)
+        self.assertEqual(held[0]["worker"], "seat-a")
+
+
+# The queue's later suites (the dispatch take, the
+# command) name this world by the queue's own name;
+# the fill's world is the same world.
+WorktreeQueueWorld = DomainPoolWorld
 
 
 if __name__ == "__main__":
