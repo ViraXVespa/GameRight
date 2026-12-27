@@ -34,6 +34,7 @@ from __future__ import annotations
   layer polls a relation or a state the ingress
   delivers as a signal.
 """
+from datetime import timedelta
 from ..domainwrite import DOMAIN_CHANNEL, domain_payload
 from .notices import DOMAIN, WakeReread
 from .results import ReconcileResult
@@ -129,6 +130,35 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
         "seat-held",
         "deployment-cycle-stale",
     )
+
+
+    #: The stop species whose unconsumed standing
+    #: escalates to main (GR #2254): the firing set's
+    #: seat stops — the held seat (GR #2245), the
+    #: silent seat (GR #2182), the board stop
+    #: (GR #2201, whose bespoke tier this set's
+    #: derivation generalizes). Stated once here,
+    #: beside the firing set it reads from. Each
+    #: kind's value is its own naming lead-in — the
+    #: span its condition already waits inside its
+    #: since before it will picture (the
+    #: course-silence hour; zero where the since is
+    #: the stop itself) — and the pass escalates an
+    #: instance standing the standing hour past that
+    #: lead-in, on the condition's standing, never on
+    #: a wake's paperwork: the bound derives from
+    #: each species' own record, as GR #2254's card
+    #: charges. The set's exclusions stand on the
+    #: card's Understand: quiet-seat-residue's since
+    #: already stands past the backstop at its first
+    #: picture, stale-course is a course standing
+    #: rather than a seat stop, and the remaining
+    #: kinds are not seat stops at all.
+    _ESCALATING_CONDITIONS = {
+        "seat-held": timedelta(0),
+        "open-course-silence": timedelta(hours=1),
+        "systemic-red": timedelta(0),
+    }
 
 
     def _act(self, notices, dead):
