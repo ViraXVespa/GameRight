@@ -40,20 +40,18 @@ class SurfaceDetectionTests(unittest.TestCase, SurfaceDetection_part2):
             surfaces, _ = detect_surfaces(Path(root))
         self.assertEqual(surfaces, ["roadmap"])
 
-    def test_registry_surface_needs_the_catalog_and_its_source(self):
-        # Issue #732: the registry surface stands only where the
-        # committed catalog and its generator stand together —
-        # the registry's own source tree. Since issue #1747 the
+    def test_registry_surface_needs_its_source_alone(self):
+        # Issue #732: the registry surface stands only in the
+        # registry's own source tree. Since issue #1747 the
         # machine-read catalogue (generated/mcp_tools.json) is
-        # an unversioned instance and earns nothing either way:
-        # the surface stands without it, and it alone (an
-        # adopter's tree, a stray generated/ folder) earns
-        # nothing.
-        # Since issue #1811 the generator's committed surfaces
-        # are the catalog and the job index together; detection
-        # still keys on the catalog and the generator's source,
-        # so the index stands in the fixture as furniture —
-        # present in the tree, earning nothing itself.
+        # an unversioned instance and earns nothing either way.
+        # Since GR #2027 the human-read catalog and the job
+        # index stand in the same form — publish-rendered,
+        # unversioned outputs — so no rendered output earns
+        # the surface or is needed for it: the generator's
+        # source alone earns it, and outputs without the
+        # source (an adopter's tree, a stray generated/
+        # folder) earn nothing.
         markers = {
             "generated/catalog.md": "# Command catalog\n",
             "generated/jobs.md": "# Job index\n",
@@ -64,20 +62,18 @@ class SurfaceDetectionTests(unittest.TestCase, SurfaceDetection_part2):
             surfaces, problems = detect_surfaces(Path(root))
         self.assertEqual(problems, [])
         self.assertEqual(surfaces, ["registry"])
-        without_mcp = {
-            k: v for k, v in markers.items() if "mcp_tools" not in k
+        without_outputs = {
+            k: v for k, v in markers.items() if not k.startswith("generated/")
         }
-        with make_tree(without_mcp) as root:
+        with make_tree(without_outputs) as root:
             surfaces, _ = detect_surfaces(Path(root))
         self.assertIn("registry", surfaces)
-        for missing in (
-            "generated/catalog.md",
-            "packages/gameright-core/src/gameright/core/generate/__init__.py",
-        ):
-            partial = {k: v for k, v in markers.items() if k != missing}
-            with make_tree(partial) as root:
-                surfaces, _ = detect_surfaces(Path(root))
-            self.assertNotIn("registry", surfaces)
+        without_source = {
+            k: v for k, v in markers.items() if "generate/__init__" not in k
+        }
+        with make_tree(without_source) as root:
+            surfaces, _ = detect_surfaces(Path(root))
+        self.assertNotIn("registry", surfaces)
 
     def test_registry_is_renderable_but_gets_no_job(self):
         # Issue #732: the auto-render keeps the registry surfaces

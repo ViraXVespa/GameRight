@@ -94,8 +94,11 @@ def _settle_merged(
         # is the act's office either way. The
         # waiting-conflicted act (issue #1576) runs the
         # same course: its conflict classes are the same
-        # family. Its writes ride the corrections commit
-        # below, like the re-derivation's.
+        # family. Under the publish form (GR #2027) the
+        # regeneration materializes the instances in
+        # this checkout for the verify read below; the
+        # instances stand unversioned, so the corrections
+        # commit below carries the versioned state only.
         regenerated_surfaces, refusal = regenerate(git.root)
         if refusal is not None:
             outcome = _flag_failure(

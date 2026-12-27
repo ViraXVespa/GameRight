@@ -2,7 +2,7 @@ from __future__ import annotations
 import base64
 from pathlib import Path
 from ..found import _gh_json, parse_routes, routes_jobs
-from .maps import CODEMAP_REPO_PATH, DoorMap, ROUTES_REPO_PATH, parse_codemap
+from .maps import CODEMAP_REPO_PATH, CODEMAP_ROWS_REPO_PATH, DoorMap, ROUTES_REPO_PATH, parse_codemap
 
 
 def _github_file(repo: str, path: str) -> tuple[str | None, str | None, bool]:
@@ -70,7 +70,13 @@ def read_map_github(repo: str) -> tuple[DoorMap | None, dict | None, str]:
             f"door axis not read for {repo}: {ROUTES_REPO_PATH} "
             "could not be parsed as routes"
         )
-    codemap_text, codemap_sha, _a = _github_file(repo, CODEMAP_REPO_PATH)
+    codemap_text, codemap_sha, _a = _github_file(
+        repo, CODEMAP_ROWS_REPO_PATH
+    )
+    if codemap_text is None:
+        codemap_text, codemap_sha, _a = _github_file(
+            repo, CODEMAP_REPO_PATH
+        )
     rows = parse_codemap(codemap_text) if codemap_text is not None else None
     info = _gh_json("api", f"repos/{repo}")
     ref = None
@@ -108,7 +114,9 @@ def read_map_checkout(checkout: Path) -> tuple[DoorMap | None, dict | None, str]
             "parsed as routes"
         )
     rows = None
-    codemap_path = checkout / CODEMAP_REPO_PATH
+    codemap_path = checkout / CODEMAP_ROWS_REPO_PATH
+    if not codemap_path.exists():
+        codemap_path = checkout / CODEMAP_REPO_PATH
     if codemap_path.exists():
         try:
             rows = parse_codemap(

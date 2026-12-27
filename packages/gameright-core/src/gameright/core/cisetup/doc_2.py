@@ -135,6 +135,9 @@ ROADMAP_REL = "design/roadmap.yaml"
 CODE_MAP_REL = "design/code-map.md"
 
 
+CODE_MAP_ROWS_REL = "design/code-map-rows.md"
+
+
 SHOWCASE_SCRIPT_REL = "tools/showcase.py"
 
 

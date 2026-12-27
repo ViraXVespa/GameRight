@@ -16,7 +16,7 @@ from ..ciworkflow import (
 from .. import generate, platformfact, scenarioprofile
 from ..found import Found, _git, _missing_root, _root, _subset_scan_problem, _walk, code_roots, file_types, git_stand_down, github_stand_down, parse_routes, read_routes
 from ..doclayout import tree_path
-from .doc_2 import BASELINE_RELS, CHANGELOG_REL, CLAIMS_SWEEP_CONFIG_REL, CODE_MAP_REL, DEPS_REL, ISSUE_SORT_CONFIG_REL, PROVE_RULES_REL, ROADMAP_REL, ROUTES_REL, SHOWCASE_SCRIPT_REL, SHOWCASE_SITE_REL, STATUS_CONFIG_REL, SWEEP_CONFIG_REL, TASKS_REL, UNRELEASED_REL, WORKFLOW_REL, baseline_records_stand
+from .doc_2 import BASELINE_RELS, CHANGELOG_REL, CLAIMS_SWEEP_CONFIG_REL, CODE_MAP_REL, CODE_MAP_ROWS_REL, DEPS_REL, ISSUE_SORT_CONFIG_REL, PROVE_RULES_REL, ROADMAP_REL, ROUTES_REL, SHOWCASE_SCRIPT_REL, SHOWCASE_SITE_REL, STATUS_CONFIG_REL, SWEEP_CONFIG_REL, TASKS_REL, UNRELEASED_REL, WORKFLOW_REL, baseline_records_stand
 from .declares_routes import _declares_doors, _declares_floor, _declares_routes, _has_typed_files
 
 
@@ -35,7 +35,17 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         surfaces.add("changelog")
     if (tree_path(root, ROADMAP_REL)).is_file():
         surfaces.add("roadmap")
-    if (tree_path(root, CODE_MAP_REL)).is_file():
+    if (tree_path(root, CODE_MAP_REL)).is_file() or (
+        tree_path(root, CODE_MAP_ROWS_REL)
+    ).is_file():
+        # The code-map surface (GR #2027): the map is a
+        # render and stands unversioned; its authored rows
+        # source is what a tree carries. The surface is
+        # earned by the source's standing where the split
+        # stands, and by the map file's where it does not —
+        # a surface is earned by its generator's sources,
+        # not its output's standing (the showcase's
+        # precedent below).
         surfaces.add("code-map")
     if (root / SHOWCASE_SCRIPT_REL).is_file() and (
         (root / SHOWCASE_SITE_REL).is_dir()
@@ -176,19 +186,17 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         surfaces.update(("claims", "decisions", "gates"))
 
     # The registry surfaces (issue #732): detected only in the
-    # registry's own source tree — the tree that carries both
-    # the committed surfaces and their generator. No adopter
-    # tree carries the pair, so the surface, its (jobless)
-    # place in the checks workflow, and its landing render
-    # exist only where the surfaces are this generator's
-    # to keep. The machine-read catalogue (mcp_tools.json)
-    # is a materialized instance (issue #1747) and no longer
-    # needs to stand for the surface to be earned: the
-    # human-read catalog and the generator earn it.
-    if (
-        (root / "generated" / generate.CATALOG_FILE).is_file()
-        and generate.carries_source(root)
-    ):
+    # registry's own source tree — the tree that carries the
+    # surfaces' generator. No adopter tree carries it, so
+    # the surface, its (jobless) place in the checks
+    # workflow, and its publish render exist only where the
+    # surfaces are this generator's to keep. The surfaces
+    # themselves are materialized instances (issue #1747;
+    # GR #2027: the human-read catalog and the job index
+    # joined the machine-read catalogue as publish-rendered,
+    # unversioned outputs) and no longer need to stand for
+    # the surface to be earned: the generator earns it.
+    if generate.carries_source(root):
         surfaces.add("registry")
 
     return [key for key in SURFACE_ORDER if key in surfaces], problems

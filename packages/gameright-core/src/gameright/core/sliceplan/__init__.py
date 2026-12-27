@@ -6,10 +6,13 @@ GameRight (issue #1334) and generalized: the demo seeded its card
 from its own tree's routes and code-map; this seed reads the
 carried map every GameRight consumer carries —
 ``design/routes.yaml`` (doors, their ``read_when``, their jobs
-and the systems each door governs) plus ``design/code-map.md``
-(the systems' live files) — through the same map read the status
-packet's door axis uses (``gameright.core.statusdoors``), so the
-address a card is born with is judged by the one join.
+and the systems each door governs) plus the code map's rows
+(the systems' live files — the authored rows source,
+``design/code-map-rows.md``, where the tree carries the
+source/render split, else ``design/code-map.md``) — through
+the same map read the status packet's door axis uses
+(``gameright.core.statusdoors``), so the address a card is
+born with is judged by the one join.
 
 The seed writes ``session-plan.md`` in the tree root: the kept
 heads (Outcome, Open questions, Changed files, Latest results,
