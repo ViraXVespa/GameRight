@@ -10,7 +10,10 @@ longest-first, deterministic, union-exact — every file in exactly
 one shard), the shards run concurrently as suiterun modules-form
 children, their outputs and failure summaries replayed in shard
 order, so a sharded suite reports as a whole one does, at a
-shard's wall instead of the suite's.
+shard's wall instead of the suite's. The table is re-earned
+locally by ``--emit-weights`` (a timing run's shares) and from
+the board by ``--emit-weights-from-board`` (the per-shard
+lines of board logs, issue #2130).
 
 The weights live beside the suite, in the package's
 ``shard-weights.json``: per-module seconds, measured, provenance
@@ -19,8 +22,7 @@ here (its matrix-job form does not: this tree's tests verdict is
 one job, one context, the install chain paid once). A suite
 declares its shard count where its duration already lives,
 ``[tool.gameright] suite_shards`` in its pyproject; a file with
-no recorded weight takes the table's median. ``--emit-weights``
-re-earns the table from a timing run over the suite. Consumers:
+no recorded weight takes the table's median. Consumers:
 ci.yml's aggregated step (this CLI) and prove's affected-tests
 --run (the same functions, in-process).
 """
@@ -202,6 +204,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--emit-weights", action="store_true",
                         help="re-earn the weights table from a "
                              "timing run, then exit")
+    parser.add_argument("--emit-weights-from-board", nargs="+",
+                        metavar="LOG", default=None,
+                        help="re-earn the weights table from "
+                             "board logs' per-shard lines, "
+                             "then exit")
     args = parser.parse_args(argv)
     declared = declared_shards(args.start_dir)
     weights_path = Path(args.weights) if args.weights else (
@@ -210,6 +217,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.emit_weights:
         from .suiteshardemit import emit_weights
         emit_weights(args.start_dir, weights_path)
+        return 0
+    if args.emit_weights_from_board:
+        from .suiteshardemit import emit_weights_from_board
+        logs = [
+            (str(Path(path)),
+             Path(path).read_text(encoding="utf-8",
+                                  errors="replace"))
+            for path in args.emit_weights_from_board
+        ]
+        emit_weights_from_board(args.start_dir, weights_path, logs)
         return 0
     count = args.shards or (declared[0] if declared else 1)
     modules = suite_modules(args.start_dir)
