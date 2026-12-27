@@ -62,6 +62,17 @@ _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
     "ALTER TABLE issues ADD COLUMN IF NOT EXISTS body TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE pull_requests ADD COLUMN IF NOT EXISTS opened_at TIMESTAMPTZ",
     "ALTER TABLE pull_requests ADD COLUMN IF NOT EXISTS merged_at TIMESTAMPTZ",
+    # Liveness written at observation (GR #2239),
+    # on a database that already stands, in the
+    # same form: the Monitor's stamp columns on
+    # the workers row.
+    "ALTER TABLE workers ADD COLUMN IF NOT EXISTS alive BOOLEAN",
+    "ALTER TABLE workers ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ",
+    # The managed hold's clearance form (GR #2245),
+    # on a database that already stands, in the
+    # same form: a stop closes only on a clearance
+    # the record holds, so the row carries it.
+    "ALTER TABLE flag_stops ADD COLUMN IF NOT EXISTS clearance TEXT",
 )
 
 
@@ -76,6 +87,10 @@ _TWIN_COLUMN_ENSURES: tuple[str, ...] = (
     " ADD COLUMN IF NOT EXISTS opened_at TIMESTAMPTZ",
     "ALTER TABLE pull_requests_history"
     " ADD COLUMN IF NOT EXISTS merged_at TIMESTAMPTZ",
+    "ALTER TABLE workers_history"
+    " ADD COLUMN IF NOT EXISTS alive BOOLEAN",
+    "ALTER TABLE workers_history"
+    " ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ",
 )
 
 

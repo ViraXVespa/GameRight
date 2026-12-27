@@ -226,11 +226,16 @@ class AgentFeedLifecycleSinkTests(_Root):
         mon.poll(T0 + 110)
         _append(self.log_path(B), "two\n", T0 + AGE + 200)
         mon.poll(T0 + AGE + 210)
-        kinds = [row[1] for row in db.rows]
+        # The landing's writes carry the liveness
+        # stamp beside the observation rows since
+        # GR #2239; the specimen reads the rows
+        # among them (the eight-field inserts).
+        landed = [row for row in db.rows if len(row) == 8]
+        kinds = [row[1] for row in landed]
         self.assertEqual(
             kinds, ["started", "activity", "screen",
                     "finished", "activity", "screen"])
-        started, finished = db.rows[0], db.rows[3]
+        started, finished = landed[0], landed[3]
         self.assertEqual(started[0], A)
         self.assertEqual(started[6], T0 + 100)
         self.assertEqual(finished[0], A)

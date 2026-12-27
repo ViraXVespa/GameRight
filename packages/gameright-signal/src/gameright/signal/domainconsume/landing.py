@@ -87,11 +87,22 @@ class LandingConsumer(WakeReread):
             " FROM pull_requests p"
             " JOIN repositories r ON r.id = p.repository_id"
             " WHERE p.state = 'open' ORDER BY p.id")
+        judged = []
         for row in rows:
-            self._crank(result, row)
+            self._judge(result, row, judged)
+        # The judging pass is the cycle's only standing
+        # transaction: close it before any execution
+        # runs. An execution is a subprocess act; left
+        # open, the judging reads' locks stood across
+        # the consumer's idle and executions alike, and
+        # one such open transaction dammed the layer's
+        # adoption whole (GR #2240).
+        self.db.commit()
+        for row, subject, fingerprint in judged:
+            self._crank(result, row, subject, fingerprint)
         return result
 
-    def _crank(self, result, row):
+    def _judge(self, result, row, judged):
         subject = (f"{row['owner']}/{row['name']}"
                    f"#{int(row['number'])}")
         verdict = self._verdict_fn(
@@ -111,6 +122,9 @@ class LandingConsumer(WakeReread):
         if self._cranked.get(int(row["id"])) == fingerprint:
             result.deduped += 1
             return
+        judged.append((row, subject, fingerprint))
+
+    def _crank(self, result, row, subject, fingerprint):
         answered, outcome = self._execute(
             f"{row['owner']}/{row['name']}", int(row["number"]))
         if not answered:

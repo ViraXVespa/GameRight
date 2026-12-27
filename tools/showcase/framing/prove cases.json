@@ -1,0 +1,5 @@
+{
+  "produces": "The routing table of a tree's own declared prove cases (design/prove_cases.yaml): every case with the code-map areas it covers, its route \u2014 when patterns and status triggers \u2014 its judge kind (exit, result, expect or shot) and what runs, in declaration order. A malformed declaration is refused in plain words before anything is read from it.",
+  "package": "gameright-prove",
+  "docs": "docs/prove.md"
+}

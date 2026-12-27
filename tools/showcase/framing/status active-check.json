@@ -1,0 +1,3 @@
+{
+  "produces": "A verdict on the driver checkpoint's Active Work block against the watched repos' live boards: every stream the block names has live work (an open PR, or an open issue carrying a live contributor-protocol claim), and every stream with live work is named \u2014 per-stream verdicts with the counts and the read's provenance, failing on a mismatch, and writing nothing."
+}

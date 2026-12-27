@@ -109,7 +109,13 @@ JOIN workers w ON w.id = m.worker_id""",
         # stale flag — renders the ground beside it, and
         # quiet never reads as idleness over working
         # work. A closed row carries no ground: its
-        # standing is its own statement.
+        # standing is its own statement. The row's
+        # own liveness stamp (GR #2239 — alive and
+        # last-seen, written by the Monitor at
+        # observation) rides this view unchanged:
+        # the served state carries it beside the
+        # quiet ground, the one an observation and
+        # the other the record.
         "standing_workers",
         """CREATE OR REPLACE VIEW standing_workers AS
 WITH RECURSIVE chain AS (
@@ -143,6 +149,7 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        w.direction_relay_id,
        (w.direction_relay_id IS NOT NULL) AS direction_requested,
        w.exit_state,
+       w.alive, w.last_seen,
        mv.stale,
        CASE WHEN mv.stale THEN mv.last_movement END AS stale_since,
        mv.last_movement,

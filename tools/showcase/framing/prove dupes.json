@@ -1,0 +1,5 @@
+{
+  "produces": "A findings list: duplicate functions, repeated blocks and literal-blind repeats, each with its locations; --gate checks the findings against the tree's allow file.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

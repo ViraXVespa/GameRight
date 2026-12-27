@@ -1,0 +1,3 @@
+{
+  "produces": "The registration removed from the watch state: no further events fire for that PR, and a PR that was never registered refuses in plain words instead of passing silently."
+}

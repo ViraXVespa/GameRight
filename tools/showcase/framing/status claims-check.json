@@ -1,0 +1,3 @@
+{
+  "produces": "The claims ledger across the watched repos: every contributor-protocol \u00a73 claim on every open issue, parsed in the full grammar (Agent/Row/Date) \u2014 who holds what, since when, and each claim's liveness computed over the protocol's 48 hours from its last activity (the claim, a later progress note, or an open PR that references the issue). Two live claims on one issue are a collision, named with both claimants, and fail the run; a lapsed claim is flagged on the ledger, and a claim comment that fails the grammar is named malformed with its defect \u2014 writing nothing, and moving no watermark."
+}

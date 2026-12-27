@@ -123,8 +123,12 @@ Read when: signal — The pieces: the Surface Monitor
   cannot state (GR #2182): a seat whose acts cease
   while its course stands open. The standing
   conditions carry it as `open-course-silence`,
-  keyed on this feed joined to the course — a start
-  derived and no finish, the last act past the hour
+  keyed on the worker row's own liveness stamp
+  joined to the course (GR #2239: the stamp below,
+  written at observation — the derivation over the
+  feed at read that first carried this condition
+  stands retired where the stamp replaces it) — a
+  start derived and no finish, the last act past the hour
   (past the longest silence a live seat has shown
   between movements, GR #1365's weighing, at the
   wake layer's standing bound, inside the stale
@@ -179,6 +183,16 @@ Read when: signal — The pieces: the Surface Monitor
   schema's `surface_observations`, in its own
   transaction, keyed by the movement's own source key
   so the same movement derived twice lands once — and
+  the landing writes the worker's liveness onto its
+  own row in the same transaction (GR #2239): the
+  row stands up under the movement's worker name
+  where none stands, and takes the stamp — alive
+  where the latest lifecycle movement is no finish,
+  last-seen the newest movement's own moment — so a
+  seat's being alive stands as a fact on its row,
+  written when it was observed, not reconstructed
+  by whichever reader comes next; a movement that
+  lands no row (its key taken) stamps nothing — and
   the read layer composes each observed worker's
   standing observation (its last movement, its current
   act, its lifecycle state) as the prepared state's
@@ -197,3 +211,21 @@ Read when: signal — The pieces: the Surface Monitor
   notices ride the domain layer's own relay and
   deliveries, and the module stands as the journal
   layer's, beside the drivers' journal forms.
+
+**The adapter boundary.** What is one is the layer's
+side of the boundary: the normalization that makes a
+surface's records ingestible, the sink they land in,
+and the notice shape — the form in which a surface's
+records enter the layer is the same for every surface.
+The surface's side of its adapter is shaped by where
+the surface lives: a local surface reads its own
+machine's store directly; a cloud surface has no local
+store to read, and its records move by the remote form
+— signed egress and the serve's observation route. A
+difference on the surface's side is its design working,
+not a second dialect of the layer's side. The Monitor
+is the local form of that boundary — the derivation
+above reads the surface's own store on the Monitor's
+own machine; the boundary itself stands in the Surface
+Adapter piece, and the cloud form in the
+reported-path-only ingress piece.

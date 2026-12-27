@@ -1,0 +1,5 @@
+{
+  "produces": "Serves the registry as MCP tools over stdio \u2014 this catalog's commands, as tools \u2014 read-only by default; write commands refuse plainly unless --write is passed.",
+  "package": "gameright-core",
+  "docs": "docs/core.md"
+}

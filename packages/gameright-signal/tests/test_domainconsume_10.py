@@ -155,6 +155,40 @@ class WakeDisposalPostgresTests(unittest.TestCase):
         self.assertEqual(result.disposed, [])
         self.assertEqual(self._row(wake), (None, ""))
 
+    def test_a_cycle_that_disposes_nothing_leaves_no_transaction(self):
+        # The standing holder's specimen (GR #2210, the
+        # second diagnosis): a cycle whose every ground
+        # still stands disposes nothing — and must
+        # leave the acting connection with no
+        # transaction open. The form this cures read
+        # the whole layer and held the read's
+        # transaction, share locks and all, across the
+        # consumer's wait for the next wake — the
+        # session the schema adoption waited behind
+        # past every bound. The cycle here runs the
+        # framework's own path (a real notice, gathered
+        # and run), not the bare act.
+        import psycopg
+        from psycopg.pq import TransactionStatus
+
+        card = self._issue(190)
+        self._label(card, "priority:high")
+        self.consumer.listen()
+        self._wake(
+            domainwake.KIND_BLOCKER_CARD, "card entered",
+            issue_id=card,
+            refs={"surface": "github issues labeled",
+                  "entered_by": ["priority:high"]})
+        gathered = self.consumer.poll(timeout=5.0)
+        self.assertTrue(gathered)
+        result = self.consumer.run_pending()
+        self.assertIsNotNone(result)
+        self.assertEqual(result.disposed, [])
+        self.assertEqual(result.standing, 1)
+        self.assertEqual(
+            self.db.info.transaction_status,
+            TransactionStatus.IDLE)
+
     def test_a_label_entry_left_the_class_disposes(self):
         card = self._issue(103)
         self._label(card, "priority:medium")
@@ -232,6 +266,27 @@ class WakeDisposalPostgresTests(unittest.TestCase):
         self._cycle()
         self.assertEqual(self._row(wake), (None, ""))
 
+    # -- the cycle's transaction discipline (GR #2240) --
+
+    def test_a_disposing_cycle_commits_as_one_act(self):
+        import psycopg
+        from psycopg.pq import TransactionStatus
+
+        pr = self._pr(112, state="merged")
+        wake = self._wake(
+            domainwake.KIND_OUTSIDE_PR, "pr opened",
+            pull_request_id=pr, refs={"surface": "github"})
+        self._cycle()
+        self.assertEqual(
+            self.db.info.transaction_status,
+            TransactionStatus.IDLE)
+        other = psycopg.connect(self.dsn)
+        self.addCleanup(other.close)
+        row = other.execute(
+            "SELECT disposition FROM wake_entries"
+            " WHERE id = %s", (wake,)).fetchone()
+        self.assertEqual(row[0], "no-act")
+
     # -- worker-stopped --
 
     def test_a_flag_stop_since_cleared_disposes(self):
@@ -250,6 +305,39 @@ class WakeDisposalPostgresTests(unittest.TestCase):
         disposition, reason = self._row(wake)
         self.assertEqual(disposition, "no-act")
         self.assertIn("stands cleared", reason)
+
+    def test_a_flag_clearance_disposes_once_its_seat_resumes(self):
+        # The managed hold's release (GR #2245): the
+        # clearance's wake stands while its seat shows
+        # no act since the clearance, and disposes once
+        # an observed act stands after it — the hold
+        # released on the layer's own record.
+        worker = self._worker("gr-held")
+        stop = self.db.execute(
+            "INSERT INTO flag_stops (worker_id, species, act,"
+            " tree, stopped_at, cleared_at, clearance) VALUES"
+            " (%s, 'approval', 'the act', 'tree',"
+            " now() - interval '2 hours',"
+            " now() - interval '1 hour', 'author-word')"
+            " RETURNING id", (worker,)).fetchone()[0]
+        self.db.commit()
+        wake = self._wake(
+            domainwake.KIND_WORKER_STOPPED, "worker cleared",
+            worker_id=worker,
+            refs={"form": "flag-clearance",
+                  "clearance": "author-word",
+                  "flag_stop_id": stop})
+        self._cycle()
+        self.assertEqual(self._row(wake), (None, ""))
+        self.db.execute(
+            "INSERT INTO surface_observations (worker, kind,"
+            " summary, occurred_at, source_key) VALUES"
+            " ('gr-held', 'started', '', now(), 'held:resume')")
+        self.db.commit()
+        self._cycle()
+        disposition, reason = self._row(wake)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("stands released", reason)
 
     def test_a_flag_stop_uncleared_with_its_worker_open_stands(self):
         worker = self._worker("gr-stopped")
@@ -416,18 +504,24 @@ class WakeDisposalPostgresTests(unittest.TestCase):
         wake = self._wake(
             domainwake.KIND_OUTSIDE_PR, "pr opened",
             pull_request_id=pr, refs={"surface": "github"})
-        real = domainwake.dispose_wake
+        # The interleave stands on the seam the cycle
+        # disposes through: since GR #2240 the cycle is
+        # one transaction and disposes in-transaction,
+        # so the consuming act ends the row inside that
+        # transaction, ahead of the consumer's own
+        # disposition write judging it.
+        real = domainwake.dispose_wake_in
 
         def interleave(db, wake_id, disposition, *, reason=""):
             if wake_id == wake:
                 real(db, wake_id, "acted")
             return real(db, wake_id, disposition, reason=reason)
 
-        domainwake.dispose_wake = interleave
+        domainwake.dispose_wake_in = interleave
         try:
             result = self._cycle()
         finally:
-            domainwake.dispose_wake = real
+            domainwake.dispose_wake_in = real
         self.assertEqual(result.disposed, [])
         self.assertEqual(result.already_ended, 1)
         disposition, _reason = self._row(wake)

@@ -1,0 +1,3 @@
+{
+  "produces": "Runs the declared target's pipeline (mips, import, export, postexport stamp) and reports each step and the output folder. A tree with no exportable project gets a plain-words INFO, never a fake build \u2014 this repo is such a tree, as the ship check capture on this page shows."
+}

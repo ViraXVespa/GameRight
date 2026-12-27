@@ -122,6 +122,17 @@ class OpenCourseSilencePostgresTests(unittest.TestCase):
             (worker, kind, f"specimen:{worker}:{kind}:{ago}",
              ago),
         )
+        # The Monitor's sink stamps the seat's row in
+        # the same act (GR #2239): alive unless the
+        # movement is a finish, last-seen the
+        # movement's own moment — the conditions read
+        # the stamp, not the observation rows.
+        self.db.execute(
+            "UPDATE workers SET alive = %s,"
+            " last_seen = clock_timestamp() - %s::interval"
+            " WHERE name = %s",
+            (kind != "finished", ago, worker),
+        )
 
     def _pass(self):
         return self.reconciler._act([], [])

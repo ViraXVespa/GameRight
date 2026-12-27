@@ -1,0 +1,3 @@
+{
+  "produces": "One stable hash of the export inputs the tree declares, and how many files went into it, so a Pages build can skip an export when nothing game-affecting moved."
+}

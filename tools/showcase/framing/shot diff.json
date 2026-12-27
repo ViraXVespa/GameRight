@@ -1,0 +1,3 @@
+{
+  "produces": "Pairs the PNGs and reports per pair the changed share and score, with diff images written for the pairs that moved."
+}

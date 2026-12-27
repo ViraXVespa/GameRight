@@ -1,0 +1,5 @@
+{
+  "produces": "Lists the facade script and each helper in its cluster folder with byte sizes, largest first, under one RESULT line.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

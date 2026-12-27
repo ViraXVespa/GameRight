@@ -1,0 +1,3 @@
+{
+  "produces": "The retirement verdict over one or more worktrees or working directories: each one's full evidence set \u2014 git state, its standing in the repo's main, unpushed commits, open PRs, live-process references, consumer references across the named config surfaces \u2014 rendered as a disposition from a fixed table: safe-to-remove, holds-unmerged-work, or disqualified with the reason. A state that cannot be read is a hold, never a guess; the verifier removes nothing."
+}

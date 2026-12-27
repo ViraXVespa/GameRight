@@ -2,6 +2,7 @@ from __future__ import annotations
 from .conditions_sql_adoption import _CONDITIONS_VIEW_4
 from .conditions_sql_course import _COURSE_SILENCE_BRANCH
 from .conditions_sql_board import _BOARD_RED_BRANCH
+from .conditions_sql_hold import _HOLD_BRANCH
 from .conditions_sql_stale import _STALE_COURSE_BRANCH
 
 
@@ -226,14 +227,14 @@ WHERE w.standing = 'open' AND mv.stale
 UNION ALL
 SELECT 'unclosed-end', 'workers', w.id, w.name,
        'the seat ' || w.name || '''s end stands observed'
-       || ' — the surface member reads it finished at '
-       || so.last_movement_at::text
+       || ' — the Monitor''s stamp on its row reads it'
+       || ' finished at '
+       || w.last_seen::text
        || ' — while its row stands open; the close is'
        || ' machinery-owed (GR #1951)',
-       so.last_movement_at
+       w.last_seen
 FROM workers w
-JOIN standing_surface_observations so ON so.worker = w.name
-WHERE w.standing = 'open' AND so.state = 'finished'"""
+WHERE w.standing = 'open' AND w.alive IS FALSE"""
 
 
 _CONDITIONS_VIEW_3 = """SELECT 'wake-undisposed', 'wake_entries', e.id,
@@ -254,4 +255,4 @@ WHERE e.disposition IS NULL
 """
 
 
-_CONDITIONS_VIEW = _CONDITIONS_VIEW_0 + _CONDITIONS_VIEW_1 + _CONDITIONS_VIEW_2 + "\nUNION ALL\n" + _STALE_COURSE_BRANCH + "\nUNION ALL\n" + _CONDITIONS_VIEW_3 + "\nUNION ALL\n" + _CONDITIONS_VIEW_4 + "\nUNION ALL\n" + _COURSE_SILENCE_BRANCH + "\nUNION ALL\n" + _BOARD_RED_BRANCH
+_CONDITIONS_VIEW = _CONDITIONS_VIEW_0 + _CONDITIONS_VIEW_1 + _CONDITIONS_VIEW_2 + "\nUNION ALL\n" + _STALE_COURSE_BRANCH + "\nUNION ALL\n" + _CONDITIONS_VIEW_3 + "\nUNION ALL\n" + _CONDITIONS_VIEW_4 + "\nUNION ALL\n" + _COURSE_SILENCE_BRANCH + "\nUNION ALL\n" + _BOARD_RED_BRANCH + "\nUNION ALL\n" + _HOLD_BRANCH

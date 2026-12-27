@@ -1,0 +1,3 @@
+{
+  "produces": "The standing registrations read from the watch state \u2014 repo, PR, destination \u2014 and how many settled transitions stand fired on record. Reads only."
+}

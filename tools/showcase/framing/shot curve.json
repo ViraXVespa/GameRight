@@ -1,0 +1,5 @@
+{
+  "produces": "A playtest curve read from a SQLite playtest db: floor/cycle, weapon/skill, weapon/floor and combat-affix slices plus the level-gap histogram, with names from a config.",
+  "package": "gameright-godot-shot",
+  "docs": "docs/godot-shot.md"
+}

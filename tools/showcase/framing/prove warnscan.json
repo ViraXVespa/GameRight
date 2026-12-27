@@ -1,0 +1,5 @@
+{
+  "produces": "Parses a headless run's warnings and errors into findings and diffs them against the baseline, so only new warnings speak.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

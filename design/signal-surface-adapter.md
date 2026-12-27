@@ -34,6 +34,21 @@ driver makes a store event into the surface's notice.
 A new surface is added by writing its drivers and
 registering their factory, never by forking the app.
 
+**The adapter boundary.** What is one is the layer's
+side of the boundary: the normalization that makes a
+surface's records ingestible, the sink they land in,
+and the notice shape — the form in which a surface's
+records enter the layer is the same for every surface.
+The surface's side of its adapter is shaped by where
+the surface lives: a local surface reads its own
+machine's store directly; a cloud surface has no local
+store to read, and its records move by the remote form
+— signed egress and the serve's observation route. A
+difference on the surface's side is its design working,
+not a second dialect of the layer's side. The local
+form stands in the Surface Monitor piece; the cloud
+form stands in the reported-path-only ingress piece.
+
 The first driver set is Muse's (`musedriver`): its
 ingestion driver reads new transcript lines past a
 per-file byte cursor, making each record ingestible as a

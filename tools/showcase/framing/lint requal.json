@@ -1,0 +1,3 @@
+{
+  "produces": "Rewrites bare uses of names that moved into helper modules as Mod.name, file by file, with a per-file change count."
+}

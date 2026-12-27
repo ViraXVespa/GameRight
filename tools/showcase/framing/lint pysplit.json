@@ -1,0 +1,3 @@
+{
+  "produces": "A compact outline of a Python file's top-level units, the files a split plan renders by line range (written, or only reported on --dry-run), or the tracked files still naming a split path."
+}

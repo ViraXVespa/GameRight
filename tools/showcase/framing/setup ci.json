@@ -1,0 +1,3 @@
+{
+  "produces": "Writes .github/workflows/gameright.yml tailored to the tree's surfaces \u2014 a tree carrying a surface with a render also gets the generated-surfaces job, the verify-only read (setup verify), so CI checks committed generated files against their sources and authors nothing; --check reports drift instead of writing."
+}

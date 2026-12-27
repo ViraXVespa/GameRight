@@ -1,0 +1,7 @@
+{
+  "examples": [
+    "doc-changelog-next"
+  ],
+  "package": "gameright-core",
+  "docs": "docs/core.md"
+}

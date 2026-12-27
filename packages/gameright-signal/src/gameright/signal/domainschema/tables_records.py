@@ -13,6 +13,7 @@ _TABLES_PART_3 = (
             ("tree", "TEXT NOT NULL DEFAULT ''"),
             ("stopped_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
             ("cleared_at", "TIMESTAMPTZ"),
+            ("clearance", "TEXT"),
         ),
         "constraints": (
             "CHECK (cleared_at IS NULL OR cleared_at >= stopped_at)",

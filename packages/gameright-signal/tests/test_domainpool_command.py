@@ -1,9 +1,9 @@
-"""The `signal worktrees` command in its domain form
-(GR #1958), driven through the real CLI surface over a
-scratch repo and database: prepare stands a prepped
-row, list reads it back, and the retired assign action
-refuses in plain words — the assignment is the draw's
-act. The scratch world is test_domainpool's.
+"""The `signal worktrees` command after the pool's
+retirement (GR #2246), driven through the real CLI
+surface over a scratch repo and database: the list
+reads the queue's standing rows — a dispatch's take
+among them — and the retired fill acts refuse in
+plain words. The scratch world is test_domainpool's.
 """
 
 from __future__ import annotations
@@ -19,24 +19,30 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal import domainschema  # noqa: E402
+from gameright.signal.domaindispatch import (  # noqa: E402
+    create_course_tree,
+)
+from gameright.signal.worktreepool import (  # noqa: E402
+    PoolConfig, RepoPool,
+)
 from test_domainpool import (  # noqa: E402
-    DomainPoolWorld, REPO, _scratch_repo,
+    WorktreeQueueWorld, REPO, _scratch_repo,
 )
 
 
-class WorktreesCommandDomainTests(unittest.TestCase):
+class WorktreesCommandTests(unittest.TestCase):
     """The command itself, driven through the real CLI
     surface (``signal worktrees``) over the scratch
-    repo and database: prepare, then list — the fill's
-    surface in its domain form."""
+    repo and database: list, and the retired acts'
+    refusals."""
 
     @classmethod
     def setUpClass(cls):
-        DomainPoolWorld.setUpClass.__func__(cls)
+        WorktreeQueueWorld.setUpClass.__func__(cls)
 
     @classmethod
     def tearDownClass(cls):
-        DomainPoolWorld.tearDownClass.__func__(cls)
+        WorktreeQueueWorld.tearDownClass.__func__(cls)
 
     def setUp(self):
         import psycopg
@@ -54,10 +60,10 @@ class WorktreesCommandDomainTests(unittest.TestCase):
         self.workspace.mkdir()
         (self.workspace / "worktrees").mkdir()
         self.config = self.root / "pools.json"
+        self.pool_root = self.workspace / "worktrees" / "GameRight"
         self.config.write_text(json.dumps({"repos": {REPO: {
             "clone": str(self.clone),
-            "pool_root": str(self.workspace / "worktrees"
-                             / "GameRight"),
+            "pool_root": str(self.pool_root),
             "size": 1}}}))
         self._old_dsn = os.environ.get("GAMERIGHT_DOMAIN_DSN")
         os.environ["GAMERIGHT_DOMAIN_DSN"] = self.dsn
@@ -80,18 +86,30 @@ class WorktreesCommandDomainTests(unittest.TestCase):
             stream=stream, log_root=self.root / "logs")
         return code, stream.getvalue()
 
-    def test_the_command_drives_the_domain_fill(self):
-        code, out = self._run("prepare", "--repo", REPO)
-        self.assertEqual(code, 0, out)
-        self.assertIn("RESULT PASS", out)
+    def test_the_list_reads_a_dispatchs_take(self):
+        import psycopg
+
+        db = psycopg.connect(self.dsn)
+        try:
+            config = PoolConfig(repos={REPO: RepoPool(
+                repo=REPO, clone=str(self.clone),
+                pool_root=str(self.pool_root), size=1)})
+            create_course_tree(
+                db, repo=REPO, course="listed-course",
+                worker="seat-a", at=1000.0, config=config)
+        finally:
+            db.close()
         code, out = self._run("list", "--repo", REPO)
         self.assertEqual(code, 0, out)
-        self.assertIn("prepped, standing free", out)
-        code, out = self._run("assign", "--repo", REPO)
-        self.assertNotEqual(code, 0)
-        self.assertIn("the assignment itself is the draw's act",
-                      out)
+        self.assertIn("RESULT PASS", out)
+        self.assertIn("taken by", out)
+        self.assertIn("listed-course", out)
 
+    def test_the_retired_fill_acts_refuse_by_name(self):
+        for act in ("prepare", "release", "cycle"):
+            code, out = self._run(act, "--repo", REPO)
+            self.assertNotEqual(code, 0, (act, out))
+            self.assertIn("retired at issue #2246", out)
 
 
 if __name__ == "__main__":

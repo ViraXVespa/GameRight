@@ -1,0 +1,3 @@
+{
+  "produces": "The sorter's per-issue pass aimed by one board event, read from the payload the runner hands it: an issue opened or edited, or a comment created \u2014 a comment can carry the record \u2014 gets the pass; a bot's comment, a pull-request event and an unhandled event perform no act, and the run's outcome names the reason, so the event stream's noise costs the board nothing."
+}

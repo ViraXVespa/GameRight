@@ -1,0 +1,3 @@
+{
+  "produces": "The assignment record read whole (issue #1187): the refill outcomes \u2014 which seat each finish seated, on what grouping \u2014 and the shadow record beside them: what the standing draw would have seated at each finish, computed under a savepoint it always rolled back, and how each computation graded against the seating that followed (agreement, chose-differently, shadow-unfilled, actual-over-leg, stale-face)."
+}

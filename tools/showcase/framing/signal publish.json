@@ -1,0 +1,3 @@
+{
+  "produces": "One movement event, published: to a deployment's endpoint with the deployment's one publish token (the server stamps the ingress from the token it accepted; the surface names itself with --desk and --worker)."
+}

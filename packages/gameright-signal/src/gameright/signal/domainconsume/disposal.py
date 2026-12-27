@@ -50,12 +50,15 @@ The grounds, per class:
 - ``worker-stopped`` — the stop it announced has
   ended on the layer's own record: its relay entry
   stands answered, its flag stop stands cleared, or
-  its worker's row stands finished. (The routing
-  re-derivation splits the class by species —
-  the flag-stop species is main's, death and
-  relay-unanswered the owning desks' — and the
-  split changes nothing here: disposal keys on
-  the ground passing, whoever consumes.)
+  its worker's row stands finished. The class's
+  clearance form (GR #2245) and revival form
+  (GR #2253) end on their own ground: the hold they
+  announced stands released — the seat observed
+  acting since its clearance — or the worker's row
+  stands finished, by the same clause below. (The
+  routing split by species changes nothing here:
+  disposal keys on the ground passing, whoever
+  consumes.)
 - ``standing-condition`` — its instance no longer
   stands in ``standing_conditions``. The
   ``stale-course`` instances are the course
@@ -115,31 +118,44 @@ class WakeDisposalConsumer(WakeReread):
     CHANNELS = (domainwake.WAKE_CHANNEL, DOMAIN)
 
     def _act(self, notices, dead):
-        result = DisposalResult(dead_letters=list(dead))
-        rows = self._rows(
-            "SELECT id, kind, subject, issue_id,"
-            " pull_request_id, worker_id, relay_id, refs,"
-            " entered_at FROM wake_entries"
-            " WHERE disposition IS NULL ORDER BY id")
-        for row in rows:
-            reason = self._passed_ground(row)
-            if reason is None:
-                result.standing += 1
-                continue
-            try:
-                domainwake.dispose_wake(
-                    self.db, int(row["id"]), "no-act",
-                    reason=reason)
-            except domainwake.WakeRefusal:
-                # A consuming act ended the row between
-                # the read and the write: its record
-                # stands as that act ended it.
-                result.already_ended += 1
-                continue
-            result.disposed.append(ObservedDisposal(
-                int(row["id"]), str(row["kind"]),
-                str(row["subject"]), reason))
-        return result
+        # The cycle is one transaction, in the standing
+        # WakeReread discipline its siblings keep: the
+        # per-row-committing dispose_wake left a cycle
+        # that disposed nothing with no commit at all —
+        # its judgments' reads held their locks open
+        # across the consumer's idle, and one such cycle
+        # dammed the layer's adoption whole (GR #2240).
+        # Inside the transaction the in-transaction
+        # disposition form stands, and the cycle's
+        # commit closes its reads with its writes.
+        def cycle():
+            result = DisposalResult(dead_letters=list(dead))
+            rows = self._rows(
+                "SELECT id, kind, subject, issue_id,"
+                " pull_request_id, worker_id, relay_id, refs,"
+                " entered_at FROM wake_entries"
+                " WHERE disposition IS NULL ORDER BY id")
+            for row in rows:
+                reason = self._passed_ground(row)
+                if reason is None:
+                    result.standing += 1
+                    continue
+                try:
+                    domainwake.dispose_wake_in(
+                        self.db, int(row["id"]), "no-act",
+                        reason=reason)
+                except domainwake.WakeRefusal:
+                    # A consuming act ended the row between
+                    # the read and the write: its record
+                    # stands as that act ended it.
+                    result.already_ended += 1
+                    continue
+                result.disposed.append(ObservedDisposal(
+                    int(row["id"]), str(row["kind"]),
+                    str(row["subject"]), reason))
+            return result
+
+        return self._transact(cycle)
 
     # -- the grounds --
 
@@ -273,6 +289,27 @@ class WakeDisposalConsumer(WakeReread):
                 return ("the flag stop it announced "
                         "stands cleared — the stop it "
                         "announced has ended")
+        if form in ("flag-clearance", "flag-revival") \
+                and refs.get("flag_stop_id") is not None \
+                and row["worker_id"] is not None:
+            stop = self._row(
+                "SELECT f.cleared_at, w.name FROM flag_stops f"
+                " JOIN workers w ON w.id = f.worker_id"
+                " WHERE f.id = %s",
+                (int(refs["flag_stop_id"]),))
+            if stop is not None \
+                    and stop["cleared_at"] is not None:
+                resumed = self._row(
+                    "SELECT MIN(occurred_at) AS at"
+                    " FROM surface_observations"
+                    " WHERE worker = %s AND occurred_at > %s",
+                    (stop["name"], stop["cleared_at"]))
+                if resumed is not None \
+                        and resumed["at"] is not None:
+                    return ("the hold it announced stands "
+                            "released — its seat stands "
+                            "observed acting since its "
+                            "clearance")
         if row["worker_id"] is not None:
             worker = self._row(
                 "SELECT name, standing FROM workers"

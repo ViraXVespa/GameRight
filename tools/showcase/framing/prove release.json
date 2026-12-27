@@ -1,0 +1,5 @@
+{
+  "produces": "A release-mode proof on a scratch copy of the tree: an optional release export, a launch with the configured drive script and arguments, judged by exit code, an expected output marker and script errors.",
+  "package": "gameright-godot",
+  "docs": "docs/godot.md"
+}

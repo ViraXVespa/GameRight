@@ -184,6 +184,15 @@ class StandingConditionsPostgresTests(unittest.TestCase, StandingConditionsPostg
             " ('gr-seat-a', 'finished', 'Seat ended.',"
             " 'specimen:gr-seat-a:finished',"
             " clock_timestamp() - interval '30 minutes')")
+        # The Monitor's sink stamps the seat's row in
+        # the same act (GR #2239): the finish reads
+        # not-alive at its own moment, and the
+        # condition reads the stamp.
+        self.db.execute(
+            "UPDATE workers SET alive = false,"
+            " last_seen = clock_timestamp()"
+            " - interval '30 minutes' WHERE id = %s",
+            (self.seat,))
         self.db.commit()
         result = self._pass()
         kinds = [c.kind for c in result.corrections]

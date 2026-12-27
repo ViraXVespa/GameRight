@@ -1,0 +1,156 @@
+{
+  "departments": {
+    "doc": {
+      "docs": "docs/doc.md",
+      "package": "gameright-doc",
+      "situation": 3,
+      "who": "For projects whose knowledge should outlive the chat session: the roadmap, the code map, tunables, task files and the changelog \u2014 the design-doc system itself. (doc changelog, prove deps and doc mcp are registered by gameright-core and ride with every install.)"
+    },
+    "flow": {
+      "docs": "docs/flow.md",
+      "package": "gameright-core",
+      "situation": 1,
+      "who": "For projects whose agents run the GUIP job cycle \u2014 Gather, Understand, Implement, Prove: the pipeline is declared as data in design/flow.yaml (steps, kinds, owners, toggles, step language), a project's own steps route in beside the harness's, and flow check judges the declaration's coherence before anything runs, so a step can be toggled or reworded and the difference measured instead of re-derived every session."
+    },
+    "img": {
+      "docs": "docs/img.md",
+      "package": "gameright-img",
+      "situation": 2,
+      "who": "For anyone checking what an image operation actually did to the pixels: keying, matte inspection and diffs with numbers, not eyeballs."
+    },
+    "lint": {
+      "docs": "docs/godot.md",
+      "package": "gameright-godot",
+      "situation": 4,
+      "who": "For Godot projects whose GDScript an agent restructures: the rewrite \u2014 split, move, requalify, normalize \u2014 is a mechanical command with a counted result, not an improvised edit."
+    },
+    "look": {
+      "docs": "docs/look.md",
+      "package": "gameright-look",
+      "situation": 1,
+      "who": "For agents \u2014 and the humans reviewing them \u2014 who need one fact from a big tree, not the tree. Every look command is read-only and ends in a short answer."
+    },
+    "media": {
+      "docs": "docs/media.md",
+      "package": "gameright-media",
+      "situation": 2,
+      "who": "For game projects that need quick clip edits and placeholder sound inside the same harness \u2014 every edit lands as a file with a checkable result line."
+    },
+    "prove": {
+      "docs": "docs/prove.md",
+      "package": "gameright-prove",
+      "situation": 2,
+      "who": "For anyone who has to sign off on an agent's 'done': the checks are named, the verdict is one line, and a check that examined nothing says so instead of passing."
+    },
+    "setup": {
+      "docs": "docs/setup.md",
+      "package": "gameright-core",
+      "situation": 4,
+      "who": "For trees adopting the harness: the CI wiring is generated from the tree's actual surfaces, and a --check mode reports drift instead of letting it accumulate."
+    },
+    "ship": {
+      "docs": "docs/godot-ship.md",
+      "package": "gameright-godot",
+      "situation": 4,
+      "who": "For Godot games with a declared release target \u2014 a Pages site or itch channels \u2014 instead of a hand-rolled release script. The ship group ships in gameright-godot, with the other Godot toolsets."
+    },
+    "shot": {
+      "docs": "docs/godot-shot.md",
+      "package": "gameright-godot-shot",
+      "situation": 2,
+      "who": "For Godot projects that need visual proof: screenshots, flow captures and image checks a reviewer can open, staged in one prove-view folder."
+    },
+    "signal": {
+      "docs": "design/signal.md",
+      "package": "gameright-signal",
+      "situation": 3,
+      "who": "For teams running several agents at once, whose coordination depends on someone noticing, remembering and relaying: the signaling module watches the movement that already happens in the systems of record \u2014 issues, PRs and CI, the GPU queue, worker runtimes, gates \u2014 and pushes the right signal to the right seat at the moment it happens. An excludable module: a solo developer in a single session needs none of it and pays nothing for it."
+    },
+    "slice": {
+      "docs": "protocol/slice.md",
+      "package": "gameright-core",
+      "situation": 1,
+      "who": "For agents starting a piece of work in a tree that carries the map: one door.job's work stands on a session-plan card seeded from the tree's own routes and code map before the work begins \u2014 kept heads the session writes its state into, over a context index only the tools maintain \u2014 and the context packet is built from that index on demand, bounded by construction, instead of the tree re-read whole every session."
+    },
+    "status": {
+      "docs": "docs/status.md",
+      "package": "gameright-core",
+      "situation": 2,
+      "who": "For coordinators running more than one agent project at once: one run polls every watched repo and writes the packet a status report is written from \u2014 what changed since the last report, per repo, with the roadmap progress attached and the open PRs listed for stall-watching."
+    },
+    "watch": {
+      "docs": "docs/watch.md",
+      "package": "gameright-core",
+      "situation": 2,
+      "who": "For desks whose agents wait on pull requests: register a PR once and its CI state arrives as an event \u2014 green, or red naming the failing runs \u2014 the moment it settles, judged from check runs (never the combined status) and fired exactly once per settled transition, instead of an agent sleep-polling the PR and burning its turns on reads that change nothing."
+    },
+    "sweep": {
+      "docs": "docs/sweep.md",
+      "package": "gameright-core",
+      "situation": 2,
+      "who": "For projects whose public surfaces \u2014 issue and PR bodies, comments, committed files \u2014 must be cleared of a text class that should never have stood there: the sweep enumerates every hit, excises only the blocks that stand alone, and queues the rest for a human's judgement, verifying each edit byte-for-byte."
+    }
+  },
+  "headline": "The design-doc system, with a harness around it",
+  "intro": "GameRight is a lightweight structure for agentic project organization: the project's knowledge lives in the project \u2014 in design docs, a roadmap, a code map, tunables and task files \u2014 and a modular command harness keeps that knowledge current, checkable and cheap to consult. An agent working in a GameRight tree looks things up instead of re-reading the tree, proves its work instead of asserting it, and leaves the project's memory in the project when the session ends.",
+  "portability_line": "Portability is by structure, and stated that way: the generic toolsets know nothing about any one project, toolsets install one at a time through the same entry point a third-party toolset would use, and the Godot toolsets are separate distributions. The second, non-WDB reference project has since been adopted on the generic path (issue #97, landed: attrs, from the published packages and docs alone) \u2014 one project is the evidence there is, so this floor claims the structure and names that adoption, not a broader verdict.",
+  "product": "GameRight",
+  "situations": [
+    {
+      "answer": "The agent asks for the one thing it needs instead of reading the tree: short-output lookup commands return a declaration, a route card, a size table \u2014 never a file dump \u2014 and the context command assembles one bounded packet for an area, from the tree's own routes, code map and docs.",
+      "departments": [
+        "look",
+        "flow",
+        "slice"
+      ],
+      "n": 1,
+      "proof": "The design goal, stated as a goal: outputs are short by contract and packets are bounded by construction. A benchmark program is turning the saving into a published number; until it lands, this floor claims the mechanism, not a figure.",
+      "visitor": "My agent re-reads the whole project every session and burns my tokens on context."
+    },
+    {
+      "answer": "Proof is a command, not a claim. The prove group runs the checks a change set needs and ends in one verdict; the shot and img groups produce evidence a reviewer can open \u2014 screenshots, pixel diffs, image facts; and every command in the harness ends in the same machine-readable RESULT line, so 'done' always names what was checked and what it found.",
+      "departments": [
+        "prove",
+        "shot",
+        "img",
+        "media",
+        "status",
+        "watch",
+        "sweep"
+      ],
+      "n": 2,
+      "proof": "Proved in daily use on two repos: every change to this repo and to the game repo it serves lands behind these gates.",
+      "visitor": "The agent says it's done and I can't verify what actually changed."
+    },
+    {
+      "answer": "The design-doc system \u2014 the headline. The roadmap is a single source of truth that renders its own progress; the code map ties docs to live files and is checked against them; tunables, task files and routes live in the tree in formats the tools read and write. When a session ends, the knowledge stays in the project, where the next session finds it.",
+      "departments": [
+        "doc"
+      ],
+      "n": 3,
+      "proof": "In daily use: this repo's own roadmap and changelog run on these commands \u2014 the doc department below shows their real output on this tree.",
+      "visitor": "Everything my project knows lives in old chat sessions."
+    },
+    {
+      "answer": "One harness, installed once and reused: a modular CLI whose parser, MCP tool list and catalog are generated from a single definition per command, toolsets that plug into a federated registry through entry points, CI wiring that is generated for the tree's actual surfaces, and a ship group that takes a tree's declared release target instead of a hand-rolled release script.",
+      "departments": [
+        "setup",
+        "ship",
+        "lint"
+      ],
+      "n": 4,
+      "proof": "Portable by structure (see the portability note below); the generated-surfaces discipline is proved in this repo, where a stale generated file fails CI.",
+      "visitor": "Every new agent project starts by reinventing the scaffolding."
+    }
+  ],
+  "support_lines": [
+    "Python 3.11+ (declared; CI-tested on 3.12)",
+    "Godot 4 for the Godot toolsets (look/prove halves, lint, shot, ship)",
+    "External deps are per-toolset and proven, not assumed: gameright prove deps checks the machine against every installed toolset's manifest"
+  ],
+  "try_lines": [
+    "Everything at once: pip install gameright",
+    "Or only the toolset you need: pip install gameright-look, gameright-prove, gameright-doc, gameright-media, gameright-img, gameright-godot, gameright-godot-shot (gameright-godot carries the lint and ship groups and the Godot halves of look and prove)",
+    "A clone-and-run sample project ships in this repo: examples/sample-project \u2014 Lantern Hollow, a tiny fictional game project whose paperwork is kept the GameRight way (see 'See it work first' in the README); the adopting guide in the docs is the worked path into your own project"
+  ]
+}
