@@ -136,6 +136,22 @@ indexes:
   decoupling-the-division: design/decoupling-the-division.md
   decoupling-the-surfaces: design/decoupling-the-surfaces.md
   decoupling-the-measure: design/decoupling-the-measure.md
+  godot: design/godot.md
+  godot-shot-protocol: design/godot-shot-protocol.md
+  godot-shot-capture: design/godot-shot-capture.md
+  godot-shot-images: design/godot-shot-images.md
+  godot-gates: design/godot-gates.md
+  godot-lint: design/godot-lint.md
+  godot-qa-kit: design/godot-qa-kit.md
+  media: design/media.md
+  media-clip: design/media-clip.md
+  media-panel-books: design/media-panel-books.md
+  media-verification: design/media-verification.md
+  look: design/look.md
+  look-context: design/look-context.md
+  img: design/img.md
+  img-geometry: design/img-geometry.md
+  img-measure: design/img-measure.md
 
 # doors: one per manual in docs/ — the manual is the room the
 # README's table opens onto, and the door is how the tools name
