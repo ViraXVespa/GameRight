@@ -6,9 +6,10 @@ from gameright.signal import domainschema  # noqa: E402
 from domainschemakit import DSN_ENV
 from test_domainschema_3 import DomainSchemaPostgres_part2
 from test_domainschema_4 import DomainSchemaPostgres_part3
+from test_domainschema_5 import DomainSchemaPostgres_part4
 
 
-class DomainSchemaPostgresTests(unittest.TestCase, DomainSchemaPostgres_part2, DomainSchemaPostgres_part3):
+class DomainSchemaPostgresTests(unittest.TestCase, DomainSchemaPostgres_part2, DomainSchemaPostgres_part3, DomainSchemaPostgres_part4):
     """The domain schema over a real Postgres server:
     the constraint and trigger behaviour only that
     backend can prove. The class stands only where
