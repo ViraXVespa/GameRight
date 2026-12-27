@@ -61,4 +61,5 @@ namespaces = true
 # directory lacks one: the order is declared here, beside the
 # suite it describes, never hand-listed in the workflow (#378).
 [tool.gameright]
+suite_shards = 2
 suite_seconds = 56
