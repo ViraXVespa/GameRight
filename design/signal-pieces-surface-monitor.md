@@ -72,16 +72,43 @@ Read when: signal — The pieces: the Surface Monitor
   screened digest of the first substantive line, under
   the reader screen's discipline — stamped at the
   write's own moment, and a `screen` stating the
-  worker's current act from its newest write. It
-  derives no lifecycle: this store states no birth, no
-  spawn, and no completion handoff, so no `started` and
-  no `finished` stands over it — a first artifact is an
-  activity, not a birth, and no finish is inferred from
-  silence, death detection standing where the design
-  puts it, with the runtime adapter's heartbeat-missed
-  derivation. A worker this derivation observes stands
-  observed in the read layer's standing view, its
-  current act stated, no lifecycle claimed. The supply
+  worker's current act from its newest write. And,
+  since GR #2168, the lifecycle this store states no
+  event for, derived and carrying the envelope's
+  `derived` provenance with its ground stated in the
+  movement: a `started` at the worker's first recorded
+  act — the earliest artifact write the reader states
+  for it; the store states acts, not births, and the
+  movement claims the act, the birth standing earlier
+  and unrecorded by an unbounded gap (the GR #2168
+  census's specimens: a seat working nine minutes with
+  no directory standing at all) — carrying no label and
+  no lineage, which the store states nowhere; and a
+  `finished` under the design's own death-detection
+  terms (GR #1365's weighing, the domain layer's stale
+  age): a worker whose last recorded act stands more
+  than the stale age behind the feed's head — the
+  newest write the census states, the record's own
+  head, never the wall clock — derives a finish at its
+  last act's moment, the species of end unstated, the
+  store being unable to tell a completion from a
+  silence from a lapse. A write landing after a derived
+  finish derives a fresh `started` — the record carries
+  the inference and its correction both, as the
+  domain's stale mark un-ages on a new movement — and
+  finishes derive on whole-root reads, where the head
+  stands known. The store's one finish-adjacent trace,
+  a child's report file in its parent's
+  `subagent-output/`, stands refused as a ground: a
+  finish read from a worker's own report is the
+  reported path, not observation. A worker this
+  derivation observes stands observed in the read
+  layer's standing view until a lifecycle row stands
+  for it, and a worker the store never states — a seat
+  that neither backgrounds an exec nor overflows a
+  result, start to end (the census's specimen stands on
+  GR #2168's face) — carries no lifecycle here at all.
+  The supply
   is partial by the store's nature — a call that neither
   backgrounds an exec nor overflows writes nothing here
   — and the statement of this feed is this one, not the
