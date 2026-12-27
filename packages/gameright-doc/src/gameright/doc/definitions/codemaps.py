@@ -8,7 +8,7 @@ imported by core."""
 from __future__ import annotations
 
 from gameright.core.definitions import register_about
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, ACTION_DRY_FORM, DRY, flag, read_form, value
 
 from .. import roadmap_labels
 
@@ -40,5 +40,8 @@ def register_code_map(registry: Registry) -> None:
                 Arg("rename", help="Patch: comma-separated old=new path renames within the row."),
                 Arg("dry-run", kind="flag", help="Patch/sync: print what would change; write nothing."),
             ),
+            access=lambda a: value(a, "action") in ("patch", "sweep", "sync")
+    and not flag(a, "dry_run"),
+            posture=read_form(DRY, ACTION_DRY_FORM, specimens=({"action": "sync"}, {"action": "check"})),
         )
     )

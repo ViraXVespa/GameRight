@@ -1,5 +1,5 @@
 from __future__ import annotations
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, stand_down, value
 from .standup import _cmd
 
 
@@ -29,7 +29,9 @@ def _register_2(registry: Registry) -> None:
             Arg("file", help="The emissions file to append to."),
             Arg("deployment", help="Deployment directory (the emissions file is its emissions.jsonl)."),
             Arg("root", help="The tree whose carried map (design/routes.yaml) the stated door resolves against (default: the nearest tree carrying the map over the working directory)."),
-        ),
+        ), access="write", posture=stand_down(
+        "The signal emit surface", "its append to the emissions file"
+    ),
     ))
     registry.register(_cmd(
         "adapter",
@@ -39,7 +41,9 @@ def _register_2(registry: Registry) -> None:
             Arg("surface", default="muse", help="The surface whose Adapter runs (default muse). A surface is added by registering its drivers, never by forking the app."),
             Arg("root", help="The surface's input root (the driver's default if unnamed; for Muse, the agents root)."),
             Arg("state", help="Cursor state file, kept across cycles and restarts."),
-        ),
+        ), access="write", posture=stand_down(
+        "The signal adapter surface", "its cursor-state writes"
+    ),
     ))
     registry.register(_cmd(
         "worktrees",
@@ -55,13 +59,14 @@ def _register_2(registry: Registry) -> None:
             Arg("size", type="int", help="The named repo's standing pool size, overriding the config for this act."),
             Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
             Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
-        ),
+        ), access=lambda a: value(a, "action") != "list", posture=stand_down(
+        "The signal worktrees surface", "its pool acts' domain and tree writes", specimens=({"action": "assign"}, {"action": "list"})),
     ))
     registry.register(_cmd(
         "census",
         "The lost-waits census over the named repos' live boards.",
         "census_cmd",
-        args=(Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo."),),
+        args=(Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo."),), access="read",
     ))
     registry.register(_cmd(
         "privacy",
@@ -71,5 +76,7 @@ def _register_2(registry: Registry) -> None:
             Arg("repos", help="Comma-separated repos, e.g. owner/repo,owner/repo (without --deployment)."),
             Arg("deployment", help="Deployment directory: the repos are its config's own, and the marks file lands beside it under its standing name."),
             Arg("out", help="The marks file to write (default with --deployment: privacy-marks.json beside it)."),
-        ),
+        ), access="write", posture=stand_down(
+        "The signal privacy surface", "its marks-file write"
+    ),
     ))

@@ -12,7 +12,7 @@ stands in exactly one of three classes under the posture —
 - **read** — the surface never writes; the posture does not touch
   it. This class is *mechanical*: it is exactly the set the MCP
   front door's classification (``mcp.ACCESS``) rules ``"read"``,
-  read from that table at run time, never restated here.
+  read from that classification at run time, never restated here.
 - **read-form** — the surface acts, and a read form stands: under
   the posture the read form is what runs, and the run says so on
   its face. A form is reached either by the handler itself (the
@@ -25,14 +25,16 @@ stands in exactly one of three classes under the posture —
   the posture it stands down by name through
   ``found.read_only_stand_down``, in the posture's standing words.
 
-The acting classes are hand-stated in ``CLASS`` below — the
-table names only acting commands; a command absent from it is a
-read exactly when ACCESS says so, and *unclassified* otherwise.
-Unclassified is the safe direction, as it is for ACCESS: the gate
-stands an unclassified surface down, and the completeness read in
-the readonly tests pins the table against the full
-registry, so a new built-in command cannot ship unclassified —
-the same guard ACCESS carries, in the same shape.
+The acting classes are declared on the command definitions
+themselves (issue #2237): ``CLASS`` below is composed from the
+definitions at load — the table names only acting commands; a
+command absent from it is a read exactly when ACCESS says so, and
+*unclassified* otherwise. Unclassified is the safe direction, as
+it is for ACCESS: the gate stands an unclassified surface down,
+and the completeness read in the readonly tests pins the
+declarations against the full registry, so a new built-in command
+cannot ship unclassified — the same guard ACCESS carries, in the
+same shape.
 
 The wiring locus is stated per entry. Most entries are the
 gate's: ``judge.dispatch`` — the one handler-invocation layer both
@@ -82,13 +84,32 @@ from .forms import (
     _DRY_FORM as _DRY_FORM,  # noqa: F401
     _ACTION_DRY_FORM as _ACTION_DRY_FORM,  # noqa: F401
 )
-from .classes_early import EARLY
-from .classes_late import LATE
 
-#: The acting commands' stated forms. Reads are not here: they
-#: are mcp.ACCESS's "read" set, read mechanically (see the module
-#: docstring). Grouped and commented as ACCESS is.
-CLASS: dict[str, Entry] = {**EARLY, **LATE}
+_CLASS_TABLE: dict[str, Entry] | None = None
+
+
+def _class_table() -> dict[str, Entry]:
+    """The acting commands' stated forms, composed from the
+    definitions at load (issue #2237). Reads are not here: they
+    are mcp.ACCESS's "read" set, read mechanically (see the
+    module docstring)."""
+    global _CLASS_TABLE
+    if _CLASS_TABLE is None:
+        from ..registry import load_registry
+
+        _CLASS_TABLE = {
+            command.id: command.posture
+            for command in load_registry().commands()
+            if command.posture is not None
+        }
+    return _CLASS_TABLE
+
+
+def __getattr__(name: str):
+    if name == "CLASS":
+        return _class_table()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 def _access_rule(command_id: str):
     """The MCP classification's rule for a command id, or None.
@@ -105,8 +126,8 @@ def _access_rule(command_id: str):
 def classify(command_id: str) -> str | None:
     """A command's class under the posture: READ, READ_FORM or
     STAND_DOWN — or None when it stands unclassified (an acting
-    command the table predates; the gate takes the safe side)."""
-    entry = CLASS.get(command_id)
+    command no declaration covers; the gate takes the safe side)."""
+    entry = _class_table().get(command_id)
     if entry is not None:
         return entry.kind
     if _access_rule(command_id) == "read":
@@ -115,25 +136,27 @@ def classify(command_id: str) -> str | None:
 
 
 def entry_for(command_id: str) -> Entry | None:
-    return CLASS.get(command_id)
+    return _class_table().get(command_id)
 
 
 def missing_classifications(registry) -> list[str]:
     """The registry's commands no class covers — the
     completeness read's findings. A command is covered when
-    the table states it or ACCESS rules it a read."""
+    its definition states a posture or its access rule is a
+    read."""
     return [
         command.id
         for command in registry.commands()
-        if classify(command.id) is None
+        if getattr(command, "posture", None) is None
+        and getattr(command, "access", None) != "read"
     ]
 
 
 def stale_entries(registry) -> list[str]:
-    """Table entries naming no command the registry carries —
+    """Declared entries naming no command the registry carries —
     the completeness read's other direction."""
     standing = {command.id for command in registry.commands()}
-    return [command_id for command_id in CLASS if command_id not in standing]
+    return [command_id for command_id in _class_table() if command_id not in standing]
 
 
 def call_writes(command, arguments: dict) -> bool:
@@ -171,8 +194,8 @@ def gate(command, ctx) -> found.Found | None:
     place). A read-form run returns None after printing its
     saying-so line and forcing the form's arguments on ctx.args.
     """
-    entry = entry_for(command.id)
-    if entry is None and _access_rule(command.id) == "read":
+    entry = getattr(command, "posture", None)
+    if entry is None and getattr(command, "access", None) == "read":
         return None  # a read: the posture does not touch it
     if entry is not None and entry.locus in (HANDLER, DEFERRED):
         return None  # the surface's own wiring speaks

@@ -1,6 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
 from .groups import GROUPS, GROUP_NAMES
+from .posture import Entry
 
 
 ARG_KINDS = ("positional", "option", "flag")
@@ -48,13 +49,29 @@ class Arg:
 
 @dataclass(frozen=True)
 class Command:
-    """One command definition: the single source for every surface."""
+    """One command definition: the single source for every surface.
+
+    The definition also carries the command's posture, declared
+    once here (issue #2237; the vocabulary is registry.posture's):
+    ``access`` is the MCP door's rule — ``"read"``, ``"write"``,
+    or a predicate over the call's arguments; ``posture`` is the
+    read-only posture's Entry for an acting command. Both default
+    to undeclared, and undeclared counts as writing at every
+    door. ``whole_body`` marks the whole-body serving form both
+    dispatchers honour (issue #2126). ``coverage_reason`` is the
+    named reason the command-coverage map carries for a command
+    no suite references (issue #2207).
+    """
 
     name: str
     group: str
     help: str
     handler: str  # "module:function", resolved at dispatch time
     args: tuple[Arg, ...] = field(default_factory=tuple)
+    access: object = None  # "read" | "write" | predicate(arguments) -> bool
+    posture: Entry | None = None
+    whole_body: bool = False
+    coverage_reason: str = ""
 
     @property
     def id(self) -> str:

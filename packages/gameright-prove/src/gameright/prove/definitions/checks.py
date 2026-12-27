@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, flag, read_form
 
 from gameright.core.definitions import register_about
 
@@ -20,6 +20,7 @@ def register_checks(registry: Registry) -> None:
             help="Check the command contract: every registered handler resolves, the CLI parser carries every command, and command ids and MCP tool names are unique.",
             handler="gameright.prove.prove:contracts",
             args=(),
+            access="read",
         )
     )
     registry.register(
@@ -29,6 +30,7 @@ def register_checks(registry: Registry) -> None:
             help="Check a tree's generated surfaces against the registry and its docs' gameright references against the command list.",
             handler="gameright.prove.prove:catalogs",
             args=(prove_root,),
+            access="read",
         )
     )
     registry.register(
@@ -45,6 +47,9 @@ def register_checks(registry: Registry) -> None:
                     help="Exercise the declared sets instead of judging them: build an isolated venv per set from this checkout, install the set's declared deps, import its deps and components, and run the suites gated on it.",
                 ),
             ),
+            access=lambda a: flag(a, "exercise"),
+            posture=read_form(
+        (("exercise", False),), "the declaration judged, unexercised", specimens=({"exercise": True}, {})),
         )
     )
     registry.register(
@@ -54,6 +59,7 @@ def register_checks(registry: Registry) -> None:
             help="Check MCP parity over the status, signal and watch roots (issue #1191): the server's tools/list against the registry, every scope op classified in the server's ACCESS table, the dispatch refusal set exact, and every scope op exercised through an in-process read-only server. Checks this install's own registry, so it takes no --root.",
             handler="gameright.prove.prove:mcp_parity",
             args=(),
+            access="read",
         )
     )
     registry.register(
@@ -63,5 +69,6 @@ def register_checks(registry: Registry) -> None:
             help="Check design/routes.yaml against the design docs: routed docs exist, design docs are routed, and the declared routes buckets (conflicts_with, boot_max, fetch_ban, boot_budgets) hold; the design/protocol indexes against the filesystem: index rows resolve, docs carry rows; and no doc declared with the index vocabulary's not-started word carries a filled-in Decided record.",
             handler="gameright.prove.prove:load_graph_cmd",
             args=(prove_root,),
+            access="read",
         )
     )

@@ -15,5 +15,6 @@ def register_curve(registry: Registry) -> None:
                 Arg("config", help="JSON config naming the db, table, body column, field names, death values, weapon skills and combat stats."),
                 Arg("db", help="SQLite playtest db; overrides the config's db."),
             ),
+            access="read",
         )
     )

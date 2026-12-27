@@ -1,13 +1,28 @@
 from __future__ import annotations
 from gameright.core.definitions import register_about
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, flag, stand_down
 
 
 HANDLERS = "gameright.signal.commands"
 
 
-def _cmd(name: str, help_text: str, handler: str, args: tuple = ()) -> Command:
-    return Command(name=name, group="signal", help=help_text, handler=f"{HANDLERS}:{handler}", args=args)
+def _cmd(
+    name: str,
+    help_text: str,
+    handler: str,
+    args: tuple = (),
+    access: object = None,
+    posture=None,
+) -> Command:
+    return Command(
+        name=name,
+        group="signal",
+        help=help_text,
+        handler=f"{HANDLERS}:{handler}",
+        args=args,
+        access=access,
+        posture=posture,
+    )
 
 
 def _register_0(registry: Registry) -> None:
@@ -27,7 +42,9 @@ def _register_0(registry: Registry) -> None:
             Arg("flag-receiver", help="The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk)."),
             Arg("journal-dsn", help="The deployment's Postgres DSN — the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Written to deployment.json under \"domain\"; never printed. (The argument keeps the name it carried while the database stood declared as a journal; the journal stores stand archived, GR #2037.)"),
             Arg("domain-init", kind="flag", help="Declare the domain layer (issue #1772) — the one deployment form that stands (GR #2037): the deployment serves on the domain layer, its data stood by the setup act's initialization — the operator's populate command at stand-up, which setup's output names; the serve's startup takes no part in it — it polls the state and the page is ready (issue #1834). Recorded as deployment.json's domain_init; a deployment whose database is not Postgres cannot honour it and setup refuses in plain words. The guided form declares the layer itself."),
-        ),
+        ), access="write", posture=stand_down(
+        "The signal setup surface", "its deployment lay-down"
+    ),
     ))
     registry.register(_cmd(
         "populate",
@@ -40,7 +57,10 @@ def _register_0(registry: Registry) -> None:
             Arg("catch-up", kind="flag", help="Catch up after an outage — the watermark form (issue #1802): pull only the records updated at or after the standing corpus's newest updated_at (the gap), landing them through the write side's own forms; the manifest states the bound it pulled under. The operator's explicit act. Where no watermark stands (a corpus landed before the tables carried updated_at), the act refuses in plain words and names the full re-pull as the cure."),
             Arg("full", kind="flag", help="Pull the corpus whole even where the repo stands populated — the full re-pull, the reconciliation of last resort: the only form that sees a hard deletion, and the cure where no watermark stands. The operator's explicit act; not the catch-up's shape."),
             Arg("out", help="Write the manifest as JSON to this path (the lines print either way)."),
-        ),
+        ), access="write", posture=stand_down(
+        "The signal populate surface",
+        "its corpus pull's writes to the domain tables",
+    ),
     ))
     registry.register(_cmd(
         "adopt-schema",
@@ -49,7 +69,10 @@ def _register_0(registry: Registry) -> None:
         args=(
             Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
             Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
-        ),
+        ), access="write", posture=stand_down(
+        "The signal schema-adoption surface",
+        "its schema application and schema_standings write",
+    ),
     ))
     registry.register(_cmd(
         "relay-ask",
@@ -64,5 +87,8 @@ def _register_0(registry: Registry) -> None:
             Arg("timeout", type="float", help="The wait's bound in seconds (default: no bound). Reaching it cuts the call, never the wait: the entry and the flag stand."),
             Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
             Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
-        ),
+        ), access="write", posture=stand_down(
+        "The signal relay-ask surface",
+        "its entry write and its flag writes on the asker's row",
+    ),
     ))

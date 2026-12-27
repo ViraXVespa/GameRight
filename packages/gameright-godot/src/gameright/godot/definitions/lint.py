@@ -8,7 +8,7 @@ post-write verification runs this package's gates."""
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, DRY, DRY_FORM, flag, read_form, value
 
 from gameright.core.definitions import register_about
 
@@ -32,6 +32,9 @@ def register(registry: Registry) -> None:
                 Arg("in-folder", kind="flag", help="The file is a helper in a facade-less cluster folder: new helpers go beside it."),
                 Arg("dry-run", kind="flag", help="Run the full checks and report what would be written; write nothing."),
             ),
+            access=lambda a: bool(value(a, "plan"))
+    and not (flag(a, "dry_run") or flag(a, "list")),
+            posture=read_form(DRY, DRY_FORM, specimens=({"plan": "plan.json"}, {})),
         )
     )
     registry.register(
@@ -53,6 +56,8 @@ def register(registry: Registry) -> None:
                 Arg("no-git", kind="flag", help="Use plain renames instead of git mv."),
                 Arg("dry-run", kind="flag", help="Run the full checks (including the residual scan) and report; move nothing."),
             ),
+            access=lambda a: not (flag(a, "dry_run") or value(a, "list_cluster")),
+            posture=read_form(DRY, DRY_FORM, specimens=({}, {"dry_run": True})),
         )
     )
     registry.register(
@@ -69,6 +74,8 @@ def register(registry: Registry) -> None:
                 Arg("all", kind="flag", help="Also rewrite matches inside comments and strings (default: list them, left as is)."),
                 Arg("dry-run", kind="flag", help="Report what would change; write nothing."),
             ),
+            access=lambda a: not (flag(a, "check") or flag(a, "dry_run")),
+            posture=read_form((("check", True),), "the check mode", specimens=({}, {"check": True})),
         )
     )
     registry.register(
@@ -83,6 +90,8 @@ def register(registry: Registry) -> None:
                 Arg("ext", default="md,py,gd", help="Comma-separated suffixes to include (default md,py,gd)."),
                 Arg("dry-run", kind="flag", help="Report what would change; write nothing."),
             ),
+            access=lambda a: not flag(a, "dry_run"),
+            posture=read_form(DRY, DRY_FORM, specimens=({}, {"dry_run": True})),
         )
     )
 
@@ -93,6 +102,7 @@ def register(registry: Registry) -> None:
             help="Advisory hostify / := scan over live .gd under the tree's code roots (restored from the demo's lint hostify): lists SHADOW_HOST, INFER_LOAD, INFER_FAC, INFER_GET, MOTION_UNQUALIFIED, CORRUPT_NAME and HOST_TRAILING_COMMA hits. Ends INFO whatever it finds; a tree with no live .gd says so. Reads only.",
             handler="gameright.godot.lint:hostify",
             args=(lint_root_arg,),
+            access="read",
         )
     )
 
@@ -112,6 +122,9 @@ def register(registry: Registry) -> None:
                 Arg("dry-run", kind="flag", help="With --plan: render and check every piece, write nothing."),
                 Arg("force", kind="flag", help="With --plan: overwrite existing target files."),
             ),
+            access=lambda a: bool(value(a, "plan"))
+    and not flag(a, "dry_run"),
+            posture=read_form(DRY, DRY_FORM, specimens=({"plan": "plan.json"}, {"dry_run": True})),
         )
     )
 

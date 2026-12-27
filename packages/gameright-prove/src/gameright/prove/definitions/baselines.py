@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, flag, read_form
 
 from gameright.core.definitions import register_about
 
@@ -29,5 +29,7 @@ def register_baselines(registry: Registry) -> None:
                 Arg("ledger-base", help="Judge the standing growth ledger (design/baseline-growth.json) against this git ref (issue #760): every upward baseline move since the ref must be covered by the ledger records added since the ref, chaining byte-exact from the value at the ref to the standing value; a record added with no move under it fails, and the records standing at the ref are append-only. A tree carrying no ledger owes nothing."),
                 Arg("assemble-ledger", help="Assemble the growth ledger's records at landing against this git ref (issue #760) — the merge base the landing is read off: for every upward baseline move no standing record names, assemble the record from the verified move (baseline, path, from, to read off the ref and the standing tree) and the authored half (reason, issue) standing on the landed entry's raise records, and append it to design/baseline-growth.json. A move whose entry carries no covering record refuses the assembly, as does a standing record the adjudication refuses; nothing is written on a refusal. A tree carrying no ledger assembles nothing."),
             ),
+            access=lambda a: flag(a, "save"),
+            posture=read_form((("save", False),), "the baselines read, unsaved", specimens=({"save": True}, {})),
         )
     )

@@ -59,10 +59,15 @@ definition. To add one:
    toolset invokes is undeclared in that toolset's manifest — deps
    are a requirement (see [Setup](setup.md)), never a surprise on
    someone else's machine.
-6. **Frame it and pin its read-only form.** Add an entry for the
+6. **Frame it and declare its posture.** Add an entry for the
    command to `tools/showcase/framing.json` (what it produces), or the
-   showcase check fails. If the command writes only under some
-   argument, classify that in core's `readonly/` and add its
-   specimen to `GATE_SPECIMENS` in
-   `packages/gameright-core/tests/readonlykit.py`: one call that
-   writes and one that reads.
+   showcase check fails. Declare the command's posture on its
+   definition, in the same module: `access=` (the MCP door's rule —
+   `"read"`, `"write"`, or a predicate over the call's arguments,
+   written with the `flag`/`value` helpers) and, for an acting
+   command, `posture=` (its read form or stand-down under the
+   read-only posture, in `registry.posture`'s forms). If the command
+   writes only under some argument, its posture entry carries the
+   specimen pair (`specimens=`): one call that writes and one that
+   reads. A command with no declaration is unclassified, and the
+   classification pins name it — the declaration is not optional.

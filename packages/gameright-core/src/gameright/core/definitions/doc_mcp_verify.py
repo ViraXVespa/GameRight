@@ -1,7 +1,7 @@
 """Core's doc command definitions, from ``doc mcp-verify`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, flag, read_form, stand_down
 
 
 def register_doc_mcp_verify(registry: Registry) -> None:
@@ -26,6 +26,10 @@ def register_doc_mcp_verify(registry: Registry) -> None:
                     help="Launch the server in its write posture (--write is appended to the server command) and report that posture; without it the server is launched read-only.",
                 ),
             ),
+            access="write",
+            posture=stand_down(
+        "The mcp-verify surface", "its launched-server probe"
+    ),
         )
     )
     registry.register(
@@ -55,5 +59,8 @@ def register_doc_mcp_verify(registry: Registry) -> None:
                     help="Working directory for the launched server (default: the project tree the working directory is in).",
                 ),
             ),
+            access=lambda a: flag(a, "refresh"),
+            posture=read_form(
+        (("refresh", False),), "the read, without a refresh", specimens=({"refresh": True}, {})),
         )
     )

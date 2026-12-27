@@ -1,7 +1,7 @@
 """Core's watch command definitions, from ``watch about`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, stand_down
 
 from .about import register_about
 
@@ -21,6 +21,10 @@ def register_watch_about(registry: Registry) -> None:
                 Arg("branch", help="The PR's head branch: the fallback resolution when a delivery's payload names no PR."),
                 Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
             ),
+            access="write",
+            posture=stand_down(
+        "The watch register surface", "its watch registration"
+    ),
         )
     )
     registry.register(
@@ -34,6 +38,10 @@ def register_watch_about(registry: Registry) -> None:
                 Arg("pr", type="int", help="The PR number to stop watching."),
                 Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
             ),
+            access="write",
+            posture=stand_down(
+        "The watch unregister surface", "its watch-state writes"
+    ),
         )
     )
     registry.register(
@@ -45,6 +53,7 @@ def register_watch_about(registry: Registry) -> None:
             args=(
                 Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -61,6 +70,7 @@ def register_watch_about(registry: Registry) -> None:
                 Arg("destination", help="The seeded registration's destination (default: 'verdict')."),
                 Arg("signature", help="The delivery's X-Hub-Signature-256 header value; when given, the payload is verified against $GAMERIGHT_WATCH_SECRET before it is judged."),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -78,5 +88,9 @@ def register_watch_about(registry: Registry) -> None:
                 Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
                 Arg("sink", help="The event sink file to append settled events to (JSON lines)."),
             ),
+            access="write",
+            posture=stand_down(
+        "The watch reconcile surface", "its watch-state writes"
+    ),
         )
     )

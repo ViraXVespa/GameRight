@@ -39,6 +39,7 @@ def register(registry: Registry) -> None:
                     "(default: the project tree the working directory is in).",
                 ),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -55,6 +56,7 @@ def register(registry: Registry) -> None:
                 Arg("regex", kind="flag", help="Treat the pattern as a regular expression."),
                 Arg("expand", help="List every hit in this one file instead of the index."),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -69,6 +71,7 @@ def register(registry: Registry) -> None:
                 Arg("path", help="File to read the declaration from (default: search the tree for it)."),
                 Arg("full", kind="flag", help="Print the whole declaration (default: first 20 lines)."),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -84,6 +87,7 @@ def register(registry: Registry) -> None:
                 Arg("digest", kind="flag", help="With --door: one line per doc; with --job: that doc's headings with line numbers."),
                 Arg("gates", kind="flag", help="Print the full gate triggers (default: gate names only)."),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -98,6 +102,8 @@ def register(registry: Registry) -> None:
                 Arg("glob", help="With a folder target: glob of files inside it to stat, e.g. *.gd."),
                 Arg("max", type="int", default=40, help="Max files listed for a folder or glob (default 40)."),
             ),
+            access="read",
+            coverage_reason="gameright-look's test_look.py tests the stat reading directly (test_stat_reports_shape_without_a_body). The handler adapts argv to that reading.",
         )
     )
     registry.register(
@@ -115,6 +121,7 @@ def register(registry: Registry) -> None:
                 Arg("head", kind="flag", help="Also print the HEAD sha and the recent log."),
                 Arg("log-count", type="int", default=10, help="With --head: log lines shown (default 10)."),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -129,6 +136,7 @@ def register(registry: Registry) -> None:
                 Arg("run", type="int", default=1, help="Which run to summarize: 1 = newest (default), 2 = the one before."),
                 Arg("index", kind="flag", help="Print only the job's run index, not a run summary."),
             ),
+            access="read",
         )
     )
     registry.register(
@@ -144,6 +152,7 @@ def register(registry: Registry) -> None:
                 Arg("count", type="int", default=50, help="Lines in the page (default 50)."),
                 Arg("match", help="Serve only the lines containing this text, with their line numbers, instead of a page."),
             ),
+            access="read",
         )
     )
 

@@ -1,7 +1,7 @@
 """Core's setup command definitions, from ``setup proof`` onward."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, flag, read_form
 
 
 def register_setup_proof(registry: Registry) -> None:
@@ -40,6 +40,9 @@ def register_setup_proof(registry: Registry) -> None:
                     help="The keyword the closing run's look context step assembles context for — the session's choice (--run only).",
                 ),
             ),
+            access=lambda a: flag(a, "record") or flag(a, "run"),
+            posture=read_form(
+        (("record", False), ("run", False)), "the proof read, unrecorded", specimens=({"record": True}, {})),
         )
     )
     registry.register(
@@ -58,5 +61,6 @@ def register_setup_proof(registry: Registry) -> None:
                     help="The version the route states as expected; wins over the checkout's version and the published line.",
                 ),
             ),
+            access="read",
         )
     )

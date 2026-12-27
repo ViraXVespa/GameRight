@@ -65,19 +65,15 @@ DEFAULT_MAX_BYTES = 14504
 # tail, and a check's finding lines — carrying no verdict
 # word for the stored render to pick — stand in the omitted
 # middle, so curing the served slice only ever reveals a
-# disjoint next one. The set is stated once, here, in the
-# id's own space form; both dispatchers (CLI and MCP) read
-# it. The budget is the one the slice exemption always
-# named.
+# disjoint next one. The set is declared on the definitions
+# themselves (``Command.whole_body``, issue #2237); both
+# dispatchers (CLI and MCP) read the flag from the command
+# they serve. The budget is the one the slice exemption
+# always named.
 WHOLE_BODY_MAX_LINES = 100_000
 
 
 WHOLE_BODY_MAX_BYTES = 2_000_000
-
-
-WHOLE_BODY_COMMANDS = frozenset(
-    {"slice expand", "prove prove", "prove re-gate"}
-)
 
 
 def exit_for(status: str) -> int:
