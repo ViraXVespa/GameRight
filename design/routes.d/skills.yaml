@@ -7,3 +7,7 @@ jobs:
   step-languages: docs/skills/step-languages.md
   prove-skills: docs/skills/prove-setup-skills.md
   task-guides: docs/skills.md
+  packs-typed-members: docs/skills/packs-typed-members.md
+  packs-measuring: docs/skills/packs-measuring.md
+  settings-valued-settings: docs/skills/settings-valued-settings.md
+  settings-prove-scenario-and-status: docs/skills/settings-prove-scenario-and-status.md
