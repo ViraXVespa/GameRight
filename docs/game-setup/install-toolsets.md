@@ -12,6 +12,6 @@ one its setup record reports (`gameright --version`).
 
 Then finish the machine setup: the tools shell out to external
 programs (Godot 4, ffmpeg, Tesseract, …) declared in
-GameRight's `deps.toml`. [setup.md](../setup.md) covers it; the
+GameRight's deps declaration. [setup.md](../setup.md) covers it; the
 gate is `gameright prove deps`, which fails while any required
 dep is missing.

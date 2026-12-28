@@ -3,8 +3,10 @@
 The tools shell out to external programs — ffmpeg, Godot,
 Tesseract, and friends — and those programs are part of the setup,
 not optional extras. They are declared per toolset, in each
-toolset's own `deps.toml` ([deps.toml](https://github.com/ViraXVespa/GameRight/blob/main/deps.toml) at the root is
-core's manifest and the field reference); setup is finished when
+toolset's own deps fragment set (the
+[`deps/`](https://github.com/ViraXVespa/GameRight/blob/main/deps) set
+at the root is core's manifest, and docs/core/deps.md the field
+reference); setup is finished when
 the gate says so:
 
 ```

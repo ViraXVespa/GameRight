@@ -4,7 +4,7 @@ The registry's federation stops at GameRight's own plugin form —
 unless an MCP server is *declared* (issue #998). A toolset may
 declare an MCP server as one of its command providers, in a
 manifest it bundles as `data/mcp-providers.toml` inside its
-package (the `deps.toml` form), discovered through the same
+package (the deps-manifest form), discovered through the same
 `gameright.commands` entry-point walk as the toolsets themselves:
 
 ```toml

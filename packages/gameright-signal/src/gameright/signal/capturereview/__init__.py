@@ -46,7 +46,7 @@ The joints the issue left open, decided here:
   names another.
 - **The engine.** Headless Chromium through
   Playwright — an optional extra (``capture``),
-  declared in its deps.toml; without it, or without
+  declared in its deps manifest; without it, or without
   Pillow (the stamp), the command refuses in plain
   words."""
 from __future__ import annotations

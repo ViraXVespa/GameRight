@@ -34,7 +34,7 @@ this group.
   PASS only on no timeout, no error lines, a sane PNG size band,
   and exit code 0), and Godot binary resolution — which is core's
   one deps-driven finder (`gameright.core.deps.find_program`, over
-  deps.toml's `[godot]` entry), not a shot-local copy.
+  the deps declaration's `[godot]` entry), not a shot-local copy.
 - `gameright.godot_shot.driver` — launching Godot: preflight, the
   import-on-demand pass for fresh trees, the run and its run log,
   and the `shot capture` / `shot flow` handlers on top. Capture's
@@ -182,7 +182,7 @@ pip install -e packages/gameright-godot-shot     # editable, for development
 The only hard Python dependency is gameright-core
 (`pyproject.toml`). Running captures also needs a Godot 4 binary,
 Tesseract for `shot ocr`, and a viewer for `shot show` — external
-deps, declared in this toolset's own `deps.toml` (`gameright prove deps`
+deps, declared in this toolset's own deps fragments (`gameright prove deps`
 reports them), never Python dependencies. The movie mode's encode
 additionally reaches gameright-media's clip module lazily (and
 ffmpeg under it, also declared in this manifest); gameright-media

@@ -2,7 +2,7 @@
 
 The stated form (issue #998): an MCP server enters GameRight's
 surface only as a *declaration*. A toolset bundles
-``data/mcp-providers.toml`` in its package (the deps.toml form,
+``data/mcp-providers.toml`` in its package (the deps-manifest form,
 issue #96), naming each provider's transport and endpoint and the
 phase group its tools serve. The enumeration act (``gameright doc
 mcp-providers enumerate``) speaks the MCP handshake to a declared

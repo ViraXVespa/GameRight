@@ -378,6 +378,37 @@ checks:
       - "design/prove_rules.yaml|protocol/refactorer/the-job-table.md"
       - "design/prove_rules.yaml|refactorer.md"
       - "design/prove_rules.yaml|the-job-table.md"
+      # The deps fragment split (issue #2388): the tree's own
+      # declarations left the monolith form, but the carried
+      # form stands — a consumer tree's own deps.toml at its
+      # root is read as it stands, beside the fragment folder.
+      # The namings below are that standing form's own: its
+      # machinery (the manifest name, the surface's relative
+      # path, the checkout marker), the docs that state the
+      # carried form, and the specimens and fixtures that
+      # plant a carried monolith to judge the read. Namings
+      # of the retired bundled form were reworded to the
+      # fragment form in the same landing; these remain
+      # because the file they name still stands in the world.
+      - "packages/gameright-core/src/gameright/core/deps/manifests.py|deps.toml"
+      - "packages/gameright-core/src/gameright/core/deps/__init__.py|deps.toml"
+      - "packages/gameright-core/src/gameright/core/deps/carried.py|deps.toml"
+      - "packages/gameright-core/src/gameright/core/ciprovision/read.py|deps.toml"
+      - "packages/gameright-core/src/gameright/core/generate/tree.py|deps.toml"
+      - "packages/gameright-core/src/gameright/core/cisetup/doc_2.py|deps.toml"
+      - "packages/gameright-core/src/gameright/core/cisetup/detect_surfaces.py|deps.toml"
+      - "packages/gameright-core/src/gameright/core/cisetup/doc_0.py|deps.toml"
+      - "docs/core/deps.md|deps.toml"
+      - "packages/gameright-core/tests/cisetupkit.py|deps.toml"
+      - "packages/gameright-core/tests/test_ciprovision_1.py|deps.toml"
+      - "packages/gameright-core/tests/test_ciprovision_6.py|deps.toml"
+      - "packages/gameright-core/tests/test_cisetup_2.py|deps.toml"
+      - "packages/gameright-core/tests/test_cisetup_6.py|deps.toml"
+      - "packages/gameright-core/tests/test_deps_2.py|deps.toml"
+      - "packages/gameright-core/tests/test_deps_3.py|deps.toml"
+      - "packages/gameright-core/tests/test_generate_2.py|deps.toml"
+      - "packages/gameright-prove/tests/test_conddeps.py|deps.toml"
+      - "design/prove_rules.yaml|deps.toml"
   diff-claim:
     classes: [claim]
   diff-stale:

@@ -31,7 +31,7 @@ the optional ones), found with its version and location or
 `MISSING` with how to get it, and fails while any required program
 is absent. A generic-only install is judged on the generic
 toolsets' deps alone — Godot is not in its universe. Your project
-may also carry a manifest of its own — a `deps.toml` at its root,
+may also carry a manifest of its own — a deps declaration at its root,
 declaring the machine facts no toolset knows (a program your own
 workflow shells out to, a shared dep your tree needs required
 rather than optional) — and `prove deps` run in the tree judges

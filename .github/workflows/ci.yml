@@ -727,7 +727,7 @@ jobs:
       # and this job would test published code against this tree's
       # suites (the trap the independence legs document, PR #59).
       # Third-party deps (img's numpy/OpenCV, media's Pillow) are
-      # declared in each package's own pyproject, not deps.toml,
+      # declared in each package's own pyproject, not the deps manifests,
       # and pip resolves them from the index during that package's
       # install, exactly as the hand chain did — that boundary
       # stands. One reach is NOT a declared dep and so does not
@@ -1507,7 +1507,7 @@ jobs:
                   " the selection runs exactly as before.",
               )
           PYEOF
-      # Godot is a declared dep too (deps.toml): fetch the pinned
+      # Godot is a declared dep too (deps): fetch the pinned
       # release from the Godot project's official GitHub releases,
       # verify the archive against the release's own SHA512 checksums
       # before unpacking it, and install the binary at the pinned
@@ -1525,7 +1525,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/godot-cache
           key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}
-      - name: Install Godot (deps.toml)
+      - name: Install Godot (deps)
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
         run: |
           set -euo pipefail
@@ -1696,8 +1696,7 @@ jobs:
               ).stdout.splitlines()
               declarations = [
                   name for name in changed
-                  if name == "deps.toml"
-                  or (
+                  if (
                       name.endswith(".toml")
                       and Path(name).parent.name == "deps"
                   )
@@ -1798,7 +1797,7 @@ jobs:
                   f"The apt chain runs: its gate could not read the selection ({exc}), and a judge that cannot read stands down in favour of the run.",
               )
           PYEOF
-      # External deps are a repo requirement (deps.toml), not optional
+      # External deps are a repo requirement (deps), not optional
       # extras: install them before running the suite, so dep-backed
       # tests (media clip's ffmpeg/ffprobe work, the prove gates'
       # Godot work) actually run instead of silently skipping.
@@ -1834,7 +1833,7 @@ jobs:
         with:
           path: .apt-cache
           key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
-      - name: Install declared external deps (deps.toml)
+      - name: Install declared external deps (deps)
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.condgate.outputs.apt != 'false'
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.apt-cache"

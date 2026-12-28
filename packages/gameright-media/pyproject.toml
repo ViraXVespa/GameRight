@@ -35,7 +35,7 @@ dependencies = ["gameright-core", "Pillow>=12.1"]
 # in gameright.media.captureshoot and refused in plain words
 # without it — a conditional import, so it stands declared as
 # the extra that names its surface, mirroring gameright-signal's
-# capture extra. The deps.toml manifest keeps its runtime
+# capture extra. The deps manifest keeps its runtime
 # naming of the same dep (issue #96); this is the installable
 # set the declaration machinery (prove conditional-deps) reads.
 [project.optional-dependencies]

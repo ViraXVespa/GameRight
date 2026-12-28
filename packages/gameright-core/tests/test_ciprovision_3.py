@@ -50,9 +50,9 @@ class RenderTests(unittest.TestCase, Render_part2):
                 "Name the runner image (for the apt cache key)",
                 "Fetch the base ref for the diff",
                 "Restore the Godot archive cache",
-                "Install Godot (deps.toml)",
+                "Install Godot (deps)",
                 "Restore the apt package archive cache",
-                "Install the declared external deps (deps.toml)",
+                "Install the declared external deps (deps)",
                 "Run the affected tests",
                 "Report the stood-down selection",
             ],
@@ -151,7 +151,7 @@ class RenderTests(unittest.TestCase, Render_part2):
         godot_only = Provisioning((), GODOT_VERSION, ())
         steps = self.affected_steps(HomeForm(), godot_only)
         text = "\n".join(steps)
-        self.assertIn("Install Godot (deps.toml)", text)
+        self.assertIn("Install Godot (deps)", text)
         self.assertNotIn("apt-get install", text)
         self.assertNotIn("runner-image", text)
         apt_only = Provisioning(("ffmpeg",), None, ())
@@ -159,7 +159,7 @@ class RenderTests(unittest.TestCase, Render_part2):
         text = "\n".join(steps)
         self.assertIn("runner-image", text)
         self.assertIn("apt-get install", text)
-        self.assertNotIn("Install Godot (deps.toml)", text)
+        self.assertNotIn("Install Godot (deps)", text)
 
     # Issue #1435: the requirements step in the full
     # spec's home job — its place in the pinned name
@@ -185,9 +185,9 @@ class RenderTests(unittest.TestCase, Render_part2):
                 "Name the runner image (for the apt cache key)",
                 "Fetch the base ref for the diff",
                 "Restore the Godot archive cache",
-                "Install Godot (deps.toml)",
+                "Install Godot (deps)",
                 "Restore the apt package archive cache",
-                "Install the declared external deps (deps.toml)",
+                "Install the declared external deps (deps)",
                 "Install the tree's declared Python requirements "
                 "(requirements.txt)",
                 "Run the affected tests",

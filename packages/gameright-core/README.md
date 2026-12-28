@@ -44,7 +44,7 @@ ships the `gameright` command (and its `gr` alias).
   and unclassified commands count as writing.
 - `gameright.core.deps` — the external-dependency manifest reader
   behind `prove deps`: external programs and Python modules are
-  declared per toolset (each toolset's bundled `deps.toml`;
+  declared per toolset (each toolset's bundled deps fragments;
   the repo root's is core's) and checked in plain words, scoped
   to the toolsets actually installed.
 - `gameright.core.mcpdecl` (+ `mcpdeclfind`, `mcpderive`,

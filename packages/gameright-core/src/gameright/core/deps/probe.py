@@ -94,7 +94,7 @@ def find_program(
     and shot's copy had neither the fallback nor an existence check
     (a bogus --godot came back verbatim and only a later preflight
     caught it). All three call sites now resolve through here, driven
-    by the dep's deps.toml entry — its env var, its PATH names, its
+    by the dep's manifest entry — its env var, its PATH names, its
     home glob — so the manifest is the single declaration of how a
     program is found, and `prove deps` reports on exactly the
     resolution the tools perform.

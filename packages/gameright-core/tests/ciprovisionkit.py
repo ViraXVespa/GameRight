@@ -78,7 +78,7 @@ def bundled(package_rel: str, *deps_rows: tuple[str, str, bool, str]) -> dict[st
 
 
 def manifest(*deps: tuple[str, str, bool, str]) -> str:
-    """deps.toml text for (name, kind, required, find) rows:
+    """Manifest text for (name, kind, required, find) rows:
     the fields parse_manifest validates, filled honestly."""
     lines = []
     for name, kind, required, find in deps:
