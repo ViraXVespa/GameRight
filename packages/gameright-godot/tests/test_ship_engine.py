@@ -75,17 +75,9 @@ class ParseTests(unittest.TestCase):
 
 class EngineCheckTests(TemplatesCase):
     def install(self, folder_name: str):
-        if os.name == "nt":
-            base = self.root / "appdata"
-            folder = base / "Godot" / "export_templates" / folder_name
-            env = {"APPDATA": str(base)}
-        else:
-            base = self.root / "xdg"
-            folder = base / "godot" / "export_templates" / folder_name
-            env = {"XDG_DATA_HOME": str(base)}
-        folder.mkdir(parents=True, exist_ok=True)
+        folder, patch = self.templates_folder(folder_name)
         (folder / "version.txt").write_text(folder_name + "\n", encoding="utf-8")
-        return mock.patch.dict(os.environ, env)
+        return patch
 
     def test_explicit_4_8_passes_the_templates_parse(self):
         exe = make_itch_tree(self.root, godot_text=GODOT_48)
@@ -164,10 +156,10 @@ class EngineCheckTests(TemplatesCase):
         make_itch_tree(self.root)
         declare(self.root, feature)
         home = self._pins(*names)
-        with self.install(templates), mock.patch(
-            "gameright.core.deps.shutil.which", return_value=None
-        ), mock.patch(
+        with mock.patch(
             "gameright.godot.shipengine.Path.home", return_value=home
+        ), self.install(templates), mock.patch(
+            "gameright.core.deps.shutil.which", return_value=None
         ), mock.patch(
             "gameright.godot.shipengine.subprocess.run",
             side_effect=self._version_of,

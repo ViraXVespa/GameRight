@@ -44,10 +44,13 @@ What this golden set can and cannot prove (F-091):
         golden compares an alpha or a colour against a value known
         independently of the keyer.
 
-test_groundtruth.py is the independent check: a scene composited
-from known colours at known alphas over a known plate, so the
-correct keying is known by construction, before the keyer runs.
-What it can and cannot prove is recorded in its own docstring.
+The independent check stood in a companion suite: a scene
+composited from known colours at known alphas over a known plate,
+so the correct keying was known by construction, before the keyer
+ran. That suite was cut under #2028 — no true catch, and this file
+already invokes the keyer it checked — so the CANNOT above stands
+unanswered in the tree: this set is a drift alarm, not a proof of
+rightness.
 """
 from __future__ import annotations
 

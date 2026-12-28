@@ -20,6 +20,13 @@ from .presets import _find_godot, _no_godot, _not_a_project, _prepare_output, _r
 from .itch import _project_name, _ship_version, parse_preset_details
 
 
+def _size(path: Path) -> int:
+    """Bytes in an export artifact; a macOS .app bundle is a folder."""
+    if path.is_dir():
+        return sum(f.stat().st_size for f in path.rglob("*") if f.is_file())
+    return path.stat().st_size if path.is_file() else 0
+
+
 def run_export_itch(
     root: Path,
     *,
@@ -143,7 +150,8 @@ def run_export_itch(
         )
     artifacts: list[Path] = []
     problems: list[str] = []
-    if export_path.is_file() and export_path.stat().st_size > 0:
+    bundle = export_path.suffix == ".app" and export_path.is_dir()
+    if _size(export_path) > 0 and (bundle or export_path.is_file()):
         artifacts.append(export_path)
     else:
         problems.append(
@@ -172,7 +180,7 @@ def run_export_itch(
         )
     for artifact in artifacts:
         lines.append(
-            f"artifact: {_rel(root, artifact)} {artifact.stat().st_size} bytes"
+            f"artifact: {_rel(root, artifact)} {_size(artifact)} bytes"
         )
     stamp = {
         "version": label,
