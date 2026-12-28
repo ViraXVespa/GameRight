@@ -209,6 +209,30 @@ fields they already carry — so what is being
 asked stands in the row itself, never left to
 the summary's prose to imply.
 
+**The actuator (GR #2448).** An acked delivery
+becomes work on the addressed surface's own side,
+in the form its shape carries. For a cloud
+surface, the webhook routine's own actuation: the
+routine's contract carries the actuation
+instruction (the Grok Bot driver piece states
+Bot's form), a delivery carrying an ask is taken
+up in the routine's own firing, and the firing
+record is the surface's `started` observation
+naming the delivery, in the standing source-key
+form. For the desk surfaces, the uptake forms
+that already stand: the pull-queue's take, which
+hands a taken item to the surface as a prompt its
+session acts on, and the wake's delivery into the
+session under the standing instruction to take
+each delivery up on its own record. The failure
+form stands as a named state, not a silence: an
+ask-carrying delivery, acked, with no `started`
+observation naming it, standing past the standing
+hour from its ack, pictures as the fired
+condition `delivery-unactuated` in the standing
+conditions view, its ground carrying the delivery,
+its desk, its ask, and its ack moment.
+
 **Surfaces are classified by shape**, **orchestration is a mode, not a shape**, the full support configuration (a local surface as a desk for a cloud surface), and **Author-primary** stand in [surface shapes and configurations](signal-surface-adapter-shapes-and-configurations.md).
 
 **The wake form: NOTIFY is the given.** The layer's

@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 
 from gameright.core.surfacecredential import SURFACE_HEADER, VERIFIER_HEADER
-from ..deliveries import wake_prompt
+from ..deliveries import actuator_prompt
 from .helpers import SIGNATURE_HEADER, SURFACE, normalize_observation
 
 BUNDLE_FILENAME = "grok-bot-driver.json"
@@ -71,7 +71,7 @@ def build_setup_bundle(
                 "Load the secret from secret_file into UpdateRoutine "
                 "set_sender_secret; never print or commit the secret."
             ),
-            "prompt_intent": wake_prompt(desk),
+            "prompt_intent": actuator_prompt(desk),
         },
         "house_relay_target": {
             "desk": desk,
