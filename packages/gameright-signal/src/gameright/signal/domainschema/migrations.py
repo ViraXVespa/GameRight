@@ -79,6 +79,12 @@ _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
     # word is the authority the clearance answers
     # to, not a form of its own.
     "ALTER TABLE flag_stops ADD COLUMN IF NOT EXISTS owner_word TEXT",
+    # The failure run's clock (GR #2345), on a
+    # database that already stands, in the same
+    # form: the cycle standings row carries the
+    # moment its standing run of failures began.
+    "ALTER TABLE deployment_cycle_standings"
+    " ADD COLUMN IF NOT EXISTS failed_since TIMESTAMPTZ",
 )
 
 

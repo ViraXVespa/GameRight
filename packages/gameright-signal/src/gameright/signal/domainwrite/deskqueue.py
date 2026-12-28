@@ -2,7 +2,7 @@ from __future__ import annotations
 
 """**A desk's pull-queue: the standing write, the
 take, the finish, the hold** (GR #2304; the hold
-GR #2326). A desk's triaged
+GR #2326; the by-id finish GR #2331). A desk's triaged
 feed stands in the layer as ``desk_queue`` rows —
 one per item, in the triaged order — for the desk
 to take in order, where before it the feed stood
@@ -176,6 +176,59 @@ def finish_taken(db, desk: str, outcome: str):
         " ORDER BY position LIMIT 1)"
         " RETURNING id",
         (outcome, desk),
+    ).fetchone()
+    head = db.execute(
+        _ROW + " WHERE desk = %s AND state = 'queued'"
+        " ORDER BY position LIMIT 1",
+        (desk,),
+    ).fetchone()
+    if row is None:
+        return None, head
+    finished = db.execute(
+        _ROW + " WHERE id = %s", (row[0],)).fetchone()
+    return finished, head
+
+
+def finish_item(db, desk: str, item_id: int, outcome: str):
+    """Finish one standing row by its id, with its
+    outcome, in the caller's transaction, and read
+    the queue's advance back in the same act as
+    :func:`finish_taken`'s pair: the finished row,
+    and the item now standing at the queue's head.
+    The by-id form carries two callers. A session's
+    finish names its own item — the feeding
+    driver's printed finish act carries the item's
+    id, and the id is the act's address, not a
+    decoration: the named row is the row that
+    closes. And a desk closing a standing item
+    whose charge was re-formed elsewhere — the
+    supersede close (GR #2331): the re-formed item
+    stands first, then the superseded row closes
+    by id on an outcome naming the re-stand, so
+    the charge never stands absent from the queue
+    and no ghost row stands beside its re-form.
+    The table's lifecycle pairs stand or fall
+    together — a finished row carries its take —
+    so the close of a row that never stood taken
+    passes through the desk's own take in the
+    same act: the desk takes the item into its
+    hand and closes it on the outcome, the take
+    and the finish stamping the one moment, as
+    the operator closes of GR #2304's first
+    remainders already read. A row standing
+    queued, held, or taken closes; a finished
+    row, another desk's row, or an absent id
+    refuses by returning the pair (None, head)."""
+    row = db.execute(
+        "UPDATE desk_queue"
+        " SET state = 'finished',"
+        " taken_at = COALESCE(taken_at,"
+        " clock_timestamp()),"
+        " finished_at = clock_timestamp(), outcome = %s"
+        " WHERE id = %s AND desk = %s"
+        " AND state IN ('queued', 'held', 'taken')"
+        " RETURNING id",
+        (outcome, item_id, desk),
     ).fetchone()
     head = db.execute(
         _ROW + " WHERE desk = %s AND state = 'queued'"

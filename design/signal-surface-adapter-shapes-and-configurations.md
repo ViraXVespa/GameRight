@@ -99,6 +99,25 @@ handoff's form without the handoff. What the
 session does once fed is the surface's own setup's
 charge, under its own brief.
 
+**The item's text is the session's whole charge
+(GR #2331).** The driver hands the session the
+item's text under a fixed header — claim and
+finish discipline, no mode — so the mode the
+charge intends stands in the item's own text at
+stand time: work that is pool-shaped names the
+pool form in itself (orchestrator mode, the
+surface's own workers taking the items in
+parallel, per-item returns); a course worked in
+its staging's order and one card's work name
+their forms the same way. No delivery standing
+behind the item is the real charge. A charge
+re-formed elsewhere is re-stood with the form in
+its text: the re-formed item stands first, and
+the superseded row closes by the by-id finish
+on an outcome naming the re-stand, so the charge
+never stands absent from the queue and no ghost
+row stands beside its re-form.
+
 **Author-primary.** A different configuration, and
 the local surface's own: when the Author is on this
 surface, her ownership and design authority come
