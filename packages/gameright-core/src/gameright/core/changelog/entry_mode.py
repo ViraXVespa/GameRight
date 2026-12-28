@@ -21,6 +21,7 @@ from ..changelogpool import (
 )
 from .changeset import ChangeSet
 from .headings import UNRELEASED_REL
+from .landinghead import _landing_head_problems
 from .banned import _census_only_correction
 from .release_scope import _format_only_correction
 from .expectedlabel import chain_head, expected_label
@@ -163,7 +164,11 @@ def _entry_mode_problems(cs: ChangeSet, problems: list[str], renames, positions)
             # refusal this replaces (issue #2067) policed the
             # doubled count the branch-side assignment made
             # possible; under assignment at the merge the state
-            # it policed cannot form.
+            # it policed cannot form. The one head where a
+            # carried count is judged — by recomputation, never
+            # by its claim — is the landing head (GR #2306),
+            # where the shape in landinghead.py speaks; on
+            # every other head the form refusal below stands.
             if entry.reset is not None:
                 problems.append(
                     f"{entry.name}: the weekly scheme carries "
@@ -173,6 +178,14 @@ def _entry_mode_problems(cs: ChangeSet, problems: list[str], renames, positions)
                 )
                 continue
             if not entry.unlabelled:
+                landing = (
+                    _landing_head_problems(cs, entry)
+                    if cs.head_contains_base
+                    else None
+                )
+                if landing is not None:
+                    problems.extend(landing)
+                    continue
                 problems.append(
                     f"{entry.name}: a weekly entry rides in its "
                     "change under the versionless working name "

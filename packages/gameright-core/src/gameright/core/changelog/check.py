@@ -35,7 +35,13 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     in the body). A pool assignment deletes standing working entries
     and adds their numbered names — renames only, judged against the
     landing planner's recomputation over the base chain (see
-    ``_pool_assignment_verdict``). A weekly re-form renames a
+    ``_pool_assignment_verdict``). A weekly entry carried under a
+    number at the change's landing head — the head containing the
+    base ref's tip, where the merge act performed the assignment
+    on the head's own tree in the change's own course — is judged
+    by the same recomputation over the base chain (see
+    ``_landing_head_problems``); on any other head a carried
+    weekly number keeps the form refusal. A weekly re-form renames a
     standing pool whole to the names its landing history derives
     under the weekly scheme — renames only, judged against the
     derivation recomputed over the base ref's own history (see

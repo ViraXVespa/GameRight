@@ -86,6 +86,12 @@ class ChangeSet:
     # history cannot date is absent, which the derived map alone
     # cannot state (a dated entry standing at its derived position
     # reads the same there)
+    head_contains_base: bool = False  # whether HEAD contains the
+    # base ref's tip (see _base_is_ancestor): the landing head's
+    # mark, gathered with the base side when a base ref stands —
+    # the one head whose carried weekly label the judge reads by
+    # recomputation (GR #2306); False without a base ref, where
+    # no landing head can stand
 
 
 @dataclass

@@ -18,7 +18,7 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "repositories", "workers", "issues", "issue_labels",
                 "pull_requests", "pull_request_files", "repo_documents",
                 "assignments", "resource_queue",
-                "worktree_queue", "work_records", "triggers",
+                "worktree_queue", "desk_queue", "work_records", "triggers",
                 "trigger_fires", "flag_stops", "samples",
                 "sanitized_texts", "deliveries",
                 "reconciler_corrections", "relay_entries",
