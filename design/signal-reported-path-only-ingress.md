@@ -18,7 +18,7 @@ name keyed to its desk and its terms:
 
 ```json
 "ingress_modes": {
-  "grok": {"mode": "reported-only", "desk": "Grok",
+  "grok-bot": {"mode": "reported-only", "desk": "Grok Bot",
            "declaration": "no readable substrate; reported path plus GitHub observed",
            "stall_after": 1800}
 }

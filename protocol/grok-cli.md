@@ -1,6 +1,6 @@
-# Grok Build
+# Grok CLI
 
-Hand a fresh Grok Build session this page and the lane card.
+Hand a fresh Grok CLI session this page and the lane card.
 The card is the comment "The Grok Build lane — standing
 card" on
 [GR #1587](https://github.com/ViraXVespa/GameRight/issues/1587),
@@ -34,7 +34,7 @@ Grok loads `.grok/config.toml` from the repo once the folder
 is trusted. The server is read-only. This is the whole file:
 
 ```toml
-# Grok Build project config: the repo's own MCP. Folder trust loads it.
+# Grok CLI project config: the repo's own MCP. Folder trust loads it.
 [mcp_servers.gameright]
 command = "python"
 args = ["-m", "gameright", "doc", "mcp"]

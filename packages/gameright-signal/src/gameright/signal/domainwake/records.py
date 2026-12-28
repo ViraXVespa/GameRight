@@ -82,7 +82,7 @@ PRIORITY_LABELS = ("priority:high", "priority:critical")
 #: namespaces (GR #2184): the surfaces that have
 #: stood outside the house's seats while working
 #: under the house's shared account login — the
-#: Grok Build session's ``grok/`` (GR #1855's
+#: Grok CLI session's ``grok/`` (GR #1855's
 #: standing instance) and the restoration's
 #: ``bot/``. The outside-pr judgment reads the
 #: author as a fact beside the branch: a foreign

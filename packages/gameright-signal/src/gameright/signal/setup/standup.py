@@ -6,8 +6,6 @@ from pathlib import Path
 from gameright.core.found import Found
 from ..envelope import configure_display_tz
 from ..journal import journal_backend_for
-from gameright.core.surfacecredential import write_private
-from ..surfaceauth.registry import FILENAME
 from .vocabulary import DSN_ENV, GUIDED_LOCAL_AGENT, mask_dsn
 from .record import _deployment_config
 from .report import _setup_report
@@ -47,7 +45,7 @@ def run_setup(
     domain_init: bool = False,
 ) -> Found:
     """Lay a domain deployment down (GR #2037): the deployment
-    record (the Postgres DSN under "domain"), the surfaces file,
+    record (the Postgres DSN under "domain"),
     the command inbox — after the deployment's database has
     answered a plain probe. The journal deployment form stands
     archived with its stores: a stand-up that does not declare
@@ -61,15 +59,12 @@ def run_setup(
     (GR #1834): initialization is the operator's populate act,
     named in the report as the remaining setup step."""
     agents = list(agents) or ([GUIDED_LOCAL_AGENT] if guided else [])
-    from ..surfaceadapter import driver_setup
-    try:
-        for agent in agents:
-            driver_setup(agent)
-    except ValueError as exc:
-        return Found(lines=[f"refused: {exc}"], status="FAIL",
-                     fields={"ok": False, "reason": "unknown surface"})
+    from ..surfaceauth.setup import known_surfaces
+    unknown = [a for a in agents if a not in known_surfaces()]
+    if unknown:
+        return Found(lines=[f"refused: unknown surface {', '.join(unknown)}; known: {', '.join(known_surfaces())}"],
+                     status="FAIL", fields={"ok": False, "reason": "unknown surface"})
     base = Path(root)
-    surfaces_path = base / FILENAME
     inbox_path = base / "inbox.jsonl"
     config_path = base / "deployment.json"
 
@@ -146,12 +141,11 @@ def run_setup(
                     "reason": "domain database did not answer"})
 
     base.mkdir(parents=True, exist_ok=True)
-    write_private(surfaces_path, {"surfaces": {}})
 
     inbox_path.write_text("", encoding="utf-8")
     webhook_secret = secrets.token_urlsafe(32)
     config = _deployment_config(
-        dsn=dsn, surfaces_path=surfaces_path,
+        dsn=dsn,
         inbox_path=inbox_path, repos=repos, display_tz=display_tz,
         flag_receiver=flag_receiver, host=host, port=port,
         webhook_secret=webhook_secret,
@@ -161,7 +155,7 @@ def run_setup(
     lines: list[str] = []
     _setup_report(
         lines, base=base, dsn=dsn,
-        surfaces_path=surfaces_path, inbox_path=inbox_path,
+        inbox_path=inbox_path,
         config_path=config_path, host=host, port=port, repos=repos,
         agents=agents, webhook_secret=webhook_secret,
         guided=guided,

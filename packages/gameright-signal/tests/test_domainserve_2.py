@@ -82,7 +82,7 @@ class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, Dom
         self.domain = publish.DomainServe(self.dsn)
         self._tmp = tempfile.TemporaryDirectory()
         tokens, signed = registry(self._tmp.name)
-        self.signed = signed["gameright"]
+        self.signed = signed["muse"]
         handler = publish.make_domain_handler(
             self.domain, tokens, "test-secret", AdapterConfig())
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)

@@ -106,7 +106,7 @@ surface_config:
   refactorer:
     size_enforcement: true
     inherits: cloud
-  grok-build-cloud:
+  grok-build:
     size_enforcement: true
     inherits: cloud
 
@@ -337,8 +337,8 @@ doors:
       finely-tuned-machine: design/signal-finely-tuned-machine.md
       gh-access: design/signal-github-access-token.md
       grok-bot-driver: design/signal-grok-bot-driver.md
-      grok-build-cloud: design/signal-grok-build-cloud.md
-      grok-build-driver-conformance: design/signal-grok-build-driver-conformance.md
+      grok-build: design/signal-grok-build.md
+      grok-cli-driver-conformance: design/signal-grok-cli-driver-conformance.md
       house-order: design/signal-house-order.md
       journal: design/signal-journal-record.md
       livestream-mode: design/signal-livestream-mode.md

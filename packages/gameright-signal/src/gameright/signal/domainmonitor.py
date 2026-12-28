@@ -223,8 +223,9 @@ def build_grok_monitor(db, root, *, sub_contacts=None, cursor=None):
     domain sink on ``db``.
 
     The store is one surface's own, so the Monitor
-    carries the surface's registered desk (the driver
-    registration's own desk) for every lineage in it;
+    carries the surface's registered desk (the desk on
+    its row in the layer's ``surfaces`` table) for every
+    lineage in it;
     ``sub_contacts`` maps a lineage root to a desk's
     name where a deployment declares one for a named
     root, and still overrides. The store's root
@@ -235,15 +236,20 @@ def build_grok_monitor(db, root, *, sub_contacts=None, cursor=None):
     derives as its worker, exactly as it stood.
     ``cursor`` hands back a persisted frontier where a
     deployment's runner kept one."""
-    from .grokdriver import SURFACE, GrokBuildDriver
-    from .surfaceadapter import driver_setup
+    from .grokdriver import SURFACE, GrokCliDriver
     from .surfacemonitor import SurfaceMonitor
 
+    sink = DomainSurfaceSink(db)
+    row = db.execute(
+        "SELECT desk FROM surfaces WHERE key = %s", (SURFACE,)).fetchone()
+    db.commit()
+    if row is None:
+        raise ValueError(f"the layer holds no surfaces row for {SURFACE}")
     return SurfaceMonitor(
-        GrokBuildDriver(root),
+        GrokCliDriver(root),
         sub_contacts=sub_contacts,
-        desk=driver_setup(SURFACE)["desk"],
+        desk=row[0],
         root_workers=True,
         cursor=cursor,
-        sink=DomainSurfaceSink(db),
+        sink=sink,
     )

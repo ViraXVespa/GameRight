@@ -20,11 +20,9 @@ layer is refused by the serve, not stood up in the old form.
 
 A deployment stands up from the package's own routes alone
 (`gameright signal setup` with no arguments prints the steps):
-the deployment record and an empty surfaces file. Each
-surface is enrolled with its own credential
-([signal-surface-auth.md](signal-surface-auth.md)), and the
-serve stamps ingress from the surface it verified. The serve
-re-reads the surfaces file when it changes.
+the deployment record. Each surface is enrolled on its row
+in the layer ([signal-surface-auth.md](signal-surface-auth.md)),
+and the serve stamps ingress from the surface it verified.
 Webhook secret and declarations (timezone, flag receiver)
 stand with them. `gameright signal setup --guided` makes
 the guide's choices — one machine, the local surface named,

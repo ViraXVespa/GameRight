@@ -1,18 +1,22 @@
 """A surface's own configuration and the credential it presents
 to a signal serve (GR #2322).
 
-The configuration declares the surface's identity, shape, desk,
-serve and credential method. The credential only verifies that
-declaration: every request carries the declared surface in
-``X-GameRight-Surface`` beside the credential. This lives in core
+The configuration names the surface, its serve and its
+credential method. The credential only verifies that name:
+every request carries the declared surface in
+``X-GameRight-Surface`` beside the credential, and a
+github-device surface also carries its own verifier in
+``X-GameRight-Verifier``. This lives in core
 because core's claims read presents it too.
 """
 from __future__ import annotations
 
+import hashlib
 import http.client
 import json
 import os
 import re
+import secrets
 import socket
 import sys
 import time
@@ -22,6 +26,7 @@ import urllib.request
 from pathlib import Path
 
 SURFACE_HEADER = "X-GameRight-Surface"
+VERIFIER_HEADER = "X-GameRight-Verifier"
 CONFIG_ENV = "GAMERIGHT_SURFACE_CONFIG"
 SURFACE_ENV = "GAMERIGHT_SURFACE"
 GITHUB_DEVICE = "github-device"
@@ -57,6 +62,28 @@ def credential_path(path: Path) -> Path:
     return path.with_name(path.stem + ".credential")
 
 
+def verifier_path(path: Path) -> Path:
+    return path.with_name(path.stem + ".verifier")
+
+
+def verifier_hash(verifier: str) -> str:
+    return hashlib.sha256(verifier.encode("utf-8")).hexdigest()
+
+
+def verifier(path: Path) -> str:
+    """This surface's verifier, generated on first use and kept
+    in its own 0600 file beside the configuration."""
+    target = verifier_path(path)
+    try:
+        return json.loads(target.read_text(encoding="utf-8"))["verifier"]
+    except FileNotFoundError:
+        value = secrets.token_urlsafe(32)
+        write_private(target, {"verifier": value})
+        return value
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise CredentialProblem(f"no readable verifier at {target}") from exc
+
+
 def write_private(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
@@ -70,15 +97,12 @@ def write_private(path: Path, data: dict) -> None:
 
 def validate(config: dict) -> dict:
     check_name(str(config.get("surface") or ""))
-    if config.get("shape") not in SHAPES:
-        raise CredentialProblem(f"surface shape must be one of {', '.join(SHAPES)}")
     if config.get("credential") not in METHODS:
         raise CredentialProblem(f"credential method must be one of {', '.join(METHODS)}")
-    for key in ("desk", "serve_url"):
-        if not str(config.get(key) or "").strip():
-            raise CredentialProblem(f"the surface configuration names no {key}")
+    if not str(config.get("serve_url") or "").strip():
+        raise CredentialProblem("the surface configuration names no serve_url")
     if config["credential"] == GITHUB_DEVICE and not config.get("client_id"):
-        raise CredentialProblem("github-device needs the surface App's client_id")
+        raise CredentialProblem("github-device needs the gameright-signal App's client_id")
     return config
 
 
@@ -140,7 +164,7 @@ def _keep(path: Path, answer: dict, now: float) -> str:
 
 def device_sign_in(path: Path, config: dict, *, say=print, opener=None,
                    sleep=time.sleep, clock=time.time) -> None:
-    """GitHub's device flow for this surface's App."""
+    """GitHub's device flow for the gameright-signal App."""
     client_id = config["client_id"]
     start = _post_form(DEVICE_CODE_URL, {"client_id": client_id, "scope": "offline_access"}, opener)
     if not start.get("device_code"):
@@ -258,13 +282,22 @@ def credential(path: Path, config: dict, *, opener=None) -> str:
     return _github_token(path, config, opener)
 
 
-def headers(config: dict, token: str) -> dict:
-    return {"Authorization": f"Bearer {token}", SURFACE_HEADER: config["surface"]}
+def headers(config: dict, token: str, surface_verifier: str = "") -> dict:
+    signed = {"Authorization": f"Bearer {token}", SURFACE_HEADER: config["surface"]}
+    if surface_verifier:
+        signed[VERIFIER_HEADER] = surface_verifier
+    return signed
 
 
 def signed_headers(named: str | None = None) -> tuple[dict, dict]:
     path, config = load(named)
-    return config, headers(config, credential(path, config))
+    token = credential(path, config)
+    if config["credential"] != GITHUB_DEVICE:
+        return config, headers(config, token)
+    if not verifier_path(path).is_file():
+        raise CredentialProblem(
+            f"{config['surface']} has no verifier: run `gameright signal surface-setup`")
+    return config, headers(config, token, verifier(path))
 
 
 def main(argv=None) -> int:

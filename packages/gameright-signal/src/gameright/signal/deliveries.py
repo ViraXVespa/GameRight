@@ -72,17 +72,15 @@ set -euo pipefail
 source "$HATCH_HOOK_RUNTIME"
 
 SIGNED=$({shlex.quote(sys.executable)} -m gameright.core.surfacecredential {surface}) || {{ log "surface credential unavailable" '{{}}'; silent "no surface credential this poll" '{{}}'; }}
-AUTH="$(printf '%s\\n' "$SIGNED" | sed -n 1p)"
-SURFACE="$(printf '%s\\n' "$SIGNED" | sed -n 2p)"
 ENDPOINT="{endpoint}"
 DESK="{desk}"
 
-body="$(curl --fail --silent --show-error --max-time 20 -H "$AUTH" -H "$SURFACE" "$ENDPOINT/deliveries?desk={desk_q}" 2>/dev/null)" || {{ log "deliveries read failed" '{{}}'; silent "delivery store unreachable this poll" '{{}}'; }}
+body="$(curl --fail --silent --show-error --max-time 20 -H @<(printf '%s\\n' "$SIGNED") "$ENDPOINT/deliveries?desk={desk_q}" 2>/dev/null)" || {{ log "deliveries read failed" '{{}}'; silent "delivery store unreachable this poll" '{{}}'; }}
 rows="$(printf '%s' "$body" | jq -c '.deliveries // []' 2>/dev/null)" || {{ log "deliveries parse failed" '{{}}'; silent "deliveries answer unparseable this poll" '{{}}'; }}
 count="$(printf '%s' "$rows" | jq 'length')"
 if [ "${{count:-0}}" -gt 0 ]; then
   ids="$(printf '%s' "$rows" | jq -c '[.[].id]')"
-  ack="$(curl --fail --silent --show-error --max-time 20 -X POST -H "$AUTH" -H "$SURFACE" -H "Content-Type: application/json" --data "{{\\"ids\\": $ids}}" "$ENDPOINT/deliveries/ack" 2>/dev/null)" || {{ log "deliveries ack failed" '{{}}'; silent "delivery ack failed this poll — the rows stand undelivered and the next poll retries" '{{}}'; }}
+  ack="$(curl --fail --silent --show-error --max-time 20 -X POST -H @<(printf '%s\\n' "$SIGNED") -H "Content-Type: application/json" --data "{{\\"ids\\": $ids}}" "$ENDPOINT/deliveries/ack" 2>/dev/null)" || {{ log "deliveries ack failed" '{{}}'; silent "delivery ack failed this poll — the rows stand undelivered and the next poll retries" '{{}}'; }}
   log "deliveries carried ($DESK)" "{{\\"count\\": $count}}"
   wake "signal delivery: $count deliverie(s) for the $DESK desk" "{{\\"deliveries\\": $rows}}"
 fi

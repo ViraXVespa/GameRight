@@ -5,7 +5,6 @@ from pathlib import Path
 def _deployment_config(
     *,
     dsn: str,
-    surfaces_path: Path,
     inbox_path: Path,
     repos: list[str],
     display_tz: str,
@@ -30,8 +29,6 @@ def _deployment_config(
         # key to name, and the domain serve reads its home
         # from "domain" alone.
         "domain": dsn,
-        # The surfaces the serve verifies (GR #2322), beside this record.
-        "surfaces": surfaces_path.name,
         "inbox": str(inbox_path),
         "repos": repos,
         # Which boards carry claims as the `claimed` label (the

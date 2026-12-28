@@ -8,35 +8,38 @@ from .standup import _cmd
 def _register_7(registry: Registry) -> None:
     registry.register(_cmd(
         "surface-setup",
-        "Set up this machine's surface from its driver: declare its identity, shape and desk, and sign in with the credential the driver declares. With no --surface, list the drivers.",
+        "Set up this machine's surface: declare its key, sign in with its credential method, and generate the verifier whose hash the deployment enrols. With no --surface, list the surfaces.",
         "surface_setup_cmd",
         args=(
-            Arg("surface", help="The driver to select, e.g. grok-build, grok-bot, grok-build-cloud, muse."),
+            Arg("surface", help="The surface key: muse, grok-cli, grok-build or grok-bot."),
             Arg("serve-url", help="Base URL of the domain serve."),
-            Arg("desk", help="Desk identity (default: the driver's)."),
-            Arg("client-id", help="Client ID of this surface's GitHub App (github-device)."),
-            Arg("credential", help="Override the driver's credential method: github-device | cloud-oidc."),
+            Arg("client-id", help="Client ID of the gameright-signal GitHub App (github-device)."),
+            Arg("credential", help="Credential method for a surface added to the layer: github-device | cloud-oidc."),
             Arg("out", help="Configuration path (default: ~/.config/gameright/surfaces/<surface>.json)."),
         ), access="write", posture=stand_down(
         "The signal surface-setup surface", "its surface configuration and sign-in"),
     ))
     registry.register(_cmd(
         "surface",
-        "Enrol, revoke or list the surfaces a deployment's serve verifies; app prints the GitHub App settings for one surface.",
+        "Enrol, revoke or list the layer's surface rows; app prints or configures the one gameright-signal GitHub App.",
         "surface_cmd",
         args=(
             Arg("action", kind="positional", help="enroll | revoke | list | app."),
             Arg("deployment", help="Deployment directory."),
-            Arg("surface", help="The surface's driver name."),
-            Arg("desk", help="Desk identity (default: the driver's)."),
-            Arg("credential", help="Override the driver's credential method."),
-            Arg("client-id", help="github-device: the surface App's client ID."),
-            Arg("client-secret-file", help="github-device: a file holding the App's client secret."),
-            Arg("owner", help="github-device: the GitHub login that must have approved the sign-in."),
+            Arg("surface", help="The surface key."),
+            Arg("verifier-hash", help="github-device: the SHA-256 hash of the surface's verifier."),
             Arg("subject", help="cloud-oidc: the token's sub claim."),
             Arg("audience", help="cloud-oidc: the serve URL the token is minted for."),
             Arg("repos", help="cloud-oidc: comma-separated host/owner/repo the agent may run on."),
-        ), access=lambda a: value(a, "action") in ("enroll", "revoke"), posture=stand_down(
+            Arg("shape", help="Add or change a surface row: local | cloud | chat-only."),
+            Arg("desk", help="Add or change a surface row: its desk."),
+            Arg("credential", help="Add or change a surface row: github-device | cloud-oidc."),
+            Arg("client-id", help="app: the gameright-signal App's client ID."),
+            Arg("client-secret-file", help="app: the App's client secret (default: <deployment>/gameright-signal.secret)."),
+            Arg("owner", help="app: the GitHub login that must have approved each sign-in."),
+        ), access=lambda a: value(a, "action") in ("enroll", "revoke") or (
+            value(a, "action") == "app" and bool(value(a, "client_id"))),
+        posture=stand_down(
         "The signal surface enrolment", "its surface enrolment and revocation",
         specimens=({"action": "enroll"}, {"action": "list"})),
     ))

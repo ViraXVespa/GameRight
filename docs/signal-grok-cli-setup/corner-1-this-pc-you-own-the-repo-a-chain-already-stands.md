@@ -6,10 +6,8 @@ setup` again. A second setup over a standing chain
 refuses. If the chain stands in another directory, use
 that directory in the commands below.
 
-Enrol and sign in this desk as [sign-in.md](sign-in.md)
-walks. If `gameright signal surface list --deployment
-~/signal-deployment` already names `grok-build`, only the
-sign-in on this machine is left.
+Sign in and enrol this desk as [sign-in.md](sign-in.md)
+walks.
 
 GitHub reads outward stay this machine's one `gh` login,
 shared by every surface on the host. Verify with
@@ -23,29 +21,30 @@ one credential for the host.
 
 Confirm the serve is up (`gameright signal serve` if it
 is not), then publish the proof pair. `--surface` takes
-the serve URL, the desk and the credential from the
-surface configuration:
+the serve URL and the credential from the surface
+configuration, and the serve takes the desk from this
+surface's row:
 
 ```console
 $ gameright signal publish worker.started \
-    --summary "Grok Build enrolls on the standing chain" \
-    --line "Grok Build enrolls on the standing chain" \
-    --worker grok-build-enroll \
-    --source-key grok-build:enroll:started \
-    --surface grok-build
+    --summary "Grok CLI enrolls on the standing chain" \
+    --line "Grok CLI enrolls on the standing chain" \
+    --worker grok-cli-enroll \
+    --source-key grok-cli:enroll:started \
+    --surface grok-cli
 $ gameright signal publish worker.finished \
-    --summary "Grok Build stands on the chain" \
-    --line "Grok Build stands on the chain" \
-    --worker grok-build-enroll \
-    --source-key grok-build:enroll:finished \
-    --surface grok-build
+    --summary "Grok CLI stands on the chain" \
+    --line "Grok CLI stands on the chain" \
+    --worker grok-cli-enroll \
+    --source-key grok-cli:enroll:finished \
+    --surface grok-cli
 ```
 
 Verify, all of these:
 
 - `gameright signal surface list --deployment
-  ~/signal-deployment` names `grok-build` with desk
-  Grok Build.
+  ~/signal-deployment` names `grok-cli` with desk
+  Grok CLI, enrolled.
 - `deployment.json` has no new entry under
   `ingress_modes`.
 - `~/.grok/sessions` is a directory.
@@ -54,11 +53,11 @@ Verify, all of these:
   serve names the writes it performed and any unmapped
   type. That answer is the proof the publish landed.
 - The serve's state answer (`curl -H @<(python -m
-  gameright.core.surfacecredential grok-build)
+  gameright.core.surfacecredential grok-cli)
   "http://127.0.0.1:8790/state?initial=1"`) shows the pair
-  under desk Grok Build. The summary is this desk's line. (The journal read path that once
+  under desk Grok CLI. The summary is this desk's line. (The journal read path that once
   carried this read is retired, GR #2212; the domain
   serve's state is the read-back.)
-- `http://127.0.0.1:8790/` names the desk Grok Build and
-  the worker `grok-build-enroll`, in the lines just sent.
+- `http://127.0.0.1:8790/` names the desk Grok CLI and
+  the worker `grok-cli-enroll`, in the lines just sent.
   A chain you cannot read back is not enrolled.

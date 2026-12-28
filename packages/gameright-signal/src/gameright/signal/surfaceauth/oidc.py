@@ -1,4 +1,4 @@
-"""Verify a Grok Build cloud agent's OIDC identity token."""
+"""Verify a Grok Build agent's OIDC identity token."""
 from __future__ import annotations
 
 import base64

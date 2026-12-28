@@ -25,7 +25,7 @@ PRESETS: dict[str, dict[str, str]] = {
 PRESET_BLURBS: dict[str, str] = {
     "local": "runs in your own environment, edits the checkout itself, "
              "runs the project's tools, and keeps its workspace between "
-             "sessions (Grok Build, Claude Code)",
+             "sessions (Grok CLI, Claude Code)",
     "cloud": "runs in a hosted workspace with repo access — it branches "
              "and opens pull requests but does not land them itself "
              "(Muse, Grok Bot)",
