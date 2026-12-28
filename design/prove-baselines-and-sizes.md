@@ -27,3 +27,7 @@ Above the file sits the component: a subsystem's total mass against its budget. 
 ## The ratchet's doctrine
 
 When a file outgrows its cap the answer is to cut the file, never to raise the number or the baseline behind it. A raise is a recorded exception with an authorising ground; a split performed to satisfy the cap without a value read is the ratchet running backwards, and the cap-hit on a file is the trigger for a value review before any split.
+
+## When docs-size trips on grown docs
+
+When `docs-size` reports growth on baselined debt, or a doc standing over its tier that the baseline never recorded, the growth is dealt with in the change that meets it, one of two ways. The first is to slim the doc down: split it into a facade that keeps its original path, so inbound links hold, plus sibling subpages divided by concern, every resulting file under its tier budget, with the text moved word for word and the new siblings routed and indexed. The second is to reassess the baseline explicitly: bank the growth as a recorded raise with its reason and authorising issue, where the growth earned its size. Either way the outcome is recorded; undeclared growth is never left to accumulate on main, where it turns every later docs change red.
