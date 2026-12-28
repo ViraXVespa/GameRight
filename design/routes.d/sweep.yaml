@@ -1,0 +1,13 @@
+file: docs/sweep.md
+read_when: clearing a banned text class off a repo's public surfaces
+systems: [sweep]
+jobs:
+  corpus: docs/sweep/the-corpus.md
+  classification: docs/sweep/the-classification.md
+  excision: docs/sweep/the-excision-and-its-verification.md
+  history: docs/sweep/history.md
+  log: docs/sweep/the-log.md
+  credential-shaped-class: docs/sweep/the-credential-shaped-class.md
+  read-back-and-stale: docs/sweep/read-back-and-stale.md
+  retire-verify: docs/sweep/retire-verify.md
+  retire-act-and-restore: docs/sweep/retire-act-and-restore.md
