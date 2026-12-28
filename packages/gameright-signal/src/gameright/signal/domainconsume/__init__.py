@@ -42,6 +42,7 @@ from .landing import LandingConsumer  # noqa: F401
 from .notices import (
     BoardRouteRefused,  # noqa: F401
     CLAIMS,  # noqa: F401
+    ConnectionRestandFailed,  # noqa: F401
     DOMAIN,  # noqa: F401
     DeadLetter,  # noqa: F401
     Notice,  # noqa: F401
