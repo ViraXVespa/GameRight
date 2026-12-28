@@ -299,10 +299,15 @@ class ServedStateTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(headers.get("Content-Encoding"), "gzip")
         self.assertLess(len(raw), len(plain))
-        self.assertEqual(gzip.decompress(raw), plain)
-        self.assertEqual(
-            json.loads(gzip.decompress(raw).decode("utf-8"))
-            ["presentation"], {"generation": 7})
+        # The same document when opened: the two reads
+        # are two answers, so their served moments
+        # differ and stand outside the comparison.
+        opened = json.loads(gzip.decompress(raw).decode("utf-8"))
+        standing = json.loads(plain.decode("utf-8"))
+        opened.pop("served_at")
+        standing.pop("served_at")
+        self.assertEqual(opened, standing)
+        self.assertEqual(opened["presentation"], {"generation": 7})
 
     def test_gzip_refused_by_quality_travels_plain(self):
         status, headers, raw = self._read_raw(

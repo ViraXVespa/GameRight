@@ -8425,9 +8425,7 @@ function fetchPrepared() {
   // the request's validator — while that generation
   // stands, the serve answers 304 with no body, so the
   // comparison the page made after the whole download
-  // happens before it. A 304 resolves null; its Date
-  // still speaks for the liveness read, as every answer
-  // the poll takes does.
+  // happens before it. A 304 resolves null.
   const headers = {};
   if (typeof preparedGeneration === "number") {
     headers["If-None-Match"] = 'W/"' + preparedGeneration + '"';
@@ -8435,8 +8433,14 @@ function fetchPrepared() {
   return fetch(STATE_URL, { cache: "no-store", headers })
     .then(resp => {
       if (resp.status === 304) {
-        const served = Date.parse(resp.headers.get("Date") || "");
-        if (!Number.isNaN(served)) domainServedAt = served / 1000;
+        // A 304 carries no served moment the page may
+        // read — its Date is not exposed to a
+        // cross-origin reader, and the page's one
+        // Date.parse is the helper's own (#996) — so
+        // the answer's arrival speaks for the liveness
+        // read: the serve answered, with the standing
+        // generation, at this moment.
+        domainServedAt = Date.now() / 1000;
         return null;
       }
       if (!resp.ok) throw new Error(resp.status);
