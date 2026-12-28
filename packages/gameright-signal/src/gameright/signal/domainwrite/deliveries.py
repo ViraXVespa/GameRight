@@ -40,7 +40,12 @@ becoming the resolved row's desk, the routing
 resolution the standing listeners key on. A
 write naming no addressee addresses its desk
 directly, as it did before the address stood —
-the crossing's form."""
+the crossing's form. The write carries the
+delivery's ask (GR #2448): what the delivery
+asks its addressed surface to take up, in plain
+words — no ask carries the notice form, a
+delivery that asks for nothing and is filed
+quietly by design."""
 
 import json
 
@@ -68,14 +73,14 @@ class UnenrolledAddress(ValueError):
 
 
 #: The addressed delivery's write: the desk it
-#: addresses, the kind, the summary, the refs as
-#: JSON, and the sender and addressee where they
-#: stand — the consumers' insert, standing as the
-#: write side's own act.
+#: addresses, the kind, the summary, the ask, the
+#: refs as JSON, and the sender and addressee
+#: where they stand — the consumers' insert,
+#: standing as the write side's own act.
 _DELIVERY_WRITE = (
-    "INSERT INTO deliveries (desk, kind, summary, refs, sender,"
-    " addressee)"
-    " VALUES (%s, %s, %s, %s, %s, %s) RETURNING id"
+    "INSERT INTO deliveries (desk, kind, summary, ask, refs,"
+    " sender, addressee)"
+    " VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id"
 )
 
 
@@ -100,12 +105,13 @@ _ADDRESS_RESOLUTION = (
 
 def write_delivery(db, desk: str | None, kind: str, summary: str,
                    refs, sender: str | None = None,
+                   ask: str | None = None,
                    addressee: str | None = None):
     """Write one addressed delivery and read the
     row back as the act's evidence: (id, desk,
     kind, summary, refs, delivered_at, sender,
-    addressee) — the row standing in the resolved
-    desk's pending set, delivered_at None until
+    ask, addressee) — the row standing in the
+    resolved desk's pending set, delivered_at None until
     its listener's ack marks it. The caller owns
     the transaction — the write stands or falls
     with the caller's commit, in the write side's
@@ -119,7 +125,10 @@ def write_delivery(db, desk: str | None, kind: str, summary: str,
     UnenrolledSender before any row stands.
     Where none is named the write stands as it
     did before the sender stood — the crossing's
-    form, its row sender-less.
+    form, its row sender-less. The ask (GR
+    #2448) is what the delivery asks its
+    addressed surface to take up, in plain words;
+    None carries the notice form.
 
     The addressee (GR #2271, slice 2) stands in
     the row as the surfaces-table key the
@@ -175,11 +184,11 @@ def write_delivery(db, desk: str | None, kind: str, summary: str,
             "— one of the two stands on every write")
     row = db.execute(
         _DELIVERY_WRITE,
-        (desk, kind, summary, json.dumps(refs, sort_keys=True),
-         sender, addressee),
+        (desk, kind, summary, ask,
+         json.dumps(refs, sort_keys=True), sender, addressee),
     ).fetchone()
     return db.execute(
         "SELECT id, desk, kind, summary, refs, delivered_at,"
-        " sender, addressee FROM deliveries WHERE id = %s",
+        " sender, ask, addressee FROM deliveries WHERE id = %s",
         (row[0],),
     ).fetchone()

@@ -8,8 +8,13 @@ from __future__ import annotations
 #: every `migrations_*` module's ORDER and
 #: STATEMENTS — so a migration landing births
 #: its own module stating the next order and
-#: touches no composition.
-ORDER = 9
+#: touches no composition. This fragment stands
+#: at 10: the ask fragment (GR #2448) landed at 9
+#: while this slice was in flight, and the later
+#: lander takes the next free order at its
+#: merge-up — a duplicate order is a composition
+#: defect, and the tail's order is landing order.
+ORDER = 10
 
 #: Direct address's second slice (GR #2271), carried
 #: onto a schema that already stands: the delivery's

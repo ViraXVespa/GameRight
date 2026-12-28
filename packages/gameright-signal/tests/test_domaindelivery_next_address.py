@@ -123,7 +123,7 @@ class AddressedDeliveryAddressPostgresTests(unittest.TestCase):
             addressee="grok-build")
         self.db.commit()
         self.assertEqual(row[1], "Grok Build")
-        self.assertEqual(row[7], "grok-build")
+        self.assertEqual(row[8], "grok-build")
         self.assertEqual(
             self._rows(), [(row[0], "Grok Build", "grok-build")])
 
@@ -138,7 +138,7 @@ class AddressedDeliveryAddressPostgresTests(unittest.TestCase):
             addressee="graphpaw")
         self.db.commit()
         self.assertEqual(row[1], "Refactorer")
-        self.assertEqual(row[7], "graphpaw")
+        self.assertEqual(row[8], "graphpaw")
         self.assertEqual(
             self._rows(), [(row[0], "Refactorer", "graphpaw")])
 
@@ -191,14 +191,14 @@ class AddressedDeliveryAddressPostgresTests(unittest.TestCase):
             "An address and its own resolution, together.",
             {}, addressee="grok-build")
         self.db.commit()
-        self.assertEqual(row[7], "grok-build")
+        self.assertEqual(row[8], "grok-build")
 
     def test_a_write_without_an_address_stands_as_it_did(self):
         row = write_delivery(
             self.db, "Grok Build", "desk.notice",
             "The crossing's form, unchanged.", {})
         self.db.commit()
-        self.assertIsNone(row[7])
+        self.assertIsNone(row[8])
         self.assertEqual(
             self._rows(), [(row[0], "Grok Build", None)])
 
@@ -330,7 +330,7 @@ class AddressedDeliveryAddressPostgresTests(unittest.TestCase):
             "The standing schema, cured whole.", {},
             addressee="graphpaw")
         self.db.commit()
-        self.assertEqual(row[7], "graphpaw")
+        self.assertEqual(row[8], "graphpaw")
 
 
 @unittest.skipUnless(DSN, "GAMERIGHT_TEST_POSTGRES_DSN is not set")

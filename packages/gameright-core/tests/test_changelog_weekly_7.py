@@ -70,13 +70,20 @@ def land_with_pool(root: Path) -> list[tuple[str, str]]:
 
 class LandingHeadPoolGatherTests(unittest.TestCase):
     def test_the_specimen_is_accepted_pool_slug_after(self):
+        # The pool entry's slug sorts after the change's own,
+        # and under the one ordering (GR #2129) the counts
+        # follow the landings, not the slugs: the pool entry
+        # landed before the change's own entry existed, so it
+        # takes the week's first count and the change's own
+        # entry the second — the act and the recomputation
+        # computing the same steps is the acceptance.
         with tempfile.TemporaryDirectory() as tmp:
             root = make_pool_repo(Path(tmp), "next-pool.md")
             steps = land_with_pool(root)
             self.assertEqual(
                 steps,
-                [("next-mine.md", "0.3.1-mine.md"),
-                 ("next-pool.md", "0.3.2-pool.md")],
+                [("next-pool.md", "0.3.1-pool.md"),
+                 ("next-mine.md", "0.3.2-mine.md")],
             )
             verdict = check_against(root, "main")
             self.assertTrue(verdict.ok, verdict.problems)
@@ -240,8 +247,12 @@ class LandingHeadPoolGatherTests(unittest.TestCase):
 
 class LandingHeadPoolUnitTests(unittest.TestCase):
     """The claim at the changeset seam, the kit's fixed epoch
-    and week: subjects in filename order — the change's own
-    entry takes 0.3.1, the pool's standing entry 0.3.2."""
+    and week: the seam's hand-built changeset gathers no
+    landing indices, so every subject stands undatable and
+    the one ordering reads as filename order here — the
+    change's own entry takes 0.3.1, the pool's standing
+    entry 0.3.2. (GR #2129's next part carries the seam
+    with the indices gathered, where the orders diverge.)"""
 
     def standing(self) -> list[cl.Entry]:
         return [entry(name, text) for name, text in STANDING]

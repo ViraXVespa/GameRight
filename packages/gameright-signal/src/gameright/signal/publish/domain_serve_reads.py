@@ -214,7 +214,11 @@ class DomainServeReads:
         before the read — the desk demoted to the
         routing resolution — and a string standing as
         no key reads as a desk name, as it did before
-        the address stood."""
+        the address stood. Each row carries its ask
+        whole (GR #2448): what the delivery asks its
+        addressed surface to take up, or None in the
+        notice form, a delivery that asks for
+        nothing."""
         db = self._connect()
         try:
             if desk:
@@ -225,14 +229,14 @@ class DomainServeReads:
                     desk = resolved[0]
                 rows = db.execute(
                     "SELECT id, desk, sender, addressee, kind,"
-                    " summary, refs, created_at"
+                    " summary, ask, refs, created_at"
                     " FROM deliveries WHERE desk = %s"
                     " AND delivered_at IS NULL ORDER BY id",
                     (desk,)).fetchall()
             else:
                 rows = db.execute(
                     "SELECT id, desk, sender, addressee, kind,"
-                    " summary, refs, created_at"
+                    " summary, ask, refs, created_at"
                     " FROM deliveries WHERE delivered_at IS NULL"
                     " ORDER BY id").fetchall()
         finally:
@@ -240,10 +244,10 @@ class DomainServeReads:
         return [
             {"id": row_id, "desk": desk_name, "sender": sender,
              "addressee": addressee, "kind": kind,
-             "summary": summary, "refs": _decode_refs(refs),
+             "summary": summary, "ask": ask, "refs": _decode_refs(refs),
              "created_at": created_at.timestamp() if created_at else None}
             for row_id, desk_name, sender, addressee, kind, summary,
-            refs, created_at in rows
+            ask, refs, created_at in rows
         ]
 
     def ack_deliveries(self, ids: list[int], desk: str | None = None) -> int:

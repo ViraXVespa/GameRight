@@ -2,6 +2,7 @@ from __future__ import annotations
 from .changeset import ChangeSet, Verdict
 from .headings import UNRELEASED_REL
 from .versions import derive_version
+from .weeklyderived import order_by_landing
 
 
 def _pool_assignment_verdict(cs: ChangeSet) -> Verdict | None:
@@ -100,10 +101,15 @@ def _pool_assignment_verdict(cs: ChangeSet) -> Verdict | None:
     # check's verdict to give, not a reason to refuse the assignment
     # that numbers the pool.
     problems: list[str] = []
-    pool = sorted(
-        (entry for entry in cs.base_pending if entry.unlabelled),
-        key=lambda entry: entry.name,
-    )
+    pool = [entry for entry in cs.base_pending if entry.unlabelled]
+    if cs.derivation == "weekly":
+        # The one ordering (issue #2129): the pool takes its
+        # counts in landing order, from the gather's landing
+        # indices over the base ref — the order the merge act
+        # computes over the merged tree's own walk.
+        pool = order_by_landing(pool, cs.base_landing)
+    else:
+        pool = sorted(pool, key=lambda entry: entry.name)
     plan = plan_landing(
         cs.base, cs.base_pending, pool, mode=cs.derivation,
         epoch=cs.epoch, today=cs.today,

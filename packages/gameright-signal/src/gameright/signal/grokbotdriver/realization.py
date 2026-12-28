@@ -211,10 +211,13 @@ def deliver_pending(
     """Relay undelivered deliveries rows for desk to its webhook.
 
     Each row is POSTed with a Stripe-style HMAC-SHA256 signature and marked
-    delivered in deliveries ONLY after a 2xx HTTP response.
+    delivered in deliveries ONLY after a 2xx HTTP response. The posted
+    delivery carries the row's ask whole (GR #2448): what the delivery
+    asks the addressed surface to take up, or None in the notice form.
     """
     rows = db.execute(
-        "SELECT id, desk, kind, summary, refs, created_at, addressee"
+        "SELECT id, desk, kind, summary, ask, refs, created_at,"
+        " addressee"
         " FROM deliveries WHERE desk = %s AND delivered_at IS NULL"
         " ORDER BY id",
         (desk,),
@@ -227,7 +230,7 @@ def deliver_pending(
     )
     acked: list[int] = []
     failed: list[dict] = []
-    for row_id, row_desk, kind, summary, refs_raw, created_at, \
+    for row_id, row_desk, kind, summary, ask, refs_raw, created_at, \
             addressee in rows:
         refs = _decode_refs(refs_raw)
         created_ts = (
@@ -240,6 +243,7 @@ def deliver_pending(
             "desk": str(row_desk),
             "kind": str(kind),
             "summary": str(summary or ""),
+            "ask": str(ask) if ask else None,
             "refs": refs,
             "created_at": created_ts,
             # The addressee (GR #2271, slice 2): the
