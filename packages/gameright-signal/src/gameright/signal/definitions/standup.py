@@ -89,6 +89,21 @@ def _register_0(registry: Registry) -> None:
     ),
     ))
     registry.register(_cmd(
+        "blocked",
+        "The waiting desk's record (issue #2316): a desk that is blocked on a card records the wait — the blocked card, the blocker, and the desk — and the blocker's close, or the block's clearing, writes a delivery to that desk so its egress inboxes the resume. A close with no recorded desk writes no delivery. The cards must already stand in the domain layer; a card that does not is refused and nothing is written. The DSN is never printed.",
+        "blocked_cmd",
+        args=(
+            Arg("issue", required=True, help="The card the desk is blocked on, as OWNER/REPO#N."),
+            Arg("by", required=True, help="The card blocking it, as OWNER/REPO#N."),
+            Arg("desk", required=True, help="The desk the close should wake — the name its egress pending set reads by (e.g. Grok Build)."),
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
+        ), access="write", posture=stand_down(
+        "The signal blocked-wait surface",
+        "its blocked-by write and its blocker-card wake",
+    ),
+    ))
+    registry.register(_cmd(
         "deliver",
         "The addressed delivery's standing write (issue #2269): a desk addresses one delivery to any desk identity — one row in the deliveries table, in the consumers' own shape, standing in the addressed desk's pending set until its listener's ack marks it delivered, the read layer's presentation trigger waking the listener on the insert. Until this write stood, the table's only writers were consumers deriving their own rows, and a desk with a notice for another desk had no machinery route: the charges to the Grok desks stood hand-written into the table by a desk's hand, a hand in a mechanical path in a configuration the Author ruled fully supported. --kind defaults to desk.notice, the addressed notice's kind; --refs carries the row's refs as JSON, the form the rows stand in. The DSN is never printed.",
         "deliver_cmd",

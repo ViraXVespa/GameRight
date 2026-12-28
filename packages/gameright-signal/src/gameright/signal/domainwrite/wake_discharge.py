@@ -15,6 +15,27 @@ from __future__ import annotations
   not an oversight.
 """
 from .. import claiming, domainwake
+from .deliveries import write_delivery
+
+
+def _refs_dict(refs) -> dict:
+    if isinstance(refs, dict):
+        return refs
+    if isinstance(refs, str) and refs:
+        import json
+        try:
+            loaded = json.loads(refs)
+        except ValueError:
+            return {}
+        return loaded if isinstance(loaded, dict) else {}
+    return {}
+
+
+def _waiting_desk(refs) -> str:
+    desk = _refs_dict(refs).get("waiting_desk")
+    if not isinstance(desk, str):
+        return ""
+    return desk.strip()
 
 
 class WakeDischargeWrites:
@@ -40,6 +61,10 @@ class WakeDischargeWrites:
         — a loose card, a closed umbrella — lands no
         wake and clears nothing: the class is the
         grouping's, and the rest stands as it stood.
+        A beginning that recorded a waiting desk writes
+        that desk a delivery in the disposal below; the
+        delivery is not a grouping wake, and a beginning
+        that recorded no desk writes none.
         A grouping already standing an undisposed
         discharge wake for this blocker lands no
         second: the discharge is one fact, however
@@ -164,7 +189,7 @@ class WakeDischargeWrites:
         if not members:
             return []
         rows = self.db.execute(
-            "SELECT id FROM wake_entries"
+            "SELECT id, issue_id, refs FROM wake_entries"
             " WHERE kind = %s AND disposition IS NULL"
             " AND issue_id = ANY(%s)"
             " AND refs->>'surface' ="
@@ -179,7 +204,27 @@ class WakeDischargeWrites:
         reason = (f"the wait it announced ended: {blocker_ref} "
                   f"{ending} — the discharge is the consuming "
                   "act (GR #2134)")
-        for row in rows:
+        writes = []
+        told: set[tuple[str, int]] = set()
+        for wake_id, issue_id, refs in rows:
+            desk = _waiting_desk(refs)
+            member = int(issue_id)
+            if desk and (desk, member) not in told:
+                told.add((desk, member))
+                body = _refs_dict(refs)
+                repo = body.get("repo")
+                number = body.get("number")
+                member_ref = (f"{repo}#{number}"
+                              if repo and number is not None
+                              else str(member))
+                write_delivery(
+                    self.db, desk, "desk.notice",
+                    f"{member_ref} can proceed: it stood blocked"
+                    f" by {blocker_ref}, which {ending}",
+                    {"issue": member_ref, "blocker": blocker_ref,
+                     "cleared_by": how})
+                writes.append("delivery.block-cleared")
             domainwake.dispose_wake_in(
-                self.db, int(row[0]), "acted", reason=reason)
-        return ["wake.blocker-card.disposed"]
+                self.db, int(wake_id), "acted", reason=reason)
+        writes.append("wake.blocker-card.disposed")
+        return writes
