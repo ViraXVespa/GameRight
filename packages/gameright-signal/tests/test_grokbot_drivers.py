@@ -158,13 +158,14 @@ class TestGrokBotRealization(unittest.TestCase):
         rows = [
             (10, "signal", "wake", "ok row",
              "Answer on the card naming this delivery.",
-             {"issue": 2250}, ts),
+             {"issue": 2250}, ts, "graphpaw"),
             (11, "signal", "wake", "fail row", None,
-             {"issue": 2251}, ts),
+             {"issue": 2251}, ts, None),
         ]
         db = _FakeDeliveryDB(rows)
         seen_headers: list[str] = []
         seen_asks: dict[int, object] = {}
+        seen_addressees: dict[int, object] = {}
 
         def fake_opener(req, timeout=10.0):
             headers_ci = {k.lower(): v for k, v in req.header_items()}
@@ -176,6 +177,11 @@ class TestGrokBotRealization(unittest.TestCase):
             # whole (GR #2448); the notice form carries None.
             seen_asks[payload["delivery"]["id"]] = (
                 payload["delivery"]["ask"])
+            # And its addressee (GR #2271, slice 2): the
+            # addressed persona's own name, or None on an
+            # address-less row, the crossing's form.
+            seen_addressees[payload["delivery"]["id"]] = (
+                payload["delivery"]["addressee"])
             if payload["delivery"]["id"] == 10:
                 return _FakeResp(202, '{"ok":true}')
             raise urllib.error.HTTPError(
@@ -195,6 +201,8 @@ class TestGrokBotRealization(unittest.TestCase):
         self.assertEqual(
             seen_asks[10], "Answer on the card naming this delivery.")
         self.assertIsNone(seen_asks[11])
+        self.assertEqual(seen_addressees[10], "graphpaw")
+        self.assertIsNone(seen_addressees[11])
 
 
 if __name__ == "__main__":

@@ -19,7 +19,7 @@ APP_FILENAME = "gameright-signal-app.json"
 SECRET_FILENAME = "gameright-signal.secret"
 CACHE_SECONDS = 300
 _COLUMNS = ("key", "shape", "desk", "credential", "verifier_hash", "subject", "audience", "repos",
-            "confirmed_at")
+            "confirmed_at", "host")
 
 
 def app_path(deployment) -> Path:
@@ -72,12 +72,34 @@ class SurfaceRows:
         rows = self._select(" WHERE key = %s", (key,))
         return rows[0] if rows else None
 
-    def configure(self, key: str, shape: str, desk: str, credential: str) -> None:
-        self._run("INSERT INTO surfaces (key, shape, desk, credential) VALUES (%s, %s, %s, %s)"
+    def configure(self, key: str, shape: str, desk: str, credential: str,
+                  host: str | None = None) -> None:
+        self._run("INSERT INTO surfaces (key, shape, desk, credential, host)"
+                  " VALUES (%s, %s, %s, %s, %s)"
                   " ON CONFLICT (key) DO UPDATE SET shape = EXCLUDED.shape, desk = EXCLUDED.desk,"
-                  " credential = EXCLUDED.credential, verifier_hash = NULL, subject = NULL,"
+                  " credential = EXCLUDED.credential, host = EXCLUDED.host,"
+                  " verifier_hash = NULL, subject = NULL,"
                   " audience = NULL, repos = '{}', enrolled_at = NULL, confirmed_at = NULL",
-                  (key, shape, desk, credential), fetch=False)
+                  (key, shape, desk, credential, host), fetch=False)
+
+    def enroll_personas(self, host: str) -> bool:
+        """Stamp a host surface's declared persona rows
+        enrolled (GR #2271, slice 2): a persona holds no
+        binding of its own, and its enrollment completes
+        at its host surface's verified presentation — the
+        stamp lands only while the host's own row stands
+        enrolled, so the act is safe to fire on any
+        verified presentation and lands on no other
+        ground. A persona row already stamped is left as
+        it stands."""
+        return self._run(
+            "UPDATE surfaces AS persona SET enrolled_at = now()"
+            " WHERE persona.host = %s AND persona.shape = 'persona'"
+            " AND persona.enrolled_at IS NULL"
+            " AND EXISTS (SELECT 1 FROM surfaces AS host_row"
+            " WHERE host_row.key = %s"
+            " AND host_row.enrolled_at IS NOT NULL)",
+            (host, host), fetch=False) > 0
 
     def confirm(self, key: str) -> bool:
         """Record an operator's confirmation on a row
@@ -109,10 +131,19 @@ class SurfaceRows:
                          (subject, audience, list(repos), key), fetch=False) > 0
 
     def revoke(self, key: str) -> bool:
-        return self._run("UPDATE surfaces SET verifier_hash = NULL, subject = NULL, audience = NULL,"
+        gone = self._run("UPDATE surfaces SET verifier_hash = NULL, subject = NULL, audience = NULL,"
                          " repos = '{}', enrolled_at = NULL, confirmed_at = NULL"
                          " WHERE key = %s AND enrolled_at IS NOT NULL",
                          (key,), fetch=False) > 0
+        # A host's personas unenrol with it (GR #2271,
+        # slice 2): their enrollment stood on the host's
+        # presentation, and no presentation stands behind
+        # them once the host's binding is cleared. The
+        # persona rows themselves stand, declared.
+        self._run("UPDATE surfaces SET enrolled_at = NULL, confirmed_at = NULL"
+                  " WHERE host = %s AND enrolled_at IS NOT NULL",
+                  (key,), fetch=False)
+        return gone
 
 
 class SurfaceRegistry:
@@ -128,7 +159,8 @@ class SurfaceRegistry:
         self._cache: dict = {}
         self._keys = oidc.KeySet(opener=opener, clock=clock)
 
-    def enroll(self, key: str, *, shape: str = "", desk: str = "", credential: str = "") -> dict:
+    def enroll(self, key: str, *, shape: str = "", desk: str = "", credential: str = "",
+               host: str = "") -> dict:
         """The host enroll act, re-formed as revocation-and-
         confirmation (GR #2406): it writes no binding.
         Given a configuration (--shape, --desk or
@@ -137,16 +169,43 @@ class SurfaceRegistry:
         surface's first verified presentation. Given none,
         it records the operator's confirmation on a row
         standing enrolled, the binding unaltered; on a row
-        standing unenrolled it enrols nothing by itself."""
+        standing unenrolled it enrols nothing by itself.
+
+        A persona declaration (GR #2271, slice 2) names
+        its host with --host: the host must stand as a
+        row of its own and not itself be a persona, the
+        credential defaults to the host's method (the
+        presentation form that will enrol the persona),
+        and the persona's enrolment completes at the
+        host's verified presentation, never at a
+        presentation of its own — a persona holds no
+        credential to present."""
         check_name(key)
         row = self.rows.get(key)
-        if shape or desk or credential:
+        if shape or desk or credential or host:
             standing = row or {}
+            given_credential = credential
             shape = shape or standing.get("shape", "")
             desk = desk or standing.get("desk", "")
             credential = credential or standing.get("credential", GITHUB_DEVICE)
             if shape not in SHAPES or not desk or credential not in METHODS:
                 raise ValueError(f"{key} has no configuration row: give --shape and --desk to add one")
+            if shape == "persona":
+                host = host or standing.get("host") or ""
+                host_row = self.rows.get(host) if host else None
+                if host_row is None or host_row.get("shape") == "persona":
+                    raise ValueError(
+                        f"{key} is declared a persona: --host must name a standing"
+                        " surface row of its own, and a persona's host is never"
+                        " another persona")
+                if not given_credential and not standing.get("credential"):
+                    credential = host_row["credential"]
+                self.rows.configure(key, shape, desk, credential, host=host)
+                return self.rows.get(key)
+            if host:
+                raise ValueError(
+                    f"{key} names a host: only a persona row stands on a host —"
+                    " declare --shape persona, or leave the host unnamed")
             self.rows.configure(key, shape, desk, credential)
             return self.rows.get(key)
         if row is None:
@@ -222,6 +281,12 @@ class SurfaceRegistry:
                 if row is None or not row.get("enrolled"):
                     return None
             ok = bool(verifier) and hmac.compare_digest(verifier_hash(verifier), row["verifier_hash"] or "")
+            if ok:
+                # The host's verified presentation enrols
+                # its declared personas with it (GR #2271,
+                # slice 2): they hold no presentation of
+                # their own to stand on.
+                self.rows.enroll_personas(surface)
             return row if ok else None
         if not row.get("enrolled"):
             # Enrolment at first verified presentation
@@ -240,4 +305,9 @@ class SurfaceRegistry:
             row = self.rows.get(surface)
             if row is None or not row.get("enrolled"):
                 return None
-        return row if oidc.verify(row, token, self._keys, now) > now else None
+        if oidc.verify(row, token, self._keys, now) > now:
+            # The host's verified presentation enrols its
+            # declared personas with it (GR #2271, slice 2).
+            self.rows.enroll_personas(surface)
+            return row
+        return None

@@ -44,10 +44,21 @@ class MemoryRows:
         row = self.rows.get(key)
         return dict(row) if row else None
 
-    def configure(self, key, shape, desk, credential):
+    def configure(self, key, shape, desk, credential, host=None):
         self.rows[key] = {"key": key, "shape": shape, "desk": desk, "credential": credential,
                           "verifier_hash": None, "subject": None, "audience": None, "repos": [],
-                          "enrolled": False, "confirmed_at": None}
+                          "enrolled": False, "confirmed_at": None, "host": host}
+
+    def enroll_personas(self, host):
+        host_row = self.rows.get(host)
+        if not host_row or not host_row["enrolled"]:
+            return False
+        stamped = False
+        for row in self.rows.values():
+            if row.get("host") == host and row["shape"] == "persona" and not row["enrolled"]:
+                row["enrolled"] = True
+                stamped = True
+        return stamped
 
     def confirm(self, key):
         row = self.rows.get(key)
@@ -75,6 +86,10 @@ class MemoryRows:
         if not row or not row["enrolled"]:
             return False
         self.configure(key, row["shape"], row["desk"], row["credential"])
+        for other in self.rows.values():
+            if other.get("host") == key and other["enrolled"]:
+                other["enrolled"] = False
+                other["confirmed_at"] = None
         return True
 
 

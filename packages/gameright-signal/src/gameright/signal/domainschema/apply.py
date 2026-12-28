@@ -1,5 +1,5 @@
 from __future__ import annotations
-from .tables_surfaces import _SURFACE_SEED
+from .tables_surfaces import _PERSONA_SEED, _SURFACE_SEED
 from .migrations import ISSUE_CLAIM_VIEW, MIGRATION_TAIL, _COLUMN_ADDITIONS, _DIRECTION_RELAY_FK, _HISTORY_INDEXES, _INDEXES, _LIVE_COLUMN_ENSURES, _SURFACE_COLUMN_ADDITIONS, _TWIN_COLUMN_ADDITIONS, _TWIN_COLUMN_ENSURES, _WORKTREE_PHASE_CHECKS
 from .ddl import HISTORY_TABLES, TABLE_NAMES, TABLES, _ISSUES_PARENTAGE_FUNCTION, _ISSUES_PARENTAGE_TRIGGER, _PARENTAGE_FUNCTION, _PARENTAGE_TRIGGER, _WORKTREE_JOB_FK, _closing_function, _closing_trigger, _create_table, _create_twin
 from .plan import build_plan
@@ -17,7 +17,8 @@ from .plan import build_plan
 #: view, and the carried-forward migrations for a
 #: schema that already stands, composed by discovery
 #: in their declared landing order (MIGRATION_TAIL,
-#: GR #2468), the surface seed last. Every statement
+#: GR #2468), the surface seed and the persona seed
+#: (GR #2271, slice 2) last. Every statement
 #: is an idempotent re-statement
 #: — an ensure against a standing schema re-states the
 #: current build's form and changes nothing that stands.
@@ -41,6 +42,7 @@ SCHEMA_STATEMENTS: tuple[str, ...] = (
        ISSUE_CLAIM_VIEW)
     + MIGRATION_TAIL
     + _SURFACE_SEED
+    + _PERSONA_SEED
 )
 
 

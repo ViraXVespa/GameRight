@@ -33,6 +33,23 @@ Declaring the row is configuration; its enrolment
 completes at its first verified presentation, like the
 four above.
 
+**A persona is one more row of a different shape**
+(GR #2271, slice 2): declared by the same enroll act
+with `--shape persona --host <surface key> --desk ...`,
+its row naming the host surface it stands on. A persona
+holds no verifier and no claims — it presents nothing —
+and its enrolment completes at its **host surface's**
+verified presentation: a successful verification of the
+host stamps the host's declared persona rows enrolled,
+on either credential leg, at first presentation and
+standing alike, and the host's revocation clears their
+enrolment with its own binding. The five personas the
+corpus names stand seeded on Grok Bot. A persona's key
+is an address and, under the delivery write's standing
+check, a sender: what speaks or is spoken to in a
+persona's name rides its host's presentation, never a
+credential of its own.
+
 ## The one App
 
 `gameright signal surface app` prints the App's
