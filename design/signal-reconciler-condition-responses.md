@@ -56,6 +56,16 @@ wakes' own consumers (GR #2134: firing it would
 write a wake about a wake, itself undisposed in the
 same table; the branch names the unclaimed past
 their hour so the claim can be taken by reading);
+stranded-take — the desk by reading (GR #2326: a
+desk_queue take standing past the hour with no
+finish — the course's claim in the queue's own
+table, in the silence family's terms: the picture
+names a take standing past its bound, not a
+session ended, no store the layer reads stating
+one; the take path derives no worker row for the
+pass to fire on, and a take is not a seat stop to
+escalate — its cure is the desk's own acts, the
+finish or the hold the same card lands);
 schema-unadopted — the desk by reading (GR #2048:
 the schema's standing record carrying a fingerprint
 the deployed code does not carry, a schema
