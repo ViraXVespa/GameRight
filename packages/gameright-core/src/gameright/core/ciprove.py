@@ -135,7 +135,24 @@ removed_count="$(printf '%s\n' "$removed" | grep -c .)"
   fi
 } >> "$GITHUB_STEP_SUMMARY"
 tree_gameright="$venv/bin/gameright"
-"$tree_gameright" prove prove --root . --range "$BASE_REF...HEAD"
+# The second judge proves the same change set the first
+# was asked to: on a push the range stands against the
+# push's own before, as the published step's script
+# derives it (issue #2203); a push naming no before
+# leaves the range empty and the whole tree stands
+# judged, as there.
+if [ "$EVENT_NAME" = "push" ] && [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+  range="$PUSH_BEFORE...HEAD"
+elif [ "$EVENT_NAME" = "push" ]; then
+  range=""
+else
+  range="$BASE_REF...HEAD"
+fi
+if [ -n "$range" ]; then
+  "$tree_gameright" prove prove --root . --range "$range"
+else
+  "$tree_gameright" prove prove --root .
+fi
 tree_status=$?
 if [ $tree_status -ne 0 ]; then
   echo "The tree's build also fails this change set (above): unproven under both builds, the prove verdict is FAIL."
@@ -181,5 +198,7 @@ def _prove_fallback_step(platform: str | None = None) -> list[str]:
         "        if: steps.published_prove.outcome == 'failure'",
         "        env:",
         "          BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}",
+        "          EVENT_NAME: ${{ github.event_name }}",
+        "          PUSH_BEFORE: ${{ github.event.before }}",
         *_run_lines(_fallback_script(platform)),
     ]

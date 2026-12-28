@@ -55,10 +55,12 @@ agent(s) to begin!</p>
 </div>
 </div>
 <div id="settingspanel" hidden>
-<label class="setrow"><span>Animations</span>
-<input type="checkbox" id="animswitch" role="switch"></label>
-<div class="setrow depthset"><span>Depth</span>
-<div class="depthbar" role="group" aria-label="Depth">
+<p class="setgroup">What the graph shows</p>
+<div class="setrow depthset"><span class="setlabel">How much of the house
+<span class="setnote">Muse alone, the desks too, or the workers
+as well</span></span>
+<div class="depthbar" role="group"
+  aria-label="How much of the house the graph shows">
 <button type="button" data-depth="1"
   aria-label="Main Chat">Main Chat</button>
 <button type="button" data-depth="2"
@@ -66,16 +68,30 @@ agent(s) to begin!</p>
 <button type="button" data-depth="3" class="on"
   aria-label="Main Chat plus desks plus workers">+ workers</button>
 </div></div>
-<label class="setrow"><span>Triggers</span>
+<label class="setrow"><span class="setlabel">Trigger points
+<span class="setnote">The marks where signals fire — in the desks,
+in the lane, off the root</span></span>
 <input type="checkbox" id="trigswitch" role="switch"></label>
-<label class="setrow"><span>Lanes</span>
+<label class="setrow"><span class="setlabel">The GPU lane
+<span class="setnote">The lane&rsquo;s own block, standing beside
+the tree</span></span>
 <input type="checkbox" id="laneswitch" role="switch" checked></label>
-<label class="setrow"><span>GPU chain</span>
+<label class="setrow"><span class="setlabel">The GPU chain
+<span class="setnote">The chain drawn inside the GPU lane</span></span>
 <input type="checkbox" id="gpuswitch" role="switch"></label>
-<label class="setrow"><span>Job holders</span>
+<label class="setrow"><span class="setlabel">Job holders
+<span class="setnote">Machinery standing in for work waiting in
+the queue</span></span>
 <input type="checkbox" id="holderswitch" role="switch"></label>
-<div class="setrow navset"><span>Graph view</span>
-<button type="button" id="resetview" class="navreset">Reset view</button></div>
+<p class="setgroup">How the scene moves</p>
+<label class="setrow"><span class="setlabel">Animations
+<span class="setnote">The breathing, the pops, the travellers in
+flight</span></span>
+<input type="checkbox" id="animswitch" role="switch"></label>
+<div class="setact">
+<button type="button" id="resetview" class="navreset">Reset view</button>
+<span class="setnote">Back to the view the page opened with</span>
+</div>
 </div>
 <div class="monitorbar" id="monitorbar">
 <div class="mwidgets" id="monitorwidgets" role="group"

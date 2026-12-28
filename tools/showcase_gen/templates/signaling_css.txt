@@ -182,20 +182,40 @@ body {
   border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
 }
 .setbtn.on { color: var(--ink); border-color: var(--ink); }
+/* The settings panel (the Author's commission, 2026-12-28):
+   the panel is the page's own, not a control dump under the
+   graph — its controls stand grouped by what they govern
+   (what the graph shows; how the scene moves), each control
+   carries its purpose in plain words under its name, and
+   the reset stands apart below its own rule as the act it
+   is, not a display choice among the switches. */
 #settingspanel { padding: 2px 2px 8px; }
 #settingspanel[hidden] { display: none; }
-.depthset { margin-top: 10px; cursor: default; }
-.depthset > span { flex: 0 0 auto; }
-.navset { margin-top: 10px; cursor: default; }
-.navset > span { flex: 0 0 auto; }
+.setgroup {
+  margin: 10px 0 2px; font-size: 11px; font-weight: 600;
+  letter-spacing: .09em; text-transform: uppercase;
+  color: var(--muted);
+}
+.setgroup:first-child { margin-top: 2px; }
+.setlabel { display: flex; flex-direction: column; gap: 1px;
+  flex: 1 1 auto; min-width: 0; }
+.setnote { font-size: 12px; line-height: 1.35; color: var(--muted); }
+.depthset { align-items: flex-start; margin-top: 6px; cursor: default; }
+.depthset .depthbar { margin-top: 1px; }
+.setact {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 12px; padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
 .navreset {
   background: var(--card); color: var(--ink);
   border: 1px solid var(--line); border-radius: 999px;
   padding: 6px 14px; font-size: 13px; cursor: pointer;
-  font: inherit;
+  font: inherit; flex: 0 0 auto;
 }
 .setrow { display: flex; align-items: center; gap: 10px;
-  font-size: 14px; color: var(--ink); cursor: pointer; }
+  font-size: 14px; color: var(--ink); cursor: pointer;
+  padding: 5px 0; }
 .setrow input {
   appearance: none; -webkit-appearance: none; margin: 0;
   width: 44px; height: 24px; border-radius: 999px; flex: 0 0 auto;

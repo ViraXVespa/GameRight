@@ -1,4 +1,6 @@
 from cisetupkit import *  # noqa: F401,F403
+from ciformkit import FORM as COUPLED_FORM
+from gameright.core.ciform import HomeForm
 from gameright.core.cisetup import (
     AUTORENDER_WORKFLOW_REL,
     WORKFLOW_REL,
@@ -21,6 +23,12 @@ class Render_part2:
         # Issue #689: the gate also admits workflow_dispatch
         # (the watcher's re-trigger), and the base falls back
         # to the default branch where no base_ref stands.
+        # Issue #2203: the gate also admits push, and the
+        # step's script derives the range from the event —
+        # the base ref on a pull request or a dispatch, the
+        # push's own before on a push (with the change-base
+        # at the before where one is declared), and the
+        # whole tree where a push names no before.
         text = render_workflow(["prove"], "9.9.9")
         self.assertNotIn("fetch-depth: 0", text)
         self.assertIn("Fetch the base ref for the diff", text)
@@ -28,7 +36,8 @@ class Render_part2:
         self.assertNotIn("+refs/tags/", text)
         self.assertIn(
             "if: github.event_name == 'pull_request'"
-            " || github.event_name == 'workflow_dispatch'",
+            " || github.event_name == 'workflow_dispatch'"
+            " || github.event_name == 'push'",
             text,
         )
         self.assertIn(
@@ -36,11 +45,72 @@ class Render_part2:
             "github.event.repository.default_branch }}",
             text,
         )
+        self.assertIn("EVENT_NAME: ${{ github.event_name }}", text)
+        self.assertIn("PUSH_BEFORE: ${{ github.event.before }}", text)
         self.assertIn(
-            'run: |\n          gameright prove prove --root . '
+            'if [ "$EVENT_NAME" = "push" ] && [ -n "$PUSH_BEFORE" ]',
+            text,
+        )
+        self.assertIn(
+            'gameright prove prove --root . '
+            '--range "$PUSH_BEFORE...HEAD"',
+            text,
+        )
+        self.assertIn(
+            'gameright prove prove --root . '
             '--range "$BASE_REF...HEAD"',
             text,
         )
+
+    def test_prove_job_runs_on_a_push_in_the_coupled_form(self):
+        # Issue #2203, the coupled form: the prove job's gate
+        # admits a push and its step derives the push range,
+        # while the changelog job keeps its pull-request gate
+        # — the asymmetry's cure is the prove job's, in every
+        # form the generator renders.
+        text = render_workflow(
+            ["changelog", "prove"], "9.9.9", COUPLED_FORM
+        )
+        prove = text.split("  prove:\n", 1)[1]
+        self.assertIn(
+            "if: github.event_name == 'pull_request'"
+            " || github.event_name == 'push'",
+            prove,
+        )
+        self.assertIn('--range "$PUSH_BEFORE...HEAD"', prove)
+        changelog = text.split("  changelog:\n", 1)[1].split(
+            "  prove:\n", 1
+        )[0]
+        self.assertIn(
+            "if: github.event_name == 'pull_request'", changelog
+        )
+        self.assertNotIn("github.event_name == 'push'", changelog)
+
+    def test_prove_job_runs_on_a_push_in_the_home_form(self):
+        # Issue #2203, the home form: on a push the step
+        # judges the push's own range with the change-base
+        # standing at the before, as this form's tree
+        # declares one — a direct push lands proved in the
+        # harness's own tree too.
+        text = render_workflow(
+            ["prove"],
+            "9.9.9",
+            HomeForm(),
+            change_bases={"file-cap": "origin/main"},
+        )
+        self.assertIn(
+            "if: github.event_name == 'pull_request'"
+            " || github.event_name == 'workflow_dispatch'"
+            " || github.event_name == 'push'",
+            text,
+        )
+        self.assertIn(
+            'gameright prove prove --root . '
+            '--range "$PUSH_BEFORE...HEAD" '
+            '--change-base "$PUSH_BEFORE"',
+            text,
+        )
+        self.assertIn("PUSH_BEFORE: ${{ github.event.before }}", text)
 
     def test_prove_job_carries_the_registry_divergence_fallback(self):
         # Issue #502: the published prove step keeps its verdict
@@ -72,17 +142,23 @@ class Render_part2:
         # one resolution (the internal pins resolve locally,
         # never against the index; the copy keeps the install's
         # build artefacts out of the tree the prove judges) and
-        # proves the same range.
+        # proves the same range — derived from the event as
+        # the published step derives it (issue #2203): the
+        # push's own before on a push, the base ref otherwise,
+        # the whole tree where a push names no before.
         self.assertIn(
             '( cd "$src" && "$venv/bin/python" -m pip install '
             './packages/gameright-*/ . )',
             text,
         )
         self.assertIn('cp -r packages "$src/"', text)
+        self.assertIn('range="$PUSH_BEFORE...HEAD"', text)
+        self.assertIn('range="$BASE_REF...HEAD"', text)
         self.assertIn(
-            '"$tree_gameright" prove prove --root . --range "$BASE_REF...HEAD"',
+            '"$tree_gameright" prove prove --root . --range "$range"',
             text,
         )
+        self.assertIn('"$tree_gameright" prove prove --root .', text)
         # No other job carries the fallback: it is the prove
         # job's second judge, not a general shape.
         other = render_workflow(["changelog", "roadmap"], "9.9.9")
@@ -117,9 +193,18 @@ class Render_part2:
             "gameright prove contracts",
             "gameright prove file-cap --root .",
             "gameright prove script-cap --root .",
-            'gameright prove prove --root . --range "$BASE_REF...HEAD"',
         ):
             self.assertIn(f"run: |\n          {command}", text)
+        # Issue #2203: the prove step's script derives its
+        # range from the event, so its invocations stand as
+        # the script's branch lines, not as a run block's
+        # first line — each is still the real CLI invocation.
+        for command in (
+            'gameright prove prove --root . --range "$PUSH_BEFORE...HEAD"',
+            "gameright prove prove --root .",
+            'gameright prove prove --root . --range "$BASE_REF...HEAD"',
+        ):
+            self.assertIn(f"\n            {command}", text)
         # deps is wired as no job at all (issue #361): its command
         # appears in the scoping comment, never as a run step.
         self.assertNotIn("run: |\n          gameright prove deps", text)
