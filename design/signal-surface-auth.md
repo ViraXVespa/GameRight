@@ -1,4 +1,4 @@
-# Surface authentication (GR #2320, GR #2322)
+# Surface authentication (GR #2320, GR #2322, GR #2406)
 
 Status: current plan
 Read when: signal — how a surface declares its identity and how the domain serve verifies it
@@ -27,8 +27,11 @@ method. The schema stands these four:
 | `grok-build` | cloud | Grok Build | `cloud-oidc` |
 | `grok-bot` | cloud | Grok Bot | `github-device` |
 
-A further surface is one more row, added by
+A further surface is one more row, declared by
 `gameright signal surface enroll --shape ... --desk ...`.
+Declaring the row is configuration; its enrolment
+completes at its first verified presentation, like the
+four above.
 
 ## The one App
 
@@ -50,10 +53,41 @@ surface's local configuration
 signs in through GitHub's device flow, and generates
 the surface's **verifier**: a random secret held in
 `<key>.verifier` (mode 0600) on the surface's host.
-Setup prints only the verifier's SHA-256 hash, and
-`gameright signal surface enroll --verifier-hash <hash>`
-stores that hash on the surface's row. `revoke` clears
-it and leaves the row standing.
+Setup prints only the verifier's SHA-256 hash. Nothing
+in setup waits on a second act: setup is complete when
+it prints, and enrolment completes at the surface's
+first verified presentation.
+
+**Enrolment completes at first verified presentation**
+(the Author's ruling, 2026-12-28 01:03 CST: "Rule it —
+enroll at first verified presentation."). A surface
+whose row carries no enrolled hash yet enrols itself
+the first time it presents: the request carries its
+verifier's hash, and the serve stores that hash on the
+row only when the request's own signature verifies
+under that very hash — proof of possession, a
+self-consistent registration that needs no prior trust.
+From that request on, the row's hash is the enrolled
+one and every later request is checked against it.
+The `cloud-oidc` leg enrols in the same form at first
+verified presentation: the serve records the subject,
+audience and repositories from the first token that
+verifies, and checks every later token against them.
+A hash merely posted somewhere — a card, a message —
+enrols nothing: the card channel authenticates the
+house, not the surface, and the proof rides the
+surface's own first signed presentation.
+
+`gameright signal surface enroll` no longer gates
+anything. It stands re-formed as
+**revocation-and-confirmation**: `revoke` clears a
+row's enrolled hash or claims and leaves the row
+standing, and the enroll form records an operator's
+confirmation — this surface, on this deployment, at
+this time — after the fact, for the record. The trust
+act is unchanged: the serve accepts the binding only
+on the verified presentation itself, never on an
+operator's say-so.
 
 `signal publish`, `signal observe`, the wake hook and
 the claims journal read sign with that configuration:
@@ -83,8 +117,9 @@ A request carries `X-GameRight-Surface: <key>`,
   audience, the subject, a managed agent runtime, the
   token's lifetime, and that every repository the agent
   runs on is one the row allows. Setup reads the
-  subject and repositories from the token it mints, and
-  the owner enrols them.
+  subject and repositories from the token it mints; the
+  serve records them at the token's first verified
+  presentation (Setup and enrolment, above).
 
 A refused request gets 401 on `/events`,
 `/observations`, `/deliveries`, `/deliveries/ack`,
@@ -103,4 +138,4 @@ Neither is surface authentication.
 The shared publish token is retired: no command issues
 it, no caller presents it, and the serve refuses it.
 
-Refs: GR #2287, GR #2301.
+Refs: GR #2287, GR #2301, GR #2406.

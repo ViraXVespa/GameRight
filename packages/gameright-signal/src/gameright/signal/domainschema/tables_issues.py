@@ -170,4 +170,46 @@ _TABLES_PART_1 = (
         ),
         "twin": False,
     },
+    {
+        # The triage-mistake record (GR #1579): the
+        # house's own triage accuracy, kept as the
+        # verification pools' calibration input from
+        # slice 2 onward — a pool assignment the
+        # record shows the house getting wrong is a
+        # configuration defect, not an agent error
+        # (the Author's companion record, 2026-12-20).
+        # One row per recorded mistake: the issue, the
+        # kind in the companion record's own vocabulary
+        # (wrong pool, wrong severity, wrong door,
+        # missed duplicate), the pool a wrong-pool row
+        # names — the pool whose sorting the record
+        # calls wrong, required for that kind — its
+        # recorder, its moment, its note. The record
+        # stood nowhere in the corpus before this
+        # table: this is its home, and the pools' read
+        # states its standing per pool as the pools'
+        # calibration. Not twinned: the record is
+        # itself the historical record — rows are
+        # appended by the recording act, never
+        # rewritten.
+        "name": "triage_mistakes",
+        "columns": (
+            ("id", _IDENTITY),
+            ("issue_id", "BIGINT NOT NULL REFERENCES issues(id)"),
+            ("kind", "TEXT NOT NULL"),
+            ("pool", "TEXT"),
+            ("recorded_by", "TEXT NOT NULL"),
+            ("recorded_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("note", "TEXT"),
+            ("sys_period", _PERIOD),
+        ),
+        "constraints": (
+            "CHECK (kind IN ('wrong-pool', 'wrong-severity',"
+            " 'wrong-door', 'missed-duplicate'))",
+            "CHECK (pool IS NULL OR pool IN ('human', 'agent',"
+            " 'programmatic', 'unsorted'))",
+            "CHECK (kind <> 'wrong-pool' OR pool IS NOT NULL)",
+        ),
+        "twin": False,
+    },
 )
