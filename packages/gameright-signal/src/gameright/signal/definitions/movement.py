@@ -86,19 +86,21 @@ def _register_2(registry: Registry) -> None:
     ))
     registry.register(_cmd(
         "verify",
-        "The verification state (issue #1579): a landing moves its issue into verification — one issue_verifications entry per landing, written by the merge delivery itself — and closure is a verification outcome recorded by a deliberate act. record writes the outcome on an issue's newest unoutcomed entry (passed: the landed work verified — on a partial entry its landed part, the issue standing on the remainder the entry carries; failed: the issue returned to the work), naming its recorder; standing reads the standings as they stand, each issue's derived from its newest entry. Until this state stood, a merge closed its issue as a consequence and nothing examined the closure; a closure carrying no outcome now stands pictured by the closed-without-verification condition. The DSN is never printed.",
+        "The verification state (issue #1579): a landing moves its issue into verification — one issue_verifications entry per landing, written by the merge delivery itself — and closure is a verification outcome recorded by a deliberate act. record writes the outcome on an issue's newest unoutcomed entry (passed: the landed work verified — on a partial entry its landed part, the issue standing on the remainder the entry carries; failed: the issue returned to the work), naming its recorder; standing reads the standings as they stand, each issue's derived from its newest entry. pools reads the verification pools as they stand (slice 2): each in-verification issue's pool derived from the verify: labels it carries — human, agent, programmatic, and unsorted where no method label stands — with the triage-mistake record's standing stated beside the pools as their calibration; mistake records one triage mistake against an issue (wrong-pool | wrong-severity | wrong-door | missed-duplicate; a wrong-pool record names its pool), by a named recorder — the record the pools are calibrated against. Until this state stood, a merge closed its issue as a consequence and nothing examined the closure; a closure carrying no outcome now stands pictured by the closed-without-verification condition. The DSN is never printed.",
         "verify_cmd",
         args=(
-            Arg("action", kind="positional", default="standing", help="The act: record | standing (default standing)."),
-            Arg("repo", help="The repo whose issue the act names, in the domain's full name (owner/name; record names one, standing narrows by it)."),
-            Arg("issue", type="int", help="The issue's number (record names one; standing narrows by it)."),
+            Arg("action", kind="positional", default="standing", help="The act: record | standing | pools | mistake (default standing)."),
+            Arg("repo", help="The repo whose issue the act names, in the domain's full name (owner/name; record and mistake name one, standing and pools narrow by it)."),
+            Arg("issue", type="int", help="The issue's number (record and mistake name one; standing narrows by it)."),
             Arg("outcome", help="The verdict the verification came to: passed | failed (record)."),
-            Arg("by", help="The outcome's recorder — a sweep, a desk, a hand (record; required: an unowned outcome is a stamp, not a verification)."),
-            Arg("note", help="The outcome's note, standing on the entry's row in the recorder's words (record)."),
+            Arg("by", help="The act's recorder — a sweep, a desk, a hand (record and mistake; required: an unowned act is a stamp, not a verification)."),
+            Arg("note", help="The act's note, standing on the row in the recorder's words (record, mistake)."),
+            Arg("kind", help="The triage mistake's kind: wrong-pool | wrong-severity | wrong-door | missed-duplicate (mistake)."),
+            Arg("pool", help="A pool's name: human | agent | programmatic | unsorted (mistake: the pool a wrong-pool record names; pools: narrow the read to one pool)."),
             Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
             Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
-        ), access=lambda a: value(a, "action") == "record", posture=stand_down(
-        "The signal verify surface", "its issue_verifications outcome writes", specimens=({"action": "record"}, {"action": "standing"})
+        ), access=lambda a: value(a, "action") in ("record", "mistake"), posture=stand_down(
+        "The signal verify surface", "its issue_verifications outcome writes", specimens=({"action": "record"}, {"action": "standing"}, {"action": "pools"}, {"action": "mistake"})
     ),
     ))
     registry.register(_cmd(
