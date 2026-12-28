@@ -1,6 +1,145 @@
 from __future__ import annotations
 
 
+import importlib
+import pkgutil
+from .wake_route_declare import WakeRoute
+
+
+#: The wake view's routing CASE, composed by
+#: discovery (GR #2207's ledger, entry 12;
+#: built by GR #2468): every `wake_route_*`
+#: module in this package declares its
+#: branches (its module-level ROUTES, each a
+#: wake_route_declare.WakeRoute: its place in
+#: the CASE's standing order and its WHEN…THEN
+#: text whole); the composition reads them in
+#: declared order and composes the CASE at
+#: view-build. The hand-kept CASE this replaces
+#: was re-keyed by every routing landing — GR
+#: #2184's re-derivation built it and GR
+#: #2201's escalation branch re-keyed it hours
+#: later — against the file every board view
+#: neighbours. A routing landing now declares
+#: its branch in its own module and touches
+#: nothing here; a duplicate or missing place
+#: refuses the import loudly, never silently
+#: in the view.
+def _discover_routes() -> tuple[WakeRoute, ...]:
+    package = importlib.import_module(__package__)
+    found = []
+    for info in pkgutil.iter_modules(package.__path__):
+        if not info.name.startswith("wake_route_"):
+            continue
+        if info.name == "wake_route_declare":
+            continue
+        module = importlib.import_module(
+            f".{info.name}", __package__)
+        found.extend(module.ROUTES)
+    return _compose_routes(tuple(found))
+
+
+def _compose_routes(
+        routes: tuple[WakeRoute, ...]) -> tuple[WakeRoute, ...]:
+    """The declarations, judged as they compose: a
+    place taken twice or skipped, or a branch whose
+    text does not open with its WHEN, refuses the
+    import loudly — a misdeclared branch fails at
+    the composition, never silently in the view."""
+    orders = [route.order for route in routes]
+    if sorted(orders) != list(range(1, len(routes) + 1)):
+        raise ValueError(
+            "the wake routes do not stand in an "
+            f"unbroken standing order: {sorted(orders)}")
+    for route in routes:
+        if not route.sql.startswith("WHEN "):
+            raise ValueError(
+                f"wake route {route.order} does not "
+                "open with its WHEN")
+    return tuple(sorted(routes, key=lambda r: r.order))
+
+
+def _compose_case(routes: tuple[WakeRoute, ...]) -> str:
+    """The CASE the declarations compose: each
+    branch's text re-indented under the CASE's
+    column, the standing ELSE NULL closing it —
+    the composed text is the hand-kept CASE's,
+    byte for byte."""
+    branches = []
+    for route in routes:
+        branches.append("\n".join(
+            "           " + line
+            for line in route.sql.split("\n")))
+    return (
+        "       CASE\n"
+        + "\n".join(branches)
+        + "\n           ELSE NULL\n"
+        + "       END AS consumer")
+
+
+_WAKE_CASE = _compose_case(_discover_routes())
+
+
+_WAKE_VIEW_HEAD = """CREATE OR REPLACE VIEW standing_wake_entries AS
+SELECT e.id, e.kind, e.subject,
+       e.issue_id,
+       CASE WHEN i.id IS NOT NULL THEN
+           ir.owner || '/' || ir.name || '#' || i.number END
+           AS issue_ref,
+       e.pull_request_id,
+       CASE WHEN p.id IS NOT NULL THEN
+           pr.owner || '/' || pr.name || '#' || p.number END
+           AS pull_request_ref,
+       e.worker_id, w.name AS worker_name,
+       e.relay_id, e.refs, e.entered_at,
+       e.disposition, e.disposition_reason, e.disposed_at,
+       (e.disposition IS NULL) AS open,
+"""
+
+
+_WAKE_VIEW_TAIL = """
+FROM wake_entries e
+LEFT JOIN issues i ON i.id = e.issue_id
+LEFT JOIN repositories ir ON ir.id = i.repository_id
+LEFT JOIN pull_requests p ON p.id = e.pull_request_id
+LEFT JOIN repositories pr ON pr.id = p.repository_id
+LEFT JOIN workers w ON w.id = e.worker_id
+LEFT JOIN LATERAL (
+    SELECT owner AS author_surface
+    FROM repositories
+    GROUP BY owner
+    ORDER BY count(*) DESC, owner
+    LIMIT 1
+) author ON true
+LEFT JOIN LATERAL (
+    SELECT CASE
+        WHEN w.name ~ '^main-[0-9]+-'
+            THEN author.author_surface
+        ELSE (
+            SELECT ow.name FROM issues fi
+            JOIN repositories fr ON fr.id = fi.repository_id
+            JOIN assignments fa
+              ON fa.repository_id = fi.repository_id
+            JOIN workers ow ON ow.id = fa.root_worker_id
+            WHERE fr.owner = author.author_surface
+              AND fr.name = COALESCE(
+                  CASE
+                      WHEN w.name ~ '^dd-[0-9]+-' THEN 'DepthDriver'
+                      WHEN w.name ~ '^gr-[0-9]+-' THEN 'GameRight'
+                      WHEN w.name ~ '^wdb-[0-9]+-'
+                          THEN 'WhatDwellsBelow'
+                  END,
+                  (regexp_match(COALESCE(e.refs ->> 'tree', ''),
+                      'worktrees/([^/]+)/[0-9]+-'))[1])
+              AND fi.number = COALESCE(
+                  (regexp_match(COALESCE(w.name, ''),
+                      '^(?:dd|gr|wdb)-([0-9]+)-'))[1]::int,
+                  (regexp_match(COALESCE(e.refs ->> 'tree', ''),
+                      'worktrees/[^/]+/([0-9]+)-'))[1]::int)
+            ORDER BY fa.id LIMIT 1)
+    END AS desk_name
+) seatfb ON true"""
+
 _PANEL_VIEW_PART_1 = (
     (
         "standing_relay_entries",
@@ -78,143 +217,17 @@ LEFT JOIN workers a ON a.id = e.answered_by""",
         # segment and leading number joined the same
         # way. A row no form reads states NULL —
         # unrouted in the picture, as it stands.
+        #
+        # The CASE's branches stand as per-kind
+        # declarations (the wake_route_* modules,
+        # GR #2468) composed at view-build into
+        # _WAKE_CASE between this view's head and
+        # tail; the derivation above is the
+        # branches' own record, and a routing
+        # change lands as a branch in its kind's
+        # module, never as an edit here.
         "standing_wake_entries",
-        """CREATE OR REPLACE VIEW standing_wake_entries AS
-SELECT e.id, e.kind, e.subject,
-       e.issue_id,
-       CASE WHEN i.id IS NOT NULL THEN
-           ir.owner || '/' || ir.name || '#' || i.number END
-           AS issue_ref,
-       e.pull_request_id,
-       CASE WHEN p.id IS NOT NULL THEN
-           pr.owner || '/' || pr.name || '#' || p.number END
-           AS pull_request_ref,
-       e.worker_id, w.name AS worker_name,
-       e.relay_id, e.refs, e.entered_at,
-       e.disposition, e.disposition_reason, e.disposed_at,
-       (e.disposition IS NULL) AS open,
-       CASE
-           WHEN e.kind IN ('seat-unrefilled', 'claim-refused')
-               THEN 'record'
-           WHEN e.kind = 'outside-pr' THEN author.author_surface
-           WHEN e.kind = 'worker-stopped'
-                AND e.refs ->> 'form' = 'flag-stop'
-                THEN author.author_surface
-           WHEN e.kind = 'worker-stopped'
-                AND e.refs ->> 'form' = 'relay' THEN
-               (SELECT tw.desk_name FROM standing_workers tw
-                JOIN workers tr ON tr.id = tw.desk_id
-                WHERE tw.name = e.refs ->> 'target'
-                  AND tr.kind = 'desk'
-                ORDER BY tw.id LIMIT 1)
-           WHEN e.kind = 'worker-stopped' THEN
-               COALESCE(
-                   (SELECT ww.desk_name FROM standing_workers ww
-                    JOIN workers wr ON wr.id = ww.desk_id
-                    WHERE ww.id = e.worker_id AND wr.kind = 'desk'),
-                   seatfb.desk_name)
-           WHEN e.kind = 'blocker-card'
-                AND e.refs ? 'blocked_by_number' THEN
-               CASE WHEN (
-                   SELECT bow.name FROM assignments ba
-                   JOIN workers bow
-                     ON bow.id = ba.root_worker_id
-                   WHERE ba.repository_id = (
-                       SELECT bi.repository_id FROM issues bi
-                       JOIN repositories br
-                         ON br.id = bi.repository_id
-                       WHERE br.owner || '/' || br.name
-                             = e.refs ->> 'blocked_by_repo'
-                         AND bi.number
-                             = (e.refs ->> 'blocked_by_number')::int)
-                      OR ba.repository_id IS NULL
-                   ORDER BY (ba.repository_id IS NULL), ba.id
-                   LIMIT 1)
-               IS DISTINCT FROM (
-                   SELECT ow.name FROM assignments oa
-                   JOIN workers ow ON ow.id = oa.root_worker_id
-                   WHERE oa.repository_id = i.repository_id
-                      OR oa.repository_id IS NULL
-                   ORDER BY (oa.repository_id IS NULL), oa.id
-                   LIMIT 1)
-               THEN author.author_surface
-               ELSE (
-                   SELECT ow.name FROM assignments oa
-                   JOIN workers ow ON ow.id = oa.root_worker_id
-                   WHERE oa.repository_id = i.repository_id
-                      OR oa.repository_id IS NULL
-                   ORDER BY (oa.repository_id IS NULL), oa.id
-                   LIMIT 1)
-               END
-           WHEN e.kind IN ('blocker-card', 'principal-comment',
-                           'grouping-discharged') THEN
-               (SELECT ow.name FROM assignments oa
-                JOIN workers ow ON ow.id = oa.root_worker_id
-                WHERE oa.repository_id = i.repository_id
-                   OR oa.repository_id IS NULL
-                ORDER BY (oa.repository_id IS NULL), oa.id
-                LIMIT 1)
-           WHEN e.kind = 'standing-condition'
-                AND e.refs ->> 'escalated' IN ('main', 'author')
-                THEN author.author_surface
-           WHEN e.kind = 'standing-condition'
-                AND e.worker_id IS NOT NULL THEN
-               COALESCE(
-                   (SELECT ww.desk_name FROM standing_workers ww
-                    JOIN workers wr ON wr.id = ww.desk_id
-                    WHERE ww.id = e.worker_id AND wr.kind = 'desk'),
-                   seatfb.desk_name)
-           WHEN e.kind = 'standing-condition'
-                AND e.pull_request_id IS NOT NULL THEN
-               (SELECT ow.name FROM assignments oa
-                JOIN workers ow ON ow.id = oa.root_worker_id
-                WHERE oa.repository_id = p.repository_id
-                   OR oa.repository_id IS NULL
-                ORDER BY (oa.repository_id IS NULL), oa.id
-                LIMIT 1)
-           ELSE NULL
-       END AS consumer
-FROM wake_entries e
-LEFT JOIN issues i ON i.id = e.issue_id
-LEFT JOIN repositories ir ON ir.id = i.repository_id
-LEFT JOIN pull_requests p ON p.id = e.pull_request_id
-LEFT JOIN repositories pr ON pr.id = p.repository_id
-LEFT JOIN workers w ON w.id = e.worker_id
-LEFT JOIN LATERAL (
-    SELECT owner AS author_surface
-    FROM repositories
-    GROUP BY owner
-    ORDER BY count(*) DESC, owner
-    LIMIT 1
-) author ON true
-LEFT JOIN LATERAL (
-    SELECT CASE
-        WHEN w.name ~ '^main-[0-9]+-'
-            THEN author.author_surface
-        ELSE (
-            SELECT ow.name FROM issues fi
-            JOIN repositories fr ON fr.id = fi.repository_id
-            JOIN assignments fa
-              ON fa.repository_id = fi.repository_id
-            JOIN workers ow ON ow.id = fa.root_worker_id
-            WHERE fr.owner = author.author_surface
-              AND fr.name = COALESCE(
-                  CASE
-                      WHEN w.name ~ '^dd-[0-9]+-' THEN 'DepthDriver'
-                      WHEN w.name ~ '^gr-[0-9]+-' THEN 'GameRight'
-                      WHEN w.name ~ '^wdb-[0-9]+-'
-                          THEN 'WhatDwellsBelow'
-                  END,
-                  (regexp_match(COALESCE(e.refs ->> 'tree', ''),
-                      'worktrees/([^/]+)/[0-9]+-'))[1])
-              AND fi.number = COALESCE(
-                  (regexp_match(COALESCE(w.name, ''),
-                      '^(?:dd|gr|wdb)-([0-9]+)-'))[1]::int,
-                  (regexp_match(COALESCE(e.refs ->> 'tree', ''),
-                      'worktrees/[^/]+/([0-9]+)-'))[1]::int)
-            ORDER BY fa.id LIMIT 1)
-    END AS desk_name
-) seatfb ON true""",
+        _WAKE_VIEW_HEAD + _WAKE_CASE + _WAKE_VIEW_TAIL,
     ),
     (
         # The holder's desk stands on the issue's own
