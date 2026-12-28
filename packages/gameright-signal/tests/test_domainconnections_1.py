@@ -49,6 +49,38 @@ def _git(*args, cwd):
     return result
 
 
+def _declared_consumer_names():
+    """The declared population, read from the code's
+    own declarations (GR #2486): every class defined
+    in a domainconsume module that stands as a
+    WakeReread consumer carrying a name. No hand-kept
+    list stands here — a hand-kept census of this
+    population drifted twice (the owner-notes and
+    verification-assignment consumers landed and the
+    list did not move), so the specimen discovers the
+    declarations instead: a consumer landing enters
+    this set in the act it lands, and a name declared
+    without a bound, or a bound without a declaration,
+    fails the specimen in the open."""
+    import importlib
+    import pkgutil
+
+    from gameright.signal.domainconsume.notices import WakeReread
+
+    names = set()
+    for module_info in pkgutil.iter_modules(domainconsume.__path__):
+        module = importlib.import_module(
+            f"{domainconsume.__name__}.{module_info.name}")
+        for value in vars(module).values():
+            if (isinstance(value, type)
+                    and value is not WakeReread
+                    and issubclass(value, WakeReread)
+                    and value.__module__ == module.__name__
+                    and value.CONNECTION_NAME):
+                names.add(value.CONNECTION_NAME)
+    return names
+
+
 @unittest.skipUnless(DSN, "GAMERIGHT_TEST_POSTGRES_DSN is not set")
 class ConnectionNamingPostgresTests(unittest.TestCase):
     """GR #1692's naming specimens: every standing
@@ -56,7 +88,9 @@ class ConnectionNamingPostgresTests(unittest.TestCase):
     its application_name — the WakeReread consumers
     at their listen (both connections, under the
     name each class declares, and the declared names
-    are exactly the bound branch's consumer names),
+    — discovered from the package's own declarations,
+    never a hand-kept list (GR #2486) — are exactly
+    the bound branch's consumer names),
     the pool at its cycle and never at a state read,
     the Monitor's sink at its assignment (and never
     over a name already standing), the serve at its
@@ -155,17 +189,7 @@ class ConnectionNamingPostgresTests(unittest.TestCase):
         self.assertEqual(self._server_name(acting), "consumer-router")
 
     def test_the_declared_names_are_the_bounds_consumer_names(self):
-        declared = {
-            cls.CONNECTION_NAME
-            for cls in (domainconsume.BoardRouter,
-                        domainconsume.DomainReconciler,
-                        domainconsume.WiringConsumer,
-                        domainconsume.CourseConsumer,
-                        domainconsume.WakeDisposalConsumer,
-                        domainconsume.LandingConsumer,
-                        domainconsume.RefillConsumer,
-                        domainconsume.RevivalConsumer,
-                        domainconsume.SweepConsumer)}
+        declared = _declared_consumer_names()
         bounded = {name for name in _CONNECTION_BOUNDS
                    if name.startswith("consumer-")}
         self.assertEqual(declared, bounded)

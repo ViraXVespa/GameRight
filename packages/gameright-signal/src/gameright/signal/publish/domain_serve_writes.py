@@ -87,24 +87,21 @@ class DomainServeWrites:
                     return [], [etype]
                 job = refs.get("job") or {}
                 if not job:
-                    # The crossing form (GR #2470): a
-                    # job-less GPU event in the flat shape
-                    # the queue adapter published before it
-                    # carried the job — the held outbox
-                    # population. The job is composed from
-                    # the event's own worker and flat refs,
-                    # so its row lands worker-keyed in its
-                    # true chain instead of standing kind-
-                    # and worker-empty. The form stands
-                    # until that population stands drained,
-                    # and is struck with it.
-                    job = {
-                        "feeder_entry": refs.get("feeder_entry") or "",
-                        "kind": "",
-                        "issue": refs.get("issue") or "",
-                        "created_at": "",
-                        "submitted_by": event.get("worker") or "",
-                    }
+                    # A job-less GPU event is refused at
+                    # composition, named, writing nothing
+                    # (GR #2482): the crossing form that
+                    # composed the job from the event's own
+                    # worker and flat refs (GR #2470) stood
+                    # for the held outbox's flat population,
+                    # and that population stands drained —
+                    # every queue publishes its job in the
+                    # nested form now. No row is composed
+                    # from flat refs, and no empty kind is
+                    # carried into the checked table; the
+                    # answer names the refusal in the
+                    # writer's standing form, beside
+                    # resource.no_standing_row.
+                    return ["resource.no_job"], []
                 record = {
                     "submitted_by": job.get("submitted_by")
                     or job.get("feeder_entry") or "",
