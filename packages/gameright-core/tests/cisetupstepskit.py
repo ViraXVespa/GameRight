@@ -68,7 +68,7 @@ def step_kind(step: str) -> str:
 # entry here is unclassified, and the ordering tests fail.
 WORK_STEP_CLASSES = {
     "pip show gameright": 5,  # the resolved-version report (issue #392)
-    "git fetch": 10,  # the diff-driven jobs' base-ref fetch (issue #337)
+    "Fetch the base ref for the diff": 10,  # the diff-driven jobs' base-ref fetch step, named by its step name (issue #337): since issue #2203 the prove step's own script also carries a git fetch (its push-form deepen loop), so the command text no longer names this step alone
     "gameright doc changelog check": 60,  # reads the PR diff, validates its entries
     "gameright doc roadmap check": 30,
     "gameright doc code-map check": 30,

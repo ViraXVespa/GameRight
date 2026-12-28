@@ -53,6 +53,13 @@ class MemoryRows:
         self.rows[key].update(verifier_hash=verifier_hash, subject=subject, audience=audience,
                               repos=list(repos), enrolled=True)
 
+    def enroll_first(self, key, *, verifier_hash):
+        row = self.rows.get(key)
+        if not row or row["enrolled"]:
+            return False
+        row.update(verifier_hash=verifier_hash, enrolled=True)
+        return True
+
     def revoke(self, key):
         row = self.rows.get(key)
         if not row or not row["enrolled"]:

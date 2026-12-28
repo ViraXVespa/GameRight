@@ -103,7 +103,7 @@ def _register_2(registry: Registry) -> None:
             Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
             Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
         ), access=lambda a: value(a, "action") in ("record", "mistake", "regression", "sweep"), posture=stand_down(
-        "The signal verify surface", "its issue_verifications outcome writes", specimens=({"action": "record"}, {"action": "standing"}, {"action": "pools"}, {"action": "mistake"}, {"action": "regression"}, {"action": "sweep"}, {"action": "sweeps"})
+        "The signal verify surface", "its issue_verifications outcome writes", specimens=({"action": "record"}, {"action": "standing"})
     ),
     ))
     registry.register(_cmd(

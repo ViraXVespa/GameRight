@@ -13,6 +13,7 @@ from gameright.core.cisetup import (
     renderable_surfaces,
 )
 from gameright.core.ciprove import _FALLBACK_SCRIPT
+from gameright.core.ciworkflow.prove_job import _prove_step_script
 from cisetupkit import ALL_SURFACES, FETCH_SCRIPT, VERSION_SCRIPT, carry_script, job_names, run_values
 
 
@@ -60,7 +61,6 @@ class RunScalarTests(unittest.TestCase):
             "gameright prove load-graph --root .",
             "gameright prove file-cap --root .",
             "gameright prove script-cap --root .",
-            'gameright prove prove --root . --range "$BASE_REF...HEAD"',
         ]
         # Issue #392: every job's install is followed by the
         # resolved-version report (VERSION_SCRIPT) before its
@@ -73,6 +73,11 @@ class RunScalarTests(unittest.TestCase):
         # here against the generator's own constant (ciprove's
         # _FALLBACK_SCRIPT) — the round-trip is the pin; the
         # script's content is pinned by the RenderTests above.
+        # Issue #2203: the prove job's check is itself a
+        # script — the event-derived range — round-tripped
+        # here against the generator's own derivation
+        # (prove_job's _prove_step_script at this render's
+        # bases, which are none).
         # Issue #902: a plain job whose command is a prove
         # subcommand carries its carry probe's script between
         # the report and the check.
@@ -89,7 +94,7 @@ class RunScalarTests(unittest.TestCase):
             [install, VERSION_SCRIPT, FETCH_SCRIPT, checks[0]]
             + [
                 value
-                for check in checks[1:-1]
+                for check in checks[1:]
                 for value in (
                     install,
                     VERSION_SCRIPT,
@@ -101,7 +106,13 @@ class RunScalarTests(unittest.TestCase):
                     check,
                 )
             ]
-            + [install, VERSION_SCRIPT, fetch_plain, checks[-1], _FALLBACK_SCRIPT]
+            + [
+                install,
+                VERSION_SCRIPT,
+                fetch_plain,
+                _prove_step_script(None, None),
+                _FALLBACK_SCRIPT,
+            ]
         )
         values = run_values(render_workflow(ALL_SURFACES, "9.9.9"))
         self.assertEqual([v.removesuffix("\n") for v in values], expected)
