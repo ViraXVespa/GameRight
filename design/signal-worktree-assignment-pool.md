@@ -135,6 +135,42 @@ tastes: the measure is token cost per completed
 job, by routing. The sweet spot is adopted on that
 evidence — the comparison read, not felt.
 
+## Scope: every specialized protocol
+
+The prepper's scope is not the GUIPD routings
+alone. The Author's second extension (2026-12-27):
+"Also the Audit and Census and anything else we
+have specialized protocols for running." The queue
+serves every specialized protocol the house runs:
+a job declares the protocol it runs under, and the
+cut follows that protocol's role — the protocol
+set cut to exactly what the declared protocol
+requires, no more of the corpus in the tree than
+the role reads.
+
+The standing set, censused from the corpus at this
+writing: the build loop itself, in its slice form
+([guip.md](../protocol/guip.md),
+[slice-cycle.md](../protocol/slice-cycle.md));
+**Audit**, the read-only investigation, standing
+outside the build pool (guip.md; the posture family
+in [signal-conventions.md](signal-conventions.md));
+**Census**, the measurement act — a structured
+read of a named ground whose product is a
+measurement, not an opinion (the conventions' own
+form; its records stand in the corpus, the trigger
+census pair among them); **Document**, the
+documents worked as their own scenario (guip.md);
+and the **blind** run, the input-quarantined
+posture (signal-conventions.md). The routing
+variable ranges over the set wherever it applies:
+a protocol's steps grouped or split across workers
+as its configuration declares, token cost per
+completed job the measure. The set is read from
+the corpus, not frozen here — a protocol the
+corpus gains stands served from its landing, under
+the same rule.
+
 ## Standing state: the landed first slice
 
 What stands landed is the design's first slice: the
