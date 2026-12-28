@@ -48,7 +48,7 @@ cases:
   frame-extraction:
     covers: [media-clips]
     why: "frames extract with this platform's ffmpeg"
-    known: ["macos=ViraXVespa/GameRight#2366"]
+    known: ["macos=ViraXVespa/GameRight#2366", "windows=ViraXVespa/GameRight#2366"]
     tests: [tests/platform_checks.py::Frames]
     needs: [ffmpeg]
   process-table:
@@ -120,6 +120,7 @@ cases:
   generation:
     covers: [generation]
     why: "generated surfaces and the commit-time hook render on this platform"
+    known: ["windows=ViraXVespa/GameRight#2376"]
     tests:
       - packages/gameright-core/tests/test_commitrender_1.py
       - packages/gameright-core/tests/test_commitrender_2.py
@@ -144,7 +145,7 @@ cases:
   retirement:
     covers: [sweep]
     why: "retirement verification and its act judge worktrees"
-    known: ["macos=ViraXVespa/GameRight#2367", "windows=ViraXVespa/GameRight#2367"]
+    known: ["macos=ViraXVespa/GameRight#2367", "windows=ViraXVespa/GameRight#2367", "windows=ViraXVespa/GameRight#2377"]
     tests:
       - packages/gameright-core/tests/test_sweepretire_1.py
       - packages/gameright-core/tests/test_sweepretire_2.py
@@ -170,7 +171,7 @@ cases:
   media-frames:
     covers: [media-clips, media-review]
     why: "frame extraction and freeze scans read clips with this platform's ffmpeg"
-    known: ["macos=ViraXVespa/GameRight#2366"]
+    known: ["macos=ViraXVespa/GameRight#2366", "windows=ViraXVespa/GameRight#2366"]
     needs: [ffmpeg]
     tests:
       - packages/gameright-media/tests/test_media_frames.py
@@ -221,6 +222,7 @@ cases:
   heavy-queue:
     covers: [root-suite]
     why: "the heavy-job queue admits, runs and reaps jobs on this platform"
+    known: ["windows=ViraXVespa/GameRight#2378"]
     tests:
       - tests/test_heavy_queue_needs.py
       - tests/test_heavy_queue_orphans.py

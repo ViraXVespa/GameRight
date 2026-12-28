@@ -1,6 +1,7 @@
 """Run one platform case on this machine."""
 from __future__ import annotations
 
+import codecs
 import os
 import re
 import shutil
@@ -37,11 +38,20 @@ def _child_env(extra_path: Path | None = None, godot: str = "") -> dict[str, str
     return env
 
 
+def _encoding(env: dict[str, str]) -> str | None:
+    """The encoding a Python child writes in, when the environment names one."""
+    name = env.get("PYTHONIOENCODING", "").split(":")[0]
+    try:
+        return codecs.lookup(name).name if name else None
+    except LookupError:
+        return None
+
+
 def _call(argv: list[str], root: Path, timeout: int, env: dict[str, str]) -> tuple[int | None, str, str]:
     try:
         proc = subprocess.run(
             argv, cwd=root, env=env, capture_output=True, text=True,
-            errors="replace", timeout=timeout,
+            encoding=_encoding(env), errors="replace", timeout=timeout,
             stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
         return None, "", f"timed out after {timeout}s"
