@@ -40,9 +40,11 @@ def _require_doc_toolset(case: unittest.TestCase) -> None:
 
 class PlacementTests(unittest.TestCase):
     def test_the_publish_rendered_keys_are_the_decouplings_set(self):
+        # The decoupling's set, extended by GR #2493: the
+        # protocol docs render at the publish with the rest.
         self.assertEqual(
             PUBLISH_RENDER_KEYS,
-            ("registry", "code-map", "roadmap", "showcase"),
+            ("registry", "protocol", "code-map", "roadmap", "showcase"),
         )
 
     def test_the_split_follows_the_placement_stamp(self):

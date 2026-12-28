@@ -11,7 +11,9 @@ province is the authored remainder: derive a new
 system's row from the module's own content — what it
 declares, reads, writes, and who calls it — never from
 its filename, and write the row in the map's own form,
-by hand, because patch and sync maintain rows that
+by hand — in a tree whose rows stand as fragments under
+`design/code-map-rows.d/`, as the new system's own
+fragment file, named by its slug — because patch and sync maintain rows that
 exist and cannot create one; decide a duplicate's
 owner from the same evidence; and place a file the
 sync left standing through `code-map patch`. The proof

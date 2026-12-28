@@ -2,6 +2,7 @@ from __future__ import annotations
 from pathlib import Path
 from .. import docio
 from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root, code_roots
+from gameright.core.found.codemaprows import read_codemap_rows
 from gameright.core.doclayout import tree_path
 from .format import MAP_REL, ROWS_REL, Row, parse_rows, posix
 from .paths import _folder_ticks, _is_mapped, duplicate_rows, listed_file_paths
@@ -45,6 +46,14 @@ class _MapUnreadable(Exception):
     """The code map exists but is not readable UTF-8 text."""
 
 
+class _RowsRefused(Exception):
+    """The rows' composition refused, in plain words (GR
+    #2493): a row standing in two places, a fragment carrying
+    no row or the wrong system's — the composition's own
+    refusal, carried to the readers as a failure, never read
+    as absence."""
+
+
 def _unreadable_map(root: Path, action: str, detail: str) -> Found:
     return Found(
         lines=[
@@ -58,14 +67,43 @@ def _unreadable_map(root: Path, action: str, detail: str) -> Found:
 
 
 def _load_rows(root: Path) -> tuple[list[Row], str] | None:
+    """(rows, text) from the map's source, or None when the tree
+    carries no code map at all. The source is the authored
+    rows file where the tree carries the source/render split
+    (GR #2027), else the map file itself — and where the rows
+    stand as fragments (GR #2493), the text is the composition
+    of the head and its fragments, read through core's found
+    layer like every other reader of the rows. Raises
+    _MapUnreadable when the file stands but cannot be read,
+    and _RowsRefused when the composition refuses."""
     path = map_source_path(root)
     if not path.is_file():
         return None
+    if map_source_rel(root) == ROWS_REL:
+        text, problem = read_codemap_rows(root)
+        if problem:
+            raise _RowsRefused(problem)
+        if text is None:
+            return None
+        return parse_rows(text), text
     try:
         text = docio.read_text(path).text
     except (OSError, UnicodeDecodeError) as exc:
         raise _MapUnreadable(str(exc)) from None
     return parse_rows(text), text
+
+
+def _refused_map(root: Path, action: str, problem: str) -> Found:
+    return Found(
+        lines=[
+            f"# code-map {action}: {map_source_rel(root)}",
+            f"root: {root}",
+            problem,
+            "Nothing was read or changed.",
+        ],
+        status="FAIL",
+        fields={"action": action, "found": 0, "error": "rows-refused"},
+    )
 
 
 def _coverage(

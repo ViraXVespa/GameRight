@@ -1,0 +1,1 @@
+| router — router: the signaling layer's router, the board-event router, deliveries and direction events | `packages/gameright-signal/src/gameright/signal/router/`, `packages/gameright-signal/src/gameright/signal/boardroute/`, `packages/gameright-signal/src/gameright/signal/deliveries.py`, `deliveryread.py`, `direction.py` |

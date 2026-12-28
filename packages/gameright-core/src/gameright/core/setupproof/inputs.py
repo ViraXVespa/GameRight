@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 from .. import __version__, deps, scenarioprofile
 from ..found import _git, _missing_root, _root, code_roots
+from ..found.codemaprows import codemap_rows_files
 from ..doclayout import tree_path
 
 
@@ -216,19 +217,23 @@ def input_groups(root: Path, key: str, registry) -> list[tuple[str, str]]:
         # the map file itself.
         rows_file = tree_path(root, 'design') / "code-map-rows.md"
         map_file = tree_path(root, 'design') / "code-map.md"
-        source = rows_file if rows_file.is_file() else map_file
-        source_rel = (
-            "design/code-map-rows.md"
-            if source is rows_file
-            else "design/code-map.md"
-        )
+        # The rows may stand as fragments (GR #2493): the
+        # check's input set is every file the rows compose
+        # from — the head and each fragment — so a fragment
+        # edit moves the hash as a rows edit does.
+        rows_files = codemap_rows_files(root)
+        if rows_files:
+            source_files = rows_files
+            source_rel = "design/code-map-rows.md"
+        else:
+            source_files = [map_file] if map_file.is_file() else []
+            source_rel = "design/code-map.md"
         roots, _problem = code_roots(root)
         universe: list[Path] = []
         for rel in roots:
             universe.extend(_walk_files(root, root / rel, CODE_SUFFIXES))
         return [
-            (source_rel, _files_hash(
-                root, [source] if source.is_file() else [])),
+            (source_rel, _files_hash(root, source_files)),
             ("the code files under the code roots",
              _files_hash(root, universe)),
         ]

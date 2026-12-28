@@ -2,6 +2,25 @@ from __future__ import annotations
 from .doc_2 import DEPS_WORKFLOW_COMMENT, REGISTRY_WORKFLOW_COMMENT
 
 
+# The comment the generated workflow carries where a protocol
+# job would have stood (GR #2493): the protocol docs render
+# from the packaged templates at the Pages publish — no
+# committed copy stands in the tree to judge, and a
+# materialized render's drift is the load-graph's
+# boot-ownership read.
+PROTOCOL_WORKFLOW_COMMENT = [
+    "  # No protocol job of its own (GR #2493): the protocol",
+    "  # docs under protocol/ are renders of the packaged",
+    "  # templates in gameright.core's data/protocol/ — they",
+    "  # render at the Pages publish by `gameright setup",
+    "  # merge-render` and stand unversioned in the tree,",
+    "  # materialized wherever a reader stands. No committed",
+    "  # copy stands here to judge; a materialized render's",
+    "  # drift is the load-graph's boot-ownership read, over",
+    "  # the renders that stand.",
+]
+
+
 # The comment the generated workflow carries where a showcase
 # job would have stood (issue #736): no job of its own judges
 # the site, because its freshness is the generated-surfaces
@@ -115,6 +134,7 @@ BASELINES_WORKFLOW_COMMENT = [
 NO_JOB_COMMENTS = {
     "deps": DEPS_WORKFLOW_COMMENT,
     "registry": REGISTRY_WORKFLOW_COMMENT,
+    "protocol": PROTOCOL_WORKFLOW_COMMENT,
     "showcase": SHOWCASE_WORKFLOW_COMMENT,
     "baselines": BASELINES_WORKFLOW_COMMENT,
     "workflows": WORKFLOWS_WORKFLOW_COMMENT,
