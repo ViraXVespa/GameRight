@@ -49,9 +49,13 @@ class DomainInitPostgres_part4:
         self.assertEqual(heal["remaining_undated"], [])
         self.assertTrue(heal["reconciled"])
         # The cost counts the leg's requests with
-        # every request: the gap's six, the heal's two.
-        self.assertEqual(manifest["cost"]["requests_issued"], 8)
-        self.assertEqual(len(fetcher.requests), 8)
+        # every request: the gap's six, the heal's
+        # two, the divergence leg's open-set two
+        # (GR #2478 — its divergent set here stands
+        # empty: every divergent number the gap
+        # already carries).
+        self.assertEqual(manifest["cost"]["requests_issued"], 10)
+        self.assertEqual(len(fetcher.requests), 10)
         self.assertIn((f"repos/{REPO}/issues/952", 1),
                       fetcher.requests)
         self.assertIn((f"repos/{REPO}/issues/1718", 1),
@@ -103,7 +107,10 @@ class DomainInitPostgres_part4:
         self.assertEqual(heal["re_read"], 0)
         self.assertEqual(heal["remaining_undated"], [])
         self.assertTrue(heal["reconciled"])
-        self.assertEqual(manifest["cost"]["requests_issued"], 6)
+        # The gap's six and the divergence leg's
+        # open-set two (GR #2478); the leg's by-number
+        # reads stand at none, as the heal's do.
+        self.assertEqual(manifest["cost"]["requests_issued"], 8)
         self.assertFalse(any(
             endpoint.rsplit("/", 1)[-1].isdigit()
             and "/issues/" in endpoint

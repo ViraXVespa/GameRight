@@ -16,12 +16,17 @@ def populate_cmd(ctx) -> tuple[str, dict]:
     and the catch-up's home. Initialize the named repos
     on the domain layer's Postgres database; under
     --catch-up, close a standing repo's outage gap in
-    the watermark form (GR #1802); under --full, re-pull
-    a standing repo whole, the reconciliation of last
-    resort. The DSN comes from --dsn, from a deployment
-    that declares the domain layer (its declared
-    database is the domain layer's home), or from the
-    DSN environment variable; it is never printed."""
+    the watermark form (GR #1802), carrying the undated
+    heal (GR #1917) and the divergence leg (GR #2478)
+    beside it — the leg that lands the transitions a
+    lost delivery left behind the watermark, read as
+    divergence against the board's open set; under
+    --full, re-pull a standing repo whole, the
+    reconciliation of last resort. The DSN comes from
+    --dsn, from a deployment that declares the domain
+    layer (its declared database is the domain layer's
+    home), or from the DSN environment variable; it is
+    never printed."""
     import os
 
     from ..domaininit import (

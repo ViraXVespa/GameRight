@@ -205,6 +205,8 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                 f"{len(result['phase_prepped'])} item(s); "
                 f"cut-refused "
                 f"{len(result['cut_refused'])} item(s); "
+                f"session-refused "
+                f"{len(result['session_refused'])} item(s); "
                 f"{len(result['standing'])} standing",
             ]
             lines += [
@@ -215,6 +217,11 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                 f"cut refused: {r['path']} — {r['refusal']}"
                 for r in result["cut_refused"]
             ]
+            lines += [
+                f"session refused: {r['path']} — "
+                f"{r['refusal']}"
+                for r in result["session_refused"]
+            ]
             return _emit(ctx, Found(
                 lines=lines, status="PASS",
                 fields={
@@ -222,6 +229,8 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                     "prepared": len(result["prepared"]),
                     "phase_prepped": len(result["phase_prepped"]),
                     "cut_refused": len(result["cut_refused"]),
+                    "session_refused":
+                        len(result["session_refused"]),
                     "refused": len(result["refused"]),
                     "standing": len(result["standing"]),
                 }))

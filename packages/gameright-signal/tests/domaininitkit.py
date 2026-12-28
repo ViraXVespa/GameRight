@@ -106,6 +106,13 @@ class FixtureFetcher:
     def fetch_pages(self, endpoint):
         if "/issues?" in endpoint:
             items = self.corpus["issues"]
+            if "state=open" in endpoint:
+                # The platform honours the state the
+                # endpoint states (the divergence leg's
+                # open set, GR #2478): only the open
+                # records answer it.
+                items = [item for item in items
+                         if item.get("state") == "open"]
         elif endpoint.endswith("/issues/comments?per_page=100"):
             items = self.corpus["comments"]
         else:  # a request shape the pull never makes
@@ -155,6 +162,13 @@ class GapFetcher:
             items = self.corpus["comments"]
         elif "/issues?" in endpoint:
             items = self.corpus["issues"]
+            if "state=open" in endpoint:
+                # The platform honours the state the
+                # endpoint states (the divergence leg's
+                # open set, GR #2478): only the open
+                # records answer it.
+                items = [item for item in items
+                         if item.get("state") == "open"]
         else:  # a request shape the pull never makes
             raise AssertionError(f"unexpected endpoint: {endpoint}")
         if "&since=" in endpoint:

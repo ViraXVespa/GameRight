@@ -164,6 +164,86 @@ def complete_heal(db, repo: str, records: list[dict]) -> int:
     return written
 
 
+def complete_divergence(db, repo: str, records: list[dict]) -> int:
+    """The divergence leg's completion (GR #2478): a
+    pull request's own landing writes its
+    pull_requests row through the standing dispatch,
+    and its issues row — where a comment delivery
+    stood one — is written by no delivery in the
+    leg's course, so a merged pull request can leave
+    its issues row standing open behind it. This act
+    writes exactly those rows, through the write
+    side's own issue upsert — the form the comment
+    path lands them by — and only where the row
+    still stands open against a record that stands
+    closed: a row standing as the record stands is
+    never rewritten here. Returns the rows written;
+    the act commits as it returns, as the landing
+    does."""
+    owner, _, name = repo.partition("/")
+    repo_row = db.execute(
+        "SELECT id FROM repositories WHERE owner = %s AND name = %s",
+        (owner, name)).fetchone()
+    if repo_row is None:
+        return 0
+    repo_id = int(repo_row[0])
+    written = 0
+    for record in records:
+        if "pull_request" not in record:
+            continue
+        if str(record.get("state") or "") == "open":
+            continue
+        number = int(record["number"])
+        row = db.execute(
+            "SELECT state FROM issues"
+            " WHERE repository_id = %s AND number = %s",
+            (repo_id, number)).fetchone()
+        if row is None or str(row[0]) != "open":
+            continue
+        upsert_issue(db, repo_id, record)
+        written += 1
+    db.commit()
+    return written
+
+
+def divergence_reconciliation(db, repo: str, board_open: list[dict],
+                              divergent: list[int], absent: list[int],
+                              re_read: int, standing_open: int) -> dict:
+    """The divergence leg's reconciliation (GR
+    #2478): the divergence was read off the tables
+    and the board's open set at the catch-up's start;
+    the verdict is read off the tables again after
+    the landing, by the same read — the numbers that
+    still stand divergent are the leg's remainder,
+    stated by number, never summarized away. A
+    number the platform stated absent stands named
+    as absent: its row's true state stands nowhere
+    to be read, and the full re-pull reconciles it,
+    as it reconciles a hard deletion under the gap
+    form. ``healed`` names the divergent numbers the
+    landing reconciled — the leg's own landings and
+    the gap's, read together, since the one populate
+    lands them in one act."""
+    from .pull import read_divergent_numbers
+
+    remaining = read_divergent_numbers(db, repo, board_open)
+    remaining_divergent = [n for n in divergent if n in set(remaining)]
+    healed = [n for n in divergent
+              if n not in set(remaining_divergent)
+              and n not in set(absent)]
+    return {
+        "form": "standing-open-divergence",
+        "standing_open": standing_open,
+        "board_open": len(board_open),
+        "divergent": list(divergent),
+        "re_read": re_read,
+        "absent_on_platform": list(absent),
+        "healed": healed,
+        "remaining_divergent": remaining_divergent,
+        "reconciled": not remaining_divergent,
+    }
+
+
 def heal_reconciliation(db, repo: str, eligible: list[int],
                         absent: list[int], re_read: int) -> dict:
     """The undated heal's reconciliation (GR #1917):
