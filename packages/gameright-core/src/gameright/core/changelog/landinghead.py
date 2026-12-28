@@ -2,6 +2,7 @@ from __future__ import annotations
 from dataclasses import replace
 from ..changelogpool import Entry
 from .changeset import ChangeSet
+from .weeklyderived import order_by_landing
 
 
 def _working_form(entry: Entry) -> Entry:
@@ -18,7 +19,8 @@ def _working_form(entry: Entry) -> Entry:
 
 def _landing_subjects(cs: ChangeSet) -> list[Entry]:
     """Every subject the merge act would number on the change's
-    landing tree, each once, in filename order: the base pool's
+    landing tree, each once, in the one ordering (issue
+    #2129): the base pool's
     standing working entries and the change's own added entries
     in working form, keyed by working name. A standing entry
     the act renamed stands in the change set under its numbered
@@ -37,7 +39,13 @@ def _landing_subjects(cs: ChangeSet) -> list[Entry]:
         if entry.name in cs.added_names:
             working = _working_form(entry)
             by_name.setdefault(working.name, working)
-    return [by_name[name] for name in sorted(by_name)]
+    # Base subjects order by the gather's landing indices;
+    # the change's own entries are undatable from the base
+    # walk and stand in the tail in filename order — the
+    # order the merge act's walk over the landing head reads
+    # them in, a branch's adds standing on the merge-up's
+    # second-parent side.
+    return order_by_landing(list(by_name.values()), cs.base_landing)
 
 
 def _landing_head_problems(
@@ -60,7 +68,7 @@ def _landing_head_problems(
     planner (``plan_landing``, the merge act's own derivation)
     re-runs over the base chain as gathered, with every subject
     the act would number on that tree (``_landing_subjects`` —
-    each working entry once, in filename order) — and the step it
+    each working entry once, in the one ordering) — and the step it
     computes for this entry is the assignment the entry must
     carry. The step naming the entry's carried name exactly
     judges the label lawful, and nothing stands on the verdict

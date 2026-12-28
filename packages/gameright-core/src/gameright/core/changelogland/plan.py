@@ -49,8 +49,11 @@ def plan_landing(
 ) -> LandingPlan:
     """Plan one landing against a chain read from a base ref.
 
-    ``added`` is the change set's own new entries (in landing
-    order — the caller passes them in filename order); each is
+    ``added`` is the change set's own new entries, in the
+    order their counts are assigned (under the weekly mode,
+    the one landing ordering of issue #2129 — the shared
+    ``order_by_landing``; the other modes' callers pass them
+    in filename order); each is
     folded into the standing chain as its step is computed, so
     two entries landing together chain off each other exactly as
     they will stand. Pure: names and labels only, no tree — the
