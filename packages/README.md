@@ -102,7 +102,7 @@ importable without the `gameright` CLI or the rest of this repo.
 - `gameright-signal/` — the signal toolset: the excludable
   movement-signaling module (its commands: `signal setup` /
   `signal serve` / `signal publish` / `signal census` /
-  `signal token` / `signal about`), registered through the same
+  `signal surface` / `signal about`), registered through the same
   entry point. The domain system a new setup stands up — the
   domain layer on PostgreSQL is the store, and the journal
   read path that preceded it is retired (GR #2212) — with

@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: fixed
+
+The lifecycle's two ends gain their cures (GR #1578, GR #2298). The unclosed-end condition the reconciler's fifth correction consumes gains its second evidence leg: beside the observed end (the Monitor's stamp, which cannot observe a foreground seat at any lifetime), the board's close — a seat standing open whose current engagement's item stands closed on the board, the close and the seat's row both a full hour standing, no flag stop holding the seat and no later engagement open — closes by machinery, its Job stamped at the board's close and its claims released, the journal generation's derivation restored in the domain form. And the forms the seats are handed state what the machinery already honoured: a seat whose work names no issue yet emits without `--issue`, its lifecycle standing by its id and label, its finish carrying the filed ref when the work files and writing the engagement whole; and the act that ends a seat — succession, discharge, stand-down — writes its finish in the same act, its outcome naming the ending, in the protocol's emission passage and the flag-stop piece's succession passage alike.

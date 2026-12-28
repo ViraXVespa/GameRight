@@ -72,6 +72,8 @@ class RefillConsumer(WakeReread, RefillReads, RefillObserved, RefillDerived, Ref
 
     CHANNELS = (DOMAIN,)
 
+    CONNECTION_NAME = "consumer-refill"
+
     #: The standing shadow experiment: the standing
     #: draw itself, the control GR #1187's design
     #: record names for the machinery's first landing.

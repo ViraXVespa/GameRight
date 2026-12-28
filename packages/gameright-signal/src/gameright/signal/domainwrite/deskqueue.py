@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 """**A desk's pull-queue: the standing write, the
-take, the finish** (GR #2304). A desk's triaged
+take, the finish, the hold** (GR #2304; the hold
+GR #2326; the by-id finish GR #2331). A desk's triaged
 feed stands in the layer as ``desk_queue`` rows —
 one per item, in the triaged order — for the desk
 to take in order, where before it the feed stood
@@ -85,6 +86,37 @@ def release_item(db, desk: str, item_id: int):
         _ROW + " WHERE id = %s", (row[0],)).fetchone()
 
 
+def hold_item(db, desk: str, item_id: int):
+    """Stand a standing item held — the hold act
+    (GR #2326): a queued or taken row moves to
+    held, its position, item, and refs preserved
+    whole, untakeable until :func:`release_item`
+    stands it queued again. A paused item holds
+    its place without holding the queue: the take
+    reads queued rows only, so a held head is
+    passed by, not stood behind. Holding a taken
+    item un-takes it — the table's lifecycle form
+    carries no taken stamp on a held row, and the
+    stamp was the take's: the take is what the
+    hold undoes, its session's standing the desk's
+    own record to carry. The row read back as the
+    act's evidence; a row not standing queued or
+    taken — held already, finished, another desk's,
+    or absent — refuses by returning None."""
+    row = db.execute(
+        "UPDATE desk_queue"
+        " SET state = 'held', taken_at = NULL"
+        " WHERE id = %s AND desk = %s"
+        " AND state IN ('queued', 'taken')"
+        " RETURNING id",
+        (item_id, desk),
+    ).fetchone()
+    if row is None:
+        return None
+    return db.execute(
+        _ROW + " WHERE id = %s", (row[0],)).fetchone()
+
+
 def take_next(db, desk: str):
     """Take the desk's head queued item, in the
     caller's transaction: the lowest-position queued
@@ -144,6 +176,59 @@ def finish_taken(db, desk: str, outcome: str):
         " ORDER BY position LIMIT 1)"
         " RETURNING id",
         (outcome, desk),
+    ).fetchone()
+    head = db.execute(
+        _ROW + " WHERE desk = %s AND state = 'queued'"
+        " ORDER BY position LIMIT 1",
+        (desk,),
+    ).fetchone()
+    if row is None:
+        return None, head
+    finished = db.execute(
+        _ROW + " WHERE id = %s", (row[0],)).fetchone()
+    return finished, head
+
+
+def finish_item(db, desk: str, item_id: int, outcome: str):
+    """Finish one standing row by its id, with its
+    outcome, in the caller's transaction, and read
+    the queue's advance back in the same act as
+    :func:`finish_taken`'s pair: the finished row,
+    and the item now standing at the queue's head.
+    The by-id form carries two callers. A session's
+    finish names its own item — the feeding
+    driver's printed finish act carries the item's
+    id, and the id is the act's address, not a
+    decoration: the named row is the row that
+    closes. And a desk closing a standing item
+    whose charge was re-formed elsewhere — the
+    supersede close (GR #2331): the re-formed item
+    stands first, then the superseded row closes
+    by id on an outcome naming the re-stand, so
+    the charge never stands absent from the queue
+    and no ghost row stands beside its re-form.
+    The table's lifecycle pairs stand or fall
+    together — a finished row carries its take —
+    so the close of a row that never stood taken
+    passes through the desk's own take in the
+    same act: the desk takes the item into its
+    hand and closes it on the outcome, the take
+    and the finish stamping the one moment, as
+    the operator closes of GR #2304's first
+    remainders already read. A row standing
+    queued, held, or taken closes; a finished
+    row, another desk's row, or an absent id
+    refuses by returning the pair (None, head)."""
+    row = db.execute(
+        "UPDATE desk_queue"
+        " SET state = 'finished',"
+        " taken_at = COALESCE(taken_at,"
+        " clock_timestamp()),"
+        " finished_at = clock_timestamp(), outcome = %s"
+        " WHERE id = %s AND desk = %s"
+        " AND state IN ('queued', 'held', 'taken')"
+        " RETURNING id",
+        (outcome, item_id, desk),
     ).fetchone()
     head = db.execute(
         _ROW + " WHERE desk = %s AND state = 'queued'"

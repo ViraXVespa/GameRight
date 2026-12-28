@@ -1,0 +1,106 @@
+"""Surface setup on the surface's machine and enrolment on the deployment."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from gameright.core import surfacecredential as cred
+from gameright.core.found import Found
+
+from ..setup import load_deployment
+from ..surfaceauth import SurfaceRegistry
+from ..surfaceauth import setup as surfacesetup
+from ..surfaceauth.registry import APP_NAME, SECRET_FILENAME, SurfaceRows, app_path, load_app, save_app
+from .common import _emit, _split
+
+
+def _arg(ctx, name: str) -> str:
+    return str(getattr(ctx.args, name, None) or "").strip()
+
+
+def _fail(ctx, text: str):
+    return _emit(ctx, Found(lines=[text], status="FAIL", fields={"ok": False}))
+
+
+def _registry(deployment: str, config: dict) -> SurfaceRegistry:
+    import psycopg
+
+    dsn = config.get("domain")
+    if not dsn:
+        raise ValueError("the deployment declares no domain layer")
+    return SurfaceRegistry(SurfaceRows(lambda: psycopg.connect(dsn)), app_path(deployment))
+
+
+def surface_setup_cmd(ctx) -> tuple[str, dict]:
+    surface = _arg(ctx, "surface")
+    if not surface:
+        names = ", ".join(surfacesetup.known_surfaces())
+        return _emit(ctx, Found(lines=["surfaces: " + names], status="INFO", fields={"surfaces": names}))
+    serve_url = _arg(ctx, "serve_url")
+    if not serve_url:
+        return _fail(ctx, "name the serve (--serve-url)")
+    try:
+        path, config = surfacesetup.declare(
+            surface, serve_url, client_id=_arg(ctx, "client_id"),
+            credential=_arg(ctx, "credential"), out=_arg(ctx, "out"))
+        lines = [f"{surface}: credential {config['credential']}", f"configuration: {path}"]
+        lines += surfacesetup.sign_in(path, config, say=lambda s: print(s, file=sys.stderr, flush=True))
+    except (ValueError, cred.CredentialProblem) as exc:
+        return _fail(ctx, str(exc))
+    return _emit(ctx, Found(lines=lines, status="PASS", fields={
+        "ok": True, "surface": surface, "credential": config["credential"], "config": str(path)}))
+
+
+def _app(ctx, deployment: str):
+    client_id = _arg(ctx, "client_id")
+    if not client_id:
+        lines = surfacesetup.app_registration()
+        app = load_app(app_path(deployment)) if deployment else None
+        if app:
+            lines.append(f"configured: {APP_NAME}, client ID {app['client_id']}, owner {app['owner']}")
+        return _emit(ctx, Found(lines=lines, status="INFO", fields={"app": APP_NAME}))
+    if not deployment:
+        return _fail(ctx, "name the deployment (--deployment DIR)")
+    config = load_deployment(deployment)
+    secret_file = Path(_arg(ctx, "client_secret_file") or Path(deployment) / SECRET_FILENAME).expanduser()
+    owner = _arg(ctx, "owner") or config.get("principal_login", "")
+    try:
+        save_app(deployment, client_id, secret_file.read_text(encoding="utf-8").strip(), owner)
+    except (OSError, ValueError) as exc:
+        return _fail(ctx, str(exc))
+    return _emit(ctx, Found(lines=[f"configured the {APP_NAME} App for owner {owner}"],
+                            status="PASS", fields={"ok": True, "app": APP_NAME}))
+
+
+def surface_cmd(ctx) -> tuple[str, dict]:
+    action = _arg(ctx, "action") or "list"
+    surface = _arg(ctx, "surface")
+    deployment = _arg(ctx, "deployment")
+    if action == "app":
+        return _app(ctx, deployment)
+    if not deployment:
+        return _fail(ctx, "name the deployment (--deployment DIR)")
+    if action not in ("enroll", "revoke", "list"):
+        return _fail(ctx, "action is enroll, revoke, list or app")
+    config = load_deployment(deployment)
+    try:
+        registry = _registry(deployment, config)
+        if action == "enroll":
+            row = registry.enroll(
+                surface, shape=_arg(ctx, "shape"), desk=_arg(ctx, "desk"),
+                credential=_arg(ctx, "credential"), verifier_hash=_arg(ctx, "verifier_hash").lower(),
+                subject=_arg(ctx, "subject"), audience=_arg(ctx, "audience").rstrip("/"),
+                repos=_split(_arg(ctx, "repos")))
+            return _emit(ctx, Found(lines=[f"enrolled {surface} ({row['credential']}, desk {registry.desk(surface)})"],
+                                    status="PASS", fields={"ok": True, "surface": surface}))
+        if action == "revoke":
+            gone = registry.revoke(surface)
+            return _emit(ctx, Found(lines=[f"revoked {surface}: {gone}"],
+                                    status="PASS" if gone else "FAIL", fields={"revoked": gone}))
+        rows = registry.rows.all()
+    except (OSError, ValueError, ImportError, cred.CredentialProblem) as exc:
+        return _fail(ctx, str(exc))
+    lines = [f"{r['key']}: {r['shape']}, desk {r['desk']}, {r['credential']}, "
+             f"{'enrolled' if r['enrolled'] else 'not enrolled'}" for r in rows]
+    return _emit(ctx, Found(lines=lines or ["no surfaces configured"], status="INFO",
+                            fields={"surfaces": ", ".join(r["key"] for r in rows)}))

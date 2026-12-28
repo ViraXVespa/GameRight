@@ -30,7 +30,7 @@ boot:
       execution: none
       persistence: session
   profiles:
-    grok-build:
+    grok-cli:
       route: local
     tablet-reviewer:
       route: review-tablet
@@ -74,7 +74,7 @@ class HandlerTests(unittest.TestCase):
         self.assertIn("local — the Local preset", body)
         self.assertIn("review-tablet — custom route", body)
         self.assertIn("nearest preset Web (differs on execution)", body)
-        self.assertIn("grok-build — rides the local route", body)
+        self.assertIn("grok-cli — rides the local route", body)
         self.assertIn("night-reader — its own vector", body)
 
     def test_trees_without_a_declaration_say_so_plainly(self):

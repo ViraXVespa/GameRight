@@ -35,13 +35,24 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     in the body). A pool assignment deletes standing working entries
     and adds their numbered names — renames only, judged against the
     landing planner's recomputation over the base chain (see
-    ``_pool_assignment_verdict``). A weekly entry carried under a
+    ``_pool_assignment_verdict``). A pool correction is that form
+    extended to the standing entries the derivation had not
+    computed: a pooled entry standing under a hand-set or stale
+    label is renamed with the versionless subjects, to the one
+    derived version, judged by the same recomputation (see
+    ``_pooled_correction_verdict``). A weekly entry carried under a
     number at the change's landing head — the head containing the
     base ref's tip, where the merge act performed the assignment
     on the head's own tree in the change's own course — is judged
     by the same recomputation over the base chain (see
     ``_landing_head_problems``); on any other head a carried
-    weekly number keeps the form refusal. A weekly re-form renames a
+    weekly number keeps the form refusal. The same head's pool
+    renames — the merge act numbers the standing pool beside
+    the change's own entry, so a standing working entry's
+    rename stands in the set as a removal — are claimed by
+    the same recomputation on the removal side (see
+    ``_landing_head_renames``); a removal it does not compute
+    is refused with the expected assignment named. A weekly re-form renames a
     standing pool whole to the names its landing history derives
     under the weekly scheme — renames only, judged against the
     derivation recomputed over the base ref's own history (see
@@ -49,7 +60,11 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     later landing of each of a set of doubled counts to the
     week's next free count, under a Corrections entry naming the
     collisions — judged on its own claim, beside the re-form
-    (see ``_weekly_targeted_renumber_verdict``). A release change set deletes pending entries and
+    (see ``_weekly_targeted_renumber_verdict``). A standing-label
+    correction is the one rename the standing judge itself
+    prescribes — a labelled or sequential entry renamed to the
+    step the chain makes it, the rename its whole content (see
+    ``_standing_correction_renames``). A release change set deletes pending entries and
     changes CHANGELOG.md; it may leave pending only entries labelled
     for a later version — the labelled next pool (issue #152; a
     restart, which redraws the version line, still consumes the whole

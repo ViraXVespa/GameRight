@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from gameright.signal.envelope import hash_record
-from gameright.signal.grokdriver import GrokBuildDriver
+from gameright.signal.grokdriver import GrokCliDriver
 from gameright.signal.surfaceadapter import (
     IngestionDriver, SurfaceAdapter, adapter_for,
 )
@@ -12,7 +12,7 @@ from grokdriverkit import CHILD, ListJournal, PARENT, T0, iso_z, tool_call, writ
 
 
 class AdapterHalfTests(unittest.TestCase):
-    """GR #1749, form (a): the grok-build surface stands
+    """GR #1749, form (a): the grok-cli surface stands
     in the Adapter app — the driver under the landed
     interface, its records ingestible, its factory
     registered — proved by adapter_for polling a staged
@@ -41,15 +41,15 @@ class AdapterHalfTests(unittest.TestCase):
                    completed=completed)
 
     def test_the_driver_stands_under_the_landed_interface(self):
-        self.assertIsInstance(GrokBuildDriver(self.store), IngestionDriver)
+        self.assertIsInstance(GrokCliDriver(self.store), IngestionDriver)
 
     def test_adapter_for_polls_a_staged_store(self):
         self._stage_family()
         journal = ListJournal()
-        app = adapter_for("grok-build", root=str(self.store),
+        app = adapter_for("grok-cli", root=str(self.store),
                           journal=journal)
         self.assertIsInstance(app, SurfaceAdapter)
-        self.assertEqual(app.surface, "grok-build")
+        self.assertEqual(app.surface, "grok-cli")
         events = app.poll(T0 + 700)
         # Two headers, the spawn call and its output, the
         # child's two tool calls — every record the read
@@ -58,17 +58,17 @@ class AdapterHalfTests(unittest.TestCase):
         self.assertEqual(len(journal.events), 6)
         for event in events:
             self.assertEqual(event.type, "surface.record")
-            self.assertEqual(event.ingress, "grok-build")
+            self.assertEqual(event.ingress, "grok-cli")
             self.assertEqual(event.provenance, "observed")
-            self.assertEqual(event.refs["surface"], "grok-build")
+            self.assertEqual(event.refs["surface"], "grok-cli")
         keys = {e.source_key for e in events}
         self.assertEqual(keys, {
-            f"grok-build:{PARENT}:{PARENT}:@0",
-            f"grok-build:{CHILD}:{CHILD}:@0",
-            f"grok-build:{PARENT}:{PARENT}:1",
-            f"grok-build:{PARENT}:{PARENT}:2",
-            f"grok-build:{CHILD}:{CHILD}:1",
-            f"grok-build:{CHILD}:{CHILD}:2",
+            f"grok-cli:{PARENT}:{PARENT}:@0",
+            f"grok-cli:{CHILD}:{CHILD}:@0",
+            f"grok-cli:{PARENT}:{PARENT}:1",
+            f"grok-cli:{PARENT}:{PARENT}:2",
+            f"grok-cli:{CHILD}:{CHILD}:1",
+            f"grok-cli:{CHILD}:{CHILD}:2",
         })
         headers = {e.refs["session"]: e for e in events
                    if e.refs["record_type"] == "session_header"}
@@ -78,7 +78,7 @@ class AdapterHalfTests(unittest.TestCase):
         # ground, and a fresh Adapter over the same store
         # keys the same records identically.
         self.assertEqual(app.poll(T0 + 800), [])
-        fresh = adapter_for("grok-build", root=str(self.store))
+        fresh = adapter_for("grok-cli", root=str(self.store))
         self.assertEqual([e.dedupe_key for e in fresh.poll(T0 + 700)],
                          [e.dedupe_key for e in events])
 
@@ -89,7 +89,7 @@ class AdapterHalfTests(unittest.TestCase):
         # from it carries the record's identity alone — no
         # item body rides it.
         self._stage_family(completed=T0 + 600)
-        app = adapter_for("grok-build", root=str(self.store))
+        app = adapter_for("grok-cli", root=str(self.store))
         events = app.poll(T0 + 700)
         handoffs = [e for e in events
                     if e.refs["item_type"] == "message"]

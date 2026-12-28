@@ -58,7 +58,7 @@ class DomainServeWrites:
             return self._writer.trigger_firing(name, "refused", detail)
 
     def route_event(self, event: dict) -> tuple[list[str], list[str]]:
-        """One token publication, routed to its domain
+        """One surface publication, routed to its domain
         writer. Returns ``(writes, unmapped)`` — the writes
         performed, and the types that stand with no domain
         home (named in the class docstring)."""
@@ -126,7 +126,7 @@ class DomainServeWrites:
             return [], [etype]
 
     def write_observations(self, items: list[dict], *,
-                           default_desk: str = "") -> dict:
+                           default_desk: str = "", surface: str = "") -> dict:
         """Validate and land one or more surface observations
         through DomainSurfaceSink (stamping workers.alive and
         last_seen idempotently on source_key)."""
@@ -136,7 +136,7 @@ class DomainServeWrites:
         if not isinstance(items, list) or not items:
             raise ValueError("observations must be a non-empty list")
         events = [
-            normalize_observation(item, default_desk=default_desk)
+            normalize_observation(item, default_desk=default_desk, surface=surface)
             for item in items
         ]
         accepted = 0

@@ -7,7 +7,7 @@ A desk stands on the board by being in the chain — there is
 no enrolment or provisioning step for it to miss. Each door
 into the domain layer guarantees a desk name for the worker
 activity it carries: the endpoint stamps a worker event
-that names no desk with its publisher's own agent name;
+that names no desk with its surface's configured desk;
 the runtime's observed path reads a worker's desk from its
 lineage root, where a deployment's declared map names it
 where it speaks and the lineage's own presence key — its

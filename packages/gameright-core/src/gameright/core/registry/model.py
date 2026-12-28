@@ -58,9 +58,7 @@ class Command:
     read-only posture's Entry for an acting command. Both default
     to undeclared, and undeclared counts as writing at every
     door. ``whole_body`` marks the whole-body serving form both
-    dispatchers honour (issue #2126). ``coverage_reason`` is the
-    named reason the command-coverage map carries for a command
-    no suite references (issue #2207).
+    dispatchers honour (issue #2126).
     """
 
     name: str
@@ -71,7 +69,6 @@ class Command:
     access: object = None  # "read" | "write" | predicate(arguments) -> bool
     posture: Entry | None = None
     whole_body: bool = False
-    coverage_reason: str = ""
 
     @property
     def id(self) -> str:

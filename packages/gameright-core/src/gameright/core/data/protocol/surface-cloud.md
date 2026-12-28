@@ -3,7 +3,7 @@
 Status: settled
 Read when: running as a surface hosted away from the house's machines — no local store to read, no database reach of its own
 
-Surfaces are classified by shape, never by product (GR #2286). The Cloud shape: the surface runs on hosted infrastructure away from the house's machines. It holds no local store the Monitor can read and no connection to the layer's database, so its records move by the remote form and its wake arrives in the forms below. Standing instances in this house: Grok Bot; Grok Build Cloud (Grok Build's cloud agent, GR #2287).
+Surfaces are classified by shape, never by product (GR #2286). The Cloud shape: the surface runs on hosted infrastructure away from the house's machines. It holds no local store the Monitor can read and no connection to the layer's database, so its records move by the remote form and its wake arrives in the forms below. Standing instances in this house: Grok Bot; Grok Build (GR #2287).
 
 The agent implements the requested work. {{owner}} owns design and scope.
 Inside a settled design an agent decides freely; anything unsettled is asked first and waits for the answer.

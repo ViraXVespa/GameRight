@@ -27,7 +27,7 @@ class RouteDriftTests(unittest.TestCase, RouteDrift_part2):
         path.write_text(text.replace(old, new), encoding="utf-8")
 
     def test_clean_laid_down_tree_is_current(self):
-        self._lay_down(routes=["local", "cloud"], agents=["grok-build"])
+        self._lay_down(routes=["local", "cloud"], agents=["grok-cli"])
         found = check_route_drift(self.root)
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["routes"], 2)
@@ -37,7 +37,7 @@ class RouteDriftTests(unittest.TestCase, RouteDrift_part2):
         self.assertEqual(found.fields["leftover"], 0)
         # Six surfaces: the AGENTS.md section, two route files,
         # the setup doc, the frame, the charter — plus the
-        # grok-build profile's placed skills (issue #947):
+        # grok-cli profile's placed skills (issue #947):
         # every bundled skill serves its local route, so one
         # placement per bundled skill stands current too.
         from gameright.core.skills import load_skills
@@ -49,7 +49,7 @@ class RouteDriftTests(unittest.TestCase, RouteDrift_part2):
         self.assertIn(".grok/config.toml", named)
 
     def test_check_via_the_cli_writes_nothing(self):
-        self._lay_down(routes=["local"], agents=["grok-build"])
+        self._lay_down(routes=["local"], agents=["grok-cli"])
         before = snapshot(self.root)
         code, lines = run_cli(
             ["setup", "starter", "--check", "--root", str(self.root)]
@@ -109,7 +109,7 @@ class RouteDriftTests(unittest.TestCase, RouteDrift_part2):
     def test_filled_owner_section_stays_current(self):
         # The frame's owner section is the project's to fill:
         # a body written there is not drift.
-        self._lay_down(routes=["local"], agents=["grok-build"])
+        self._lay_down(routes=["local"], agents=["grok-cli"])
         frame = self.root / ".grok/config.toml"
         text = frame.read_text(encoding="utf-8")
         head, _marker, _tail = text.partition(
@@ -129,7 +129,7 @@ class RouteDriftTests(unittest.TestCase, RouteDrift_part2):
         # form (a Windows editor's default) changes no facts,
         # so the head reads current in either line-ending form
         # (issue #946's W1 witness).
-        self._lay_down(routes=["local"], agents=["grok-build"])
+        self._lay_down(routes=["local"], agents=["grok-cli"])
         frame = self.root / ".grok/config.toml"
         standing = frame.read_bytes()
         frame.write_bytes(standing.replace(b"\n", b"\r\n"))
@@ -137,7 +137,7 @@ class RouteDriftTests(unittest.TestCase, RouteDrift_part2):
         self.assertEqual(found.status, "PASS", found.lines)
 
     def test_edited_facts_head_is_drift(self):
-        self._lay_down(routes=["local"], agents=["grok-build"])
+        self._lay_down(routes=["local"], agents=["grok-cli"])
         self._edit(
             ".grok/config.toml",
             "What this file is: Grok's project config",
@@ -149,7 +149,7 @@ class RouteDriftTests(unittest.TestCase, RouteDrift_part2):
         self.assertIn("facts head differs", "\n".join(found.lines))
 
     def test_frame_without_its_marker_is_drift(self):
-        self._lay_down(routes=["local"], agents=["grok-build"])
+        self._lay_down(routes=["local"], agents=["grok-cli"])
         frame = self.root / ".grok/config.toml"
         frame.write_text(
             "# The owner's own config now; the frame is gone.\n",
@@ -161,7 +161,7 @@ class RouteDriftTests(unittest.TestCase, RouteDrift_part2):
         self.assertIn("no owner-section marker", "\n".join(found.lines))
 
     def test_deleted_rendered_file_is_missing(self):
-        self._lay_down(routes=["local", "cloud"], agents=["grok-build"])
+        self._lay_down(routes=["local", "cloud"], agents=["grok-cli"])
         (self.root / "documentation/protocol/route-local.md").unlink()
         found = check_route_drift(self.root)
         self.assertEqual(found.status, "FAIL", found.lines)

@@ -86,6 +86,8 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
 
     CHANNELS = (DOMAIN,)
 
+    CONNECTION_NAME = "consumer-reconciler"
+
     def _note(self, table, row_id, key):
         self.db.execute(
             "SELECT pg_notify(%s, %s)",
@@ -129,6 +131,21 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
         "systemic-red",
         "seat-held",
         "deployment-cycle-stale",
+        # GR #2345: the cycle that completes and
+        # fails in place refreshes the completion
+        # the stale species ages, so its run is
+        # invisible to that watcher; the failing
+        # species pictures it past its bound, and
+        # its consumer is main on the stale
+        # species' reasoning — the run is the proof
+        # the next cycle is not the cure.
+        "deployment-cycle-failing",
+        # GR #1692: a connection pile cannot cure
+        # itself, so its consumer is main, by wake,
+        # once per standing instance — the cycle
+        # branch's reasoning, on the bound branch's
+        # pictures.
+        "consumer-connection-bound",
     )
 
 

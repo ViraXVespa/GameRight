@@ -51,11 +51,11 @@ class _Http:
     """Small HTTP hands for the composed classes, over a
     base URL (the composed serves bind a real port)."""
 
-    def __init__(self, base: str, token: str | None = None):
+    def __init__(self, base: str, signed: dict | None = None):
         import json
 
         self._base = base
-        self._token = token
+        self._signed = signed
         self._json = json
 
     def call(self, method, path, body=None):
@@ -67,8 +67,8 @@ class _Http:
         if body is not None:
             data = self._json.dumps(body).encode("utf-8")
             headers["Content-Type"] = "application/json"
-        if self._token:
-            headers["Authorization"] = f"Bearer {self._token}"
+        if self._signed:
+            headers.update(self._signed)
         request = urllib.request.Request(
             self._base + path, data=data, headers=headers,
             method=method)

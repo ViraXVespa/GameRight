@@ -25,7 +25,6 @@ def _register_gates(registry: Registry) -> None:
                 godot_arg,
             ),
             access="read",
-            coverage_reason="gameright-godot's test_gates_*.py files drive gd_load directly — good, broken, all-files, and changed cases (test_gd_load_good_and_broken, test_gd_load_all_and_changed). gd_load_cmd adapts argv to gd_load.",
         )
     )
 
@@ -99,6 +98,5 @@ def _register_gates(registry: Registry) -> None:
                 godot_arg,
             ),
             access="read",
-            coverage_reason="gameright-godot's test_gates_*.py files drive build_gate directly, including the relative-root case (test_build_relative_root_passes). build_cmd adapts argv to build_gate.",
         )
     )

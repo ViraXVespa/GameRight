@@ -12,7 +12,7 @@ form, stated in its per-agent setup (the deployment's own
 declarations, in ``deployment.json``):
 
     "ingress_modes": {
-      "grok": {"mode": "reported-only", "desk": "Grok",
+      "grok-bot": {"mode": "reported-only", "desk": "Grok Bot",
                "declaration": "no readable substrate; reported
                path plus GitHub observed", "stall_after": 1800}
     }
@@ -69,7 +69,7 @@ DEFAULT_STALL_AFTER = 1800.0
 @dataclass
 class IngressMode:
     """One agent's declared ingress mode, as its per-agent
-    setup states it: the agent (its token's name, the name
+    setup states it: the agent (its surface name, the name
     the endpoint stamps as its ingress), the desk its
     workers stand under, the mode, the declaration's text,
     and its stall timer."""

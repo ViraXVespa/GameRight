@@ -82,7 +82,8 @@ def derive_emission(record, now: float, adapter: "RuntimeAdapter | None" = None)
                         "act_blocked": record.get("act_blocked"),
                         "tree": record.get("tree")}
             else:
-                flag = {"clearance": record.get("clearance")}
+                flag = {"clearance": record.get("clearance"),
+                        "owner_word": record.get("owner_word")}
             return record.get("desk", ""), _derive_flag(
                 adapter, worker, kind, flag,
                 record.get("emitted_at"), now)

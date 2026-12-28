@@ -35,7 +35,7 @@ their factory in ``DRIVER_FACTORIES`` — never by forking
 this app (the card's acceptance, in executable form).
 
 The first driver set is Muse's (``musedriver``); the
-Grok Build set (``grokdriver``, GR #1749) stands
+Grok CLI set (``grokdriver``, GR #1749) stands
 registered beside it, carrying the ingestion half. The
 Monitor's ingestion logic (GR #1724) builds on the
 ingestion driver's shape; the Realizer's response machinery

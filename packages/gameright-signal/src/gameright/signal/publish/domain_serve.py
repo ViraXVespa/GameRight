@@ -5,6 +5,12 @@ from .domain_serve_reads import DomainServeReads
 from .domain_serve_health import DomainServeHealth
 
 
+#: The read bound's statement (GR #1642), set on a
+#: bounded connection at its opening: thirty seconds,
+#: the weighed value stated at ``DomainServe._connect``.
+_READ_BOUND = "SET statement_timeout = '30s'"
+
+
 class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth):
     """The serve's standing on the settled domain layer
     (GR #1769 — the cutover build of the GR #1763 series).
@@ -18,7 +24,7 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth):
     :func:`serve_domain`): the GitHub webhook intake writes
     through ``domainwrite``'s webhook writer (a push
     delivery's design documents enriched by the intake's
-    own read before the write, GR #1883), the token
+    own read before the write, GR #1883), the surface
     publications route to the domain writers by type,
     ``/state`` answers ``domainread``'s prepared document,
     ``/pr-verdict`` composes from the read layer, and the
@@ -53,9 +59,12 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth):
     Writes serialize on one connection under a lock — the
     domain writers are transactional and short, and the
     serve's correctness never rested on write parallelism.
-    Reads take their own short-lived connections. The
-    presentation refresher stands on its own connection,
-    in the read layer's own form.
+    Reads take their own short-lived connections, each
+    carrying the read bound (GR #1642: a statement past
+    the bound is cancelled by the store and refused
+    named, never a hung door). The presentation
+    refresher stands on its own connection, in the read
+    layer's own form.
     """
 
     def __init__(self, dsn: str):
@@ -66,12 +75,58 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth):
         self._psycopg = psycopg
         self._dsn = dsn
         self._write_lock = threading.Lock()
-        self._write_db = psycopg.connect(dsn)
+        # The serve's connections carry their names
+        # from their birth (GR #1692): the standing
+        # write connection as serve-write, each
+        # per-act read connection as serve-read —
+        # the read layer's bound branch reads the
+        # names off the server's own activity.
+        self._write_db = psycopg.connect(
+            dsn, application_name="serve-write")
         self._writer = DomainWriter(self._write_db)
         self._refresher_thread: threading.Thread | None = None
 
-    def _connect(self):
-        return self._psycopg.connect(self._dsn)
+    def _connect(self, *, bound: bool = True):
+        """One short-lived connection off the serve's
+        DSN — the seam every read the serve answers
+        takes (the reads, the health probe, the sample
+        and acknowledgement acts riding them).
+
+        The read bound (GR #1642, the door-silence
+        cure): a bounded connection carries
+        ``statement_timeout`` set at its opening, in
+        the house's standing form (the read layer's
+        apply sets its ``lock_timeout`` the same way).
+        A statement that runs past the bound — a
+        pathological view, a composition stuck at a
+        busy head — is cancelled by the store, and the
+        cancellation surfaces through the routes'
+        standing named refusal (GR #2142): the reader
+        is answered inside the bound, and no reader's
+        connection is held without limit while the
+        door's other paths answer on. The bound is
+        weighed at thirty seconds: the prepared read
+        measures milliseconds at standing scale and
+        the verdict composition seconds at most, so a
+        statement past the bound is a defect to name,
+        not a wait to extend.
+
+        The refresher's ear is the one unbounded
+        caller (``bound=False``): its poll is a driver
+        wait, not a statement, and the composition it
+        drives is bounded by its own cycle forms.
+
+        Every connection this seam makes carries the
+        serve-read name from its birth (GR #1692):
+        the read layer's bound branch reads the
+        name off the server's own activity, the
+        refresher's stand renaming its own to
+        serve-refresh."""
+        db = self._psycopg.connect(
+            self._dsn, application_name="serve-read")
+        if bound:
+            db.execute(_READ_BOUND)
+        return db
 
     # -- writes ------------------------------------------------------
 

@@ -24,7 +24,18 @@ escalates to main past the standing hour in the
 tiers stated below.
 **Corrected by the
 pass**, no wake — the machinery is the response:
-unclosed-end (the fifth correction, GR #1951) and
+unclosed-end (the fifth correction, GR #1951 —
+its condition carries two evidence legs: the
+observed end, the Monitor's stamp on the row; and
+the board's close, GR #2298 — the seat's current
+engagement's item standing closed on the board,
+the close and the seat's row both a full hour
+standing, no flag stop holding the seat and no
+later engagement open, the leg the journal
+generation's derivation (GR #1419) keyed on and
+the domain form restores, the Monitor's stamp
+being unable to observe a foreground seat at any
+lifetime (GR #2285)) and
 the finished forms of stale-claim, orphaned-job,
 stranded-worktree, stranded-resource (GR #1822's
 four; the set is closed on the finished forms,
@@ -45,6 +56,16 @@ wakes' own consumers (GR #2134: firing it would
 write a wake about a wake, itself undisposed in the
 same table; the branch names the unclaimed past
 their hour so the claim can be taken by reading);
+stranded-take — the desk by reading (GR #2326: a
+desk_queue take standing past the hour with no
+finish — the course's claim in the queue's own
+table, in the silence family's terms: the picture
+names a take standing past its bound, not a
+session ended, no store the layer reads stating
+one; the take path derives no worker row for the
+pass to fire on, and a take is not a seat stop to
+escalate — its cure is the desk's own acts, the
+finish or the hold the same card lands);
 schema-unadopted — the desk by reading (GR #2048:
 the schema's standing record carrying a fingerprint
 the deployed code does not carry, a schema

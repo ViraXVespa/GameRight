@@ -95,16 +95,20 @@ class RevivalConsumerPostgresTests(unittest.TestCase):
 
     # -- seeding --
 
-    def _stop(self, *, cleared=True, clearance="author-word"):
+    def _stop(self, *, cleared=True, clearance="author-word",
+              owner_word=None):
         stop = self.db.execute(
             "INSERT INTO flag_stops (worker_id, species, act,"
-            " tree, stopped_at, cleared_at, clearance) VALUES"
+            " tree, stopped_at, cleared_at, clearance,"
+            " owner_word) VALUES"
             " (%s, 'approval', 'the push', 'seat/held-tree',"
             " now() - interval '2 hours',"
             " CASE WHEN %s THEN now() - interval '1 hour'"
             " END,"
+            " CASE WHEN %s THEN %s END,"
             " CASE WHEN %s THEN %s END) RETURNING id",
-            (self.seat, cleared, cleared, clearance),
+            (self.seat, cleared, cleared, clearance,
+             cleared, owner_word),
         ).fetchone()[0]
         self.db.commit()
         return stop
@@ -130,6 +134,12 @@ class RevivalConsumerPostgresTests(unittest.TestCase):
     # -- specimens --
 
     def test_a_cleared_hold_derives_its_candidate(self):
+        # The seeded row stands stamped in the retired
+        # value (the _stop default): a standing row is
+        # evidence, and the derivation reads it under
+        # the clearance's current form (GR #2277) — no
+        # form presented, the fact the value carried
+        # presented as the given-word record.
         stop = self._stop()
         result = self._cycle()
         self.assertEqual(len(result.derived), 1)
@@ -139,18 +149,36 @@ class RevivalConsumerPostgresTests(unittest.TestCase):
         self.assertEqual(worker_id, self.seat)
         self.assertIsNone(disposition)
         self.assertIn("gr-held-seat", subject)
-        self.assertIn("author-word", subject)
+        self.assertIn("the owner's word given", subject)
+        self.assertNotIn("author-word", subject)
         # The hold's whole record rides the refs.
         self.assertEqual(refs["flag_stop_id"], stop)
         self.assertEqual(refs["species"], "approval")
         self.assertEqual(refs["act"], "the push")
         self.assertEqual(refs["tree"], "seat/held-tree")
-        self.assertEqual(refs["clearance"], "author-word")
+        self.assertEqual(refs["clearance"], "")
+        self.assertEqual(refs["owner_word"], "given")
         self.assertTrue(refs["stopped_at"])
         self.assertTrue(refs["cleared_at"])
         # Routed to the owning desk by the standing
         # derivation, no amendment.
         self.assertEqual(self._consumer_of(wake_id), "GameRight")
+
+    def test_a_hold_cleared_in_the_new_form_derives_whole(self):
+        # GR #2277's form as written since the cure: the
+        # form and the given-word record ride the row
+        # as separate facts, and the candidate carries
+        # both — the form in its place, the record as
+        # the authority the clearance answers to.
+        self._stop(clearance="re-seat", owner_word="given")
+        result = self._cycle()
+        self.assertEqual(len(result.derived), 1)
+        _wake_id, subject, _worker_id, refs, _disp = (
+            self._candidates()[0])
+        self.assertIn(
+            "(re-seat; the owner's word given)", subject)
+        self.assertEqual(refs["clearance"], "re-seat")
+        self.assertEqual(refs["owner_word"], "given")
 
     def test_a_second_cycle_writes_no_second_candidate(self):
         self._stop()

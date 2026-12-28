@@ -16,6 +16,30 @@ def _working_form(entry: Entry) -> Entry:
     return replace(entry, name=f"next-{entry.slug}.md", label=None)
 
 
+def _landing_subjects(cs: ChangeSet) -> list[Entry]:
+    """Every subject the merge act would number on the change's
+    landing tree, each once, in filename order: the base pool's
+    standing working entries and the change's own added entries
+    in working form, keyed by working name. A standing entry
+    the act renamed stands in the change set under its numbered
+    name, and its working form is the base subject itself, not
+    a second subject — the act numbers each standing working
+    entry once, so a recomputation that lists it twice chains
+    a phantom step off the duplicate and judges every later
+    subject against a count one too high (GR #2325, priced on
+    the specimen's own arrangement: the pool entry's slug
+    sorting before the change's own)."""
+    by_name: dict[str, Entry] = {}
+    for entry in cs.base_pending:
+        if entry.unlabelled:
+            by_name[entry.name] = entry
+    for entry in cs.touched:
+        if entry.name in cs.added_names:
+            working = _working_form(entry)
+            by_name.setdefault(working.name, working)
+    return [by_name[name] for name in sorted(by_name)]
+
+
 def _landing_head_problems(
     cs: ChangeSet, entry: Entry
 ) -> list[str] | None:
@@ -35,9 +59,8 @@ def _landing_head_problems(
     assignment's own standard, a recomputation: the landing
     planner (``plan_landing``, the merge act's own derivation)
     re-runs over the base chain as gathered, with every subject
-    the act would number on that tree — the base pool's standing
-    working entries and the change's own added entries, each in
-    its working form, in filename order — and the step it
+    the act would number on that tree (``_landing_subjects`` —
+    each working entry once, in filename order) — and the step it
     computes for this entry is the assignment the entry must
     carry. The step naming the entry's carried name exactly
     judges the label lawful, and nothing stands on the verdict
@@ -63,16 +86,9 @@ def _landing_head_problems(
     from ..changelogland import plan_landing
 
     own = _working_form(entry)
-    subjects = [e for e in cs.base_pending if e.unlabelled]
-    subjects += [
-        _working_form(e)
-        for e in cs.touched
-        if e.name in cs.added_names
-    ]
-    subjects.sort(key=lambda e: e.name)
     plan = plan_landing(
-        cs.base, cs.base_pending, subjects, mode="weekly",
-        epoch=cs.epoch, today=cs.today,
+        cs.base, cs.base_pending, _landing_subjects(cs),
+        mode="weekly", epoch=cs.epoch, today=cs.today,
     )
     problems = [
         p for p in plan.problems if p.startswith(f"{own.name}:")
@@ -99,3 +115,4 @@ def _landing_head_problems(
         "verified here by recomputation, never a hand-carried "
         "number"
     ]
+

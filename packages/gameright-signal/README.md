@@ -89,11 +89,9 @@ gameright signal setup --root <deployment-dir> \
 
 This writes the journal (`journal.db`, SQLite — or Postgres,
 where `--journal-backend postgres` declares it; see the Postgres
-backend section below), the token file
-(`tokens.json`, hashes only, mode 0600), the command inbox and
+backend section below), the command inbox and
 `deployment.json` (repos watched, endpoint host/port, webhook
-secret); prints the one publish token **once** — store it where
-its readers read it — and proves the stand-up against itself:
+secret), and proves the stand-up against itself:
 a `deployment.started` event appended, read back, chain verified.
 `deployment.json` also carries the deployment's own declarations:
 `display_tz` (the timezone signal times render in — UTC until a
@@ -112,35 +110,46 @@ manager or shell job control, and stop it by ending the process).
 Host and port come from `deployment.json`. Check it is up:
 `GET /health` → `{"events": N, "chain_ok": true,
 "chain_verified_through": N, "chain_verified_at": <epoch>,
-"chain_first_bad_seq": null}` (no token needed). The chain's
+"chain_first_bad_seq": null}` (no credential needed). The chain's
 standing is the incremental frontier's (GR #1346): the answer
 states how far the audit has re-verified, and a store that
 cannot answer its count answers 503 instead.
 
-**3. Publish movement.** From the CLI, which builds the full
-envelope for you:
+**3. Enrol a surface and publish movement.** Configure the
+one `gameright-signal` GitHub App on the host, sign the surface
+in on its machine, and enrol the verifier hash its setup prints:
+
+```
+gameright signal surface app --deployment <deployment-dir> \
+    --client-id <id> --owner <GitHub login>
+gameright signal surface-setup --surface <surface> \
+    --serve-url http://<host>:<port> --client-id <id>
+gameright signal surface enroll --deployment <deployment-dir> \
+    --surface <surface> --verifier-hash <hash>
+```
+
+Then publish from the CLI, which builds the full envelope for you:
 
 ```
 gameright signal publish <type> --summary "..." \
-    --url http://<host>:<port> --token <the deployment's publish token> \
-    [--repo owner/repo] [--refs k=v ...]
+    --surface <surface> [--repo owner/repo] [--refs k=v ...]
 ```
 
-Or raw HTTP: `POST /events` with `Authorization: Bearer <token>`
-and a JSON body carrying at least `{"type": ..., "source_key":
+Or raw HTTP: `POST /events` with `Authorization: Bearer <credential>`,
+`X-GameRight-Surface: <surface>`, `X-GameRight-Verifier: <verifier>` and a JSON body carrying at least `{"type": ..., "source_key":
 ...}`. `source_key` is the event's dedupe identity (the dedupe
 key is `type|source_key`) — one stable key per source record.
 Optional fields: `occurred_at` (epoch seconds; default: server
 time), `provenance` (default: `reported`), `summary`, `repo`,
 `refs`, `source_hash`. The server stamps `ingress` from the
-token. Surfaces share it and name themselves with `--desk` and `--worker`.
+verified surface.
 
 **4. Read it back.** The domain serve's state answer:
 `GET /state?initial=1` on the deployment's endpoint — the
 record the page reads, seen whole. (The journal form's read
 command stood here in that generation; the journal read path
-is retired, GR #2212.) `gameright signal token issue`
-refuses: one token per deployment (`list` / `revoke` remain).
+is retired, GR #2212.) `gameright signal surface list` and
+`revoke` manage the enrolled surfaces.
 
 **5. Webhooks — only for live GitHub intake.** Register a webhook
 on each watched repo: payload URL = your endpoint's
@@ -174,20 +183,16 @@ journal read path, GR #2212; the JSONL store class shipped for
 deployments that wanted a text file and accepted its append
 curve).
 
-**Publish-endpoint authentication: one bearer token per
-deployment.** `gameright signal setup` issues the deployment's
-one publish token, stored only as a SHA-256 hash in a
-deployment-private file (mode 0600), and verified in constant
-time — measured 1.2 µs per verification, noise against any
-network hop. The serve stamps the event's `ingress` from the
-token it accepted; surfaces share that bearer and name
-themselves with `--desk` and `--worker`. The scheme is
-transport-agnostic by design: the house deployment reaches
-the endpoint through a Tailscale Funnel (the route the plan
-names sufficient); a hosted deployment fronts the same
-endpoint its own way. The token command's issue path refuses
-— one token per deployment — and `list` / `revoke` stand
-against the table.
+**Publish-endpoint authentication: one GitHub App and a
+verifier per surface (GR #2322).** The `gameright-signal` App
+attests the owner. Each surface's identity is its row in the
+layer's `surfaces` table, and a per-surface verifier, held on
+the surface's host and enrolled as a hash, proves which surface
+is calling. Grok Build uses its platform's OIDC identity token.
+The serve stamps the event's `ingress` from the verified
+surface. The scheme is transport-agnostic: the house deployment
+reaches the endpoint through a Tailscale Funnel. See
+`design/signal-surface-auth.md`.
 
 **Confirming measurement (GR #969, Tranche 3)** — the settlement
 re-measured with the adapters' real event shapes (envelopes of
@@ -231,7 +236,8 @@ settlement record on #952):
   `append` now re-reads the chain head inside an IMMEDIATE
   write transaction, and both stores carry the interleave
   witness.
-- **The authentication confirms as built and as attacked.**
+- **The authentication confirmed as built and as attacked**
+  (the retired bearer scheme, replaced by GR #2322).
   Every stated attack case landed on its expected outcome:
   no token, a wrong token, a revoked token (revocation takes
   effect on endpoint reload — the endpoint loads its token

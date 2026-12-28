@@ -24,7 +24,7 @@ Every change set falls to a class by what it can break, and the class names its 
 
 ## The always-run root suite
 
-The root suite is the tree's guard layer — the package guards, the command-coverage map, the metapackage records — and the only judge of the no-tests fixture classes: the benchmark runner's code, the sample project, the fit readers of the docs and showcase surfaces. Its verdict depends on the tree as a whole, so the PR selection unions it into every selection that runs. It is the design's standing tax, named here and priced in the budgets — an exception stated in the open, not an accident of the union.
+The root suite is the tree's guard layer — the package guards, the metapackage records — and the only judge of the no-tests fixture classes: the benchmark runner's code, the sample project, the fit readers of the docs and showcase surfaces. Its verdict depends on the tree as a whole, so the PR selection unions it into every selection that runs. It is the design's standing tax, named here and priced in the budgets — an exception stated in the open, not an accident of the union.
 
 ## The safe default, and its price
 

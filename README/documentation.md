@@ -12,7 +12,7 @@
   scratch.
 - The GameRight MCP server — the same registry served over
   stdio by `gameright doc mcp`, read-only unless `--write`;
-  `.grok/config.toml` attaches it for Grok Build. Registering
+  `.grok/config.toml` attaches it for Grok CLI. Registering
   it is [docs/mcp.md](../docs/mcp.md).
 - [CHANGELOG.md](https://github.com/ViraXVespa/GameRight/blob/main/CHANGELOG.md) — the release record;
   [changelog/README.md](https://github.com/ViraXVespa/GameRight/blob/main/changelog/README.md) specifies the
