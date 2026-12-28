@@ -54,7 +54,11 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     later landing of each of a set of doubled counts to the
     week's next free count, under a Corrections entry naming the
     collisions — judged on its own claim, beside the re-form
-    (see ``_weekly_targeted_renumber_verdict``). A release change set deletes pending entries and
+    (see ``_weekly_targeted_renumber_verdict``). A standing-label
+    correction is the one rename the standing judge itself
+    prescribes — a labelled or sequential entry renamed to the
+    step the chain makes it, the rename its whole content (see
+    ``_standing_correction_renames``). A release change set deletes pending entries and
     changes CHANGELOG.md; it may leave pending only entries labelled
     for a later version — the labelled next pool (issue #152; a
     restart, which redraws the version line, still consumes the whole

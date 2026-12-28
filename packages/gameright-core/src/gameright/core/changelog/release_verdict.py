@@ -22,6 +22,7 @@ from ..changelogpool import (
 from .changeset import ChangeSet, Verdict
 from .assignment import _pool_assignment_verdict
 from .pooledcorrection import _pooled_correction_verdict
+from .standingcorrection import _standing_correction_renames
 from .weeklyreform import _weekly_reform_verdict
 from .weeklyrenumber import _weekly_targeted_renumber_verdict
 from .release_scope import _release_pending_scope
@@ -141,16 +142,20 @@ def _removed_renames(cs: ChangeSet, problems: list[str]):
         added = [e for e in cs.touched if e.name in cs.added_names]
         found = labelled_slug_renames(cs.removed, added)
         if found is None:
-            # The pool correction claim (GR #2328) stands
-            # behind every standing claim, on sets that reach
-            # here — sets no standing verdict claims: it
-            # renames the pooled standing entries the
-            # derivation had not computed. It stands down on
-            # any set outside its outline, and the invalid
-            # verdict below keeps every set it always judged.
+            # The two correction claims (GR #2328) stand behind
+            # every standing claim, on sets that reach here —
+            # sets no standing verdict claims: the pool
+            # correction, which renames the pooled standing
+            # entries the derivation had not computed, and the
+            # standing-label correction, the one rename the
+            # standing judge itself prescribes. Each stands
+            # down on any set outside its outline, and the
+            # invalid verdict below keeps every set it always
+            # judged.
             correction = _pooled_correction_verdict(cs)
             if correction is not None:
                 return correction
+            found = _standing_correction_renames(cs)
         if found is None:
             problems.append(
                 "entries were deleted but CHANGELOG.md did not change — "
