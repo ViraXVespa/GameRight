@@ -58,7 +58,8 @@ class ProcessTableTests(unittest.TestCase):
 
     def test_no_table_anywhere_reads_none(self):
         with mock.patch.object(retirewatch.os.path, "isdir",
-                               return_value=False):
+                               return_value=False), \
+                mock.patch.object(retirewatch, "_native_rows", return_value=None):
             self.assertIsNone(retirewatch.read_process_table())
 
 

@@ -54,7 +54,6 @@ cases:
   process-table:
     covers: [sweep]
     why: "retirement verification reads this platform's process table"
-    known: ["macos=ViraXVespa/GameRight#2367", "windows=ViraXVespa/GameRight#2367"]
     tests: [tests/platform_checks.py::ProcessTable]
   heavy-queue-stamp:
     covers: [root-suite]
@@ -145,7 +144,6 @@ cases:
   retirement:
     covers: [sweep]
     why: "retirement verification and its act judge worktrees"
-    known: ["macos=ViraXVespa/GameRight#2367", "windows=ViraXVespa/GameRight#2367", "windows=ViraXVespa/GameRight#2377"]
     tests:
       - packages/gameright-core/tests/test_sweepretire_1.py
       - packages/gameright-core/tests/test_sweepretire_2.py
