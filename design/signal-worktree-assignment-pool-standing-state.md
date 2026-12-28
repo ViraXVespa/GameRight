@@ -5,11 +5,11 @@ Read when: signal — the worktree queue: the landed first slices and the standi
 
 ## Standing state: the landed first slices
 
-What stands landed is the design's first three
+What stands landed is the design's first four
 slices: the assignment pool (GR #2246), the slot
 form (GR #2361, slice 1 of the course on GR
-#2361's card), and the phase choreography
-(slice 2). Per repo, the pool's standing dirs
+#2361's card), the phase choreography
+(slice 2), and the protocol cutting (slice 3). Per repo, the pool's standing dirs
 are the surface's seat slots
 (`worktrees/<repo>/slot-<n>`), their count the
 repo's configured seat arrangement (`RepoPool`'s
@@ -87,26 +87,68 @@ turn beside its reap and fill: a taken row
 standing at a boundary (its Job open, `ready` and
 `in_use` both 0) is verified standing on its
 branch and stood `ready` again through the write
-side. The turn touches no taken tree's contents —
-the job's branch carries its work across its
-phases; what the prep puts in the tree is the
-cutting and session slices' content, landing in
-this turn's form — and a tree that does not stand
-is left to the stranded class. The worker acts
-stand on the pool command (`signal worktrees
-enter | advance | exit`, naming the course), and
-the list read carries a taken row's flags.
+side. The turn's own content is the protocol
+cutting, landed as slice 3 in this turn's form
+(the account below); what else the prep puts in
+the tree — the session documents — is slice 4's
+content, landing in this turn's form — and a tree
+that does not stand is left to the stranded class.
+The worker acts stand on the pool command
+(`signal worktrees enter | advance | exit`, naming
+the course), and the list read carries a taken
+row's flags.
+
+The protocol cutting stands on the taken row
+(slice 3): the row carries the job's declared
+`role` — the role its standing phase runs under.
+The dispatch declares the first phase's role in
+the course's configuration (`signal emit started
+--role`, beside `--course`), the binding writes it
+on the row in the take's own transaction, and the
+take stands the first phase's cut in the bound
+tree. At a boundary, the terminating worker's exit
+states the role the next phase runs under where it
+runs under another (`signal worktrees exit
+--role`), written on the row in the exit's act;
+unstated, the standing role carries. The cycle's
+prep turn performs the swap: where a role stands,
+the turn derives the role's set from the tree's own
+corpus — `design/routes.yaml`'s `worktree_roles`
+table, read through the house's routes reader —
+verifies every named file stands in the tree, and
+assembles the cut in the tree's `protocol-cut/`
+dir: a copy of exactly the set's files at their
+repo-relative paths, headed by the queue's own
+record (`cut.md`: the role, the phase, the files),
+the previous phase's set replaced whole. No tracked
+file is touched: the corpus stands whole in the
+tree for the gates the worker runs, the worker's
+branch carries none of the cut, and the release's
+reset act removes the dir whole, so the slot
+returns with nothing of the job left in it. A role
+the tree's corpus does not declare, or a set naming
+a file the tree does not carry, refuses the take
+that declares it (the set verified before the
+binding stands, on both take paths) and refuses
+the row's prep at a boundary — `ready` stands 0,
+no partial cut stands, and the cycle's line names
+the refusal. A row with no role declared is never
+cut: the cut follows a declaration. The assignment
+draw writes no role — it takes a prepped row,
+whose role stands empty as stock's does. The list
+read names a taken row's role where one stands.
 
 The pool stood live at GR #2137's registration
 (2026-12-27); the dispatch binding landed with GR
 #2246, after eight hours of dispatching across
 three desks with the take unbound; the slot form
 landed as the course's first slice under GR
-#2361, the phase choreography as its second. The
-landed slices still carry none of the prep's
-content: no protocol cutting, no session
-preparation, no merge-beneath flag, no routing
-variable — slices 3 to 6, staged on the card. The
+#2361, the phase choreography as its second, and
+the protocol cutting as its third. The landed
+slices still carry none of the rest of the prep's
+content: no session preparation, no merge-beneath
+flag, no routing variable — slices 4 to 6, staged
+on the card. The
 course from these slices to the full form stages
 from the workflow above — the lifecycle's phases
 as its slices — and files against this document;
