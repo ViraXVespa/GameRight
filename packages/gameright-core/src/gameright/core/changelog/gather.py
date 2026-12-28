@@ -24,7 +24,7 @@ from ..changelogpool import (
 )
 from .headings import CHANGELOG_REL, UNRELEASED_REL, _normalize, _read_changelog, changelog_versions, unreleased_bullets
 from .changeset import ChangeSet, _is_entry_path, _own_problem
-from .gitread import _base_pool, _package_version, git_tags
+from .gitread import _base_is_ancestor, _base_pool, _package_version, git_tags
 from .banned import _load_banned_classes
 from .versions import base_from, parse_diff
 from .entrytexts import entry_texts
@@ -123,6 +123,7 @@ def gather_changeset(
     base_names: set[str] = set()
     base_entries: list[Entry] = []
     base_changelog = ""
+    head_contains_base = False
     if base_ref:
         # An unreadable base ref would silently empty the base
         # side (no base entries, no base changelog) and change the
@@ -132,6 +133,9 @@ def gather_changeset(
             root, base_ref
         )
         problems.extend(base_problems)
+        # The landing head's mark (GR #2306), read with the
+        # base side it qualifies.
+        head_contains_base = _base_is_ancestor(root, base_ref)
     else:
         # No base ref: the tree stands in for the base, minus what the
         # diff itself adds (those names cannot "collide" with themselves).
@@ -228,4 +232,5 @@ def gather_changeset(
         today=date.today(),
         base_derived=base_derived,
         base_landing=base_landing,
+        head_contains_base=head_contains_base,
     )
