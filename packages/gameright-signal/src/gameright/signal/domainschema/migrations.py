@@ -73,6 +73,12 @@ _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
     # same form: a stop closes only on a clearance
     # the record holds, so the row carries it.
     "ALTER TABLE flag_stops ADD COLUMN IF NOT EXISTS clearance TEXT",
+    # The failure run's clock (GR #2345), on a
+    # database that already stands, in the same
+    # form: the cycle standings row carries the
+    # moment its standing run of failures began.
+    "ALTER TABLE deployment_cycle_standings"
+    " ADD COLUMN IF NOT EXISTS failed_since TIMESTAMPTZ",
 )
 
 
