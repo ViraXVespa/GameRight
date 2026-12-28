@@ -1,0 +1,5 @@
+file: docs/conventions.md
+read_when: this repo's working conventions
+# jobs: none — one body of standing rules, read whole — work is governed by it, not divided by it.
+jobs: {}
+

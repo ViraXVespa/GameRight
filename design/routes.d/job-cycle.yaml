@@ -1,0 +1,9 @@
+file: docs/job-cycle.md
+read_when: starting, resuming or finishing a piece of work — the Gather–Understand–Implement–Prove flow
+jobs:
+  gather: docs/job-cycle.md
+  understand: docs/job-cycle.md
+  implement: docs/job-cycle.md
+  prove: docs/job-cycle.md
+  finish: docs/job-cycle.md
+  context: docs/job-cycle.md

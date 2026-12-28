@@ -1,0 +1,21 @@
+file: docs/status.md
+read_when: status packets or watched-repo polling
+systems: [status packet, status report, status claims, status receipts, status pr verify, status landing, status board actors, status gates, status cross-checks, status orient, watch, sweep, bot reports]
+jobs:
+  packet: docs/status/the-packet-field-by-field.md
+  report: docs/status/report.md
+  watch: docs/watch/the-shape.md
+  sweep: docs/sweep/the-corpus.md
+  claims: docs/status/claims-check.md
+  claims-grammar-and-states: docs/status/claims-check-grammar-and-states.md
+  claims-per-repo-declarations: docs/status/claims-check-per-repo-declarations.md
+  board-actors: docs/status/issue-sort.md
+  receipts: docs/status/receipts-check.md
+  gates: docs/status/gates-check.md
+  cross-checks: docs/status/active-check.md
+  landing-check: docs/status/landing-check.md
+  orient: docs/status/orient.md
+  pr-verify: docs/status/pr-verify.md
+  pr-verify-file-form: docs/status/pr-verify-file-form.md
+  pr-verify-serve-and-derived-forms: docs/status/pr-verify-serve-and-derived-forms.md
+  bot-status: docs/status/bot-status.md

@@ -1,0 +1,9 @@
+file: docs/media.md
+read_when: clip edits or placeholder sound effects
+systems: [gameright-media, media clips, media audio, media books, media animatic, media review]
+jobs:
+  clips: docs/media/clip-ops.md
+  audio: docs/media/frames-and-audiocheck.md
+  books: docs/media/panel-books-and-sfx.md
+  animatic: docs/media/animatic-and-composite.md
+  review: docs/media/verification-group.md

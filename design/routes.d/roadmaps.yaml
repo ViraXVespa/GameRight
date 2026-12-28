@@ -1,0 +1,9 @@
+file: docs/roadmaps.md
+read_when: the roadmap system as a worker's guide
+jobs:
+  mode: docs/roadmaps/mode.md
+  authoring: docs/roadmaps/everyday-loop.md
+  automation: docs/roadmaps/automated-loop.md
+  stretch: docs/roadmaps/stretch-work-and-deadlines.md
+  recovery: docs/roadmaps/if-the-source-is-lost.md
+  mcp: docs/roadmaps/mcp-path.md

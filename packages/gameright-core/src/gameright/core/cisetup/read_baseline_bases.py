@@ -13,9 +13,52 @@ from ..ciworkflow import (
     surface_command,
     unwired_surfaces,
 )
-from ..found import Found, _git, _missing_root, _root, _subset_scan_problem, _walk, code_roots, file_types, git_stand_down, github_stand_down, parse_routes, read_routes
+from ..found import Found, _git, _missing_root, _root, _subset_holds_entries, _subset_scan_problem, _walk, check_fragments_beside, code_roots, compose_check_fragments, file_types, git_stand_down, github_stand_down, parse_routes, read_routes
 from ..doclayout import tree_path
 from .doc_2 import PROVE_RULES_REL
+
+
+def _ruleset_checks(root: Path) -> tuple[dict, list[str]]:
+    """(checks, problems): the tree's composed per-check
+    entries — the prove ruleset file's 'checks' mapping with
+    the per-check fragments under design/prove_rules.d/
+    composed in (GR #2474), through the found layer's one
+    composition, the same one the prove package's ruleset
+    loader reads. These readers stand below prove in the
+    stack and subset-parse the same file; the fragments are
+    part of that file's declaration now, and a composition
+    problem stands in the returned problems, never dropped:
+    a declaration lost in silence here would read in the
+    generated workflow as a judgement the tree never made —
+    these readers' standing refusal, kept. A tree with
+    neither the file nor fragments declares no checks."""
+    path = tree_path(root, PROVE_RULES_REL)
+    fragments, problem = check_fragments_beside(path)
+    if problem:
+        return {}, [problem]
+    if not path.is_file():
+        if not fragments:
+            return {}, []
+        data, problem = compose_check_fragments({}, fragments)
+        if problem:
+            return {}, [problem]
+        return data["checks"], []
+    try:
+        text = path.read_bytes().decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        return {}, [f"{PROVE_RULES_REL} cannot be read: {exc}"]
+    problem = _subset_scan_problem(text, "prove-rules", lambda line: line[:80])
+    if problem and (not fragments or _subset_holds_entries(text)):
+        return {}, [f"{PROVE_RULES_REL} is not readable prove rules: {problem}"]
+    # An entries-less file with fragments standing is the
+    # fragment form's own shape (GR #2474), as in the ruleset
+    # loader's read: the empty refusal is answered by the
+    # fragments the composition below reads whole.
+    data, problem = compose_check_fragments(parse_routes(text), fragments)
+    if problem:
+        return {}, [problem]
+    checks = data.get("checks")
+    return (checks if isinstance(checks, dict) else {}), []
 
 
 def read_baseline_bases(root: Path) -> tuple[dict[str, str], list[str]]:
@@ -32,21 +75,8 @@ def read_baseline_bases(root: Path) -> tuple[dict[str, str], list[str]]:
     dropped from the generated workflow: a dropped flag
     would read as a wired judgement that is not wired.
     A tree with no ruleset file declares no bases."""
-    path = tree_path(root, PROVE_RULES_REL)
-    if not path.is_file():
-        return {}, []
-    try:
-        text = path.read_bytes().decode("utf-8-sig")
-    except (OSError, UnicodeDecodeError) as exc:
-        return {}, [f"{PROVE_RULES_REL} cannot be read: {exc}"]
-    problem = _subset_scan_problem(text, "prove-rules", lambda line: line[:80])
-    if problem:
-        return {}, [f"{PROVE_RULES_REL} is not readable prove rules: {problem}"]
-    checks = parse_routes(text).get("checks")
-    if not isinstance(checks, dict):
-        return {}, []
+    checks, problems = _ruleset_checks(root)
     bases: dict[str, str] = {}
-    problems: list[str] = []
     for name, spec in checks.items():
         if not isinstance(spec, dict) or "baseline-base" not in spec:
             continue
@@ -77,21 +107,8 @@ def read_change_bases(root: Path) -> tuple[dict[str, str], list[str]]:
     words, never silently dropped from the generated
     workflow. A tree with no ruleset file declares no
     change bases."""
-    path = tree_path(root, PROVE_RULES_REL)
-    if not path.is_file():
-        return {}, []
-    try:
-        text = path.read_bytes().decode("utf-8-sig")
-    except (OSError, UnicodeDecodeError) as exc:
-        return {}, [f"{PROVE_RULES_REL} cannot be read: {exc}"]
-    problem = _subset_scan_problem(text, "prove-rules", lambda line: line[:80])
-    if problem:
-        return {}, [f"{PROVE_RULES_REL} is not readable prove rules: {problem}"]
-    checks = parse_routes(text).get("checks")
-    if not isinstance(checks, dict):
-        return {}, []
+    checks, problems = _ruleset_checks(root)
     bases: dict[str, str] = {}
-    problems: list[str] = []
     for name, spec in checks.items():
         if not isinstance(spec, dict) or "change-base" not in spec:
             continue
@@ -125,21 +142,8 @@ def read_gate_offs(root: Path) -> tuple[frozenset[str], list[str]]:
     generated workflow: a dropped declaration would wire a
     blocking job the tree declared non-blocking. A tree
     with no ruleset file stands no gate down."""
-    path = tree_path(root, PROVE_RULES_REL)
-    if not path.is_file():
-        return frozenset(), []
-    try:
-        text = path.read_bytes().decode("utf-8-sig")
-    except (OSError, UnicodeDecodeError) as exc:
-        return frozenset(), [f"{PROVE_RULES_REL} cannot be read: {exc}"]
-    problem = _subset_scan_problem(text, "prove-rules", lambda line: line[:80])
-    if problem:
-        return frozenset(), [f"{PROVE_RULES_REL} is not readable prove rules: {problem}"]
-    checks = parse_routes(text).get("checks")
-    if not isinstance(checks, dict):
-        return frozenset(), []
+    checks, problems = _ruleset_checks(root)
     offs: set[str] = set()
-    problems: list[str] = []
     for name, spec in checks.items():
         if not isinstance(spec, dict) or "gate" not in spec:
             continue
