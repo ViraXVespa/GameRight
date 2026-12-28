@@ -100,16 +100,53 @@ configuration, never from a name typed as the
 sender; a write naming no sender stands
 sender-less in the crossing's form, and the rows
 written before the sender stood stand sender-less
-as history. **Personas' identity stands open**,
-priced rather than smoothed: personas are not
-surfaces-table rows today, and the course's second
-slice decides, against the registry's standing
-shape vocabulary, between persona rows in a persona
-shape (enrolled by their host surface's
-presentation) and persona-named addresses resolving
-to the host surface; the premise points at the
-former, and the build brief carries the decision's
-ground.
+as history. **Personas' identity stands decided
+(the course's second slice): persona rows in a
+persona shape.** A persona stands as a row in the
+surfaces table, in a shape of its own — `persona` —
+declared with its host surface named in the row's
+`host`, holding no credential and no binding of its
+own; its enrollment completes at its host surface's
+verified presentation, and the host's revocation
+unenrols it with the host's own binding. The
+alternative — persona-named addresses resolving to
+the host surface, the persona standing in no row —
+was refused on the premise's own ground:
+reachability is a property of enrollment, and an
+address that resolves through a name table beside
+the registry leaves the addressed persona's
+identity standing nowhere in the layer, its work
+landing in the host's pending set wearing only the
+relay desk's name one level down — the seam this
+form exists to cure, in a smaller frame. A persona
+is not a surface: it holds no store, no desk of its
+own, and no credential to present; its desk is the
+routing resolution its standing listeners key on.
+**The course's second slice stands landed**:
+the address stands in the delivery row beside the
+sender — the write resolves a named addressee
+against the surfaces table in its own transaction
+and refuses a key that does not stand enrolled
+whole, the row's desk becomes the resolved row's
+desk, and a desk named beside the address that
+disagrees with the resolution refuses whole; the
+standing write takes its address from `--to`, an
+enrolled surface or persona key, with `--desk`
+standing as the address's resolution during the
+crossing; the serve's pending-set read resolves an
+argument standing as a surfaces key to its row's
+desk and carries the addressee, and the egress's
+pending relay carries the addressee in the posted
+delivery. A write naming no address stands
+address-less in the crossing's form, and the rows
+written before the address stood stand address-less
+as history. The five personas the corpus names —
+Refactorer, GraphPaw, Piper, Toolio, Bottie Boop —
+stand declared in the layer's seed on their host
+Grok Bot, at the relay desk the drive proved. The
+reply as a delivery (the third slice) and the
+crossing's end (the fourth) stand as priced above,
+unstained by this landing.
 
 **Surfaces are classified by shape**, **orchestration is a mode, not a shape**, the full support configuration (a local surface as a desk for a cloud surface), and **Author-primary** stand in [surface shapes and configurations](signal-surface-adapter-shapes-and-configurations.md).
 
