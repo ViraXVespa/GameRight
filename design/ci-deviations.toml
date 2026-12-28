@@ -10,7 +10,7 @@
 [[deviation]]
 job = "changelog"
 action = "removed"
-reason = "the changelog guard stands once, in ci.yml's changes job, folded there from changelog-pr.yml's changelog-entry job (issues #1966, #2391 slice 3); the generated workflow's copy comes out."
+reason = "the changelog guard stands once, in ci.yml's changes job, folded there from the changelog-entry job's own workflow (issues #1966, #2391 slice 3); the generated workflow's copy comes out."
 
 [[deviation]]
 job = "contracts"

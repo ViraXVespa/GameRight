@@ -7,13 +7,13 @@ name: CI
 # the wheelhouse install smoke stood here until issue #1972
 # moved the packaging trio — build-wheels, list-packages,
 # wheelhouse — to the same release course, beside the guard.)
-# These jobs lived in changelog-pr.yml
-# until issue #330 — that file claimed to check changelog entries
-# while running all of this — and moved here unchanged: same steps,
-# same trigger, same matrix. The changelog-entry check itself stayed
-# in changelog-pr.yml ("Changelog (PR check)") until issue #2391's
-# third slice folded it into the changes job below and that file
-# came out whole.
+# These jobs lived in the changelog
+# check's own workflow until issue #330 — that file claimed to
+# check changelog entries while running all of this — and moved
+# here unchanged: same steps, same trigger, same matrix. The
+# changelog-entry check itself stayed in its own workflow
+# ("Changelog (PR check)") until issue #2391's third slice folded
+# it into the changes job below and that file came out whole.
 #
 # Issue #334 adds the push trigger: until it landed, this surface
 # ran only on pull requests, so a direct push to main — which no
@@ -221,7 +221,7 @@ jobs:
       # Issue #2391 (the concurrency course, slice 3): the
       # changelog-entry check stands housed in this job,
       # beside the roadmap and code-map steps slice 2 placed
-      # here. It stood in changelog-pr.yml as that file's
+      # here. It stood in its own workflow as that file's
       # only job — the required context changelog-entry —
       # and that file comes out whole with the fold; the
       # required set stands re-pointed at this job's context
