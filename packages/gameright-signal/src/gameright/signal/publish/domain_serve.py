@@ -66,12 +66,20 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth):
         self._psycopg = psycopg
         self._dsn = dsn
         self._write_lock = threading.Lock()
-        self._write_db = psycopg.connect(dsn)
+        # The serve's connections carry their names
+        # from their birth (GR #1692): the standing
+        # write connection as serve-write, each
+        # per-act read connection as serve-read —
+        # the read layer's bound branch reads the
+        # names off the server's own activity.
+        self._write_db = psycopg.connect(
+            dsn, application_name="serve-write")
         self._writer = DomainWriter(self._write_db)
         self._refresher_thread: threading.Thread | None = None
 
     def _connect(self):
-        return self._psycopg.connect(self._dsn)
+        return self._psycopg.connect(
+            self._dsn, application_name="serve-read")
 
     # -- writes ------------------------------------------------------
 

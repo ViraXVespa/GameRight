@@ -113,7 +113,32 @@ class DomainSurfaceSink:
     a trace."""
 
     def __init__(self, db):
+        self._db = None
         self.db = db
+
+    @property
+    def db(self):
+        return self._db
+
+    @db.setter
+    def db(self, connection) -> None:
+        # The Monitor's standing connection carries
+        # its name (GR #1692, domainconn's form):
+        # the sink is handed its connection at its
+        # stand and again at every re-make, and the
+        # naming rides the assignment, so a re-made
+        # connection stands named from its first
+        # act. A connection already carrying a name
+        # keeps it — the serve hands the sink its
+        # own write connection for a publication's
+        # act, and that connection's name is the
+        # serve's.
+        from .domainconn import connection_name, name_connection
+
+        self._db = connection
+        if (connection is not None
+                and connection_name(connection) == ""):
+            name_connection(connection, "monitor")
 
     def append(self, event) -> bool:
         """Land one derived movement. Returns True where
