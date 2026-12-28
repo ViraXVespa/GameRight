@@ -89,19 +89,26 @@ class DomainWritePostgres_part5:
         cleared = self._worker_event(
             "worker.flag_cleared", 1600.0, worker="gr-seat-a",
             sub_contact="GameRight",
-            refs={"issue_ref": "", "parent": "", "clearance": "author-word"})
+            refs={"issue_ref": "", "parent": "",
+                  "clearance": "re-seat", "owner_word": "given"})
         writes = self.writer.worker_event(cleared)
         # The managed hold's release (GR #2245): the
         # clearance stamps its form on the row — a stop
         # closes only on a clearance the record holds —
         # and lands as a wake in the same act, carrying
-        # the form, for the seat's owning desk.
+        # the form, for the seat's owning desk. The
+        # record that the owner's word was given stamps
+        # beside the form (GR #2277): her word is the
+        # authority the clearance answers to, not a
+        # form of its own, and the wake carries both.
         self.assertEqual(
             writes, ["flag_stop.cleared", "wake.flag-clearance"])
         row = self._one(
-            "SELECT cleared_at, clearance FROM flag_stops")
+            "SELECT cleared_at, clearance, owner_word"
+            " FROM flag_stops")
         self.assertIsNotNone(row[0])
-        self.assertEqual(row[1], "author-word")
+        self.assertEqual(row[1], "re-seat")
+        self.assertEqual(row[2], "given")
         self.assertEqual(self._count("wake_entries"), 2)
         self.assertEqual(
             self._one(
@@ -112,7 +119,12 @@ class DomainWritePostgres_part5:
             self._one(
                 "SELECT refs ->> 'clearance' FROM wake_entries"
                 " ORDER BY id DESC LIMIT 1")[0],
-            "author-word")
+            "re-seat")
+        self.assertEqual(
+            self._one(
+                "SELECT refs ->> 'owner_word' FROM wake_entries"
+                " ORDER BY id DESC LIMIT 1")[0],
+            "given")
 
     def test_resource_transitions_progress_one_row(self):
         self._seed_issue()

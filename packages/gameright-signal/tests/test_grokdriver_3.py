@@ -7,6 +7,7 @@ session and marks it only after the handoff accepts.
 from __future__ import annotations
 
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -33,6 +34,8 @@ class _FakeDB:
         self.rows = []
 
     def execute(self, sql, params):
+        if "FROM surfaces" in sql:
+            return types.SimpleNamespace(fetchone=lambda: (OWN_DESK,))
         self.rows.append(params)
         return _FakeCursor()
 

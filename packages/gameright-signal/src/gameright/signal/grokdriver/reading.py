@@ -30,6 +30,7 @@ class TranscriptRead:
 
         discovered = self._session_dirs()
         births: dict[str, float] = {}
+        titles: dict[str, str] = {}
         headers: list[dict] = []
         joins: list[dict] = []
         handoffs: list[dict] = []
@@ -41,10 +42,15 @@ class TranscriptRead:
             birth = _epoch_of(summary.get("created_at"))
             if birth is not None:
                 births[sid] = birth
+            title = summary.get("session_summary") \
+                or summary.get("generated_title")
+            if isinstance(title, str) and title.strip():
+                titles[sid] = title.strip().splitlines()[0]
         for sid, birth in sorted(births.items()):
             if sid not in headers_done:
                 headers_done.add(sid)
-                headers.append(self._header(sid, birth))
+                headers.append(self._header(
+                    sid, birth, titles.get(sid, "")))
 
         # Spawn records: the join at first sight, the
         # finish when the record states it.

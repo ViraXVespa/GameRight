@@ -113,8 +113,11 @@ def direction_refusal(*, sub_contact: str, worker: str, refs: dict,
 #: species (in ``refs``) — the notice's existence and species,
 #: never its text or the flagged content, which no field of
 #: the form can carry. The clearance is the stop's own closing
-#: event in the same vocabulary: the Author's word, a
-#: re-seating, or the review's pass.
+#: event in the same vocabulary, stating its form — a
+#: re-seating, or the review's pass. Where the stop's species
+#: is ``approval``, the clearance records that the owner's
+#: word was given: her word is the authority the clearance
+#: answers to, not a third form standing beside the other two.
 FLAG_STOPPED_TYPE = "worker.flag_stopped"
 
 
@@ -130,10 +133,20 @@ FLAG_CLEARED_TYPE = "worker.flag_cleared"
 FLAG_SPECIES = ("review-checkpoint", "approval")
 
 
-#: A clearance's form (issue #1693): the three ways a stop
-#: closes by word — the Author's word, a re-seating of the
-#: stopped seat, or the review's pass on the flagged act.
-FLAG_CLEARANCES = ("author-word", "re-seat", "review-pass")
+#: A clearance's form (issue #1693): the two ways a stop
+#: closes — a re-seating of the stopped seat, or the
+#: review's pass on the flagged act.
+FLAG_CLEARANCES = ("re-seat", "review-pass")
+
+
+#: The record that the owner's word was given (issue
+#: #2277): a flag-cleared event over an ``approval`` stop
+#: carries it in ``refs`` under ``owner_word``, in this
+#: one value. The record states that the word was given —
+#: the authority the clearance answers to — and nothing
+#: more: never the word's text, and never a form standing
+#: beside FLAG_CLEARANCES.
+OWNER_WORD_GIVEN = "given"
 
 
 def flag_refusal(*, event_type: str, worker: str, refs: dict) -> str:
@@ -143,12 +156,14 @@ def flag_refusal(*, event_type: str, worker: str, refs: dict) -> str:
     and in ``refs`` the tree it stood in, the act the flag
     blocked, and the flag's species, one of FLAG_SPECIES; a
     flag-cleared event names the seat and the clearance's
-    form, one of FLAG_CLEARANCES. No field of either form
-    carries the notice's text or the flagged content — the
-    record states that a flag stood and what kind it was,
-    and nothing the flag was about. The envelope raises this
-    refusal and the emit doors name it, so the form stands
-    in one place."""
+    form, one of FLAG_CLEARANCES, and — where the owner's
+    word was given — carries that record under
+    ``owner_word``, in the one value OWNER_WORD_GIVEN. No
+    field of either form carries the notice's text or the
+    flagged content — the record states that a flag stood
+    and what kind it was, and nothing the flag was about.
+    The envelope raises this refusal and the emit doors
+    name it, so the form stands in one place."""
     if not worker:
         return (
             "a flag event names the seat it stands over — the "
@@ -187,5 +202,15 @@ def flag_refusal(*, event_type: str, worker: str, refs: dict) -> str:
                 "form — one of " + ", ".join(FLAG_CLEARANCES) +
                 f"; this one states {clearance!r}, and a stop "
                 "closes only on a clearance the record holds"
+            )
+        owner_word = refs.get("owner_word")
+        if owner_word is not None and owner_word != OWNER_WORD_GIVEN:
+            return (
+                "a flag-cleared event records the owner's "
+                "word only as given — the record states that "
+                "her word was given, the authority the "
+                f"clearance answers to; this one states "
+                f"{owner_word!r}, and a record carrying more "
+                "than the given fact is refused"
             )
     return ""

@@ -55,11 +55,17 @@ runner: the agents folder the current runtime writes
 (``agentfeed``, GR #2009), the sink writing the
 deployment's domain database, and the runner's wake
 the deployment's own. ``build_grok_monitor`` stands
-the same sink over a Grok session store (GR #2256).
-The store's root session is the desk — the author's
-one contact — and the workers the Monitor derives
-are the subagents that session spawned. A session
-with no parent is not a worker.
+the same sink over a Grok session store (GR #2256,
+GR #2327). That store is one surface's own: every
+lineage in it stands under the surface's registered
+desk — session ids there are minted per session, so
+no declaration can name a lineage root in advance —
+and its root sessions are the surface's work units
+under the converted feed (the desk contact and the
+queue's headless sessions alike), deriving their own
+standing as the surface's rows above the workers
+they spawn. The runner form that stands it in a
+deployment is ``grokmonitor``'s.
 """
 
 from __future__ import annotations
@@ -211,21 +217,39 @@ def build_monitor(db, root, *, sub_contacts=None):
     )
 
 
-def build_grok_monitor(db, root, *, sub_contacts=None):
+def build_grok_monitor(db, root, *, sub_contacts=None, cursor=None):
     """The Surface Monitor over a Grok session store
     at ``root``, its movements landing through the
     domain sink on ``db``.
 
-    The root session is the desk. The Monitor derives
-    a worker from a child that session spawned, and
-    its own rule skips a session with no parent.
-    ``sub_contacts`` maps a lineage root to the
-    desk's name, where the deployment declares one."""
-    from .grokdriver import GrokCliDriver
+    The store is one surface's own, so the Monitor
+    carries the surface's registered desk (the desk on
+    its row in the layer's ``surfaces`` table) for every
+    lineage in it;
+    ``sub_contacts`` maps a lineage root to a desk's
+    name where a deployment declares one for a named
+    root, and still overrides. The store's root
+    sessions derive their own standing (``root_workers``):
+    under the converted feed they are the surface's
+    work units — the desk contact and the queue's
+    headless sessions — and a session a spawn joins
+    derives as its worker, exactly as it stood.
+    ``cursor`` hands back a persisted frontier where a
+    deployment's runner kept one."""
+    from .grokdriver import SURFACE, GrokCliDriver
     from .surfacemonitor import SurfaceMonitor
 
+    sink = DomainSurfaceSink(db)
+    row = db.execute(
+        "SELECT desk FROM surfaces WHERE key = %s", (SURFACE,)).fetchone()
+    db.commit()
+    if row is None:
+        raise ValueError(f"the layer holds no surfaces row for {SURFACE}")
     return SurfaceMonitor(
         GrokCliDriver(root),
         sub_contacts=sub_contacts,
-        sink=DomainSurfaceSink(db),
+        desk=row[0],
+        root_workers=True,
+        cursor=cursor,
+        sink=sink,
     )
