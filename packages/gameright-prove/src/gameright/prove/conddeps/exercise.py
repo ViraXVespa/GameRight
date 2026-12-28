@@ -3,9 +3,11 @@
 For each conditional set the declarations name, an isolated
 venv is built from this checkout: the owning distribution's
 repo closure (itself and the repo distributions its base
-deps reach, installed from their project folders, so the
-branch's own code is what loads), plus the set's declared
-third-party specs verbatim. In that venv, three legs run:
+deps reach, each built into a wheel from its project folder
+at exercise time — the paragraph at the end of this
+docstring carries why — so the branch's own code is what
+loads), plus the set's declared third-party specs verbatim.
+In that venv, three legs run:
 
   * the set's deps import — each dep's derived import names;
   * the components under the set import — the product
@@ -20,6 +22,30 @@ test result, in the run, with the set named — not at a
 surface weeks later. The runner is injectable so the
 derivation and the verdict form are testable without a
 network; the standing runner is subprocess.
+
+The sets are independent in their venvs, their suites and
+their third-party downloads — disjoint venvs under one
+temp root, and every derivation read-only over the tree —
+so they run concurrently (the platformcases sweep's form,
+issue #2529): each set's legs run in the standing sequence
+on its own thread, and the sets' line blocks are assembled
+in declaration order, so the exercise's record reads
+exactly as the serial form's did and a set's failure still
+fails the run by the set's name. An injected runner must
+be safe to call from several threads at once; the standing
+runner is subprocess, which is.
+
+The one act the sets share is building the repo
+distributions: pip builds a project folder in place, so
+concurrent installs building one source tree collide
+(measured in #2529's pricing: two of the four signal sets'
+installs failed on gameright-core's wheel build). Each
+distinct distribution standing in any set's closure is
+therefore built into a wheel once, from its project
+folder, before the sets run, and each set's install names
+its closure's wheels. The wheels are built at exercise
+time from this checkout, so the branch's own code is what
+loads — never a published or previously installed copy.
 """
 from __future__ import annotations
 
@@ -27,6 +53,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from gameright.core.found import Found
@@ -97,6 +124,93 @@ def _repo_closure(
     return ordered
 
 
+def _set_closure(cset, by_key: dict[str, Distribution]) -> list[Distribution]:
+    """A set's repo closure as its install names it: the
+    owning distribution's closure, plus any repo
+    distribution the set's own specs name."""
+    closure = _repo_closure(cset.dist, by_key)
+    for key in set_dep_keys(cset):
+        if key in by_key and by_key[key] not in closure:
+            closure.append(by_key[key])
+    return closure
+
+
+def _exercise_set(root, cset, attribution, by_key, wheels, tmp, run):
+    """One set's exercise, in the standing sequence — venv,
+    install, imports, gated suites — returning its line
+    block and its failure names, in the serial form's own
+    words. Runs on its own thread beside the other sets;
+    everything it touches stands under its own venv.
+    ``wheels`` is the set's closure as the wheel files the
+    exercise built from their project folders."""
+    lines: list[str] = [f"set {cset.name}:"]
+    failures: list[str] = []
+    venv = Path(tmp) / f"venv-{cset.dist.key}-{cset.extra}"
+    code, out = run([sys.executable, "-m", "venv", str(venv)])
+    if code != 0:
+        failures.append(f"{cset.name}: venv creation failed")
+        lines.append(f"  venv: FAIL ({out.strip().splitlines()[-1] if out.strip() else 'no output'})")
+        return lines, failures
+    python = str(_venv_python(venv))
+    install = [python, "-m", "pip", "install", "--quiet"]
+    install += [str(wheel) for wheel in wheels]
+    install += [
+        spec for spec in cset.specs if dep_key(spec) not in by_key
+    ]
+    code, out = run(install)
+    if code != 0:
+        failures.append(f"{cset.name}: install failed")
+        tail = out.strip().splitlines()[-1] if out.strip() else "no output"
+        lines.append(f"  install: FAIL ({tail})")
+        return lines, failures
+    lines.append(
+        f"  install: ok ({len(wheels)} repo distribution(s), "
+        f"{len(cset.specs)} declared dep(s))"
+    )
+    targets = import_targets(cset, attribution)
+    components = components_under(root, cset, attribution)
+    probe = (
+        "import importlib, sys\n"
+        "failed = []\n"
+        f"for name in {targets + components!r}:\n"
+        "    try:\n"
+        "        importlib.import_module(name)\n"
+        "    except Exception as exc:\n"
+        "        failed.append(f'{name}: {exc.__class__.__name__}: {exc}')\n"
+        "print('\\n'.join(failed))\n"
+        "sys.exit(1 if failed else 0)\n"
+    )
+    code, out = run([python, "-c", probe])
+    if code != 0:
+        failures.append(f"{cset.name}: imports failed")
+        lines.append(f"  imports: FAIL ({out.strip()})")
+    else:
+        lines.append(
+            f"  imports: ok ({len(targets)} dep module(s), "
+            f"{len(components)} component(s))"
+        )
+    suites = gated_suites(root, cset, attribution)
+    if not suites:
+        lines.append("  suites: none gated on this set")
+        return lines, failures
+    tests_dir = cset.dist.home / "tests"
+    names = [path.stem for path in suites]
+    code, out = run(
+        [python, "-c", _SUITE_RUNNER, str(tests_dir), *names],
+        env=dict(os.environ),
+    )
+    if code != 0:
+        failures.append(f"{cset.name}: gated suites failed")
+        tail = "\n    ".join(out.strip().splitlines()[-30:])
+        lines.append(f"  suites: FAIL\n    {tail}")
+    else:
+        ran = out.strip().splitlines()[-3] if out.strip() else ""
+        lines.append(
+            f"  suites: ok ({len(names)} module(s) under the set; {ran})"
+        )
+    return lines, failures
+
+
 def exercise_conditional_deps(root: Path, runner=None) -> Found:
     run = runner or _subprocess_runner
     dists = read_distributions(root)
@@ -115,76 +229,59 @@ def exercise_conditional_deps(root: Path, runner=None) -> Found:
     lines: list[str] = []
     failures: list[str] = []
     with tempfile.TemporaryDirectory(prefix="conddeps-") as tmp:
+        closures = {id(cset): _set_closure(cset, by_key) for cset in sets}
+        union: list[Distribution] = []
         for cset in sets:
-            lines.append(f"set {cset.name}:")
-            venv = Path(tmp) / f"venv-{cset.dist.key}-{cset.extra}"
-            code, out = run([sys.executable, "-m", "venv", str(venv)])
-            if code != 0:
-                failures.append(f"{cset.name}: venv creation failed")
-                lines.append(f"  venv: FAIL ({out.strip().splitlines()[-1] if out.strip() else 'no output'})")
-                continue
-            python = str(_venv_python(venv))
-            keys = set_dep_keys(cset)
-            closure = _repo_closure(cset.dist, by_key)
-            for key in keys:
-                if key in by_key and by_key[key] not in closure:
-                    closure.append(by_key[key])
-            install = [python, "-m", "pip", "install", "--quiet"]
-            install += [str(item.home) for item in closure]
-            install += [
-                spec for spec in cset.specs if dep_key(spec) not in by_key
-            ]
-            code, out = run(install)
-            if code != 0:
-                failures.append(f"{cset.name}: install failed")
-                tail = out.strip().splitlines()[-1] if out.strip() else "no output"
-                lines.append(f"  install: FAIL ({tail})")
-                continue
-            lines.append(
-                f"  install: ok ({len(closure)} repo distribution(s), "
-                f"{len(cset.specs)} declared dep(s))"
-            )
-            targets = import_targets(cset, attribution)
-            components = components_under(root, cset, attribution)
-            probe = (
-                "import importlib, sys\n"
-                "failed = []\n"
-                f"for name in {targets + components!r}:\n"
-                "    try:\n"
-                "        importlib.import_module(name)\n"
-                "    except Exception as exc:\n"
-                "        failed.append(f'{name}: {exc.__class__.__name__}: {exc}')\n"
-                "print('\\n'.join(failed))\n"
-                "sys.exit(1 if failed else 0)\n"
-            )
-            code, out = run([python, "-c", probe])
-            if code != 0:
-                failures.append(f"{cset.name}: imports failed")
-                lines.append(f"  imports: FAIL ({out.strip()})")
-            else:
-                lines.append(
-                    f"  imports: ok ({len(targets)} dep module(s), "
-                    f"{len(components)} component(s))"
-                )
-            suites = gated_suites(root, cset, attribution)
-            if not suites:
-                lines.append("  suites: none gated on this set")
-                continue
-            tests_dir = cset.dist.home / "tests"
-            names = [path.stem for path in suites]
+            for item in closures[id(cset)]:
+                if item not in union:
+                    union.append(item)
+        wheels: dict[str, Path] = {}
+        for item in union:
+            wheel_dir = Path(tmp) / "wheels" / item.key
+            wheel_dir.mkdir(parents=True)
             code, out = run(
-                [python, "-c", _SUITE_RUNNER, str(tests_dir), *names],
-                env=dict(os.environ),
+                [
+                    sys.executable, "-m", "pip", "wheel", "--quiet",
+                    "--no-deps", "--wheel-dir", str(wheel_dir),
+                    str(item.home),
+                ]
             )
-            if code != 0:
-                failures.append(f"{cset.name}: gated suites failed")
-                tail = "\n    ".join(out.strip().splitlines()[-30:])
-                lines.append(f"  suites: FAIL\n    {tail}")
-            else:
-                ran = out.strip().splitlines()[-3] if out.strip() else ""
-                lines.append(
-                    f"  suites: ok ({len(names)} module(s) under the set; {ran})"
+            built = sorted(wheel_dir.glob("*.whl")) if code == 0 else []
+            if len(built) != 1:
+                tail = (
+                    out.strip().splitlines()[-1]
+                    if out.strip()
+                    else "no wheel stands in its wheel dir"
                 )
+                return Found(
+                    lines=[
+                        "conditional-deps exercise: the repo "
+                        f"distribution {item.name} could not be built "
+                        f"into a wheel from its project folder ({tail}); "
+                        "no set was exercised."
+                    ],
+                    status="FAIL",
+                    fields={"error": "wheel-build", "distribution": item.key},
+                )
+            wheels[item.key] = built[0]
+        with ThreadPoolExecutor(max_workers=max(1, len(sets))) as pool:
+            results = list(
+                pool.map(
+                    lambda cset: _exercise_set(
+                        root,
+                        cset,
+                        attribution,
+                        by_key,
+                        [wheels[item.key] for item in closures[id(cset)]],
+                        tmp,
+                        run,
+                    ),
+                    sets,
+                )
+            )
+        for set_lines, set_failures in results:
+            lines.extend(set_lines)
+            failures.extend(set_failures)
     if failures:
         lines.insert(0, "conditional-deps exercise: sets failed:")
         lines += [f"  FAILED: {name}" for name in failures]
