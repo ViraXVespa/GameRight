@@ -6,6 +6,7 @@ this build (the full record stands on GR #1768's
 face):
 """
 import json
+import time
 from dataclasses import dataclass, field
 from .. import (claiming, domainassign, domainorder,
                domainshadow, domainwake)
@@ -27,6 +28,55 @@ class BoardRouteRefused(Exception):
     named, and no delivery is written. An empty
     recipient is a defect in the pass, never a delivery
     (GR #1598, carried into this layer whole)."""
+
+
+class ConnectionRestandFailed(Exception):
+    """A lost connection's re-stand failed, or stands
+    backed off: the failure names itself and the
+    cadence the next attempt stands at, so the log a
+    runner keeps carries the state at that cadence
+    rather than a failure every wake (GR #2443)."""
+
+
+def _connection_lost(db, exc) -> bool:
+    """Whether a failure stands on a lost connection:
+    the connection itself reports closed, or the
+    failure is the driver's own lost-connection kind.
+    Read by duck type — the framework carries unit
+    doubles that install no driver."""
+    if getattr(db, "closed", False):
+        return True
+    return (type(exc).__module__.startswith("psycopg")
+            and type(exc).__name__ in
+            ("OperationalError", "InterfaceError"))
+
+
+def _derive_connect(db, *, autocommit):
+    """The re-stand factory a driver connection
+    carries in itself: a fresh connect on the same
+    DSN. A unit double carries none — its holder
+    hands a factory in, or no re-stand stands."""
+    from ..domainconn import is_driver_connection
+
+    if not is_driver_connection(db):
+        return None
+    # The connection's stated DSN omits its password
+    # (the driver's redaction); the password stands
+    # on the connection's own info, and the factory
+    # rejoins the two — the credential never leaves
+    # the process that already holds the connection.
+    dsn = db.info.dsn
+    if db.info.password:
+        from psycopg import conninfo
+
+        dsn = conninfo.make_conninfo(dsn, password=db.info.password)
+
+    def factory():
+        import psycopg
+
+        return psycopg.connect(dsn, autocommit=autocommit)
+
+    return factory
 
 
 @dataclass
@@ -64,11 +114,28 @@ class NoticeListener:
     is one transaction over the acting connection, and
     the listener's connection never carries it."""
 
-    def __init__(self, db, channels):
+    #: The stated cadence a failed re-stand backs
+    #: off at (GR #2443): attempts stand at most
+    #: this far apart, and a poll inside the backoff
+    #: waits it out rather than failing at the
+    #: caller's own cadence.
+    RESTAND_BACKOFF_SECONDS = 60.0
+
+    def __init__(self, db, channels, *, connect=None):
         db.autocommit = True
         self.db = db
         self.channels = tuple(channels)
         self._pending: list = []
+        self._connect = (connect if connect is not None
+                         else _derive_connect(db, autocommit=True))
+        self._restand_failures = 0
+        self._next_restand_at = 0.0
+        #: Set by a re-stand that lands inside a poll:
+        #: the consumer reads it as the wake it is —
+        #: the standing state is re-read whole on the
+        #: re-stood connection, as each cycle re-reads
+        #: it — and names the fresh connection.
+        self.restood = False
 
     def listen(self) -> None:
         """Stand the listener on its channels."""
@@ -80,7 +147,73 @@ class NoticeListener:
         waiting up to ``timeout`` seconds for the first:
         the readable ones join the pending set, the
         unreadable ones stand as dead letters, and both
-        stand returned as they gathered."""
+        stand returned as they gathered.
+
+        A gather that finds the connection lost
+        re-stands it as the poll's own act (GR #2443)
+        — a fresh connect and a fresh LISTEN, bounded
+        by the stated backoff — and gathers on the
+        re-stood connection: a wake cannot arrive on
+        a dead LISTEN, so waiting for the next wake
+        on one is a wait for an event the lost
+        connection can no longer deliver."""
+        try:
+            return self._gather(timeout)
+        except Exception as exc:
+            if not _connection_lost(self.db, exc):
+                raise
+            self._restand(timeout)
+            return self._gather(0.0)
+
+    def _restand(self, timeout: float) -> None:
+        """Re-stand the lost connection, bounded: a
+        failed attempt backs off at the stated
+        cadence and names itself; a poll inside the
+        backoff waits out what the caller's timeout
+        covers, then stands refused by name."""
+        remaining = self._next_restand_at - time.monotonic()
+        if remaining > 0:
+            if timeout > 0:
+                time.sleep(min(remaining, timeout))
+            if time.monotonic() < self._next_restand_at:
+                raise ConnectionRestandFailed(
+                    "the listener's connection stands lost "
+                    "and its re-stand stands backed off "
+                    f"after {self._restand_failures} failed "
+                    f"attempt(s); the next attempt stands "
+                    f"at the stated cadence "
+                    f"({self.RESTAND_BACKOFF_SECONDS:.0f}s)")
+        if self._connect is None:
+            raise ConnectionRestandFailed(
+                "the listener's connection stands lost "
+                "and no re-stand stands for it: the "
+                "connection carries no factory and none "
+                "was handed in")
+        try:
+            fresh = self._connect()
+        except Exception as exc:
+            self._restand_failures += 1
+            self._next_restand_at = (time.monotonic()
+                                     + self.RESTAND_BACKOFF_SECONDS)
+            raise ConnectionRestandFailed(
+                "the listener's connection stands lost "
+                f"and its re-stand failed (attempt "
+                f"{self._restand_failures}): {exc} — the "
+                f"next attempt stands at the stated "
+                f"cadence "
+                f"({self.RESTAND_BACKOFF_SECONDS:.0f}s)") from exc
+        try:
+            self.db.close()
+        except Exception:
+            pass  # the corpse's close is not the act
+        fresh.autocommit = True
+        self.db = fresh
+        self.listen()
+        self._restand_failures = 0
+        self._next_restand_at = 0.0
+        self.restood = True
+
+    def _gather(self, timeout: float) -> list:
         gathered = []
         for notice in self.db.notifies(timeout=timeout):
             try:
@@ -115,7 +248,17 @@ class WakeReread:
     for the wake, and run one cycle over exactly the
     notices standing pending — or nothing, when silence
     stands. A consumer with nothing pending does
-    nothing: no read, no write, no record."""
+    nothing: no read, no write, no record.
+
+    A connection found lost is re-stood by the form
+    itself (GR #2443): the listener's in its poll —
+    a fresh connect and LISTEN, bounded by the
+    listener's stated backoff, the re-stand standing
+    as a wake whose cycle re-reads the standing state
+    whole — and the acting connection in its cycle,
+    the cycle run once more over the gathered ground.
+    No consumer on this form waits for a unit restart
+    to stand again."""
 
     CHANNELS: tuple = ()
 
@@ -129,9 +272,12 @@ class WakeReread:
     #: domainconn's form.
     CONNECTION_NAME: str = ""
 
-    def __init__(self, listener_db, db):
-        self.listener = NoticeListener(listener_db, self.CHANNELS)
+    def __init__(self, listener_db, db, *, connect=None):
+        self.listener = NoticeListener(
+            listener_db, self.CHANNELS, connect=connect)
         self.db = db
+        self._acting_connect = _derive_connect(db, autocommit=False)
+        self._restand_wake = False
 
     def listen(self) -> None:
         """Stand the listener — and name the
@@ -149,7 +295,22 @@ class WakeReread:
         self.listener.listen()
 
     def poll(self, timeout: float = 0.0) -> list:
-        return self.listener.poll(timeout=timeout)
+        gathered = self.listener.poll(timeout=timeout)
+        if self.listener.restood:
+            # The re-stand's fresh connection carries
+            # the consumer's name like the first
+            # stand's did (GR #1692), and the re-stand
+            # itself stands as a wake: the cycle it
+            # opens re-reads the standing state whole
+            # on the re-stood connection (GR #2443).
+            self.listener.restood = False
+            if self.CONNECTION_NAME:
+                from ..domainconn import name_connection
+
+                name_connection(self.listener.db,
+                                self.CONNECTION_NAME)
+            self._restand_wake = True
+        return gathered
 
     def run_pending(self):
         """Run one cycle over the standing notices, if
@@ -182,23 +343,67 @@ class WakeReread:
         tail read after a cycle's last inside commit,
         and the whole read of a cycle that wrote
         nothing."""
-        if not self.listener.pending:
+        wake, self._restand_wake = self._restand_wake, False
+        if not self.listener.pending and not wake:
             return None
         items = self.listener.take_pending()
         notices = [n for n in items if isinstance(n, Notice)]
         dead = [n for n in items if isinstance(n, DeadLetter)]
         try:
             result = self._act(notices, dead)
-        except Exception:
+        except Exception as exc:
             try:
                 self.db.rollback()
             except Exception:
                 pass  # a lost connection has nothing to
                 # roll back; the original failure is the
                 # record
-            raise
+            if not _connection_lost(self.db, exc):
+                raise
+            # The cycle found the acting connection
+            # lost (GR #2443): re-stand it as the
+            # cycle's own act and run the cycle once
+            # more over the ground the wake gathered —
+            # the boundary's rollback left nothing of
+            # the failed attempt standing.
+            self._restand_acting(exc)
+            try:
+                result = self._act(notices, dead)
+            except Exception:
+                try:
+                    self.db.rollback()
+                except Exception:
+                    pass  # as the first attempt's close
+                raise
         self.db.commit()
         return result
+
+    def _restand_acting(self, exc) -> None:
+        """Re-stand the acting connection: a fresh
+        connect, named as the first stand's was
+        (GR #1692), swapped in for the corpse. A
+        re-stand that cannot stand names itself in
+        the failure's place."""
+        if self._acting_connect is None:
+            raise ConnectionRestandFailed(
+                "the acting connection stands lost and "
+                "no re-stand stands for it: the "
+                "connection carries no factory") from exc
+        try:
+            fresh = self._acting_connect()
+        except Exception as restand_exc:
+            raise ConnectionRestandFailed(
+                "the acting connection stands lost and "
+                f"its re-stand failed: {restand_exc}") from exc
+        try:
+            self.db.close()
+        except Exception:
+            pass  # the corpse's close is not the act
+        self.db = fresh
+        if self.CONNECTION_NAME:
+            from ..domainconn import name_connection
+
+            name_connection(self.db, self.CONNECTION_NAME)
 
     def _act(self, notices, dead):  # pragma: no cover - the form
         raise NotImplementedError

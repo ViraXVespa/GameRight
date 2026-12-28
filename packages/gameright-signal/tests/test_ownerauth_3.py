@@ -125,6 +125,84 @@ class OwnerNotesPostgresTests(unittest.TestCase):
         result = consumer._act([], [])
         self.assertEqual(result.homed, [])
 
+    def _killing_run(self):
+        def run(argv, timeout=120):
+            return 0, ("https://github.com/ViraXVespa/GameRight/issues/"
+                       "7#issuecomment-1")
+
+        return run
+
+    def _terminate(self, pid):
+        import psycopg
+
+        maint = psycopg.connect(self.dsn, autocommit=True)
+        maint.execute("SELECT pg_terminate_backend(%s)", (pid,))
+        maint.close()
+
+    def test_the_consumer_restands_a_killed_listener(self):
+        """GR #2443's acceptance, the listener's form:
+        the connection a wake arrives on is killed
+        mid-stand, and the consumer re-stands it
+        without a unit restart — the same consumer
+        object, a fresh backend — and homes the next
+        standing row in the ordinary course."""
+        from gameright.signal.domainconsume import OwnerNotesConsumer
+        from gameright.signal.ownerauth import OwnerNotes
+
+        OwnerNotes.add(
+            self.db, author="ViraXVespa", body="for the card",
+            home={"repo": "ViraXVespa/GameRight", "issue": 7,
+                  "kind": "card"})
+
+        import psycopg
+
+        listener = psycopg.connect(self.dsn)
+        self.addCleanup(listener.close)
+        consumer = OwnerNotesConsumer(
+            listener, self.db, run=self._killing_run())
+        self.addCleanup(lambda: consumer.listener.db.close())
+        consumer.listen()
+        corpse_pid = listener.info.backend_pid
+        self._terminate(corpse_pid)
+        consumer.poll(timeout=5)
+        result = consumer.run_pending()
+        self.assertIsNotNone(result)
+        self.assertEqual(len(result.homed), 1)
+        self.assertEqual(OwnerNotes.unhomed(self.db), [])
+        self.assertNotEqual(
+            consumer.listener.db.info.backend_pid, corpse_pid)
+
+    def test_the_consumer_restands_a_killed_acting_connection(self):
+        """GR #2443's acceptance, the acting form: the
+        connection a cycle runs over is killed with a
+        wake already gathered, and the cycle re-stands
+        it as its own act and homes the standing row."""
+        from gameright.signal.domainconsume import OwnerNotesConsumer
+        from gameright.signal.ownerauth import OwnerNotes
+
+        import psycopg
+
+        listener = psycopg.connect(self.dsn)
+        self.addCleanup(listener.close)
+        consumer = OwnerNotesConsumer(
+            listener, self.db, run=self._killing_run())
+        self.addCleanup(lambda: consumer.db.close())
+        consumer.listen()
+        OwnerNotes.add(
+            self.db, author="ViraXVespa", body="for the card",
+            home={"repo": "ViraXVespa/GameRight", "issue": 7,
+                  "kind": "card"})
+        consumer.poll(timeout=5)
+        self.assertTrue(consumer.listener.pending)
+        corpse_pid = self.db.info.backend_pid
+        self._terminate(corpse_pid)
+        result = consumer.run_pending()
+        self.assertIsNotNone(result)
+        self.assertEqual(len(result.homed), 1)
+        self.assertEqual(OwnerNotes.unhomed(consumer.db), [])
+        self.assertNotEqual(
+            consumer.db.info.backend_pid, corpse_pid)
+
 
 if __name__ == "__main__":
     unittest.main()
