@@ -26,9 +26,16 @@ Read when: signal — The pieces: the Surface Monitor
   records. It also derived `worker.activity` — the
   session reader's tool-call supply in product form: one
   event per tool call a worker's own transcript records,
-  its summary the tool's name and a screened digest of
-  its salient argument under the reader screen's
-  discipline. That derivation stands proved over the
+  its summary the call's act stated under the reader
+  screen's discipline — in the per-tool display form
+  where a rule names the tool (GR #2422, slice D: a
+  read states `read {filename}`, an exec its command's
+  head, a search its query as the statement), the
+  tool's name and a screened digest of its salient
+  argument where no rule names it, and the tool's name
+  alone with the withholding stated where the screen
+  withholds — a withheld call stays name-alone under
+  every form, by design. That derivation stands proved over the
   store that then stood (GR #1724's face), and its reader
   stands in the tree for any store that carries that
   shape; it is not the standing Muse derivation — the
