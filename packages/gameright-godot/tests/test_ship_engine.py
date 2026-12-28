@@ -156,10 +156,10 @@ class EngineCheckTests(TemplatesCase):
         make_itch_tree(self.root)
         declare(self.root, feature)
         home = self._pins(*names)
-        with self.install(templates), mock.patch(
-            "gameright.core.deps.shutil.which", return_value=None
-        ), mock.patch(
+        with mock.patch(
             "gameright.godot.shipengine.Path.home", return_value=home
+        ), self.install(templates), mock.patch(
+            "gameright.core.deps.shutil.which", return_value=None
         ), mock.patch(
             "gameright.godot.shipengine.subprocess.run",
             side_effect=self._version_of,
