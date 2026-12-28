@@ -1,0 +1,2 @@
+test_domainread: test_domainread_next_2424.py takes 12 (test_domainread_12.py) — 2 references follow
+RESULT INFO action=next working=1 judged_by=gameright-core judge_version=0.3.9 judge_via=installed
