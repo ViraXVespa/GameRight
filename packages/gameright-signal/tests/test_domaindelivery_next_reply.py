@@ -106,7 +106,7 @@ class ReplyDeliveryPostgresTests(unittest.TestCase):
         self._enroll_oidc("grok-build")
         self._enroll("muse")
         row = write_delivery(
-            self.db, None, "desk.notice",
+            self.db, "desk.notice",
             "Build speaks to Muse, addressed directly.",
             {"issue": "GameRight#2271"}, sender="grok-build",
             ask="Answer on the shared surface.",
@@ -117,7 +117,7 @@ class ReplyDeliveryPostgresTests(unittest.TestCase):
     def test_a_reply_stands_addressed_to_the_original_sender(self):
         original = self._spoken()
         reply = write_delivery(
-            self.db, None, "desk.notice",
+            self.db, "desk.notice",
             "Muse answers, as its own delivery.", {},
             sender="muse", reply_to=original[0])
         self.db.commit()
@@ -146,7 +146,7 @@ class ReplyDeliveryPostgresTests(unittest.TestCase):
 
         original = self._spoken()
         reply = write_delivery(
-            self.db, None, "desk.notice",
+            self.db, "desk.notice",
             "The answer, standing in the pending set.", {},
             sender="muse", reply_to=original[0])
         self.db.commit()
@@ -172,12 +172,12 @@ class ReplyDeliveryPostgresTests(unittest.TestCase):
         self.assertTrue(self._enroll_personas_of("grok-bot"))
         self._enroll("muse")
         original = write_delivery(
-            self.db, None, "desk.notice",
+            self.db, "desk.notice",
             "GraphPaw speaks to Muse directly.", {},
             sender="graphpaw", addressee="muse")
         self.db.commit()
         reply = write_delivery(
-            self.db, None, "desk.notice",
+            self.db, "desk.notice",
             "The answer, addressed back to GraphPaw.", {},
             sender="muse", reply_to=original[0])
         self.db.commit()
@@ -186,15 +186,17 @@ class ReplyDeliveryPostgresTests(unittest.TestCase):
         self.assertEqual(reply[4], {"reply_to": original[0]})
 
     def test_a_reply_to_a_sender_less_delivery_is_refused(self):
-        # The crossing's form: a desk-form write stands
+        # An addressed write naming no sender stands
         # sender-less, and names no surface to answer to.
+        self._enroll_oidc("grok-build")
         original = write_delivery(
-            self.db, "Refactorer", "desk.notice",
-            "The crossing's form, sender-less.", {})
+            self.db, "desk.notice",
+            "Addressed, and sender-less.", {},
+            addressee="grok-build")
         self.db.commit()
         with self.assertRaises(UnanswerableDelivery):
             write_delivery(
-                self.db, None, "desk.notice",
+                self.db, "desk.notice",
                 "An answer with nowhere to stand.", {},
                 reply_to=original[0])
         self.db.rollback()
@@ -203,7 +205,7 @@ class ReplyDeliveryPostgresTests(unittest.TestCase):
     def test_a_reply_to_no_standing_row_is_refused(self):
         with self.assertRaises(UnanswerableDelivery):
             write_delivery(
-                self.db, None, "desk.notice",
+                self.db, "desk.notice",
                 "An answer to a delivery that never stood.",
                 {}, reply_to=999999)
         self.db.rollback()
@@ -213,7 +215,7 @@ class ReplyDeliveryPostgresTests(unittest.TestCase):
         original = self._spoken()
         with self.assertRaises(UnanswerableDelivery):
             write_delivery(
-                self.db, None, "desk.notice",
+                self.db, "desk.notice",
                 "An answer addressed somewhere else.", {},
                 addressee="muse", reply_to=original[0])
         self.db.rollback()
@@ -221,7 +223,7 @@ class ReplyDeliveryPostgresTests(unittest.TestCase):
         # The derived address, restated beside the reply,
         # stands.
         reply = write_delivery(
-            self.db, None, "desk.notice",
+            self.db, "desk.notice",
             "An answer addressed to its speaker.", {},
             addressee="grok-build", reply_to=original[0])
         self.db.commit()
@@ -238,7 +240,7 @@ class ReplyDeliveryPostgresTests(unittest.TestCase):
         self.db.commit()
         with self.assertRaises(UnenrolledAddress):
             write_delivery(
-                self.db, None, "desk.notice",
+                self.db, "desk.notice",
                 "An answer to a speaker no longer enrolled.",
                 {}, reply_to=original[0])
         self.db.rollback()
@@ -247,7 +249,7 @@ class ReplyDeliveryPostgresTests(unittest.TestCase):
     def test_the_reply_carries_the_writers_own_refs_beside_the_link(self):
         original = self._spoken()
         reply = write_delivery(
-            self.db, None, "desk.notice",
+            self.db, "desk.notice",
             "An answer carrying its own refs.", {"issue": 2271},
             reply_to=original[0])
         self.db.commit()
@@ -258,15 +260,16 @@ class ReplyDeliveryPostgresTests(unittest.TestCase):
         original = self._spoken()
         # A reply with no ask stands in the notice form.
         reply = write_delivery(
-            self.db, None, "desk.notice",
+            self.db, "desk.notice",
             "An answer that asks for nothing.", {},
             reply_to=original[0])
         self.db.commit()
         self.assertIsNone(reply[7])
         # A plain write carries no reply link.
         plain = write_delivery(
-            self.db, "Refactorer", "desk.notice",
-            "The crossing's form, no answer in it.", {})
+            self.db, "desk.notice",
+            "A plain write, no answer in it.", {},
+            addressee="muse")
         self.db.commit()
         self.assertEqual(plain[4], {})
 
