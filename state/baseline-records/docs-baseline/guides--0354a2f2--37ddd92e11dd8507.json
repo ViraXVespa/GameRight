@@ -1,0 +1,43 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "guides"
+  },
+  "entry": {
+    "component": "guides",
+    "bytes": 881241,
+    "raises": [
+      {
+        "from": 856143,
+        "to": 857210,
+        "reason": "act 3 of the tests-job cure: the shard form is recorded on the prove door's page",
+        "issue": "#2090"
+      },
+      {
+        "from": 857210,
+        "to": 864524,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      },
+      {
+        "from": 864524,
+        "to": 866984,
+        "reason": "Bank guides growth from the Grok Bot driver design page and self-setup doc updates (GR #2250)",
+        "issue": "#2250"
+      },
+      {
+        "from": 866984,
+        "to": 867400,
+        "reason": "GR #2286: the surface paths re-derived by shape \u2014 the Adapter piece gains the classification section and protocol gains the Orchestrating shape path",
+        "issue": "#2286"
+      },
+      {
+        "from": 867400,
+        "to": 881241,
+        "reason": "Banked in the change that meets it (the Bot landing batch, GR #2271), per design/prove-baselines-and-sizes.md: the docs growth of the signal-corpus landings since the last bank - GR #1579 slice 1 (signal-verification-state), GR #2267 (signal-wake-surface), GR #2361 slices 1-2 (signal-worktree-assignment-pool), GR #2020's premise landing (signal.md), and the code-map rows of the landings between.",
+        "issue": "#2271"
+      }
+    ]
+  }
+}
