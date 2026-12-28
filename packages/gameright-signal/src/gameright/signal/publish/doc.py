@@ -39,12 +39,20 @@ with the retirement named, as a signpost, not a store.
   firing earns no receipt: the failed ones are the only
   actionable ones, and the successful ones stand in db
   history, not in standing receipts.
-- ``GET /state`` — the prepared document (GR #1769): the
-  read layer's standing state, served as it stands — the
-  subjects (items, workers, desks, the GPU channel), the
-  triggers' latest records, the movement figures — with the
-  presentation the page holds whole and discriminates by
-  its shape (the GR #1732 page form). The answer carries
+- ``GET /state`` — two reads (GR #2301). A reader without
+  the publish token receives the deployment page's shape
+  and nothing else: ``state.journal.total`` (the page falls
+  back to ``state.windowEvents``), ``state.counts.workers``,
+  ``state.desks`` (each desk's ``workers`` list), and on
+  each worker ``name``, ``open``, ``desk``, ``last``,
+  ``face.line``, and ``openItem``. A reader presenting the
+  token the write routes already check receives the
+  prepared document (GR #1769): the read layer's standing
+  state, served as it stands — the subjects (items,
+  workers, desks, the GPU channel), the triggers' latest
+  records, the movement figures — with the presentation
+  the page holds whole and discriminates by its shape
+  (the GR #1732 page form). The token-bearing answer carries
   ``viewers``: the count of distinct viewer identities that
   have read the state inside the trailing viewer window
   (60 seconds, this read included — an identity is the
@@ -55,14 +63,14 @@ with the retirement named, as a signpost, not a store.
   ``view_scope``: the deployment's opt-in view scoping
   (GR #1323) — the desk names a viewer may narrow its view
   to, or null for the standing default, the whole house.
-  The record is served whole either way; the scope is the
-  viewer's to honor, and it never gates what stands
-  present. And it carries the sibling ``series``
-  (GR #1818): the monitors' serving, read from the layer's
-  derived samples table beside the composed document,
-  never inside it. Each read lands its own sample in the
-  samples table. CORS on this route names the page's
-  origin.
+  On the token-bearing read the record is served whole
+  either way; the scope is the viewer's to honor, and it
+  never gates what stands present. And it carries the
+  sibling ``series`` (GR #1818): the monitors' serving,
+  read from the layer's derived samples table beside the
+  composed document, never inside it. Each read lands
+  its own sample in the samples table. CORS on this
+  route names the page's origin.
 - ``GET /pr-verdict?repo=OWNER/REPO&pr=N`` — one PR's
   verdict composed from the read layer at the serve
   (GR #1698, GR #1769): the pull request row's checks, in

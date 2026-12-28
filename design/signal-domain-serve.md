@@ -9,7 +9,9 @@ domain layer through its own composition —
 The webhook intake writes through the write side; the
 token publications route to the domain writers by
 type, every unmapped type named in the answer; `/state`
-answers the read layer's prepared document;
+answers the page's own shape to a reader without the
+publish token, and the read layer's prepared document
+to a reader presenting that token (GR #2301);
 `/pr-verdict` composes from the read layer; `/claims`
 and the deliveries routes compose from the domain
 tables; `/health` answers the domain layer's standing
@@ -52,8 +54,10 @@ because `/state` draws the last composition from the
 database and the refresher's first cycle only brings
 it current; the document carries its own record
 (generation, refreshed_at, the keys that drove it),
-so a reader can always name the age of what it
-holds. Where the serve cannot vouch for a document
+so the token-bearing read can name the age of what
+it holds. The public read carries none of that
+record: only the fields the deployment page draws.
+Where the serve cannot vouch for a document
 it declares not-ready, by name: no composition has
 landed on the layer (a fresh stand-up before the
 setup act's initialization), or the layer does not

@@ -154,7 +154,14 @@ class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, Dom
             if record is not None:
                 break
         self.assertIsNotNone(record)
-        status, answer = self._request("GET", "/state")
+        status, public = self._request("GET", "/state")
+        self.assertEqual(status, 200)
+        self.assertEqual(set(public), {"state"})
+        self.assertEqual(
+            [w["name"] for w in public["state"]["workers"]],
+            ["GameRight", "seat-1"])
+        status, answer = self._request(
+            "GET", "/state", headers=self._auth())
         self.assertEqual(status, 200)
         workers = answer["state"]["workers"]
         self.assertEqual([w["name"] for w in workers],
