@@ -40,14 +40,19 @@ with the retirement named, as a signpost, not a store.
   actionable ones, and the successful ones stand in db
   history, not in standing receipts.
 - ``GET /state`` — two reads (GR #2301). A reader without
-  the publish token receives the deployment page's shape
-  and nothing else: ``state.journal.total`` (the page falls
-  back to ``state.windowEvents``), ``state.counts.workers``,
-  ``state.desks`` (each desk's ``workers`` list), and on
-  each worker ``name``, ``open``, ``desk``, ``last``,
-  ``face.line``, and ``openItem``. A reader presenting the
-  token the write routes already check receives the
-  prepared document (GR #1769): the read layer's standing
+  the publish token receives the signaling page's
+  domain-life shape, the shape its boot gate states:
+  ``state.workers`` and ``state.issues`` as arrays,
+  ``presentation.generation`` as a number, and the other
+  members that life and its prepared render read — pull
+  requests, flag stops, the resource queue, triggers,
+  figures, conditions, corrections, and work records —
+  with the envelope, the served moment, the viewer count,
+  the view scope, and the samples series beside them.
+  Every other panel of the composition stays behind the
+  token. A reader presenting the token the write routes
+  already check receives the prepared document
+  (GR #1769): the read layer's standing
   state, served as it stands — the subjects (items,
   workers, desks, the GPU channel), the triggers' latest
   records, the movement figures — with the presentation

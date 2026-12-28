@@ -9,8 +9,10 @@ domain layer through its own composition —
 The webhook intake writes through the write side; the
 token publications route to the domain writers by
 type, every unmapped type named in the answer; `/state`
-answers the page's own shape to a reader without the
-publish token, and the read layer's prepared document
+answers the signaling page's domain-life shape to a
+reader without the publish token — the members that
+life and its render read, `presentation.generation`
+among them — and the read layer's prepared document
 to a reader presenting that token (GR #2301);
 `/pr-verdict` composes from the read layer; `/claims`
 and the deliveries routes compose from the domain

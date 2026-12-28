@@ -156,7 +156,12 @@ class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, Dom
         self.assertIsNotNone(record)
         status, public = self._request("GET", "/state")
         self.assertEqual(status, 200)
-        self.assertEqual(set(public), {"state"})
+        self.assertIsInstance(public["state"]["workers"], list)
+        self.assertIsInstance(public["state"]["issues"], list)
+        self.assertIsInstance(
+            public["presentation"]["generation"], int)
+        self.assertNotIn("wake_entries", public["state"])
+        self.assertNotIn("keys", public["presentation"])
         self.assertEqual(
             [w["name"] for w in public["state"]["workers"]],
             ["GameRight", "seat-1"])
@@ -166,4 +171,5 @@ class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, Dom
         workers = answer["state"]["workers"]
         self.assertEqual([w["name"] for w in workers],
                          ["GameRight", "seat-1"])
+        self.assertIn("wake_entries", answer["state"])
         self.assertIn("generation", answer["presentation"])
