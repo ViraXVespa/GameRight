@@ -5,6 +5,15 @@ from .check import _GODOT_PIN, _PY_VERSION_LINE, _VERSION_TOKEN, _nearest_floor,
 from .walk import _label, _walk_files, godot_floor, python_floor
 
 
+# This check's default ruleset entry (GR #2474): the failure
+# classes its failures carry by default, stated here — in the
+# check's own module — and composed into DEFAULT_PROVE_RULES
+# by the ruleset's vocabulary at load. A tree's ruleset
+# (design/prove_rules.yaml, and its per-check fragments under
+# design/prove_rules.d/) overrides it per check.
+DEFAULT_RULE = {"classes": ()}
+
+
 def floor_check(root: Path) -> Found:
     """Judge a tree's declared language-version floors.
 

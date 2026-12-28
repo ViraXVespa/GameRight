@@ -50,10 +50,10 @@ class _MemDomainDB:
                 row["alive"] = bool(alive)
                 row["last_seen"] = ts
             return _MemCursor(rowcount=1)
-        if s.startswith("SELECT id, desk, kind, summary, ask, refs, created_at FROM deliveries"):
+        if s.startswith("SELECT id, desk, sender, kind, summary, ask, refs, created_at FROM deliveries"):
             desk = params[0] if params else None
             rows = [
-                (d["id"], d["desk"], d["kind"], d["summary"], d.get("ask"), d["refs"], d["created_at"])
+                (d["id"], d["desk"], d.get("sender"), d["kind"], d["summary"], d.get("ask"), d["refs"], d["created_at"])
                 for d in self.deliveries
                 if d["delivered_at"] is None and (desk is None or d["desk"] == desk)
             ]

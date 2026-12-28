@@ -1,0 +1,9 @@
+file: docs/skills.md
+read_when: the bundled agent skills — loading one, packs, or the task guides
+systems: [skills]
+jobs:
+  loading: docs/skills/loading-a-skill.md
+  packs: docs/skills/packs.md
+  step-languages: docs/skills/step-languages.md
+  prove-skills: docs/skills/prove-setup-skills.md
+  task-guides: docs/skills.md

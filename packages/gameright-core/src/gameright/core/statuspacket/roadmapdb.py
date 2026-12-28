@@ -1,5 +1,6 @@
 from __future__ import annotations
 from datetime import date, datetime, timezone
+from pathlib import Path
 from ..found import (
     Found,
     _content_line,
@@ -10,6 +11,7 @@ from ..found import (
     _git,
     _root,
     _yaml_scalar,
+    compose_door_fragments,
     parse_routes,
 )
 from .dbrecords import DbReadError, _db_moment_problem, _load_db_records
@@ -82,6 +84,28 @@ def _db_axis(repo: str, documents: list, records: dict, section: dict):
             "standing_status_documents could not be parsed, so "
             "the door counts cannot be read"
         )
+    # The door fragments compose at this read too (GR #2474):
+    # a landing's documents carry the fragments beside the
+    # routes file, and the composition is the same helper the
+    # source transports use. A landing carrying no fragment
+    # documents reads exactly as it read before — the db read
+    # reads a landing, and a fragment that has not landed is
+    # the landing's state, named by the routes read above.
+    fragments = [
+        (
+            Path(path).stem,
+            str(item.get("body") or ""),
+        )
+        for path, item in sorted(by_path.items())
+        if path.startswith("design/routes.d/") and path.endswith(".yaml")
+    ]
+    if fragments:
+        routes, problem = compose_door_fragments(routes, fragments)
+        if problem:
+            return None, (
+                f"db read for {repo}: {problem}, so the door "
+                "counts cannot be read"
+            )
     codemap = by_path.get("design/code-map.md")
     rows = (
         parse_codemap(str(codemap.get("body") or ""))

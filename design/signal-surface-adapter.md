@@ -90,7 +90,17 @@ of an exchange, no longer its channel. Until the
 course's slices land, the desk-addressed write
 stands as the crossing's form; the crossing's end
 retires it — no two forms of one system maintained
-in parallel. **Personas' identity stands open**,
+in parallel. **The course's first slice stands
+landed**: the sender stands in the delivery row —
+the write resolves a named sender against the
+surfaces table and refuses a key that does not
+stand enrolled whole, and the standing write takes
+its sender from the caller's own surface
+configuration, never from a name typed as the
+sender; a write naming no sender stands
+sender-less in the crossing's form, and the rows
+written before the sender stood stand sender-less
+as history. **Personas' identity stands open**,
 priced rather than smoothed: personas are not
 surfaces-table rows today, and the course's second
 slice decides, against the registry's standing

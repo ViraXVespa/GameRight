@@ -1,0 +1,7 @@
+file: docs/install.md
+read_when: installing the metapackage or a single toolset
+jobs:
+  metapackage: docs/install.md
+  toolsets: docs/install.md
+  portable: docs/install.md
+  checkout: docs/install.md

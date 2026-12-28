@@ -71,8 +71,9 @@ class AddressedDeliveryPostgresTests(unittest.TestCase):
         self.db.commit()
         self.assertEqual(row[1], "Grok Build")
         self.assertEqual(row[2], "desk.notice")
-        self.assertIsNone(row[4])
+        self.assertIsNone(row[5])
         self.assertIsNone(row[6])
+        self.assertIsNone(row[7])
         pending = self._pending("Grok Build")
         self.assertEqual(len(pending), 1)
         self.assertEqual(pending[0][0], row[0])
@@ -87,7 +88,7 @@ class AddressedDeliveryPostgresTests(unittest.TestCase):
             self.db, "Refactorer", "desk.notice",
             "The harvest opens.", {"card": "GR #2271"})
         self.db.commit()
-        self.assertEqual(row[5], {"card": "GR #2271"})
+        self.assertEqual(row[4], {"card": "GR #2271"})
         self.assertEqual(
             self._pending("Refactorer")[0][3],
             {"card": "GR #2271"})
@@ -103,7 +104,7 @@ class AddressedDeliveryPostgresTests(unittest.TestCase):
             " this delivery and the ask it carries.")
         self.db.commit()
         self.assertEqual(
-            row[4], "Answer on GR #2271 naming this"
+            row[7], "Answer on GR #2271 naming this"
             " delivery and the ask it carries.")
         standing = self.db.execute(
             "SELECT ask FROM deliveries WHERE id = %s",
@@ -122,7 +123,7 @@ class AddressedDeliveryPostgresTests(unittest.TestCase):
             self.db, "Grok Build", "desk.notice",
             "A notice, filed quietly.", {})
         self.db.commit()
-        self.assertIsNone(row[4])
+        self.assertIsNone(row[7])
         self.assertEqual(len(self._pending("Grok Build")), 1)
 
     def test_an_uncommitted_write_stands_nowhere(self):

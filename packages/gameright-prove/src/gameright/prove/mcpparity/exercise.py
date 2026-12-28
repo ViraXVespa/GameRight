@@ -5,6 +5,15 @@ from gameright.core.registry import Registry, load_registry
 from .problems import NAMED_REFUSALS, SCOPE_GROUPS, _call, _classification_problems, _dispatch_refusals, _parity_problems, _probe_args, _refusal_problems, _served_ops
 
 
+# This check's default ruleset entry (GR #2474): the failure
+# classes its failures carry by default, stated here — in the
+# check's own module — and composed into DEFAULT_PROVE_RULES
+# by the ruleset's vocabulary at load. A tree's ruleset
+# (design/prove_rules.yaml, and its per-check fragments under
+# design/prove_rules.d/) overrides it per check.
+DEFAULT_RULE = {"classes": ("drift",)}
+
+
 def _exercise(registry: Registry, groups: list[str]) -> dict[str, tuple[str, str]]:
     """Leg four's evidence: {op id: (outcome, detail)} from bare
     and gate probes through one in-process read-only server.

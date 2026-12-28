@@ -10,6 +10,21 @@ from ..trackedfiles import repo_files
 DOCS_SIZE_BYTES = 8_000
 
 
+# This check's default ruleset entry (GR #2474): the failure
+# classes its failures carry by default and its limit and
+# tier/component keys, stated here — in the check's own
+# module — and composed into DEFAULT_PROVE_RULES by the
+# ruleset's vocabulary at load. A tree's ruleset
+# (design/prove_rules.yaml, and its per-check fragments under
+# design/prove_rules.d/) overrides it per check.
+DEFAULT_RULE = {
+    "classes": (),
+    "limit": DOCS_SIZE_BYTES,
+    "tiers": (),
+    "components": (),
+}
+
+
 # Doc folders whose size is not the sweep's business (demo: SIZE_SKIP).
 DOC_SKIP_PREFIXES = (
     "design/changelog/",

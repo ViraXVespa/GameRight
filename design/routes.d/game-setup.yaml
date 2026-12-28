@@ -1,0 +1,6 @@
+file: docs/game-setup.md
+read_when: setting up a game project to use GameRight
+jobs:
+  new-project: docs/game-setup/brand-new-project.md
+  godot-side: docs/game-setup/godot-side.md
+  boundaries: docs/game-setup/where-depthdriver-begins.md

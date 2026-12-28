@@ -74,11 +74,19 @@ from .roots import (
     _walk,  # noqa: F401
 )
 from .routes import (
+    ROUTES_FRAGMENT_DIR,  # noqa: F401
     _routes_problem,  # noqa: F401
+    _subset_holds_entries,  # noqa: F401
     _subset_scan_problem,  # noqa: F401
     _yaml_scalar,  # noqa: F401
+    compose_door_fragments,  # noqa: F401
     parse_routes,  # noqa: F401
     read_routes,  # noqa: F401
+)
+from .proverules import (  # noqa: F401
+    PROVE_RULES_FRAGMENT_DIR,
+    check_fragments_beside,
+    compose_check_fragments,
 )
 from .routesdata import _routes_data  # noqa: F401
 from .routesread import (

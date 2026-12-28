@@ -1,0 +1,8 @@
+file: docs/routes.md
+read_when: agent routes — the Local, Cloud and Web presets, classifying an agent, or declaring a project's routes
+systems: [agent routes]
+jobs:
+  capabilities: docs/routes/the-four-capabilities.md
+  presets: docs/routes/the-three-presets.md
+  classifying: docs/routes/classifying-an-agent.md
+  declaring: docs/routes/declaring-routes.md
