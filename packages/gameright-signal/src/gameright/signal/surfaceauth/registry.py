@@ -85,6 +85,15 @@ class SurfaceRows:
                   " enrolled_at = now() WHERE key = %s",
                   (verifier_hash, subject, audience, list(repos), key), fetch=False)
 
+    def enroll_first(self, key: str, *, verifier_hash: str) -> bool:
+        """Store a credential row's hash at its first verified
+        presentation (GR #2406): the store lands only while the
+        row stands unenrolled, so a race's loser stores nothing
+        and reads the winner's hash back to be checked against."""
+        return self._run("UPDATE surfaces SET verifier_hash = %s, enrolled_at = now()"
+                         " WHERE key = %s AND enrolled_at IS NULL",
+                         (verifier_hash, key), fetch=False) > 0
+
     def revoke(self, key: str) -> bool:
         return self._run("UPDATE surfaces SET verifier_hash = NULL, subject = NULL, audience = NULL,"
                          " repos = '{}', enrolled_at = NULL WHERE key = %s AND enrolled_at IS NOT NULL",
@@ -165,9 +174,25 @@ class SurfaceRegistry:
             row = self.rows.get(surface)
         except Exception:
             return None
-        if row is None or not row.get("enrolled") or row["credential"] != method:
+        if row is None or row["credential"] != method:
             return None
         if method == GITHUB_DEVICE:
+            if not row.get("enrolled"):
+                # Enrolment at first verified presentation
+                # (GR #2406): the token stands owner-attested
+                # above, and the request presents the verifier
+                # only its holder can present — the serve
+                # enrols the hash of that very verifier, on the
+                # presentation's own proof. A request carrying
+                # no verifier enrols nothing.
+                if not verifier:
+                    return None
+                self.rows.enroll_first(surface, verifier_hash=verifier_hash(verifier))
+                row = self.rows.get(surface)
+                if row is None or not row.get("enrolled"):
+                    return None
             ok = bool(verifier) and hmac.compare_digest(verifier_hash(verifier), row["verifier_hash"] or "")
             return row if ok else None
+        if not row.get("enrolled"):
+            return None
         return row if oidc.verify(row, token, self._keys, now) > now else None

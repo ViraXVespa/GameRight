@@ -54,7 +54,6 @@ cases:
   heavy-queue-stamp:
     covers: [root-suite]
     why: "the heavy-job queue reads a process start stamp on this platform"
-    known: ["macos=ViraXVespa/GameRight#2370"]
     tests: [tests/platform_checks.py::HeavyQueue]
   macos-export:
     covers: [godot-prove, godot-ship]
@@ -102,7 +101,6 @@ cases:
   generation:
     covers: [generation]
     why: "generated surfaces and the commit-time hook render on this platform"
-    known: ["windows=ViraXVespa/GameRight#2376"]
     tests:
       - packages/gameright-core/tests/test_commitrender_1.py
       - packages/gameright-core/tests/test_commitrender_2.py
@@ -181,7 +179,6 @@ cases:
   heavy-queue:
     covers: [root-suite]
     why: "the heavy-job queue admits, runs and reaps jobs on this platform"
-    known: ["windows=ViraXVespa/GameRight#2378"]
     tests:
       - tests/test_heavy_queue_needs.py
       - tests/test_heavy_queue_orphans.py

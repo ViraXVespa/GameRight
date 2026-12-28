@@ -79,7 +79,7 @@ class FixtureTree:
         for rel, text in files.items():
             path = self.work / rel
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
+            path.write_text(text, encoding="utf-8", newline="\n")
         commit_all(self.work, "Start")
         render_roadmap(self.work)
         commit_all(self.work, "Rendered")
@@ -120,7 +120,7 @@ class PlainTree:
         for rel, text in files.items():
             path = self.work / rel
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
+            path.write_text(text, encoding="utf-8", newline="\n")
         commit_all(self.work, "Start")
 
     def close(self):
@@ -177,7 +177,7 @@ def baselines_tree(baseline=BASELINE_START) -> PlainTree:
 
 def grow_big_py(work, size):
     (work / "src" / "big.py").write_text(
-        "# " + "x" * (size - 3) + "\n", encoding="utf-8"
+        "# " + "x" * (size - 3) + "\n", encoding="utf-8", newline="\n"
     )
 
 
@@ -203,7 +203,7 @@ class RemoteFixture:
         }.items():
             path = self.seed / rel
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
+            path.write_text(text, encoding="utf-8", newline="\n")
         commit_all(self.seed, "Start")
         render_roadmap(self.seed)
         commit_all(self.seed, "Rendered")
@@ -219,7 +219,7 @@ class RemoteFixture:
         self._tmp.cleanup()
 
     def advance_main(self, rel: str, text: str, message: str = "Advance"):
-        (self.seed / rel).write_text(text, encoding="utf-8")
+        (self.seed / rel).write_text(text, encoding="utf-8", newline="\n")
         commit_all(self.seed, message)
         git(self.seed, "push", "-q", "origin", "main")
 
@@ -238,7 +238,7 @@ def main():
     banner = (root / "tools" / "showcase" / "banner.txt").read_text(
         encoding="utf-8"
     )
-    (site / "index.html").write_text(banner, encoding="utf-8")
+    (site / "index.html").write_text(banner, encoding="utf-8", newline="\\n")
 
 if __name__ == "__main__":
     main()

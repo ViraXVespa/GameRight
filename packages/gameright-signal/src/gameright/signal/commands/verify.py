@@ -4,26 +4,42 @@ from .common import _emit
 from .relay import _relay_connect
 
 
+def _pool_refusal(ctx, pool, pools):
+    return _refuse(
+        ctx, f"a pool is one of {' | '.join(pools)}, "
+             f"and {pool!r} is none of them")
+
+
+def _refuse(ctx, line):
+    return _emit(ctx, Found(
+        lines=[line], status="FAIL",
+        fields={"ok": False}))
+
+
+def _fields(names, row):
+    return dict(zip(names, row))
+
+
+_ENTRY = ("id", "issue_id", "pull_request_id",
+          "merge_sha", "partial", "remainder",
+          "entered_at", "outcome", "outcome_at",
+          "outcome_by", "outcome_note")
+_STANDING = ("issue_id", "repository_id", "number",
+             "entry_id", "pull_request_id", "partial",
+             "remainder", "entered_at", "outcome",
+             "outcome_at", "outcome_by", "standing")
+_POOL = ("issue_id", "repository_id", "number",
+         "entry_id", "pool", "entered_at")
+_MISTAKE = ("id", "issue_id", "kind", "pool",
+            "recorded_by", "recorded_at", "note")
+
+
 def _entry_fields(row):
-    return {
-        "id": row[0], "issue_id": row[1],
-        "pull_request_id": row[2], "merge_sha": row[3],
-        "partial": row[4], "remainder": row[5],
-        "entered_at": row[6], "outcome": row[7],
-        "outcome_at": row[8], "outcome_by": row[9],
-        "outcome_note": row[10],
-    }
+    return _fields(_ENTRY, row)
 
 
 def _standing_fields(row):
-    return {
-        "issue_id": row[0], "repository_id": row[1],
-        "number": row[2], "entry_id": row[3],
-        "pull_request_id": row[4], "partial": row[5],
-        "remainder": row[6], "entered_at": row[7],
-        "outcome": row[8], "outcome_at": row[9],
-        "outcome_by": row[10], "standing": row[11],
-    }
+    return _fields(_STANDING, row)
 
 
 def _standing_line(row):
@@ -36,6 +52,14 @@ def _standing_line(row):
         line += (f" — outcome {fields['outcome']}"
                  f" by {fields['outcome_by']}")
     return line
+
+
+def _pool_fields(row):
+    return _fields(_POOL, row)
+
+
+def _mistake_fields(row):
+    return _fields(_MISTAKE, row)
 
 
 def _repo_id(db, repo):
@@ -52,69 +76,93 @@ def _repo_id(db, repo):
 def verify_cmd(ctx) -> tuple[str, dict]:
     """The verification state (issue #1579): a
     landing moves its issue into verification, and
-    closure is a verification outcome recorded by a
-    deliberate act — `record` (the outcome on an
-    issue's newest unoutcomed entry: passed, the
-    landed work verified — on a partial entry, its
-    landed part, the issue standing on its
-    remainder; failed, the issue returned to the
-    work), and `standing` (the standings as they
-    stand, each issue's derived from its newest
-    entry). Until this state stood, a merge closed
-    its issue as a consequence and nothing examined
-    the closure. The DSN comes from --dsn, from a
+    closure is an outcome recorded by a deliberate
+    act — `record` (passed or failed on the issue's
+    newest unoutcomed entry; a partial entry's pass
+    leaves the issue standing on its remainder),
+    `standing` (the standings as they stand),
+    `pools` (each in-verification issue's pool,
+    derived from the labels it carries, with the
+    triage-mistake record's standing stated as the
+    pools' calibration), and `mistake` (record one
+    triage mistake against an issue, by a named
+    recorder). The DSN comes from --dsn, from a
     deployment that declares the domain layer, or
     from the DSN environment variable; it is never
-    printed."""
+    printed"""
     action = str(
         getattr(ctx.args, "action", "") or "standing").strip()
-    if action not in ("record", "standing"):
-        return _emit(ctx, Found(
-            lines=[f"the verification acts are record | "
-                   f"standing, and {action!r} is neither"],
-            status="FAIL", fields={"ok": False}))
+    if action not in ("record", "standing", "pools",
+                      "mistake"):
+        return _refuse(
+            ctx, f"the verification acts are record | "
+                 f"standing | pools | mistake, and "
+                 f"{action!r} is none of them")
     repo = str(getattr(ctx.args, "repo", "") or "").strip()
     number = getattr(ctx.args, "issue", None)
     outcome = str(
         getattr(ctx.args, "outcome", "") or "").strip()
     by = str(getattr(ctx.args, "by", "") or "").strip()
     note = str(getattr(ctx.args, "note", "") or "").strip()
+    kind = str(getattr(ctx.args, "kind", "") or "").strip()
+    pool = str(getattr(ctx.args, "pool", "") or "").strip()
     if action == "record":
         if not repo or number is None:
-            return _emit(ctx, Found(
-                lines=["a record names its issue: --repo "
-                       "and --issue carry the card the "
-                       "outcome stands on"],
-                status="FAIL", fields={"ok": False}))
+            return _refuse(
+                ctx, "a record names its issue: --repo "
+                     "and --issue carry its card")
         if outcome not in ("passed", "failed"):
-            return _emit(ctx, Found(
-                lines=["an outcome is passed or failed: "
-                       "--outcome carries the verdict "
-                       "the verification came to"],
-                status="FAIL", fields={"ok": False}))
+            return _refuse(
+                ctx, "an outcome is passed or failed: "
+                     "--outcome carries the verdict "
+                     "the verification came to")
         if not by:
-            return _emit(ctx, Found(
-                lines=["an outcome names its recorder: "
-                       "--by carries who or what "
-                       "verified — a sweep, a desk, a "
-                       "hand; an unowned outcome is a "
-                       "stamp, not a verification"],
-                status="FAIL", fields={"ok": False}))
+            return _refuse(
+                ctx, "an outcome names its recorder: "
+                     "--by carries who or what verified; "
+                     "an unowned outcome is a stamp, "
+                     "not a verification")
+    if action == "mistake":
+        from ..domainwrite.verification_pools import (
+            MISTAKE_KINDS, POOLS)
+        if not repo or number is None:
+            return _refuse(
+                ctx, "a mistake record names its "
+                     "issue: --repo and --issue carry "
+                     "its card")
+        if kind not in MISTAKE_KINDS:
+            return _refuse(
+                ctx, f"a triage mistake is one of "
+                     f"{' | '.join(MISTAKE_KINDS)}: "
+                     f"--kind carries which, and "
+                     f"{kind!r} is none of them")
+        if pool and pool not in POOLS:
+            return _pool_refusal(ctx, pool, POOLS)
+        if kind == "wrong-pool" and not pool:
+            return _refuse(
+                ctx, "a wrong-pool record names its "
+                     "pool: --pool carries the pool "
+                     "it calls wrong")
+        if not by:
+            return _refuse(
+                ctx, "a triage record names its "
+                     "recorder: --by carries who "
+                     "recorded it")
     db, refusal = _relay_connect(ctx)
     if refusal is not None:
         return _emit(ctx, refusal)
     assert db is not None
     try:
-        from ..domainwrite import verifications
+        from ..domainwrite import (
+            verification_pools, verifications)
 
         repo_id = None
         if repo:
             repo_id = _repo_id(db, repo)
             if repo_id is None:
-                return _emit(ctx, Found(
-                    lines=[f"no repository row stands "
-                           f"for {repo}"],
-                    status="FAIL", fields={"ok": False}))
+                return _refuse(
+                    ctx, f"no repository row stands "
+                         f"for {repo}")
         if action == "standing":
             rows = verifications.standings(
                 db, repo_id,
@@ -126,19 +174,78 @@ def verify_cmd(ctx) -> tuple[str, dict]:
                 fields={"ok": True,
                         "rows": [_standing_fields(r)
                                  for r in rows]}))
+        if action == "pools":
+            if pool and pool not in verification_pools.POOLS:
+                return _pool_refusal(
+                    ctx, pool, verification_pools.POOLS)
+            rows = verification_pools.pools(
+                db, repo_id, pool or None)
+            per_pool, by_kind = \
+                verification_pools.mistake_standing(db, repo_id)
+            lines = []
+            for name in verification_pools.POOLS:
+                if pool and name != pool:
+                    continue
+                members = [r for r in rows if r[4] == name]
+                lines.append(
+                    f"pool {name}: {len(members)} standing")
+                for r in members:
+                    lines.append(
+                        f"  #{r[2]} — entered {r[5]}")
+                wrong = per_pool.get(name, 0)
+                if wrong:
+                    lines.append(
+                        f"  calibration: {wrong} wrong-pool"
+                        f" record(s) name this pool")
+            if by_kind:
+                lines.append(
+                    "triage-mistake record: "
+                    + ", ".join(
+                        f"{k} {by_kind[k]}"
+                        for k in verification_pools.MISTAKE_KINDS
+                        if k in by_kind))
+            else:
+                lines.append(
+                    "triage-mistake record: none stands")
+            return _emit(ctx, Found(
+                lines=lines, status="PASS",
+                fields={"ok": True,
+                        "rows": [_pool_fields(r)
+                                 for r in rows],
+                        "calibration": {
+                            "wrong_pool_by_pool": per_pool,
+                            "by_kind": by_kind}}))
+        if action == "mistake":
+            row = verification_pools.record_triage_mistake(
+                db, repo_id, int(number), kind,
+                pool=pool or None, by=by,
+                note=note or None)
+            if row is None:
+                db.rollback()
+                return _refuse(
+                    ctx, f"no issue row stands for "
+                         f"{repo}#{number}")
+            db.commit()
+            fields = _mistake_fields(row)
+            lines = [f"the triage mistake stands "
+                     f"recorded for {repo}#{number}: "
+                     f"{kind} by {by}"]
+            if fields["pool"]:
+                lines.append(
+                    f"the pool it names: "
+                    f"{fields['pool']}")
+            return _emit(ctx, Found(
+                lines=lines, status="PASS",
+                fields={"ok": True, "row": fields}))
         row = verifications.record_outcome(
             db, repo_id, int(number), outcome,
             by=by, note=note or None)
         if row is None:
             db.rollback()
-            return _emit(ctx, Found(
-                lines=[f"no unoutcomed verification "
-                       f"entry stands for {repo}"
-                       f"#{number}: the issue never "
-                       f"landed into verification, or "
-                       f"its newest entry already "
-                       f"carries its outcome"],
-                status="FAIL", fields={"ok": False}))
+            return _refuse(
+                ctx, f"no unoutcomed verification "
+                     f"entry stands for {repo}"
+                     f"#{number}")
         db.commit()
         fields = _entry_fields(row)
         lines = [f"the outcome stands recorded for "

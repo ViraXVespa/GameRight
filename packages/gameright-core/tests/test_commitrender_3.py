@@ -47,7 +47,7 @@ class ScopedVerifyTests(unittest.TestCase):
         tree = baselines_tree()
         self._trees.append(tree)
         (tree.work / "src" / "big.py").write_text(
-            "# " + "x" * 47 + "\n", encoding="utf-8"
+            "# " + "x" * 47 + "\n", encoding="utf-8", newline="\n"
         )
         commit_all(tree.work, "Shrink without re-deriving")
         return tree
@@ -111,7 +111,7 @@ class ScopedVerifyTests(unittest.TestCase):
         tree = baselines_tree()
         self._trees.append(tree)
         diff = tree.work / "change.diff"
-        diff.write_text("M\tsrc/big.py\n", encoding="utf-8")
+        diff.write_text("M\tsrc/big.py\n", encoding="utf-8", newline="\n")
         stream = io.StringIO()
         code = cli.main(
             ["setup", "verify", "--root", str(tree.work), "--diff", str(diff)],
@@ -139,7 +139,7 @@ class ScopedVerifyTests(unittest.TestCase):
     def test_an_empty_diff_refuses_rather_than_passing_in_silence(self):
         tree = self.roadmap_tree()
         diff = tree.work / "change.diff"
-        diff.write_text("", encoding="utf-8")
+        diff.write_text("", encoding="utf-8", newline="\n")
         stream = io.StringIO()
         code = cli.main(
             ["setup", "verify", "--root", str(tree.work), "--diff", str(diff)],
@@ -153,7 +153,7 @@ class ScopedVerifyTests(unittest.TestCase):
         tree = self.roadmap_tree()
         diff = tree.work / "change.diff"
         diff.write_text(
-            "R100\tdesign/old.yaml\tdesign/roadmap.yaml\n", encoding="utf-8"
+            "R100\tdesign/old.yaml\tdesign/roadmap.yaml\n", encoding="utf-8", newline="\n"
         )
         paths, problem = commitrender._diff_paths(str(diff))
         self.assertIsNone(problem)
@@ -170,7 +170,7 @@ class BaselinesTests(unittest.TestCase):
 
     def grow(self, size):
         (self.tree.work / "src" / "big.py").write_text(
-            "# " + "x" * (size - 3) + "\n", encoding="utf-8"
+            "# " + "x" * (size - 3) + "\n", encoding="utf-8", newline="\n"
         )
         git(self.tree.work, "add", "--", "src/big.py")
 
@@ -181,7 +181,7 @@ class BaselinesTests(unittest.TestCase):
         # baselines — branch-rendered — carry it now.
         self.grow(180)
         (self.tree.work / "src" / "big.py").write_text(
-            "# " + "x" * 197 + "\n", encoding="utf-8"
+            "# " + "x" * 197 + "\n", encoding="utf-8", newline="\n"
         )
         found = commit_render_run(self.tree.work)
         self.assertEqual(found.status, "FAIL")

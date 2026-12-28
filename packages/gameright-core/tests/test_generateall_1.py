@@ -102,7 +102,7 @@ class MergeRenderedOutsideTests(unittest.TestCase):
 
     def test_a_drifted_merge_rendered_surface_is_not_remade(self):
         (self.tree.work / "design" / "roadmap.yaml").write_text(
-            roadmap_yaml("Second piece"), encoding="utf-8"
+            roadmap_yaml("Second piece"), encoding="utf-8", newline="\n"
         )
         commit_all(self.tree.work, "The source moved; the render did not")
         found = generate_all_run(self.tree.work, pull=False)
@@ -183,7 +183,7 @@ class IgnoredOutputTests(unittest.TestCase):
         # as its render leaves it — untracked and ignored.
         site = self.tree.work / "site"
         site.mkdir()
-        (site / "index.html").write_text("one\n", encoding="utf-8")
+        (site / "index.html").write_text("one\n", encoding="utf-8", newline="\n")
 
     def test_a_generate_over_an_ignored_output_stages_its_tracked_surfaces(self):
         grow_big_py(self.tree.work, 120)
@@ -201,7 +201,7 @@ class IgnoredOutputTests(unittest.TestCase):
         # staged, and the act names the surface as standing
         # outside the remake.
         (self.tree.work / "tools" / "showcase" / "banner.txt").write_text(
-            "two\n", encoding="utf-8"
+            "two\n", encoding="utf-8", newline="\n"
         )
         commit_all(self.tree.work, "The banner moved")
         found = generate_all_run(self.tree.work, pull=False)
@@ -268,7 +268,7 @@ class GateTests(unittest.TestCase):
         out = self.tree.work / "design" / "file-cap-baseline.json"
         records = json.loads(out.read_text(encoding="utf-8"))
         records[0]["bytes"] = 140
-        out.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+        out.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8", newline="\n")
         second = generate_all_run(self.tree.work, pull=False)
         self.assertEqual(second.status, "PASS", second.lines)
         self.assertEqual(second.fields["gated"], "")

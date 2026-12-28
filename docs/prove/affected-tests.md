@@ -146,7 +146,20 @@ gameright prove affected-tests [--root <tree>] [--base <ref> | --files <a,b,...>
   measured weights (deterministic, union-exact: every file
   in exactly one shard) and runs the shards through the
   same per-suite runner, so the suite's wall is its slowest
-  shard's, not its serial mass. The board's aggregated step
+  shard's, not its serial mass. The board re-earn
+  (`suiteshard --emit-weights-from-board`, issue #2130)
+  reprices the tables from the board's own per-shard lines,
+  and since issue #2414 (GR #2207's census, stage 6) that
+  re-earn runs at the board point: a step before the
+  aggregated step re-earns each sharded suite's table in
+  the workspace from the newest landed runs' tests-job
+  logs through `gameright.core.suiteshardboard`, so every
+  deal the board makes is priced by the landed tree's
+  record and no branch re-earns a table against a base
+  that is about to move; the committed tables stand as the
+  seed and the fallback, and a suite no landed log serves
+  deals from its standing table, named in the step's
+  report. The board's aggregated step
   launches every suite as a concurrent lane — a sharded
   suite through its shards, the rest whole — and replays
   each lane's output in derived order through the same

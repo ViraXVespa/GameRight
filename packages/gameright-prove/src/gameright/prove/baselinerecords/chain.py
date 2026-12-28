@@ -133,7 +133,7 @@ def chain_claims(root: Path, rel: str) -> tuple[list[str], str]:
             target = folder / name
             if not target.is_file():
                 target.write_text(
-                    json.dumps(record, indent=2) + "\n", encoding="utf-8"
+                    json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n"
                 )
                 written.append(f"{records_dir_rel(rel, root)}/{name}")
             (folder / filename).unlink()

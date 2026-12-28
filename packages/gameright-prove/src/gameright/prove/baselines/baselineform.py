@@ -189,12 +189,12 @@ def _store_baseline(
         target = root / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(
-            baselinerecords.payload_text(payload), encoding="utf-8"
+            baselinerecords.payload_text(payload), encoding="utf-8", newline="\n"
         )
         return
     target = root / rel
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(_baseline_text(root, rel, payload), encoding="utf-8")
+    target.write_text(_baseline_text(root, rel, payload), encoding="utf-8", newline="\n")
 
 
 def _recorded_size(record: dict) -> int | None:

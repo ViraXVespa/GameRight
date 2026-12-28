@@ -10,7 +10,7 @@
 [[deviation]]
 job = "changelog"
 action = "removed"
-reason = "the changelog guard stands once, in changelog-pr.yml's changelog-entry job (issue #1966); the generated workflow's copy comes out."
+reason = "the changelog guard stands once, in ci.yml's changes job, folded there from the changelog-entry job's own workflow (issues #1966, #2391 slice 3); the generated workflow's copy comes out."
 
 [[deviation]]
 job = "contracts"
@@ -50,32 +50,22 @@ reason = "the generated-surfaces read is the seat's local gate before the push a
 [[deviation]]
 job = "changes"
 action = "removed"
-reason = "the classify job stands merged with the roadmap and code-map jobs in the checks job (issue #2391, the concurrency course's cheap merge): one checkout at the classify derivation's full depth and one install, the classify step and its tests output carried in the merged job's form, so the three cheap checks occupy one runner slot."
+reason = "the classify derivation stands once, in ci.yml's changes job, housed where its one consumer (ci.yml's tests job) reads it (issue #2391, the concurrency course's second slice): this workflow's copy of the classification — merged with the roadmap and code-map jobs into a checks job by the course's first slice — comes out whole, its tests output having had no consumer in this workflow."
 
 [[deviation]]
 job = "roadmap"
 action = "removed"
-reason = "the roadmap job stands merged into the checks job (issue #2391): its check runs as the merged job's roadmap step, serial on the one runner, so the three cheap checks occupy one runner slot."
+reason = "the roadmap check runs as a step in ci.yml's changes job, behind the one classification (issue #2391, slice 2); the standalone job the generated workflow carried — merged into its checks job by slice 1 — comes out with that job."
 
 [[deviation]]
 job = "code-map"
 action = "removed"
-reason = "the code-map job stands merged into the checks job (issue #2391): its check runs as the merged job's code-map step, serial on the one runner, so the three cheap checks occupy one runner slot."
-
-[[deviation]]
-job = "checks"
-action = "added"
-reason = "the merged cheap job (issue #2391): gameright.yml's classify, roadmap and code-map jobs stand as one job — steps in one job being the platform's only slot-reducing form — carrying the classify derivation's output and the two document checks on one runner."
+reason = "the code-map check runs as a step in ci.yml's changes job, behind the one classification (issue #2391, slice 2); the standalone job the generated workflow carried — merged into its checks job by slice 1 — comes out with that job."
 
 [[remainder]]
 file = ".github/workflows/ci.yml"
 kind = "hand-owned checks"
 reason = "the repo's own full CI — the install chain and the test suites — stands hand-owned beside the generated checks workflow. It is the classify form's original (issues #1399, #1416, #844): the generator adopts its shape for adopter trees (issue #1734) rather than this file becoming generated output. (The wheel builds and the wheelhouse smoke the file once carried moved to the release course in publish.yml, issue #1972.)"
-
-[[remainder]]
-file = ".github/workflows/changelog-pr.yml"
-kind = "hand-owned checks"
-reason = "the changelog-entry check (the required context changelog-entry) stands hand-owned: it diffs the change set against the PR base in its own workflow, beside the audit that covers pushes, and the generated changelog job in gameright.yml judges the same entries from the generated side — the pair is deliberate, each named where it stands."
 
 [[remainder]]
 file = ".github/workflows/changelog-audit.yml"
