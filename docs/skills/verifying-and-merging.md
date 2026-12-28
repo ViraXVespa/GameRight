@@ -10,6 +10,20 @@ rules the prose carried (dedupe to the newest cluster,
 settled runs only, an empty read is not a state,
 mergeability as its own half) and prints the merge
 verdict, or, over a merged PR read, the landing verdict.
+The seat's route to that verdict is the command's serve
+form (issue #1698) — or its derived form, which derives
+the serve door from the surface's own standing state:
+the seat asks the layer through the deployment's serve,
+which composes the verdict from the signal layer's
+record, and the seat spends no GitHub calls on the
+verdict. The handed reads are the judge's file form —
+the reconcile fallback's evidence, and the one-read
+fallback where the serve is genuinely unreachable:
+one read per verdict, never a watch loop. `gh pr
+checks --watch`, `gh run watch`, and polling loops of
+repeated handed reads stand refused as the verdict
+route — a route around the layer, drawing the shared
+account budget the layer exists to spare.
 The skill stands reduced to the invocation and the
 judgement residue: making the two reads, the conflict
 resolution no verdict derives (merge the base in,
