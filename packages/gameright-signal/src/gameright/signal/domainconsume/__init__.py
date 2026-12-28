@@ -37,6 +37,7 @@ retires it, its refusal the old layer's own.
 from __future__ import annotations
 from .assignment import AssignmentConsumer  # noqa: F401
 from .board import BoardRouter  # noqa: F401
+from .compose import CompositionConsumer  # noqa: F401
 from .course import CourseConsumer  # noqa: F401
 from .disposal import WakeDisposalConsumer  # noqa: F401
 from .landing import LandingConsumer  # noqa: F401
@@ -56,6 +57,7 @@ from .refill import RefillConsumer  # noqa: F401
 from .revival import RevivalConsumer  # noqa: F401
 from .results import (
     AssignmentResult,  # noqa: F401
+    ComposeResult,  # noqa: F401
     Correction,  # noqa: F401
     CourseResult,  # noqa: F401
     DisposalResult,  # noqa: F401
