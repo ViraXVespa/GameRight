@@ -132,11 +132,16 @@ class DomainSurfaceSink:
         # keeps it — the serve hands the sink its
         # own write connection for a publication's
         # act, and that connection's name is the
-        # serve's.
-        from .domainconn import connection_name, name_connection
+        # serve's. The naming stands on driver
+        # connections only: a unit double has no
+        # backend to name.
+        from .domainconn import (
+            connection_name, is_driver_connection,
+            name_connection)
 
         self._db = connection
         if (connection is not None
+                and is_driver_connection(connection)
                 and connection_name(connection) == ""):
             name_connection(connection, "monitor")
 

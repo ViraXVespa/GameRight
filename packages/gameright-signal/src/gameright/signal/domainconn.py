@@ -62,6 +62,22 @@ def connection_name(db) -> str:
     names its connection only where the name does
     not already stand."""
     row = db.execute(
-        "SELECT current_setting('application_name')"
+        "SELECT current_setting('application_name')", ()
     ).fetchone()
     return row[0] if row else ""
+
+
+def is_driver_connection(db) -> bool:
+    """Whether the object handed in is a database
+    driver's own connection — the naming's subject.
+    A unit double has no backend standing behind
+    it, so there is nothing to name: the Monitor's
+    sink is handed doubles by its unit specimens
+    and driver connections by its deployments, and
+    the naming stands exactly where a backend
+    stands."""
+    try:
+        import psycopg
+    except ModuleNotFoundError:
+        return False
+    return isinstance(db, psycopg.Connection)
