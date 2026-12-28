@@ -1,0 +1,7 @@
+[git]
+kind = "program"
+required = true
+find = ["git"]
+version_args = ["--version"]
+needed_by = "gameright lint (the writers read the pre-edit file from git HEAD) and the godot-qa graph checker folded into this package"
+get = "Install git from your package manager or https://git-scm.com and keep it on PATH."

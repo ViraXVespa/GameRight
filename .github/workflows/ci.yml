@@ -1626,7 +1626,8 @@ jobs:
       # Issue #2206: the exercise below is gated on its
       # inputs. Its verdict can change only when its inputs
       # change — the declarations (any pyproject.toml,
-      # deps.toml), the conddeps machinery itself, or a suite
+      # any deps manifest file), the conddeps machinery
+      # itself, or a suite
       # gated on a set — and on a pull request the
       # derivation above has already priced exactly that: a
       # change to a gated component reaches its gated suite
@@ -1696,6 +1697,10 @@ jobs:
               declarations = [
                   name for name in changed
                   if name == "deps.toml"
+                  or (
+                      name.endswith(".toml")
+                      and Path(name).parent.name == "deps"
+                  )
                   or name.endswith("pyproject.toml")
                   or name.startswith(
                       "packages/gameright-prove/src/gameright/prove/conddeps/"
@@ -1713,7 +1718,7 @@ jobs:
                       APT_RECIPES,
                       tree_manifest_sources,
                   )
-                  from gameright.core.deps import CARRIED_OWNER, parse_manifest
+                  from gameright.core.deps import CARRIED_OWNER, read_manifest_set
                   from gameright.prove.affectedrun import (
                       _suite_of,
                       all_test_files,
@@ -1744,10 +1749,8 @@ jobs:
                   # test tree (the carried manifest owns the
                   # root tests and the core package's).
                   apt_suites = set()
-                  for owner, mpath in tree_manifest_sources(root):
-                      manifest = parse_manifest(
-                          mpath.read_text(encoding="utf-8")
-                      )
+                  for owner, mpaths in tree_manifest_sources(root):
+                      manifest = read_manifest_set(owner, mpaths)
                       if not any(
                           d.kind == "program" and d.name in APT_RECIPES
                           for d in manifest
@@ -1765,7 +1768,7 @@ jobs:
                   if opened:
                       exercise_reason = "The conditional-deps exercise runs: the selection names suites gated on a declared set — " + ", ".join(opened) + "."
                   else:
-                      exercise_reason = "The conditional-deps exercise stands down: the change set names no declaration surface (no pyproject.toml, no deps.toml, not the conddeps machinery) and the selection names no suite gated on a declared set, so its verdict on the declared sets stands earned on identical inputs."
+                      exercise_reason = "The conditional-deps exercise stands down: the change set names no declaration surface (no pyproject.toml, no deps declaration, not the conddeps machinery) and the selection names no suite gated on a declared set, so its verdict on the declared sets stands earned on identical inputs."
                   if opened:
                       emit(
                           True,

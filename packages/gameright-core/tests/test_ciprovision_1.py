@@ -19,7 +19,7 @@ from gameright.core.cisetup import (
     render_workflow,
 )
 from test_cisetup import ALL_SURFACES, make_tree
-from ciprovisionkit import SPEC, manifest
+from ciprovisionkit import SPEC, bundled, manifest
 
 
 class DerivationTests(unittest.TestCase):
@@ -35,13 +35,15 @@ class DerivationTests(unittest.TestCase):
                 ("git", "program", True, '"git"'),
                 ("godot", "program", False, '"godot"'),
             ),
-            "packages/gameright-media/src/gameright/media/data/deps.toml": manifest(
+            **bundled(
+                "packages/gameright-media/src/gameright/media",
                 ("ffmpeg", "program", True, '"ffmpeg"'),
                 ("ffprobe", "program", True, '"ffprobe"'),
                 ("fc-match", "program", False, '"fc-match"'),
                 ("pillow", "python-module", False, ""),
             ),
-            "packages/gameright-godot-shot/src/gameright/godot_shot/data/deps.toml": manifest(
+            **bundled(
+                "packages/gameright-godot-shot/src/gameright/godot_shot",
                 ("godot", "program", True, '"godot"'),
                 ("tesseract", "program", True, '"tesseract"'),
                 ("xvfb-run", "program", False, '"xvfb-run"'),
@@ -118,7 +120,8 @@ class DerivationTests(unittest.TestCase):
             "deps.toml": manifest(
                 ("git", "program", True, '"git"'),
             ),
-            "packages/gameright-x/src/gameright/x/data/deps.toml": manifest(
+            **bundled(
+                "packages/gameright-x/src/gameright/x",
                 ("git", "program", True, '"git", "git-alias"'),
             ),
         }

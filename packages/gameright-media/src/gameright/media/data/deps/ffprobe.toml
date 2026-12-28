@@ -1,0 +1,7 @@
+[ffprobe]
+kind = "program"
+required = true
+find = ["ffprobe"]
+version_args = ["-version"]
+needed_by = "gameright media clip — clip info reads media through ffprobe; gameright media frames — probes the frame count positions resolve against; gameright media audiocheck — probes the audio streams it decodes; gameright media seqextract and gameright media joincheck — probe the frame size the sequential decode pins; gameright media freezescan — probes clip durations; the media tests skip without it"
+get = "ffprobe ships with ffmpeg — installing ffmpeg (above) provides it."

@@ -61,7 +61,7 @@ namespaces = true
 # so `gameright prove deps` can aggregate the manifests of the toolsets
 # actually installed.
 [tool.setuptools.package-data]
-"gameright.media" = ["data/deps.toml"]
+"gameright.media" = ["data/deps/*.toml"]
 
 # The test suite's measured duration in CI, in seconds —
 # re-measured 2026-12-26 from the board's own logs, PR #2089's

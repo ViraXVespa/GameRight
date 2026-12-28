@@ -16,8 +16,8 @@ provisioned machine, not the machine.
 
 The provisioning is derived, not listed: the generator
 aggregates the deps manifests the tree itself carries —
-its root ``deps.toml`` plus every manifest bundled in its
-packages, merged under the deps system's own agreement
+its root declaration plus every manifest set bundled in
+its packages, merged under the deps system's own agreement
 rules (:mod:`gameright.core.deps`) — and provisions the
 declared programs a stock runner does not carry, through
 the recipes below. What the tree declares is what its job

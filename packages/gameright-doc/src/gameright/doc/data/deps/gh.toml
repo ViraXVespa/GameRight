@@ -1,0 +1,7 @@
+[gh]
+kind = "program"
+required = false
+find = ["gh"]
+version_args = ["--version"]
+needed_by = "gameright doc roadmap issues — the read-only drift read reconciles roadmap items with the repo's GitHub issues through the gh CLI; without it that one action degrades to a plain-words note and everything else works"
+get = "Install the GitHub CLI from https://cli.github.com and keep it on PATH, then run `gh auth login` once."

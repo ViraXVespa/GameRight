@@ -12,7 +12,7 @@ four sources, in this order of authority:
 
   * the tree's own src layouts, for the repo's distributions
     (every dotted prefix a distribution ships, mapped to it);
-  * the tree's deps.toml manifests (issue #96): their
+  * the tree's deps manifests (issue #96): their
     python-module entries declare a dep's import name outright
     (``module = "PIL"`` for Pillow, ``module = "playwright"``);
   * the installed distributions' metadata, in the judging
@@ -156,13 +156,18 @@ def repo_prefixes(dists: list[Distribution]) -> dict[str, str]:
 
 def deps_toml_modules(root: Path) -> dict[str, set[str]]:
     """Distribution key -> the import names the tree's
-    deps.toml manifests declare for it: every manifest's
+    deps manifests declare for it: every manifest's
     python-module entries state their dep's module outright
-    (issue #96), keyed by the entry's own name."""
+    (issue #96), keyed by the entry's own name. A package's
+    set stands as fragments under ``data/deps/`` (issue
+    #2388) or as a bundled ``data/deps.toml`` — both forms
+    are read, as they stand."""
     modules: dict[str, set[str]] = {}
     if tomllib is None:
         return modules
-    for manifest in sorted(root.glob("packages/*/src/**/deps.toml")):
+    manifests = sorted(root.glob("packages/*/src/**/data/deps/*.toml"))
+    manifests += sorted(root.glob("packages/*/src/**/data/deps.toml"))
+    for manifest in manifests:
         try:
             data = tomllib.loads(manifest.read_text(encoding="utf-8"))
         except Exception:

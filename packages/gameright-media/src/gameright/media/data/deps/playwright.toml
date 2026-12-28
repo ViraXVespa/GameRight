@@ -1,0 +1,6 @@
+[playwright]
+kind = "python-module"
+required = false
+module = "playwright"
+needed_by = "gameright media capture-review-media — drives headless Chromium over the build's pages; without it that one command refuses in plain words and every other media command is unaffected"
+get = "Install it into the Python running gameright: `python3 -m pip install playwright`, then fetch its Chromium: `python3 -m playwright install chromium`."

@@ -1,0 +1,7 @@
+[gh]
+kind = "program"
+required = false
+find = ["gh"]
+version_args = ["--version"]
+needed_by = "gameright prove platform — a failing case's known issue is read through the gh CLI; without it that case reports UNRUNNABLE and every other case runs"
+get = "Install the GitHub CLI from https://cli.github.com and keep it on PATH, then run `gh auth login` once."

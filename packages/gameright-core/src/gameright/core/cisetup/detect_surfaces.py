@@ -87,7 +87,10 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
         surfaces.add("workflows")
     if (tree_path(root, TASKS_REL)).is_dir():
         surfaces.add("tasks")
-    if (root / DEPS_REL).is_file():
+    if (root / DEPS_REL).is_file() or (root / "deps").is_dir():
+        # A tree's deps declaration stands at its root in either
+        # form: a carried deps.toml, or the deps/ fragment folder
+        # (issue #2388).
         surfaces.add("deps")
 
     routes_path = tree_path(root, ROUTES_REL)

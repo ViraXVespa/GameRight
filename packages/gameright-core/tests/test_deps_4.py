@@ -35,10 +35,10 @@ class GuardTests(unittest.TestCase):
     and a toolset with no manifest must invoke nothing at all."""
 
     def test_every_invoked_program_is_declared_by_its_own_toolset(self):
-        for owner, roots, manifest_path in TOOLSETS:
+        for owner, roots, manifest_dir in TOOLSETS:
             with self.subTest(toolset=owner):
                 programs, finder_names = invoked_programs(roots)
-                if manifest_path is None:
+                if manifest_dir is None:
                     self.assertEqual(
                         programs | finder_names, set(),
                         f"{owner} bundles no deps manifest but its "
@@ -47,7 +47,12 @@ class GuardTests(unittest.TestCase):
                         "route the call through the owning toolset",
                     )
                     continue
-                manifest = deps.parse_manifest(manifest_path.read_text(encoding="utf-8"))
+                # The guard reads the composed manifest (issue
+                # #2388): the toolset's fragment set, composed by
+                # the deps system's own composition.
+                manifest = deps.read_manifest_set(
+                    owner, tuple(sorted(manifest_dir.glob("*.toml")))
+                )
                 declared_programs: set[str] = set()
                 for dep in manifest:
                     declared_programs.update(dep.find)
@@ -55,14 +60,14 @@ class GuardTests(unittest.TestCase):
                 self.assertEqual(
                     programs - declared_programs, set(),
                     f"programs invoked in {owner}'s sources but not "
-                    f"declared in its manifest ({manifest_path}): "
+                    f"declared in its manifest ({manifest_dir}): "
                     f"{sorted(programs - declared_programs)}",
                 )
                 self.assertEqual(
                     finder_names - declared_names, set(),
                     f"deps resolved through find_program in {owner}'s "
                     f"sources but not declared in its manifest "
-                    f"({manifest_path}): "
+                    f"({manifest_dir}): "
                     f"{sorted(finder_names - declared_names)}",
                 )
 

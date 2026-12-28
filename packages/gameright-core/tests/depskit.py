@@ -14,10 +14,12 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 # The per-toolset layout (issue #96): each toolset's source roots and
-# the manifest that must declare what those sources invoke — or None
-# for a toolset that invokes nothing external itself (look rides
-# core's shared git helper; img's module deps are its pyproject's,
-# by the standing boundary) and therefore bundles no manifest.
+# the fragment folder of the manifest set that must declare what
+# those sources invoke (issue #2388: one file per dep under the
+# folder) — or None for a toolset that invokes nothing external
+# itself (look rides core's shared git helper; img's module deps
+# are its pyproject's, by the standing boundary) and therefore
+# bundles no manifest.
 # Prove bundles one since issue #472: its baselines module runs git
 # itself for the --baseline-base judgement (its runner executing
 # other programs' own argv is core's helper work, not an invocation
@@ -26,12 +28,12 @@ TOOLSETS = (
     (
         "gameright-core",
         (ROOT / "packages" / "gameright-core" / "src" / "gameright" / "core",),
-        ROOT / "deps.toml",
+        ROOT / "deps",
     ),
     (
         "gameright-media",
         (ROOT / "packages" / "gameright-media" / "src" / "gameright" / "media",),
-        ROOT / "packages" / "gameright-media" / "src" / "gameright" / "media" / "data" / "deps.toml",
+        ROOT / "packages" / "gameright-media" / "src" / "gameright" / "media" / "data" / "deps",
     ),
     (
         "gameright-godot",
@@ -39,12 +41,12 @@ TOOLSETS = (
             ROOT / "packages" / "gameright-godot" / "src" / "gameright" / "godot",
             ROOT / "packages" / "gameright-godot" / "src" / "godot_qa",
         ),
-        ROOT / "packages" / "gameright-godot" / "src" / "gameright" / "godot" / "data" / "deps.toml",
+        ROOT / "packages" / "gameright-godot" / "src" / "gameright" / "godot" / "data" / "deps",
     ),
     (
         "gameright-godot-shot",
         (ROOT / "packages" / "gameright-godot-shot" / "src" / "gameright" / "godot_shot",),
-        ROOT / "packages" / "gameright-godot-shot" / "src" / "gameright" / "godot_shot" / "data" / "deps.toml",
+        ROOT / "packages" / "gameright-godot-shot" / "src" / "gameright" / "godot_shot" / "data" / "deps",
     ),
     (
         "gameright-look",
@@ -54,12 +56,12 @@ TOOLSETS = (
     (
         "gameright-doc",
         (ROOT / "packages" / "gameright-doc" / "src" / "gameright" / "doc",),
-        ROOT / "packages" / "gameright-doc" / "src" / "gameright" / "doc" / "data" / "deps.toml",
+        ROOT / "packages" / "gameright-doc" / "src" / "gameright" / "doc" / "data" / "deps",
     ),
     (
         "gameright-prove",
         (ROOT / "packages" / "gameright-prove" / "src" / "gameright" / "prove",),
-        ROOT / "packages" / "gameright-prove" / "src" / "gameright" / "prove" / "data" / "deps.toml",
+        ROOT / "packages" / "gameright-prove" / "src" / "gameright" / "prove" / "data" / "deps",
     ),
     (
         "gameright-img",
@@ -72,9 +74,27 @@ TOOLSETS = (
     (
         "gameright-signal",
         (ROOT / "packages" / "gameright-signal" / "src" / "gameright" / "signal",),
-        ROOT / "packages" / "gameright-signal" / "src" / "gameright" / "signal" / "data" / "deps.toml",
+        ROOT / "packages" / "gameright-signal" / "src" / "gameright" / "signal" / "data" / "deps",
     ),
 )
+
+
+def toolset_sources():
+    """(owner, fragment paths) per toolset bundling a manifest,
+    in TOOLSETS order — the checkout's sets as load sources."""
+    return [
+        (owner, tuple(sorted(folder.glob("*.toml"))))
+        for owner, _roots, folder in TOOLSETS
+        if folder
+    ]
+
+
+def toolsets_stand() -> bool:
+    """Whether every toolset's fragment folder stands beside the
+    tests (false in a single-package context)."""
+    return all(
+        folder.is_dir() for _owner, _roots, folder in TOOLSETS if folder
+    )
 
 
 MANIFEST = """

@@ -1,0 +1,7 @@
+[ffmpeg]
+kind = "program"
+required = true
+find = ["ffmpeg"]
+version_args = ["-version"]
+needed_by = "gameright shot movie — the recorded frames are encoded with ffmpeg (through gameright-media's clip module); the command fails in plain words without it"
+get = "Install ffmpeg (apt: `sudo apt-get install ffmpeg`; Windows/macOS: a static build from https://ffmpeg.org/download.html) and keep it on PATH."
