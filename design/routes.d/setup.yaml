@@ -1,0 +1,8 @@
+file: docs/setup.md
+read_when: external dependencies or proving a machine is set up
+systems: [setup]
+jobs:
+  starter: docs/setup/starting-a-project.md
+  scenarios: docs/setup/scenario-profiles.md
+  ci-checks: docs/setup/checks-in-ci.md
+  closing-checks: protocol/closing-checks.md

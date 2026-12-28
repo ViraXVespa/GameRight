@@ -1,7 +1,15 @@
 import tempfile
 import unittest
 from pathlib import Path
-from gameright.core.found import _routes_problem, parse_routes, read_routes
+from gameright.core.found import (
+    _routes_problem,
+    _subset_holds_entries,
+    check_fragments_beside,
+    compose_check_fragments,
+    compose_door_fragments,
+    parse_routes,
+    read_routes,
+)
 from gameright.prove.botstatus import read_job_table
 from gameright.prove.prove import _prove_rules_problem, prove_ruleset
 from test_parser_equivalence_ScanWordingPinsTests import REPO_ROOT
@@ -75,7 +83,17 @@ class RealFixtureAgreementTests(unittest.TestCase):
         self.assertEqual("", _routes_problem(text))
         data, problem = read_routes(REPO_ROOT / "design" / "routes.yaml")
         self.assertEqual("", problem)
-        self.assertEqual(parse_routes(text), data)
+        # The agreement's unit is the composed read (GR #2474):
+        # the file's parse with the routes.d door fragments
+        # composed in — what every routes reader reads.
+        folder = REPO_ROOT / "design" / "routes.d"
+        fragments = [
+            (fragment.stem, fragment.read_text(encoding="utf-8-sig"))
+            for fragment in sorted(folder.glob("*.yaml"))
+        ] if folder.is_dir() else []
+        composed, problem = compose_door_fragments(parse_routes(text), fragments)
+        self.assertEqual("", problem)
+        self.assertEqual(composed, data)
 
     @unittest.skipUnless(
         (REPO_ROOT / "design" / "prove_rules.yaml").is_file(),
@@ -85,8 +103,21 @@ class RealFixtureAgreementTests(unittest.TestCase):
         text = (REPO_ROOT / "design" / "prove_rules.yaml").read_text(
             encoding="utf-8-sig"
         )
-        self.assertEqual("", _prove_rules_problem(text))
-        self.assertEqual("", _routes_problem(text))
+        # The ruleset's entries stand as per-check fragments
+        # (GR #2474): each fragment reads clean under the
+        # prove-rules scan, and the composed ruleset — the
+        # file's header composed with its fragments — reads
+        # clean through the one loader.
+        fragments, problem = check_fragments_beside(
+            REPO_ROOT / "design" / "prove_rules.yaml"
+        )
+        self.assertEqual("", problem)
+        for _name, fragment_text in fragments:
+            if _subset_holds_entries(fragment_text):
+                self.assertEqual("", _prove_rules_problem(fragment_text))
+        composed, problem = compose_check_fragments(parse_routes(text), fragments)
+        self.assertEqual("", problem)
+        self.assertTrue(composed["checks"])
         ruleset, problem = prove_ruleset(REPO_ROOT)
         self.assertEqual("", problem)
         self.assertIsNotNone(ruleset)

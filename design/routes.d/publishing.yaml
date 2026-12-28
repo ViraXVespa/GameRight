@@ -1,0 +1,5 @@
+file: docs/publishing.md
+read_when: publishing the distributions to PyPI
+jobs:
+  pypi-setup: docs/publishing.md
+  release: docs/publishing.md

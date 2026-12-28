@@ -8,6 +8,17 @@ from .scope import _Change
 from .dependents import _dependents, _doc_spans, _is_prose, _load_diff, _module_stems
 
 
+# These checks' default ruleset entries (GR #2474): the
+# failure classes their failures carry by default, stated
+# here — in the checks' own module — and composed into
+# DEFAULT_PROVE_RULES by the ruleset's vocabulary at load.
+# A tree's ruleset (design/prove_rules.yaml, and its
+# per-check fragments under design/prove_rules.d/)
+# overrides them per check.
+CLAIM_DEFAULT_RULE = {"classes": ("claim",)}
+STALE_DEFAULT_RULE = {"classes": ("stale",)}
+
+
 def diff_claim(root: Path, *, range_spec: str | None = None) -> Found:
     """New prose naming an untouched module (class: claim).
 

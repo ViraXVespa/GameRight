@@ -57,6 +57,15 @@ from pathlib import Path
 
 from gameright.core.found import Found, _fail, _missing_root, _pass
 
+# This check's default ruleset entry (GR #2474): the failure
+# classes its failures carry by default, stated here — in the
+# check's own module — and composed into DEFAULT_PROVE_RULES
+# by the ruleset's vocabulary at load. A tree's ruleset
+# (design/prove_rules.yaml, and its per-check fragments under
+# design/prove_rules.d/) overrides it per check.
+DEFAULT_RULE = {"classes": ("stale",)}
+
+
 WORD_BAN_CONFIG = "design/word-ban.toml"
 
 

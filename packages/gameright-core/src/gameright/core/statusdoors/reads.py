@@ -1,7 +1,14 @@
 from __future__ import annotations
 import base64
 from pathlib import Path
-from ..found import _gh_json, parse_routes, routes_jobs
+from ..found import (
+    ROUTES_FRAGMENT_DIR,
+    _gh_json,
+    compose_door_fragments,
+    parse_routes,
+    read_routes,
+    routes_jobs,
+)
 from .maps import CODEMAP_REPO_PATH, CODEMAP_ROWS_REPO_PATH, DoorMap, ROUTES_REPO_PATH, parse_codemap
 
 
@@ -46,6 +53,63 @@ def _github_design_listing(repo: str) -> list[str] | None:
     return None
 
 
+def _github_fragments(
+    repo: str, routes: dict
+) -> tuple[dict | None, str]:
+    """(routes, note) with the repo's door fragments composed in
+    (GR #2474), read through the contents API: the design/
+    listing says whether design/routes.d stands; when it
+    stands, the folder's listing and each fragment are
+    fetched and composed through the same helper the
+    checkout read's loader uses. A listing that does not
+    answer fails the read in plain words — whether the tree
+    declares fragment doors is a fact this read stands on,
+    never a silence it reads as absence. (routes, "") when
+    the composition stands; (None, note) when it does not."""
+    names = _github_design_listing(repo)
+    if names is None:
+        return None, (
+            f"door axis not read for {repo}: the GitHub read of "
+            "design/ did not answer, so whether the tree declares "
+            f"door fragments under design/{ROUTES_FRAGMENT_DIR} is "
+            "unknown — the read is not stood on an unanswered listing"
+        )
+    if ROUTES_FRAGMENT_DIR not in names:
+        return routes, ""
+    listing = _gh_json(
+        "api", f"repos/{repo}/contents/design/{ROUTES_FRAGMENT_DIR}"
+    )
+    if not isinstance(listing, list):
+        return None, (
+            f"door axis not read for {repo}: the GitHub read of "
+            f"design/{ROUTES_FRAGMENT_DIR}/ did not answer, so the "
+            "tree's door fragments cannot be composed"
+        )
+    fragments = []
+    for entry in listing:
+        if not isinstance(entry, dict):
+            continue
+        name = entry.get("name")
+        if entry.get("type") != "file" or not isinstance(name, str):
+            continue
+        if not name.endswith(".yaml"):
+            continue
+        text, _sha, _answered = _github_file(
+            repo, f"design/{ROUTES_FRAGMENT_DIR}/{name}"
+        )
+        if text is None:
+            return None, (
+                f"door axis not read for {repo}: the GitHub read "
+                f"of design/{ROUTES_FRAGMENT_DIR}/{name} failed, "
+                "so the tree's door fragments cannot be composed"
+            )
+        fragments.append((Path(name).stem, text))
+    composed, problem = compose_door_fragments(routes, fragments)
+    if problem:
+        return None, f"door axis not read for {repo}: {problem}"
+    return composed, ""
+
+
 def read_map_github(repo: str) -> tuple[DoorMap | None, dict | None, str]:
     """(map, provenance, note) for one repo's map read
     from GitHub: the map and its provenance when the read
@@ -70,6 +134,9 @@ def read_map_github(repo: str) -> tuple[DoorMap | None, dict | None, str]:
             f"door axis not read for {repo}: {ROUTES_REPO_PATH} "
             "could not be parsed as routes"
         )
+    routes, note = _github_fragments(repo, routes)
+    if routes is None:
+        return None, None, note
     codemap_text, codemap_sha, _a = _github_file(
         repo, CODEMAP_ROWS_REPO_PATH
     )
@@ -100,15 +167,12 @@ def read_map_checkout(checkout: Path) -> tuple[DoorMap | None, dict | None, str]
     routes_path = checkout / ROUTES_REPO_PATH
     if not routes_path.exists():
         return None, None, ""
-    try:
-        routes_text = routes_path.read_text(encoding="utf-8-sig")
-    except (OSError, UnicodeDecodeError):
+    routes, problem = read_routes(routes_path)
+    if routes is None:
         return None, None, (
-            f"door axis not read: {routes_path} cannot be read "
-            "as UTF-8 text"
+            f"door axis not read: {problem}"
         )
-    routes = parse_routes(routes_text)
-    if not isinstance(routes, dict) or not routes:
+    if not routes:
         return None, None, (
             f"door axis not read: {routes_path} could not be "
             "parsed as routes"

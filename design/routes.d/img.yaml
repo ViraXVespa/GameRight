@@ -1,0 +1,14 @@
+file: docs/img.md
+read_when: the image commands or the imglib library
+systems: [gameright-img]
+jobs:
+  key: docs/img.md
+  remap: docs/img.md
+  matte: docs/img.md
+  compare: docs/img.md
+  keytest: docs/img.md
+  matte-constants: design/img-keyer-constants.md
+  matte-constants-how-to-re-tune: design/img-keyer-constants/how-to-re-tune.md
+  matte-constants-imglib-matte-named-constants: design/img-keyer-constants/imglib-matte-named-constants.md
+  matte-constants-imglib-matte-tuned-values-inside-the-stages: design/img-keyer-constants/imglib-matte-tuned-values-inside-the-stages.md
+  plate-constants: design/img-keyer-plate-constants.md

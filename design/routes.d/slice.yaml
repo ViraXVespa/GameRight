@@ -1,0 +1,9 @@
+file: protocol/slice.md
+read_when: the slice worker protocol — session-plan cards, the context index, or the packet
+systems: [slice]
+jobs:
+  open: protocol/slice.md
+  start: protocol/slice.md
+  plan: protocol/slice.md
+  adjust: protocol/slice.md
+  expand: protocol/slice.md
