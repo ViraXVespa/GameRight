@@ -327,5 +327,57 @@ class ServedStateTests(unittest.TestCase):
             raw.decode("utf-8"))["error"])
 
 
+class _FakeCursor:
+    def __init__(self, rows):
+        self._rows = rows
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, sql, params=()):
+        self.sql = sql
+
+    def fetchall(self):
+        return self._rows
+
+
+class _FakeDb:
+    def __init__(self, rows):
+        self._rows = rows
+        self.closed = False
+
+    def cursor(self, row_factory=None):
+        return _FakeCursor(self._rows)
+
+    def close(self):
+        self.closed = True
+
+
+class StateGenerationRouteTests(unittest.TestCase):
+    """The serve's generation read, routed through the
+    read layer's package surface — the wiring the
+    handler specimens' stub domain cannot see, and the
+    leg the first deployment's conditional read refused
+    on (the export the route stands on)."""
+
+    def _serve(self, db):
+        serve = object.__new__(publish.DomainServe)
+        serve._connect = lambda: db
+        return serve
+
+    def test_state_generation_reads_the_latest_refresh_row(self):
+        db = _FakeDb([{"generation": 22247}])
+        self.assertEqual(self._serve(db).state_generation(), 22247)
+        self.assertTrue(db.closed)
+
+    def test_state_generation_before_any_composition_is_none(self):
+        db = _FakeDb([])
+        self.assertIsNone(self._serve(db).state_generation())
+        self.assertTrue(db.closed)
+
+
 if __name__ == "__main__":
     unittest.main()
