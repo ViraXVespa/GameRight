@@ -55,7 +55,7 @@ def _listing(cases: list[PlatformCase], scope: dict[str, str], platform: str) ->
     for case in cases:
         what = f"{len(case.tests)} test module(s)" if case.tests else case.case.run
         lines.append(_clip(f"  {case.id} [{', '.join(case.platforms)}] {what} — {case.case.why}"))
-    held = sum(len(c.tests) for c in cases)
+    held = sum(Path(t).name.startswith("test") for c in cases for t in c.tests)
     return Found(lines, "INFO", {"cases": len(cases), "held_tests": held, "platform": platform})
 
 
