@@ -1322,6 +1322,23 @@ jobs:
       # Every unreadable leg emits standing=false and the
       # selection derives against the base exactly as
       # before — a duplicate run, never a missed verdict.
+      # Issue #2407: the fetch dance inside the step
+      # stands in the head read's cured form (issue
+      # #2394). Its deepen amounts grow from a small seed
+      # (8, 16, 32, ...) rather than doubling the window
+      # from the first round (64, 128, ...), and each
+      # fetch carries both refspecs in one invocation
+      # instead of two. The guarantee is stability, not
+      # size: an artifact merge-base stands on a window
+      # boundary, and any deepen moves both boundaries —
+      # a merge-base that survives a deepen of 8 is no
+      # artifact, exactly as one that survives 64 — while
+      # the search for a fork outside the window still
+      # doubles each round to the same cap and the same
+      # unshallow terminal. The priced mass was the
+      # mandatory first deepen: prev starts empty, so
+      # every run paid a window-doubling round, at two
+      # round trips, purely to see the base stand still.
       - name: Standing verdicts (the merge-up road)
         id: standingmergeup
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && github.event_name == 'pull_request'
@@ -1335,9 +1352,8 @@ jobs:
           spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
           hspec="+refs/heads/$HEAD_BRANCH:refs/remotes/origin/pr-head"
           if git rev-parse "HEAD^2" > /dev/null 2>&1; then
-            git fetch --no-tags --depth=32 origin "$spec"
-            git fetch --no-tags --depth=32 origin "$hspec"
-            depth=32
+            git fetch --no-tags --depth=32 origin "$spec" "$hspec"
+            deepen=4
             prev=""
             while true; do
               mb="$(git merge-base "HEAD^2^1" "$base" 2>/dev/null || true)"
@@ -1349,13 +1365,11 @@ jobs:
               fi
               prev="$mb"
               if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
-                if [ "$depth" -gt 4096 ]; then
-                  git fetch --no-tags --unshallow origin "$spec"
-                  git fetch --no-tags --unshallow origin "$hspec"
+                if [ "$deepen" -gt 4096 ]; then
+                  git fetch --no-tags --unshallow origin "$spec" "$hspec"
                 else
-                  depth=$((depth * 2))
-                  git fetch --no-tags --deepen=$depth origin "$spec"
-                  git fetch --no-tags --deepen=$depth origin "$hspec"
+                  deepen=$((deepen * 2))
+                  git fetch --no-tags --deepen=$deepen origin "$spec" "$hspec"
                 fi
               else
                 break
