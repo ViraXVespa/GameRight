@@ -359,6 +359,21 @@ back to the standing refusals. A stale-base assignment is refused
 the same way and cured by re-running the planner on the moved
 base, confined to an assignment-only PR.
 
+Two correction renames stand beside the assignment, each the
+cure for a standing record no other route could carry. A **pool
+correction** is the assignment's form extended to the pooled
+standing entries the derivation had not computed — an entry
+standing under a hand-set label, or a copy of the derivation the
+pool has since moved past: the correction renames every such
+entry, with the versionless subjects, to the one derived
+version, judged by the same recomputation, whole or none. And a
+**standing-label correction** is the one rename the standing
+judge itself prescribes for a hand-carried label in a labelled
+or sequential pool — the entry renamed to the step the chain
+makes it, the rename its whole content, its prose and bump
+byte-identical — judged against the standing judge's own
+prescription recomputed over the base pool.
+
 ## Releases
 
 Cutting a release is a deliberate PR, assembled with the tool
