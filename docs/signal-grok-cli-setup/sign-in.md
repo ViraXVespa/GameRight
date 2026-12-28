@@ -31,13 +31,10 @@ generates this desk's verifier in `grok-cli.verifier`
 (mode 0600) and prints its hash. Both stay out of the repo,
 out of `.grok/config.toml`, and out of chat.
 
-Back on the deployment's host, enrol that hash:
-
-```console
-$ gameright signal surface enroll --deployment ~/signal-deployment \
-    --surface grok-cli --verifier-hash <hash>
-```
-
-The running serve picks the enrolment up at once. If the
-sign-in lapses, run `surface-setup` again with the same
-`--surface` and `--serve-url`; the verifier stays the same.
+Nothing follows on the deployment's host: enrolment
+completes at this desk's first verified presentation —
+the serve stores that hash when the desk's first signed
+request verifies under it. The running serve picks the
+enrolment up at once. If the sign-in lapses, run
+`surface-setup` again with the same `--surface` and
+`--serve-url`; the verifier stays the same.

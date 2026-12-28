@@ -115,17 +115,18 @@ standing is the incremental frontier's (GR #1346): the answer
 states how far the audit has re-verified, and a store that
 cannot answer its count answers 503 instead.
 
-**3. Enrol a surface and publish movement.** Configure the
-one `gameright-signal` GitHub App on the host, sign the surface
-in on its machine, and enrol the verifier hash its setup prints:
+**3. Set a surface up and publish movement.** Configure the
+one `gameright-signal` GitHub App on the host and sign the
+surface in on its machine. Enrolment completes at the
+surface's first verified presentation — the serve stores the
+verifier hash (or, on the cloud-oidc leg, the token's claims)
+from the presentation itself, and no host act follows:
 
 ```
 gameright signal surface app --deployment <deployment-dir> \
     --client-id <id> --owner <GitHub login>
 gameright signal surface-setup --surface <surface> \
     --serve-url http://<host>:<port> --client-id <id>
-gameright signal surface enroll --deployment <deployment-dir> \
-    --surface <surface> --verifier-hash <hash>
 ```
 
 Then publish from the CLI, which builds the full envelope for you:
@@ -187,8 +188,8 @@ curve).
 verifier per surface (GR #2322).** The `gameright-signal` App
 attests the owner. Each surface's identity is its row in the
 layer's `surfaces` table, and a per-surface verifier, held on
-the surface's host and enrolled as a hash, proves which surface
-is calling. Grok Build uses its platform's OIDC identity token.
+the surface's host and enrolled as a hash at its first
+verified presentation, proves which surface is calling. Grok Build uses its platform's OIDC identity token.
 The serve stamps the event's `ingress` from the verified
 surface. The scheme is transport-agnostic: the house deployment
 reaches the endpoint through a Tailscale Funnel. See

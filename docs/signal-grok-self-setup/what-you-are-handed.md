@@ -12,11 +12,11 @@ $ gameright signal surface-setup --surface grok-bot \
     --serve-url <endpoint> --client-id <gameright-signal client ID>
 ```
 
-This writes your surface configuration (`~/.config/gameright/surfaces/grok-bot.json`) and prints a GitHub device code. The Author approves it at https://github.com/login/device. Your sign-in is kept beside the configuration and refreshes itself. Setup also generates your verifier in `grok-bot.verifier` (mode 0600) and prints its hash; the Author enrols that hash on the host with `gameright signal surface enroll --deployment <dir> --surface grok-bot --verifier-hash <hash>`. Your shape and desk, `Grok Bot`, are your row in the layer's `surfaces` table.
+This writes your surface configuration (`~/.config/gameright/surfaces/grok-bot.json`) and prints a GitHub device code. The Author approves it at https://github.com/login/device. Your sign-in is kept beside the configuration and refreshes itself. Setup also generates your verifier in `grok-bot.verifier` (mode 0600) and prints its hash. No host act follows: enrolment completes at your first verified presentation — the serve stores that hash when your first signed request verifies under it. Your shape and desk, `Grok Bot`, are your row in the layer's `surfaces` table.
 
 `signal publish` and `signal observe` use this with `--surface grok-bot`. For raw HTTP, `python -m gameright.core.surfacecredential grok-bot` prints the three headers every gated route checks: `Authorization: Bearer <credential>`, `X-GameRight-Surface: grok-bot` and `X-GameRight-Verifier: <verifier>`.
 
-Grok Build signs in with `gameright signal surface-setup --surface grok-build --serve-url <endpoint>`. It needs no App; the platform mints its identity token, and the command prints the enrolment the host runs ([signal-grok-build.md](../../design/signal-grok-build.md)).
+Grok Build signs in with `gameright signal surface-setup --surface grok-build --serve-url <endpoint>`. It needs no App; the platform mints its identity token, and its enrolment likewise completes at its token's first verified presentation — the serve records the claims from the token itself, and no host act follows ([signal-grok-build.md](../../design/signal-grok-build.md)).
 
 Run `gameright signal grok-bot-setup --desk <desk> --serve-url <endpoint> [--webhook-url <url>] --out-dir <dir>` to generate a `0600` HMAC signing secret file and `grok-bot-driver.json` for your desk.
 
