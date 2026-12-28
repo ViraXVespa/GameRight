@@ -99,6 +99,24 @@ class IngressPostgresTests(unittest.TestCase):
         finally:
             listener.close()
 
+    def test_receive_lands_the_flag_the_gist_drops(self):
+        # The ruling at the route level (GR #2422): the
+        # flag check reads the input, so a 🤦 standing
+        # in a sentence the gist drops lands facepalm
+        # on the row while the stored body — the gist's
+        # line — carries no 🤦.
+        raw = " ".join(
+            f"Filler sentence {n} stands here." for n in range(20))
+        raw += " The crash was something else entirely 🤦"
+        receipt = self.route.receive("journal:103b", raw)
+        self.assertEqual(receipt.flags, ("facepalm",))
+        rows = self._rows()
+        self.assertEqual(len(rows), 1)
+        self.assertNotIn("🤦", rows[0][2])
+        self.assertEqual(rows[0][3], ["facepalm"])
+        self.assertLessEqual(
+            len(rows[0][2].split()), domainingress.GIST_WORD_CAP)
+
     def test_credential_never_reaches_the_stored_body(self):
         receipt = self.route.receive(
             "journal:103", f"watch the log, it printed {SECRET} again")

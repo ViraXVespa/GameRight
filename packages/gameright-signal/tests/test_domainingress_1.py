@@ -36,37 +36,24 @@ class IngressShapeTests(unittest.TestCase):
         text, hit = domainingress.screen("the dungeon run went well")
         self.assertEqual((text, hit), ("the dungeon run went well", ()))
 
-    def test_condense_keeps_short_text_whole(self):
-        self.assertEqual(
-            domainingress.condense("One short line."), "One short line.")
-
-    def test_condense_holds_the_budget(self):
-        long = " ".join(
-            f"Sentence number {n} stands here." for n in range(30))
-        out = domainingress.condense(long)
-        self.assertLessEqual(
-            len(out.split()), domainingress.CONDENSED_WORD_BUDGET)
-        self.assertTrue(out.startswith("Sentence number 0"))
-
-    def test_condense_is_deterministic(self):
-        long = " ".join(f"Word{n} follows." for n in range(40))
-        self.assertEqual(
-            domainingress.condense(long), domainingress.condense(long))
-
-    def test_process_lands_the_flag_from_the_output(self):
+    def test_process_lands_the_flag_from_the_input(self):
         out = domainingress.process_text("the run crashed again 🤦")
         self.assertEqual(out.flags, ("facepalm",))
         self.assertIn("🤦", out.body)
 
-    def test_process_no_flag_when_the_marker_is_trimmed(self):
-        # The check runs on the processed output: a 🤦 in a
-        # sentence the condensation drops lands no flag.
+    def test_process_lands_the_flag_the_gist_drops(self):
+        # The check stands on the input (the Author's
+        # ruling, GR #2422): a 🤦 in a sentence the gist
+        # drops lands its flag all the same. Under the
+        # retired form — the check over the processed
+        # output — this specimen landed no flag; the
+        # inversion is the ruling's act, stated here.
         raw = " ".join(
             f"Filler sentence {n} stands here." for n in range(20))
         raw += " The crash was something else entirely 🤦"
         out = domainingress.process_text(raw)
         self.assertNotIn("🤦", out.body)
-        self.assertEqual(out.flags, ())
+        self.assertEqual(out.flags, ("facepalm",))
 
     def test_process_screens_before_it_stores(self):
         out = domainingress.process_text(

@@ -23,42 +23,60 @@ signal page in every form — is untouched; nothing here
 sets the livestream's state, the read below only takes
 the viewing state as it is given.
 
-**The processing** is three mechanical acts, in order:
+**The processing** is three acts, in order:
 
 - **The safety screen, in and out.** A closed set of
   credential-shaped pattern classes (below), matched
   mechanically — no model, no judgement — on the raw
-  input as it enters and again on the condensed output
-  before it is stored, so a credential-shaped string
-  never reaches the stored text by either path. A match
+  input as it enters and again on the gist before it
+  is stored, so a credential-shaped string never
+  reaches the stored text by either path. A match
   is replaced by a marker naming its class
   (``[screened: credential-assignment]``); the screen
   reports the classes it hit, by name only — a matched
   value is never carried anywhere, not even into the
   processing's own record.
-- **The condensation.** Light and deterministic: whole
-  sentences kept in order under the route's declared
-  word budget (:data:`CONDENSED_WORD_BUDGET`), a single
-  over-budget sentence trimmed at a word boundary. The
-  Author waived fidelity for this output — "it's fine if
-  this is an abstraction. It may be funnier that way. It
-  just needs to tell viewers what is happening(ish)." —
-  so the condensation is an extract, not a paraphrase,
-  and needs no model and no source-consistency: the same
-  input condenses to the same output, every time.
-- **The ambiguous-case check.** A general check over the
-  processed output — not the raw input — for the closed
-  named flags of ``domainschema.FIGURE_FLAGS``: each
-  flag's marker character standing in the output lands
-  the flag on the row. The 🤦 is the set's first member
-  (``facepalm``), not the check's purpose: the check is
-  the table :data:`AMBIGUOUS_CASES`, one row per flag,
-  and a flag with no row in the table is never landed.
+- **The ambiguous-case check, on the input.** A
+  general check over the input as it arrives — the
+  screened input, before the gist touches it — for
+  the closed named flags of
+  ``domainschema.FIGURE_FLAGS``: each flag's marker
+  character standing in the input lands the flag on
+  the row. The check stands on the input by the
+  Author's ruling (GR #2422): under the earlier form
+  it read the processed output, and a gist that
+  dropped the marker — the experiment's model
+  specimens did exactly that to the 🤦 — silently
+  un-landed the flag; on the input, nothing a
+  condensation does can un-land it. The 🤦 is the
+  set's first member (``facepalm``), not the check's
+  purpose: the check is the table
+  :data:`AMBIGUOUS_CASES`, one row per flag, and a
+  flag with no row in the table is never landed.
   Detection stands here, at processing; the flourish
   effects stand at display, the page's act, wired from
   the row's flags and the read layer's figures accounting
   (``domainread``'s ``standing_figures``, a count over
   the rows carrying a value).
+- **The gist.** The condensation in the design's
+  form: one constrained call per message, one line
+  out, length-capped at the gist's word cap
+  (:data:`GIST_WORD_CAP`) — the line the route
+  stores and the page displays. The Author waived
+  fidelity for this output — "it's fine if this is
+  an abstraction. It may be funnier that way. It
+  just needs to tell viewers what is happening(ish)."
+  Two condensers stand in :mod:`.gist`: the
+  extractive clause condenser (TextRank over the
+  message's clauses under the cap — the experiment's
+  strongest standing candidate, deterministic, every
+  word of its line standing in the input) is the
+  route's standing form; the model condenser (a
+  small local model under the fixed prompt) stands
+  built and is engaged only where a caller names a
+  model — the model choice is the Author's, her
+  eyeball the bar, and no silent fallback stands
+  between the two.
 
 **The write** is the domain layer's own discipline (GR
 #1765): one signal, one transaction, the row inserted
@@ -89,14 +107,20 @@ from .author import (
     IngressReceipt,  # noqa: F401
     display_texts,  # noqa: F401
 )
+from .gist import (
+    GIST_PROMPT,  # noqa: F401
+    GIST_TOKEN_CAP,  # noqa: F401
+    GIST_WORD_CAP,  # noqa: F401
+    ModelGist,  # noqa: F401
+    clause_gist,  # noqa: F401
+    gist_line,  # noqa: F401
+)
 from .screening import (
     AMBIGUOUS_CASES,  # noqa: F401
-    CONDENSED_WORD_BUDGET,  # noqa: F401
     ProcessedText,  # noqa: F401
     SCREEN_CLASSES,  # noqa: F401
     SCREEN_MARKER,  # noqa: F401
     ambiguous_flags,  # noqa: F401
-    condense,  # noqa: F401
     process_text,  # noqa: F401
     screen,  # noqa: F401
 )

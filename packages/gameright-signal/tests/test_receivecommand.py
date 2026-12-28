@@ -173,6 +173,22 @@ class ReceivePostgresTests(unittest.TestCase):
         self.assertIn("already stands received", out)
         self.assertEqual(len(self._rows()), 1)
 
+    def test_a_named_model_that_cannot_load_fails_loudly(self):
+        # Slice B's engagement form: --gist-model names
+        # the model condenser, and a model that cannot
+        # load fails the receive in plain words and
+        # lands nothing — no silent fallback to the
+        # extractive form stands in the route.
+        code, out = _run(
+            ["signal", "receive", "--source-ref", "chat:specimen-4",
+             "--text", "a message for the model",
+             "--gist-model", "/nonexistent/gist-model"],
+            self.tmp_path / "logs")
+        self.assertEqual(code, 1, out)
+        self.assertIn("the receive failed", out)
+        self.assertIn("/nonexistent/gist-model", out)
+        self.assertEqual(len(self._rows()), 0)
+
     def test_a_credential_never_reaches_the_stored_body(self):
         code, out = self._receive(
             "chat:specimen-3", f"watch the log, it printed {SECRET} again")
