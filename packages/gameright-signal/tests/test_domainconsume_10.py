@@ -75,7 +75,8 @@ class WakeDisposalPostgresTests(unittest.TestCase):
             "INSERT INTO issues (repository_id, number, title,"
             " state, claimed_by, claimed_at, blocked_by)"
             " VALUES (%s, %s, %s, %s, %s,"
-            " CASE WHEN %s IS NULL THEN NULL ELSE now() END, %s)"
+            " CASE WHEN %s::bigint IS NULL THEN NULL ELSE now() END,"
+            " %s)"
             " RETURNING id",
             (self.repo, number, f"issue {number}", state,
              claimed_by, claimed_by, blocked_by),
@@ -112,6 +113,16 @@ class WakeDisposalPostgresTests(unittest.TestCase):
         refs = kw.pop("refs", None)
         wake_id = domainwake.record_wake(
             self.db, kind, subject, refs=refs, **kw)
+        # record_wake fires nothing itself: the write
+        # side fires the wake channel's notice inside
+        # its own transaction, as every standing
+        # caller does — the seeding fires it in the
+        # same form, so a seeded wake stands as a
+        # real wake stands, notice and all.
+        self.db.execute(
+            "SELECT pg_notify(%s, %s)",
+            (domainwake.WAKE_CHANNEL,
+             domainwake.wake_payload(wake_id, subject)))
         self.db.execute(
             "UPDATE wake_entries SET entered_at ="
             " clock_timestamp() - interval '2 hours'"
