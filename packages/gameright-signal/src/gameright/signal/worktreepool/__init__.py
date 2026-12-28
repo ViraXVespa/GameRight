@@ -26,16 +26,22 @@ same act. No desk's hand places a worker in a tree.
 
 What stands here:
 
-- **The pool.** Per repo, a standing set of prepared
-  worktrees under the library system's bucket
-  (``worktrees/<repo>/pool-<n>``) — created, synced,
-  and reaped by this system, not by each seat ad hoc.
-  A prepared tree stands clean at ``origin/main``,
-  verified: the reset is the pool's first discipline
-  (GR #1506's hazard — a standing checkout silently
-  diverged is the wedge the house has already paid
-  for), and a tree whose reset cannot be verified is
-  quarantined, never handed out on a hope.
+- **The pool.** Per repo, the pool's standing dirs
+  are the surface's seat slots under the library
+  system's bucket (``worktrees/<repo>/slot-<n>``,
+  GR #2361's slot form) — one standing dir per seat
+  in the repo's configured arrangement, each holding
+  its tree, its install, and its scratch — created,
+  synced, and reaped by this system, not by each
+  seat ad hoc. A prepared tree stands clean at
+  ``origin/main``, verified: the reset is the pool's
+  first discipline (GR #1506's hazard — a standing
+  checkout silently diverged is the wedge the house
+  has already paid for), and a tree whose reset
+  cannot be verified is quarantined, never handed
+  out on a hope. A free slot's scratch is cleaned
+  in place by the fill's acts between occupants;
+  no act removes a slot dir.
 - **The assignment (the journal form's account).**
   Assigning a tree was the pool's act, journaled as it
   happened: ``worktree.prepared``,
@@ -49,15 +55,16 @@ What stands here:
   (``domainpool``), the assignment is the draw's act
   (``domainassign``), and the dispatch's take is the
   third act the pool's first standing lacked (GR
-  #2246) — the dispatch moves a prepared tree to its
-  course's path, stands the course's branch in it,
-  and binds the row to the course, so a seat's tree
-  is the pool's tree, prepped ahead. No lease stands
-  on a tree. A release remains the reset act: the
-  seat's branch deleted, the tree cleaned and back
-  at ``origin/main``, verified before the release
-  stands; a tree that fails the reset is
-  quarantined.
+  #2246) — the dispatch binds a prepared tree to its
+  course in the tree's slot, stands the course's
+  branch in it, and binds the row to the course at
+  the slot tree's path, so a seat's tree is the
+  pool's tree, prepped ahead, and its storage the
+  slot's. No lease stands on a tree. A release
+  remains the reset act: the seat's branch deleted,
+  the tree cleaned and back at ``origin/main``,
+  verified before the release stands; a tree that
+  fails the reset is quarantined.
 - **The derivation.** The pool's standing state is a
   derivation of the journal, in claiming's form
   (GR #1729): :func:`pool_change` states the movement

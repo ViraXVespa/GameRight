@@ -4,7 +4,7 @@ import sys
 import time
 from pathlib import Path
 from . import home
-from .home import DEFAULT_SETTINGS, ENV_HOME, all_jobs, load_job, locked, now_iso, save_job
+from .home import DEFAULT_SETTINGS, ENV_HOME, all_jobs, load_job, locked, now_iso, queue_order, save_job
 from .liveness import _proc_stamp, pid_alive, runner_alive
 from .settings import read_settings
 from .journal import signal_waiting
@@ -137,7 +137,7 @@ def runner():
                         save_job(j)
                 waiting = [j for j in jobs if j.get("status") == "waiting"
                            and j.get("mode") == "queued"]
-                waiting.sort(key=lambda j: (j["created_at"], j["id"]))
+                waiting.sort(key=queue_order)
                 # The wait is the queue's own clock. This is not
                 # a poll for landings; consume is the only act
                 # that reads one.

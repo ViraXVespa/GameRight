@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: changed
+
+The GameRight checks workflow's three cheap jobs stand merged in one (issue #2391, the concurrency course's first slice). The classify job, the roadmap job and the code-map job in `.github/workflows/gameright.yml` — each seconds of work standing in its own runner slot — now stand as one job, `checks` ("Classify, roadmap and code map"): one checkout at the classify derivation's full depth, one install of the checkout, then the classify step and the two document checks serial on the one runner, so a pull request's initial slot demand falls by two and a push's within-run peak by two, at no governing wall — none of the three governed the wall, and under queue the merge is wall-negative, three jobs no longer competing for the slots that queue them. The classify step keeps its id and the job its `tests` output, and no required context is touched. The merge stands declared in `design/ci-deviations.toml` — the three jobs removed, the merged job added, each with its reason — so the drift read (`gameright setup ci --check`) judges the file as owned, its verdict passing with the twelve declarations in effect.

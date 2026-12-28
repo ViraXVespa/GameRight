@@ -53,8 +53,26 @@ permissions:
   contents: read
 
 jobs:
-  changes:
-    name: Classify the change set
+  # No registry job of its own (issue #732): the registry
+  # surfaces are derived from the command registry —
+  # generated/catalog.md committed, generated/mcp_tools.json an
+  # unversioned instance (issue #1747) materialized wherever it
+  # is read. They are regenerated at commit time by the
+  # pre-commit hook (`gameright setup hooks`), and their
+  # freshness is the generated-surfaces job's read (issue
+  # #1307): the one verify-only read renders every declared surface
+  # and fails a stale committed copy by name, so no second job
+  # stands here.
+
+  checks:
+    name: Classify, roadmap and code map
+    # One job for the three cheap checks (issue #2391, the
+    # concurrency course's cheap merge): the classify
+    # derivation and the two document checks share one
+    # checkout — at the classify derivation's full depth —
+    # and one install, serial on the one runner, so the
+    # three stand in one runner slot. The merge stands
+    # declared in design/ci-deviations.toml.
     runs-on: ubuntu-latest
     outputs:
       tests: ${{ steps.classify.outputs.tests }}
@@ -98,90 +116,9 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
         run: gameright prove classify
-
-  roadmap:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Restore the pip download cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
-          restore-keys: |
-            pip-${{ runner.os }}-gameright-
-      - name: Install gameright (this checkout)
-        run: |
-          src="$RUNNER_TEMP/gameright-checkout"
-          mkdir -p "$src"
-          cp -r packages "$src/"
-          cp pyproject.toml README.md LICENSE "$src/"
-          ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
-      - name: Report the installed gameright version
-        run: |
-          resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
-          head="$(git rev-parse HEAD)"
-          if [ -z "$resolved" ] || [ -z "$head" ]; then
-            echo "The checkout's version or head could not be named, so this run proves against nothing it can cite." >&2
-            exit 1
-          fi
-          echo "gameright $resolved — built from this checkout at $head"
-          {
-            echo "## gameright $resolved (this checkout)"
-            echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
-          } >> "$GITHUB_STEP_SUMMARY"
       - name: Check the roadmap
         run: |
           gameright doc roadmap check --root .
-
-  # No registry job of its own (issue #732): the registry
-  # surfaces are derived from the command registry —
-  # generated/catalog.md committed, generated/mcp_tools.json an
-  # unversioned instance (issue #1747) materialized wherever it
-  # is read. They are regenerated at commit time by the
-  # pre-commit hook (`gameright setup hooks`), and their
-  # freshness is the generated-surfaces job's read (issue
-  # #1307): the one verify-only read renders every declared surface
-  # and fails a stale committed copy by name, so no second job
-  # stands here.
-
-  code-map:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Restore the pip download cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ runner.os }}-gameright-${{ github.run_id }}
-          restore-keys: |
-            pip-${{ runner.os }}-gameright-
-      - name: Install gameright (this checkout)
-        run: |
-          src="$RUNNER_TEMP/gameright-checkout"
-          mkdir -p "$src"
-          cp -r packages "$src/"
-          cp pyproject.toml README.md LICENSE "$src/"
-          ( cd "$src" && python3 -m pip install ./packages/gameright-*/ . )
-      - name: Report the installed gameright version
-        run: |
-          resolved="$(python3 -m pip show gameright | grep '^Version:' | cut -d ' ' -f 2)"
-          head="$(git rev-parse HEAD)"
-          if [ -z "$resolved" ] || [ -z "$head" ]; then
-            echo "The checkout's version or head could not be named, so this run proves against nothing it can cite." >&2
-            exit 1
-          fi
-          echo "gameright $resolved — built from this checkout at $head"
-          {
-            echo "## gameright $resolved (this checkout)"
-            echo "This job installed gameright from this checkout at $head and proves against that build (issue #902: in the harness's own tree the judge and the judged are the same product, so the judge's source is the checkout itself)."
-          } >> "$GITHUB_STEP_SUMMARY"
       - name: Check the code map
         run: |
           gameright doc code-map check --root .
