@@ -14,12 +14,27 @@ SELECT t.id, t.name, t.config, t.last_success_at,
 FROM triggers t""",
     ),
     (
+        # A standing row is read under the clearance's
+        # current form (GR #2277): a row stamped under
+        # the retired value — an approval stop closed
+        # on the owner's word, written as the form —
+        # presents no form here, and presents the fact
+        # the value carried as the given-word record.
+        # The row itself stands as written; the read
+        # carries the form.
         "standing_flag_stops",
         """CREATE OR REPLACE VIEW standing_flag_stops AS
 SELECT f.id, f.worker_id, w.name AS worker_name,
        f.species, f.act, f.tree, f.stopped_at, f.cleared_at,
        (f.cleared_at IS NULL) AS open,
-       f.clearance,
+       CASE
+           WHEN f.clearance = 'author-word' THEN NULL
+           ELSE f.clearance
+       END AS clearance,
+       CASE
+           WHEN f.clearance = 'author-word' THEN 'given'
+           ELSE f.owner_word
+       END AS owner_word,
        CASE
            WHEN f.cleared_at IS NULL THEN 'held'
            WHEN resumed.at IS NOT NULL THEN 'released'

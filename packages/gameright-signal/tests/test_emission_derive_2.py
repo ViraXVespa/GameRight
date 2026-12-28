@@ -42,11 +42,13 @@ class FlagPassageTests(unittest.TestCase):
     def test_a_nested_clearance_derives_the_closing_event(self):
         record = {"act": "flag-cleared", "proof_ref": "",
                   "worker": dict(NESTED_STARTED["worker"]),
-                  "flag": {"clearance": "author-word"},
+                  "flag": {"clearance": "re-seat",
+                           "owner_word": "given"},
                   "at": NOW - 30.0}
         desk, event = derive_emission(record, NOW)
         self.assertEqual(event.type, "worker.flag_cleared")
-        self.assertEqual(event.refs["clearance"], "author-word")
+        self.assertEqual(event.refs["clearance"], "re-seat")
+        self.assertEqual(event.refs["owner_word"], "given")
         self.assertEqual(event.occurred_at, NOW - 30.0)
 
     def test_a_flat_stop_derives_as_it_stood(self):
@@ -69,10 +71,12 @@ class FlagPassageTests(unittest.TestCase):
         record = {"kind": "flag-cleared", "worker": "seat-1",
                   "desk": "GameRight", "issue_ref": "GameRight#1693",
                   "line": "Cleared by a re-seating",
-                  "clearance": "re-seat", "emitted_at": NOW - 15.0}
+                  "clearance": "re-seat", "owner_word": "given",
+                  "emitted_at": NOW - 15.0}
         _desk, event = derive_emission(record, NOW)
         self.assertEqual(event.type, "worker.flag_cleared")
         self.assertEqual(event.refs["clearance"], "re-seat")
+        self.assertEqual(event.refs["owner_word"], "given")
 
     def test_a_stop_without_its_moment_is_refused(self):
         record = self.nested_stop()

@@ -125,7 +125,7 @@ class SeatHeldPostgresTests(unittest.TestCase):
 
     def _hold(self):
         return self.db.execute(
-            "SELECT hold_state, clearance, resumed_at"
+            "SELECT hold_state, clearance, owner_word, resumed_at"
             " FROM standing_flag_stops ORDER BY id DESC LIMIT 1"
         ).fetchone()
 
@@ -142,7 +142,7 @@ class SeatHeldPostgresTests(unittest.TestCase):
         self.assertIn("approval", ground)
         self.assertIn("the push", ground)
         self.assertIn("seat/held-tree", ground)
-        self.assertEqual(self._hold(), ("held", None, None))
+        self.assertEqual(self._hold(), ("held", None, None, None))
         result = self._pass()
         self.assertIn("gr-held-seat", result.fired)
         wakes = self._wakes()
@@ -153,7 +153,13 @@ class SeatHeldPostgresTests(unittest.TestCase):
         self.assertEqual(len(self._wakes()), 1)
         self.assertNotIn("gr-held-seat", again.fired)
 
-    def test_a_cleared_stop_stands_down_and_carries_its_form(self):
+    def test_a_cleared_stop_stands_down_and_reads_under_the_new_form(self):
+        # The row stands stamped in the retired value —
+        # a standing row is evidence — and the standing
+        # read presents it under the clearance's current
+        # form (GR #2277): no form in the new vocabulary,
+        # and the fact the value carried presented as
+        # the given-word record.
         stop = self._stop()
         self.db.execute(
             "UPDATE flag_stops SET cleared_at = now(),"
@@ -162,7 +168,8 @@ class SeatHeldPostgresTests(unittest.TestCase):
         self.assertEqual(self._pictured(), [])
         self._pass()
         self.assertEqual(self._wakes(), [])
-        self.assertEqual(self._hold(), ("cleared", "author-word", None))
+        self.assertEqual(
+            self._hold(), ("cleared", None, "given", None))
 
     def test_an_act_after_the_clearance_reads_the_hold_released(self):
         stop = self._stop()
@@ -175,9 +182,10 @@ class SeatHeldPostgresTests(unittest.TestCase):
             " summary, occurred_at, source_key) VALUES"
             " ('gr-held-seat', 'started', '', now(), 'held:resume')")
         self.db.commit()
-        state, clearance, resumed_at = self._hold()
+        state, clearance, owner_word, resumed_at = self._hold()
         self.assertEqual(state, "released")
-        self.assertEqual(clearance, "author-word")
+        self.assertIsNone(clearance)
+        self.assertEqual(owner_word, "given")
         self.assertIsNotNone(resumed_at)
 
     def test_a_finished_workers_stop_pictures_nothing(self):
