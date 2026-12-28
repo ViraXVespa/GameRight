@@ -93,5 +93,10 @@ noticing named **died-unexpectedly**, its ground
 carrying the exit state. Its consumer is the revival
 rule: the desk attempts the revival into the stopped
 seat's own conversation while the seat still stands.
+The rule's scope is the species where a seat can stand
+stopped with its turn open; the flag-stop species
+stands outside it — a flag-stopped seat closes its
+turn in the act and is answered by succession (the
+flag-stop piece carries the form).
 
 The launcher's record continues in [Part 2](signal-reconciler-noticing-and-launcher-part2.md).
