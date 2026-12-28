@@ -6,6 +6,7 @@ and tell that it answered. The server's behavior is
 project file is [grok-cli.md](../protocol/grok-cli.md). Running the
 server from a GameRight checkout, rather than from the
 published package, is [mcp-checkout.md](mcp-checkout.md).
+Grok Bot's box setup is [mcp-grok-bot.md](mcp-grok-bot.md).
 
 ## The process
 
