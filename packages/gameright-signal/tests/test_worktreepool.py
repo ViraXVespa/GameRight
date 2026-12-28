@@ -117,6 +117,49 @@ class PoolChangeRuleTests(unittest.TestCase):
         self.assertEqual([r["path"] for r in rows], [P2])
 
 
+class SlotFormTests(unittest.TestCase):
+    """The slot form's geometry and configuration
+    (GR #2361): the arrangement is the stock's count
+    where one is configured; a slot's paths name its
+    tree, install, and scratch; the config file's
+    ``seats`` figure loads as the arrangement."""
+
+    def _pool(self, **kw):
+        return worktreepool.RepoPool(
+            repo="GameRight", clone="/clone",
+            pool_root="/trees/GameRight", **kw)
+
+    def test_the_arrangement_is_the_stock_count(self):
+        self.assertEqual(self._pool(size=2).stock, 2)
+        self.assertEqual(self._pool(size=2, seats=7).stock, 7)
+        self.assertEqual(self._pool(size=2, seats=0).stock, 2)
+
+    def test_a_slots_paths_name_its_storage(self):
+        pool = self._pool()
+        self.assertEqual(pool.slot_dir(3), "/trees/GameRight/slot-3")
+        self.assertEqual(pool.slot_tree(3),
+                         "/trees/GameRight/slot-3/tree")
+        self.assertEqual(pool.slot_venv(3),
+                         "/trees/GameRight/slot-3/venv")
+        self.assertEqual(pool.slot_scratch(3),
+                         "/trees/GameRight/slot-3/scratch")
+        self.assertEqual(pool.slot_number(pool.slot_tree(3)), 3)
+        self.assertEqual(pool.slot_number(pool.slot_dir(3)), 3)
+        self.assertIsNone(pool.slot_number("/trees/GameRight/pool-1"))
+        self.assertIsNone(
+            pool.slot_number("/trees/GameRight/some-course"))
+        self.assertIsNone(pool.slot_number("/elsewhere/slot-1/tree"))
+
+    def test_the_config_file_loads_the_arrangement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "pools.json"
+            path.write_text(
+                '{"repos": {"GameRight": {"seats": 5}}}')
+            config = worktreepool.load_config(path, tmp)
+        self.assertEqual(config.repo("GameRight").seats, 5)
+        self.assertEqual(config.repo("GameRight").stock, 5)
+
+
 class CarriedPoolTests(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
