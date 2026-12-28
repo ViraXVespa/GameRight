@@ -79,7 +79,7 @@ def _write_record(root: Path, rel: str, record: dict) -> str | None:
     target = folder / filename
     if target.is_file():
         return None
-    target.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    target.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
     return f"{records_dir_rel(rel, root)}/{filename}"
 
 

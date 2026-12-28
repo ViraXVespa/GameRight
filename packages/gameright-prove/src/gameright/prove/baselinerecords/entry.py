@@ -115,7 +115,7 @@ def materialize(root: Path, rel: str) -> str:
         )
     target = root / rel
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(payload_text(payload), encoding="utf-8")
+    target.write_text(payload_text(payload), encoding="utf-8", newline="\n")
     return ""
 
 

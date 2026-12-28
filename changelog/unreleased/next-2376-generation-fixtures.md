@@ -1,5 +1,5 @@
 bump: patch
-ship: no
+ship: yes
 kind: fixed
 
-The commit-render and generate-all tests write their fixtures with LF line endings, so their recorded sizes hold on Windows (issue #2376).
+Size baselines and their records are written with LF line endings, and the commit-render and generate-all tests write their fixtures the same way, so generated baselines verify on Windows (issue #2376).
