@@ -86,9 +86,8 @@ WHERE i.state = 'closed'
 
 #: This module's declaration (GR #2356): the
 #: kind's branch and posture, stated once here;
-#: the composition in conditions_sql discovers
-#: it, and the reconciler's firing set composes
-#: from it.
+#: the composition discovers it at load, and the
+#: reconciler's firing set composes from it.
 BRANCHES = (
     Branch("closed-without-verification",
            _VERIFICATION_BRANCH, FIRED),
