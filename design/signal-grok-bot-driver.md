@@ -27,7 +27,7 @@ Grok Bot environments run outside the house disk, so they cannot be observed thr
 
 1. A `0600` HMAC signing secret file (preserved if already present; never printed to stdout or written into the JSON bundle).
 2. `grok-bot-driver.json`, carrying the serve URLs (`/observations`, `/events`, `/deliveries`, `/deliveries/ack`, `/state`, `/claims`), the Grok Bot webhook routine spec, the surface and verifier headers and sign-in command, and the house-side relay target config.
-3. The sign-in step for the Grok Bot machine: `gameright signal surface-setup --surface grok-bot --serve-url <url> --client-id <gameright-signal client ID>` writes the surface's configuration and signs in with the `gameright-signal` App. The surface **enrols at its first verified presentation** (GR #2406): the serve records the verifier from the presentation itself — no setup act generates it. The `surface enroll` line stands only as the confirmation form an operator may record after the fact ([signal-surface-auth.md](signal-surface-auth.md)).
+3. The sign-in step for the Grok Bot machine: `gameright signal surface-setup --surface grok-bot --serve-url <url> --client-id <gameright-signal client ID>` writes the surface's configuration and signs in with the `gameright-signal` App. The surface **enrols at its first verified presentation** (GR #2406): the serve records the verifier from the presentation itself — no setup act generates it. Setup prints no enroll line: the `surface enroll` act stands only as the confirmation form an operator may record after the fact, on a row already enrolled ([signal-surface-auth.md](signal-surface-auth.md)).
 
 The HMAC secret stands apart from surface authentication: it signs the house's outbound POSTs in Grok Bot's own format.
 

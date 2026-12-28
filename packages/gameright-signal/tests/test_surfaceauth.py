@@ -407,7 +407,8 @@ class ClientTests(_Tmp):
         config = cred.load(str(path))[1]
         text = "\n".join(surfacesetup.sign_in(path, config))
         secret = cred.verifier(path)
-        self.assertIn(f"--verifier-hash {cred.verifier_hash(secret)}", text)
+        self.assertIn(cred.verifier_hash(secret), text)
+        self.assertNotIn("surface enroll", text)
         self.assertNotIn(secret, text)
         self.assertEqual(cred.verifier_path(path).stat().st_mode & 0o777, 0o600)
         self.assertEqual(cred.signed_headers(str(path))[1][cred.VERIFIER_HEADER], secret)
@@ -419,7 +420,8 @@ class ClientTests(_Tmp):
             status, fields = surface_setup_cmd(ctx)
         self.assertEqual(status, "PASS")
         self.assertEqual(fields["credential"], cred.CLOUD_OIDC)
-        self.assertIn("--subject user:1", "\n".join(ctx.out))
+        self.assertIn("subject user:1", "\n".join(ctx.out))
+        self.assertNotIn("surface enroll", "\n".join(ctx.out))
         self.assertNotIn(token, "\n".join(ctx.out))
 
     def test_enrolment_commands(self):

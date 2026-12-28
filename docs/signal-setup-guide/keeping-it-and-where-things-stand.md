@@ -10,8 +10,10 @@
   setup` over it refuses rather than layering over a
   standing chain.
 - Each further surface signs in with
-  `gameright signal surface-setup` and is enrolled by its
-  verifier hash (`gameright signal surface enroll`).
+  `gameright signal surface-setup` and enrols at its
+  first verified presentation — the serve stores its
+  verifier hash from the presentation itself, and no
+  host act enrols it.
   `gameright signal surface revoke` removes one. An outside agent on its own machine,
   with no session files the house can read, joins by
   the publish door alone — its walk is
