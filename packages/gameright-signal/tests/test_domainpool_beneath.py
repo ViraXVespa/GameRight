@@ -211,9 +211,12 @@ class BeneathPullTests(BeneathWorld):
         self.assertEqual(
             _git("rev-parse", "HEAD", cwd=tree).stdout.strip(),
             job_head)
-        self.assertNotEqual(
-            _git("rev-parse", "--verify", "--quiet",
-                 "MERGE_HEAD", cwd=tree).returncode, 0)
+        merge_standing = subprocess.run(
+            ["git", "rev-parse", "--verify", "--quiet",
+             "MERGE_HEAD"],
+            cwd=tree, env=GIT_ENV, capture_output=True,
+            text=True)
+        self.assertNotEqual(merge_standing.returncode, 0)
         self.assertEqual((tree / "README.md").read_text(),
                          "the job's\n")
         # The row records the conflict; the pulled head
