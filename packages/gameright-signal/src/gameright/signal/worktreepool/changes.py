@@ -47,6 +47,7 @@ class PoolChange:
     worker: str = ""
     desk: str = ""
     door: str = ""
+    role: str = ""
     base: str = ""
     at: float = 0.0
     expires_at: float = 0.0
@@ -61,6 +62,7 @@ class PoolChange:
             "worker": self.worker,
             "desk": self.desk,
             "door": self.door,
+            "role": self.role,
             "base": self.base,
             "at": self.at,
             "expires_at": self.expires_at,
