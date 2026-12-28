@@ -1,5 +1,8 @@
 # gameright-core — the foundation
 
+Status: current
+Read when: the core package, the registry, or core's own commands
+
 Part of [GameRight](../README.md). `gameright-core` is the
 foundation every toolset stands on — and the one package every
 install includes, because it ships the `gameright` CLI itself
@@ -45,27 +48,15 @@ argparse choice list. The
 package's module map lives in its
 [package README](../packages/gameright-core/README.md).
 
-## Topic pages
-
-| Page | What it answers |
+| Job | Open |
 | --- | --- |
-| [changelog.md](core/changelog.md) | gameright doc changelog <check|next|assemble> |
-| [tests.md](core/tests.md) | gameright prove tests <land|next>: the split test files' numbers, assigned at the merge |
-| [deps.md](core/deps.md) | gameright prove deps: is this machine set up for the tools? |
-| [mcp.md](core/mcp.md) | gameright doc mcp: the MCP server |
-| [mcp-verify.md](core/mcp-verify.md) | gameright doc mcp-verify: the attachment, verified mechanically |
-| [mcp-fresh.md](core/mcp-fresh.md) | gameright doc mcp-fresh: the version and its distance |
-| [mcp-providers.md](core/mcp-providers.md) | gameright doc mcp-providers: declared MCP providers |
-| [skills.md](core/skills.md) | gameright doc skills: the bundled agent skills |
-| [ci.md](core/ci.md) | gameright setup ci: the tree's checks, wired into GitHub Actions |
-| [merge-driver.md](core/merge-driver.md) | gameright setup merge-driver: generated files, merged by regeneration |
-| [hooks.md](core/hooks.md) | gameright setup hooks: generated files, regenerated at commit time |
-| [verify.md](core/verify.md) | gameright setup verify: generated files, verified against their sources |
-| [generate.md](core/generate.md) | gameright setup generate: generated files, pulled and remade before a PR opens |
-| [consolidate.md](core/consolidate.md) | gameright setup consolidate: generated-file consolidation as one script call |
-| [install-check.md](core/install-check.md) | gameright setup install-check: the install, read back |
-| [starter.md](core/starter.md) | gameright setup starter: the design/protocol/state system, laid down |
-| [proof.md](core/proof.md) | gameright setup proof: not re-running what is already proved |
-| [packet.md](core/packet.md) | gameright status packet: the report-ready progress packet |
-| [about-commands.md](core/about-commands.md) | The about commands |
-| [adding-a-command.md](core/adding-a-command.md) | Adding a command: define once, generate every surface |
+| The about commands, and adding a command — define once, generate every surface | [about-commands.md](core/about-commands.md), [adding-a-command.md](core/adding-a-command.md) |
+| The changelog mechanics | [changelog.md](core/changelog.md) |
+| The split test files' numbers, assigned at the merge | [tests.md](core/tests.md) |
+| The external-deps check: is this machine set up for the tools? | [deps.md](core/deps.md) |
+| The MCP server, its attachment verified mechanically, its version and its distance, and the declared providers | [mcp.md](core/mcp.md), [mcp-verify.md](core/mcp-verify.md), [mcp-fresh.md](core/mcp-fresh.md), [mcp-providers.md](core/mcp-providers.md) |
+| The bundled agent skills | [skills.md](core/skills.md) |
+| The tree's checks wired into GitHub Actions, the trigger discipline and the drift read, and the classify form and the declared forms | [ci.md](core/ci.md), [ci-triggers-and-drift.md](core/ci-triggers-and-drift.md), [ci-classify-and-declared-forms.md](core/ci-classify-and-declared-forms.md) |
+| Generated files: merged by regeneration, regenerated at commit time, verified against their sources, pulled and remade before a PR opens, and consolidation as one script call | [merge-driver.md](core/merge-driver.md), [hooks.md](core/hooks.md), [verify.md](core/verify.md), [generate.md](core/generate.md), [consolidate.md](core/consolidate.md) |
+| The install read back, and the starter: the design/protocol/state system, laid down | [install-check.md](core/install-check.md), [starter.md](core/starter.md) |
+| Not re-running what is already proved, and the status packet | [proof.md](core/proof.md), [packet.md](core/packet.md) |
