@@ -1,6 +1,7 @@
 from __future__ import annotations
 from pathlib import Path
 from gameright.core.found import (
+    ROUTES_FRAGMENT_DIR,
     Found,
     _missing_root,
     _rel,
@@ -79,6 +80,18 @@ def load_graph(root: Path) -> Found:
             fields={"doors": 0, "jobs": 0, "docs": len(docs), "problems": 1},
         )
     text = routes_path.read_text(encoding="utf-8-sig", errors="replace")
+    # The reference scan reads the declaration whole (GR #2474):
+    # a tree's doors may stand as per-door fragments beside the
+    # file, and a doc a fragment's job names stands routed
+    # exactly as it did in the monolith's text — the scan's
+    # text is the file's text and every fragment's, composed
+    # here at the scan's one read.
+    fragment_dir = routes_path.parent / ROUTES_FRAGMENT_DIR
+    if fragment_dir.is_dir():
+        for fragment in sorted(fragment_dir.glob("*.yaml")):
+            text += "\n" + fragment.read_text(
+                encoding="utf-8-sig", errors="replace"
+            )
     doors = data.get("doors") if isinstance(data.get("doors"), dict) else {}
     gates = data.get("gates") if isinstance(data.get("gates"), dict) else {}
 
