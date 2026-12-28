@@ -153,6 +153,25 @@ class LandingResult:
 
 
 @dataclass
+class ComposeResult:
+    """One composition cycle's record (DD #3095;
+    GR #2511): the standing grounds the act was
+    cranked for (subject and the act's own answer),
+    the cranks the act could not answer (subject and
+    reason — unmarked, retried on the next movement),
+    the standing open rows the cheap gate turned away
+    (a repo outside the act's served scope), the
+    grounds deduped against this consumer's standing
+    crank record, and the wake's dead letters."""
+
+    cranked: list = field(default_factory=list)
+    refused: list = field(default_factory=list)
+    gated: int = 0
+    deduped: int = 0
+    dead_letters: list = field(default_factory=list)
+
+
+@dataclass
 class RevivalResult:
     """One revival cycle's record (GR #2253): the
     revival candidates the cycle derived (their
