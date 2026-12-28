@@ -1,0 +1,37 @@
+{
+ "baseline": "design/file-cap-baseline.json",
+ "kind": "raise",
+ "key": {
+  "path": "packages/gameright-signal/src/gameright/signal/domainwrite/worktrees.py"
+ },
+ "entry": {
+  "path": "packages/gameright-signal/src/gameright/signal/domainwrite/worktrees.py",
+  "bytes": 12154,
+  "raises": [
+   {
+    "from": null,
+    "to": 10053,
+    "reason": "Banked in the change that meets it (the Bot landing batch, GR #2271), per design/prove-baselines-and-sizes.md: the file-cap growth of the landings since the last bank - GR #2361 slices 1-2 (domainpool, worktreepool ops, migrations), GR #1579 slices (movement and the verification build-out), GR #2203 (ciprove), GR #2420 and the signal build-out's suite growth between - standing unbanked on main and charged to the first enforcing-surface change that met it.",
+    "issue": "#2271"
+   },
+   {
+    "from": 10053,
+    "to": 10752,
+    "reason": "The unbanked-growth ledger's discharge: growth named on the landing records of GR #2361 slices 3-4, GR #2406 slice 4 (PR #2480), GR #2422 slice D (PR #2487), GR #2488 and GR #2486, verified standing against current main firsthand and banked in one re-save; the record stands on GR #2388.",
+    "issue": "#2388"
+   },
+   {
+    "from": 10752,
+    "to": 11431,
+    "reason": "The merge-beneath flag's growth (GR #2361, slice 5): the pull turn in domainpool, the dispatch and binding legs, the schema ensures, the new suite",
+    "issue": "#2361"
+   },
+   {
+    "from": 11431,
+    "to": 12154,
+    "reason": "The routing variable's growth (GR #2361, slice 6): the declared routing on the taken row, the prepper serving it, the routing measure's record and its comparison read, the new suite",
+    "issue": "#2361"
+   }
+  ]
+ }
+}
