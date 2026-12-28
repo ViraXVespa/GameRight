@@ -3,24 +3,42 @@
 because the hooks and the documented commands run it by path.
 
 The tool itself is split into pieces in tools/coupling/ (issue
-#1942): this entry puts tools/ on the import path and runs the
-package, and re-exports its names so a reader that loads this file
-by path sees the same module surface as before.
+#1942): this entry loads that package from its directory by file
+path, under a private module name, and runs it. Loading by path
+keeps the entry working when a reader loads this file by path
+under the name "coupling" itself (DepthDriver's coupling tests do),
+where a plain `import coupling` would find this entry instead of
+the package. The entry re-exports the package's names so such a
+reader sees the same module surface as before the split.
+
+GameRight and DepthDriver carry this entry and the pieces
+identically (GR #2022).
 """
 # The flags this entry still accepts, now declared in its pieces
 # (named here so the entry keeps naming its own command line):
 #   --current --no-config --no-venv --partner --partner-path --venv
 from __future__ import annotations
 
+import importlib.util
 import sys
 from pathlib import Path
 
-_TOOLS = str(Path(__file__).resolve().parent)
-if _TOOLS not in sys.path:
-    sys.path.insert(0, _TOOLS)
+_PKG_NAME = "_coupling_tool"
+_PKG_DIR = Path(__file__).resolve().parent / "coupling"
 
-import coupling as _pkg  # noqa: E402
-from coupling.cli import main  # noqa: E402,F401
+if _PKG_NAME in sys.modules:
+    _pkg = sys.modules[_PKG_NAME]
+else:
+    _spec = importlib.util.spec_from_file_location(
+        _PKG_NAME,
+        _PKG_DIR / "__init__.py",
+        submodule_search_locations=[str(_PKG_DIR)],
+    )
+    _pkg = importlib.util.module_from_spec(_spec)
+    sys.modules[_PKG_NAME] = _pkg
+    _spec.loader.exec_module(_pkg)
+
+main = _pkg.main
 
 for _name in dir(_pkg):
     if not _name.startswith("__"):
