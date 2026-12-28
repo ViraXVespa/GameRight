@@ -5,8 +5,8 @@ own step: the deployment's **GitHub access token** — the
 credential the chain reads GitHub *out* through, for the
 reads that are a setup's and a catch-up's business
 (deriving board state your local record has not seen).
-It is a separate thing from the publish tokens of step 2:
-those authenticate agents reporting *in*; this one is the
+It is a separate thing from the surface sign-ins of step 5:
+those authenticate surfaces reporting *in*; this one is the
 deployment's own access *out*.
 
 - **Where it lives:** on this machine, in the `gh` CLI's
@@ -21,8 +21,8 @@ deployment's own access *out*.
 - **What reads through it:** the setup-time and catch-up
   derivations, and any hook you later configure to run
   directly through this host. The publish path your Muse
-  walks in step 5 does not use it — that is the publish
-  token's door.
+  walks in step 5 does not use it — that is the surface
+  sign-in's door.
 - **Its failure face:** if the token is absent, expired,
   or scoped under a watched repo, the machinery that
   needs it says so in those words — the access is the

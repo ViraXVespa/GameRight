@@ -7,15 +7,14 @@ have not cut over. The setup guide's "Two generations"
 section states both and names the domain stand-up.
 
 Same stand-up as
-[signal-setup-guide.md](../signal-setup-guide.md). The chain
-gets one publish token, the one that walk places. This
-desk does not enroll a second agent.
+[signal-setup-guide.md](../signal-setup-guide.md), naming
+this desk's surface.
 
 ```console
 $ python3 -m venv .venv
 $ source .venv/bin/activate      # Scripts\activate on Windows
 $ pip install --upgrade gameright
-$ gameright signal setup --guided --repos owner/repo
+$ gameright signal setup --guided --repos owner/repo --agents grok-build
 ```
 
 Read the serve before that setup.
@@ -38,14 +37,12 @@ nothing else:
   host, then `gameright signal gh-access`. Every surface
   on the host uses that one login.
 
-Then the setup guide's serve, and the proof pair from
-corner 1, using the one token file setup just placed,
-with `--desk "Grok Build"`. The serve stays in the
+Then the setup guide's serve, [sign-in.md](sign-in.md),
+and the proof pair from corner 1. The serve stays in the
 foreground until you background it yourself.
 
 Verify: `~/signal-deployment/` holds `journal.db`,
-`deployment.json`, `tokens.json`, and the one token file
-setup placed. The setup line reads `chain verifies:
+`deployment.json` and `surfaces.json`. The setup line reads `chain verifies:
 True`. `GET http://127.0.0.1:8790/health` answers
 `chain_ok: true`. The page names Grok Build.
 `~/.grok/sessions` is a directory.

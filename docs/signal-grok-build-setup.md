@@ -24,6 +24,7 @@ verify, and stop. The other three do not apply.
 | --- | --- |
 | [what-this-desk-is.md](signal-grok-build-setup/what-this-desk-is.md) | What this desk is |
 | [the-session-files-and-what-they-are-not.md](signal-grok-build-setup/the-session-files-and-what-they-are-not.md) | The session files, and what they are not |
+| [sign-in.md](signal-grok-build-setup/sign-in.md) | Sign this desk in |
 | [corner-1-this-pc-you-own-the-repo-a-chain-already-stands.md](signal-grok-build-setup/corner-1-this-pc-you-own-the-repo-a-chain-already-stands.md) | Corner 1 — this PC, you own the repo, a chain already stands |
 | [corner-2-this-pc-you-are-standing-the-chain-up.md](signal-grok-build-setup/corner-2-this-pc-you-are-standing-the-chain-up.md) | Corner 2 — this PC, you are standing the chain up |
 | [corner-3-a-remote-server-you-own.md](signal-grok-build-setup/corner-3-a-remote-server-you-own.md) | Corner 3 — a remote server you own |

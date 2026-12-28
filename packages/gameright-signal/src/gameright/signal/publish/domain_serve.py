@@ -18,7 +18,7 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth):
     :func:`serve_domain`): the GitHub webhook intake writes
     through ``domainwrite``'s webhook writer (a push
     delivery's design documents enriched by the intake's
-    own read before the write, GR #1883), the token
+    own read before the write, GR #1883), the surface
     publications route to the domain writers by type,
     ``/state`` answers ``domainread``'s prepared document,
     ``/pr-verdict`` composes from the read layer, and the

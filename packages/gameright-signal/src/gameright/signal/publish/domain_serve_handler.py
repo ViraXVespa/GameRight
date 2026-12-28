@@ -10,7 +10,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .. import privacy, prverdict, statefold
 from ..githubadapter import AdapterConfig
 from ..page import PAGE_HTML
-from ..tokens import TokenStore
+from gameright.core.surfacecredential import SURFACE_HEADER
+from ..surfaceauth import SurfaceRegistry
 from .domain_serve import DomainServe
 from .receipts import ReceiptLatch, ViewerWindow
 from .domain_handler_reads import DomainHandlerReads
@@ -18,11 +19,11 @@ from .domain_handler_writes import DomainHandlerWrites
 
 
 class DomainHandlerServe:
-    def __init__(self, domain: DomainServe, tokens: TokenStore, webhook_secret: str,
+    def __init__(self, domain: DomainServe, surfaces: SurfaceRegistry, webhook_secret: str,
                             config: AdapterConfig | None = None,
                             view_scope: tuple[str, ...] | None = None,
                             privacy_marks=None):
-        self.domain = domain; self.tokens = tokens; self.webhook_secret = webhook_secret; self.config = config; self.view_scope = view_scope; self.privacy_marks = privacy_marks
+        self.domain = domain; self.surfaces = surfaces; self.webhook_secret = webhook_secret; self.config = config; self.view_scope = view_scope; self.privacy_marks = privacy_marks
         """The domain serve's handler (GR #1769; the separate
         composition is GR #1813's cure): the domain routes
         alone, over a :class:`DomainServe`. No journal stands
@@ -45,15 +46,15 @@ class DomainHandlerServe:
         return self.privacy_marks()
 
 
-def make_domain_handler(domain: DomainServe, tokens: TokenStore, webhook_secret: str,
+def make_domain_handler(domain: DomainServe, surfaces: SurfaceRegistry, webhook_secret: str,
                         config: AdapterConfig | None = None,
                         view_scope: tuple[str, ...] | None = None,
                         privacy_marks=None):
-    serve = DomainHandlerServe(domain, tokens, webhook_secret, config, view_scope, privacy_marks)
+    serve = DomainHandlerServe(domain, surfaces, webhook_secret, config, view_scope, privacy_marks)
     return type("Handler", (DomainHandler,), {"_serve": serve})
 
 
-def serve_domain(dsn: str, tokens_path: str, webhook_secret: str, host: str, port: int,
+def serve_domain(dsn: str, surfaces_path: str, webhook_secret: str, host: str, port: int,
                  config: AdapterConfig | None = None,
                  view_scope: tuple[str, ...] | None = None,
                  privacy_marks_path: str | None = None) -> None:
@@ -71,7 +72,7 @@ def serve_domain(dsn: str, tokens_path: str, webhook_secret: str, host: str, por
     deployment's declaration, made at the command
     surface, and this process contains no road back."""
     domain = DomainServe(dsn)
-    tokens = TokenStore(tokens_path)
+    surfaces = SurfaceRegistry(surfaces_path)
     # The privacy marks (GR #1471): a MarksFile over the
     # deployment's derived marks, re-read as the census
     # refresh rewrites it.
@@ -79,7 +80,7 @@ def serve_domain(dsn: str, tokens_path: str, webhook_secret: str, host: str, por
         if privacy_marks_path else None
     server = ThreadingHTTPServer(
         (host, port),
-        make_domain_handler(domain, tokens, webhook_secret, config,
+        make_domain_handler(domain, surfaces, webhook_secret, config,
                             view_scope, privacy_marks=marks))
     stop = threading.Event()
     domain.start_refresher(stop)
@@ -90,13 +91,14 @@ def serve_domain(dsn: str, tokens_path: str, webhook_secret: str, host: str, por
         domain.close()
 
 
-def publish_event(base_url: str, token: str, event: dict) -> dict:
+def publish_event(base_url: str, signed: dict, event: dict) -> dict:
     """The wrapper's client: publish one event to a deployment's
-    endpoint. The server stamps the ingress from the token."""
+    endpoint under a surface's signed headers. The server stamps
+    the ingress from the surface it verified."""
     request = urllib.request.Request(
         base_url.rstrip("/") + "/events",
         data=json.dumps(event).encode("utf-8"),
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        headers={**signed, "Content-Type": "application/json"},
         method="POST",
     )
     with urllib.request.urlopen(request, timeout=10) as response:
@@ -134,15 +136,19 @@ class DomainHandler(BaseHTTPRequestHandler, DomainHandlerReads, DomainHandlerWri
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+        self.send_header("Access-Control-Allow-Headers", f"Authorization, Content-Type, {SURFACE_HEADER}")
         self.send_header("Content-Length", "0")
         self.end_headers()
 
     def _agent(self) -> str | None:
         header = self.headers.get("Authorization", "")
         if header.startswith("Bearer "):
-            return self.__class__._serve.tokens.verify(header[len("Bearer "):].strip())
+            return self.__class__._serve.surfaces.verify(
+                self.headers.get(SURFACE_HEADER, "").strip(), header[len("Bearer "):].strip())
         return None
+
+    def _desk(self, agent: str) -> str:
+        return self.__class__._serve.surfaces.desk(agent)
 
     def _viewer_identity(self) -> str:
         # The source identity the transport forwards:

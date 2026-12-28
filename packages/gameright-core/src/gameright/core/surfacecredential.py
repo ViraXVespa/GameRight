@@ -1,0 +1,285 @@
+"""A surface's own configuration and the credential it presents
+to a signal serve (GR #2322).
+
+The configuration declares the surface's identity, shape, desk,
+serve and credential method. The credential only verifies that
+declaration: every request carries the declared surface in
+``X-GameRight-Surface`` beside the credential. This lives in core
+because core's claims read presents it too.
+"""
+from __future__ import annotations
+
+import http.client
+import json
+import os
+import re
+import socket
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+SURFACE_HEADER = "X-GameRight-Surface"
+CONFIG_ENV = "GAMERIGHT_SURFACE_CONFIG"
+SURFACE_ENV = "GAMERIGHT_SURFACE"
+GITHUB_DEVICE = "github-device"
+CLOUD_OIDC = "cloud-oidc"
+METHODS = (GITHUB_DEVICE, CLOUD_OIDC)
+SHAPES = ("local", "cloud", "chat-only")
+DEVICE_CODE_URL = "https://github.com/login/device/code"
+ACCESS_TOKEN_URL = "https://github.com/login/oauth/access_token"
+_NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+
+
+class CredentialProblem(Exception):
+    """The surface cannot present a credential, in plain words."""
+
+
+def check_name(name: str) -> str:
+    if not _NAME.match(name or ""):
+        raise CredentialProblem(
+            f"surface name {name!r} must be lowercase letters, digits and hyphens")
+    return name
+
+
+def config_dir() -> Path:
+    base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+    return Path(base) / "gameright" / "surfaces"
+
+
+def config_path(surface: str) -> Path:
+    return config_dir() / f"{check_name(surface)}.json"
+
+
+def credential_path(path: Path) -> Path:
+    return path.with_name(path.stem + ".credential")
+
+
+def write_private(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as out:
+        json.dump(data, out, indent=2, sort_keys=True)
+        out.write("\n")
+    os.chmod(tmp, 0o600)
+    tmp.replace(path)
+
+
+def validate(config: dict) -> dict:
+    check_name(str(config.get("surface") or ""))
+    if config.get("shape") not in SHAPES:
+        raise CredentialProblem(f"surface shape must be one of {', '.join(SHAPES)}")
+    if config.get("credential") not in METHODS:
+        raise CredentialProblem(f"credential method must be one of {', '.join(METHODS)}")
+    for key in ("desk", "serve_url"):
+        if not str(config.get(key) or "").strip():
+            raise CredentialProblem(f"the surface configuration names no {key}")
+    if config["credential"] == GITHUB_DEVICE and not config.get("client_id"):
+        raise CredentialProblem("github-device needs the surface App's client_id")
+    return config
+
+
+def locate(named: str | None = None) -> Path:
+    """The configuration a run uses: the named path or surface,
+    then GAMERIGHT_SURFACE_CONFIG, then GAMERIGHT_SURFACE, then
+    the one configuration standing."""
+    named = named or os.environ.get(CONFIG_ENV) or os.environ.get(SURFACE_ENV) or ""
+    if named:
+        path = Path(named).expanduser()
+        if path.suffix == ".json" or path.is_file():
+            return path
+        return config_path(named)
+    standing = sorted(config_dir().glob("*.json")) if config_dir().is_dir() else []
+    if len(standing) == 1:
+        return standing[0]
+    if standing:
+        names = ", ".join(p.stem for p in standing)
+        raise CredentialProblem(f"several surfaces are configured ({names}); name one with --surface")
+    raise CredentialProblem(
+        "no surface is configured on this machine: run `gameright signal surface-setup`")
+
+
+def load(named: str | None = None) -> tuple[Path, dict]:
+    path = locate(named)
+    try:
+        config = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise CredentialProblem(
+            f"no readable surface configuration at {path}: run `gameright signal surface-setup`") from exc
+    if not isinstance(config, dict):
+        raise CredentialProblem(f"{path} is not a surface configuration")
+    return path, validate(config)
+
+
+def _post_form(url: str, fields: dict, opener=None) -> dict:
+    request = urllib.request.Request(
+        url, data=urllib.parse.urlencode(fields).encode("ascii"),
+        headers={"Accept": "application/json"}, method="POST")
+    try:
+        with (opener or urllib.request.urlopen)(request, timeout=20) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except (OSError, ValueError) as exc:
+        raise CredentialProblem(f"GitHub did not answer {url}: {exc}") from exc
+
+
+def _keep(path: Path, answer: dict, now: float) -> str:
+    if not answer.get("access_token"):
+        raise CredentialProblem(
+            f"GitHub issued no token: {answer.get('error_description') or answer.get('error') or 'empty answer'}")
+    record = {"access_token": answer["access_token"]}
+    if answer.get("expires_in"):
+        record["expires_at"] = now + float(answer["expires_in"])
+    if answer.get("refresh_token"):
+        record["refresh_token"] = answer["refresh_token"]
+    write_private(credential_path(path), record)
+    return record["access_token"]
+
+
+def device_sign_in(path: Path, config: dict, *, say=print, opener=None,
+                   sleep=time.sleep, clock=time.time) -> None:
+    """GitHub's device flow for this surface's App."""
+    client_id = config["client_id"]
+    start = _post_form(DEVICE_CODE_URL, {"client_id": client_id, "scope": "offline_access"}, opener)
+    if not start.get("device_code"):
+        raise CredentialProblem(
+            f"GitHub refused the device sign-in: {start.get('error_description') or start.get('error')}")
+    say(f"Open {start.get('verification_uri', 'https://github.com/login/device')} "
+        f"and enter {start['user_code']} to sign in {config['surface']}.")
+    interval = float(start.get("interval") or 5)
+    deadline = clock() + float(start.get("expires_in") or 900)
+    while clock() < deadline:
+        sleep(interval)
+        answer = _post_form(ACCESS_TOKEN_URL, {
+            "client_id": client_id, "device_code": start["device_code"],
+            "grant_type": "urn:ietf:params:oauth:grant-type:device_code"}, opener)
+        error = answer.get("error")
+        if error == "authorization_pending":
+            continue
+        if error == "slow_down":
+            interval = float(answer.get("interval") or interval + 5)
+            continue
+        _keep(path, answer, clock())
+        return
+    raise CredentialProblem("the device sign-in code expired before it was approved")
+
+
+def _record(path: Path, config: dict) -> dict:
+    try:
+        record = json.loads(credential_path(path).read_text(encoding="utf-8"))
+        record["access_token"]
+        return record
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise CredentialProblem(
+            f"{config['surface']} is not signed in: run `gameright signal surface-setup`") from exc
+
+
+def _fresh(record: dict, now: float) -> bool:
+    expires = record.get("expires_at")
+    return expires is None or now < float(expires) - 60
+
+
+def _github_token(path: Path, config: dict, opener=None, clock=time.time) -> str:
+    record = _record(path, config)
+    if _fresh(record, clock()):
+        return record["access_token"]
+    # A refresh token works once, so one process refreshes at a time.
+    lock = path.with_name(path.stem + ".lock")
+    deadline = time.monotonic() + 30
+    while True:
+        try:
+            os.close(os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+            break
+        except FileExistsError:
+            try:
+                if time.time() - lock.stat().st_mtime > 60:
+                    lock.unlink(missing_ok=True)
+                    continue
+            except FileNotFoundError:
+                continue
+            if time.monotonic() > deadline:
+                raise CredentialProblem(f"{config['surface']}'s sign-in refresh is held by another process")
+            time.sleep(0.1)
+    try:
+        record = _record(path, config)
+        if _fresh(record, clock()):
+            return record["access_token"]
+        if not record.get("refresh_token"):
+            raise CredentialProblem(
+                f"{config['surface']}'s sign-in expired: run `gameright signal surface-setup`")
+        answer = _post_form(ACCESS_TOKEN_URL, {
+            "client_id": config["client_id"], "grant_type": "refresh_token",
+            "refresh_token": record["refresh_token"]}, opener)
+        return _keep(path, answer, clock())
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+class _UnixConnection(http.client.HTTPConnection):
+    def __init__(self, path: str):
+        super().__init__("cursor-agent", timeout=10)
+        self._path = path
+
+    def connect(self):
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(self._path)
+
+
+def audience(config: dict) -> str:
+    return str(config.get("audience") or config["serve_url"]).rstrip("/")
+
+
+def _cloud_token(config: dict) -> str:
+    sock = os.environ.get("CURSOR_AGENT_SOCKET", "")
+    if not sock or not hasattr(socket, "AF_UNIX"):
+        raise CredentialProblem(
+            "cloud-oidc needs a Grok Build cloud agent's identity socket (CURSOR_AGENT_SOCKET)")
+    conn = _UnixConnection(sock)
+    try:
+        conn.request("POST", "/v1/tokens/oidc", body=json.dumps({"aud": audience(config)}),
+                     headers={"Content-Type": "application/json"})
+        response = conn.getresponse()
+        answer = json.loads(response.read().decode("utf-8"))
+    except (OSError, ValueError, http.client.HTTPException) as exc:
+        raise CredentialProblem(f"the identity socket did not answer: {exc}") from exc
+    finally:
+        conn.close()
+    if response.status != 200 or not answer.get("token"):
+        raise CredentialProblem(f"the identity socket refused to mint a token (HTTP {response.status})")
+    return answer["token"]
+
+
+def credential(path: Path, config: dict, *, opener=None) -> str:
+    if config["credential"] == CLOUD_OIDC:
+        return _cloud_token(config)
+    return _github_token(path, config, opener)
+
+
+def headers(config: dict, token: str) -> dict:
+    return {"Authorization": f"Bearer {token}", SURFACE_HEADER: config["surface"]}
+
+
+def signed_headers(named: str | None = None) -> tuple[dict, dict]:
+    path, config = load(named)
+    return config, headers(config, credential(path, config))
+
+
+def main(argv=None) -> int:
+    """Print this surface's request headers, one per line, for a
+    shell caller such as the wake hook."""
+    args = sys.argv[1:] if argv is None else argv
+    try:
+        _, signed = signed_headers(args[0] if args else None)
+    except CredentialProblem as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    for key, value in signed.items():
+        print(f"{key}: {value}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

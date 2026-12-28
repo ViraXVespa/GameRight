@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 import json
-import os
 import stat
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
+from surfaceauthkit import signed_in
 from gameright.signal.commands.grokbot import grok_bot_setup_cmd, observe_cmd
 from gameright.signal.grokbotdriver import (
     BUNDLE_FILENAME,
@@ -47,7 +47,6 @@ class TestGrokBotSetupAndObserveCli(unittest.TestCase):
                     webhook_url="https://bot.example/hook/1",
                     out_dir=tmp,
                     secret_file=None,
-                    token_env="GAMERIGHT_PUBLISH_TOKEN",
                     json=False,
                 ),
             )
@@ -98,7 +97,7 @@ class TestGrokBotSetupAndObserveCli(unittest.TestCase):
 
         status, data = push_observation(
             serve_url="http://100.64.0.1:8790",
-            token="tok-123",
+            signed={"Authorization": "Bearer tok-123", "X-GameRight-Surface": "grok-bot"},
             desk="signal",
             worker="gb-1",
             kind="started",
@@ -122,11 +121,10 @@ class TestGrokBotSetupAndObserveCli(unittest.TestCase):
                 label="",
                 source_key="",
                 issue_ref="",
-                token_env="GAMERIGHT_MISSING_TEST_TOKEN",
+                surface="/nonexistent/missing.json",
                 json=False,
             )
         )
-        os.environ.pop("GAMERIGHT_MISSING_TEST_TOKEN", None)
         _text, fields = observe_cmd(ctx)
         self.assertFalse(fields["ok"])
 
@@ -141,7 +139,8 @@ class TestGrokBotSetupAndObserveCli(unittest.TestCase):
         grokbot_cmds.push_observation = lambda **kw: (
             202, {"accepted": 1, "duplicates": 0, "status": "standing"})
         try:
-            os.environ["GAMERIGHT_TEST_OBSERVE_TOKEN"] = "tok-123"
+            tmp = TemporaryDirectory()
+            config = signed_in(tmp.name, "grok-bot")
             ctx = SimpleNamespace(
                 out=[],
                 args=SimpleNamespace(
@@ -153,14 +152,14 @@ class TestGrokBotSetupAndObserveCli(unittest.TestCase):
                     label="",
                     source_key="",
                     issue_ref="",
-                    token_env="GAMERIGHT_TEST_OBSERVE_TOKEN",
+                    surface=config,
                     json=False,
                 )
             )
             _text, fields = observe_cmd(ctx)
         finally:
             grokbot_cmds.push_observation = original
-            os.environ.pop("GAMERIGHT_TEST_OBSERVE_TOKEN", None)
+            tmp.cleanup()
         self.assertTrue(fields["ok"])
         self.assertEqual(fields["http_status"], 202)
         self.assertEqual(fields["accepted"], 1)

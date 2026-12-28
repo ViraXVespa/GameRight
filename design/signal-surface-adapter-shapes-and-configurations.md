@@ -31,6 +31,13 @@ that shape's forms; a surface matching no shape stops
 and asks, and the stop is correct — the shapes are
 the answer it was missing (GR #2286).
 
+**A driver declares its surface's setup.** Registering
+a driver declares the surface's shape, desk and
+credential method. `signal surface-setup` selects the
+driver and writes that declaration as the surface's
+configuration; the credential verifies it
+([signal-surface-auth.md](signal-surface-auth.md)).
+
 **Orchestration is a mode, not a shape.** Every
 surface is its own orchestrator outside pseudo-desk
 mode: it routes its own seats and its own work, and

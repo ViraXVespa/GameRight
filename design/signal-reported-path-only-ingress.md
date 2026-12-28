@@ -13,7 +13,7 @@ no agreed reading: a death was expected from a path that
 cannot produce one.
 
 The ingress declares the mode in its per-agent setup —
-`deployment.json`'s `ingress_modes`, the agent's token
+`deployment.json`'s `ingress_modes`, the agent's surface
 name keyed to its desk and its terms:
 
 ```json

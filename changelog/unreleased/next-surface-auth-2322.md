@@ -1,0 +1,5 @@
+bump: major
+ship: yes
+kind: security
+
+The signal serve verifies each surface's own credential, and the shared publish token is retired (issue #2322, carrying GR #2320's design). Each driver declares its surface's shape, desk and credential method. `gameright signal surface-setup` selects a driver, writes the surface configuration and signs it in; `gameright signal surface` enrols, revokes and lists surfaces on the deployment and prints a surface's GitHub App settings. The default credential is a GitHub App user token from the device flow, one App per surface; Grok Build Cloud's driver uses the platform's OIDC identity token. Requests carry `X-GameRight-Surface` beside the bearer credential, and the serve checks the credential against that surface's entry in `surfaces.json`. `signal publish`, `signal observe`, the wake hook and the claims journal read sign with the configured surface. `signal token`, `publish --token`, `--token-env`, `--token-file`, `GAMERIGHT_PUBLISH_TOKEN` and `GAMERIGHT_CLAIMS_JOURNAL_TOKEN` are removed, and the serve refuses the retired token.

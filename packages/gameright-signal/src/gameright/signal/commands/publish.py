@@ -1,11 +1,10 @@
 from __future__ import annotations
 import json
 import time
+from gameright.core import surfacecredential as cred
 from gameright.core.found import Found
 from ..envelope import DIRECTED_TYPE
-from ..tokens import TokenStore
 from ..publish import publish_event
-from ..setup import ONE_TOKEN_REASON, load_deployment
 from .common import _emit
 
 
@@ -54,14 +53,14 @@ def publish_cmd(ctx) -> tuple[str, dict]:
     url = getattr(ctx.args, "url", None)
     desk = getattr(ctx.args, "desk", "") or ""
     worker = getattr(ctx.args, "worker", "") or ""
-    if not url:
-        return _emit(ctx, Found(
-            lines=["name the deployment endpoint (--url + --token): "
-                   "publish writes through the serve, to the domain "
-                   "layer — there is no direct journal publish"],
-            status="FAIL",
-            fields={"ok": False, "reason": "no endpoint named"},
-        ))
+    try:
+        config, signed = cred.signed_headers(getattr(ctx.args, "surface", None))
+    except cred.CredentialProblem as exc:
+        return _emit(ctx, Found(lines=[str(exc)], status="FAIL",
+                                fields={"ok": False, "reason": "no surface credential"}))
+    url = url or config["serve_url"]
+    if event_type != DIRECTED_TYPE:
+        desk = desk or config["desk"]
     if event_type == DIRECTED_TYPE:
         # A direction event (issue #1082) builds through its
         # deriver, so its key and record line take the
@@ -84,10 +83,10 @@ def publish_cmd(ctx) -> tuple[str, dict]:
                 lines=[f"refused: {exc}"],
                 status="FAIL", fields={"ok": False, "reason": "direction refused"},
             ))
-        result = publish_event(url, getattr(ctx.args, "token") or "",
+        result = publish_event(url, signed,
                                event.to_dict())
         return _emit(ctx, _remote_publish_found(result))
-    result = publish_event(url, getattr(ctx.args, "token") or "", {
+    result = publish_event(url, signed, {
         "type": event_type, "occurred_at": now, "provenance": "reported",
         "source_key": getattr(ctx.args, "source_key") or f"cli:{event_type}:{now}",
         "source_hash": "", "repo": getattr(ctx.args, "repo", "") or "",
@@ -129,32 +128,3 @@ def adapter_cmd(ctx) -> tuple[str, dict]:
         lines=lines, status="PASS",
         fields={"surface": getattr(args, "surface", None) or "muse",
                 "ingested": len(events), "notified": len(notices)}))
-
-
-def token_cmd(ctx) -> tuple[str, dict]:
-    action = str(getattr(ctx.args, "action", "") or "")
-    # The per-agent issue path is refused (GR #1659). Setup
-    # issued the deployment's one token. A later name is not
-    # a second bearer, and the running serve would not load
-    # it until it read the table again.
-    if action == "issue":
-        return _emit(ctx, Found(
-            lines=[ONE_TOKEN_REASON],
-            status="FAIL",
-            fields={"ok": False, "reason": "one publish token per deployment"},
-        ))
-    tokens_path = getattr(ctx.args, "tokens", None)
-    deployment = getattr(ctx.args, "deployment", None)
-    if deployment and not tokens_path:
-        tokens_path = load_deployment(deployment)["tokens"]
-    if not tokens_path:
-        return _emit(ctx, Found(lines=["name the token file (--tokens PATH or --deployment DIR)"],
-                                status="FAIL", fields={"ok": False}))
-    store = TokenStore(tokens_path)
-    agent = getattr(ctx.args, "agent", "") or ""
-    if action == "revoke":
-        revoked = store.revoke(agent)
-        return _emit(ctx, Found(lines=[f"revoked {agent}: {revoked}"],
-                                status="PASS" if revoked else "FAIL", fields={"revoked": revoked}))
-    return _emit(ctx, Found(lines=[f"agents on file: {', '.join(store.agents()) or '(none)'}"],
-                            status="INFO", fields={"agents": store.agents()}))

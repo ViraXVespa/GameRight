@@ -20,7 +20,6 @@ from .publish import (
     adapter_cmd,  # noqa: F401
     emit_cmd,  # noqa: F401
     publish_cmd,  # noqa: F401
-    token_cmd,  # noqa: F401
 )
 from .queue import (
     queue_resources_cmd,  # noqa: F401
@@ -45,4 +44,8 @@ from .worktrees import worktrees_cmd  # noqa: F401
 from .grokbot import (
     grok_bot_setup_cmd,  # noqa: F401
     observe_cmd,  # noqa: F401
+)
+from .surface import (
+    surface_cmd,  # noqa: F401
+    surface_setup_cmd,  # noqa: F401
 )

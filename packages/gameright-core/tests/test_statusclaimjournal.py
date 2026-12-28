@@ -118,7 +118,7 @@ class _Serve:
 
 class StandingClaimsComposedTests(unittest.TestCase):
     def _journal(self, serve: _Serve) -> Journal:
-        return Journal(serve.url, "main", "token")
+        return Journal(serve.url, "main", {"Authorization": "Bearer token", "X-GameRight-Surface": "main"})
 
     def test_derivation_composed_in_one_request(self):
         serve = _Serve(claims=[

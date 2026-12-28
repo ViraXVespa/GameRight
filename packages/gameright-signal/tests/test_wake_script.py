@@ -31,7 +31,7 @@ from faketypedstorekit import FakeTypedStore  # noqa: E402
 class WakeScriptFormTests(unittest.TestCase):
     def test_the_script_asks_the_store_one_question(self):
         script = wake_script("GameRight", "http://127.0.0.1:18790",
-                             "/deploy/orchestrator.token")
+                             "muse")
         self.assertIn("/deliveries?desk=GameRight", script)
         self.assertIn("/deliveries/ack", script)
         self.assertIn('source "$HATCH_HOOK_RUNTIME"', script)
@@ -68,7 +68,7 @@ class WakeScriptCommandTests(unittest.TestCase):
     def _ctx(self, desk: str):
         args = types.SimpleNamespace(
             deployment=str(self.deployment), desk=desk,
-            endpoint=None, token_file="/deploy/orchestrator.token")
+            endpoint=None, surface="muse")
         return types.SimpleNamespace(args=args, out=[])
 
     def test_an_unregistered_desk_is_refused(self):

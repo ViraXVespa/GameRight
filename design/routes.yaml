@@ -360,6 +360,7 @@ doors:
       page-part2: design/signal-standing-state-part2.md
       surface-registration: design/signal-surface-registration.md
       surface-adapter: design/signal-surface-adapter.md
+      surface-auth: design/signal-surface-auth.md
       surface-adapter-shapes: design/signal-surface-adapter-shapes-and-configurations.md
       surface-realizer: design/signal-surface-realizer.md
       trigger-census: design/signal-trigger-census.md

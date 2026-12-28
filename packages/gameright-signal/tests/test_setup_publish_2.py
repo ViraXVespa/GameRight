@@ -75,11 +75,11 @@ class SetupDeclarationsPostgresTests(unittest.TestCase):
         # The deployment's own declarations (the house-ism sweep's
         # cure, #951): display_tz and flag_receiver stand in
         # deployment.json under role defaults until the deployment
-        # declares its own, and the default first agent is the role.
+        # declares its own.
         root = self.tmp_path / "deployment"
         found = run_setup(str(root), [R], [],
                           journal_dsn=self.dsn, domain_init=True)
-        assert found.fields["agents"] == ["orchestrator"]
+        assert found.fields["agents"] == []
         config = load_deployment(str(root))
         assert config["display_tz"] == "UTC" and config["flag_receiver"] == "flag-desk"
         root2 = self.tmp_path / "deployment2"

@@ -4,7 +4,7 @@ from pathlib import Path
 from gameright.core.found import Found
 from ..githubadapter import AdapterConfig
 from ..setup import (
-    ONE_TOKEN_REASON, SETUP_STEPS, guided_root, load_deployment, run_setup,
+    SETUP_STEPS, guided_root, load_deployment, run_setup,
 )
 from .common import _emit, _split
 

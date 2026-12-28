@@ -20,15 +20,15 @@ layer is refused by the serve, not stood up in the old form.
 
 A deployment stands up from the package's own routes alone
 (`gameright signal setup` with no arguments prints the steps):
-the journal and one publish token (a hash at rest; the
-serve stamps ingress from the token it accepted). Surfaces
-share that bearer and name themselves with `--desk` and
-`--worker`. The serve loads its token table at start, so a name
-issued afterward is refused until the process loads the table again.
+the deployment record and an empty surfaces file. Each
+surface is enrolled with its own credential
+([signal-surface-auth.md](signal-surface-auth.md)), and the
+serve stamps ingress from the surface it verified. The serve
+re-reads the surfaces file when it changes.
 Webhook secret and declarations (timezone, flag receiver)
 stand with them. `gameright signal setup --guided` makes
-the guide's choices — one machine, the local surface, that
-one token placed, the next steps in order — and
+the guide's choices — one machine, the local surface named,
+the next steps in order — and
 [signal-setup-guide.md](../docs/signal-setup-guide.md) walks the
 stand-up step by step to the deployment's own page — the
 endpoint serves a small viewer at `/` rendering the chain

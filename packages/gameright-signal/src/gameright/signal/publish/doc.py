@@ -12,8 +12,8 @@ deployments only, and the routes that read the journal answer
 with the retirement named, as a signpost, not a store.
 
 - ``POST /events`` — the reported-movement path. Authenticated
-  by the caller's per-agent bearer token; the authenticated
-  agent becomes the event's ``ingress`` (a publisher cannot
+  by the credential verifying the caller's declared surface;
+  the verified surface becomes the event's ``ingress`` (a publisher cannot
   claim another agent's name), the server stamps
   ``observed_at`` from its own clock, and the publication is
   routed to the domain writers by type (see DomainServe):
@@ -40,7 +40,7 @@ with the retirement named, as a signpost, not a store.
   actionable ones, and the successful ones stand in db
   history, not in standing receipts.
 - ``GET /state`` — two reads (GR #2301). A reader without
-  the publish token receives the signaling page's
+  a surface credential receives the signaling page's
   domain-life shape, the shape its boot gate states:
   ``state.workers`` and ``state.issues`` as arrays,
   ``presentation.generation`` as a number, and the other
@@ -50,14 +50,14 @@ with the retirement named, as a signpost, not a store.
   with the envelope, the served moment, the viewer count,
   the view scope, and the samples series beside them.
   Every other panel of the composition stays behind the
-  token. A reader presenting the token the write routes
+  credential. A reader presenting the credential the write routes
   already check receives the prepared document
   (GR #1769): the read layer's standing
   state, served as it stands — the subjects (items,
   workers, desks, the GPU channel), the triggers' latest
   records, the movement figures — with the presentation
   the page holds whole and discriminates by its shape
-  (the GR #1732 page form). The token-bearing answer carries
+  (the GR #1732 page form). The credentialed answer carries
   ``viewers``: the count of distinct viewer identities that
   have read the state inside the trailing viewer window
   (60 seconds, this read included — an identity is the
@@ -68,7 +68,7 @@ with the retirement named, as a signpost, not a store.
   ``view_scope``: the deployment's opt-in view scoping
   (GR #1323) — the desk names a viewer may narrow its view
   to, or null for the standing default, the whole house.
-  On the token-bearing read the record is served whole
+  On the credentialed read the record is served whole
   either way; the scope is the viewer's to honor, and it
   never gates what stands present. And it carries the
   sibling ``series`` (GR #1818): the monitors' serving,
@@ -93,14 +93,14 @@ with the retirement named, as a signpost, not a store.
   the serve — the GR #1729 derivation on its new home:
   who holds what, answered in a single response, with its
   span (how many claims stand) so the composition carries
-  its count. Token-gated like the deliveries read. A repo
+  its count. Credential-gated like the deliveries read. A repo
   standing under the deployment's privacy marks
   contributes no claim rows.
 - ``GET /deliveries?desk=`` and ``POST /deliveries/ack`` —
   delivery as rows (GR #1769): the read names a desk's
   undelivered rows in the domain deliveries table,
   addressed to the chat the desk registry carries; the ack
-  marks the named rows delivered. Both are token-authed.
+  marks the named rows delivered. Both are credential-gated.
   A desk's wake hook is the generic script that asks the
   read and posts the ack — the row is the inbox of
   record, and its delivered mark is the acknowledgement.
@@ -109,7 +109,7 @@ with the retirement named, as a signpost, not a store.
   retirement named — this deployment stands on the domain
   layer, whose reads are /state and /pr-verdict. A
   signpost, not a store: no journal stands in this process
-  to read. (The tail is token-gated before it is refused,
+  to read. (The tail is credential-gated before it is refused,
   like the read it replaces.)
 - ``GET /health`` — the domain layer's standing alone
   (GR #1813): its tables' presence and its presentation's

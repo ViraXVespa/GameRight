@@ -19,7 +19,6 @@ from .realization import (
 )
 from .setup import (
     BUNDLE_FILENAME,  # noqa: F401
-    DEFAULT_TOKEN_ENV,  # noqa: F401
     build_observation_payload,  # noqa: F401
     build_setup_bundle,  # noqa: F401
     ensure_hmac_secret,  # noqa: F401
