@@ -24,3 +24,7 @@ def _register_3(registry: Registry) -> None:
         ), access=lambda a: flag(a, "apply"), posture=read_form(
         (("apply", False),), "the reconcile read, unapplied", specimens=({"apply": True}, {})),
     ))
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = _register_3

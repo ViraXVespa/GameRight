@@ -23,20 +23,9 @@ list the job table's home package carries."""
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Registry
+from gameright.core.registry import Arg, Registry, module_registrars
 
 from gameright.core.definitions import register_about
-
-from .checks import register_checks
-from .docs_size import register_docs_size
-from .file_cap import register_file_cap
-from .baselines import register_baselines
-from .graphs import register_graphs
-from .selection import register_load_audit, register_selection
-from .cases import register_cases
-from .platform import register_platform
-from .prove import register_prove
-from .reports import register_reports
 
 
 prove_root = Arg(
@@ -46,15 +35,10 @@ prove_root = Arg(
 
 
 def register(registry: Registry) -> None:
-    register_checks(registry)
-    register_docs_size(registry)
-    register_file_cap(registry)
-    register_baselines(registry)
-    register_graphs(registry)
-    register_selection(registry)
-    register_load_audit(registry)
-    register_cases(registry)
-    register_platform(registry)
-    register_prove(registry)
-    register_reports(registry)
+    # The folder's modules compose by discovery (GR #2207's
+    # ledger, entry 7; GR #2460): every module exposing
+    # ``register`` is composed in module-name order; the
+    # hand-kept import-and-call chain retired with that build.
+    for module_register in module_registrars(__package__):
+        module_register(registry)
     register_about(registry, "prove")

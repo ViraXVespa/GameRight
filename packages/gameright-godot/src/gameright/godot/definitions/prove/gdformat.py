@@ -33,3 +33,7 @@ def _register_gdformat(registry: Registry) -> None:
             access="read",
         )
     )
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = _register_gdformat

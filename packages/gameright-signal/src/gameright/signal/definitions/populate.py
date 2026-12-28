@@ -65,3 +65,7 @@ def _register_1(registry: Registry) -> None:
         "The signal publish surface", "its event publish to the deployment's endpoint"
     ),
     ))
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = _register_1

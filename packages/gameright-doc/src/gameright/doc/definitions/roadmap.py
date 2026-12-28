@@ -64,3 +64,7 @@ def register_roadmap(registry: Registry) -> None:
             posture=handler_wired(STAND_DOWN),
         )
     )
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = register_roadmap

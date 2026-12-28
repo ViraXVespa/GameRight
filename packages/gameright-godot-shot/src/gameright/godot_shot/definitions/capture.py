@@ -64,3 +64,11 @@ def _register_flow(registry: Registry) -> None:
             posture=stand_down("The shot flow surface", "its flow captures"),
         )
     )
+
+def register(registry: Registry) -> None:
+    """The definitions composition entry (GR #2460): this
+    module's own register functions, in the order the retired
+    chain called them."""
+    _register_capture(registry)
+    _register_flow(registry)
+

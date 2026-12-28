@@ -71,13 +71,18 @@ def _cancelled() -> Exception:
 
 class _CancelledDomain:
     """The layer whose composition the store cancelled
-    at the bound: its state read raises the
-    cancellation the store surfaces, its health
+    at the bound: its reads raise the cancellation the
+    store surfaces — the composed document's read, and
+    (GR #2420, slice 3) the stored public document's
+    read the public leg takes first — its health
     answers the standing. The routes' half of
     GR #1642's cure — the cancelled composition is
     refused named, and the door keeps answering."""
 
     def read_state(self):
+        raise _cancelled()
+
+    def read_public_state(self):
         raise _cancelled()
 
     def read_series(self, now):

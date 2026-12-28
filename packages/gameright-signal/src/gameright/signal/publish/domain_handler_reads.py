@@ -3,7 +3,7 @@ import time
 import urllib.parse
 import urllib.request
 from .. import privacy, prverdict, statefold
-from .page_shape import project_public_state
+from .page_shape import project_series, withhold_marked_titles
 from .receipts import PAGE_ORIGIN
 
 
@@ -58,7 +58,12 @@ class DomainHandlerReads:
             # receives the prepared document (GR #1769),
             # panels whole (GR #1732). The sample lands in
             # the samples table either way; marked repos'
-            # titles are withheld below. Both reads carry
+            # titles are withheld on both legs — at the
+            # serve on the credentialed leg, at refresh
+            # in the public composition (GR #2420,
+            # slice 3: the public leg answers from the
+            # maintained projection the refresh stores,
+            # one row read and a send). Both reads carry
             # the generation as their validator and answer
             # it conditionally (GR #2420, slice 1), and
             # travel compressed when the reader offers
@@ -94,6 +99,60 @@ class DomainHandlerReads:
                     self._send_not_modified(
                         _state_etag(generation), cors_origin=PAGE_ORIGIN)
                     return
+            # The reader's form decides the leg: the
+            # credential check stands here, ahead of
+            # either read — a reader presenting the
+            # credential the write routes check takes
+            # the prepared document whole; a reader
+            # without one takes the public document.
+            if self._agent() is None:
+                # The public leg (GR #2420, slice 3):
+                # the refresh maintains the public
+                # projection as a stored document, so
+                # this read is one row and a send — the
+                # composed document is not fetched, the
+                # marks are not walked, no row is
+                # projected here. The per-request
+                # members join at the send, as they
+                # always stood outside the composition:
+                # the served moment, the viewers, the
+                # sibling series read (GR #1818 — beside
+                # the document, never inside it). The
+                # sample lands from the public document:
+                # its workers panel carries the figures'
+                # fields, so the sample states the same
+                # standing set the full document's does.
+                try:
+                    public = (
+                        self.__class__._serve.domain
+                        .read_public_state())
+                except Exception as exc:
+                    self._refuse_layer(exc, cors_origin=PAGE_ORIGIN)
+                    return
+                if public is None:
+                    self._send(503, {
+                        "error": "the prepared state does not stand yet"
+                                 " — no composition has landed on this layer",
+                    }, cors_origin=PAGE_ORIGIN)
+                    return
+                etag = _state_etag(
+                    public["presentation"].get("generation"))
+                answer = {
+                    **public,
+                    "served_at": served_at,
+                    "viewers": watching,
+                    "view_scope": (
+                        list(self.__class__._serve.view_scope)
+                        if self.__class__._serve.view_scope else None),
+                    "series": project_series(
+                        self.__class__._serve.domain.read_series(
+                            served_at)),
+                }
+                self.__class__._serve.domain.note_sample(
+                    served_at, watching, public)
+                self._send(200, answer, cors_origin=PAGE_ORIGIN,
+                           headers={"ETag": etag} if etag else None)
+                return
             # Not-ready is declared by name (GR #2142):
             # a standing composition is served whole,
             # across restarts — it stands in the layer.
@@ -116,13 +175,9 @@ class DomainHandlerReads:
                     refreshed_at, str):
                 presentation["refreshed_at"] = (
                     refreshed_at.isoformat())
-            marks = self.__class__._serve.current_marks()
-            for panel in ("issues", "pull_requests"):
-                for row in document["state"].get(panel) or []:
-                    repo = (f"{row.get('repo_owner')}/"
-                            f"{row.get('repo_name')}")
-                    if marks.marks_repo(repo):
-                        row["title"] = ""
+            withhold_marked_titles(
+                document["state"],
+                self.__class__._serve.current_marks())
             payload = {
                 "envelope": statefold.STATE_ENVELOPE,
                 "served_at": served_at,
@@ -136,11 +191,6 @@ class DomainHandlerReads:
                 "series": self.__class__._serve.domain.read_series(served_at),
             }
             self.__class__._serve.domain.note_sample(served_at, watching, document)
-            if self._agent() is None:
-                self._send(200, project_public_state(payload),
-                           cors_origin=PAGE_ORIGIN,
-                           headers=answer_headers)
-                return
             self._send(200, payload, cors_origin=PAGE_ORIGIN,
                        headers=answer_headers)
             return

@@ -125,3 +125,7 @@ def _register_2(registry: Registry) -> None:
         "The signal privacy surface", "its marks-file write"
     ),
     ))
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = _register_2
