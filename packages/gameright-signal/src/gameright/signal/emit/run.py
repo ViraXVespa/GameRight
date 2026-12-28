@@ -180,12 +180,14 @@ def run_emit(args) -> Found:
             f"{' — the pool\'s prepared tree, bound to the course' if tree.get('took') else ''}"
             f"{f' — slot {slot}' if slot else ''}"
             f"{f' — cut to the {tree_role} role' if tree_role else ''}"
+            f"{' — session documents prepared' if tree.get('session') else ''}"
             f" — the queue row records the take")
         fields = {**fields, "course": course,
                   "tree": tree["path"], "branch": tree["branch"],
                   "created": tree["created"],
                   "took": bool(tree.get("took")),
-                  "slot": slot, "role": tree_role}
+                  "slot": slot, "role": tree_role,
+                  "session": bool(tree.get("session"))}
     return Found(
         lines=lines,
         status="PASS", fields=fields,
@@ -233,7 +235,8 @@ def _dispatch_tree(args, course: str, worker_id: str,
         tree = create_course_tree(
             db, repo=repo, course=course,
             worker=worker_id, at=now,
-            role=str(getattr(args, "role", "") or ""))
+            role=str(getattr(args, "role", "") or ""),
+            address=str(getattr(args, "door", "") or ""))
     except DispatchRefusal as refusal:
         db.rollback()
         return None, f"refused: {refusal}"

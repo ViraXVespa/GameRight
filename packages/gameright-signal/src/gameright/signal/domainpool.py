@@ -103,6 +103,29 @@ stands, and the cycle's result names the refusal
 no role declared takes the turn exactly as slice 2
 landed it — the cut follows a declaration; no
 declaration, no cut.
+
+The session documents (GR #2361, slice 4): the
+prep also puts the Gather phase's session
+documents in the tree, in this turn. Where the
+row's role stands as the Gather role
+(``worktreepool.sessiondocs``' ``gather``), the
+turn — after the cut, before ``ready`` stands —
+stands ``session-plan.md`` and
+``session-context.md`` in the tree's root: the
+packet built from the standing card's index in
+every case, the card seeded where none stands,
+addressed by the row's Job's door. The documents
+are the slice machinery's own files, prepared by
+its own acts (the mechanical seed, the expand);
+a standing card is never re-seeded over. A
+preparation the machinery refuses leaves the row
+unready beside the cut's refusals: ``ready``
+stands 0, and the cycle's result names the
+refusal (``session_refused``) beside
+``cut_refused``. Other phases' turns leave the
+documents as they stand — the phases behind
+Gather read them, and the release's reset
+removes them whole when the tree returns.
 """
 
 
@@ -116,6 +139,10 @@ from .worktreepool import (
     PoolChange, PoolConfig, PoolRefusal, WorktreeOps,
 )
 from .worktreepool.cuts import CutRefusal, apply_cut
+from .worktreepool.sessiondocs import (
+    GATHER_ROLE, SessionRefusal, prepare_session_documents,
+    standing_address,
+)
 
 __all__ = ["DomainPool", "read_queue"]
 
@@ -134,13 +161,16 @@ def read_queue(db, repo: str) -> list[dict]:
     a prepped row's stand at their defaults, carrying
     no job) and its declared role (slice 3: the role
     its standing phase runs under, the empty string
-    where none stands)."""
+    where none stands), and its Job's door (slice 4:
+    the prep turn's seed address where no card
+    stands, the empty string where no Job or door
+    stands)."""
     owner, name = _split_repo(repo)
     rows = db.execute(
         "SELECT q.id, q.name, q.path, q.state, q.job_id,"
         " q.prepped_at, q.taken_at, w.name,"
         " wr.finished_at, q.ready, q.in_use, q.job_phase,"
-        " q.role"
+        " q.role, wr.door"
         " FROM worktree_queue q"
         " JOIN repositories r ON r.id = q.repository_id"
         " LEFT JOIN work_records wr ON wr.id = q.job_id"
@@ -166,6 +196,7 @@ def read_queue(db, repo: str) -> list[dict]:
             "in_use": int(r[10]),
             "job_phase": int(r[11]),
             "role": str(r[12] or ""),
+            "job_door": str(r[13] or ""),
         }
         for r in rows
     ]
@@ -408,13 +439,21 @@ class DomainPool:
         protocol cut where the row's role stands
         declared (slice 3: the standing cut replaced by
         exactly the role's set, from the tree's own
-        corpus), and the write side stands ``ready``
+        corpus), stands the phase's session documents
+        where the role is the Gather role (slice 4:
+        the packet built from the standing card, the
+        card seeded where none stands, addressed by
+        the card's identity or the row's Job's door
+        where one stands), and the write
+        side stands ``ready``
         again, its NOTIFY waking the worker that waits
         on it. A row whose tree does not stand is left
         standing as it is (the stranded class's ground,
         not the prep's); a row whose cut the corpus
         refuses is left unready, its refusal named in
-        the turn's acts. Returns the turns taken.
+        the turn's acts — and a row whose session
+        preparation the machinery refuses likewise.
+        Returns the turns taken.
         ``now`` is accepted for the acts' standing
         signature; the write stamps its own moment."""
         pool = self.config.repo(repo)
@@ -441,6 +480,27 @@ class DomainPool:
                         "job_phase": row["job_phase"],
                         "refusal": str(refusal)})
                     continue
+            if row["role"] == GATHER_ROLE:
+                standing = standing_address(path)
+                if standing is not None:
+                    door, job = standing
+                elif row["job_door"]:
+                    door, job = row["job_door"], ""
+                else:
+                    door, job = "", ""
+                if door:
+                    try:
+                        prepare_session_documents(
+                            path, door, job,
+                            area=row["name"])
+                    except SessionRefusal as refusal:
+                        acts.append({
+                            "action": "session_refused",
+                            "path": path,
+                            "role": row["role"],
+                            "job_phase": row["job_phase"],
+                            "refusal": str(refusal)})
+                        continue
             writes = self.writer.worktree_phase_prepared(
                 row["id"])
             if writes == ["worktree.phase_prepared"]:
@@ -484,10 +544,13 @@ class DomainPool:
                          if a["action"] == "phase_prepped"]
         cut_refused = [a for a in prep_turns
                        if a["action"] == "cut_refused"]
+        session_refused = [a for a in prep_turns
+                           if a["action"] == "session_refused"]
         return {
             "repo": repo, "reaped": reaped,
             "refused": refused, "prepared": prepared,
             "phase_prepped": phase_prepped,
             "cut_refused": cut_refused,
+            "session_refused": session_refused,
             "standing": self.state(repo),
         }
