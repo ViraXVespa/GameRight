@@ -191,6 +191,87 @@ class FirstPresentationTests(_Tmp):
         self.assertIsNotNone(reg.verify("grok-cli", "ghu_owner", "v-rival"))
 
 
+class FirstPresentationOidcTests(_Tmp):
+    """Enrolment at first verified presentation (GR #2406,
+    slice 2): a cloud-oidc row carrying no claims records
+    the subject, audience and repositories of the first
+    token that verifies, and every later token is checked
+    against the recorded claims."""
+
+    def setUp(self):
+        super().setUp()
+        jwks = {"keys": [{"kty": "RSA", "kid": "k1", "n": _num(TEST_N), "e": _num(65537)}]}
+        self.rows = MemoryRows()
+        self.opener = lambda r, timeout=None: io.BytesIO(json.dumps(jwks).encode())
+        self.reg = SurfaceRegistry(self.rows, app_path(self.root), clock=lambda: 1000.0,
+                                   opener=self.opener)
+        self.claims = {"iss": oidc.ISSUER, "aud": "https://serve", "sub": "user:562959571",
+                       "agent_runtime": "managed", "nbf": 990, "exp": 1300,
+                       "repo_urls": ["github.com/o/r"]}
+
+    def check(self, token):
+        row = self.reg.verify("grok-build", token)
+        return row and row["key"]
+
+    def test_the_first_verified_token_records_its_claims(self):
+        self.assertEqual(self.check(_jwt(self.claims)), "grok-build")
+        standing = self.rows.get("grok-build")
+        self.assertTrue(standing["enrolled"])
+        self.assertEqual(standing["subject"], "user:562959571")
+        self.assertEqual(standing["audience"], "https://serve")
+        self.assertEqual(standing["repos"], ["github.com/o/r"])
+        # From that presentation on, the recorded claims govern.
+        self.assertEqual(self.check(_jwt(self.claims)), "grok-build")
+
+    def test_a_later_token_with_different_claims_is_refused(self):
+        self.assertEqual(self.check(_jwt(self.claims)), "grok-build")
+        for change in ({"sub": "user:2"}, {"aud": "https://other"},
+                       {"repo_urls": ["github.com/o/r", "github.com/o/x"]}, {"repo_urls": []}):
+            self.assertIsNone(self.check(_jwt({**self.claims, **change})), change)
+        # The recorded claims stand as the first token left them.
+        standing = self.rows.get("grok-build")
+        self.assertEqual(standing["subject"], "user:562959571")
+        self.assertEqual(standing["repos"], ["github.com/o/r"])
+
+    def test_a_token_that_does_not_verify_enrols_nothing(self):
+        head, _, sig = _jwt(self.claims).split(".")
+        body = _b64(json.dumps({**self.claims, "exp": 9999}).encode())
+        for token in (f"{head}.{body}.{sig}", _jwt(self.claims, alg="none"), "not-a-jwt",
+                      _jwt({**self.claims, "iss": "https://evil"}),
+                      _jwt({**self.claims, "agent_runtime": "self_hosted"}),
+                      _jwt({**self.claims, "exp": 999})):
+            self.assertIsNone(self.check(token), token[:24])
+        self.assertFalse(self.rows.get("grok-build")["enrolled"])
+
+    def test_a_token_with_no_claims_to_record_enrols_nothing(self):
+        for drop in ("sub", "aud", "repo_urls"):
+            claims = {k: v for k, v in self.claims.items() if k != drop}
+            self.assertIsNone(self.check(_jwt(claims)), drop)
+        self.assertIsNone(self.check(_jwt({**self.claims, "repo_urls": []})))
+        self.assertFalse(self.rows.get("grok-build")["enrolled"])
+
+    def test_a_device_presentation_against_the_oidc_row_records_nothing(self):
+        github = FakeGitHub()
+        save_app(self.root, "Iv1.signal", "secret-Iv1.signal", "Owner")
+        github.tokens["ghu_owner"] = ("Iv1.signal", "owner")
+        reg = SurfaceRegistry(self.rows, app_path(self.root), opener=github)
+        self.assertIsNone(reg.verify("grok-build", "ghu_owner", "v-grok-build"))
+        self.assertFalse(self.rows.get("grok-build")["enrolled"])
+
+    def test_the_race_loser_is_checked_against_the_winners_claims(self):
+        class RacingRows(MemoryRows):
+            def enroll_first_claims(self, key, *, subject, audience, repos):
+                # A rival presentation lands first.
+                super().enroll_first_claims(key, subject="user:rival", audience=audience, repos=repos)
+                return super().enroll_first_claims(key, subject=subject, audience=audience, repos=repos)
+
+        reg = SurfaceRegistry(RacingRows(), app_path(self.root), clock=lambda: 1000.0,
+                              opener=self.opener)
+        self.assertIsNone(reg.verify("grok-build", _jwt(self.claims)))
+        rival = {**self.claims, "sub": "user:rival"}
+        self.assertEqual(reg.verify("grok-build", _jwt(rival))["key"], "grok-build")
+
+
 class OidcTests(_Tmp):
     def setUp(self):
         super().setUp()
@@ -318,6 +399,17 @@ class LayerRowsTests(unittest.TestCase):
                 self.assertEqual(rows.get("grok-cli")["verifier_hash"], digest)
                 rows.enroll("grok-build", subject="user:1", audience="https://s", repos=["github.com/o/r"])
                 self.assertEqual(rows.get("grok-build")["repos"], ["github.com/o/r"])
+                rows.revoke("grok-build")
+                self.assertTrue(rows.enroll_first_claims(
+                    "grok-build", subject="user:9", audience="https://s9", repos=["github.com/o/z"]))
+                standing = rows.get("grok-build")
+                self.assertTrue(standing["enrolled"])
+                self.assertEqual(standing["subject"], "user:9")
+                self.assertEqual(standing["audience"], "https://s9")
+                self.assertEqual(standing["repos"], ["github.com/o/z"])
+                self.assertFalse(rows.enroll_first_claims(
+                    "grok-build", subject="user:10", audience="https://s10", repos=["github.com/o/y"]))
+                self.assertEqual(rows.get("grok-build")["subject"], "user:9")
                 self.assertTrue(rows.revoke("muse"))
                 self.assertFalse(rows.get("muse")["enrolled"])
             finally:

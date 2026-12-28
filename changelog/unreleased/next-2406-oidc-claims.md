@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: added
+
+Enrolment at first verified presentation stands built for the OIDC leg (issue #2406, build slice 2): a `cloud-oidc` surface whose row in the layer carries no recorded claims now enrols at its first verified token — the serve records the subject, audience and repositories from the first token that verifies on its own proof (its RS256 signature against the issuer's keys, the issuer itself, a managed agent runtime, and the token's lifetime), the store conditional on the row still standing unenrolled so a racing presentation's loser is checked against the winner's recorded claims. Every later token is checked against the recorded claims as before, and a token whose claims differ from them is refused; a token that does not verify, or carries no subject, audience or repositories to record, enrols nothing and is refused as before; no presentation creates a row — configuration declares, the credential verifies. The host `surface enroll` act keeps its standing behaviour until the course's third slice re-forms it as revocation-and-confirmation, and the setup flows' completion without the enroll line is the course's fourth slice.
