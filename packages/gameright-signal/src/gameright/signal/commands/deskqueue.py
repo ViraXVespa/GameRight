@@ -31,8 +31,13 @@ def desk_queue_cmd(ctx) -> tuple[str, dict]:
     `hold` (a queued or taken item stands held —
     its place preserved, untakeable until released;
     a paused item holds its place without holding
-    the queue, GR #2326), `list` (the queue as it
-    stands). Until the
+    the queue, GR #2326), `finish` by `--id` (the
+    named standing row closes on its outcome — a
+    session's finish naming its own item, and a
+    desk's supersede close of a standing item
+    whose charge was re-formed elsewhere, the
+    outcome naming the re-stand, GR #2331), `list`
+    (the queue as it stands). Until the
     queue stood, a desk's feed was card text and
     its work arrived as pushes — deliveries consumed
     into an inbox, the surface idle when the push
@@ -187,13 +192,21 @@ def desk_queue_cmd(ctx) -> tuple[str, dict]:
                 status="PASS",
                 fields={"ok": True,
                         "row": _row_fields(row)}))
-        finished, head = deskqueue.finish_taken(
-            db, desk, outcome)
+        if item_id is not None:
+            finished, head = deskqueue.finish_item(
+                db, desk, int(item_id), outcome)
+            refusal = (f"no standing row {item_id} "
+                       f"stands in {desk}'s queue "
+                       f"to finish")
+        else:
+            finished, head = deskqueue.finish_taken(
+                db, desk, outcome)
+            refusal = (f"no taken item stands in "
+                       f"{desk}'s queue to finish")
         if finished is None:
             db.rollback()
             return _emit(ctx, Found(
-                lines=[f"no taken item stands in "
-                       f"{desk}'s queue to finish"],
+                lines=[refusal],
                 status="FAIL", fields={"ok": False}))
         db.commit()
         lines = [f"the item stands finished: "

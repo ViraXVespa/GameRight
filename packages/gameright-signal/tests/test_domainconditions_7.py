@@ -23,8 +23,12 @@ class DeploymentCyclePostgresTests(unittest.TestCase):
     and fires once to main; a fresh completion
     stands the picture down; and the never-stamped
     row pictures against the schema adoption's
-    moment. Against one scratch database, in the
-    domain suites' form."""
+    moment. GR #2345's specimens stand beside them:
+    the failure run's clock the stamp holds, and
+    the deployment-cycle-failing picture a run
+    raises past the same bound while its
+    completions stay fresh. Against one scratch
+    database, in the domain suites' form."""
 
     _scratch = "gr_conditions_test7"
 
@@ -94,6 +98,29 @@ class DeploymentCyclePostgresTests(unittest.TestCase):
             " = 'deployment-cycle-stale' ORDER BY id"
         ).fetchall()
 
+    def _age_the_failure(self, seconds=1000):
+        self.db.execute(
+            "UPDATE deployment_cycle_standings"
+            " SET failed_since = clock_timestamp()"
+            " - (%s || ' seconds')::interval WHERE id = 1",
+            (str(seconds),))
+        self.db.commit()
+
+    def _pictured_failing(self):
+        return self.db.execute(
+            "SELECT \"table\", row_id, key, ground, since"
+            " FROM standing_conditions"
+            " WHERE condition = 'deployment-cycle-failing'"
+        ).fetchall()
+
+    def _wakes_failing(self):
+        return self.db.execute(
+            "SELECT id, subject, refs FROM wake_entries"
+            " WHERE kind = 'standing-condition'"
+            " AND refs ->> 'condition'"
+            " = 'deployment-cycle-failing' ORDER BY id"
+        ).fetchall()
+
     def _pass(self):
         return self.reconciler._act([], [])
 
@@ -104,7 +131,7 @@ class DeploymentCyclePostgresTests(unittest.TestCase):
         self.assertEqual(row[1], "updated")
         self.assertEqual(row[2], "def456")
         standing = self.db.execute(
-            "SELECT completed_at, result, head"
+            "SELECT completed_at, result, head, failed_since"
             " FROM deployment_cycle_standings WHERE id = 1"
         ).fetchone()
         self.assertEqual(standing, row)
@@ -115,6 +142,56 @@ class DeploymentCyclePostgresTests(unittest.TestCase):
             "SELECT count(*) FROM deployment_cycle_standings"
         ).fetchone()[0]
         self.assertEqual(count, 1)
+
+    # -- the failure run's clock (GR #2345) -----------
+
+    def test_a_failed_stamp_opens_the_run_clock(self):
+        row = self._stamp("failed", "abc123")
+        self.assertIsNotNone(row[3])
+        again = self._stamp("failed", "abc123")
+        self.assertEqual(again[3], row[3])
+
+    def test_a_clean_stamp_clears_the_run_clock(self):
+        self._stamp("failed", "abc123")
+        row = self._stamp("current", "abc123")
+        self.assertIsNone(row[3])
+        failed = self._stamp("failed", "abc123")
+        self.assertIsNotNone(failed[3])
+
+    # -- the failing picture (GR #2345) ---------------
+
+    def test_a_fresh_failure_run_pictures_nothing(self):
+        self._stamp("failed", "abc123")
+        self.assertEqual(self._pictured_failing(), [])
+        self.assertEqual(self._pictured(), [])
+        self._pass()
+        self.assertEqual(self._wakes_failing(), [])
+
+    def test_an_aged_failure_run_pictures_and_fires_once(self):
+        self._stamp("failed", "abc123")
+        self._age_the_failure()
+        pictured = self._pictured_failing()
+        self.assertEqual(len(pictured), 1)
+        self.assertEqual(pictured[0][0],
+                         "deployment_cycle_standings")
+        self.assertEqual(pictured[0][2], "deployment cycle")
+        self.assertIn("stood failing", pictured[0][3])
+        # The stale species stays blind to the run:
+        # its completions never aged.
+        self.assertEqual(self._pictured(), [])
+        self._pass()
+        wakes = self._wakes_failing()
+        self.assertEqual(len(wakes), 1)
+        self.assertEqual(wakes[0][1], "deployment cycle")
+        self._pass()
+        self.assertEqual(len(self._wakes_failing()), 1)
+
+    def test_a_clean_completion_stands_the_failure_down(self):
+        self._stamp("failed", "abc123")
+        self._age_the_failure()
+        self.assertEqual(len(self._pictured_failing()), 1)
+        self._stamp("current", "abc123")
+        self.assertEqual(self._pictured_failing(), [])
 
     # -- the raise ------------------------------------
 
