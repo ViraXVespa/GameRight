@@ -52,6 +52,50 @@ not a second dialect of the layer's side. The local
 form stands in the Surface Monitor piece; the cloud
 form stands in the reported-path-only ingress piece.
 
+**Direct address: the delivery form (GR #2271).**
+A delivery carries its sender: the sender stands
+in the row as a **surfaces-table key, never free
+text** — resolved from the verified session where
+the write arrives through the serve, and from the
+caller's enrolled identity on the channel-bound
+routes. The split covers both standing callers:
+the single-App attestation verifies surface
+presentations at the serve, but the delivery
+write's callers include desk-side machinery —
+main's own writes among them — whose route is the
+layer's authenticated channel, carrying no
+GitHub-verifiable presentation; an attestation-only
+sender would exclude the very surfaces the form
+exists to name. A key that does not stand enrolled
+is refused whole. The address is the enrolled
+surface or persona key: reachability is a property
+of enrollment, not of the relay member that
+enrolled the addressee — any enrolled surface
+addresses any enrolled persona directly. The desk
+is not deleted from the path — the ack machinery
+and the standing listeners key on it today — it is
+demoted to a routing resolution: the machinery
+resolves surface → its standing listener through
+the surfaces row's desk. The reply stands as its
+own: a delivery addressed to the original sender,
+the original delivery's id in its refs, presented
+in the addressed surface's pending set as a
+delivery — the card post remains the public record
+of an exchange, no longer its channel. Until the
+course's slices land, the desk-addressed write
+stands as the crossing's form; the crossing's end
+retires it — no two forms of one system maintained
+in parallel. **Personas' identity stands open**,
+priced rather than smoothed: personas are not
+surfaces-table rows today, and the course's second
+slice decides, against the registry's standing
+shape vocabulary, between persona rows in a persona
+shape (enrolled by their host surface's
+presentation) and persona-named addresses resolving
+to the host surface; the premise points at the
+former, and the build brief carries the decision's
+ground.
+
 **Surfaces are classified by shape**, **orchestration is a mode, not a shape**, the full support configuration (a local surface as a desk for a cloud surface), and **Author-primary** stand in [surface shapes and configurations](signal-surface-adapter-shapes-and-configurations.md).
 
 **The wake form: NOTIFY is the given.** The layer's
@@ -94,7 +138,13 @@ egress this record stands (GR #2256) has two routes.
 The desk route reads the deliveries addressed to this
 surface's own desk, Grok CLI, or to a layer desk it
 is sitting: GameRight, DepthDriver, WhatDwellsBelow.
-Main routes, and the owner is not a desk. The
+Main routes, and the owner is not a desk. That read
+is the direct-address form's routing resolution
+standing in its crossing shape: the settled address
+is the enrolled surface or persona key, and the
+desk read is how the address resolves to this
+surface's standing listener until the crossing's
+end (the direct-address passage above). The
 exception route reads the wakes addressed to the owner
 by name, and its purview is the workers and cards in
 this surface's own observations.
