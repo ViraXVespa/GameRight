@@ -77,6 +77,26 @@ def routes(ctx) -> tuple[str, dict]:
                     f"{vector_text(profile.vector)}; "
                     f"{nearest_text(profile.vector)}."
                 )
+    from gameright.core.surfaceconfig import (
+        configured_protocol_sets,
+        inherits_map,
+    )
+
+    sets = configured_protocol_sets(data or {})
+    if sets:
+        inherited = inherits_map(data or {})
+        ctx.out.line(
+            "Configured protocol sets, derived from the declared "
+            "setup (design/routes.yaml):"
+        )
+        for name in sorted(sets):
+            note = (
+                f" (inherits {inherited[name]})"
+                if name in inherited
+                else ""
+            )
+            ctx.out.line(f"  {name}{note} — {', '.join(sets[name])}.")
+        fields["protocol_sets"] = len(sets)
     answers = {
         axis: str(getattr(ctx.args, axis, "") or "") for axis in AXIS_NAMES
     }

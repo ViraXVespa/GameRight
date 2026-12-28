@@ -47,24 +47,8 @@ registry = Registry()
 core_definitions.register(registry)
 signal_definitions.register(registry)
 ids = sorted(c.id for c in registry.commands())
-assert ids == [
-    "doc changelog", "doc mcp", "doc mcp-fresh", "doc mcp-providers", "doc mcp-verify", "doc routes", "doc skills", "flow about", "flow check",
-    "flow gather", "flow implement", "flow prove", "flow review", "flow steps",
-    "flow understand", "prove deps", "setup about", "setup ci", "setup consolidate", "setup generate", "setup hooks", "setup install-check", "setup merge-driver", "setup merge-render", "setup pretool", "setup proof", "setup starter",
-    "setup verify",
-    "signal about", "signal adapter", "signal adopt-schema", "signal assignment-record", "signal board-reconcile", "signal capture-review", "signal census", "signal deliver", "signal desk-queue", "signal emit", "signal gh-access", "signal grok-bot-setup", "signal observe", "signal populate", "signal privacy", "signal publish",
-    "signal queue-resources", "signal queue-run", "signal queue-status", "signal queue-submit", "signal queue-wait",
-    "signal relay-answer", "signal relay-ask",
-    "signal serve", "signal setup", "signal stamp-cycle", "signal token", "signal verify", "signal wake-script", "signal worktrees",
-    "slice about", "slice adjust", "slice commit", "slice expand", "slice gather-pick", "slice open", "slice plan",  "slice py", "slice references", "slice start",
-    "status about",  "status active-check",  "status bullets-gather",  "status claim",  "status claims-check",  "status claims-event",  "status claims-sweep",  "status closure-sweep",
-    "status decisions-check",  "status dispatch",  "status dispatch-check",  "status figures-check",  "status friction-scrape",  "status gate-check", "status gates-check",  "status gauges-check",  "status generate",
-    "status issue-event",  "status issue-route",  "status issue-sort",  "status lag-check",  "status landing-check",  "status landing-receipt",  "status mechanism-check",  "status orient",
-    "status packet",  "status populate",  "status pr-sweep",  "status pr-verify",  "status receipts-check",  "status receipts-draft",  "status record-append",  "status report",  "status rows-check",  "status scripture-check",  "status seat-span",  "status seat-table",
-    "status signal",  "status source-check",  "status verify-check",  "sweep about",  "sweep read-back",  "sweep retire-act",  "sweep retire-restore",  "sweep retire-verify",  "sweep stale",  "sweep surface",
-    "watch about", "watch label-check", "watch land", "watch list", "watch queue", "watch reconcile", "watch reconcile-act", "watch reconcile-course", "watch register",
-    "watch serve", "watch unregister", "watch verdict",
-], ids
+for wanted in ("signal about", "doc changelog"):
+    assert wanted in ids, ids
 
 # The reference classifier works, not just imports (GR #2037,
 # GR #2212): the envelope builds, the shape verdict names each

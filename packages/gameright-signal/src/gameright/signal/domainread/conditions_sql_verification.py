@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .conditions_declare import FIRED, Branch
 
 
 # The proof-less closure's standing picture (GR
@@ -30,13 +31,13 @@ from __future__ import annotations
 # the old world's, and the detector — which exists
 # to catch this state's bypasses — does not reach
 # back for it. While no entry stands, the branch
-# pictures nothing. The branch joins the
-# reconciler's firing set: the pass carries each
-# standing instance to main through the wake
-# fabric, once per close, and the cure is the
-# outcome's recording (or the reopening) — the
-# verification the closure skipped, performed as
-# the deliberate act it now is.
+# pictures nothing. The branch carries the fired
+# posture: the pass carries each standing instance
+# to main through the wake fabric, once per close,
+# and the cure is the outcome's recording (or the
+# reopening) — the verification the closure
+# skipped, performed as the deliberate act it
+# now is.
 _VERIFICATION_BRANCH = """SELECT 'closed-without-verification', 'issues', i.id,
        r.owner || '/' || r.name || '#' || i.number,
        CASE
@@ -81,3 +82,14 @@ WHERE i.state = 'closed'
       SELECT min(entered_at) FROM issue_verifications)
   AND (v.id IS NULL OR v.outcome IS NULL
        OR v.outcome = 'failed' OR v.partial)"""
+
+
+#: This module's declaration (GR #2356): the
+#: kind's branch and posture, stated once here;
+#: the composition in conditions_sql discovers
+#: it, and the reconciler's firing set composes
+#: from it.
+BRANCHES = (
+    Branch("closed-without-verification",
+           _VERIFICATION_BRANCH, FIRED),
+)

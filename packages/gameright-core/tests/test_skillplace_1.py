@@ -78,7 +78,7 @@ class DeclarationTests(unittest.TestCase):
 
     def test_shipped_examples_carry_placements(self):
         expected = {
-            "grok-build": ".grok/skills",
+            "grok-cli": ".grok/skills",
             "grok-bot": ".agents/skills",
             "opencode": ".opencode/skills",
             "claude": ".claude/skills",

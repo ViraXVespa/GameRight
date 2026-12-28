@@ -25,10 +25,9 @@ account, never the holder); the derivation is the
 holder record, and ``statusclaims``' assignment reader
 judges the field against it. The journal leg is
 declared in the status config (``claims_journal:`` —
-the door's base URL and the actor the token
-authenticates); the door's token rides the run's
-environment (:data:`TOKEN_ENV`), never the config: a
-credential stands in the environment, not in a file the
+the door's base URL and the actor); the credential comes
+from the surface configured on the machine
+(``surfacecredential``, GR #2322), never from a file the
 tree carries. A run with no journal declared has no
 leg, and the readers name that as the unconfigured half
 rather than faking a record.
@@ -55,12 +54,11 @@ from __future__ import annotations
 
 import http.client
 import json
-import os
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
-TOKEN_ENV = "GAMERIGHT_CLAIMS_JOURNAL_TOKEN"
+from . import surfacecredential
 
 
 class JournalProblem(Exception):
@@ -73,16 +71,19 @@ def configured(journal_cfg: dict | None) -> bool:
     return bool(journal_cfg and journal_cfg.get("url"))
 
 
-def _token() -> str:
-    token = os.environ.get(TOKEN_ENV) or ""
-    if not token:
-        raise JournalProblem(
-            f"no journal token stands in the environment "
-            f"({TOKEN_ENV}) — the publish door authenticates "
-            "by its per-agent bearer token, and the token "
-            "rides the environment, never the config"
-        )
-    return token
+def _signed(actor: str) -> dict:
+    """The actor's surface when this machine configures it,
+    else the machine's own configured surface."""
+    try:
+        named = None
+        try:
+            if surfacecredential.config_path(actor).is_file():
+                named = actor
+        except surfacecredential.CredentialProblem:
+            pass
+        return surfacecredential.signed_headers(named)[1]
+    except surfacecredential.CredentialProblem as exc:
+        raise JournalProblem(f"the claims journal has no surface credential: {exc}") from exc
 
 
 class Journal:
@@ -92,10 +93,10 @@ class Journal:
     the sweep stand on this seam; tests hand them a fake
     with the same method."""
 
-    def __init__(self, url: str, actor: str, token: str):
+    def __init__(self, url: str, actor: str, signed: dict):
         self.url = url.rstrip("/")
         self.actor = actor
-        self._token = token
+        self._signed = signed
 
     def _request(
         self, method: str, path: str, body: dict | None = None,
@@ -109,7 +110,7 @@ class Journal:
             self.url + path,
             data=data,
             headers={
-                "Authorization": f"Bearer {self._token}",
+                **self._signed,
                 "Content-Type": "application/json",
             },
             method=method,
@@ -212,12 +213,12 @@ def open_journal(journal_cfg: dict | None) -> Journal | None:
     """The run's journal leg: a :class:`Journal` when one
     is declared, None when none is — and a
     :class:`JournalProblem` when one is declared but
-    cannot run (no token in the environment), so the
+    cannot run (no surface credential), so the
     caller names the half it cannot perform."""
     if not configured(journal_cfg):
         return None
     return Journal(
         str(journal_cfg.get("url") or ""),
         str(journal_cfg.get("actor") or ""),
-        _token(),
+        _signed(str(journal_cfg.get("actor") or "")),
     )

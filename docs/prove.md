@@ -27,6 +27,7 @@ covered in [core.md](core.md) and [setup.md](setup.md).
 | [triage.md](prove/triage.md) | Triaging a red umbrella: gameright prove triage |
 | [cases.md](prove/cases.md) | The prove cases: design/prove_cases.yaml |
 | [running-the-cases.md](prove/running-the-cases.md) | Running the cases: the runner and the verdict ledger |
+| [platform.md](prove/platform.md) | The platform sweep: gameright prove platform |
 | [message-scan.md](prove/message-scan.md) | Armed strings in commit messages: gameright prove message-scan |
 | [word-ban.md](prove/word-ban.md) | Banned words in hand text: gameright prove word-ban |
 | [floor-check.md](prove/floor-check.md) | Language-version floors: gameright prove floor-check |

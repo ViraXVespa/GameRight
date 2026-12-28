@@ -220,6 +220,11 @@ checks:
       - "state/benchmarks/README.md|SUMMARY.md"
       - "packages/gameright-signal/tests/corpus_fixture.json|githubadapter.py"
       - "design/prove_rules.yaml|githubadapter.py"
+      # The Grok CLI rename (GR #2322): the showcase story is a
+      # written account of the demo-era passes over the file —
+      # it keeps the name its subject carried, the same way the
+      # recorded corpora in this list keep theirs.
+      - "tools/showcase/words-story.html|grok-build.md"
       - "state/benchmarks/runner/flowrecord.py|FLOW-SUMMARY.md"
       - "state/benchmarks/runner/packrecord.py|PACKS-SUMMARY.md"
       - "state/benchmarks/runner/proverecord.py|PROVE-SUMMARY.md"

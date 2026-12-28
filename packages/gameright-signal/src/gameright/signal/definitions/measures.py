@@ -1,5 +1,5 @@
 from __future__ import annotations
-from gameright.core.registry import Arg, Command, Registry, stand_down, value
+from gameright.core.registry import Arg, Command, Registry, stand_down
 from .standup import _cmd
 
 
@@ -12,7 +12,7 @@ def _register_4(registry: Registry) -> None:
             Arg("deployment", help="Deployment directory (reads its domain declaration for the desk registry, and its endpoint)."),
             Arg("desk", help="The desk to generate the wake hook for."),
             Arg("endpoint", help="The serve's base URL (default: the deployment's, else http://127.0.0.1:18790)."),
-            Arg("token-file", help="The token file the script reads its publish token from (default: the deployment's orchestrator token)."),
+            Arg("surface", help="The surface configuration the hook signs with (default: the one configured on the hook's machine)."),
         ), access="read",
     ))
     registry.register(Command(
@@ -33,18 +33,6 @@ def _register_4(registry: Registry) -> None:
         posture=stand_down(
         "The signal capture-review surface", "its capture-set writes"
     ),
-    ))
-    registry.register(_cmd(
-        "token",
-        "List or revoke the deployment's one publish token. issue refuses: one token per deployment; surfaces share that bearer and name themselves with --desk and --worker.",
-        "token_cmd",
-        args=(
-            Arg("action", kind="positional", help="issue | revoke | list."),
-            Arg("agent", help="Agent name (for issue/revoke)."),
-            Arg("tokens", help="Token file path."),
-            Arg("deployment", help="Deployment directory (reads its token file)."),
-        ), access=lambda a: value(a, "action") in ("issue", "revoke"), posture=stand_down(
-        "The signal token surface", "its token issue and revocation", specimens=({"action": "issue"}, {"action": "list"})),
     ))
     registry.register(_cmd(
         "queue-resources",

@@ -58,6 +58,8 @@ class WiringConsumer(WakeReread):
 
     CHANNELS = (DOMAIN,)
 
+    CONNECTION_NAME = "consumer-wiring"
+
     def _watched_row(self, watch):
         panel = _WATCH_PANELS.get(str(watch.get("panel") or ""))
         if panel is None:

@@ -22,8 +22,8 @@ class DeclarationTests(unittest.TestCase):
         by_name = {p.name: p for p in profiles}
         self.assertEqual(by_name["hand"].operator, "human")
         self.assertTrue(by_name["hand"].human)
-        self.assertEqual(by_name["grok-build"].operator, "agent")
-        self.assertFalse(by_name["grok-build"].human)
+        self.assertEqual(by_name["grok-cli"].operator, "agent")
+        self.assertFalse(by_name["grok-cli"].human)
 
     def test_explicit_agent_operator_parses(self):
         _routes, profiles = _declared(
@@ -53,9 +53,9 @@ class DeclarationTests(unittest.TestCase):
         # The human profile's line stands; the agent profile
         # gains no operator line, so its declaration block is
         # what the writer has always emitted.
-        hand_block = text.split("    hand:")[1].split("    grok-build:")[0]
+        hand_block = text.split("    hand:")[1].split("    grok-cli:")[0]
         self.assertIn("      operator: human", hand_block)
-        grok_block = text.split("    grok-build:")[1]
+        grok_block = text.split("    grok-cli:")[1]
         self.assertNotIn("operator:", grok_block)
 
 
@@ -101,10 +101,10 @@ class GenerationTests(unittest.TestCase):
         self.assertIn("You, the human operator (hand, Local)", row)
         self.assertIn("`protocol/operator-hand.md`", row)
         agent_row = routegen.profile_row(
-            self.by_name["grok-build"], {"protocol/route-local.md"}
+            self.by_name["grok-cli"], {"protocol/route-local.md"}
         )
-        self.assertIn("The grok-build agent (Local)", agent_row)
-        self.assertIn("`protocol/agent-grok-build-setup.md`", agent_row)
+        self.assertIn("The grok-cli agent (Local)", agent_row)
+        self.assertIn("`protocol/agent-grok-cli-setup.md`", agent_row)
 
     def test_route_doc_names_a_human_rider(self):
         _routes, _profiles = _declared(HUMAN)
@@ -128,7 +128,7 @@ class GenerationTests(unittest.TestCase):
             text,
         )
         agent_text = routegen.incorporation_text(
-            self.by_name["grok-build"], ".grok/config.toml", "A config"
+            self.by_name["grok-cli"], ".grok/config.toml", "A config"
         )
         self.assertIn("agent-specific body", agent_text)
 

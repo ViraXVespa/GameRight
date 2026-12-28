@@ -182,9 +182,9 @@ span stands in the read's provenance. There is no scan
 and no window, so the windowed read's **scan-bounded**
 state retired with it. The
 journal leg is declared beside the form — `claims_journal:`
-names the publish door's base `url:` and the `actor:` its
-token authenticates; the token itself rides the run's
-environment (`GAMERIGHT_CLAIMS_JOURNAL_TOKEN`), never the
-config. An assignment board whose journal cannot be read
+names the publish door's base `url:` and the `actor:`
+surface it prefers; the read signs with that surface when
+this machine configures it, else with the machine's own
+surface (`gameright signal surface-setup`). An assignment board whose journal cannot be read
 stands **unverified** in the ledger, never zero: without
 the journal there is no holder record to read.

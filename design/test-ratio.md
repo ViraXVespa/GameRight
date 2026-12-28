@@ -86,6 +86,9 @@ In the order it runs; each step prices the next.
    deterrence ground in one line is cut, and the firing
    record is re-mined after the cut to confirm no catch
    rate was lost.
+   A family worth keeping but too costly for every change
+   has a third disposition: it moves to the platform sweep
+   ([prove-platform.md](prove-platform.md), GR #2291).
 4. **A cap-hit triggers a value review before any split.**
    When a test file reaches its size cap, the next act is a
    review — the firing record plus a one-line justification

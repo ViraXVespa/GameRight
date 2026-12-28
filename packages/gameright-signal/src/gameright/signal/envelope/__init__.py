@@ -131,6 +131,7 @@ from .refusals import (
     FLAG_SPECIES,  # noqa: F401
     FLAG_STOPPED_TYPE,  # noqa: F401
     LINE_WORD_LIMIT,  # noqa: F401
+    OWNER_WORD_GIVEN,  # noqa: F401
     PHASES,  # noqa: F401
     PROVENANCES,  # noqa: F401
     SCHEMA_VERSION,  # noqa: F401

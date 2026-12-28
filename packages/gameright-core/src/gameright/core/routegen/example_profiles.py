@@ -3,7 +3,7 @@ from gameright.core.routedecl import Profile, Route, declared_routes
 
 
 EXAMPLE_PROFILES: dict[str, dict] = {
-    "grok-build": {
+    "grok-cli": {
         "route": "local",
         "boot": (
             "The user's first message names the command to run, or "

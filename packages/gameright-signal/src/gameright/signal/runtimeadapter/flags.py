@@ -1,5 +1,5 @@
 from __future__ import annotations
-from ..envelope import FLAG_CLEARANCES, FLAG_SPECIES, make_event
+from ..envelope import FLAG_CLEARANCES, FLAG_SPECIES, OWNER_WORD_GIVEN, make_event
 from ..sources import WorkerRecord
 
 
@@ -60,5 +60,13 @@ def _derive_flag(adapter: "RuntimeAdapter", worker: WorkerRecord,
             "a flag-cleared emission states the clearance's "
             "form — one of " + ", ".join(FLAG_CLEARANCES)
             + f"; this one states {clearance!r}")
+    owner_word = str(flag.get("owner_word") or "")
+    if owner_word and owner_word != OWNER_WORD_GIVEN:
+        raise EmissionRefused(
+            "a flag-cleared emission records the owner's "
+            "word only as given — that her word was given, "
+            "the authority the clearance answers to; this "
+            f"one states {owner_word!r}")
     return adapter.report_flag_cleared(
-        worker, now, clearance=clearance, at=stamp)
+        worker, now, clearance=clearance,
+        owner_word=owner_word, at=stamp)

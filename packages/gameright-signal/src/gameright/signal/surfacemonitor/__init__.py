@@ -151,7 +151,7 @@ shape the Muse driver yields (``session_header`` and
 whose driver makes its records into that shape is
 observed by this Monitor unchanged; a surface whose
 records cannot take that shape brings its own derivation
-beside this one, in the same form. Grok Build is the
+beside this one, in the same form. Grok CLI is the
 standing second surface: its session store stands on its
 own machine in the layout the Author's Question 4 answer
 names (organized first by working directory, second by

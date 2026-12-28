@@ -142,10 +142,34 @@ class SignalUpdateTests(unittest.TestCase):
         self.assertEqual(self._steps(), ["tail"])
 
 
+class BaseDefaultTests(unittest.TestCase):
+    def test_base_default_names_the_standing_root(self):
+        tools = str(ROOT / "tools")
+        if tools not in sys.path:
+            sys.path.insert(0, tools)
+        from signal_update import cli
+        captured = {}
+
+        def fake_update(remote, base, task_name, port):
+            captured["base"] = base
+            return {"head": "f" * 40, "version": "0.0.0",
+                    "total_before": 0, "total_after": 0}
+
+        standing = cli.update
+        cli.update = fake_update
+        try:
+            rc = cli.main(["--ssh-config", ""])
+        finally:
+            cli.update = standing
+        self.assertEqual(rc, 0)
+        self.assertEqual(captured["base"],
+                         r"C:\Users\Vira\GameRight\signal")
+
+
 class EncodingTests(unittest.TestCase):
     def test_encoded_command_round_trips_as_utf16le(self):
         module = _load()
-        ps = "$base = 'C:\\Users\\Vira\\Muse\\signal'\nWrite-Output 'DOWN'\n"
+        ps = "$base = 'C:\\Users\\Vira\\GameRight\\signal'\nWrite-Output 'DOWN'\n"
         decoded = base64.b64decode(module._encode(ps)).decode("utf-16-le")
         self.assertEqual(decoded, ps)
 

@@ -93,7 +93,13 @@ class DomainServeHealth:
                 while not stop.is_set():
                     try:
                         if refresher is None:
-                            conn = self._connect()
+                            # The ear stands outside the
+                            # read bound (GR #1642): its
+                            # poll is a driver wait, and
+                            # the composition it drives
+                            # is bounded by its own cycle
+                            # forms, not the read seam's.
+                            conn = self._connect(bound=False)
                             refresher = PresentationRefresher(conn)
                             refresher.listen()
                             refresher.mark("restand")

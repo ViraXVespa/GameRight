@@ -62,9 +62,13 @@ species (``--species``: review-checkpoint or approval),
 the act the flag blocked (``--act-blocked``, in plain
 words), and the tree the seat stood in (``--tree``) — and
 the surface that clears the stop emits ``flag-cleared``
-with the clearance's form (``--clearance``: author-word,
-re-seat, or review-pass). The record's shape carries the
-act's own moment beside the worker record:
+with the clearance's form (``--clearance``: re-seat, or
+review-pass) — and, where the stop's species is approval,
+the record that the owner's word was given
+(``--owner-word``: given): her word is the authority the
+clearance answers to, not a third form beside the two.
+The record's shape carries the act's own moment beside
+the worker record:
 
     {"act": "flag-stopped" | "flag-cleared",
      "worker": {the WorkerRecord the wrapper reports},

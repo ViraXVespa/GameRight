@@ -11,7 +11,7 @@ The choices the guided form makes for you, stated:
 
 - **Where:** a directory named `signal-deployment` in
   your home directory (`~/signal-deployment`). Everything
-  the deployment is — journal, configuration, tokens —
+  the deployment is — journal and configuration —
   lives in that one directory. (`--root` names another.)
 - **The journal:** SQLite, a file in the deployment
   directory. That is the starting store and the right one
@@ -24,17 +24,11 @@ The choices the guided form makes for you, stated:
   is a transport choice you make later, on purpose; the
   reference (signal.md, "Setup is a shipped surface")
   names the shape.
-- **Your Muse is enrolled** as the deployment's bearer
-  name, `muse`. (`--agents` names one bearer instead.
-  More than one name is refused.) Surfaces on this
-  deployment share that one publish token and name
-  themselves with `--desk` and `--worker`.
-- **One token is minted and placed by the act.** The
-  deployment's publish token is printed once, stored as
-  a hash, and — the guided form's part — placed beside
-  the deployment where its readers read it:
-  `~/signal-deployment/muse.token`. Treat that file as a
-  secret. It is the deployment's credential to publish.
+- **Your Muse is the first surface**, `muse`. (`--agents`
+  names others.) Each surface has its own credential;
+  step 5 enrols and signs in this one.
+- **The surfaces** are rows in the layer's `surfaces`
+  table: Muse, Grok CLI, Grok Build and Grok Bot.
 
 The command proves the stand-up against itself before it
 returns: it appends a first event (`deployment.started`),
@@ -42,7 +36,7 @@ reads it back, and verifies the journal's chain. Its
 output ends with the walk's next steps in order — the
 same steps this guide now takes one at a time.
 
-Verify: `~/signal-deployment/` holds `journal.db`,
-`deployment.json`, `tokens.json`, and `muse.token`, and
+Verify: `~/signal-deployment/` holds `journal.db`
+and `deployment.json`, and
 the setup output's self-test line reads
 `chain verifies: True`.

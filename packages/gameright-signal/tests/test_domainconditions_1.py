@@ -229,6 +229,134 @@ class StandingConditionsPostgresTests(unittest.TestCase, StandingConditionsPostg
         ).fetchone()[0]
         self.assertEqual(standing, "open")
 
+    # -- GR #2298: the board-closed leg ---------------
+
+    def _board_closed_seat(self, closed_ago="2 hours",
+                           seat_ago="3 hours"):
+        """A seat standing open on an item the board
+        shows closed: its row aged, the issue inserted
+        already closed with its close aged, and its
+        Job opened before the close."""
+        seat = self.db.execute(
+            "INSERT INTO workers (name, kind, parent_id,"
+            " sys_period) VALUES ('gr-seat-board', 'seat',"
+            " %s, tstzrange(clock_timestamp()"
+            f" - interval '{seat_ago}', NULL))"
+            " RETURNING id",
+            (self.desk,),
+        ).fetchone()[0]
+        issue = self.db.execute(
+            "INSERT INTO issues (repository_id, number,"
+            " title, milestone, state, sys_period,"
+            " closed_at) VALUES"
+            " (%s, 2298, 'Board closed', 'Signaling',"
+            " 'closed', tstzrange(clock_timestamp()"
+            f" - interval '{closed_ago}', NULL),"
+            " clock_timestamp()"
+            f" - interval '{closed_ago}')"
+            " RETURNING id",
+            (self.repo,),
+        ).fetchone()[0]
+        job = self.db.execute(
+            "INSERT INTO work_records (worker_id, issue_id,"
+            " desk, started_at) VALUES (%s, %s, 'GameRight',"
+            " clock_timestamp() - interval '3 hours')"
+            " RETURNING id",
+            (seat, issue),
+        ).fetchone()[0]
+        self.db.commit()
+        return seat, issue, job
+
+    def test_board_closed_item_closes_the_row_by_machinery(self):
+        seat, issue, job = self._board_closed_seat()
+        self.db.execute(
+            "UPDATE issues SET claimed_by = %s,"
+            " claimed_at = clock_timestamp() WHERE id = %s",
+            (seat, issue),
+        )
+        self.db.commit()
+        closed_at = self.db.execute(
+            "SELECT closed_at FROM issues"
+            " WHERE id = %s", (issue,),
+        ).fetchone()[0]
+        result = self._pass()
+        self.assertIn(
+            "unclosed-end",
+            [c.kind for c in result.corrections])
+        self.assertEqual(
+            self.db.execute(
+                "SELECT standing FROM workers WHERE id = %s",
+                (seat,),
+            ).fetchone()[0],
+            "finished")
+        closed = self.db.execute(
+            "SELECT outcome, finished_at FROM work_records"
+            " WHERE id = %s", (job,),
+        ).fetchone()
+        self.assertEqual(closed, ("finished", closed_at))
+        self.assertIsNone(
+            self.db.execute(
+                "SELECT claimed_by FROM issues WHERE id = %s",
+                (issue,),
+            ).fetchone()[0])
+        again = self._pass()
+        self.assertNotIn(
+            "unclosed-end",
+            [c.kind for c in again.corrections])
+
+    def test_board_close_inside_its_grace_no_close(self):
+        seat, issue, job = self._board_closed_seat(
+            closed_ago="30 minutes")
+        result = self._pass()
+        self.assertNotIn(
+            "unclosed-end",
+            [c.kind for c in result.corrections])
+        self.assertEqual(
+            self.db.execute(
+                "SELECT standing FROM workers WHERE id = %s",
+                (seat,),
+            ).fetchone()[0],
+            "open")
+
+    def test_board_closed_item_with_an_open_stop_no_close(self):
+        seat, issue, job = self._board_closed_seat()
+        self.db.execute(
+            "INSERT INTO flag_stops (worker_id, species)"
+            " VALUES (%s, 'approval')",
+            (seat,),
+        )
+        self.db.commit()
+        result = self._pass()
+        self.assertNotIn(
+            "unclosed-end",
+            [c.kind for c in result.corrections])
+        self.assertEqual(
+            self.db.execute(
+                "SELECT standing FROM workers WHERE id = %s",
+                (seat,),
+            ).fetchone()[0],
+            "open")
+
+    def test_board_closed_item_with_a_later_engagement_no_close(self):
+        seat, issue, job = self._board_closed_seat()
+        self.db.execute(
+            "INSERT INTO work_records (worker_id, issue_id,"
+            " desk, started_at) VALUES (%s, %s, 'GameRight',"
+            " clock_timestamp() - interval '30 minutes')",
+            (seat, self.issue),
+        )
+        self.db.commit()
+        result = self._pass()
+        self.assertNotIn(
+            "unclosed-end",
+            [c.kind for c in result.corrections])
+        self.assertEqual(
+            self.db.execute(
+                "SELECT standing FROM workers WHERE id = %s",
+                (seat,),
+            ).fetchone()[0],
+            "open")
+
     # -- GR #1948: the retirement ----------------------
 
     def test_generated_class_condition_stands_retired(self):

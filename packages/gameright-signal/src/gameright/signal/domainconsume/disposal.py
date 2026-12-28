@@ -117,6 +117,8 @@ class WakeDisposalConsumer(WakeReread):
 
     CHANNELS = (domainwake.WAKE_CHANNEL, DOMAIN)
 
+    CONNECTION_NAME = "consumer-disposal"
+
     def _act(self, notices, dead):
         # The cycle is one transaction, in the standing
         # WakeReread discipline its siblings keep: the

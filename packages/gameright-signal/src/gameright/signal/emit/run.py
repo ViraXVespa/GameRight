@@ -9,6 +9,7 @@ from ..envelope import (
     FLAG_CLEARANCES,
     FLAG_SPECIES,
     LINE_WORD_LIMIT,
+    OWNER_WORD_GIVEN,
     PHASES,
     door_refusal,
     line_word_count,
@@ -105,6 +106,17 @@ def run_emit(args) -> Found:
                        "the record holds."],
                 status="FAIL", fields={"ok": False, "reason": "clearance not stated", "clearance": clearance})
         flag = {"clearance": clearance}
+        owner_word = str(getattr(args, "owner_word", "") or "")
+        if owner_word:
+            if owner_word != OWNER_WORD_GIVEN:
+                return Found(
+                    lines=[f"refused: the record of the owner's word "
+                           f"states it only as {OWNER_WORD_GIVEN!r} — "
+                           f"that her word was given, the authority the "
+                           f"clearance answers to; this one names "
+                           f"{owner_word!r}."],
+                    status="FAIL", fields={"ok": False, "reason": "owner word not stated", "owner_word": owner_word})
+            flag["owner_word"] = owner_word
 
     path = getattr(args, "file", None)
     deployment = getattr(args, "deployment", None)

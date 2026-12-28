@@ -14,12 +14,27 @@ SELECT t.id, t.name, t.config, t.last_success_at,
 FROM triggers t""",
     ),
     (
+        # A standing row is read under the clearance's
+        # current form (GR #2277): a row stamped under
+        # the retired value — an approval stop closed
+        # on the owner's word, written as the form —
+        # presents no form here, and presents the fact
+        # the value carried as the given-word record.
+        # The row itself stands as written; the read
+        # carries the form.
         "standing_flag_stops",
         """CREATE OR REPLACE VIEW standing_flag_stops AS
 SELECT f.id, f.worker_id, w.name AS worker_name,
        f.species, f.act, f.tree, f.stopped_at, f.cleared_at,
        (f.cleared_at IS NULL) AS open,
-       f.clearance,
+       CASE
+           WHEN f.clearance = 'author-word' THEN NULL
+           ELSE f.clearance
+       END AS clearance,
+       CASE
+           WHEN f.clearance = 'author-word' THEN 'given'
+           ELSE f.owner_word
+       END AS owner_word,
        CASE
            WHEN f.cleared_at IS NULL THEN 'held'
            WHEN resumed.at IS NOT NULL THEN 'released'
@@ -331,7 +346,21 @@ WHERE so.state <> 'finished'
         # naming a divergence, not a death) — keyed on
         # the observed feed joined to the course, where
         # the set's other worker conditions key on the
-        # reported row. The retired record classes
+        # reported row. A further branch
+        # (GR #2326): a desk_queue take standing past
+        # the hour with no finish stands as
+        # stranded-take — the course's claim in the
+        # queue's own table, in the silence family's
+        # terms (a take standing past its bound, not a
+        # session ended; no store the layer reads
+        # states one), pictured under its own kind
+        # beside stranded-worktree and
+        # stranded-resource: the take path derives no
+        # worker row for the pass to fire on, and a
+        # take is not a seat stop to escalate — its
+        # consumer is the desk by reading, its cure
+        # the desk's own acts, the finish or the hold.
+        # The retired record classes
         # (GR #2184 — seat-unrefilled, claim-refused)
         # stand outside the branch: their rows are
         # records, complete as written, and do not age

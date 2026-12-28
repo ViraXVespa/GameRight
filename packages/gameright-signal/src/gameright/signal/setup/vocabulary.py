@@ -31,18 +31,6 @@ GUIDED_ROOT_NAME = "signal-deployment"
 GUIDED_LOCAL_AGENT = "muse"
 
 
-#: One publish token per deployment (GR #1659). Surfaces share
-#: that bearer and name themselves with --desk and --worker.
-#: The server stamps ingress from the bearer. Setup issues the
-#: one token; the token command's issue path refuses with this
-#: reason, and names it in the answer.
-ONE_TOKEN_REASON = (
-    "one publish token per deployment: surfaces share that bearer "
-    "and name themselves with --desk and --worker; the server stamps "
-    "ingress from the bearer. This command does not mint a token per surface."
-)
-
-
 def guided_root() -> Path:
     """The guided form's default deployment directory."""
     return Path.home() / GUIDED_ROOT_NAME

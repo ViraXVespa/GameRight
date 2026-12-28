@@ -7,6 +7,7 @@ session and marks it only after the handoff accepts.
 from __future__ import annotations
 
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -14,9 +15,9 @@ from gameright.signal.domainconsume.notices import Notice
 from gameright.signal.domainmonitor import (
     DomainSurfaceSink, build_grok_monitor,
 )
-from gameright.signal.grokdriver import GrokBuildDriver
+from gameright.signal.grokdriver import GrokCliDriver
 from gameright.signal.grokdriver.egress import (
-    GrokBuildEgress, DeskWork,
+    GrokCliEgress, DeskWork,
 )
 from gameright.signal.surfacemonitor import SurfaceMonitor
 from grokdriverkit import (
@@ -33,6 +34,8 @@ class _FakeDB:
         self.rows = []
 
     def execute(self, sql, params):
+        if "FROM surfaces" in sql:
+            return types.SimpleNamespace(fetchone=lambda: (OWN_DESK,))
         self.rows.append(params)
         return _FakeCursor()
 
@@ -93,7 +96,7 @@ class _Acting:
 
 
 AUTHOR = "ViraXVespa"
-OWN_DESK = "Grok Build"
+OWN_DESK = "Grok CLI"
 
 
 def _delivery(row_id, *, desk=OWN_DESK):
@@ -127,9 +130,9 @@ class GrokMonitorTests(unittest.TestCase):
     def test_a_child_after_baseline_lands_for_the_desk(self):
         mon = build_grok_monitor(
             self.db, self.store,
-            sub_contacts={PARENT: "Grok Build"})
+            sub_contacts={PARENT: "Grok CLI"})
         self.assertIsInstance(mon, SurfaceMonitor)
-        self.assertIsInstance(mon.driver, GrokBuildDriver)
+        self.assertIsInstance(mon.driver, GrokCliDriver)
         self.assertEqual(mon.driver.root, self.store)
         self.assertIsInstance(mon.sink, DomainSurfaceSink)
         self.assertEqual(mon.poll(T0 + 10), [])
@@ -147,7 +150,7 @@ class GrokMonitorTests(unittest.TestCase):
         started_rows = [row for row in landed if row[1] == "started"]
         self.assertEqual(len(started_rows), 1)
         self.assertEqual(started_rows[0][0], CHILD)
-        self.assertEqual(started_rows[0][4], "Grok Build")
+        self.assertEqual(started_rows[0][4], "Grok CLI")
 
 
 class GrokEgressTests(unittest.TestCase):
@@ -157,14 +160,14 @@ class GrokEgressTests(unittest.TestCase):
         if scope is None:
             scope = ({"worker": "grok-child",
                       "issue_ref": "GameRight#2256"},)
-        return GrokBuildEgress(
+        return GrokCliEgress(
             _Listen(), _Acting(rows, wakes, scope),
-            desk=desk, purview="Grok Build", deliver=deliver,
+            desk=desk, purview="Grok CLI", deliver=deliver,
             route=route)
 
     def test_the_consumer_listens_on_the_domain_and_wake_channels(self):
         self.assertEqual(
-            GrokBuildEgress.CHANNELS,
+            GrokCliEgress.CHANNELS,
             ("gameright_domain", "gameright_wake"))
 
     def test_a_refused_handoff_leaves_the_row_unmarked(self):

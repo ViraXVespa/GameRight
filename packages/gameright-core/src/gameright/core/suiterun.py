@@ -197,6 +197,16 @@ def run_suite(
         environ = os.environ
     label = label if label is not None else start_dir
     child_env = None
+    if modules is None and top_level_dir is None:
+        from .platformtests import held_in_suite
+
+        held = held_in_suite(start_dir)
+        if held:
+            modules = sorted(p.stem for p in Path(start_dir).glob(pattern)
+                             if p.stem not in held)
+            if not modules:
+                stream.write(f"{label}: every module is held by the platform sweep.\n")
+                return 0
     if modules is not None:
         argv = [sys.executable, "-m", "unittest", *modules]
         child_env = dict(environ)

@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: changed
+
+The work loop's two conditional standalone scenarios stand as their own protocol files (issue #2360). `protocol/guip.md` carried four sets in one file — the GUIP core every seat loads, Audit's naming, and the full forms of Document and Specimen, which a seat needs only when its scenario names them — and the file stood over its size tier on the core's account. Document's and Specimen's full forms now stand word-for-word in `protocol/guip-document.md` and `protocol/guip-specimen.md`, sibling subpages in the filing family's form, with guip.md carrying their namings and pointers at the places the paragraphs stood; the specimen bullet in `protocol/worker.md` and the Document reference in the worktree-assignment design point at the subpages. The packaged templates remain the single source (the two names join `protocolsrc`'s ordered set), the renders land in sync, and no boot declaration changes: no surface's configured set named guip.md, so the boot derivation reads the split with no special case, and guip.md stands back within its tier on the core's own text with no standing rule cut.

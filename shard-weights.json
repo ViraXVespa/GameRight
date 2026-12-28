@@ -26,7 +26,6 @@
   "test_benchmark_token_usage": 0.1,
   "test_checks_named_states_release": 6.2,
   "test_checks_named_states_watch": 2.4,
-  "test_command_coverage_map": 0.1,
   "test_coupling_tool": 0.1,
   "test_gameright_core_package": 0.2,
   "test_gameright_doc_package": 0.8,

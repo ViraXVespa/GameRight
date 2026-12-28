@@ -1,4 +1,6 @@
 from __future__ import annotations
+from datetime import timedelta
+from .conditions_declare import FIRED, PICTURED, Branch
 
 
 # The open-course-silence branches (GR #2182): silence
@@ -57,6 +59,29 @@ from __future__ import annotations
 #   stand in the Surface Monitor's record
 #   (GR #1069, #1584, #1822, re-derived on GR #2182's
 #   face).
+#
+# - the stranded take (GR #2326): the course's
+#   claim standing in the desk queue. A taken
+#   desk_queue row past the hour with no finish
+#   stands pictured under its own kind beside
+#   stranded-worktree and stranded-resource: the
+#   take path derives no worker row (GR #2304),
+#   so neither silence leg's evidence stands for
+#   it — no liveness stamp, no claim of the
+#   family's kind — and a take is not a seat stop,
+#   so the kind stands outside the pass's firing
+#   and escalation sets, its consumer the desk by
+#   reading and its cure the desk's own acts, the
+#   finish or the hold the same card lands. Its
+#   bound is the family's standing hour, the span
+#   a wake stands unclaimed before it names itself
+#   (GR #2134): the specimen it answers stood
+#   taken some eighteen hours before an Author's
+#   screenshot found it, and the hour names a take
+#   inside the working stretch that took it. Its
+#   ground claims a take standing past its bound,
+#   never a session ended — no store the layer
+#   reads states one.
 _COURSE_SILENCE_BRANCH = """SELECT 'open-course-silence', 'workers', w.id, w.name,
        'the seat ' || w.name || ' stands observed standing, '
        || 'its last act at ' || w.last_seen::text
@@ -121,3 +146,37 @@ WHERE w.standing = 'open'
   AND NOT EXISTS (
       SELECT 1 FROM flag_stops f
       WHERE f.worker_id = w.id AND f.cleared_at IS NULL)"""
+
+
+_TAKE_SILENCE_BRANCH = """SELECT 'stranded-take', 'desk_queue', q.id, q.desk,
+       'the desk ' || q.desk || '''s item at position '
+       || q.position::text || ' — ' || q.item
+       || ' — stands taken since ' || q.taken_at::text
+       || ', past the hour, with no finish standing: '
+       || 'the take stands, and no store the layer '
+       || 'reads states its session''s end — the '
+       || 'picture names a take standing past its '
+       || 'bound, not a session ended; the desk''s '
+       || 'cure is its own acts, the finish or the '
+       || 'hold (GR #2326)',
+       q.taken_at
+FROM desk_queue q
+WHERE q.state = 'taken'
+  AND q.taken_at
+      < clock_timestamp() - interval '1 hour'"""
+
+
+#: This module's declarations (GR #2356): each
+#: branch's kind and posture, stated once here;
+#: the composition in conditions_sql discovers
+#: them, and the reconciler's firing and
+#: escalation sets compose from them — the
+#: silence's escalation lead-in is the hour its
+#: since already waits (GR #2254); the stranded
+#: take stands pictured, outside the firing, as
+#: its branch's own comment states.
+BRANCHES = (
+    Branch("open-course-silence", _COURSE_SILENCE_BRANCH,
+           FIRED, escalate_lead=timedelta(hours=1)),
+    Branch("stranded-take", _TAKE_SILENCE_BRANCH, PICTURED),
+)
