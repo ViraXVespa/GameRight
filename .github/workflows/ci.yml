@@ -1954,6 +1954,52 @@ jobs:
       - name: Exercise the declared conditional deps
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && steps.condgate.outputs.exercise != 'false'
         run: python3 -m gameright prove conditional-deps --root . --exercise
+      # Issue #2414 (GR #2207's census, stage 6): the
+      # shard-weights re-earn at the board point. The tables
+      # are derived data whose inputs are post-merge board
+      # timings, so the re-earn runs here — at the deal's
+      # read point, from the landed runs' records — and
+      # never in a branch against a base that is about to
+      # move. The step fetches the newest completed push /
+      # dispatch runs' tests-job logs (landed trees only: a
+      # pull request's tree has not landed, and its log
+      # never feeds) and re-earns each sharded suite's
+      # table in the workspace through
+      # gameright.core.suiteshardboard; the aggregated step
+      # behind it deals from the re-earned tables, and this
+      # run's own timings feed the next deal. A suite no
+      # fetched log serves keeps its committed table — the
+      # seed every local run also deals from — and the step
+      # names it in its report; the step's failure form is
+      # the standing tables, never a red job, so it ends in
+      # `true` whatever the fetch or the act answered.
+      - name: Re-earn the shard weights from the board record
+        if: always() && needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          mkdir -p "$RUNNER_TEMP/board-logs"
+          ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=completed&per_page=10" --jq '.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | .id')
+          n=0
+          for id in $ids; do
+            if [ "$n" -ge 5 ]; then
+              break
+            fi
+            job=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select(.name == "tests") | .id] | first // ""')
+            if [ -z "$job" ]; then
+              continue
+            fi
+            if gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" > "$RUNNER_TEMP/board-logs/$(printf %02d "$n")-run-$id.log" 2>/dev/null; then
+              n=$((n + 1))
+            fi
+          done
+          if compgen -G "$RUNNER_TEMP/board-logs/*.log" > /dev/null; then
+            python3 -m gameright.core.suiteshardboard . "$RUNNER_TEMP"/board-logs/*.log
+          else
+            echo "Shard weights: no completed landed run's log could be fetched — the standing tables deal."
+          fi
+          true
       # The suites run shortest → longest (Vira's direction,
       # 2026-12-09), sorted by the duration each suite declares in
       # its own pyproject ([tool.gameright] suite_seconds —
