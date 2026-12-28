@@ -32,7 +32,6 @@ cases:
   affected-ci-on-platform:
     covers: [affected-selection]
     why: "affected-tests --emit-ci answers in the RESULT grammar for this platform"
-    known: ["macos=ViraXVespa/GameRight#2368"]
     tests: [tests/platform_checks.py::AffectedCi]
   default-fonts:
     covers: [media-books, media-clips]
