@@ -81,6 +81,20 @@ _TABLES_PART_3 = (
             # sender-less: history, in the crossing's
             # form.
             ("sender", "TEXT"),
+            # The addressee (GR #2271, slice 2): the
+            # enrolled surface or persona key the
+            # delivery addresses, standing beside the
+            # sender — the write resolves it against
+            # the surfaces table to the row's desk, the
+            # routing resolution, and a key that does
+            # not stand enrolled is refused whole. The
+            # column stands plain here and its
+            # reference joins deferred with the
+            # sender's, carried by the tail's address
+            # fragment. Rows written by the desk form,
+            # and the machinery's derived rows, stand
+            # address-less: the crossing's form.
+            ("addressee", "TEXT"),
             ("kind", "TEXT NOT NULL"),
             ("summary", "TEXT NOT NULL DEFAULT ''"),
             ("refs", "JSONB NOT NULL DEFAULT '{}'::jsonb"),
