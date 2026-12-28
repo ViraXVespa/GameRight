@@ -9,7 +9,8 @@ the boundary (in_use and ready cleared, job_phase
 incremented, one act); the pool cycle's prep turn
 stands ready again for the next phase; every flag
 change fires the item's NOTIFY on the domain
-channel. The scratch world is test_domainpool's.
+channel. The scratch world is the pool suites'
+shared world, imported whole below.
 """
 
 from __future__ import annotations
