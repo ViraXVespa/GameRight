@@ -59,7 +59,6 @@ cases:
   heavy-queue-stamp:
     covers: [root-suite]
     why: "the heavy-job queue reads a process start stamp on this platform"
-    known: ["macos=ViraXVespa/GameRight#2370"]
     tests: [tests/platform_checks.py::HeavyQueue]
   macos-export:
     covers: [godot-prove, godot-ship]
@@ -222,7 +221,6 @@ cases:
   heavy-queue:
     covers: [root-suite]
     why: "the heavy-job queue admits, runs and reaps jobs on this platform"
-    known: ["windows=ViraXVespa/GameRight#2378"]
     tests:
       - tests/test_heavy_queue_needs.py
       - tests/test_heavy_queue_orphans.py
