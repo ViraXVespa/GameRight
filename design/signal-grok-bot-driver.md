@@ -31,4 +31,9 @@ Grok Bot environments run outside the house disk, so they cannot be observed thr
 
 The HMAC secret stands apart from surface authentication: it signs the house's outbound POSTs in Grok Bot's own format.
 
+## The actuator: the routine takes an ask up in its own firing (GR #2448)
+
+The ack is not the uptake: `deliver_pending`'s marking stands at machinery speed on receipt, before any work the delivery carries is taken up. What takes the work up is the routine itself, under its contract. The setup bundle's routine spec carries the actuation instruction as its `prompt_intent` — `deliveries.actuator_prompt`, generated per desk in the wake prompt's place: a delivery carrying an ask (the adapter piece's ask passage) is the routine's to act on in the firing that received it — begin the work the ask names, and as it begins, write the `started` observation naming the delivery, its source key in the standing form `grok-bot:<the routine's name>:delivery:<the delivery's id>:started`, so the uptake stands on the record beside the ack; the answer stands as the routine's return on the record the delivery names. A delivery carrying no ask is a notice, filed quietly by design. The instruction is the routine's own form, distinct from the desk wake prompt (`deliveries.wake_prompt`), whose posture — a notification, not a dispatch — belongs to the desk wake hooks: the desk's seats take work up under their own standing forms, while the routine *is* the surface's firing, and nothing else fires in its place. An ask the routine never takes up does not stand as a silence: past the standing hour from its ack, with no `started` observation naming it, the delivery stands pictured by the fired condition `delivery-unactuated` in the standing conditions view (the noticing doc, `design/signal-reconciler-condition-responses.md`, carries its response).
+
+
 Refs: GR #1955, GR #2006, GR #2250, GR #2322.

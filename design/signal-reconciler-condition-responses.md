@@ -17,8 +17,8 @@ per kind, as it stands.
 **Fired by the pass**, a standing-condition wake once per
 instance: systemic-red, consumer-connection-bound,
 heavy-job-overrun, open-course-silence, deployment-cycle-stale,
-deployment-cycle-failing, seat-held, stale-course,
-census-disagreement, quiet-seat-residue,
+deployment-cycle-failing, delivery-unactuated, seat-held,
+stale-course, census-disagreement, quiet-seat-residue,
 closed-without-verification.
 
 **Corrected by the pass**, no wake — the machinery is the
@@ -44,7 +44,13 @@ the re-derived routing; seat-held (GR #2245) is
 the managed hold's standing picture: an
 uncleared flag stop on an open worker, fired to
 the owning desk under the same routing, standing
-for as long as the hold stands. The escalation
+for as long as the hold stands. delivery-unactuated
+(GR #2448) is the actuator's failure form: an
+ask-carrying delivery standing acked past the
+standing hour with no started observation
+naming it — the ack stands at machinery speed,
+the uptake never began under the surface's own
+firing, and the wake is the naming. The escalation
 set's tiers are stated in the standing-condition
 slices.
 

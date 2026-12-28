@@ -10,8 +10,10 @@ from types import SimpleNamespace
 
 from surfaceauthkit import signed_in
 from gameright.signal.commands.grokbot import grok_bot_setup_cmd, observe_cmd
+from gameright.signal.deliveries import actuator_prompt, wake_prompt
 from gameright.signal.grokbotdriver import (
     BUNDLE_FILENAME,
+    build_setup_bundle,
     build_observation_payload,
     push_observation,
     run_grok_bot_setup,
@@ -163,6 +165,50 @@ class TestGrokBotSetupAndObserveCli(unittest.TestCase):
         self.assertEqual(fields["http_status"], 202)
         self.assertEqual(fields["accepted"], 1)
         self.assertNotIn("status", fields)
+
+
+class TestActuatorPrompt(unittest.TestCase):
+    """GR #2448, leg 4: the routine contract actuates.
+    The bundle's routine spec carries the actuation
+    instruction in the routine's own form — distinct
+    from the desk wake prompt, whose posture (a
+    notification, not a dispatch) is the desk form
+    and stands untouched for the desk wake hooks."""
+
+    def test_the_bundle_carries_the_actuator_form(self):
+        with TemporaryDirectory() as tmp:
+            bundle = build_setup_bundle(
+                desk="Refactorer",
+                serve_url="http://100.64.0.1:8790",
+                secret_file=str(Path(tmp) / "s.secret"))
+            intent = bundle["grok_bot_routine"]["prompt_intent"]
+            self.assertEqual(intent, actuator_prompt("Refactorer"))
+            self.assertNotIn("notification, not a dispatch", intent)
+
+    def test_the_actuation_instruction_names_its_terms(self):
+        prompt = actuator_prompt("Refactorer")
+        self.assertIn("Refactorer", prompt)
+        # An ask is taken up in the firing itself.
+        self.assertIn("carrying an ask is yours to act on", prompt)
+        self.assertIn("begin the work it asks for", prompt)
+        # The started observation names the delivery in
+        # the standing source-key form.
+        self.assertIn("started observation naming the delivery",
+                      prompt)
+        self.assertIn(":delivery:", prompt)
+        self.assertIn(":started", prompt)
+        # The answer stands as the return on the record
+        # the delivery names.
+        self.assertIn("your return on the record the delivery"
+                      " names", prompt)
+        # No ask: the notice form, filed quietly.
+        self.assertIn("carrying no ask is a notice", prompt)
+        self.assertIn("file it quietly", prompt)
+
+    def test_the_desk_wake_prompt_stands_untouched(self):
+        prompt = wake_prompt("GameRight")
+        self.assertIn("notification, not a dispatch", prompt)
+        self.assertNotIn("yours to act on in this firing", prompt)
 
 
 if __name__ == "__main__":
