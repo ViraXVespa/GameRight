@@ -140,7 +140,7 @@ class CliDispatch_part3:
         logs = self.tmp_path / "logs"
         code, out = _run(
             ["signal", "deliver", "--summary", "an answer",
-             "--reply-to", "not a number"], logs)
+             "--reply-to", "not-a-number"], logs)
         self.assertEqual(code, 1, out)
         self.assertIn("does not parse as one", out)
 
