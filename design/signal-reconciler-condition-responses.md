@@ -35,7 +35,14 @@ own start, never the worker row's current version:
 a row rewrite — a redelivered start, a liveness
 stamp — states nothing about how long the seat has
 stood, GR #2469), no flag stop holding the seat and no
-later engagement open, the leg the journal
+other engagement open (the later-engagement scan
+ranges over the seat's other engagements, never
+the one under judgment: an engagement that began
+after its item closed — a successor dispatched
+onto a card that closed under its predecessor, an
+enrollment finished past its card's close — is
+the engagement the leg judges, not a bar to
+judging it, GR #2469), the leg the journal
 generation's derivation (GR #1419) keyed on and
 the domain form restores, the Monitor's stamp
 being unable to observe a foreground seat at any

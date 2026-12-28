@@ -404,6 +404,53 @@ class StandingConditionsPostgresTests(unittest.TestCase, StandingConditionsPostg
             ).fetchone()[0],
             "open")
 
+    def test_board_closed_engagement_begun_after_close_closes(self):
+        # GR #2469's second term: the seat's only
+        # engagement began after its item closed — a
+        # successor dispatched onto a card that closed
+        # under its predecessor, the enrollment finished
+        # past its card's close. The engagement is the
+        # evidence the leg judges, not a bar to judging
+        # it: begun 90 minutes ago against a close two
+        # hours standing, it closes by machinery.
+        seat, issue, job = self._board_closed_seat(
+            job_ago="90 minutes")
+        result = self._pass()
+        self.assertIn(
+            "unclosed-end",
+            [c.kind for c in result.corrections])
+        self.assertEqual(
+            self.db.execute(
+                "SELECT standing FROM workers WHERE id = %s",
+                (seat,),
+            ).fetchone()[0],
+            "finished")
+
+    def test_board_closed_with_another_open_engagement_no_close(self):
+        # The scan's guard, kept whole: a second, older
+        # engagement standing open on an unclosed item
+        # holds the close — the seat has other work
+        # standing, and only the judged engagement is
+        # exempt from the scan.
+        seat, issue, job = self._board_closed_seat()
+        self.db.execute(
+            "INSERT INTO work_records (worker_id, issue_id,"
+            " desk, started_at) VALUES (%s, %s, 'GameRight',"
+            " clock_timestamp() - interval '4 hours')",
+            (seat, self.issue),
+        )
+        self.db.commit()
+        result = self._pass()
+        self.assertNotIn(
+            "unclosed-end",
+            [c.kind for c in result.corrections])
+        self.assertEqual(
+            self.db.execute(
+                "SELECT standing FROM workers WHERE id = %s",
+                (seat,),
+            ).fetchone()[0],
+            "open")
+
     # -- GR #1948: the retirement ----------------------
 
     def test_generated_class_condition_stands_retired(self):
