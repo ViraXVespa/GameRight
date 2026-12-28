@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: changed
+
+gameright-prove's shard weights stand re-earned from the board (issue #2381). The table was last earned in the GR #2161 era at a board mass of 218.3; dealt balanced in its own units, it read on the board as 106.7 / 144.1 / 215.9 / 125.9s — the misranked deal, not the count, was the span. The re-earn (`gameright.core.suiteshard --emit-weights-from-board`) fed two full-corpus push runs carrying the standing deal with identical per-shard test counts (CI 52233016153, CI 52234464611) against the tree as it stood at their deal: 114 modules priced, board mass 480.7, and the re-deal at the standing four shards predicts a 121s wall. The count was re-weighed against the re-earned deal and held at four — a raise would buy span where it does not govern, paid in lane contention — and the suite's declared `suite_seconds` now carries the same board measure (481) beside the table. The filing's premise stands corrected on the card: the 377.2s shard GR #2202's read priced as prove's is gameright-core's, the step's actual wall, filed as GR #2384.

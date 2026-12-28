@@ -24,6 +24,12 @@ from __future__ import annotations
   judged — is the journal path's; the domain row carries
   the per-run facts the verdict composition reads, and
   judging them is the read layer's act, GR #1767.)
+- a merged ``pull_request`` delivery — the landing's
+  entries into verification (GR #1579): one
+  ``issue_verifications`` row per card the record
+  names, partial where its ``Partial:`` line stands,
+  written by :mod:`.verifications` in the delivery's
+  transaction.
 - ``issue_dependencies`` — the blocked-by relation,
   written from the event itself: ``blocked_by_added``
   sets the blocked issue's ``blocked_by`` to the
@@ -94,6 +100,33 @@ class GitHubPullWrites:
             writes.extend(self._wake_outside_pr(
                 pr, repo, pr_id,
                 principal=config.principal_login))
+        if str(payload.get("action", "")) == "closed" \
+                and pr.get("merged"):
+            # The landing, observed (GR #1579): a
+            # delivery stating a merge moves each
+            # issue the pull request's record names
+            # into verification — the entry written
+            # here, in the delivery's own transaction,
+            # because this path is the one every
+            # landing crosses, the standing act's
+            # merges and hand merges alike. What the
+            # platform does with the issue at the same
+            # merge (its own closing) is its ingress
+            # fact beside this one; the layer's
+            # derivation reads the entry, and closure
+            # in it is the outcome's act, not this
+            # delivery's.
+            from . import verifications
+
+            entries, _missed = verifications.enter_from_merge(
+                self.db, repo_id, pr_id, pr.get("body"),
+                merge_sha=str(
+                    pr.get("merge_commit_sha") or ""))
+            for entry in entries:
+                self._note(
+                    "issue_verifications", int(entry[0]),
+                    f"{repo}#{pr['number']}")
+                writes.append("verification.enter")
         return writes
 
     def _gh_check_run(self, config, payload, observed_at) -> list[str]:

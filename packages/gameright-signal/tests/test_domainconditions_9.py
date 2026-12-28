@@ -145,6 +145,32 @@ class ConnectionBoundPostgresTests(unittest.TestCase):
         self._pass()
         self.assertEqual(len(self._wakes()), 1)
 
+    def test_the_surface_scripts_stand_at_a_bound_of_one(self):
+        # GR #2383: the local Grok surface's three
+        # deployment scripts (its monitor, its
+        # egress listener, its feeding driver) each
+        # hold one connection for life, named at
+        # their open — at one, nothing pictures; a
+        # second standing connection under one
+        # script's name is accumulation and pictures
+        # as its own ground.
+        for name in ("grok-cli-monitor", "grok-cli-egress",
+                     "grok-cli-feed"):
+            bound = _CONNECTION_BOUNDS[name]
+            self.assertEqual(bound, 1)
+            self._named(name, bound)
+            self.assertEqual(self._pictured(), [])
+            self.db.rollback()
+            self._named(name, 1)
+            pictured = self._pictured()
+            self.assertEqual(len(pictured), 1)
+            self.assertEqual(pictured[0][2], name)
+            self.assertIn(f"bound of {bound}", pictured[0][3])
+            for conn in self._extra:
+                conn.close()
+            self._extra = []
+            self.db.rollback()
+
     def test_closing_the_excess_stands_the_picture_down(self):
         bound = _CONNECTION_BOUNDS["consumer-landing"]
         made = self._named("consumer-landing", bound + 1)
