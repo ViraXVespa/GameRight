@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: changed
+
+The worktree queue's design stands at its full form (issue #2246). `design/signal-worktree-assignment-pool.md` carried the assignment pool's narrow mechanics — fill, take, refill, reap — as the queue's whole design, the form GR #2246 landed as the first slice. The document now carries the Author's thought-drop of 2026-12-27 whole, in her words, as the design: the queue as the mechanical prepper for the whole GUIP lifecycle — per-phase protocol cutting to a flow's predetermined role, the ready/in_use/job_phase flag choreography on NOTIFY, session-plan and session-context preparation, Before media and measurements organized for Prove, the Document phase prepped in its turn, cleanup and slot release, and the merge-beneath flag. The landed pool stands stated as the design's first slice in its place, and the pre-correction retirement passage is gone — no superseded form stands beside the current one. Growth is paid by condensation: the document stands at 7,971 bytes against the 8,000 docs-size tier; no budget raised.

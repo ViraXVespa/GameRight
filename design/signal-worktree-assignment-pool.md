@@ -1,86 +1,150 @@
-# The worktree assignment pool (GR #1731/#1958; the dispatch take, GR #2246)
+# The worktree queue (GR #1731/#1958; the full form, GR #2246)
 
 Status: current plan
-Read when: signal — The worktree assignment pool and the dispatch take (GR #2246)
+Read when: signal — the worktree queue: the mechanical prepper for the GUIP lifecycle
 
-A seat's second need, beside its claim, is a tree to
-work in. The tree is the pool's, prepped ahead: per
-repo, a standing set of prepared worktrees
-(`worktrees/<repo>/pool-<n>`), clean at `origin/main`
-and verified, filled by the pool's cycle
-(`gameright.signal.domainpool`'s prepare, release,
-cycle — GR #1731's acts re-homed onto the domain
-layer at GR #1958) standing on a deployment runner's
-interval, its rows in the domain layer's
-`worktree_queue`. The assignment draw
-(`gameright.signal.domainassign`) takes the queue's
-takeable rows in the assignment transaction — the
-pool's prepped stock, or a dispatch-bound row
-standing taken with no Job linked, under the take
-statement's reconciled standing (GR #2246, against
-GR #2252's re-derivation).
+The worktree queue is the signal chain's mechanical
+prepper for the whole GUIP lifecycle: when a job
+comes in it preps the repo(s) and protocol docs the
+worker(s) will require, and as the job moves
+through its phases (the loop in
+[guip.md](../protocol/guip.md)) it re-preps the
+worktree at every phase change, keeps the job's
+flags, and at the end cleans the tree and releases
+its slot. No worker assembles its own ground: the
+queue is the one mechanical hand on a job's file
+and repo state, and workers meet each phase already
+prepared.
 
-The dispatch take is the pool's third act (GR
-#2246): on the desk's dispatch emission —
-`gameright signal emit started`, naming the course
-(`--course`) — the repo's oldest prepared tree that
-verifies (the pool's reset discipline; a tree whose
-reset cannot be verified is quarantined in the act)
-moves in git's registry to the course's path
-(`worktrees/<repo>/<course>`), the course's branch
-(`seat/<course>`) stands created at the tree's head
-and checked out, the result verified (on its branch,
-clean), and the binding written through the write
-side (`domainwrite.worktree_bound`): in one
-transaction the queue row is re-keyed to the course
-— its name the course, its path the course tree's
-path — stands `taken` with the take stamped, and
-links the holding worker's open Job where one
-stands. The bridge links the row's Job where the
-worker's open Job already stands; at a first
-dispatch it does not yet — the emission's own
-ingestion opens it — and the row records the take
-without the link. Where no prepared tree stands,
-the dispatch-born creation is the fallback, named
-as the fallback: the course's branch and tree
-created from `origin/main` in one git act, the take
-written through the bridge (a prepared movement,
-then an assigned one), and the pool's cycle refills
-the stock behind it — a pool standing empty at a
-dispatch is the fill's lag, not the design.
-Refusals are plain and final for the act — a failed
-fetch, the course's branch already standing, the
-course's path already standing off the act, an
-unverifiable result (the tree restored to the pool
-in the act where the act can) — and the emission
-itself stands first, so a refused dispatch is still
-a dispatch on the record. A dispatch repeated for a
-course whose tree stands on its branch, clean, with
-its row taken, reads its own earlier act back and
-creates nothing. A taken row whose course's work
-stands finished returns by the pool's release (the
-reset act) on the cycle, and the reconciler's
-stranded class carries the takes whose holder
-vanished; no lease stands on a tree — a take's age
-is its row's `taken_at`, and the claims system's
-expiry judges holds, not trees. The queue's standing
-rows read through `gameright signal worktrees list`,
-off the domain layer, never git's registry.
+## The design, in the Author's words
 
-The record this design answers: the pool stood live
-at GR #2137's registration (2026-12-27) and was
-taken zero times in the eight hours after, across
-three desks dispatching continuously — not for want
-of stock but for want of this binding act, the
-house's work binding to course-named trees while no
-act made a prepared tree a course's tree, so seats
-ran the raw `git worktree add` the pool existed to
-pre-empt. Step 4 of the stoppage course first
-misread the absence as the design and retired the
-pool in this record's place; the Author's
-correction the same day — "That wasn't supposed to
-be retired. It was supposed to be implemented." —
-reversed the retirement, and this record stands as
-the implementation's form: the pool preps, the
-dispatch takes and binds, the draw reads what
-stands, the cycle refills behind every take.
+The Author's statement of the design (2026-12-27),
+carried whole:
+
+> I should probably thought drop this worktree queue thing since I don't think you understand the scale of it's role in this signaling system.
+>
+> What it looks like: a mechanical prepper for all of the file/repo stuff anything working on the signal chain may require. When a job comes in, it preps the repo(s) and protocol docs the worker(s) will require.
+>
+> Here's an example workflow:
+> 1. Worker claims issue(s) and subscribes to NOTIFY on worktree queue.
+> 2. Issue claim flags to the queue that the worker needs a worktree with its required configurations. (If it's an agent doing an A, C, D, or G flow, it cuts down the protocols and skills to exactly what it needs to complete its predetermined role.)
+> 3. (For this example:) Mechanical worktree queue system looks at the supplied configuration requirements and the available static worktree dirs for the repo(s), then assigns the worktree(s) to the worker updates all of its components to the latest main and configures the Gather protocols.
+> 4. Worktree queue sets the 'ready' flag from 0 to 1 on the job's NOTIFY item.
+> 5. Gather worker sets the worktree's 'in_use' flag and prepares the session-plan.md and session-context.md files for the main worker.
+> 6. When Gather completes, the Gather worker terminates and that termination triggers the 'in_use' flag from 1 to 0, 'ready' flag from 1 to 0, increments the 'job_phase' by one, and starts up a NOTIFY for the main UIP worker to trigger when the 'ready' flag swaps back to 1.
+> 7. The mechanical worker queue preps the worktree again. It swaps the Gather protocols for the UIP protocols, organizes any 'Before' media or measurements for proves that the UIP will need for its P step, then sets the 'ready' flag from 0 to 1.
+> 8. The UIP worker starts up on that flag change, sets the worktree 'in_use' to 1, then completes its work and advances the 'job_phase' as it progresses from U to I to P. On exit, it sets 'ready' to 0, advances the 'job_phase' and queues up the NOTIFY for the Document worker.
+> 9. Blah blah blah mechanical worker, cleanup, flags.
+> 10. Document worker does its thing using the session-plan doc to update any state docs or issue cards.
+> 11. Document finishes, flags fire, mechanical worktree thing sets worktree slot to available and cleans everything up.
+>
+> It can also have a flag so that if a main merge happens beneath the job, it can auto-pull main and inform the worker if a conflict has appeared.
+
+## The form
+
+**The claim flags the need.** A worker's claim
+flags the queue — the job needs a worktree with its
+required configurations — and the worker subscribes
+to NOTIFY on the worktree queue. The queue reads
+the supplied requirements against the available
+static worktree dirs for the repo(s), assigns the
+worktree(s), updates all components to latest main,
+and configures the first phase's protocols.
+
+**The cut follows the role.** Where the job's flow
+has a predetermined role — an Audit, a Document, a
+Gather pass (her A, C, D, or G flows) — the queue
+cuts the protocols and skills down to exactly what
+that role needs. The claim's configuration declares
+the role; the cut is mechanical, never the worker's
+own assembly.
+
+**The flags.** Three flags stand on the job's
+queue item in the domain layer, and every change
+fires the item's NOTIFY — workers listen; nothing
+polls. `ready` (0/1): the worktree stands prepared
+for the phase the item names. `in_use` (0/1): a
+worker stands in the tree. `job_phase`: the job's
+place in its lifecycle, incremented at each phase
+boundary by the terminating worker's exit, which
+clears `in_use` and `ready` in the same act and
+queues the NOTIFY the next worker waits on.
+
+**Each phase is prepped in its turn.** The Gather
+worker prepares `session-plan.md` and
+`session-context.md` in the worktree root for the
+main worker (the slice machinery's files,
+[slice.md](../protocol/slice.md)). On Gather's
+termination the queue preps the worktree again: the
+Gather protocols swapped for the UIP protocols, and
+any Before media or measurements the Prove step
+will need organized, before `ready` swaps back to
+1. The UIP worker advances `job_phase` as
+it progresses from U to I to P; on its exit the
+queue preps the Document phase in the same form,
+and the Document worker works from the session-plan
+doc to update the state docs and issue cards.
+
+**Cleanup and release.** When the last phase
+finishes, the flags fire, the queue sets the slot
+to available and cleans everything up: the slot
+returns to the standing stock whole, nothing of
+the job left in it.
+
+**The merge-beneath flag.** A job may carry the
+flag: if a main merge happens beneath the job, the
+queue auto-pulls main into the worktree and informs
+the worker if a conflict has appeared. The worker
+learns of moved ground from the queue, in the act,
+not at its own merge.
+
+## Standing state: the landed first slice
+
+What stands landed is the design's first slice: the
+assignment pool (GR #2246). Per repo, a standing set
+of prepared worktrees (`worktrees/<repo>/pool-<n>`),
+clean at `origin/main` and verified, filled by the
+pool's cycle (`gameright.signal.domainpool`'s
+prepare, release, cycle — GR #1731's acts re-homed
+onto the domain layer at GR #1958) on a deployment
+runner's interval, its rows in the domain layer's
+`worktree_queue`. On the desk's dispatch emission
+(`gameright signal emit started`, naming the
+course) the assignment draw
+(`gameright.signal.domainassign`) binds the repo's
+oldest prepared tree that verifies — a tree whose
+reset cannot be verified is quarantined in the
+act — moving it in git's registry to the course's
+path, creating the course's branch at the tree's
+head, and writing the binding through the write
+side (`domainwrite.worktree_bound`), in one
+transaction: the queue row re-keyed to the course,
+standing `taken` with the take stamped, linked to
+the holding worker's open Job where one stands.
+Where no prepared tree stands, dispatch-born
+creation is the named fallback and the cycle
+refills the stock behind it. Refusals are plain and
+final for the act, and the emission stands first,
+so a refused dispatch is still a dispatch on the
+record; a repeated dispatch for a course whose tree
+stands reads its own earlier act back and creates
+nothing. A taken row returns by the pool's release
+on the holder's finish; the reconciler's stranded
+class carries takes whose holder vanished. No
+lease stands on a tree — a take's age is its row's
+`taken_at`. The queue's standing rows read through
+`gameright signal worktrees list`, off the domain
+layer, never git's registry.
+
+The pool stood live at GR #2137's registration
+(2026-12-27); the dispatch binding landed with GR
+#2246, after eight hours of dispatching across
+three desks with the take unbound. The slice
+carries none of the full form's phase work: no
+per-phase preparation, no protocol cutting, no
+session preparation of its own, no flag choreography
+beyond the take, no merge-beneath flag. The course
+from this slice to the full form stages from the
+workflow above — the lifecycle's phases as its
+slices — and files against this document; the
+desk's gap statement stands on GR #2246's face.
