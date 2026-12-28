@@ -190,6 +190,25 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
         run: gameright prove classify
+      # Issue #2391 (the concurrency course, slice 2):
+      # the roadmap and code-map checks stand housed in
+      # this job, behind the one classification. They
+      # stood in gameright.yml — first as their own jobs,
+      # then (slice 1) in its merged checks job beside a
+      # second run of this same classification, whose
+      # output no job there read. The classification now
+      # runs once per event, in the job its one consumer
+      # (the tests job) already reads, and the two
+      # document checks run as the steps below on the
+      # same checkout and install, exactly as they ran
+      # in their old house — their verdicts unchanged,
+      # their address moved.
+      - name: Check the roadmap
+        run: |
+          gameright doc roadmap check --root .
+      - name: Check the code map
+        run: |
+          gameright doc code-map check --root .
 
   full-loop:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
