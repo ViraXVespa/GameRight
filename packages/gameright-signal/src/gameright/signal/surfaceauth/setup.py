@@ -36,17 +36,20 @@ def declare(surface: str, serve_url: str, *, client_id: str = "", credential: st
 
 
 def sign_in(path: Path, config: dict, *, say=print, opener=None) -> list[str]:
-    """Complete the method's sign-in and return what the
-    deployment's owner enrols for this surface."""
+    """Complete the method's sign-in and return the setup's
+    closing lines. Nothing in them waits on a second act:
+    enrolment completes at the surface's first verified
+    presentation (GR #2406)."""
     name = config["surface"]
     if config["credential"] == cred.CLOUD_OIDC:
         claims = oidc.claims_of(cred.credential(path, config))
         repos = ",".join(claims.get("repo_urls") or [])
         return [
             f"{name} mints its identity token on this machine; nothing is stored.",
-            "Enrol it on the deployment's host:",
-            f"  gameright signal surface enroll --deployment <dir> --surface {name} "
-            f"--subject {claims.get('sub')} --audience {cred.audience(config)} --repos {repos}",
+            f"claims: subject {claims.get('sub')}, audience {cred.audience(config)}, "
+            f"repositories {repos}",
+            "Enrolment completes at its first verified presentation: the serve records"
+            " those claims from the first token that verifies. No host act follows.",
         ]
     try:
         cred.credential(path, config, opener=opener)
@@ -58,8 +61,10 @@ def sign_in(path: Path, config: dict, *, say=print, opener=None) -> list[str]:
     return [
         state,
         f"verifier: {cred.verifier_path(path)} (mode 0600)",
-        "Enrol its hash on the deployment's host:",
-        f"  gameright signal surface enroll --deployment <dir> --surface {name} --verifier-hash {digest}",
+        f"verifier hash: {digest}",
+        "Enrolment completes at its first verified presentation: the serve stores"
+        " that hash when the surface's first signed request verifies under it."
+        " No host act follows.",
     ]
 
 
