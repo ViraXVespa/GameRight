@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 import tempfile
 import threading
@@ -88,8 +89,13 @@ class _Domain:
     def __init__(self, document):
         self.document = document
         self.samples = 0
+        self.read_state_calls = 0
+
+    def state_generation(self):
+        return self.document["presentation"].get("generation")
 
     def read_state(self):
+        self.read_state_calls += 1
         return self.document
 
     def read_series(self, served_at):
@@ -161,6 +167,16 @@ class ServedStateTests(unittest.TestCase):
         except urllib.error.HTTPError as err:
             return err.code, json.loads(err.read().decode("utf-8"))
 
+    def _read_raw(self, headers=None, path="/state"):
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}{path}",
+            headers=headers or {}, method="GET")
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                return response.status, response.headers, response.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers, err.read()
+
     def test_the_unauthenticated_read_is_the_page_shape(self):
         status, body = self._read()
         self.assertEqual(status, 200)
@@ -209,6 +225,101 @@ class ServedStateTests(unittest.TestCase):
         status, body = self._read(self.signed)
         self.assertEqual(status, 503)
         self.assertEqual(self.domain.samples, 0)
+
+    def test_the_answer_carries_the_generation_as_its_validator(self):
+        # GR #2420, slice 1: the 200 names the standing
+        # generation in the weak form, on both reads.
+        status, headers, raw = self._read_raw()
+        self.assertEqual(status, 200)
+        self.assertEqual(headers.get("ETag"), 'W/"7"')
+        status, headers, raw = self._read_raw(self.signed)
+        self.assertEqual(status, 200)
+        self.assertEqual(headers.get("ETag"), 'W/"7"')
+
+    def test_a_held_generation_answers_not_modified_without_composing(self):
+        # The poll's new shape: the validator the reader
+        # holds answers 304 — no body, and the composed
+        # document was never fetched for it (the read
+        # count and the sample count stand where the
+        # unconditional read left them).
+        status, body = self._read()
+        self.assertEqual(status, 200)
+        self.assertEqual(self.domain.read_state_calls, 1)
+        self.assertEqual(self.domain.samples, 1)
+        status, headers, raw = self._read_raw(
+            {"If-None-Match": 'W/"7"'})
+        self.assertEqual(status, 304)
+        self.assertEqual(raw, b"")
+        self.assertEqual(headers.get("ETag"), 'W/"7"')
+        self.assertEqual(self.domain.read_state_calls, 1)
+        self.assertEqual(self.domain.samples, 1)
+
+    def test_the_strong_spelling_of_the_validator_matches(self):
+        # Weak comparison: the strong spelling of the
+        # same opaque tag names the same generation.
+        status, headers, raw = self._read_raw(
+            {"If-None-Match": '"7"'})
+        self.assertEqual(status, 304)
+        status, headers, raw = self._read_raw(
+            {"If-None-Match": "*"})
+        self.assertEqual(status, 304)
+
+    def test_a_stale_validator_takes_the_full_answer(self):
+        status, headers, raw = self._read_raw(
+            {"If-None-Match": 'W/"6"'})
+        self.assertEqual(status, 200)
+        body = json.loads(raw.decode("utf-8"))
+        self.assertEqual(body["presentation"], {"generation": 7})
+        self.assertEqual(headers.get("ETag"), 'W/"7"')
+        self.assertEqual(self.domain.read_state_calls, 1)
+
+    def test_a_conditional_read_before_any_composition_is_not_ready(self):
+        self.domain.document = {"presentation": {"generation": None}, "state": {}}
+        status, headers, raw = self._read_raw(
+            {"If-None-Match": 'W/"7"'})
+        self.assertEqual(status, 503)
+        self.assertIn("does not stand yet",
+                      json.loads(raw.decode("utf-8"))["error"])
+        self.assertEqual(self.domain.read_state_calls, 0)
+
+    def test_the_state_answer_travels_gzipped_when_offered(self):
+        # GR #2420, slice 2: offered gzip, the wire body
+        # is the gzip of the plain answer — smaller, and
+        # the same document when opened.
+        document = _composition()
+        document["state"]["issues"][0]["title"] = (
+            "a standing issue " + "x" * 3000)
+        self.domain.document = document
+        status, plain_headers, plain = self._read_raw(
+            {"Accept-Encoding": "identity"})
+        self.assertEqual(status, 200)
+        self.assertIsNone(plain_headers.get("Content-Encoding"))
+        status, headers, raw = self._read_raw(
+            {"Accept-Encoding": "gzip"})
+        self.assertEqual(status, 200)
+        self.assertEqual(headers.get("Content-Encoding"), "gzip")
+        self.assertLess(len(raw), len(plain))
+        self.assertEqual(gzip.decompress(raw), plain)
+        self.assertEqual(
+            json.loads(gzip.decompress(raw).decode("utf-8"))
+            ["presentation"], {"generation": 7})
+
+    def test_gzip_refused_by_quality_travels_plain(self):
+        status, headers, raw = self._read_raw(
+            {"Accept-Encoding": "gzip;q=0"})
+        self.assertEqual(status, 200)
+        self.assertIsNone(headers.get("Content-Encoding"))
+
+    def test_a_small_answer_travels_plain_even_when_gzip_is_offered(self):
+        # Below compression's floor the framing costs
+        # more than the transfer saves: the retired
+        # feed's refusal stands at its plain size.
+        status, headers, raw = self._read_raw(
+            {"Accept-Encoding": "gzip"}, path="/feed")
+        self.assertEqual(status, 410)
+        self.assertIsNone(headers.get("Content-Encoding"))
+        self.assertIn("retired journal", json.loads(
+            raw.decode("utf-8"))["error"])
 
 
 if __name__ == "__main__":

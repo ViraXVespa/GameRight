@@ -8418,9 +8418,45 @@ function preparedShapeOk(data) {
     data.presentation &&
     typeof data.presentation.generation === "number");
 }
+function fetchPrepared() {
+  // The prepared poll's fetch, in its conditional form
+  // (GR #2420, slice 1): the page holds the standing
+  // generation in preparedGeneration and sends it as
+  // the request's validator — while that generation
+  // stands, the serve answers 304 with no body, so the
+  // comparison the page made after the whole download
+  // happens before it. A 304 resolves null; its Date
+  // still speaks for the liveness read, as every answer
+  // the poll takes does.
+  const headers = {};
+  if (typeof preparedGeneration === "number") {
+    headers["If-None-Match"] = 'W/"' + preparedGeneration + '"';
+  }
+  return fetch(STATE_URL, { cache: "no-store", headers })
+    .then(resp => {
+      if (resp.status === 304) {
+        const served = Date.parse(resp.headers.get("Date") || "");
+        if (!Number.isNaN(served)) domainServedAt = served / 1000;
+        return null;
+      }
+      if (!resp.ok) throw new Error(resp.status);
+      return resp.json();
+    });
+}
 function gatherPrepared() {
-  fetchState("")
+  fetchPrepared()
     .then(data => {
+      if (data === null) {
+        // The conditional answer: the generation the
+        // page holds stands — nothing to apply. A
+        // reconnecting viewing clears on the answer
+        // alone, as an unmoved answer cleared it.
+        if (feedMode === "domain" && reconnecting) {
+          clearReconnecting();
+          if (lastFeed) render(lastFeed);
+        }
+        return;
+      }
       if (!preparedShapeOk(data)) return;
       // The answer is the domain document: its served moment
       // is the domain life's freshness, kept by every answer
