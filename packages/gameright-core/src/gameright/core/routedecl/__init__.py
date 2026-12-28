@@ -13,7 +13,7 @@ The grammar, in the routes.yaml subset's block style:
           execution: none
           persistence: session
       profiles:
-        grok-build:           # a profile rides a route by name
+        grok-cli:             # a profile rides a route by name
           route: local
           boot: The user's first message names the command
           files:

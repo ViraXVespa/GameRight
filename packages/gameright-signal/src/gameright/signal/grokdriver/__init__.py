@@ -1,11 +1,11 @@
-"""The Grok Build ingestion driver (GR #1742): the
+"""The Grok CLI ingestion driver (GR #1742): the
 Surface Monitor's second driver, standing beside the Muse
 driver in the Monitor's driver shape (GR #1723's shape —
 ``read(cursor)`` returns the surface's new raw records
 past the cursor and the cursor advanced over exactly that
-ground), so the Monitor observes Grok Build unchanged.
+ground), so the Monitor observes Grok CLI unchanged.
 
-Grok Build keeps its session store on its own machine at
+Grok CLI keeps its session store on its own machine at
 ``%UserProfile%/.grok/sessions`` — the layout the Author's
 Question 4 answer names: organized first by working
 directory and second by session id in subdirs of the
@@ -76,7 +76,7 @@ against the live store on the GPU host, with the
 confirmation's outcome on GR #1742's face.
 
 The driver also stands as the Surface Adapter app's
-grok-build ingestion driver (GR #1749): it subclasses
+grok-cli ingestion driver (GR #1749): it subclasses
 the landed ``IngestionDriver`` and carries both halves —
 the read above, and ``make_ingestible`` turning one raw
 record into a ``surface.record`` envelope event in the
@@ -96,7 +96,7 @@ a subagent for each.
 """
 from __future__ import annotations
 from .driver import (
-    GrokBuildDriver,  # noqa: F401
+    GrokCliDriver,  # noqa: F401
     factory,  # noqa: F401
 )
 from .helpers import SURFACE  # noqa: F401

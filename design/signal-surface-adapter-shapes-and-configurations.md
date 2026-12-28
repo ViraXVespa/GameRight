@@ -23,19 +23,18 @@ hand. Each shape's ingress, egress, wake, and
 identity forms stand in its protocol path
 (`protocol/surface-local.md`, `surface-cloud.md`,
 `surface-web.md`); the named products are instances
-of shapes — Grok Build's local session and Muse main
-with its desks are local, Grok Bot and Grok Build's
-cloud agent are cloud — never the paths themselves.
+of shapes — Grok CLI and Muse main
+with its desks are local, Grok Bot and Grok Build
+are cloud — never the paths themselves.
 A new surface classifies itself by shape and takes
 that shape's forms; a surface matching no shape stops
 and asks, and the stop is correct — the shapes are
 the answer it was missing (GR #2286).
 
-**A driver declares its surface's setup.** Registering
-a driver declares the surface's shape, desk and
-credential method. `signal surface-setup` selects the
-driver and writes that declaration as the surface's
-configuration; the credential verifies it
+**A surface's identity is its row in the layer.** The
+`surfaces` table holds each surface's key, shape, desk
+and credential method. `signal surface-setup` signs a
+surface in under its key; the credential verifies it
 ([signal-surface-auth.md](signal-surface-auth.md)).
 
 **Orchestration is a mode, not a shape.** Every
@@ -49,7 +48,7 @@ govern routing and purview; they do not change the
 surface's shape, and no shape is named for a mode.
 
 **A full support configuration: a local surface as a
-desk for a cloud surface.** Grok Build's standing
+desk for a cloud surface.** Grok CLI's standing
 machinery is its first instance: a local listener on
 the domain channels appends the layer's pending
 notices to a local inbox a session watches — the desk
@@ -64,7 +63,7 @@ one; the inbox is a surface-side form, the local
 surface's way of standing between the layer and a
 surface that cannot reach the layer itself. Its
 payoff is the local surface fully utilized through
-it — Grok Build the standing instance — and what it
+it — Grok CLI the standing instance — and what it
 makes possible beyond that: dynamic work routing
 tables, routing derived from the layer's standing
 state, the desk identity a listener watches standing

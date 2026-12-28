@@ -59,8 +59,6 @@ def publish_cmd(ctx) -> tuple[str, dict]:
         return _emit(ctx, Found(lines=[str(exc)], status="FAIL",
                                 fields={"ok": False, "reason": "no surface credential"}))
     url = url or config["serve_url"]
-    if event_type != DIRECTED_TYPE:
-        desk = desk or config["desk"]
     if event_type == DIRECTED_TYPE:
         # A direction event (issue #1082) builds through its
         # deriver, so its key and record line take the

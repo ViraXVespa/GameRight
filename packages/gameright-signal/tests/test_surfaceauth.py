@@ -20,12 +20,14 @@ from gameright.core import surfacecredential as cred
 from gameright.signal.commands import publish_cmd, surface_cmd, surface_setup_cmd
 from gameright.signal.grokbotdriver import normalize_observation
 from gameright.signal.publish import make_domain_handler
-from gameright.signal.surfaceadapter import driver_setup
+from gameright.signal.domainschema.tables_surfaces import SURFACE_ROWS
+from gameright.signal.surfaceadapter import adapter_for
 from gameright.signal.surfaceauth import SurfaceRegistry, oidc
 from gameright.signal.surfaceauth import setup as surfacesetup
+from gameright.signal.surfaceauth.registry import SurfaceRows, app_path
 
-from domainservekit import _Http, _StubWriter, _bare_serve
-from surfaceauthkit import TEST_D, TEST_N, registry, signed_in
+from domainservekit import DSN_ENV, _Http, _StubWriter, _bare_serve
+from surfaceauthkit import TEST_D, TEST_N, MemoryRows, registry, signed_in
 
 
 
@@ -64,55 +66,58 @@ class _Tmp(unittest.TestCase):
 
 
 class RegistryTests(_Tmp):
-    def test_a_credential_verifies_only_its_own_surface(self):
-        reg, _ = registry(self.root, "grok-bot", "grok-build")
-        self.assertEqual(reg.verify("grok-bot", "ghu_grok-bot"), "grok-bot")
-        self.assertIsNone(reg.verify("grok-build", "ghu_grok-bot"))
-        self.assertIsNone(reg.verify("unknown", "ghu_grok-bot"))
-        self.assertIsNone(reg.verify("", "ghu_grok-bot"))
+    def test_a_verifier_proves_only_its_own_surface(self):
+        reg, _ = registry(self.root, "grok-bot", "grok-cli")
+        self.assertEqual(reg.verify("grok-bot", "ghu_owner", "v-grok-bot")["desk"], "Grok Bot")
+        self.assertIsNone(reg.verify("grok-cli", "ghu_owner", "v-grok-bot"))
+        self.assertIsNone(reg.verify("grok-bot", "ghu_owner", ""))
+        self.assertIsNone(reg.verify("muse", "ghu_owner", "v-muse"))
+        self.assertIsNone(reg.verify("unknown", "ghu_owner", "v-grok-bot"))
 
-    def test_another_github_user_is_refused(self):
+    def test_github_attests_the_owner_before_the_row_is_read(self):
         reg, _ = registry(self.root, "grok-bot")
-        reg.github.tokens["ghu_other"] = ("Iv1.grok-bot", "stranger")
-        self.assertIsNone(reg.verify("grok-bot", "ghu_other"))
+        reg.github.tokens["ghu_other"] = ("Iv1.signal", "stranger")
+        reg.github.tokens["ghu_foreign"] = ("Iv1.foreign", "owner")
+        with mock.patch.object(reg.rows, "get", side_effect=AssertionError("row read")):
+            self.assertIsNone(reg.verify("grok-bot", "ghu_other", "v-grok-bot"))
+            self.assertIsNone(reg.verify("grok-bot", "ghu_foreign", "v-grok-bot"))
 
     def test_the_retired_token_never_reaches_github(self):
         reg, _ = registry(self.root, "grok-bot")
-        self.assertIsNone(reg.verify("grok-bot", "Kx9_retired_publish_token"))
+        self.assertIsNone(reg.verify("grok-bot", "Kx9_retired_publish_token", "v-grok-bot"))
         self.assertEqual(reg.github.calls, 0)
 
-    def test_revocation_takes_effect_on_the_running_registry(self):
+    def test_revocation_takes_effect_at_once(self):
         reg, _ = registry(self.root, "grok-bot", "muse")
-        self.assertEqual(reg.verify("grok-bot", "ghu_grok-bot"), "grok-bot")
-        SurfaceRegistry(self.root / "surfaces.json").revoke("grok-bot")
-        self.assertIsNone(reg.verify("grok-bot", "ghu_grok-bot"))
-        self.assertEqual(reg.verify("muse", "ghu_muse"), "muse")
+        self.assertIsNotNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
+        reg.revoke("grok-bot")
+        self.assertIsNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
+        self.assertIsNotNone(reg.verify("muse", "ghu_owner", "v-muse"))
 
-    def test_one_app_cannot_serve_two_surfaces(self):
-        reg, _ = registry(self.root, "grok-bot")
-        entry = dict(reg.entries()["grok-bot"])
-        with self.assertRaises(ValueError):
-            reg.enroll("muse", entry)
+    def test_the_four_surfaces(self):
+        self.assertEqual([(k, d) for k, _, d, _ in SURFACE_ROWS], [
+            ("muse", "Muse"), ("grok-cli", "Grok CLI"), ("grok-build", "Grok Build"), ("grok-bot", "Grok Bot")])
+        for key, *_ in SURFACE_ROWS:
+            self.assertEqual(adapter_for(key).surface, key)
 
 
 class OidcTests(_Tmp):
     def setUp(self):
         super().setUp()
         jwks = {"keys": [{"kty": "RSA", "kid": "k1", "n": _num(TEST_N), "e": _num(65537)}]}
-        self.reg = SurfaceRegistry(self.root / "surfaces.json", clock=lambda: 1000.0,
+        self.reg = SurfaceRegistry(MemoryRows(), app_path(self.root), clock=lambda: 1000.0,
                                    opener=lambda r, timeout=None: io.BytesIO(json.dumps(jwks).encode()))
-        self.reg.enroll("grok-build-cloud", {
-            "shape": "cloud", "desk": "Grok Build Cloud", "credential": cred.CLOUD_OIDC,
-            "subject": "user:1", "audience": "https://serve", "repos": ["github.com/o/r"]})
+        self.reg.enroll("grok-build", subject="user:1", audience="https://serve", repos=["github.com/o/r"])
         self.claims = {"iss": oidc.ISSUER, "aud": "https://serve", "sub": "user:1",
                        "agent_runtime": "managed", "nbf": 990, "exp": 1300,
                        "repo_urls": ["github.com/o/r"]}
 
     def check(self, token):
-        return self.reg.verify("grok-build-cloud", token)
+        row = self.reg.verify("grok-build", token)
+        return row and row["key"]
 
     def test_a_valid_identity_token_verifies(self):
-        self.assertEqual(self.check(_jwt(self.claims)), "grok-build-cloud")
+        self.assertEqual(self.check(_jwt(self.claims)), "grok-build")
 
     def test_wrong_claims_are_refused(self):
         for change in ({"aud": "https://other"}, {"sub": "user:2"}, {"iss": "https://evil"},
@@ -139,7 +144,7 @@ class ClientTests(_Tmp):
         def opener(request, timeout=None):
             sent.append(urllib.parse.parse_qs(request.data.decode()))
             return io.BytesIO(json.dumps(answers.pop(0)).encode())
-        path, config = surfacesetup.declare("grok-build", "http://serve/", client_id="Iv1.x")
+        path, config = surfacesetup.declare("grok-cli", "http://serve/", client_id="Iv1.x")
         said = []
         cred.device_sign_in(path, config, say=said.append, opener=opener,
                             sleep=lambda s: None, clock=lambda: 0.0)
@@ -149,43 +154,82 @@ class ClientTests(_Tmp):
         self.assertEqual(sent[-1]["refresh_token"], ["ghr_1"])
         self.assertNotIn("ghu_2", path.read_text())
 
-    def test_the_driver_declares_the_credential(self):
-        self.assertEqual(driver_setup("grok-bot")["credential"], cred.GITHUB_DEVICE)
-        self.assertEqual(driver_setup("grok-build-cloud")["credential"], cred.CLOUD_OIDC)
-        with self.assertRaises(ValueError):
-            driver_setup("nobody")
+    def test_setup_keeps_the_verifier_and_prints_its_hash(self):
+        path = Path(signed_in(self.root, "grok-cli"))
+        cred.verifier_path(path).unlink()
+        config = cred.load(str(path))[1]
+        text = "\n".join(surfacesetup.sign_in(path, config))
+        secret = cred.verifier(path)
+        self.assertIn(f"--verifier-hash {cred.verifier_hash(secret)}", text)
+        self.assertNotIn(secret, text)
+        self.assertEqual(cred.verifier_path(path).stat().st_mode & 0o777, 0o600)
+        self.assertEqual(cred.signed_headers(str(path))[1][cred.VERIFIER_HEADER], secret)
 
-    def test_surface_setup_for_the_cloud_driver(self):
+    def test_surface_setup_for_grok_build(self):
         token = _jwt({"sub": "user:1", "repo_urls": ["github.com/o/r"]})
-        ctx = _ctx(surface="grok-build-cloud", serve_url="https://serve")
+        ctx = _ctx(surface="grok-build", serve_url="https://serve")
         with mock.patch.object(cred, "_cloud_token", lambda config: token):
             status, fields = surface_setup_cmd(ctx)
         self.assertEqual(status, "PASS")
-        self.assertEqual(fields["desk"], "Grok Build Cloud")
+        self.assertEqual(fields["credential"], cred.CLOUD_OIDC)
         self.assertIn("--subject user:1", "\n".join(ctx.out))
         self.assertNotIn(token, "\n".join(ctx.out))
 
     def test_enrolment_commands(self):
         (self.root / "deployment.json").write_text("{}")
-        secret = self.root / "secret"
-        secret.write_text("s3cret\n")
-        ctx = _ctx(action="enroll", deployment=str(self.root), surface="grok-bot",
-                   client_id="Iv1.b", client_secret_file=str(secret), owner="Owner")
+        (self.root / "gameright-signal.secret").write_text("s3cret\n")
+        app = _ctx(action="app")
+        surface_cmd(app)
+        self.assertIn("GitHub App name: gameright-signal", "\n".join(app.out))
+        ctx = _ctx(action="app", deployment=str(self.root), client_id="Iv1.b", owner="Owner")
         self.assertEqual(surface_cmd(ctx)[0], "PASS")
         self.assertNotIn("s3cret", "\n".join(ctx.out))
-        listing = _ctx(action="list", deployment=str(self.root))
-        self.assertEqual(surface_cmd(listing)[1]["surfaces"], "grok-bot")
-        self.assertEqual(surface_cmd(_ctx(action="revoke", deployment=str(self.root),
-                                          surface="grok-bot"))[0], "PASS")
-        app = _ctx(action="app", surface="grok-bot")
-        surface_cmd(app)
-        self.assertIn("Enable Device Flow: on", "\n".join(app.out))
+        reg = SurfaceRegistry(MemoryRows(), app_path(self.root))
+        with mock.patch("gameright.signal.commands.surface._registry", lambda d, c: reg):
+            ctx = _ctx(action="enroll", deployment=str(self.root), surface="grok-bot",
+                       verifier_hash=cred.verifier_hash("v"))
+            self.assertEqual(surface_cmd(ctx)[0], "PASS")
+            listing = _ctx(action="list", deployment=str(self.root))
+            surface_cmd(listing)
+            self.assertIn("grok-bot: cloud, desk Grok Bot, github-device, enrolled", listing.out)
+            self.assertEqual(surface_cmd(_ctx(action="revoke", deployment=str(self.root),
+                                              surface="grok-bot"))[0], "PASS")
+
+
+@unittest.skipUnless(os.environ.get(DSN_ENV), f"{DSN_ENV} is not set")
+class LayerRowsTests(unittest.TestCase):
+    def test_the_layer_holds_the_surface_rows(self):
+        import uuid
+
+        import psycopg
+        from psycopg import conninfo, sql
+
+        from gameright.signal import domainschema
+
+        dsn = os.environ[DSN_ENV]
+        name = f"gr_surfaces_{uuid.uuid4().hex[:8]}"
+        with psycopg.connect(dsn, autocommit=True) as maint:
+            maint.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+            try:
+                scratch = conninfo.make_conninfo(dsn, dbname=name)
+                with psycopg.connect(scratch) as db:
+                    domainschema.apply_schema(db)
+                rows = SurfaceRows(lambda: psycopg.connect(scratch))
+                self.assertEqual({r["key"] for r in rows.all()}, {k for k, *_ in SURFACE_ROWS})
+                rows.enroll("muse", verifier_hash=cred.verifier_hash("v"))
+                self.assertTrue(rows.get("muse")["enrolled"])
+                rows.enroll("grok-build", subject="user:1", audience="https://s", repos=["github.com/o/r"])
+                self.assertEqual(rows.get("grok-build")["repos"], ["github.com/o/r"])
+                self.assertTrue(rows.revoke("muse"))
+                self.assertFalse(rows.get("muse")["enrolled"])
+            finally:
+                maint.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name)))
 
 
 class ServeTests(_Tmp):
     def setUp(self):
         super().setUp()
-        self.reg, self.signed = registry(self.root, "grok-bot", desk="Grok")
+        self.reg, self.signed = registry(self.root, "grok-bot")
         self.events = []
         writer = _StubWriter()
         serve = _bare_serve(writer)
@@ -215,23 +259,23 @@ class ServeTests(_Tmp):
                                                     "worker": "w", "ingress": "someone-else"})
         self.assertEqual(status, 202)
         self.assertEqual(self.events[0]["ingress"], "grok-bot")
-        self.assertEqual(self.events[0]["sub_contact"], "Grok")
+        self.assertEqual(self.events[0]["sub_contact"], "Grok Bot")
         _, answer = client.call("POST", "/observations", {"kind": "started", "worker": "w"})
-        self.assertEqual((answer["surface"], answer["default_desk"]), ("grok-bot", "Grok"))
+        self.assertEqual((answer["surface"], answer["default_desk"]), ("grok-bot", "Grok Bot"))
 
     def test_publish_uses_the_configured_surface(self):
-        config = signed_in(self.root, "grok-bot", self.base, desk="Grok")
+        config = signed_in(self.root, "grok-bot", self.base)
         status, _ = publish_cmd(_ctx(type="worker.started", surface=config, worker="w",
                                      source_key="k2"))
         self.assertEqual(status, "PASS")
-        self.assertEqual(self.events[0]["sub_contact"], "Grok")
+        self.assertEqual(self.events[0]["sub_contact"], "Grok Bot")
 
     def test_an_observation_is_attributed_to_its_surface(self):
         event = normalize_observation({"kind": "started", "worker": "w", "refs": {"surface": "x"}},
-                                      default_desk="D", surface="grok-build-cloud")
-        self.assertEqual(event.ingress, "grok-build-cloud")
-        self.assertEqual(event.refs["surface"], "grok-build-cloud")
-        self.assertTrue(event.source_key.startswith("grok-build-cloud:"))
+                                      default_desk="D", surface="grok-build")
+        self.assertEqual(event.ingress, "grok-build")
+        self.assertEqual(event.refs["surface"], "grok-build")
+        self.assertTrue(event.source_key.startswith("grok-build:"))
 
 
 if __name__ == "__main__":

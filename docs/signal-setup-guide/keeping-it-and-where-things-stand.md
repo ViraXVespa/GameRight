@@ -9,16 +9,16 @@
   one; restore it as one; a second `gameright signal
   setup` over it refuses rather than layering over a
   standing chain.
-- Each further surface is enrolled with its own
-  credential (`gameright signal surface enroll`) and signs
-  in with `gameright signal surface-setup`.
+- Each further surface signs in with
+  `gameright signal surface-setup` and is enrolled by its
+  verifier hash (`gameright signal surface enroll`).
   `gameright signal surface revoke` removes one. An outside agent on its own machine,
   with no session files the house can read, joins by
   the publish door alone — its walk is
   [signal-grok-self-setup.md](../signal-grok-self-setup.md).
-  A Grok Build desk, sessions on this machine under
+  A Grok CLI desk, sessions on this machine under
   `~/.grok/sessions`, follows
-  [signal-grok-build-setup.md](../signal-grok-build-setup.md)
+  [signal-grok-cli-setup.md](../signal-grok-cli-setup.md)
   instead.
 - The reference for everything this walk stood up —
   the envelope, the event registry, the derivations,

@@ -15,8 +15,7 @@ class SetupActPostgres_part2:
         from gameright.signal import commands
 
         config = {
-            "domain": self.dsn, "surfaces": str(
-                Path(self._root) / "surfaces.json"),
+            "domain": self.dsn,
             "webhook_secret": "specimen", "host": "127.0.0.1",
             "port": 8799, "repos": [REPO], "claim_boards": {},
             "domain_init": True,

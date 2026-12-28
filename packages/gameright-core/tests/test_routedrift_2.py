@@ -10,7 +10,7 @@ class RouteDrift_part2:
         # in its head, and named with its profile.
         import re
 
-        self._lay_down(routes=["local"], agents=["grok-build"])
+        self._lay_down(routes=["local"], agents=["grok-cli"])
         routes_yaml = self.root / "documentation/design/routes.yaml"
         text = routes_yaml.read_text(encoding="utf-8")
         text = re.sub(
@@ -18,7 +18,7 @@ class RouteDrift_part2:
             "",
             text,
         )
-        self.assertNotIn("grok-build", text)
+        self.assertNotIn("grok-cli", text)
         routes_yaml.write_text(text, encoding="utf-8")
         found = check_route_drift(self.root)
         self.assertEqual(found.status, "FAIL", found.lines)
@@ -30,9 +30,9 @@ class RouteDrift_part2:
         self.assertEqual(found.fields["leftover"], 2 + len(load_skills()))
         named = "\n".join(found.lines)
         self.assertIn(".grok/config.toml carries the frame", named)
-        self.assertIn("the grok-build profile", named)
+        self.assertIn("the grok-cli profile", named)
         self.assertIn(
-            "documentation/protocol/agent-grok-build-setup.md stands in the tree", named
+            "documentation/protocol/agent-grok-cli-setup.md stands in the tree", named
         )
         self.assertIn(
             ".grok/skills/oversized-files/SKILL.md carries the "

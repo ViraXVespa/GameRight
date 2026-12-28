@@ -27,7 +27,7 @@ Two disciplines from the design:
   account `gameright doc routes` gives of a classification.
 
 The shipped example profiles (EXAMPLE_PROFILES) are the design's
-worked example: Grok Build and Grok Bot, whose demo files are
+worked example: Grok CLI and Grok Bot, whose demo files are
 the template this programme generalizes, OpenCode, whose
 demo addendum (`.opencode/AGENTS.md`) is the addendum shape's
 evidence, and Claude, the second of the two shapes the Local

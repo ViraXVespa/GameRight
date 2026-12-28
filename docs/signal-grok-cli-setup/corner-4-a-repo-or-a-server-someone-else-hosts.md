@@ -4,14 +4,15 @@ You publish in. You do not stand the chain up, you do not
 enrol surfaces, you do not edit their `deployment.json`, and
 you do not run `gh-access` against their deployment.
 
-The owner enrols `grok-build` on their host
-([sign-in.md](sign-in.md)) with your GitHub login as
-`--owner`, and hands you the endpoint URL and the App's
-client ID. You sign in on your machine with
-`gameright signal surface-setup --surface grok-build
---serve-url <their URL> --client-id <client ID>`. You
+The owner hands you the endpoint URL and the
+`gameright-signal` App's client ID. You run
+`gameright signal surface-setup --surface grok-cli
+--serve-url <their URL> --client-id <client ID>` on your
+machine, the owner approves the device code, and the
+owner enrols the verifier hash it prints
+([sign-in.md](sign-in.md)). You
 publish the corner 1 pair under your own worker id for the
-work (`grok-build-<work>`).
+work (`grok-cli-<work>`).
 
 Do not copy the owner's `gh` login onto your machine, and
 do not copy yours onto their host. Their GitHub access

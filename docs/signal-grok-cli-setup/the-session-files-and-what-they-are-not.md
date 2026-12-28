@@ -14,16 +14,16 @@ Do not point the deployment's `agents_root` at
 for this agent. Presence on the page is the publish below,
 not a seat the Muse reader invents.
 
-The worker id is `grok-build-<work>` (one id for the
+The worker id is `grok-cli-<work>` (one id for the
 started and the finished). Do not use a session UUID, and
 do not use an eight-hex id. Those forms are seat ids. A
 seat id with no Muse session is a standing worker the
 seat check cannot find.
 
-The door is `signal publish --surface grok-build`. Do not
+The door is `signal publish --surface grok-cli`. Do not
 use `signal emit`. The server stamps `ingress` from the
-surface it verified, and the page's desk is the surface
-configuration's desk, Grok Build.
+surface it verified, and the page's desk is that surface's
+row in the layer, Grok CLI.
 
 The `--line` is this desk's own line, at most 15 words.
 Over the limit the publish is refused, never trimmed.

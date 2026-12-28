@@ -18,7 +18,7 @@ the generation renders from:
 ```yaml
 boot:
   profiles:
-    grok-build:
+    grok-cli:
       route: local
       boot: The user's first message names the command
       files:

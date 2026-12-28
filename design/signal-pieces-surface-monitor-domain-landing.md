@@ -41,8 +41,8 @@ Read when: signal — The pieces: the Surface Monitor's domain landing (GR #1957
   beside it — persisted at the deployment's standing
   place and handed back whole at a restart. That
   store is one surface's own: every lineage in it
-  stands under the surface's registered desk, which
-  the build carries — session ids there are minted
+  stands under the desk on the surface's ``surfaces``
+  row, which the build carries — session ids there are minted
   per session, so no declaration can name a lineage
   root in advance, and a ``sub_contacts`` entry for a
   named root still overrides. Its root sessions are

@@ -11,7 +11,7 @@ The choices the guided form makes for you, stated:
 
 - **Where:** a directory named `signal-deployment` in
   your home directory (`~/signal-deployment`). Everything
-  the deployment is — journal, configuration, surfaces —
+  the deployment is — journal and configuration —
   lives in that one directory. (`--root` names another.)
 - **The journal:** SQLite, a file in the deployment
   directory. That is the starting store and the right one
@@ -27,10 +27,8 @@ The choices the guided form makes for you, stated:
 - **Your Muse is the first surface**, `muse`. (`--agents`
   names others.) Each surface has its own credential;
   step 5 enrols and signs in this one.
-- **The surfaces file** `~/signal-deployment/surfaces.json`
-  starts empty, mode 0600. It holds each enrolled
-  surface's verification settings, so treat it as a
-  secret.
+- **The surfaces** are rows in the layer's `surfaces`
+  table: Muse, Grok CLI, Grok Build and Grok Bot.
 
 The command proves the stand-up against itself before it
 returns: it appends a first event (`deployment.started`),
@@ -38,7 +36,7 @@ reads it back, and verifies the journal's chain. Its
 output ends with the walk's next steps in order — the
 same steps this guide now takes one at a time.
 
-Verify: `~/signal-deployment/` holds `journal.db`,
-`deployment.json` and `surfaces.json`, and
+Verify: `~/signal-deployment/` holds `journal.db`
+and `deployment.json`, and
 the setup output's self-test line reads
 `chain verifies: True`.

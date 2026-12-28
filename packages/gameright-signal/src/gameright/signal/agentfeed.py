@@ -24,7 +24,7 @@ as they happen —
 The derivation over this store states what those records
 carry, and no more. It is the Monitor's second derivation
 (the first, ``surfacemonitor``, stands for stores that
-carry session transcripts, Grok Build's among them), and
+carry session transcripts, Grok CLI's among them), and
 it lands through the same domain sink, so a movement
 either derivation states lands as the same
 ``surface_observations`` row.

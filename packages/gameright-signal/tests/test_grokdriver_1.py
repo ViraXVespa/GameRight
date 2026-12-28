@@ -4,7 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from gameright.signal.grokdriver import GrokBuildDriver
+from gameright.signal.grokdriver import GrokCliDriver
 from gameright.signal.surfacemonitor import SurfaceMonitor
 from grokdriverkit import BatchDriver, CHILD, PARENT, SPECIMENS, SPEC_CHILD, SPEC_PARENT, T0, grok_iso, tool_call, write_meta, write_session
 
@@ -37,12 +37,12 @@ class FixtureStoreTests(unittest.TestCase):
 
     def test_baseline_silence_over_a_standing_store(self):
         self._spawn_child(completed=T0 + 600)
-        mon = SurfaceMonitor(GrokBuildDriver(self.store))
+        mon = SurfaceMonitor(GrokCliDriver(self.store))
         self.assertEqual(mon.poll(T0 + 700), [])
         self.assertEqual(mon.poll(T0 + 800), [])
 
     def test_a_spawn_after_baseline_derives_started_label_activity(self):
-        mon = SurfaceMonitor(GrokBuildDriver(self.store))
+        mon = SurfaceMonitor(GrokCliDriver(self.store))
         self.assertEqual(mon.poll(T0 + 10), [])  # the baseline
         self._spawn_child()
         events = mon.poll(T0 + 120)
@@ -70,7 +70,7 @@ class FixtureStoreTests(unittest.TestCase):
         ])
 
     def test_the_finish_derives_from_the_spawn_record(self):
-        mon = SurfaceMonitor(GrokBuildDriver(self.store))
+        mon = SurfaceMonitor(GrokCliDriver(self.store))
         mon.poll(T0 + 10)
         meta_path = self._spawn_child()
         mon.poll(T0 + 120)
@@ -88,7 +88,7 @@ class FixtureStoreTests(unittest.TestCase):
         self.assertEqual(finished.refs["parent"], PARENT)
 
     def test_a_meta_named_child_off_store_still_derives(self):
-        mon = SurfaceMonitor(GrokBuildDriver(self.store))
+        mon = SurfaceMonitor(GrokCliDriver(self.store))
         mon.poll(T0 + 10)
         self._spawn_child(in_store=False)
         events = mon.poll(T0 + 120)
@@ -100,14 +100,14 @@ class FixtureStoreTests(unittest.TestCase):
 
     def test_the_cursor_resumes_without_replay(self):
         self._spawn_child(completed=T0 + 600)
-        driver = GrokBuildDriver(self.store)
+        driver = GrokCliDriver(self.store)
         records, cursor = driver.read(None)
         self.assertTrue(records)
         again, _ = driver.read(cursor)
         self.assertEqual(again, [])
 
     def test_a_missing_store_reads_empty(self):
-        driver = GrokBuildDriver(Path(self.tmp.name) / "absent")
+        driver = GrokCliDriver(Path(self.tmp.name) / "absent")
         records, _ = driver.read(None)
         self.assertEqual(records, [])
 
@@ -116,7 +116,7 @@ class FixtureStoreTests(unittest.TestCase):
                      "the extracted Grok specimens do not stand here")
 class SpecimenTests(unittest.TestCase):
     def test_the_specimen_store_reads_whole(self):
-        driver = GrokBuildDriver(SPECIMENS)
+        driver = GrokCliDriver(SPECIMENS)
         records, _ = driver.read(None)
         headers = [r for r in records
                    if r["record"].get("type") == "session_header"]
@@ -147,7 +147,7 @@ class SpecimenTests(unittest.TestCase):
         self.assertEqual(len(handoffs), 1)
 
     def test_specimen_movement_derives_through_the_monitor(self):
-        driver = GrokBuildDriver(SPECIMENS)
+        driver = GrokCliDriver(SPECIMENS)
         records, _ = driver.read(None)
         headers = [r for r in records
                    if r["record"].get("type") == "session_header"]

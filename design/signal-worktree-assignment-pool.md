@@ -160,7 +160,7 @@ read of a named ground whose product is a
 measurement, not an opinion (the conventions' own
 form; its records stand in the corpus, the trigger
 census pair among them); **Document**, the
-documents worked as their own scenario (guip.md);
+documents worked as their own scenario (guip-document.md);
 and the **blind** run, the input-quarantined
 posture (signal-conventions.md). The routing
 variable ranges over the set wherever it applies:
