@@ -1,5 +1,8 @@
 # gameright-godot — the Godot toolset
 
+Status: current
+Read when: the Godot toolset or the godot-qa kit
+
 Part of [GameRight](../README.md). `gameright-godot` (PyPI) is
 the Godot-specific toolset: the Godot-shaped halves of the look
 and prove groups, the runtime gates, the lint writers, the ship
@@ -10,12 +13,10 @@ gameright-core, gameright-doc, and gameright-prove; the generic
 halves of look and prove are covered in [look.md](look.md) and
 [prove.md](prove.md).
 
-## Topic pages
-
-| Page | What it answers |
+| Job | Open |
 | --- | --- |
-| [look-godot.md](godot/look-godot.md) | The look group's Godot third: gameright look <scenes|facade|scripts> |
-| [script-cap.md](godot/script-cap.md) | gameright prove script-cap |
-| [runtime-gates.md](godot/runtime-gates.md) | The prove runtime gates: gameright prove <gd-load|import|release|smoke|warnscan|build> |
-| [lint.md](godot/lint.md) | The lint group: gameright lint <split|move|requal|blanks|about> |
-| [godot-qa-kit.md](godot/godot-qa-kit.md) | The godot-qa kit |
+| The look group's Godot third: gameright look <scenes|facade|scripts> | [look-godot.md](godot/look-godot.md) |
+| gameright prove script-cap | [script-cap.md](godot/script-cap.md) |
+| The prove runtime gates: gameright prove <gd-load|import|release|smoke|warnscan|build> | [runtime-gates.md](godot/runtime-gates.md) |
+| The lint group: gameright lint <split|move|requal|blanks|about> | [lint.md](godot/lint.md) |
+| The godot-qa kit | [godot-qa-kit.md](godot/godot-qa-kit.md) |
