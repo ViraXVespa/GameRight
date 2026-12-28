@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: fixed
+
+The unclosed-end condition's board-close leg (GR #2298) now reads its full-hour term off the seat's engagement instead of the worker row's current version (GR #2469). The leg's guard — a seat inside its first hour is never closed mid-landing-tail — measured the row version's birth, and every row rewrite restarted it: the GR #2464 drain's redelivered starts re-opened eight finished courses' rows in one act, and a Monitor-stamped row is rewritten every few minutes while its seat lives. Eight finished courses stood open in the worker view behind the restarted hour, their finishes never emitted and no other dissolution path able to see their ends. The hour now reads the latest open Job's started_at — the engagement the correction closes — so a row rewrite states nothing about how long the seat has stood, and a fresh engagement inside its hour still holds the close off. The design statement in `design/signal-reconciler-condition-responses.md` and the correction's own account carry the measured form in the same act.

@@ -92,15 +92,15 @@ SELECT 'unclosed-end', 'workers', w.id, w.name,
        || i.number::text
        || ' stands closed on the board — closed at '
        || i.closed_at::text
-       || ', the close and the seat''s row both a full'
-       || ' hour standing, no stop holding the seat and'
-       || ' no later engagement open — while its row'
-       || ' stands open; the close is machinery-owed'
-       || ' (GR #2298)',
+       || ', the close and the seat''s engagement both'
+       || ' a full hour standing, no stop holding the'
+       || ' seat and no later engagement open — while'
+       || ' its row stands open; the close is'
+       || ' machinery-owed (GR #2298, GR #2469)',
        i.closed_at
 FROM workers w
 JOIN LATERAL (
-    SELECT j.issue_id FROM work_records j
+    SELECT j.issue_id, j.started_at FROM work_records j
     WHERE j.worker_id = w.id AND j.finished_at IS NULL
     ORDER BY j.started_at DESC LIMIT 1
 ) latest ON TRUE
@@ -111,7 +111,7 @@ JOIN repositories r ON r.id = i.repository_id
 WHERE w.standing = 'open'
   AND i.closed_at
       < clock_timestamp() - interval '1 hour'
-  AND lower(w.sys_period)
+  AND latest.started_at
       < clock_timestamp() - interval '1 hour'
   AND NOT EXISTS (SELECT 1 FROM flag_stops fs
                   WHERE fs.worker_id = w.id

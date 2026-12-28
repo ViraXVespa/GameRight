@@ -29,8 +29,12 @@ its condition carries two evidence legs: the
 observed end, the Monitor's stamp on the row; and
 the board's close, GR #2298 — the seat's current
 engagement's item standing closed on the board,
-the close and the seat's row both a full hour
-standing, no flag stop holding the seat and no
+the close and the seat's engagement both a full
+hour standing (the hour read off the engagement's
+own start, never the worker row's current version:
+a row rewrite — a redelivered start, a liveness
+stamp — states nothing about how long the seat has
+stood, GR #2469), no flag stop holding the seat and no
 later engagement open, the leg the journal
 generation's derivation (GR #1419) keyed on and
 the domain form restores, the Monitor's stamp
