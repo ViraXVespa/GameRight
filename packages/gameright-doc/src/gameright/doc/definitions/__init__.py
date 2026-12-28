@@ -8,14 +8,9 @@ imported by core."""
 from __future__ import annotations
 
 from gameright.core.definitions import register_about
-from gameright.core.registry import Arg, Command, Registry
+from gameright.core.registry import Arg, Command, Registry, module_registrars
 
 from .. import roadmap_labels
-from .prune_drift import register_prune_drift
-from .patch_new import register_patch_new
-from .task_tunable import register_task_tunable
-from .codemaps import register_code_map
-from .roadmap import register_roadmap
 
 root_arg = Arg(
     "root",
@@ -23,10 +18,11 @@ root_arg = Arg(
 )
 
 def register(registry: Registry) -> None:
-    register_prune_drift(registry)
-    register_patch_new(registry)
-    register_task_tunable(registry)
-    register_code_map(registry)
-    register_roadmap(registry)
+    # The folder's modules compose by discovery (GR #2207's
+    # ledger, entry 7; GR #2460): every module exposing
+    # ``register`` is composed in module-name order; the
+    # hand-kept import-and-call chain retired with that build.
+    for module_register in module_registrars(__package__):
+        module_register(registry)
 
     register_about(registry, "doc")

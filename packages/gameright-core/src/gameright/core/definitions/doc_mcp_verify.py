@@ -64,3 +64,7 @@ def register_doc_mcp_verify(registry: Registry) -> None:
         (("refresh", False),), "the read, without a refresh", specimens=({"refresh": True}, {})),
         )
     )
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = register_doc_mcp_verify

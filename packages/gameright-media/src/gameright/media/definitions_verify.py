@@ -73,3 +73,14 @@ def register_verify(registry: Registry, root_arg: Arg) -> None:
             access="read",
         )
     )
+
+
+def register(registry: Registry) -> None:
+    """The definitions composition entry (GR #2460): this
+    module's register function takes the entry module's own
+    ``root_arg`` beside the registry, imported at call time —
+    the same lazy edge the entry's lazy import of this module
+    stood on."""
+    from gameright.media.definitions import root_arg
+
+    register_verify(registry, root_arg)

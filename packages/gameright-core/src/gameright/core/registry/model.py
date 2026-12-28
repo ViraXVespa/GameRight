@@ -148,6 +148,37 @@ def _provider_registrars() -> list:
     return [ep.load() for ep in sorted(providers, key=lambda ep: ep.name)]
 
 
+def module_registrars(package: str, *, prefix: str = "", skip: tuple = ()) -> list:
+    """Every ``register`` callable a definitions package's modules
+    expose, in module-name order.
+
+    The definitions-chain composition (GR #2207's ledger, entry 7;
+    built by GR #2460): a package's definitions entry composes its
+    folder's modules at register time — every module exposing
+    ``register(registry)`` is called, a module without one is
+    skipped by that rule alone, and a landing that adds a module
+    edits no other file. ``prefix`` narrows the member names
+    (media's ``definitions_*`` siblings in its package root);
+    ``skip`` names the composition module itself where it lives in
+    the folder it composes. Sorting states the order, as it does
+    for the providers above; duplicate command ids hard-error at
+    register, so the composed set is judged whole.
+    """
+    import importlib
+    import pkgutil
+
+    pkg = importlib.import_module(package)
+    found = []
+    for info in pkgutil.iter_modules(pkg.__path__):
+        if info.name in skip or not info.name.startswith(prefix):
+            continue
+        module = importlib.import_module(f".{info.name}", package)
+        register = getattr(module, "register", None)
+        if callable(register):
+            found.append((info.name, register))
+    return [register for _name, register in sorted(found)]
+
+
 def load_registry() -> Registry:
     """Build the registry: core's own definitions plus every provider.
 

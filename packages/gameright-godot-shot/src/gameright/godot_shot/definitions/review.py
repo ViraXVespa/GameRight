@@ -34,3 +34,12 @@ def _register_review(registry: Registry) -> None:
 
 def _register_about(registry: Registry) -> None:
     register_about(registry, "shot")
+
+def register(registry: Registry) -> None:
+    """The definitions composition entry (GR #2460): this
+    module's own register functions, in the order the retired
+    chain called them."""
+    _register_record(registry)
+    _register_review(registry)
+    _register_about(registry)
+

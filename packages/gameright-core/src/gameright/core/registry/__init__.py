@@ -31,6 +31,7 @@ from .model import (
     ENTRY_POINT_GROUP,  # noqa: F401
     Registry,  # noqa: F401
     _provider_registrars,  # noqa: F401
+    module_registrars,  # noqa: F401
     load_registry,  # noqa: F401
 )
 from .posture import (
