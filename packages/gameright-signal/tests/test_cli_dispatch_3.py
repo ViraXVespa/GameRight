@@ -72,6 +72,43 @@ class CliDispatch_part3:
         self.assertEqual(code, 1, out)
         self.assertIn("PostgreSQL: name its DSN", out)
 
+    def test_deliver_refuses_without_a_dsn_via_cli(self):
+        """GR #2269's command, named in the suites by its
+        standing refusal: with no DSN named by flag,
+        deployment, or environment, `signal deliver`
+        answers in plain words naming the DSN routes and
+        lands nothing — the guard, proved without a
+        server. (The write itself is proved against a
+        scratch database in the domaindelivery suite
+        and stands proved live by its specimen delivery
+        to a listener-watched desk.)"""
+        import os
+        logs = self.tmp_path / "logs"
+        saved = os.environ.pop("GAMERIGHT_DOMAIN_DSN", None)
+        try:
+            code, out = _run(
+                ["signal", "deliver", "--desk", "Grok Build",
+                 "--summary", "a notice"], logs)
+        finally:
+            if saved is not None:
+                os.environ["GAMERIGHT_DOMAIN_DSN"] = saved
+        self.assertEqual(code, 1, out)
+        self.assertIn("PostgreSQL: name its DSN", out)
+
+    def test_deliver_refuses_unparseable_refs_via_cli(self):
+        """GR #2269's refs guard: --refs carries JSON,
+        the form the deliveries rows stand in, and text
+        that does not parse is refused whole in plain
+        words — before any connection is attempted, so
+        no row can land half-formed."""
+        logs = self.tmp_path / "logs"
+        code, out = _run(
+            ["signal", "deliver", "--desk", "Grok Build",
+             "--summary", "a notice", "--refs", "not json"],
+            logs)
+        self.assertEqual(code, 1, out)
+        self.assertIn("does not parse as JSON", out)
+
     def test_stamp_cycle_refuses_without_a_dsn_via_cli(self):
         """GR #2255's command, named in the suites by its
         standing refusal: with no DSN named by flag,
