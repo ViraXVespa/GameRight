@@ -95,11 +95,22 @@ class WorktreeWrites:
         repo_id = ensure_repository(self.db, repo)
         base = str(_field(change, "base") or "")
         at = _field(change, "at")
+        # A row's name is its tree's own name — and a
+        # slot's tree (GR #2361) carries its slot's name:
+        # the tree stands inside the slot dir as its
+        # "tree", and the slot is the standing dir the
+        # queue's rows name.
+        parts = [p for p in path.replace("\\", "/").split("/")
+                 if p]
+        name = parts[-1] if parts else ""
+        if name == "tree" and len(parts) > 1 \
+                and parts[-2].startswith("slot-"):
+            name = parts[-2]
         row_id = int(self.db.execute(
             "INSERT INTO worktree_queue"
             " (name, path, repository_id, preparation, state, prepped_at)"
             " VALUES (%s, %s, %s, %s, 'prepped', %s) RETURNING id",
-            (path.rstrip("/").rsplit("/", 1)[-1], path, repo_id,
+            (name, path, repo_id,
              f"clean tree at {base}" if base else "clean tree at the base",
              _ts(float(at)) if at else datetime.now(timezone.utc)),
         ).fetchone()[0])

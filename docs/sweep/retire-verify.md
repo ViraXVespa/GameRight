@@ -41,10 +41,10 @@ itself is the actuator's (issue #1048), gated on this
 table.
 
 Two evidence stated forms, stated plainly. The process
-table is read from `/proc` where it stands (this process
-and its ancestors never count as references); on a
-platform with no readable table, `--process-table FILE`
-supplies one — one `pid<TAB>cwd<TAB>command line` row per
+table is read from `/proc` on Linux and from the operating
+system's own process calls on macOS and Windows (this process
+and its ancestors never count as references); `--process-table FILE`
+can supply one instead — one `pid<TAB>cwd<TAB>command line` row per
 process — and where no table can be read at all, every
 directory holds. Consumer references are judged over the
 surfaces the caller names: a config file must name the

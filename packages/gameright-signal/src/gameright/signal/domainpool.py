@@ -35,6 +35,29 @@ and binds it to its course in the act
 (``gameright.signal.domaindispatch``), the draw
 takes what stands, and the cycle refills behind
 every take.
+
+The slot form (GR #2361, slice 1 of the worktree
+queue's full form): the pool's standing dirs are the
+surface's seat slots — one standing dir per seat in
+the repo's configured arrangement (``RepoPool``'s
+``seats``, falling back to the standing size figure),
+each holding its tree, its install (``venv``), and
+its scratch (``scratch``). The fill stands the
+slots, cleans a free slot's scratch in place
+between occupants, and never removes a slot dir;
+the release returns a slot whole — tree reset in
+the slot, scratch emptied, the install left standing
+for the next occupant. Stock standing outside a
+slot — the pre-slot form's ``pool-<n>`` trees, and
+trees an earlier release left at their course
+paths — is adopted into a free slot by the fill's
+own move act where one stands, the adoption's
+record a struck row at the old path and a prepared
+row at the slot's; where no slot stands free it is
+synced where it stands and a later release adopts
+it. One form stands: no per-course storage dir is
+created by any act of this module, and a seat's
+storage lives in its slot from this landing.
 """
 
 
@@ -129,10 +152,13 @@ class DomainPool:
     # -- the acts
 
     def prepare(self, repo: str, now: float) -> list[dict]:
-        """Stand the repo's pool at its configured size:
-        adopt the pool trees git's registry already holds
-        (sync each, write it), create the missing,
-        quarantine any whose sync cannot be verified.
+        """Stand the repo's slots at the configured
+        arrangement: adopt stock standing outside a slot
+        into a free slot where one stands (syncing it
+        where it stands where none does), stand each
+        slot's storage and tree — creating the missing,
+        quarantining any whose sync cannot be verified —
+        and clean every free slot's scratch in place.
         Returns the acts taken."""
         pool = self.config.repo(repo)
         ops = WorktreeOps(pool)
@@ -143,57 +169,105 @@ class DomainPool:
                 f"pool does not prepare trees against refs "
                 f"it could not refresh")
         base = ops.main_head()
+        root = str(Path(pool.pool_root)) + "/"
         standing = self._standing(repo)
-        on_disk = ops.pool_trees()
-        for path in on_disk:
-            row = standing.get(path)
-            if row is not None and row["state"] == "taken":
-                continue  # a held tree is not the pool's to reset
-            if ops.sync(path):
-                self._movement("prepared", repo, path,
-                               base=base, at=now)
-                acts.append({"action": "prepared",
-                             "path": path, "base": base})
-            else:
-                ops.remove_tree(path)
-                self._movement("quarantined", repo, path,
-                               at=now)
-                acts.append({"action": "quarantined",
-                             "path": path})
-        standing = self._standing(repo)
-        free = sum(1 for row in standing.values()
-                   if row["state"] == "prepped")
-        n = 0
-        while free < pool.size:
-            n += 1
-            path = str(Path(pool.pool_root) / f"pool-{n}")
-            if path in standing or path in on_disk:
+        taken = {p for p, r in standing.items()
+                 if r["state"] == "taken"}
+        in_git = {p for p in ops.list_trees()
+                  if p.startswith(root)}
+        slots = {pool.slot_number(p): p for p in in_git
+                 if pool.slot_number(p) is not None
+                 and p == pool.slot_tree(
+                     pool.slot_number(p) or 0)}
+
+        def free_slot() -> int | None:
+            for n in range(1, pool.stock + 1):
+                if n not in slots \
+                        and pool.slot_tree(n) not in taken:
+                    return n
+            return None
+
+        # The crossing: stock standing outside a slot —
+        # the pre-slot form's trees, and trees an
+        # earlier release left at their course paths —
+        # is adopted into a free slot where one stands.
+        # A tree no row names is not the fill's to touch.
+        for path in sorted(in_git):
+            if pool.slot_number(path) is not None \
+                    or path in taken:
                 continue
-            if not ops.add_tree(path, "origin/main"):
-                raise PoolRefusal(
-                    f"git would not add the pool tree at "
-                    f"{path}: the pool stands short of "
-                    f"its configured size")
+            if path not in standing \
+                    and not Path(path).name.startswith("pool-"):
+                continue
+            n = free_slot()
+            if n is not None and ops.sync(path) \
+                    and ops.move_tree(path, pool.slot_tree(n)):
+                ops.stand_slot_storage(n)
+                self._movement("quarantined", repo, path,
+                               at=now)
+                self._movement("prepared", repo,
+                               pool.slot_tree(n), base=base,
+                               at=now)
+                acts.append({"action": "adopted",
+                             "path": pool.slot_tree(n),
+                             "from": path, "base": base})
+                slots[n] = pool.slot_tree(n)
+                continue
             if ops.sync(path):
                 self._movement("prepared", repo, path,
                                base=base, at=now)
                 acts.append({"action": "prepared",
                              "path": path, "base": base})
-                standing[path] = {
-                    "repo": repo, "name": Path(path).name,
-                    "path": path, "state": "prepped",
-                    "job_id": None, "prepped_at": None,
-                    "taken_at": None, "worker": "",
-                    "job_finished": False,
-                }
-                free += 1
             else:
                 ops.remove_tree(path)
                 self._movement("quarantined", repo, path,
                                at=now)
                 acts.append({"action": "quarantined",
                              "path": path})
-                break
+
+        # The slots themselves, in the arrangement's
+        # order: storage stands, the tree stands
+        # verified, a free slot's scratch is cleaned in
+        # place. A held slot is not the fill's to reset
+        # or clean.
+        for n in range(1, pool.stock + 1):
+            tree = pool.slot_tree(n)
+            if tree in taken:
+                continue
+            ops.stand_slot_storage(n)
+            if slots.get(n) == tree:
+                if ops.sync(tree):
+                    self._movement("prepared", repo, tree,
+                                   base=base, at=now)
+                    acts.append({"action": "prepared",
+                                 "path": tree, "base": base})
+                else:
+                    ops.remove_tree(tree)
+                    self._movement("quarantined", repo,
+                                   tree, at=now)
+                    acts.append({"action": "quarantined",
+                                 "path": tree})
+                    del slots[n]
+            if slots.get(n) != tree:
+                if not ops.add_tree(tree, "origin/main"):
+                    raise PoolRefusal(
+                        f"git would not add the slot tree "
+                        f"at {tree}: the pool stands short "
+                        f"of its configured arrangement")
+                if ops.sync(tree):
+                    self._movement("prepared", repo, tree,
+                                   base=base, at=now)
+                    acts.append({"action": "prepared",
+                                 "path": tree, "base": base})
+                    slots[n] = tree
+                else:
+                    ops.remove_tree(tree)
+                    self._movement("quarantined", repo,
+                                   tree, at=now)
+                    acts.append({"action": "quarantined",
+                                 "path": tree})
+                    break
+            ops.clean_slot_scratch(n)
         return acts
 
     def release(self, repo: str, now: float, *,
@@ -202,8 +276,12 @@ class DomainPool:
         — the seat's branch deleted, the tree cleaned and
         back at origin/main, verified — its taken row
         retired and a fresh prepped row standing. A tree
-        whose reset cannot be verified is quarantined
-        instead, and the refusal names it."""
+        returning from outside a slot is adopted into
+        the lowest free slot in the act, and a slot
+        returns whole: its scratch cleaned in place, its
+        install left standing for the next occupant. A
+        tree whose reset cannot be verified is
+        quarantined instead, and the refusal names it."""
         pool = self.config.repo(repo)
         ops = WorktreeOps(pool)
         held = [row for row in self._standing(repo).values()
@@ -236,12 +314,33 @@ class DomainPool:
                 f"for it")
         if branch:
             ops.delete_branch(branch)
+        target = path
+        slot_n = pool.slot_number(path)
+        if slot_n is None:
+            standing = self._standing(repo)
+            taken = {p for p, r in standing.items()
+                     if r["state"] == "taken"}
+            in_git = set(ops.list_trees())
+            for n in range(1, pool.stock + 1):
+                tree = pool.slot_tree(n)
+                if tree in taken or tree in in_git:
+                    continue
+                ops.stand_slot_storage(n)
+                if ops.move_tree(path, tree):
+                    target = tree
+                    slot_n = n
+                break
         self._movement("released", repo, path,
                        worker=holder, at=now)
-        self._movement("prepared", repo, path,
+        self._movement("prepared", repo, target,
                        base=ops.main_head(), at=now)
+        if slot_n is not None:
+            ops.stand_slot_storage(slot_n)
+            ops.clean_slot_scratch(slot_n)
         return {"action": "released", "repo": repo,
-                "path": path, "worker": holder}
+                "path": target, "worker": holder,
+                "slot": (pool.slot_dir(slot_n)
+                         if slot_n is not None else "")}
 
     def cycle(self, repo: str, now: float) -> dict:
         """One pool cycle: reap the takes whose Job stands

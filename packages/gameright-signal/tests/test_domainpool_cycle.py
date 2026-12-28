@@ -48,6 +48,27 @@ class DomainPoolReleaseCycleTests(DomainPoolWorld):
         self.assertTrue(
             all(r["state"] == "prepped" for r in standing))
 
+    def test_release_returns_a_slot_whole(self):
+        # The slot form (GR #2361): a release returns
+        # the slot whole — tree reset in the slot, the
+        # slot's scratch cleaned in place, its install
+        # left standing for the next occupant.
+        seat, _repo, _issue = self._seat_world()
+        self.pool.prepare(REPO, self.now)
+        got = domainassign.assign_next(self.db, seat)
+        tree = Path(got.worktree_path)
+        slot = tree.parent
+        (slot / "scratch" / "work.bin").write_text("scratch\n")
+        (slot / "venv" / "installed.marker").write_text("kept\n")
+        self._finish_job(got.job_id)
+        result = self.pool.release(REPO, self.now + 2,
+                                   worker="seat-a")
+        self.assertEqual(result["path"], str(tree))
+        self.assertEqual(result["slot"], str(slot))
+        self.assertEqual(list((slot / "scratch").iterdir()), [])
+        self.assertTrue((slot / "venv" / "installed.marker").exists())
+        self.assertTrue((slot / "venv").is_dir())
+
     def test_a_release_by_a_non_holder_refuses(self):
         seat, _repo, _issue = self._seat_world()
         self.pool.prepare(REPO, self.now)

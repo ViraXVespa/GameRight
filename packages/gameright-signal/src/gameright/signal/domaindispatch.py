@@ -29,42 +29,55 @@ The take: the repo's oldest standing ``prepped`` row
 whose tree verifies (the pool's first discipline —
 the reset act, ``WorktreeOps.sync``; a tree whose
 reset cannot be verified is quarantined in the act
-and the next row is tried) is moved in git's
-registry to the course's path
-(``worktrees/<repo>/<course>``), the course's branch
-(``seat/<course>``) stands created at the tree's head
-and checked out, the result verified (on its branch,
-clean), and the binding written through the write
-side (``domainwrite.worktree_bound``): in one
-transaction the row is re-keyed to the course — its
-name the course, its path the course tree's path —
-stands ``taken`` with the take stamped, and links
-the holding worker's open Job where one stands. At
-a first dispatch the Job does not yet — the
+and the next row is tried) is bound to the course in
+its slot (GR #2361's slot form: the pool's standing
+dirs are the surface's seat slots, each holding its
+tree, its install, and its scratch): the course's
+branch (``seat/<course>``) stands created at the
+tree's head and checked out in the slot's tree, the
+result verified (on its branch, clean), and the
+binding written through the write side
+(``domainwrite.worktree_bound``): in one transaction
+the row is re-keyed to the course — its name the
+course, its path the slot tree's path — stands
+``taken`` with the take stamped, and links the
+holding worker's open Job where one stands. The
+take's return names the slot dir, so the seat's
+install and scratch live in the slot from the act.
+At a first dispatch the Job does not yet — the
 emission's own ingestion opens it — and the row
 records the take without the link.
 
 Where no prepared tree stands, the dispatch-born
 creation is the fallback, named as the fallback:
 the course's branch and tree created from
-``origin/main`` in one git act, the take written
-through the bridge (a prepared movement, then an
-assigned one) so the queue row stands ``taken``
-under the course's name, and the pool's cycle
-refills the stock behind it. The fallback is not
-the design; a pool standing empty at a dispatch is
-the fill's lag, priced on the queue's own record.
+``origin/main`` in one git act at the course's own
+path (``worktrees/<repo>/<course>``), the take
+written through the bridge (a prepared movement,
+then an assigned one) so the queue row stands
+``taken`` under the course's name, and the pool's
+cycle refills the stock behind it. The fallback is
+not the design; a pool standing empty at a dispatch
+is the fill's lag, priced on the queue's own
+record. A fallback tree stands in no slot — its
+seat's storage has no slot to live in — and that
+absence is the fallback's stated limit; the pool's
+release adopts the tree into a free slot when it
+returns.
 
 Refusals are plain and final for the act: a failed
 fetch (no take against refs the act could not
-refresh), the course's branch already standing, the
-course's path already standing in git's registry
-off its own act, an unverifiable result (the tree
-restored to the pool in the act where the act can,
-the refusal naming what stands). A tree that stands
-already on its own branch, clean, with its row
-taken, is the dispatch's own earlier act read back:
-the leg names it as standing and returns it.
+refresh), the course's branch already standing, a
+tree already standing at the course's own path in
+git's registry off its own act, an unverifiable
+result (the tree reset to the pool in the act where
+the act can, the refusal naming what stands). A
+course whose row stands taken, its tree on its own
+branch standing clean, is the dispatch's own
+earlier act read back: the leg names it as standing
+and returns it; a taken row whose tree does not so
+stand refuses, the row standing on the queue's
+record for the desk to read.
 """
 
 from __future__ import annotations
@@ -149,14 +162,23 @@ def create_course_tree(db, *, repo: str, course: str,
             action=action, repo=key, path=path,
             worker=worker, base=base, at=at))
 
-    standing = _queue_rows(db, path)
-    taken = any(r["state"] == "taken" for r in standing)
-    if taken and Path(path).exists() \
-            and ops.current_branch(path) == branch \
-            and ops.clean(path):
-        return {"repo": key, "course": course,
-                "branch": branch, "path": path,
-                "created": False, "took": False}
+    taken = _taken_row(db, course)
+    if taken is not None:
+        held = taken["path"]
+        if Path(held).exists() \
+                and ops.current_branch(held) == branch \
+                and ops.clean(held):
+            return {"repo": key, "course": course,
+                    "branch": branch, "path": held,
+                    "created": False, "took": False,
+                    "slot": _slot_of(pool, held)}
+        raise DispatchRefusal(
+            f"the course {course} already stands taken "
+            f"at {held}, and the tree there does not "
+            f"stand on {branch} standing clean: the take "
+            f"stands on the queue's record for the desk "
+            f"to read, and no second dispatch stands "
+            f"for the course")
     if not ops.fetch():
         raise DispatchRefusal(
             f"the fetch of {key}'s origin failed: no "
@@ -165,19 +187,17 @@ def create_course_tree(db, *, repo: str, course: str,
     base = ops.main_head()
     if path in ops.list_trees() or Path(path).exists():
         raise DispatchRefusal(
-            f"the course's tree already stands at {path} "
-            f"off this act: it is not on its branch "
-            f"{branch} standing clean with its row taken "
-            f"— the standing tree is the desk's to read "
-            f"before the course is dispatched again")
+            f"a tree already stands at the course's own "
+            f"path {path} off this act: the standing "
+            f"tree is the desk's to read before the "
+            f"course is dispatched again")
     if ops.branch_stands(branch):
         raise DispatchRefusal(
             f"the branch {branch} already stands in "
             f"{key}: name the course's own branch, or "
             f"land and delete the standing one first")
     bound = _take_prepped(
-        db, writer, ops, key, course, branch, path,
-        worker, at)
+        db, writer, ops, key, course, branch, worker, at)
     if bound is not None:
         return bound
     if not ops.add_tree_on_branch(path, branch, "origin/main"):
@@ -196,23 +216,33 @@ def create_course_tree(db, *, repo: str, course: str,
     movement("assigned")
     return {"repo": key, "course": course,
             "branch": branch, "path": path,
-            "created": True, "took": False}
+            "created": True, "took": False, "slot": ""}
+
+
+def _slot_of(pool, path: str) -> str:
+    """The slot dir a tree path stands in, or "" where
+    the tree stands in no slot (a fallback tree, or
+    stock not yet adopted)."""
+    n = pool.slot_number(path)
+    return pool.slot_dir(n) if n is not None else ""
 
 
 def _take_prepped(db, writer: DomainWriter,
                   ops: WorktreeOps, key: str, course: str,
-                  branch: str, path: str, worker: str,
+                  branch: str, worker: str,
                   at: float) -> dict | None:
     """The take: the repo's oldest prepared tree that
-    verifies, moved to the course's path, standing on
-    the course's branch, its row bound to the course
-    in the binding's transaction. Returns the standing
-    account, or None where no prepared tree stands to
-    take (the caller's fallback). A candidate whose
-    reset cannot be verified is quarantined in the act
-    and the next is tried; an act that fails after the
-    move restores the tree to the pool before it
-    refuses."""
+    verifies is bound to the course in its slot — the
+    course's branch checked out in the tree where it
+    stands, its row bound to the course at the tree's
+    own path in the binding's transaction, the slot
+    named in the return. Returns the standing account,
+    or None where no prepared tree stands to take
+    (the caller's fallback). A candidate whose reset
+    cannot be verified is quarantined in the act and
+    the next is tried; an act that fails after the
+    branch stands resets the tree to the pool before
+    it refuses."""
     rows = _prepped_rows(db, key)
     for row in rows:
         stock = row["path"]
@@ -225,55 +255,39 @@ def _take_prepped(db, writer: DomainWriter,
                 action="quarantined", repo=key, path=stock,
                 at=at))
             continue
-        if not ops.move_tree(stock, path):
-            raise DispatchRefusal(
-                f"git would not move the pool's prepared "
-                f"tree at {stock} to the course's path "
-                f"{path}: the take stands unmade and "
-                f"the tree stands in the pool")
-        ok, err = ops.checkout_branch(path, branch)
+        ok, err = ops.checkout_branch(stock, branch)
         if not ok:
-            _restore(ops, path, stock, branch)
             raise DispatchRefusal(
                 f"the course's branch could not stand "
-                f"in the taken tree at {path}: {err} — "
-                f"the tree stands restored to the pool")
-        if ops.current_branch(path) != branch \
-                or not ops.clean(path):
-            _restore(ops, path, stock, branch)
+                f"in the prepared tree at {stock}: "
+                f"{err} — the tree stands in the pool, "
+                f"and no dispatch stands for the course")
+        if ops.current_branch(stock) != branch \
+                or not ops.clean(stock):
+            ops.sync(stock)
+            ops.delete_branch(branch)
             raise DispatchRefusal(
-                f"the taken tree at {path} could not be "
-                f"verified on {branch} standing clean: "
-                f"it stands restored to the pool, and "
-                f"no dispatch stands for it")
+                f"the taken tree at {stock} could not "
+                f"be verified on {branch} standing "
+                f"clean: it stands reset in the pool, "
+                f"and no dispatch stands for it")
         writes = writer.worktree_bound(
-            row["id"], name=course, path=path,
+            row["id"], name=course, path=stock,
             worker=worker, at=at)
         if not writes:
-            _restore(ops, path, stock, branch)
+            ops.sync(stock)
+            ops.delete_branch(branch)
             raise DispatchRefusal(
                 f"the pool row for {stock} no longer "
                 f"stands prepped — another take drew "
-                f"it in the act: the tree stands "
-                f"restored to the pool, and this "
-                f"dispatch takes nothing")
+                f"it in the act: the tree stands reset "
+                f"in the pool, and this dispatch takes "
+                f"nothing")
         return {"repo": key, "course": course,
-                "branch": branch, "path": path,
-                "created": True, "took": True}
+                "branch": branch, "path": stock,
+                "created": True, "took": True,
+                "slot": _slot_of(ops.pool, stock)}
     return None
-
-
-def _restore(ops: WorktreeOps, path: str, stock: str,
-             branch: str) -> None:
-    """A refused take's tree goes back to the pool:
-    moved to its stock path, reset to origin/main by
-    the pool's own sync, its course branch deleted.
-    Best effort by shape — the refusal that called it
-    names what stands if a step cannot."""
-    ops.move_tree(path, stock)
-    if Path(stock).exists():
-        ops.sync(stock)
-    ops.delete_branch(branch)
 
 
 def _prepped_rows(db, key: str) -> list[dict]:
@@ -298,13 +312,15 @@ def _prepped_rows(db, key: str) -> list[dict]:
              "prepped_at": r[2]} for r in rows]
 
 
-def _queue_rows(db, path: str) -> list[dict]:
-    """The queue rows standing for one tree's path —
-    the bridge keys its rows by path, and so does this
-    read."""
+def _taken_row(db, course: str) -> dict | None:
+    """The taken row standing under a course's name,
+    or None: the binding re-keys its row to the
+    course, and the read-back leg finds the course's
+    take by that name, wherever its tree stands."""
     rows = db.execute(
-        "SELECT state FROM worktree_queue WHERE path = %s"
-        " AND state IN ('prepped', 'taken')",
-        (path,),
+        "SELECT path FROM worktree_queue"
+        " WHERE name = %s AND state = 'taken'"
+        " ORDER BY taken_at DESC LIMIT 1",
+        (course,),
     ).fetchall()
-    return [{"path": path, "state": str(r[0])} for r in rows]
+    return {"path": str(rows[0][0])} if rows else None
