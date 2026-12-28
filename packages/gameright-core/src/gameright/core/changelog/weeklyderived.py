@@ -82,6 +82,34 @@ def _weekly_landing_indices(
     }
 
 
+def order_by_landing(
+    entries: list[Entry], landing: dict[str, int]
+) -> list[Entry]:
+    """The one ordering for a weekly assignment (issue #2129):
+    the subjects sort by their landing position — the index
+    of their landing commit in the first-parent walk the
+    history derivation reads — with the filename breaking ties
+    (entries landing in one commit take their counts in
+    filename order, the derivation's own convention); a
+    subject the walk cannot date sorts after every dated
+    subject, in filename order. The merge act (its walk over
+    the merged tree's HEAD), the pool assignment verdict (the
+    gather's ``base_landing``) and the landing-head
+    recomputation (base subjects by ``base_landing``; the
+    change's own entries undatable from the base walk, in the
+    tail) all compute this one ordering through this one
+    function, so the act and the check cannot assign
+    different counts to one pool."""
+    return sorted(
+        entries,
+        key=lambda entry: (
+            entry.name not in landing,
+            landing.get(entry.name, 0),
+            entry.name,
+        ),
+    )
+
+
 def _weekly_landing_records(
     root: Path, base_ref: str, base_entries: list[Entry]
 ) -> dict[str, tuple[int, str]]:
