@@ -1,0 +1,7 @@
+file: docs/look.md
+read_when: context packets or the find batch
+systems: [gameright-look, look context, look find, look summary]
+jobs:
+  context: docs/look.md
+  find: docs/look.md
+  runs: docs/look.md

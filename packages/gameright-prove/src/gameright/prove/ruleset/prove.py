@@ -1,6 +1,13 @@
 from __future__ import annotations
 from pathlib import Path
-from gameright.core.found import Found, _subset_scan_problem, parse_routes
+from gameright.core.found import (
+    Found,
+    _subset_holds_entries,
+    _subset_scan_problem,
+    check_fragments_beside,
+    compose_check_fragments,
+    parse_routes,
+)
 from gameright.core.doclayout import tree_path
 from .vocabulary import DEFAULT_PROVE_RULES, PROVE_CHECK_NAMES, PROVE_RULES_FILE
 from .rules import _prove_rules_problem
@@ -77,7 +84,13 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
     {enabled, when, classes, limit, tiers, allow, always,
     components, baseline_base, change_base, gate} (when/limit/
     baseline_base/change_base
-    None when the check or the file does not set them; gate is
+    None when the check or the file does not set them; the
+    file's entries compose with the per-check fragments under
+    design/prove_rules.d/ at this read (GR #2474 — one file per
+    check, carrying that check's entry; a check declared in
+    both forms is refused), and a tree carrying fragments but
+    no file composes its ruleset from the fragments alone;
+    gate is
     the check's gate state, "on" unless a size check (docs-size
     / file-cap / script-cap) declares `gate: off` (issue
     #1751) — off leaves the check measuring and reporting in
@@ -101,8 +114,20 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
     plain-words problem: the umbrella refuses over it rather than
     run a selection the tree did not declare."""
     path = tree_path(root, PROVE_RULES_FILE)
+    fragments, problem = check_fragments_beside(path)
+    if problem:
+        return None, problem
     if not path.exists():
-        return None, ""
+        if not fragments:
+            return None, ""
+        # The fragment form standing alone (GR #2474): the
+        # tree declares its checks wholly as per-check
+        # fragments, and the ruleset composes from them over
+        # the defaults, as it does when the file stands.
+        data, problem = compose_check_fragments({}, fragments)
+        if problem:
+            return None, problem
+        return _merged_ruleset(data["checks"])
     if not path.is_file():
         return None, f"{PROVE_RULES_FILE} is a directory, not a file: no rules were read"
     try:
@@ -114,8 +139,12 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
     except UnicodeDecodeError:
         return None, f"{PROVE_RULES_FILE} is not readable UTF-8 text"
     problem = _prove_rules_problem(text)
-    if problem:
+    if problem and (not fragments or _subset_holds_entries(text)):
         return None, f"{PROVE_RULES_FILE} is not readable prove rules: {problem}"
+    # An entries-less file (the header alone) with fragments
+    # standing is the fragment form's own shape (GR #2474):
+    # the scan's empty refusal is answered by the fragments,
+    # and the composition below reads the declarations whole.
     data = parse_routes(text)
     for key in data:
         if key != "checks":
@@ -124,16 +153,25 @@ def prove_ruleset(root: Path) -> tuple[dict | None, str]:
                 "— the only top-level key is 'checks', the mapping "
                 "of check names to their settings"
             )
-    checks = data.get("checks")
-    if not isinstance(checks, dict):
+    if "checks" not in data and not fragments:
         return None, (
-            f"{PROVE_RULES_FILE}: 'checks' is "
-            f"{checks!r}, not a mapping of check names to settings"
-            if "checks" in data
-            else f"{PROVE_RULES_FILE}: no 'checks' mapping — the "
+            f"{PROVE_RULES_FILE}: no 'checks' mapping and no "
+            "per-check fragments under design/prove_rules.d/ — the "
             "ruleset declares its checks under a top-level 'checks:' "
-            "mapping of check names to their settings"
+            "mapping of check names to their settings, or as "
+            "per-check fragments, one file per check (GR #2474)"
         )
+    data, problem = compose_check_fragments(data, fragments)
+    if problem:
+        return None, problem
+    return _merged_ruleset(data["checks"])
+
+
+def _merged_ruleset(checks: dict) -> tuple[dict | None, str]:
+    """(ruleset, problem): the defaults with the composed
+    per-check entries merged over them, each entry validated
+    in the standing form, and a name the checks do not carry
+    refused in the standing words."""
     merged: dict[str, dict] = {}
     for name in PROVE_CHECK_NAMES:
         entry, problem = _rules_entry(name, checks.get(name, {}))

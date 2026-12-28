@@ -1,0 +1,37 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "design/signal-surface-adapter.md"
+  },
+  "entry": {
+    "path": "design/signal-surface-adapter.md",
+    "bytes": 10790,
+    "raises": [
+      {
+        "from": null,
+        "to": 9712,
+        "reason": "GR #2286: the surface paths re-derived by shape \u2014 the Adapter piece gains the classification section and protocol gains the Orchestrating shape path",
+        "issue": "#2286"
+      },
+      {
+        "from": 9712,
+        "to": 9946,
+        "reason": "GR #2286: the surface paths re-derived by shape \u2014 three residence shapes, orchestration stated as a mode",
+        "issue": "#2286"
+      },
+      {
+        "from": 9946,
+        "to": 10322,
+        "reason": "The docs course's named growths banked at the re-save charged on GR #2093: design/signal-surface-adapter.md grew 9946 to 10322 across the direct-address settlement landing (GR #2271, comment 8149967992) and the adapter reconciliation landing (GR #2271, comment 8150026675), each naming the pieces' growth for the next baseline re-save.",
+        "issue": "#2093"
+      },
+      {
+        "from": 10322,
+        "to": 10790,
+        "reason": "GR #2271 slice 1: the sender stands in the delivery row \u2014 the write, its definition, the schema spec and the adapter design passage grow by the slice's own text",
+        "issue": "#2271"
+      }
+    ]
+  }
+}

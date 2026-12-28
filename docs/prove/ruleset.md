@@ -6,7 +6,13 @@ its prove ruleset as data, `tools/data/prove_rules.json`; this is
 that mechanism in this repo's declaration shape, parsed with the
 same subset discipline as `design/routes.yaml`). The file's
 `checks:` mapping overrides the default per check; an absent
-check, or an empty entry, keeps its default. Each entry takes:
+check, or an empty entry, keeps its default. A tree may instead
+stand each check's entry in its own fragment under
+`design/prove_rules.d/` — one file per check, carrying that
+check's entry as its top level (GR #2474; this tree's ruleset
+stands in that form, its `prove_rules.yaml` carrying the header
+alone) — and the loader composes the two forms, refusing a
+check declared in both. Each entry takes:
 
 ```yaml
 checks:

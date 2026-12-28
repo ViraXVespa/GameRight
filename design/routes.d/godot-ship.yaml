@@ -1,0 +1,8 @@
+file: docs/godot-ship.md
+read_when: the ship group, web export, or post-export stamping
+systems: [godot ship]
+jobs:
+  targets: docs/godot-ship/targets.md
+  export: docs/godot-ship/ship-group.md
+  pages-hash: docs/godot-ship/ship-group.md
+  adopting: docs/godot-ship/adopting-ship-in-a-new-game.md

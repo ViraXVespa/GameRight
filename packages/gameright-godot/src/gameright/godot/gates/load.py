@@ -4,6 +4,13 @@ from pathlib import Path
 from gameright.core.found import Found, _git, _missing_root, _rel, _root, _walk, parse_routes
 from . import runner
 from .runner import DEFAULT_GATE_TIMEOUT, GodotRun, HARD_RE, _error_lines, _negative_timeout, _no_godot, _not_a_project, _resolved, godot_bin
+# This check's default ruleset entry (GR #2474): the failure
+# classes its failures carry by default, stated here — in the
+# check's own module — and composed into DEFAULT_PROVE_RULES
+# by the ruleset's vocabulary at load. A tree's ruleset
+# (design/prove_rules.yaml, and its per-check fragments under
+# design/prove_rules.d/) overrides it per check.
+DEFAULT_RULE = {"classes": ()}
 
 
 _LOADER_GD = """extends SceneTree
