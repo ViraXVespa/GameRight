@@ -179,11 +179,18 @@ by number — read off the tables again after the
 landing, by the same read that chose the landings.
 Where nothing stands divergent the leg lands
 nothing and states so. The leg is the catch-up's,
-an operator's act like the rest of the form; a
-standing cadence for it is a deployment act beyond
-this design's statement, and the full re-pull
-stands behind it as the reconciliation of last
-resort for what it names as its remainder.
+and the catch-up runs on a standing cadence
+(GR #2488): the deployment fires it every ten
+minutes, unbidden, its runs standing in the
+deployment's own record with their divergence
+counts — so a loss inside a dead-serve window
+stands divergent for at most one interval and a
+run, not until a hand notices. The operator's act
+stands beside the cadence: a hand can still run
+the catch-up in the act it wants one, the cadence
+being the same command unbidden. The full re-pull
+stands behind the leg as the reconciliation of
+last resort for what it names as its remainder.
 
 Initialization is the setup act's (GR #1834). Where
 a deployment declares `domain_init` in its
@@ -199,7 +206,11 @@ by setup in plain words, before anything is laid
 down, rather than honoured in part. Under
 `--catch-up` the same command closes a standing
 repo's outage gap in the watermark form above — the
-operator's explicit act — with `--full` beside it as
+operator's explicit act, and the deployment's
+standing cadence beside it (GR #2488: the
+deployment fires the catch-up every ten minutes,
+unbidden, its runs standing in the deployment's
+record with their divergence counts) — with `--full` beside it as
 the re-pull of last resort. The serve's startup runs
 no part of the act: the Author's sentence defines it
 whole — the serve polls the state, its steps are
