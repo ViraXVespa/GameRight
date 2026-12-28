@@ -33,8 +33,13 @@ boundary by the terminating worker's exit, which
 clears `in_use` and `ready` in the same act and
 queues the NOTIFY the next worker waits on.
 
-**Each phase is prepped in its turn.** The Gather
-worker prepares `session-plan.md` and
+**Each phase is prepped in its turn.** The walk
+this section follows — Gather, then UIP, then
+Document — is the worked example of one routing;
+the routing is a variable, and it stands in the
+sibling piece ([routing and
+scope](signal-worktree-assignment-pool-routing-and-scope.md)).
+The Gather worker prepares `session-plan.md` and
 `session-context.md` in the worktree root for the
 main worker (the slice machinery's files,
 [slice.md](../protocol/slice.md)). On Gather's

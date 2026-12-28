@@ -12,6 +12,15 @@ merge) in the same breath. Then the design docs
 become the immediate source of truth for the
 design."
 
+**Design. Docs. Always. Updated.** (the Author,
+2026-12-28, at full emphasis.) No deferral shape
+stands against the loop — not "with the build,"
+not "at the latest": a design statement and its
+document update are one act, continuously, and a
+settlement standing only in chat or on a card's
+face is unsettled while the documents carry an
+older form or none.
+
 **The loop.** A design change travels decision →
 document updated → committed → pushed → PR merged
 **in one breath**, and the design documents stand

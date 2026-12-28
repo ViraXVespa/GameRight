@@ -7,7 +7,8 @@ Grok Bot environments run outside the house disk, so they cannot be observed thr
 
 ## Ingress (`GrokBotIngestion` and `POST /observations`)
 
-- `GrokBotIngestion(IngestionDriver)` (`surface = "grok-bot"`) reads cursor-tracked JSONL observation feeds (`started`, `finished`, `activity`, `screen`) and normalizes each record through `normalize_observation`.
+- **Bot's standing ingress is the serve's `POST /observations` route** (below): a cloud surface outside the house disk has no feed file a house reader tails, and its observations travel by the route — Bot-fired rows stand in the layer under grok-bot's own source keys by it.
+- `GrokBotIngestion(IngestionDriver)` (`surface = "grok-bot"`) reads cursor-tracked JSONL observation feeds (`started`, `finished`, `activity`, `screen`) and normalizes each record through `normalize_observation` — the ingestion driver's form for a feed standing where a house reader can tail it, not Bot's own ingress.
 - The domain serve exposes an authenticated `POST /observations` endpoint accepting a single observation object, a JSON list, or `{"observations": [...]}`. It validates through `normalize_observation` and writes directly through `DomainSurfaceSink.append(...)`, stamping `workers.alive` and `last_seen` idempotently on `source_key` (`ON CONFLICT (source_key) DO NOTHING`).
 - `gameright signal observe` provides a thin CLI helper that pushes observations to `POST /observations` under the configured surface's credential (`--surface`, else the one configured), taking the serve URL from that configuration. The serve takes the desk from the surface's row in the layer. The serve stamps each observation with the verified surface.
 
@@ -15,10 +16,10 @@ Grok Bot environments run outside the house disk, so they cannot be observed thr
 
 - `GrokBotRealization(RealizationDriver)` turns domain events and `deliveries` rows into `SurfaceNotice` payloads scoped to a desk.
 - `sign_webhook_payload` signs each webhook POST with a Stripe-style HMAC-SHA256 header (`X-Grok-Bot-Signature: t=<unix_seconds>,v1=<hex_hmac_sha256>` over `f"{t}.{body}"`), matching Grok Bot's `UpdateRoutine set_sender_secret` verification format.
-- `deliver_pending` reads undelivered `deliveries` rows for a desk (including `refs`), POSTs each signed payload to the desk's webhook routine URL, and marks the row delivered **only after** a `2xx` response.
+- `deliver_pending` reads undelivered `deliveries` rows for a desk (including `refs`), POSTs each signed payload to the desk's webhook routine URL, and marks the row delivered on the POST's `2xx` response — **that marking is the delivery's ack: it stands at machinery speed on receipt, before any work the delivery carries is taken up or accepted.**
 - The house-side egress relay wakes on the Postgres presentation channel `gameright_presentation`: the existing `domainread_notify` trigger on `deliveries` fires a `NOTIFY` there when a `deliveries` transaction commits, and the relay LISTENs on that channel and blocks on the notify stream until the notice arrives.
 - `deliver_pending` is the read that wake triggers, never a poll loop. The relay runs `deliver_pending` once on connect and again on reconnect, as a one-shot drain of rows committed while it was offline; any five-second interval in the relay is only its reconnect backoff after an error, not a polling cycle.
-- `GET /deliveries` returns `refs` alongside `id`, `desk`, `kind`, `summary`, and `created_at`, and `POST /deliveries/ack` accepts an optional `desk` filter for desk-scoped acknowledgement.
+- `GET /deliveries` returns `refs` alongside `id`, `desk`, `kind`, `summary`, and `created_at`, and `POST /deliveries/ack` accepts an optional `desk` filter for desk-scoped acknowledgement. The ack through that route stands in the same form: on receipt, at machinery speed, before any work — a surface reading its deliveries acks the rows it has received, not the work it has accepted.
 
 ## Automatic setup (`gameright signal grok-bot-setup`)
 
@@ -26,7 +27,7 @@ Grok Bot environments run outside the house disk, so they cannot be observed thr
 
 1. A `0600` HMAC signing secret file (preserved if already present; never printed to stdout or written into the JSON bundle).
 2. `grok-bot-driver.json`, carrying the serve URLs (`/observations`, `/events`, `/deliveries`, `/deliveries/ack`, `/state`, `/claims`), the Grok Bot webhook routine spec, the surface and verifier headers and sign-in command, and the house-side relay target config.
-3. The sign-in step for the Grok Bot machine: `gameright signal surface-setup --surface grok-bot --serve-url <url> --client-id <gameright-signal client ID>`, which signs in with the `gameright-signal` App and generates Grok Bot's verifier ([signal-surface-auth.md](signal-surface-auth.md)).
+3. The sign-in step for the Grok Bot machine: `gameright signal surface-setup --surface grok-bot --serve-url <url> --client-id <gameright-signal client ID>` writes the surface's configuration and signs in with the `gameright-signal` App. The surface **enrols at its first verified presentation** (GR #2406): the serve records the verifier from the presentation itself — no setup act generates it. The `surface enroll` line stands only as the confirmation form an operator may record after the fact ([signal-surface-auth.md](signal-surface-auth.md)).
 
 The HMAC secret stands apart from surface authentication: it signs the house's outbound POSTs in Grok Bot's own format.
 

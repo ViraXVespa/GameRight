@@ -86,7 +86,14 @@ standing. The queue, not a push, is the standing
 source of work: a delivery is a notice, consumed
 when its listener relays it, and a desk fed only by
 notices idles when the notice runs out — the defect
-this form cures. Movement reports through the
+this form cures. The relay in that sentence is the
+crossing's standing form, not the settled one:
+under the settled delivery form (the Surface
+Adapter piece's direct-address passage, GR #2271)
+the notice carries its sender, stands addressed to
+the enrolled surface or persona, and its reply
+stands as a delivery to the surface that spoke; the
+desk-addressed write retires at the crossing's end. Movement reports through the
 layer: the rows are the record. The feeding driver
 — the machinery that hands a taken item to the
 surface as a prompt its session acts on — is the
