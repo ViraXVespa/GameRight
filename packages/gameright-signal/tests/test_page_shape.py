@@ -364,6 +364,15 @@ class StateGenerationRouteTests(unittest.TestCase):
     on (the export the route stands on)."""
 
     def _serve(self, db):
+        # The read layer's row form imports psycopg
+        # when it runs — an environment without the
+        # postgres extra cannot stand the route at all,
+        # and names that in the suite's standing form.
+        try:
+            import psycopg  # noqa: F401
+        except ImportError:
+            raise unittest.SkipTest(
+                "psycopg is not installed — the postgres extra is the cure")
         serve = object.__new__(publish.DomainServe)
         serve._connect = lambda: db
         return serve
