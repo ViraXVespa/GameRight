@@ -160,6 +160,21 @@ on:
 # settle the question closes the road — the selection
 # derives against the base exactly as before.
 
+# Issue #2425 (issue #2391's slice 4, re-homed): a
+# superseded pull-request head's runs cancel when the
+# newer head's run joins their group — one group per PR,
+# stable across its heads. Only pull_request cancels: the
+# group carries this run's own id for every other event,
+# so a push to main or a dispatch (issue #689's
+# re-trigger) stands in a group of one and can neither
+# cancel nor be cancelled — a landing's full-corpus run
+# is never spent by a later landing, and no pending run
+# of theirs is replaced under the platform's default
+# queue.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
