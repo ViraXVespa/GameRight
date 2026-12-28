@@ -1,0 +1,1 @@
+| shot protocol — subjects: the shot protocol, its probe and generated consumer surface | `packages/gameright-godot-shot/src/gameright/godot_shot/protocol.py`, `protocol_probe.py`, `protocol_shape.py`, `protocolgen.py` |

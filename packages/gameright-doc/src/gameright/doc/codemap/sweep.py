@@ -3,7 +3,7 @@ from collections.abc import Callable
 from pathlib import Path
 from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root, code_roots
 from gameright.core.doclayout import tree_path
-from .loading import _MapUnreadable, _load_rows, _missing_map, _unreadable_map
+from .loading import _MapUnreadable, _RowsRefused, _load_rows, _missing_map, _refused_map, _unreadable_map
 from .patch import _no_rows_refusal
 from .format import _resolve_ticks
 from .cm_rows import find_system, system_choices
@@ -95,6 +95,8 @@ def build_sweep(root: Path, system: str = "") -> Found:
         loaded = _load_rows(root)
     except _MapUnreadable as exc:
         return _unreadable_map(root, "sweep", str(exc))
+    except _RowsRefused as exc:
+        return _refused_map(root, "sweep", str(exc))
     if loaded is None:
         return _missing_map(root, "sweep")
     rows, _text = loaded

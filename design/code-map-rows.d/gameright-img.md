@@ -1,0 +1,1 @@
+| gameright-img — key, remap, matte, compare: the image commands, the imglib library, command definitions, and the img package's test suite | `packages/gameright-img/src/`, `packages/gameright-img/tests/` |

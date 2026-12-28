@@ -1,0 +1,1 @@
+| gameright-look — the look package's shared base: command definitions and its test suite | `packages/gameright-look/src/gameright/look/__init__.py`, `definitions.py`, `packages/gameright-look/tests/` |

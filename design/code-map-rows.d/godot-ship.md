@@ -1,0 +1,1 @@
+| godot ship — targets, export, adopting: the ship group and its engine resolution | `packages/gameright-godot/src/gameright/godot/ship/`, `packages/gameright-godot/src/gameright/godot/shipengine.py` |

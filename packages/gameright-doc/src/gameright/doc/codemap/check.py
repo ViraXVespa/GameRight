@@ -5,7 +5,7 @@ from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root
 from gameright.core.doclayout import tree_path
 from .format import CM_MAP_REL, Row, posix
 from .cm_rows import CM_STATUSES, parse_cm_rows
-from .loading import _MapUnreadable, _coverage, _load_rows, _missing_map, _unreadable_map, map_source_rel
+from .loading import _MapUnreadable, _RowsRefused, _coverage, _load_rows, _missing_map, _refused_map, _unreadable_map, map_source_rel
 from .paths import _parent, listed_file_paths
 from .live import live_code
 
@@ -143,6 +143,8 @@ def build_check(root: Path) -> Found:
         loaded = _load_rows(root)
     except _MapUnreadable as exc:
         return _unreadable_map(root, "check", str(exc))
+    except _RowsRefused as exc:
+        return _refused_map(root, "check", str(exc))
     if loaded is None:
         if (tree_path(root, CM_MAP_REL)).is_file():
             return build_cm_check(root)

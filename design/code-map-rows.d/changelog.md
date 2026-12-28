@@ -1,0 +1,1 @@
+| changelog — changelog: the changelog mechanics, the pending pool, landing assignment | `packages/gameright-core/src/gameright/core/changelog/`, `packages/gameright-core/src/gameright/core/changelogland/`, `packages/gameright-core/src/gameright/core/changelogpool/` |

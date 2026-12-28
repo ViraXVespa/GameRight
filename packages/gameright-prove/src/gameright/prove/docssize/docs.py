@@ -28,6 +28,7 @@ DEFAULT_RULE = {
 # Doc folders whose size is not the sweep's business (demo: SIZE_SKIP).
 DOC_SKIP_PREFIXES = (
     "design/changelog/",
+    "design/code-map-rows.d/",
     "design/refs/",
     "design/tasks/",
     "state/benchmarks/fixtures/",

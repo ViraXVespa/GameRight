@@ -92,7 +92,7 @@ _INDEX_FOLDERS = ("design", "protocol")
 # refs are per-task evidence, changelog notes belong to the
 # changelog scheme — none of them is the folder index's business,
 # so no second exemption list is invented here.
-_INDEX_EXEMPT_BUCKETS = ("changelog", "refs", "tasks")
+_INDEX_EXEMPT_BUCKETS = ("changelog", "code-map-rows.d", "refs", "tasks")
 
 
 # A path named in an index cell: a foldered path to a file, a bare

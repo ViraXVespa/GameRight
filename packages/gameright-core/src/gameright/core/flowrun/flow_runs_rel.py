@@ -4,6 +4,7 @@ import json
 import re
 from pathlib import Path
 from ..found import _clip, _rel, _subset_scan_problem, parse_routes
+from ..found.codemaprows import read_codemap_rows
 from ..doclayout import tree_path
 
 
@@ -55,10 +56,20 @@ def _codemap_areas(root: Path) -> list[str]:
             break
     if path is None:
         return []
-    try:
-        text = path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return []
+    if path == root / "design/code-map-rows.md":
+        # The rows may stand as fragments (GR #2493): the
+        # composed text is the read. This read is best-effort
+        # context, so a refused composition yields no areas,
+        # as an unreadable file does.
+        composed, problem = read_codemap_rows(root)
+        if problem or composed is None:
+            return []
+        text = composed
+    else:
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return []
     areas: list[str] = []
     for raw in text.splitlines():
         line = raw.strip()
