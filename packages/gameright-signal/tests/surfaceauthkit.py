@@ -47,11 +47,14 @@ class MemoryRows:
     def configure(self, key, shape, desk, credential):
         self.rows[key] = {"key": key, "shape": shape, "desk": desk, "credential": credential,
                           "verifier_hash": None, "subject": None, "audience": None, "repos": [],
-                          "enrolled": False}
+                          "enrolled": False, "confirmed_at": None}
 
-    def enroll(self, key, *, verifier_hash=None, subject=None, audience=None, repos=()):
-        self.rows[key].update(verifier_hash=verifier_hash, subject=subject, audience=audience,
-                              repos=list(repos), enrolled=True)
+    def confirm(self, key):
+        row = self.rows.get(key)
+        if not row or not row["enrolled"]:
+            return False
+        row["confirmed_at"] = "recorded"
+        return True
 
     def enroll_first(self, key, *, verifier_hash):
         row = self.rows.get(key)
@@ -83,7 +86,10 @@ def registry(root, *surfaces, desk: str = ""):
     github.tokens["ghu_owner"] = ("Iv1.signal", "owner")
     signed = {}
     for name in surfaces or ("muse",):
-        reg.enroll(name, desk=desk, verifier_hash=cred.verifier_hash(f"v-{name}"))
+        if desk:
+            standing = reg.rows.get(name)
+            reg.rows.configure(name, standing["shape"], desk, standing["credential"])
+        reg.rows.enroll_first(name, verifier_hash=cred.verifier_hash(f"v-{name}"))
         signed[name] = cred.headers({"surface": name}, "ghu_owner", f"v-{name}")
     reg.github = github
     return reg, signed
