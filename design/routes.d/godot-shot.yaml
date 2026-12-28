@@ -11,3 +11,5 @@ jobs:
   gaps: docs/godot-shot/shot-group.md
   movies: docs/godot-shot/shot-group.md
   review: docs/godot-shot/shot-group.md
+  shot-group-batch-two: docs/godot-shot/shot-group-batch-two.md
+  shot-group-declarations: docs/godot-shot/shot-group-declarations.md

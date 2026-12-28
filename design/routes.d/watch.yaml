@@ -1,0 +1,18 @@
+file: docs/watch.md
+read_when: waiting on pull requests — the PR watcher's events, verdicts and landing queue
+systems: [watch]
+jobs:
+  shape: docs/watch/the-shape.md
+  emits: docs/watch/what-it-emits.md
+  green-unmergeable: docs/watch/green-unmergeable.md
+  red-generated-stale: docs/watch/red-generated-stale.md
+  waiting-conflicted: docs/watch/waiting-conflicted.md
+  red-staleness-alone: docs/watch/red-staleness-alone.md
+  landing-queue: docs/watch/landing-queue.md
+  entry-label-stale: docs/watch/entry-label-stale.md
+  flags: docs/watch/flags.md
+  setup: docs/watch/setup.md
+  fallback-reconcile: docs/watch/fallback-reconcile.md
+  debugging-a-delivery: docs/watch/debugging-a-delivery.md
+  honest-boundary: docs/watch/the-honest-boundary.md
+  actions-form: docs/watch/the-actions-form.md
