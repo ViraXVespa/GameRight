@@ -1,0 +1,31 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/changelog/entry_mode.py"
+  },
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/changelog/entry_mode.py",
+    "bytes": 11858,
+    "raises": [
+      {
+        "from": 10589,
+        "to": 10723,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      },
+      {
+        "from": 10723,
+        "to": 11331,
+        "reason": "the weekly changelog judge gains the landing-head assignment shape in entry_mode: the landing-head call beside the standing form refusal (GR #2306)",
+        "issue": "#2306"
+      },
+      {
+        "from": 11331,
+        "to": 11858,
+        "reason": "Banked in the change that meets it (the Bot landing batch, GR #2271), per design/prove-baselines-and-sizes.md: the file-cap growth of the landings since the last bank - GR #2361 slices 1-2 (domainpool, worktreepool ops, migrations), GR #1579 slices (movement and the verification build-out), GR #2203 (ciprove), GR #2420 and the signal build-out's suite growth between - standing unbanked on main and charged to the first enforcing-surface change that met it.",
+        "issue": "#2271"
+      }
+    ]
+  }
+}
