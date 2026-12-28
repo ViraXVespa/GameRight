@@ -6,7 +6,7 @@
   },
   "entry": {
     "component": "signal",
-    "bytes": 3819748,
+    "bytes": 3901131,
     "raises": [
       {
         "from": 3028180,
@@ -53,6 +53,12 @@
       {
         "from": 3773173,
         "to": 3819748,
+        "reason": "GR #2422 slice B: the new gist module and the receive definition's growth are this change's own debt",
+        "issue": "#2422"
+      },
+      {
+        "from": 3819748,
+        "to": 3901131,
         "reason": "GR #2422 slice B: the new gist module and the receive definition's growth are this change's own debt",
         "issue": "#2422"
       }

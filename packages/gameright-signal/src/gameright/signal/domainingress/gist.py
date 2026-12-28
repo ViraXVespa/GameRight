@@ -246,8 +246,14 @@ def _load_model_runner(model_ref: str):
     all, and a machine that names a model it cannot
     load hears the failure at the receive that
     engaged it, not at import."""
-    import torch
-    from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+    try:
+        import torch
+        from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+    except ImportError as exc:
+        raise RuntimeError(
+            "the model stack is not installed on this machine: "
+            "the model gist needs the gameright-signal[gist] "
+            "extra (torch and transformers)") from exc
 
     torch.set_num_threads(MODEL_THREADS)
     tokenizer = AutoTokenizer.from_pretrained(model_ref)
