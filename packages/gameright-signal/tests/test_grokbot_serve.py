@@ -22,6 +22,9 @@ class _MemCursor:
     def fetchall(self):
         return list(self._rows)
 
+    def fetchone(self):
+        return self._rows[0] if self._rows else None
+
 
 class _MemDomainDB:
     """In-memory fake Postgres connection exercising DomainSurfaceSink & deliveries."""
@@ -50,10 +53,17 @@ class _MemDomainDB:
                 row["alive"] = bool(alive)
                 row["last_seen"] = ts
             return _MemCursor(rowcount=1)
-        if s.startswith("SELECT id, desk, sender, kind, summary, refs, created_at FROM deliveries"):
+        if s.startswith("SELECT desk FROM surfaces WHERE key"):
+            # The pending read's address resolution
+            # (GR #2271, slice 2): no surfaces row stands
+            # in this double, so an argument stands as no
+            # key and reads as a desk name, as it did
+            # before the address stood.
+            return _MemCursor(rows=[])
+        if s.startswith("SELECT id, desk, sender, addressee, kind, summary, refs, created_at FROM deliveries"):
             desk = params[0] if params else None
             rows = [
-                (d["id"], d["desk"], d.get("sender"), d["kind"], d["summary"], d["refs"], d["created_at"])
+                (d["id"], d["desk"], d.get("sender"), d.get("addressee"), d["kind"], d["summary"], d["refs"], d["created_at"])
                 for d in self.deliveries
                 if d["delivered_at"] is None and (desk is None or d["desk"] == desk)
             ]

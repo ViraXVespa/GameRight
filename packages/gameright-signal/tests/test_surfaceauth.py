@@ -20,7 +20,7 @@ from gameright.core import surfacecredential as cred
 from gameright.signal.commands import publish_cmd, surface_cmd, surface_setup_cmd
 from gameright.signal.grokbotdriver import normalize_observation
 from gameright.signal.publish import make_domain_handler
-from gameright.signal.domainschema.tables_surfaces import SURFACE_ROWS
+from gameright.signal.domainschema.tables_surfaces import PERSONA_ROWS, SURFACE_ROWS
 from gameright.signal.surfaceadapter import adapter_for
 from gameright.signal.surfaceauth import SurfaceRegistry, oidc
 from gameright.signal.surfaceauth import setup as surfacesetup
@@ -347,6 +347,80 @@ class HostEnrollReformTests(_Tmp):
         self.assertIsNone(self.rows.get("grok-bot")["confirmed_at"])
 
 
+class PersonaDeclarationTests(_Tmp):
+    """Personas in a persona shape (GR #2271, slice 2): a
+    persona is declared on its host through the standing
+    enroll act, holds no credential of its own, and its
+    enrolment completes at its host surface's verified
+    presentation — the host's revocation unenroling it
+    with the host's own binding."""
+
+    def setUp(self):
+        super().setUp()
+        self.github = FakeGitHub()
+        save_app(self.root, "Iv1.signal", "secret-Iv1.signal", "Owner")
+        self.rows = MemoryRows()
+        self.reg = SurfaceRegistry(self.rows, app_path(self.root), opener=self.github)
+        self.github.tokens["ghu_owner"] = ("Iv1.signal", "owner")
+
+    def _declare(self, key="graphpaw"):
+        return self.reg.enroll(
+            key, shape="persona", desk="Refactorer", host="grok-bot")
+
+    def test_a_persona_declares_on_its_host(self):
+        row = self._declare()
+        self.assertEqual(row["shape"], "persona")
+        self.assertEqual(row["host"], "grok-bot")
+        self.assertEqual(row["desk"], "Refactorer")
+        # The credential defaults to the host's method —
+        # the presentation form that will enrol it.
+        self.assertEqual(row["credential"], "github-device")
+        self.assertFalse(row["enrolled"])
+
+    def test_the_hosts_presentation_enrols_its_personas(self):
+        self._declare()
+        self.assertIsNotNone(self.reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
+        self.assertTrue(self.rows.get("graphpaw")["enrolled"])
+        # And from that presentation on, the persona's
+        # stamp stands under the registry's own read.
+        self.assertTrue(self.rows.get("grok-bot")["enrolled"])
+
+    def test_a_persona_declared_after_enrols_at_the_next_presentation(self):
+        self.assertIsNotNone(self.reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
+        self._declare()
+        self.assertFalse(self.rows.get("graphpaw")["enrolled"])
+        self.assertIsNotNone(self.reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
+        self.assertTrue(self.rows.get("graphpaw")["enrolled"])
+
+    def test_the_hosts_revocation_unenrols_its_personas(self):
+        self._declare()
+        self.assertIsNotNone(self.reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
+        self.assertTrue(self.rows.get("graphpaw")["enrolled"])
+        self.assertTrue(self.reg.revoke("grok-bot"))
+        self.assertFalse(self.rows.get("graphpaw")["enrolled"])
+        # The persona row itself stands, declared.
+        self.assertEqual(self.rows.get("graphpaw")["shape"], "persona")
+
+    def test_a_persona_whose_host_stands_nowhere_is_refused(self):
+        with self.assertRaises(ValueError):
+            self.reg.enroll("stray", shape="persona", desk="Refactorer",
+                            host="no-such-surface")
+        self.assertIsNone(self.rows.get("stray"))
+
+    def test_a_personas_host_is_never_another_persona(self):
+        self._declare("refactorer")
+        with self.assertRaises(ValueError):
+            self.reg.enroll("nested", shape="persona", desk="Refactorer",
+                            host="refactorer")
+        self.assertIsNone(self.rows.get("nested"))
+
+    def test_a_host_named_on_a_surface_shape_is_refused(self):
+        with self.assertRaises(ValueError):
+            self.reg.enroll("fresh", shape="local", desk="Fresh",
+                            host="grok-bot")
+        self.assertIsNone(self.rows.get("fresh"))
+
+
 class OidcTests(_Tmp):
     def setUp(self):
         super().setUp()
@@ -478,7 +552,8 @@ class LayerRowsTests(unittest.TestCase):
                 with psycopg.connect(scratch) as db:
                     domainschema.apply_schema(db)
                 rows = SurfaceRows(lambda: psycopg.connect(scratch))
-                self.assertEqual({r["key"] for r in rows.all()}, {k for k, *_ in SURFACE_ROWS})
+                self.assertEqual({r["key"] for r in rows.all()},
+                                 {k for k, *_ in SURFACE_ROWS} | {k for k, *_ in PERSONA_ROWS})
                 self.assertTrue(rows.enroll_first("muse", verifier_hash=cred.verifier_hash("v")))
                 self.assertTrue(rows.get("muse")["enrolled"])
                 self.assertTrue(rows.confirm("muse"))
