@@ -10,6 +10,10 @@ Inside a settled design an agent decides freely; anything unsettled is asked fir
 
 Work in the {{owner}}-opened worktree, never on `main`, and never force-push. Platform permissions and secret protections always apply.
 
+## Acts on {{owner}}'s machine
+
+A runner or job on {{owner}}'s machine executes in her session, at her privilege. **No admin-context act on her machine without her knowing first.** Routine work that needs admin at all is a configuration defect: name it as one, never take it as a route (her caution, 2026-12-27).
+
 ## Start or resume
 
 1. If the first message says a gather already refined the packet, do not run `gameright slice start`. First turn: read the named task file whole (when named) and run `gameright slice expand --all` (do not page it or file-read `session-context.md`).

@@ -41,3 +41,38 @@ reports = ["packages/*/tests/*"]
 # she banned it. The working reason stands as the class's
 # reason, for whoever finds the list.
 reason = "the house's banned accounting word (the Author's ruling of 2026-12-15) — say named, stated, or recorded instead."
+
+# The second class: the agent's flagged buzzword for
+# work that was in fact pinned down (the Author's
+# ruling of 2026-12-27 — the plain forms are pinned
+# down, worked out, named). The word stands in the
+# tree as the watch/triage machinery's own term of
+# art — a module carries it as its name — so that
+# machinery's ground (its modules and tests, its
+# manuals and defining design pieces, the records
+# and specimens that quote it) stands as this class's
+# reports terrain: censused and printed under
+# GR #2305, never failed here, its disposition a
+# separate question. Every other surface is judged.
+[[class]]
+name = "the flagged buzzword"
+needles = [["speci", "ated"], ["speci", "ation"], ["speci", "ates"]]
+replacements = ["pinned down", "worked out", "named"]
+reports = [
+  "packages/*/src/*watch*",
+  "packages/*/src/*triag*",
+  "packages/gameright-prove/src/gameright/prove/prove/about.py",
+  "packages/gameright-signal/src/gameright/signal/domainconsume/course.py",
+  "packages/gameright-core/src/gameright/core/data/skills/resolve-dupes.md",
+  "packages/*/tests/*",
+  "packages/gameright-core/shard-weights.json",
+  "design/prove*",
+  "design/code-map-rows.md",
+  "docs/prove/*",
+  "docs/watch/*",
+  "docs/skills/triaging-prove-failures.md",
+  "state/current-state.md",
+  "state/prove-firing-record.md",
+  "tools/showcase/framing/*",
+]
+reason = "the agent's flagged buzzword (the Author's ruling of 2026-12-27) — say pinned down, worked out, or named instead."

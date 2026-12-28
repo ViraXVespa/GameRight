@@ -40,7 +40,16 @@ Read when: signal — The pieces: the flag stop, the GPU lane's account and the 
   stale, its silence being the named state rather than an
   absence. The state closes on the clearance, on the
   worker's finish or departure, or on a fresh start (the
-  resumption a re-seating's start itself proves). On the
+  resumption a re-seating's start itself proves). The
+  clearance is answered by succession, not revival: a
+  seat that stops on a flag closes its turn in the act,
+  so no revival into its conversation stands to be
+  attempted — a new agent starts with the stopped seat's
+  reads carried forward whole and the clearance in its
+  brief, the succession and its ground stated on the
+  card (the Author's ruling, 2026-12-27). Revival-first
+  stands for the other stop species, where a seat can
+  stand stopped with its turn open. On the
   page the stopped seat stands dimmed under its own mark,
   and its card names the stop in words. This build is the
   signal family's half — the vocabulary, the projection's

@@ -107,6 +107,17 @@ dramatic one that costs nothing while it stands. Collapsing
 the two into one label loses exactly the information the
 weighing runs on.
 
+Two classes stand filed `priority:high` as classes, on
+the class's own evidence rather than a per-filing
+weighing: **work-efficiency defects** — defects in how
+the work itself moves (a hand standing in a mechanical
+path, a wait with no derivation behind it, proof bought
+twice) — and **lost signal** — a stop, a movement, or a
+state the chain should carry and does not, whose
+standing signature is that it surfaces by a human
+asking, not by the record. The class carries the
+priority; the filing states its specimen.
+
 The execution order is a third thing again: it derives
 from staging the work around its bottlenecks, informed by
 both severity and priority and identical to neither. A
