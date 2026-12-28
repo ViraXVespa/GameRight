@@ -47,6 +47,26 @@ job = "generated"
 action = "removed"
 reason = "the generated-surfaces read is the seat's local gate before the push and the landing course's reconcile act, not a PR gate (issue #1966); the job comes out."
 
+[[deviation]]
+job = "changes"
+action = "removed"
+reason = "the classify job stands merged with the roadmap and code-map jobs in the checks job (issue #2391, the concurrency course's cheap merge): one checkout at the classify derivation's full depth and one install, the classify step and its tests output carried in the merged job's form, so the three cheap checks occupy one runner slot."
+
+[[deviation]]
+job = "roadmap"
+action = "removed"
+reason = "the roadmap job stands merged into the checks job (issue #2391): its check runs as the merged job's roadmap step, serial on the one runner, so the three cheap checks occupy one runner slot."
+
+[[deviation]]
+job = "code-map"
+action = "removed"
+reason = "the code-map job stands merged into the checks job (issue #2391): its check runs as the merged job's code-map step, serial on the one runner, so the three cheap checks occupy one runner slot."
+
+[[deviation]]
+job = "checks"
+action = "added"
+reason = "the merged cheap job (issue #2391): gameright.yml's classify, roadmap and code-map jobs stand as one job — steps in one job being the platform's only slot-reducing form — carrying the classify derivation's output and the two document checks on one runner."
+
 [[remainder]]
 file = ".github/workflows/ci.yml"
 kind = "hand-owned checks"
