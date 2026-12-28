@@ -53,8 +53,8 @@ environment's `gameright` binary instead. Whichever install
 the PATH resolves to is the one that serves.
 
 The host-neutral entry and the check that it answered are
-[mcp.md](../mcp.md). Grok Build's project file is
-[grok-build.md](../../protocol/grok-build.md). A server that must be this
+[mcp.md](../mcp.md). Grok CLI's project file is
+[grok-cli.md](../../protocol/grok-cli.md). A server that must be this
 checkout, not the published package, is
 [mcp-checkout.md](../mcp-checkout.md).
 

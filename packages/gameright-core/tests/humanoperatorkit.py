@@ -28,7 +28,7 @@ boot:
         - the same-system work the task names
       ask:
         - a design decision
-    grok-build:
+    grok-cli:
       route: local
 """
 
@@ -38,7 +38,7 @@ boot:
   routes:
     local:
   profiles:
-    grok-build:
+    grok-cli:
       route: local
 """
 

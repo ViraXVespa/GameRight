@@ -77,13 +77,13 @@ class LayDownTests(unittest.TestCase):
         self.assertEqual(drift.status, "INFO", drift.lines)
 
     def test_deleted_placement_is_missing_to_the_drift_check(self):
-        build_starter(self.root, agents=["grok-build"])
+        build_starter(self.root, agents=["grok-cli"])
         (self.root / ".grok/skills/resolve-dupes/SKILL.md").unlink()
         found = check_route_drift(self.root)
         self.assertEqual(found.status, "FAIL", found.lines)
         self.assertEqual(found.fields["missing"], 1)
         self.assertIn(
-            "the grok-build profile's placed skill resolve-dupes",
+            "the grok-cli profile's placed skill resolve-dupes",
             "\n".join(found.lines),
         )
 
