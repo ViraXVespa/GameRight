@@ -44,9 +44,10 @@ What this golden set can and cannot prove (F-091):
         golden compares an alpha or a colour against a value known
         independently of the keyer.
 
-The constructed-truth file test_groundtruth.py was cut under
-#2028. It had no true catch, and this file already invokes
-imglib.matte.key, so it was not the sole proof of that callable.
+test_groundtruth.py is the independent check: a scene composited
+from known colours at known alphas over a known plate, so the
+correct keying is known by construction, before the keyer runs.
+What it can and cannot prove is recorded in its own docstring.
 """
 from __future__ import annotations
 

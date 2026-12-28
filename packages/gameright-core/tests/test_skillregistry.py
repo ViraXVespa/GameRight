@@ -9,9 +9,9 @@ stated into exactly one accounting class from the
 tree's own declarations, and every standing version pin
 resolved against the store's declared versions, with
 the coverage printed as a census. The fixture classes
-prove the failure modes on synthetic stores. The companion
-live run (``test_skillregistry_live``) was cut under #2028:
-no true catch, and a kept family already invokes the same calls.
+prove the failure modes on synthetic stores; the live
+run stands in the companion suite,
+``test_skillregistry_live``.
 """
 import sys
 import unittest
