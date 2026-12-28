@@ -49,6 +49,23 @@ class RouteEventTests(unittest.TestCase):
         self.assertEqual(self.writer.calls,
                          [("resource_transition", "gpu", "failed")])
 
+    def test_gpu_flat_event_without_a_job_lands_on_the_resource_queue(self):
+        # GR #2470's crossing form: a job-less GPU event in
+        # the flat shape the adapter published before it
+        # carried the job still lands — the serve composes
+        # the job from the event's own worker and flat refs,
+        # so its row stands worker-keyed in its true chain.
+        event = {
+            "type": "gpu.job_finished", "worker": "dd-seat",
+            "occurred_at": 1_700_000_000.0,
+            "refs": {"job_id": "job-1", "job_class": "unclassified"},
+        }
+        writes, unmapped = self.serve.route_event(event)
+        self.assertEqual(writes, ["resource.stubbed"])
+        self.assertEqual(unmapped, [])
+        self.assertEqual(self.writer.calls,
+                         [("resource_transition", "gpu", "finished")])
+
     def test_heavy_job_movements_land_on_the_heavy_cpu_queue(self):
         event = {
             "type": "heavy.job_started",
