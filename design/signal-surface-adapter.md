@@ -46,7 +46,12 @@ The surface's side of its adapter is shaped by where
 the surface lives: a local surface reads its own
 machine's store directly; a cloud surface has no local
 store to read, and its records move by the remote form
-— signed egress and the serve's observation route. A
+— signed egress and the serve's observation route. **No
+direct database access stands in a cloud surface's
+form**: the cloud surface reaches the layer through
+the serve's routes and the relay, never through the
+layer's own DSN — database credentials in a cloud
+surface's vault are not its design. A
 difference on the surface's side is its design working,
 not a second dialect of the layer's side. The local
 form stands in the Surface Monitor piece; the cloud
@@ -113,7 +118,24 @@ through the support configuration above: the local
 surface desking for it listens in its stead and
 appends its pending deliveries to the inbox it
 watches, so the wake reaches it in the inbox form
-rather than by a connection it cannot hold. A
+rather than by a connection it cannot hold. **Bot's
+wake is the relay/webhook leg**: the house-side relay
+LISTENs on `gameright_presentation` and POSTs signed
+payloads to the desk's webhook routine URL (the Grok
+Bot driver piece) — the layer's own wake reaching the
+cloud surface through the relay, no poll standing in
+its place. The inbox form above is the form for the
+support configuration it stands in — a local surface
+desking for a surface that can read a store on a
+machine they share, Grok CLI's standing machinery its
+first instance — and the generated wake hook's poll of
+`GET /deliveries` (the signal code's per-desk generated
+script, acking the rows it carries in the same poll) is
+the platform-hook form: the hook runtime's cadence is
+that platform's only clock, standing for a desk whose
+platform gives it a hook runtime and no routine the
+relay can POST to. Neither is Bot's wake, and neither
+stands as an unnamed alternative to it. A
 surface's platform idiom — polling an endpoint,
 watching a file on a timer — is never the wake form
 where the layer's own wake stands; where a surface's

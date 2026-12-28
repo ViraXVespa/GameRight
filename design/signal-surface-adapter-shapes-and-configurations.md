@@ -17,7 +17,12 @@ remote form, its receiving stands in the support
 configuration below or in deliveries it reads while
 running, and its wake is its platform's subscriptions
 standing as the cloud form of the listener
-configuration. **Chat-only:** the surface cannot write
+configuration. No direct database access stands in
+this shape's form, stated as an exclusion: the surface
+reaches the layer through the serve's routes and the
+relay, never through the layer's own DSN — credentials
+for the layer's database in a cloud surface's vault
+are not its design. **Chat-only:** the surface cannot write
 the repository at all; its work moves by the Author's
 hand. Each shape's ingress, egress, wake, and
 identity forms stand in its protocol path
@@ -71,6 +76,24 @@ as a routing entry. A surface added in this
 configuration is supported in the same standing as
 any other: its drivers registered, its desk identity
 on the layer, its work handed through the inbox.
+
+**The drive's standing arrangement (GR #2271).**
+Grok Bot's personas stand as desk-shaped identities
+on its side, and the drive addresses its deliveries
+to the relay desk — **Refactorer** — the personas
+riding the delivery's summary and refs, Bot's egress
+reading the relay desk's rows and POSTing them to
+the desk's webhook routine. That is the standing
+arrangement, proved across the drive's actuations,
+and it stands until the direct-address build
+(GR #2271's course; the Surface Adapter piece's
+direct-address passage) replaces it: the two
+statements read as one design at two times — this
+arrangement the crossing's form, direct address its
+settled successor — not as a contradiction. A surface
+listening for deliveries under its own desk identity
+alone hears nothing of the drive; the relay desk is
+the address the drive stands on.
 
 **A desk's work stands as a pull-queue (GR #2304).**
 A desk's triaged feed stands in the layer as
