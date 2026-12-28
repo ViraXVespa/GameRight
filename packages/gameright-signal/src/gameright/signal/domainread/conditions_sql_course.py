@@ -1,4 +1,6 @@
 from __future__ import annotations
+from datetime import timedelta
+from .conditions_declare import FIRED, PICTURED, Branch
 
 
 # The open-course-silence branches (GR #2182): silence
@@ -162,3 +164,19 @@ FROM desk_queue q
 WHERE q.state = 'taken'
   AND q.taken_at
       < clock_timestamp() - interval '1 hour'"""
+
+
+#: This module's declarations (GR #2356): each
+#: branch's kind and posture, stated once here;
+#: the composition in conditions_sql discovers
+#: them, and the reconciler's firing and
+#: escalation sets compose from them — the
+#: silence's escalation lead-in is the hour its
+#: since already waits (GR #2254); the stranded
+#: take stands pictured, outside the firing, as
+#: its branch's own comment states.
+BRANCHES = (
+    Branch("open-course-silence", _COURSE_SILENCE_BRANCH,
+           FIRED, escalate_lead=timedelta(hours=1)),
+    Branch("stranded-take", _TAKE_SILENCE_BRANCH, PICTURED),
+)
