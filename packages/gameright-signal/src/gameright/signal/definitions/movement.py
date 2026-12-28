@@ -29,7 +29,7 @@ def _register_2(registry: Registry) -> None:
             Arg("finished-at", type="float", help="The finish's epoch moment (finished only; default: now)."),
             Arg("file", help="The emissions file to append to."),
             Arg("deployment", help="Deployment directory (the emissions file is its emissions.jsonl)."),
-            Arg("course", help="The dispatch's course (started only, issue #2246): the course's tree stands ready in the act — a prepared tree taken from the worktree pool and bound to the course (branch seat/<course>, tree worktrees/<repo>/<course>), or born at the dispatch where the pool stands empty — and the queue row records the take. A dispatch that names no course emits exactly as before."),
+            Arg("course", help="The dispatch's course (started only, issue #2246): the course's tree stands ready in the act — a prepared tree taken from the worktree pool and bound to the course in its slot (branch seat/<course>; the take names the slot, the seat's storage home), or born at the dispatch where the pool stands empty — and the queue row records the take. A dispatch that names no course emits exactly as before."),
             Arg("repo", help="The repo the course serves (started with --course; default: the repo the issue ref carries)."),
             Arg("root", help="The tree whose carried map (design/routes.yaml) the stated door resolves against (default: the nearest tree carrying the map over the working directory)."),
         ), access="write", posture=stand_down(
@@ -50,16 +50,17 @@ def _register_2(registry: Registry) -> None:
     ))
     registry.register(_cmd(
         "worktrees",
-        "The worktree assignment pool's fill (issues #1731, #1958): prepared worktrees standing in the domain layer's worktree_queue for the assignment draw to take — prepare a repo's pool to its configured size, release a taken tree by the reset act, run one cycle (reap the takes whose Job stands finished, stand the pool back up), or list the queue's standing rows, never git's registry. The assignment itself is the draw's act (the assignment act, issue #1766), not this command's.",
+        "The worktree assignment pool's fill (issues #1731, #1958): prepared worktrees standing in the domain layer's worktree_queue for the assignment draw to take — prepare a repo's slots to their configured arrangement (the slot form, issue #2361: a standing dir per seat, holding its tree, its install, and its scratch, the scratch cleaned in place by the fill's acts), release a taken tree by the reset act, run one cycle (reap the takes whose Job stands finished, stand the pool back up), or list the queue's standing rows, never git's registry. The assignment itself is the draw's act (the assignment act, issue #1766), not this command's.",
         "worktrees_cmd",
         args=(
             Arg("action", kind="positional", default="list", help="The act: prepare | release | cycle | list (default list)."),
             Arg("repo", help="The repo whose pool the act serves, in the domain's full name (owner/name; every act but list names one)."),
             Arg("worker", help="The worker whose taken tree a release returns (release; the path names it instead when the worker is unnamed)."),
             Arg("path", help="The tree a release returns (release)."),
-            Arg("config", help="Pool config file (JSON: repos -> clone, pool_root, size). Without one, the standing shape: every repo cloned at the workspace root pools under worktrees/<repo>."),
+            Arg("config", help="Pool config file (JSON: repos -> clone, pool_root, size, seats). Without one, the standing shape: every repo cloned at the workspace root pools under worktrees/<repo>."),
             Arg("workspace", help="Workspace root the default config shape reads (default ~/workspace)."),
             Arg("size", type="int", help="The named repo's standing pool size, overriding the config for this act."),
+            Arg("seats", type="int", help="The named repo's seat arrangement — the slot count the fill stands (issue #2361), overriding the config for this act."),
             Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
             Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
         ), access=lambda a: value(a, "action") != "list", posture=stand_down(

@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal import domainassign, domainpool, domainschema  # noqa: E402
 from gameright.signal.worktreepool import (  # noqa: E402
-    PoolConfig, PoolRefusal, RepoPool,
+    PoolChange, PoolConfig, PoolRefusal, RepoPool,
 )
 
 DSN_ENV = "GAMERIGHT_TEST_POSTGRES_DSN"
@@ -220,6 +220,55 @@ class DomainPoolPrepareDrawTests(DomainPoolWorld):
         # bridge's insert no-ops where a prepped row stands.
         self.pool.prepare(REPO, self.now + 1)
         self.assertEqual(len(self._queue_rows()), 2)
+
+    def test_prepare_stands_slots_with_their_storage(self):
+        # The slot form (GR #2361): the fill's standing
+        # dirs are slots — each holding its tree, its
+        # install dir, and its scratch dir — and a free
+        # slot's scratch is cleaned in place by the
+        # fill's own acts, the dir itself standing.
+        self.pool.prepare(REPO, self.now)
+        standing = self.pool.state(REPO)
+        self.assertEqual(
+            [r["name"] for r in standing], ["slot-1", "slot-2"])
+        for n in (1, 2):
+            slot = self.pool_root / f"slot-{n}"
+            self.assertEqual(
+                standing[n - 1]["path"], str(slot / "tree"))
+            self.assertTrue((slot / "venv").is_dir())
+            self.assertTrue((slot / "scratch").is_dir())
+        scratch = self.pool_root / "slot-1" / "scratch"
+        (scratch / "leftover.txt").write_text("a prior act's\n")
+        (scratch / "deep").mkdir()
+        (scratch / "deep" / "x.bin").write_text("waste\n")
+        self.pool.prepare(REPO, self.now + 1)
+        self.assertTrue(scratch.is_dir())
+        self.assertEqual(list(scratch.iterdir()), [])
+
+    def test_prepare_adopts_a_legacy_pool_tree_into_a_slot(self):
+        # The crossing: a tree standing in the pre-slot
+        # form (a pool-<n> tree, its prepped row standing)
+        # is adopted into a free slot by the fill's own
+        # move act — the old row struck, the slot's row
+        # standing, the tree verified in the slot.
+        legacy = self.pool_root / "pool-1"
+        _git("worktree", "add", "--detach", str(legacy),
+             "origin/main", cwd=self.clone)
+        self.pool.writer.worktree_movement(PoolChange(
+            action="prepared", repo=REPO, path=str(legacy),
+            base="specimen", at=self.now))
+        acts = self.pool.prepare(REPO, self.now + 1)
+        adopted = [a for a in acts if a["action"] == "adopted"]
+        self.assertEqual(len(adopted), 1)
+        self.assertEqual(adopted[0]["from"], str(legacy))
+        self.assertFalse(legacy.exists())
+        slot_tree = self.pool_root / "slot-1" / "tree"
+        self.assertEqual(adopted[0]["path"], str(slot_tree))
+        out = _git("status", "--porcelain", cwd=slot_tree)
+        self.assertEqual(out.stdout.strip(), "")
+        rows = {(r[1], r[2]) for r in self._queue_rows()}
+        self.assertIn((str(slot_tree), "prepped"), rows)
+        self.assertIn((str(legacy), "spent"), rows)
 
     def test_the_draw_takes_a_row_the_fill_prepared(self):
         seat, _repo, _issue = self._seat_world()
