@@ -331,6 +331,20 @@ weekly derivation and the assignment stands at the merge, where
 no landing can slip between it and the merge. The change check
 judges a weekly entry's form only, never its number; the merge
 act performs the assignment and only the assignment.
+The one head where the check does judge a weekly number is the
+**landing head** (GR #2306): a head containing the base ref's
+tip, where the merge act has already performed the assignment
+on the head's own tree — the form a work change merged up to
+its base and landed in its own course takes. There the carried
+label is judged by recomputation, the pool assignment's own
+standard: the landing planner re-run over the base chain must
+produce exactly that label for the entry, its prose and bump
+the working entry's own. A label the base chain's movement has
+overtaken is refused with the expected assignment named — the
+cure is the entry returned to its working name and the act
+re-run on the landing head's tree. On every other head a
+carried number keeps the standing refusal: an allocation made
+in-branch against a moving base.
 An entry that reaches the merged pool still versionless was
 merged without its landing step; the release machinery names it
 rather than releasing it under no number. Such a pool is numbered

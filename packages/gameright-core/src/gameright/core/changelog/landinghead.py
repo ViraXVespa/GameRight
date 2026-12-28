@@ -1,0 +1,101 @@
+from __future__ import annotations
+from dataclasses import replace
+from ..changelogpool import Entry
+from .changeset import ChangeSet
+
+
+def _working_form(entry: Entry) -> Entry:
+    """An entry as it rode in its change before any assignment:
+    the versionless working name over the entry's own parse —
+    the rename to its label is the only delta the assignment
+    ever makes, so the recomputation plans over this form and
+    the entry's prose and bump are the working entry's own,
+    byte-identical by construction."""
+    if entry.unlabelled:
+        return entry
+    return replace(entry, name=f"next-{entry.slug}.md", label=None)
+
+
+def _landing_head_problems(
+    cs: ChangeSet, entry: Entry
+) -> list[str] | None:
+    """Judge one carried weekly label at the change's landing
+    head (GR #2306), or None to stand down.
+
+    The landing head is the one head whose carried number is
+    the machinery's own output rather than an allocation made
+    in-branch: the head contains the base ref's tip (the
+    gather's ``head_contains_base``), the base chain it stands
+    on is the chain the check reads, and the assignment was
+    performed on the head's own tree by the merge act
+    (``doc changelog land --merged`` on the landing head's
+    tree, which reads the tree itself and checks no branch) —
+    the form a work change merged up to its base and landed in
+    its own course takes (DD #3015). The verdict is the pool
+    assignment's own standard, a recomputation: the landing
+    planner (``plan_landing``, the merge act's own derivation)
+    re-runs over the base chain as gathered, with every subject
+    the act would number on that tree — the base pool's standing
+    working entries and the change's own added entries, each in
+    its working form, in filename order — and the step it
+    computes for this entry is the assignment the entry must
+    carry. The step naming the entry's carried name exactly
+    judges the label lawful, and nothing stands on the verdict
+    for it, as nothing stands for a conforming working entry.
+
+    A step naming any other name is a label the base chain's
+    movement has overtaken — a landing that slipped in between
+    took the count before the head was merged up over it — or
+    a number set by hand at the serializing point: refused
+    with the expected assignment named, the refusal carrying
+    the cure (the working name restored, the act re-run on the
+    landing head's tree). A planner problem naming this entry
+    (its assignment name already pending at the base) is the
+    verdict's own and stands in the planner's words. The shape
+    stands down — None, and the standing form refusal speaks —
+    when the epoch was not gathered (the gather's own epoch
+    problem names the broken declaration) or the planner
+    computes no step and names no problem for the entry, a
+    state the planner's weekly path does not produce.
+    """
+    if cs.epoch is None:
+        return None
+    from ..changelogland import plan_landing
+
+    own = _working_form(entry)
+    subjects = [e for e in cs.base_pending if e.unlabelled]
+    subjects += [
+        _working_form(e)
+        for e in cs.touched
+        if e.name in cs.added_names
+    ]
+    subjects.sort(key=lambda e: e.name)
+    plan = plan_landing(
+        cs.base, cs.base_pending, subjects, mode="weekly",
+        epoch=cs.epoch, today=cs.today,
+    )
+    problems = [
+        p for p in plan.problems if p.startswith(f"{own.name}:")
+    ]
+    step = next(
+        (s for s in plan.steps if s.old_name == own.name), None
+    )
+    if step is None:
+        return problems if problems else None
+    if step.new_name == entry.name:
+        return []
+    return problems + [
+        f"{entry.name}: this change stands at its landing head "
+        f"— its head contains the base ref's tip — so the count "
+        f"it carries is judged by recomputation over the base "
+        f"chain, and the landing planner over that chain assigns "
+        f"{step.new_name}: the carried label is not the "
+        "machinery's over the standing base (a landing that "
+        "slipped in between took the count, or the number was "
+        f"set by hand). Return the entry to its working name "
+        f"next-{entry.slug}.md and re-run the landing act "
+        "(doc changelog land --merged) on the landing head's "
+        "tree: the assignment is the machinery's output, "
+        "verified here by recomputation, never a hand-carried "
+        "number"
+    ]

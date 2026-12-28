@@ -136,6 +136,22 @@ def _require_base_ref(root: Path, base_ref: str) -> None:
         )
 
 
+def _base_is_ancestor(root: Path, base_ref: str) -> bool:
+    """Whether the base ref's tip stands in HEAD's own history:
+    the landing head's mark (GR #2306). When it stands, the
+    merge-base of the range the check judges is the base tip
+    itself, so the base chain the gather reads is the chain the
+    head stands on and no landing can slip between the read and
+    the head. The is-ancestor exit code is the answer (0 yes,
+    1 no); an unreadable ref or head reads as no — the shape
+    stands down and the standing refusals speak for the set."""
+    code, _out, _err = _git(
+        root, "merge-base", "--is-ancestor", base_ref, "HEAD",
+        timeout=30,
+    )
+    return code == 0
+
+
 def _base_pool(
     root: Path, base_ref: str
 ) -> tuple[set[str], list[Entry], str, list[str]]:
