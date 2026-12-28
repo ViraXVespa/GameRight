@@ -27,7 +27,7 @@ boot:
       execution: none
       persistence: session
   profiles:
-    grok-build:
+    grok-cli:
       route: local
     tablet-reviewer:
       route: review-tablet
@@ -129,8 +129,8 @@ class DeclaredRoutesTests(unittest.TestCase):
     def test_profiles_ride_routes_or_carry_their_own_vector(self):
         _routes, profiles = _declared()
         by_name = {p.name: p for p in profiles}
-        self.assertEqual(by_name["grok-build"].route, "local")
-        self.assertEqual(by_name["grok-build"].vector, PRESETS["local"])
+        self.assertEqual(by_name["grok-cli"].route, "local")
+        self.assertEqual(by_name["grok-cli"].vector, PRESETS["local"])
         self.assertEqual(by_name["tablet-reviewer"].route, "review-tablet")
         self.assertEqual(by_name["tablet-reviewer"].vector, CUSTOM)
         self.assertIsNone(by_name["night-reader"].route)
@@ -181,8 +181,8 @@ class DeclaredRoutesTests(unittest.TestCase):
 
 
 FACTS = DECLARED.replace(
-    "    grok-build:\n      route: local\n",
-    "    grok-build:\n"
+    "    grok-cli:\n      route: local\n",
+    "    grok-cli:\n"
     "      route: local\n"
     "      boot: run the named command\n"
     "      files:\n"
@@ -202,7 +202,7 @@ class ProfileFactsTests(unittest.TestCase):
     def test_facts_parse_into_the_profile(self):
         _routes, profiles = _declared(FACTS)
         by_name = {p.name: p for p in profiles}
-        grok = by_name["grok-build"]
+        grok = by_name["grok-cli"]
         self.assertEqual(grok.boot, "run the named command")
         self.assertEqual(
             grok.files,

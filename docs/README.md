@@ -87,7 +87,7 @@ Generic tooling (any project):
   `gameright prove deps` and `gameright doc mcp`.
 - [mcp.md](mcp.md) — register the MCP server on any host, and
   tell that it answered.
-- [grok-build.md](../protocol/grok-build.md) — Grok Build's project file,
+- [grok-cli.md](../protocol/grok-cli.md) — Grok CLI's project file,
   doctor check, and lane brief.
 - [look.md](look.md) — `gameright-look`: context packets and
   the find batch.

@@ -90,27 +90,27 @@ class RouteGenerationTests(unittest.TestCase, RouteGeneration_part2):
         self.assertFalse((self.root / "documentation/protocol/refactorer.md").exists())
 
     def test_grok_profile_renders_its_files_and_setup_doc(self):
-        found = build_starter(self.root, routes=["local"], agents=["grok-build"])
+        found = build_starter(self.root, routes=["local"], agents=["grok-cli"])
         self.assertEqual(found.status, "PASS", found.lines)
-        self.assertEqual(found.fields["profiles"], "grok-build")
+        self.assertEqual(found.fields["profiles"], "grok-cli")
         frame = (self.root / ".grok/config.toml").read_text(encoding="utf-8")
         self.assertIn("frame, not a finished config", frame)
         self.assertIn("What this file is: Grok's project config", frame)
         self.assertIn("owner section", frame)
-        setup = (self.root / "documentation/protocol/agent-grok-build-setup.md").read_text(encoding="utf-8")
+        setup = (self.root / "documentation/protocol/agent-grok-cli-setup.md").read_text(encoding="utf-8")
         self.assertIn("## What it may do without asking", setup)
         self.assertIn("## What it must ask for first", setup)
         self.assertIn("## The first message", setup)
         self.assertIn("`.grok/config.toml`", setup)
         agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
-        self.assertIn("The grok-build agent (Local)", agents)
+        self.assertIn("The grok-cli agent (Local)", agents)
         # The declaration the tree carries is the declaration
         # the generation rendered from: the profile's facts
         # round-trip through the reader.
         _routes, profiles = self._declared()
         self.assertEqual(len(profiles), 1)
         profile = profiles[0]
-        self.assertEqual(profile.name, "grok-build")
+        self.assertEqual(profile.name, "grok-cli")
         self.assertEqual(profile.route, "local")
         self.assertEqual(
             profile.files,
@@ -133,9 +133,9 @@ class RouteGenerationTests(unittest.TestCase, RouteGeneration_part2):
         self.assertTrue((self.root / "documentation/protocol/agent-grok-bot-setup.md").is_file())
 
     def test_routed_rerun_is_idempotent(self):
-        build_starter(self.root, routes=["local"], agents=["grok-build"])
+        build_starter(self.root, routes=["local"], agents=["grok-cli"])
         before = snapshot(self.root)
-        found = build_starter(self.root, routes=["local"], agents=["grok-build"])
+        found = build_starter(self.root, routes=["local"], agents=["grok-cli"])
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["written"], 0)
         self.assertEqual(snapshot(self.root), before)
