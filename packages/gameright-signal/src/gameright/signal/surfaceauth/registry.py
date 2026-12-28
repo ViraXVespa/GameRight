@@ -133,6 +133,9 @@ class SurfaceRegistry:
     def revoke(self, key: str) -> bool:
         return self.rows.revoke(key)
 
+    def desk(self, key: str) -> str:
+        return self.rows.get(key)["desk"]
+
     def _owner_attested(self, token: str, now: float) -> bool:
         app = load_app(self.app_file)
         if app is None:

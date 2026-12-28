@@ -91,7 +91,7 @@ def surface_cmd(ctx) -> tuple[str, dict]:
                 credential=_arg(ctx, "credential"), verifier_hash=_arg(ctx, "verifier_hash").lower(),
                 subject=_arg(ctx, "subject"), audience=_arg(ctx, "audience").rstrip("/"),
                 repos=_split(_arg(ctx, "repos")))
-            return _emit(ctx, Found(lines=[f"enrolled {surface} ({row['credential']}, desk {row['desk']})"],
+            return _emit(ctx, Found(lines=[f"enrolled {surface} ({row['credential']}, desk {registry.desk(surface)})"],
                                     status="PASS", fields={"ok": True, "surface": surface}))
         if action == "revoke":
             gone = registry.revoke(surface)
