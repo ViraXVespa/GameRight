@@ -35,14 +35,18 @@ class DomainInitPostgres_part2:
         self.assertTrue(all(
             endpoint.endswith(f"&since={WATERMARK}")
             for endpoint, _ in fetcher.requests
-            if "/contents/" not in endpoint))
+            if "/contents/" not in endpoint
+            and "state=open" not in endpoint))
         # Three gap records over two issue pages; one
         # gap comment over one page; the three design
         # documents re-read whole beside the bound (GR
-        # #1883 — documents carry no delta). Nothing
-        # else was asked.
-        self.assertEqual(manifest["cost"]["requests_issued"], 6)
-        self.assertEqual(len(fetcher.requests), 6)
+        # #1883 — documents carry no delta); and the
+        # divergence leg's open set over two pages
+        # (GR #2478 — the board's open records, asked
+        # without the bound by the leg's own form).
+        # Nothing else was asked.
+        self.assertEqual(manifest["cost"]["requests_issued"], 8)
+        self.assertEqual(len(fetcher.requests), 8)
         self.assertEqual(manifest["issues_total"], 3)
         self.assertEqual(manifest["comments_total"], 1)
         # The gap's reconciliation: every gap record

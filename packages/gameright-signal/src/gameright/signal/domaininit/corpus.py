@@ -13,6 +13,18 @@ ISSUES_ENDPOINT = "repos/{repo}/issues?state=all&per_page=100"
 COMMENTS_ENDPOINT = "repos/{repo}/issues/comments?per_page=100"
 
 
+#: The board's open set (GR #2478): the same endpoint
+#: asked for the open state alone — the divergence
+#: leg's board side, read whole. The set is the
+#: comparison's ground: a number the board holds open
+#: stands in it, and a number the board has closed
+#: (or merged) stands absent from it, so the leg
+#: reads divergence off the two standings rather than
+#: asking the board for its closes under a bound the
+#: losses' own stamps fall behind.
+OPEN_SET_ENDPOINT = "repos/{repo}/issues?state=open&per_page=100"
+
+
 ENDPOINTS = (ISSUES_ENDPOINT, COMMENTS_ENDPOINT)
 
 
