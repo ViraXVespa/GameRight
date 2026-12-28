@@ -118,7 +118,7 @@ class AddressedDeliveryAddressPostgresTests(unittest.TestCase):
     def test_a_write_addressed_to_an_enrolled_surface_stands(self):
         self._enroll_oidc("grok-build")
         row = write_delivery(
-            self.db, None, "desk.notice",
+            self.db, "desk.notice",
             "Addressed to a surface in its own name.", {},
             addressee="grok-build")
         self.db.commit()
@@ -133,7 +133,7 @@ class AddressedDeliveryAddressPostgresTests(unittest.TestCase):
         # presentation, through the registry's act.
         self.assertTrue(self._enroll_personas_of("grok-bot"))
         row = write_delivery(
-            self.db, None, "desk.notice",
+            self.db, "desk.notice",
             "GraphPaw, addressed directly.", {},
             addressee="graphpaw")
         self.db.commit()
@@ -148,7 +148,7 @@ class AddressedDeliveryAddressPostgresTests(unittest.TestCase):
         # not.
         with self.assertRaises(UnenrolledAddress):
             write_delivery(
-                self.db, None, "desk.notice",
+                self.db, "desk.notice",
                 "Speech to an unenrolled name.", {},
                 addressee="grok-cli")
         self.db.rollback()
@@ -160,7 +160,7 @@ class AddressedDeliveryAddressPostgresTests(unittest.TestCase):
         # one refuses whole, exactly as a surface's does.
         with self.assertRaises(UnenrolledAddress):
             write_delivery(
-                self.db, None, "desk.notice",
+                self.db, "desk.notice",
                 "GraphPaw before its host has presented.", {},
                 addressee="graphpaw")
         self.db.rollback()
@@ -169,38 +169,11 @@ class AddressedDeliveryAddressPostgresTests(unittest.TestCase):
     def test_an_address_with_no_surfaces_row_is_refused_whole(self):
         with self.assertRaises(UnenrolledAddress):
             write_delivery(
-                self.db, None, "desk.notice",
+                self.db, "desk.notice",
                 "Speech to a name that stands nowhere.", {},
                 addressee="no-such-surface")
         self.db.rollback()
         self.assertEqual(self._rows(), [])
-
-    def test_a_desk_disagreeing_with_the_resolution_refuses(self):
-        self._enroll_oidc("grok-build")
-        with self.assertRaises(UnenrolledAddress):
-            write_delivery(
-                self.db, "Refactorer", "desk.notice",
-                "An address and a desk that disagree.", {},
-                addressee="grok-build")
-        self.db.rollback()
-        self.assertEqual(self._rows(), [])
-        # The desk the resolution names, named beside
-        # the address, stands.
-        row = write_delivery(
-            self.db, "Grok Build", "desk.notice",
-            "An address and its own resolution, together.",
-            {}, addressee="grok-build")
-        self.db.commit()
-        self.assertEqual(row[8], "grok-build")
-
-    def test_a_write_without_an_address_stands_as_it_did(self):
-        row = write_delivery(
-            self.db, "Grok Build", "desk.notice",
-            "The crossing's form, unchanged.", {})
-        self.db.commit()
-        self.assertIsNone(row[8])
-        self.assertEqual(
-            self._rows(), [(row[0], "Grok Build", None)])
 
     def test_the_pending_read_by_key_reads_the_resolved_desk(self):
         import psycopg
@@ -215,11 +188,17 @@ class AddressedDeliveryAddressPostgresTests(unittest.TestCase):
         self._enroll("grok-bot")
         self.assertTrue(self._enroll_personas_of("grok-bot"))
         write_delivery(
-            self.db, None, "desk.notice",
+            self.db, "desk.notice",
             "Addressed to the persona.", {}, addressee="graphpaw")
-        write_delivery(
-            self.db, "Refactorer", "desk.notice",
-            "The crossing's form, address-less.", {})
+        # An address-less row standing as history, in
+        # the consumers' own insert shape: the read
+        # presents it beside the addressed row, its
+        # addressee standing None.
+        self.db.execute(
+            "INSERT INTO deliveries (desk, kind, summary, refs)"
+            " VALUES ('Refactorer', 'desk.notice',"
+            " 'A row standing from before the address"
+            " stood.', '{}')")
         self.db.commit()
         by_key = _Reads().deliveries("graphpaw")
         by_desk = _Reads().deliveries("Refactorer")
@@ -326,7 +305,7 @@ class AddressedDeliveryAddressPostgresTests(unittest.TestCase):
         self._enroll("grok-bot")
         self.assertTrue(self._enroll_personas_of("grok-bot"))
         row = write_delivery(
-            self.db, None, "desk.notice",
+            self.db, "desk.notice",
             "The standing schema, cured whole.", {},
             addressee="graphpaw")
         self.db.commit()
