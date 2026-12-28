@@ -22,3 +22,7 @@ def register_bake(registry: Registry) -> None:
             posture=read_form((( "list", True),), "the step listing, nothing run", specimens=({}, {"list": True})),
         )
     )
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = register_bake

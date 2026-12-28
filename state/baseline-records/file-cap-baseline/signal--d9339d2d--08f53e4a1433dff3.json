@@ -1,0 +1,61 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "signal"
+  },
+  "entry": {
+    "component": "signal",
+    "bytes": 3811159,
+    "raises": [
+      {
+        "from": 3028180,
+        "to": 3187584,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      },
+      {
+        "from": 3187584,
+        "to": 3240227,
+        "reason": "Add Grok Bot Surface Adapter drivers (ingress + egress), POST /observations, deliveries refs, automatic setup CLI, and unit tests (GR #2250)",
+        "issue": "#2250"
+      },
+      {
+        "from": 3240227,
+        "to": 3240316,
+        "reason": "Bank file-cap growth standing on origin/main plus the Grok Bot driver files (GR #2250)",
+        "issue": "#2250"
+      },
+      {
+        "from": 3240316,
+        "to": 3284331,
+        "reason": "Re-bank file-cap growth after merging current main into the Grok Bot driver branch (GR #2250)",
+        "issue": "#2250"
+      },
+      {
+        "from": 3284331,
+        "to": 3725603,
+        "reason": "Banked in the change that meets it (the Bot landing batch, GR #2271), per design/prove-baselines-and-sizes.md: the file-cap growth of the landings since the last bank - GR #2361 slices 1-2 (domainpool, worktreepool ops, migrations), GR #1579 slices (movement and the verification build-out), GR #2203 (ciprove), GR #2420 and the signal build-out's suite growth between - standing unbanked on main and charged to the first enforcing-surface change that met it.",
+        "issue": "#2271"
+      },
+      {
+        "from": 3725603,
+        "to": 3740499,
+        "reason": "GR #2446: the staleness cure's derived-checks landing grows domainwrite/github_pulls.py, and the signal component with it",
+        "issue": "#2446"
+      },
+      {
+        "from": 3740499,
+        "to": 3767704,
+        "reason": "GR #2406 slice 3: the host enroll re-form's own growth in the files it touches",
+        "issue": "#2406"
+      },
+      {
+        "from": 3767704,
+        "to": 3811159,
+        "reason": "stage 9's serializing forms add the wake-route, condition-responses and migration fragment modules (issue #2468)",
+        "issue": "#2468"
+      }
+    ]
+  }
+}

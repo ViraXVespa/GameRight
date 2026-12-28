@@ -15,6 +15,7 @@ from gameright.core.surfacecredential import SURFACE_HEADER, VERIFIER_HEADER
 from ..surfaceauth import SurfaceRegistry
 from ..surfaceauth.registry import SurfaceRows
 from .domain_serve import DomainServe
+from .domain_serve_health import PublicDocumentComposer
 from .receipts import ReceiptLatch, ViewerWindow
 from .domain_handler_reads import DomainHandlerReads
 from .domain_handler_writes import DomainHandlerWrites
@@ -92,7 +93,13 @@ def serve_domain(dsn: str, app_file: str, webhook_secret: str, host: str, port: 
         make_domain_handler(domain, surfaces, webhook_secret, config,
                             view_scope, privacy_marks=marks))
     stop = threading.Event()
-    domain.start_refresher(stop)
+    # The public document's composer (GR #2420,
+    # slice 3): the refresher's partner, holding the
+    # deployment's marks — each whole refresh composes
+    # the public document under them, and a change in
+    # them forces the refresh that recomposes it.
+    domain.start_refresher(
+        stop, public_composer=PublicDocumentComposer(marks))
     try:
         server.serve_forever()
     finally:

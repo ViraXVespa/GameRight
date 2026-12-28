@@ -256,7 +256,11 @@ doors:
       platform: docs/prove/platform.md
       triage: docs/prove/triage.md
       ruleset: docs/prove/ruleset.md
+      ruleset-entries: docs/prove/ruleset-entries.md
+      ruleset-classes-and-verdict-addresses: docs/prove/ruleset-classes-and-verdict-addresses.md
       baselines: docs/prove/size-baselines.md
+      baselines-re-save-and-landing: docs/prove/size-baselines-re-save-and-landing.md
+      baselines-records-and-claims: docs/prove/size-baselines-records-and-claims.md
       sizes: docs/prove/docs-size-and-file-cap.md
       diff-semantics: docs/prove/facade-graph-selftests-and-prove.md
   look:

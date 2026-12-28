@@ -1,4 +1,6 @@
 from __future__ import annotations
+import importlib
+import pkgutil
 from .ddl import TWINNED
 
 
@@ -20,6 +22,18 @@ _TWIN_COLUMN_ADDITIONS: tuple[str, ...] = tuple(
     f"ALTER TABLE {name}_history ADD COLUMN IF NOT EXISTS"
     " updated_at TIMESTAMPTZ"
     for name in ("issues", "pull_requests"))
+
+
+#: The operator confirmation's column (GR #2406,
+#: slice 3): a surfaces table stood before the
+#: re-formed enroll act stood gains confirmed_at by
+#: this statement, in the same idempotent form — on a
+#: fresh table the spec already carries the column
+#: and the statement changes nothing.
+_SURFACE_COLUMN_ADDITIONS: tuple[str, ...] = (
+    "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
+    " confirmed_at TIMESTAMPTZ",
+)
 
 
 #: The relay flag's reference, joined after both tables
@@ -229,96 +243,58 @@ SELECT i.id AS issue_id,
 FROM issues i"""
 
 
-#: The observed finish's domain notice (GR #2180), in
-#: the presentation trigger's own idiom: a row-level
-#: trigger on surface_observations, firing only for
-#: the finished kind, carrying the domain channel's
-#: stated payload (the table, the row's id, the row's
-#: natural name — a key, never the record). The
-#: Monitor's sink lands an observed finish with no
-#: domain write beside it, and the refill loop stands
-#: on the domain channel alone; this trigger is the
-#: wake that joins the two, narrow by construction —
-#: finishes are rare, and a re-derived finish whose
-#: row already stands (the sink's ON CONFLICT) fires
-#: no second notice. On a fresh database the trigger
-#: stands by this same statement and changes nothing.
-_OBSERVED_FINISH_NOTICE_MIGRATION: tuple[str, ...] = (
-    """CREATE OR REPLACE FUNCTION
-    domain_observed_finish_notify()
-RETURNS trigger AS $$
-BEGIN
-    PERFORM pg_notify('gameright_domain',
-        '{"id":' || NEW.id::text || ',"key":'
-        || to_json(NEW.worker)::text
-        || ',"table":"surface_observations"}');
-    RETURN NULL;
-END;
-$$ LANGUAGE plpgsql""",
-    "DROP TRIGGER IF EXISTS domain_observed_finish_notify"
-    " ON surface_observations",
-    """CREATE TRIGGER domain_observed_finish_notify
-AFTER INSERT ON surface_observations
-FOR EACH ROW WHEN (NEW.kind = 'finished')
-EXECUTE FUNCTION domain_observed_finish_notify()""",
-)
+#: The carried-forward tail's composition
+#: (GR #2207's ledger, entry 14; built by GR
+#: #2468): discovery at import. Every
+#: `migrations_*` module in this package is one
+#: landed migration's fragment — its ORDER, the
+#: place its landing declared, and its
+#: STATEMENTS, the migration's statements
+#: verbatim — and the tail composes the
+#: fragments in declared landing order. The
+#: hand-kept form this replaces appended each
+#: migration's tuple in this file or in
+#: apply.py and its line in apply.py's
+#: composition, so every migration landing
+#: re-keyed the composition every schema
+#: landing neighbours. A migration landing now
+#: births its own module stating the next order
+#: and touches nothing here; two fragments
+#: declaring one order refuse the import
+#: loudly, never silently in the applied
+#: schema.
+def _discover_tail() -> tuple[str, ...]:
+    package = importlib.import_module(__package__)
+    found = []
+    for info in pkgutil.iter_modules(package.__path__):
+        if not info.name.startswith("migrations_"):
+            continue
+        module = importlib.import_module(
+            f".{info.name}", __package__)
+        found.append((module.ORDER, module.STATEMENTS))
+    return _compose_tail(tuple(found))
 
 
-#: The desk outbox's domain notice (GR #2256), in the
-#: observed-finish trigger's form: a row-level trigger
-#: on deliveries, firing for an insert, carrying the
-#: domain channel's stated payload. The key is the
-#: desk. An acknowledgement is an update and fires no
-#: second notice. On a fresh database the trigger
-#: stands by this same statement and changes nothing.
-_DELIVERY_NOTICE_MIGRATION: tuple[str, ...] = (
-    """CREATE OR REPLACE FUNCTION
-    domain_delivery_notify()
-RETURNS trigger AS $$
-BEGIN
-    PERFORM pg_notify('gameright_domain',
-        '{"id":' || NEW.id::text || ',"key":'
-        || to_json(NEW.desk)::text
-        || ',"table":"deliveries"}');
-    RETURN NULL;
-END;
-$$ LANGUAGE plpgsql""",
-    "DROP TRIGGER IF EXISTS domain_delivery_notify"
-    " ON deliveries",
-    """CREATE TRIGGER domain_delivery_notify
-AFTER INSERT ON deliveries
-FOR EACH ROW
-EXECUTE FUNCTION domain_delivery_notify()""",
-)
+def _compose_tail(
+        found: tuple[tuple[int, tuple[str, ...]], ...]
+        ) -> tuple[str, ...]:
+    """The fragments, judged as they compose: two
+    fragments declaring one landing order refuse
+    the import loudly — a misdeclared fragment
+    fails at the composition, never silently in
+    the applied schema."""
+    orders = [order for order, _stmts in found]
+    if len(set(orders)) != len(orders):
+        raise ValueError(
+            "two carried-forward migrations declare "
+            f"the same landing order: {sorted(orders)}")
+    return tuple(
+        statement
+        for _order, statements in sorted(found)
+        for statement in statements)
 
-#: The desk pull-queue's domain notice (GR #2304), in
-#: the delivery trigger's form: a row-level trigger on
-#: desk_queue, carrying the domain channel's stated
-#: payload. The key is the desk. It fires for an insert
-#: and for a state change — a stand, a release, a take,
-#: a finish each move the desk's picture, and the
-#: feeding driver re-reads the queue on the notice, so
-#: no narrower firing is owed. A write that leaves the
-#: state standing (the take's re-read is a read, not a
-#: write) fires nothing. On a fresh database the
-#: trigger stands by this same statement and changes
-#: nothing.
-_DESK_QUEUE_NOTICE_MIGRATION: tuple[str, ...] = (
-    """CREATE OR REPLACE FUNCTION
-    domain_desk_queue_notify()
-RETURNS trigger AS $$
-BEGIN
-    PERFORM pg_notify('gameright_domain',
-        '{"id":' || NEW.id::text || ',"key":'
-        || to_json(NEW.desk)::text
-        || ',"table":"desk_queue"}');
-    RETURN NULL;
-END;
-$$ LANGUAGE plpgsql""",
-    "DROP TRIGGER IF EXISTS domain_desk_queue_notify"
-    " ON desk_queue",
-    """CREATE TRIGGER domain_desk_queue_notify
-AFTER INSERT OR UPDATE OF state ON desk_queue
-FOR EACH ROW
-EXECUTE FUNCTION domain_desk_queue_notify()""",
-)
+
+#: Every carried-forward migration's statements,
+#: in landing order — the tail SCHEMA_STATEMENTS
+#: applies after the standing ensures.
+MIGRATION_TAIL: tuple[str, ...] = _discover_tail()

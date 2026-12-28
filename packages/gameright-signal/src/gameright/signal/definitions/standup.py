@@ -120,6 +120,20 @@ def _register_0(registry: Registry) -> None:
     ),
     ))
     registry.register(_cmd(
+        "receive",
+        "The Author's ingress route's caller (issue #2422, slice A): her message and the ref of the entry it was generated upon, run through the route (issue #1730) over the deployment's connection — screen in, the condensation, the ambiguous-case check — landing as one row in sanitized_texts with its flags, the domain channel noticed inside the transaction and the read layer's presentation trigger waking on the row, so the act that relays her word for the livestream puts it through the route in the same act. The raw text stands whole at its origin (her GitHub comment or chat message, named by --source-ref) and is never stored here; the stored body is the route's processed rendering, and a credential-shaped string in the text is screened on the way in and again on the way out, carried nowhere. A redelivery of an entry whose row already stands writes nothing and fires nothing: the standing row is the record of that entry's processing. Until this caller stood, the route stood as a proved library with no caller feeding it — the census on issue #2422 found no caller of AuthorIngress.receive anywhere in the code, and the store stood empty on the live layer. The DSN is never printed.",
+        "receive_cmd",
+        args=(
+            Arg("source-ref", required=True, help="The ref of the entry the text was generated upon — the ledger entry's own address at its origin (e.g. a GitHub comment's or chat message's standing ref), carried on the row as its source_ref."),
+            Arg("text", required=True, help="Her message itself, whole as it stands at its origin; the route's processing (the screen, the condensation, the check) is what lands, never the raw text."),
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
+        ), access="write", posture=stand_down(
+        "The signal author-ingress surface",
+        "its sanitized_texts row write",
+    ),
+    ))
+    registry.register(_cmd(
         "relay-ask",
         "The relay (issue #1821): a worker that hits something it cannot understand to continue asks instead of despawning. One call, one transaction — the entry written to the relay table, the worker's own row flagged with the entry's id (direction_requested in the read layer), the notice fired at commit — and then the call's second half: it LISTENs and hangs until the answer's write wakes it, prints the answer as its own return, and clears its flag in the act of resuming. No polling stands in the path. The wait is re-enterable: the state lives in the row, not the call — a cut call re-fires the ask against the same entry (--relay-id, or the standing flag itself), and an answer that landed meanwhile returns immediately. --no-wait writes the ask and returns with the entry standing; --timeout bounds the wait at the caller's bound, the platform's, never the machinery's.",
         "relay_ask_cmd",
@@ -137,3 +151,7 @@ def _register_0(registry: Registry) -> None:
         "its entry write and its flag writes on the asker's row",
     ),
     ))
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = _register_0

@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/surfaceauth/registry.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/surfaceauth/registry.py",
+    "bytes": 10853,
+    "raises": [
+      {
+        "from": null,
+        "to": 10853,
+        "reason": "GR #2406 slice 3: the host enroll re-form's own growth in the files it touches",
+        "issue": "#2406"
+      }
+    ]
+  }
+}

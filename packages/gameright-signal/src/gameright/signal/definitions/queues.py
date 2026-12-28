@@ -30,3 +30,6 @@ def _register_5(registry: Registry) -> None:
     ),
     ))
 
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = _register_5

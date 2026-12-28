@@ -73,3 +73,7 @@ def _register_4(registry: Registry) -> None:
             Arg("job", help="One job id: read its record instead of the queue's face."),
         ), access="read",
     ))
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = _register_4

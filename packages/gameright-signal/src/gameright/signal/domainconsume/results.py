@@ -184,6 +184,22 @@ class SweepResult:
 
 
 @dataclass
+class AssignmentResult:
+    """One assignment cycle's record (GR #1579,
+    slice 4): the assignments landed (each its
+    subject, its act, and the platform address it
+    landed at), the refusals named (each leaving
+    its entry unassigned for the next wake), and
+    the wake's dead letters. A cycle with no
+    candidate standing records nothing: both lists
+    stand empty."""
+
+    assigned: list = field(default_factory=list)
+    refused: list = field(default_factory=list)
+    dead_letters: list = field(default_factory=list)
+
+
+@dataclass
 class WiringResult:
     """One wiring pass's record: the conditions that
     fired (their trigger names), and the firings that

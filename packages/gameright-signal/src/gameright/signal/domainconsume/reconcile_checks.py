@@ -128,11 +128,24 @@ class ReconcileChecks:
         board showed closed, and this leg restores
         that evidence in the domain form — the seat's
         current engagement's item stands closed, the
-        close and the seat's row both a full hour
-        standing (a seat working its landing tail is
-        never closed mid-tail), no flag stop holding
-        the seat, and no later or still-open
-        engagement standing against it. The correction
+        close and the seat's engagement both a full
+        hour standing (a seat working its landing
+        tail is never closed mid-tail), no flag stop
+        holding the seat, and no other engagement
+        standing against it — the later-engagement
+        scan ranges over the seat's other engagements
+        only (GR #2469): the judged engagement itself,
+        even one begun after its item closed, is the
+        evidence, not a bar to it. The hour
+        reads the engagement's own start, not the
+        worker row's current version (GR #2469): a
+        row rewrite — a redelivered start's re-open,
+        a parent join, a liveness stamp — states
+        nothing about how long the seat has stood,
+        and the version's birth restarted the hour
+        for every seat the GR #2464 drain redelivered,
+        leaving finished courses standing open behind
+        a guard that measured their paperwork. The correction
         is one form over both legs: the Job closes at
         the condition's ``since`` — the observed end
         on the first leg, the board's close on the

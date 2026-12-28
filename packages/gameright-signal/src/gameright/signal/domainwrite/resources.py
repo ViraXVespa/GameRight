@@ -31,6 +31,12 @@ from .upsert import ensure_repository, ensure_worker
 from .documents import issue_id_for
 
 
+_PAST = -1
+"""The standing read's answer where the submit's own
+stamp names a row that already stands past the act: the
+act is its own redelivery, answered with no writes."""
+
+
 class ResourceWrites:
     def resource_transition(self, queue: str, record: dict, kind: str,
                             *, reason: str = "") -> list[str]:
@@ -94,23 +100,64 @@ class ResourceWrites:
         self._note("resource_queue", row_id, f"{queue}:{kind}")
         return ["resource.queued"]
 
-    def _resource_standing(self, queue, record) -> int | None:
-        """The standing non-terminal row a following
-        transition acts on, by the carriage's natural key
-        (queue, class, submitter), latest first."""
+    def _resource_standing(self, queue, record,
+                           states) -> int | None:
+        """The row a following transition acts on.
+
+        Where the record carries the submit's own stamp,
+        the row is the one that stamp queued — the
+        carriage's natural key carried whole (queue,
+        class, submitter, and the submit's stamp). A row
+        the stamp names that already stands past the act
+        is the act's own redelivery: ``_PAST`` answers it,
+        and no other row is taken in its place. Where no
+        stamp stands, the queue's own order binds: the
+        earliest standing row in the wanted states — the
+        FIFO head a started act takes, the standing
+        started row a terminal act closes. A transition
+        never takes a later job's row for an earlier
+        job's act (GR #2470: the latest-first read bound
+        finishes to rows their starts never touched, and
+        the finished-without-started row the composition
+        produced refused the publication whole)."""
         _, kind, by = self._resource_key(queue, record)
         worker_id = ensure_worker(self.db, by) if by else None
+        stamp = _stamp(record.get("submitted_at"))
+        if stamp is not None:
+            row = self.db.execute(
+                "SELECT id, state FROM resource_queue"
+                " WHERE queue = %s AND kind = %s"
+                " AND worker_id IS NOT DISTINCT FROM %s"
+                " AND queued_at = %s",
+                (queue, kind, worker_id, stamp),
+            ).fetchone()
+            if row is not None:
+                if row[1] in states:
+                    return int(row[0])
+                rank = {"queued": 0, "started": 1}.get(row[1], 2)
+                wanted = max(
+                    {"queued": 0, "started": 1}[state]
+                    for state in states)
+                # Past the act: the act already landed —
+                # its own redelivery. Before the act (a
+                # finish whose own row never started): no
+                # standing row for this act, and no other
+                # job's row is taken in its place.
+                return _PAST if rank > wanted else None
+        marks = ", ".join("%s" for _ in states)
         row = self.db.execute(
             "SELECT id FROM resource_queue WHERE queue = %s AND kind = %s"
             " AND worker_id IS NOT DISTINCT FROM %s"
-            " AND state IN ('queued', 'started')"
-            " ORDER BY queued_at DESC LIMIT 1",
-            (queue, kind, worker_id),
+            f" AND state IN ({marks})"
+            " ORDER BY queued_at ASC, id ASC LIMIT 1",
+            (queue, kind, worker_id, *states),
         ).fetchone()
         return int(row[0]) if row is not None else None
 
     def _resource_started(self, queue, record, reason) -> list[str]:
-        row_id = self._resource_standing(queue, record)
+        row_id = self._resource_standing(queue, record, ("queued",))
+        if row_id is _PAST:
+            return []
         if row_id is None:
             return ["resource.no_standing_row"]
         self.db.execute(
@@ -124,7 +171,9 @@ class ResourceWrites:
         return ["resource.started"]
 
     def _resource_finished(self, queue, record, reason) -> list[str]:
-        row_id = self._resource_standing(queue, record)
+        row_id = self._resource_standing(queue, record, ("started",))
+        if row_id is _PAST:
+            return []
         if row_id is None:
             return ["resource.no_standing_row"]
         finished = _stamp(record.get("finished_at_epoch")) \
@@ -140,7 +189,9 @@ class ResourceWrites:
         return ["resource.finished"]
 
     def _resource_failed(self, queue, record, reason) -> list[str]:
-        row_id = self._resource_standing(queue, record)
+        row_id = self._resource_standing(queue, record, ("started",))
+        if row_id is _PAST:
+            return []
         if row_id is None:
             return ["resource.no_standing_row"]
         finished = _stamp(record.get("finished_at_epoch")) \

@@ -81,3 +81,7 @@ def register_task_tunable(registry: Registry) -> None:
             posture=read_form(DRY, ACTION_DRY_FORM, specimens=({"action": "set"}, {"action": "get"})),
         )
     )
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = register_task_tunable

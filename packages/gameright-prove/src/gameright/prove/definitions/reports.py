@@ -56,3 +56,7 @@ def register_reports(registry: Registry) -> None:
             posture=read_form(DRY, DRY_FORM, specimens=({}, {"dry_run": True})),
         )
     )
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = register_reports
