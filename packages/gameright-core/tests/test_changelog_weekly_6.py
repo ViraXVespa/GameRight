@@ -11,6 +11,11 @@ diff (the kit's ``check_against``). The fixture's epoch is
 declared relative to the run date — twenty days before it, so
 the run date always stands in week 3 with no week-3 count
 standing — and the expected label is always 0.3.1.
+DD #3095 slice 1 adds the head's other half: a subject the
+act would number that still stands under its working name at
+that head is refused, naming the recomputation's assignment
+— the re-formed working-entry witness below, and the
+changeset-level witnesses in the family's next file.
 """
 from changelogweeklykit import *  # noqa: F401,F403
 import tempfile
@@ -113,14 +118,25 @@ class LandingHeadGatherTests(unittest.TestCase):
             self.assertIn("allocation made in-branch", named[0])
             self.assertIn("next-mine.md", named[0])
 
-    def test_a_working_entry_at_the_landing_head_judges_as_before(self):
+    def test_a_working_entry_at_the_landing_head_is_refused(self):
+        # The form this test replaced asserted the working
+        # entry passed at the landing head as on any other
+        # head (GR #2027's division); DD #3095's settled form
+        # supersedes it — a head containing the tip is judged
+        # as a landing head whole, and a subject still standing
+        # under its working name is the uncomposed landing.
         with tempfile.TemporaryDirectory() as tmp:
             root = make_landing_repo(Path(tmp))
             git(root, "checkout", "-q", "-b", "landing")
             add_entry(root, "next-mine.md", PATCH, "the change")
             verdict = check_against(root, "main")
-            self.assertTrue(verdict.ok, verdict.problems)
-            self.assertEqual(verdict.positions, {})
+            self.assertFalse(verdict.ok)
+            named = [p for p in verdict.problems if "next-mine.md" in p]
+            self.assertTrue(named, verdict.problems)
+            # The refusal names the assignment the recomputation
+            # computes and the act that performs it.
+            self.assertIn("0.3.1-mine.md", named[0])
+            self.assertIn("unnumbered", named[0])
 
 
 class LandingHeadUnitTests(unittest.TestCase):
