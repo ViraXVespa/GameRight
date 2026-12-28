@@ -1,5 +1,8 @@
 # Setup — external deps are required, not optional
 
+Status: current
+Read when: external dependencies or proving a machine is set up
+
 Part of [GameRight](../README.md). Machine setup is the other
 half of [installing](install.md): the packages come from PyPI
 — into the project's own environment, per install.md's
@@ -51,16 +54,12 @@ words when run. A project that uses none of them records the
 absence in its setup record as a deliberate skip and
 proceeds, re-running the gate when the machine changes.
 
-## Topic pages
-
-| Page | What it answers |
+| Job | Open |
 | --- | --- |
-| [starting-a-project.md](setup/starting-a-project.md) | Starting a project: setup starter |
-| [scenario-profiles.md](setup/scenario-profiles.md) | Scenario profiles: a setup carries what its scenario needs |
-| [engine-fact.md](setup/engine-fact.md) | The engine fact: a declared fact beside the scenario, the posture, and the Understand web search |
-| [platform-fact.md](setup/platform-fact.md) | The platform fact: the platform the tree serves |
-| [scenario-census.md](setup/scenario-census.md) | The scenario census: every posture, dispositioned |
-| [which-agents-routes.md](setup/which-agents-routes.md) | Which agents: routes |
-| [checks-in-ci.md](setup/checks-in-ci.md) | The checks in CI, the coupled form, and guard-gated jobs |
-| [generated-surfaces-fresh.md](setup/generated-surfaces-fresh.md) | Keeping generated surfaces fresh, and the PR sweep and claims sweep workflows |
-| [seat-tree-venv.md](setup/seat-tree-venv.md) | A seat's tree venv: built cold |
+| Starting a project: the setup starter | [starting-a-project.md](setup/starting-a-project.md) |
+| Scenario profiles: a setup carries what its scenario needs; and the scenario census: every posture, dispositioned | [scenario-profiles.md](setup/scenario-profiles.md), [scenario-census.md](setup/scenario-census.md) |
+| The engine fact: a declared fact beside the scenario, the posture, and the Understand web search; and the platform fact: the platform the tree serves | [engine-fact.md](setup/engine-fact.md), [platform-fact.md](setup/platform-fact.md) |
+| Which agents: routes | [which-agents-routes.md](setup/which-agents-routes.md) |
+| The checks in CI, the coupled form, and guard-gated jobs | [checks-in-ci.md](setup/checks-in-ci.md) |
+| Keeping generated surfaces fresh, and the PR sweep and claims sweep workflows | [generated-surfaces-fresh.md](setup/generated-surfaces-fresh.md) |
+| A seat's tree venv: built cold | [seat-tree-venv.md](setup/seat-tree-venv.md) |
