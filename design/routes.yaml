@@ -379,6 +379,10 @@ doors:
       verification-state: design/signal-verification-state.md
       wake-surface: design/signal-wake-surface.md
       worktree-pool: design/signal-worktree-assignment-pool.md
+      worktree-pool-author-design: design/signal-worktree-assignment-pool-author-design.md
+      worktree-pool-form: design/signal-worktree-assignment-pool-form.md
+      worktree-pool-routing-and-scope: design/signal-worktree-assignment-pool-routing-and-scope.md
+      worktree-pool-standing-state: design/signal-worktree-assignment-pool-standing-state.md
       domain-write: design/signal-write-side.md
       runtime: design/signal-pieces-adapters-and-runtime.md
       measures: design/signal-pieces-router-reconciler-measures.md

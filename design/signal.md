@@ -19,16 +19,16 @@ Multi-agent movement signaling for teams running several seats at once. Signal w
 
 | Job | Open |
 |---|---|
-| The Author's ingress route (GR #1730) | [signal-authors-ingress-route.md](signal-authors-ingress-route.md) |
-| Board Doors And Grouping | [signal-board-doors-and-grouping.md](signal-board-doors-and-grouping.md) |
-| Board Doors And Grouping (part2) | [signal-board-doors-and-grouping-part2.md](signal-board-doors-and-grouping-part2.md) |
-| Board Views | [signal-board-views.md](signal-board-views.md) |
-| Board Views (part2) | [signal-board-views-part2.md](signal-board-views-part2.md) |
+| The Author's ingress route (GR #1730) | `signal-authors-ingress-route.md` |
+| Board Doors And Grouping | `signal-board-doors-and-grouping.md` |
+| Board Doors And Grouping (part2) | `signal-board-doors-and-grouping-part2.md` |
+| Board Views | `signal-board-views.md` |
+| Board Views (part2) | `signal-board-views-part2.md` |
 | The checks carriage (GR #1852) | `signal-checks-carriage.md` |
 | Claiming at the trigger (GR #1729) | `signal-claiming-at-the-trigger.md` |
-| Consumption | [signal-consumption-wake-and-reread.md](signal-consumption-wake-and-reread.md) |
-| The conventions | [signal-conventions.md](signal-conventions.md) |
-| Corpus population at initialization (GR #1772) | [signal-corpus-population.md](signal-corpus-population.md) |
+| Consumption | `signal-consumption-wake-and-reread.md` |
+| The conventions | `signal-conventions.md` |
+| Corpus population at initialization (GR #1772) | `signal-corpus-population.md` |
 | The current set (GR #1843) | [signal-current-set.md](signal-current-set.md) |
 | The domain serve (GR #1769, GR #1813) | [signal-domain-serve.md](signal-domain-serve.md) |
 | The figure reconciliation pass | [signal-figure-reconciliation.md](signal-figure-reconciliation.md) |
@@ -77,4 +77,8 @@ Multi-agent movement signaling for teams running several seats at once. Signal w
 | The verification state (GR #1579) | [signal-verification-state.md](signal-verification-state.md) |
 | The wake surface (GR #1855) | [signal-wake-surface.md](signal-wake-surface.md) |
 | The worktree assignment pool (GR #1731, #1958) | [signal-worktree-assignment-pool.md](signal-worktree-assignment-pool.md) |
+| Author design | `signal-worktree-assignment-pool-author-design.md` |
+| Form | `signal-worktree-assignment-pool-form.md` |
+| Routing and scope | `signal-worktree-assignment-pool-routing-and-scope.md` |
+| Standing state | `signal-worktree-assignment-pool-standing-state.md` |
 | The write side (GR #1765) | [signal-write-side.md](signal-write-side.md) |
