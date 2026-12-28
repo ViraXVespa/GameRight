@@ -47,6 +47,22 @@ and its value. Each case names:
 
 Declaration order is run order.
 
+## What a case can prove
+
+A case proves what its ground lets it claim. Where
+the operation a case stands for has its production
+occasion live, the case runs live: a controlled
+corpus standing in for the live occasion proves the
+corpus, not the operation. A case shaped around a
+controlled corpus for a live operation states in its
+`why:` what the live run cannot prove — the burden
+rides on the claim the case makes, stated on its
+face, not carried in a brief-writer's memory.
+Specimen harnesses for destructive suites are the
+distinct case: scaffolding that lets a destructive
+run stand at all, declared as scaffolding — never a
+proof substitute, and never read as one.
+
 Not every case is declared. A tree's shot flows are a
 registry it already maintains, so each flow on disk
 (`tools/data/shot-flows/*.json`, the states file aside)

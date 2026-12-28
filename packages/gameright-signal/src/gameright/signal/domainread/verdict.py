@@ -93,7 +93,13 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
     green), the judged checks' ``table``, and
     ``fields`` — so the watcher's serve form renders
     this composition exactly as the canonical read
-    renders its own."""
+    renders its own. The row's state and its merged
+    fact ride ``fields`` as ``pr_state`` and
+    ``merged`` (GR #2006): the serve form copies
+    ``fields`` alone, so what stands only at the
+    answer's top level never reaches the surface
+    that reads the verdict to act on the merge.
+    """
     rows = _dict_rows(
         db,
         """
@@ -148,7 +154,9 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
             "pending": [],
             "failing": [],
             "table": [],
-            "fields": {"state": "unknown"},
+            "fields": {"state": "unknown",
+                       "pr_state": row["state"],
+                       "merged": row["state"] == "merged"},
             "lines": [
                 f"PR verify: no verdict derived for {ref} — "
                 "its row names no head, so the checks it "
@@ -209,6 +217,8 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
         "table": table,
         "fields": {
             "state": verdict,
+            "pr_state": row["state"],
+            "merged": row["state"] == "merged",
             "checks": len(runs),
             "pending": len(pending),
             "failing": len(failing),
