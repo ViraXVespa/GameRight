@@ -299,6 +299,61 @@ class WorktreeOps:
                 return False
         return True
 
+    def main_merged(self, path: str) -> bool:
+        """Whether origin/main already stands merged
+        into the tree's head — the merge-beneath
+        turn's no-pull read (GR #2361, slice 5)."""
+        return _git(self.pool.clone, "merge-base",
+                    "--is-ancestor", "origin/main", "HEAD",
+                    tree=path).returncode == 0
+
+    def merge_in_progress(self, path: str) -> bool:
+        """Whether a merge already stands in the tree —
+        the worker's own, which the queue's pull never
+        touches."""
+        return _git(self.pool.clone, "rev-parse",
+                    "--verify", "--quiet", "MERGE_HEAD",
+                    tree=path).returncode == 0
+
+    def pull_main(self, path: str) -> tuple[str, list[str]]:
+        """The merge-beneath pull: git's own merge of
+        origin/main into the tree's branch, in three
+        outcomes. ``pulled`` — the merge stands.
+        ``conflict`` — the merge conflicted: the
+        conflicted paths are read and the merge is
+        aborted, so the tree stands as it stood, no
+        half-merge. ``refused`` — git refused for
+        another cause (the worker's uncommitted
+        changes in the merge's path, a merge the
+        worker itself left standing): nothing is
+        touched, and the account names the refusal's
+        first line. The merge stands under the tree's
+        repo configuration identity — the substrate
+        adds none."""
+        if self.merge_in_progress(path):
+            return "refused", [
+                "a merge already stands in the tree: "
+                "the queue does not touch it"]
+        out = _git(self.pool.clone, "merge", "--no-edit",
+                   "origin/main", tree=path)
+        if out.returncode == 0:
+            return "pulled", []
+        unmerged = _git(self.pool.clone, "diff",
+                        "--name-only", "--diff-filter=U",
+                        tree=path)
+        paths = [line.strip() for line
+                 in unmerged.stdout.splitlines()
+                 if line.strip()]
+        if paths or self.merge_in_progress(path):
+            _git(self.pool.clone, "merge", "--abort",
+                 tree=path)
+            return "conflict", paths
+        account = (out.stderr.strip()
+                   or out.stdout.strip()).splitlines()
+        return "refused", [
+            account[0][:200] if account
+            else "git refused the merge"]
+
     def sync(self, path: str) -> bool:
         """The reset act: the tree cleaned and back at
         origin/main, verified — the checkout detached

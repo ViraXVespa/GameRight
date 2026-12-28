@@ -1,0 +1,37 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainpool.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainpool.py",
+    "bytes": 28778,
+    "raises": [
+      {
+        "from": null,
+        "to": 10930,
+        "reason": "the pool's cycle names its standing connection (GR #1692); the file stood over the cap unrecorded at 10444 bytes before this build, so the first recording carries the standing size and this build's growth together",
+        "issue": "#1692"
+      },
+      {
+        "from": 10930,
+        "to": 18398,
+        "reason": "Banked in the change that meets it (the Bot landing batch, GR #2271), per design/prove-baselines-and-sizes.md: the file-cap growth of the landings since the last bank - GR #2361 slices 1-2 (domainpool, worktreepool ops, migrations), GR #1579 slices (movement and the verification build-out), GR #2203 (ciprove), GR #2420 and the signal build-out's suite growth between - standing unbanked on main and charged to the first enforcing-surface change that met it.",
+        "issue": "#2271"
+      },
+      {
+        "from": 18398,
+        "to": 23501,
+        "reason": "GR #2361 slice 4, the session documents: the prep-turn wiring in domainpool and domaindispatch and the slice's own suite, banked in the change that meets them",
+        "issue": "#2361"
+      },
+      {
+        "from": 23501,
+        "to": 28778,
+        "reason": "The merge-beneath flag's growth (GR #2361, slice 5): the pull turn in domainpool, the dispatch and binding legs, the schema ensures, the new suite",
+        "issue": "#2361"
+      }
+    ]
+  }
+}

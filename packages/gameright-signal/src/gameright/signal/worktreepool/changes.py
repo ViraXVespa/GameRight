@@ -48,6 +48,7 @@ class PoolChange:
     desk: str = ""
     door: str = ""
     role: str = ""
+    merge_beneath: bool = False
     base: str = ""
     at: float = 0.0
     expires_at: float = 0.0
@@ -63,6 +64,7 @@ class PoolChange:
             "desk": self.desk,
             "door": self.door,
             "role": self.role,
+            "merge_beneath": self.merge_beneath,
             "base": self.base,
             "at": self.at,
             "expires_at": self.expires_at,

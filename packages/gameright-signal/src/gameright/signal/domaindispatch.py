@@ -120,6 +120,18 @@ no session preparation — the preparation follows
 the address declaration as the cut follows the
 role declaration. A dispatch under any other role,
 or none, takes no session preparation.
+
+The merge-beneath flag at the take (GR #2361,
+slice 5): where the dispatch declares the flag —
+the emission's ``--merge-beneath`` — the binding
+writes it on the row on both take paths, and the
+take's return names it, as the read-back carries
+the row's own standing. While the flag stands,
+the queue's cycle pulls origin/main beneath the
+job (``domainpool``'s pull turn) and informs the
+worker where a conflict has appeared. A dispatch
+declaring no flag takes its row unflagged, exactly
+as before this slice.
 """
 
 from __future__ import annotations
@@ -190,6 +202,7 @@ def create_course_tree(db, *, repo: str, course: str,
                        config: PoolConfig | None = None,
                        role: str = "",
                        address: str = "",
+                       merge_beneath: bool = False,
                        ) -> dict:
     """The dispatch act: the course's tree stands
     ready — taken from the pool and bound where a
@@ -206,7 +219,11 @@ def create_course_tree(db, *, repo: str, course: str,
     stand in the tree addressed by
     ``address`` — the dispatch's stated door, in door
     or ``door.job`` form (slice 4) — and the return
-    names their standing as ``session``."""
+    names their standing as ``session``. Where the
+    dispatch declares the merge-beneath flag
+    (slice 5), the binding writes it on the row and
+    the return names it as ``merge_beneath``, as the
+    read-back carries the row's own standing."""
     if config is None:
         root = workspace or str(Path.home() / "workspace")
         config = load_config(None, root)
@@ -218,10 +235,12 @@ def create_course_tree(db, *, repo: str, course: str,
     writer = DomainWriter(db)
 
     def movement(action: str, base: str = "",
-                 move_role: str = "") -> None:
+                 move_role: str = "",
+                 move_merge: bool = False) -> None:
         writer.worktree_movement(PoolChange(
             action=action, repo=key, path=path,
             worker=worker, base=base, role=move_role,
+            merge_beneath=move_merge,
             at=at))
 
     taken = _taken_row(db, course)
@@ -239,6 +258,7 @@ def create_course_tree(db, *, repo: str, course: str,
                     "created": False, "took": False,
                     "slot": _slot_of(pool, held),
                     "role": taken["role"],
+                    "merge_beneath": taken["merge_beneath"],
                     "session": taken["role"] == GATHER_ROLE
                     and session_files(held) == [
                         PLAN_NAME, CONTEXT_NAME]}
@@ -268,7 +288,7 @@ def create_course_tree(db, *, repo: str, course: str,
             f"land and delete the standing one first")
     bound = _take_prepped(
         db, writer, ops, key, course, branch, worker, at,
-        role, address)
+        role, address, merge_beneath)
     if bound is not None:
         return bound
     if not ops.add_tree_on_branch(path, branch, "origin/main"):
@@ -320,13 +340,15 @@ def create_course_tree(db, *, repo: str, course: str,
                 f"the course") from refusal
         session = True
     movement("prepared", base=base)
-    movement("assigned", move_role=role)
+    movement("assigned", move_role=role,
+             move_merge=merge_beneath)
     if role:
         apply_cut(path, role, 0)
     return {"repo": key, "course": course,
             "branch": branch, "path": path,
             "created": True, "took": False, "slot": "",
-            "role": role, "session": session}
+            "role": role, "session": session,
+            "merge_beneath": merge_beneath}
 
 
 def _slot_of(pool, path: str) -> str:
@@ -341,7 +363,8 @@ def _take_prepped(db, writer: DomainWriter,
                   ops: WorktreeOps, key: str, course: str,
                   branch: str, worker: str,
                   at: float, role: str = "",
-                  address: str = "") -> dict | None:
+                  address: str = "",
+                  merge_beneath: bool = False) -> dict | None:
     """The take: the repo's oldest prepared tree that
     verifies is bound to the course in its slot — the
     course's branch checked out in the tree where it
@@ -437,7 +460,8 @@ def _take_prepped(db, writer: DomainWriter,
                 f"and no dispatch stands for it")
         writes = writer.worktree_bound(
             row["id"], name=course, path=stock,
-            worker=worker, role=role, at=at)
+            worker=worker, role=role,
+            merge_beneath=merge_beneath, at=at)
         if not writes:
             ops.sync(stock)
             ops.delete_branch(branch)
@@ -454,6 +478,7 @@ def _take_prepped(db, writer: DomainWriter,
                 "created": True, "took": True,
                 "slot": _slot_of(ops.pool, stock),
                 "role": role,
+                "merge_beneath": merge_beneath,
                 "session": session}
     return None
 
@@ -487,12 +512,14 @@ def _taken_row(db, course: str) -> dict | None:
     take by that name, wherever its tree stands —
     with the role the take declared (GR #2361,
     slice 3), which the read-back carries as it
-    stands."""
+    stands — and the merge-beneath flag (slice 5),
+    carried the same way."""
     rows = db.execute(
-        "SELECT path, role FROM worktree_queue"
+        "SELECT path, role, merge_beneath FROM worktree_queue"
         " WHERE name = %s AND state = 'taken'"
         " ORDER BY taken_at DESC LIMIT 1",
         (course,),
     ).fetchall()
     return {"path": str(rows[0][0]),
-            "role": str(rows[0][1] or "")} if rows else None
+            "role": str(rows[0][1] or ""),
+            "merge_beneath": bool(rows[0][2])} if rows else None

@@ -5,11 +5,13 @@ Read when: signal — the worktree queue: the landed first slices and the standi
 
 ## Standing state: the landed first slices
 
-What stands landed is the design's first four
+What stands landed is the design's first five
 slices: the assignment pool (GR #2246), the slot
 form (GR #2361, slice 1 of the course on GR
 #2361's card), the phase choreography
-(slice 2), and the protocol cutting (slice 3). Per repo, the pool's standing dirs
+(slice 2), the protocol cutting (slice 3), the
+session documents (slice 4), and the
+merge-beneath flag (slice 5). Per repo, the pool's standing dirs
 are the surface's seat slots
 (`worktrees/<repo>/slot-<n>`), their count the
 repo's configured seat arrangement (`RepoPool`'s
@@ -185,6 +187,61 @@ other role, or none, takes no session preparation:
 the preparation follows the Gather declaration,
 as the cut follows a declaration.
 
+The merge-beneath flag stands on the taken row
+(slice 5): the row carries `merge_beneath` (the
+flag, 0 or 1 as the phase flags stand checked)
+with the pull's record beside it — `beneath_head`,
+the origin/main head the queue last pulled
+beneath the job or recorded as standing beneath,
+and `beneath_conflict`, the standing conflict's
+account (the conflicted paths), cleared by the
+pull or the worker's own merge that resolves it.
+The declaration is the dispatch's: `signal emit
+started --merge-beneath`, carried through the
+take's binding on both take paths, as the role
+is; the assignment draw writes no flag, as it
+writes no role. A standing database gains the
+columns by the live-column ensures and the flag's
+check by its own guarded block; the table stands
+untwinned, so no twin ensures are owed. The
+queue's act is a turn of the cycle between the
+fill and the prep turn, on the fill's fresh refs:
+per flagged taken row whose Job stands open, the
+queue pulls origin/main into the tree's branch
+where main has moved beneath it, and the cycle's
+result names the turn's three outcomes beside the
+prep's refusals. A clean pull stands as a merge
+in the tree, the pulled head recorded on the row,
+and the write's NOTIFY fires — the worker learns
+of moved ground from the queue, in the act, not
+at its own merge. Where the pull conflicts, the
+conflicted paths are read, the merge is aborted
+— the tree stands as it stood, no half-merge —
+and the account stands on the row, named by the
+list read while it stands; the worker's own
+resolving merge clears it at the next turn, which
+records the standing head. Where git refuses for
+another cause — the worker's uncommitted changes
+in the merge's path, a merge the worker itself
+left standing — the turn defers: nothing is
+written, the tree is untouched, the refusal is
+named on the cycle's line, and the next cycle
+retries; a merge already in progress is never
+touched. Where main already stands merged into
+the branch's head, no pull runs, but the row's
+record is brought to the standing where it
+disagrees. A tree missing or standing on no
+branch is passed by — the stranded class's
+ground, not this turn's to cure. An unflagged row
+is never pulled, and the write acts refuse a row
+the flag does not stand on, naming the miss
+(`worktree.merge_not_flagged`) beside
+`worktree.merge_no_row` and
+`worktree.merge_not_taken`. The pull is the
+pool's first commit-creating act; its merge
+stands under the tree's repo configuration
+identity — the substrate adds none.
+
 The pool stood live at GR #2137's registration
 (2026-12-27); the dispatch binding landed with GR
 #2246, after eight hours of dispatching across
@@ -192,10 +249,10 @@ three desks with the take unbound; the slot form
 landed as the course's first slice under GR
 #2361, the phase choreography as its second, the
 protocol cutting as its third, and the session
-documents as its fourth. The landed slices still
+documents as its fourth, and the merge-beneath
+flag as its fifth. The landed slices still
 carry none of the rest of the prep's content: no
-merge-beneath flag, no routing variable — slices
-5 and 6, staged on the card. The
+routing variable — slice 6, staged on the card. The
 course from these slices to the full form stages
 from the workflow above — the lifecycle's phases
 as its slices — and files against this document;

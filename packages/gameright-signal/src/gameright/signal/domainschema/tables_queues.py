@@ -32,6 +32,17 @@ _TABLES_PART_2 = (
         # declared table judges the name, and the prep
         # refuses a role it does not declare. Stock
         # carries no role, as it carries no job.
+        # The row also carries the merge-beneath flag
+        # (GR #2361, slice 5): where the dispatch
+        # declared it, the queue pulls origin/main
+        # into the taken tree when a main merge lands
+        # beneath the job, and the row records the
+        # pull — beneath_head, the origin/main head
+        # last pulled beneath (or recorded as standing
+        # beneath), and beneath_conflict, a standing
+        # conflict's account, cleared by the pull or
+        # the worker's own merge that resolves it.
+        # Stock carries no flag, as it carries no job.
         "name": "worktree_queue",
         "columns": (
             ("id", _IDENTITY),
@@ -47,6 +58,9 @@ _TABLES_PART_2 = (
             ("in_use", "SMALLINT NOT NULL DEFAULT 0"),
             ("job_phase", "BIGINT NOT NULL DEFAULT 0"),
             ("role", "TEXT NOT NULL DEFAULT ''"),
+            ("merge_beneath", "SMALLINT NOT NULL DEFAULT 0"),
+            ("beneath_head", "TEXT NOT NULL DEFAULT ''"),
+            ("beneath_conflict", "TEXT NOT NULL DEFAULT ''"),
         ),
         "constraints": (
             "CHECK (state IN ('prepped', 'taken', 'spent'))",
@@ -54,6 +68,7 @@ _TABLES_PART_2 = (
             "CHECK (ready IN (0, 1))",
             "CHECK (in_use IN (0, 1))",
             "CHECK (job_phase >= 0)",
+            "CHECK (merge_beneath IN (0, 1))",
         ),
         "twin": False,
     },

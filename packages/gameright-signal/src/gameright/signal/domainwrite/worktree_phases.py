@@ -32,7 +32,15 @@ class WorktreePhaseWrites:
     (slice 3, the protocol cutting) stands beside the
     flags: the take writes the first phase's, and an
     exit that states the next phase's role writes it
-    in the boundary's own act."""
+    in the boundary's own act. The merge-beneath
+    record (slice 5) stands here beside the phase
+    acts, as the pool's pull turn is the cycle's own
+    act: the take writes the flag, and the pull's
+    outcomes write the row's beneath_head and
+    beneath_conflict through the two acts at this
+    class's end — each one transaction firing the
+    item's NOTIFY, each naming its miss where the
+    row, the take, or the flag does not stand."""
 
     def _taken_phase_row(self, course: str):
         """The taken row standing under a course's
@@ -165,5 +173,73 @@ class WorktreePhaseWrites:
             )
             self._note("worktree_queue", int(row[0]), str(row[1]))
             return ["worktree.phase_prepared"]
+
+        return self._transact(act)
+
+    def _merge_row(self, row_id: int):
+        """The row a merge-beneath write act names,
+        with its state and flag — the acts judge the
+        row by id, as the prep act does."""
+        return self.db.execute(
+            "SELECT id, path, state, merge_beneath"
+            " FROM worktree_queue WHERE id = %s",
+            (int(row_id),),
+        ).fetchone()
+
+    def worktree_main_pulled(self, row_id: int,
+                             head: str) -> list[str]:
+        """The queue pulled origin/main beneath the
+        job (or recorded the head as standing
+        beneath): ``beneath_head`` stands at the head
+        and any standing conflict's account clears —
+        the ground the worker now stands on is the
+        recorded one. The act fires the item's
+        NOTIFY: the worker learns of moved ground
+        from the queue, in the act."""
+
+        def act() -> list[str]:
+            row = self._merge_row(row_id)
+            if row is None:
+                return ["worktree.merge_no_row"]
+            if str(row[2]) != "taken":
+                return ["worktree.merge_not_taken"]
+            if int(row[3]) != 1:
+                return ["worktree.merge_not_flagged"]
+            self.db.execute(
+                "UPDATE worktree_queue SET beneath_head = %s,"
+                " beneath_conflict = '' WHERE id = %s",
+                (str(head), int(row[0])),
+            )
+            self._note("worktree_queue", int(row[0]), str(row[1]))
+            return ["worktree.main_pulled"]
+
+        return self._transact(act)
+
+    def worktree_merge_conflicted(self, row_id: int,
+                                  account: str) -> list[str]:
+        """A main merge beneath the job conflicted:
+        the pull was aborted, the tree stands as it
+        stood, and the conflict's account (the
+        conflicted paths) stands on the row until a
+        pull or the worker's own resolving merge
+        clears it. The act fires the item's NOTIFY —
+        the worker is informed a conflict has
+        appeared, in the act."""
+
+        def act() -> list[str]:
+            row = self._merge_row(row_id)
+            if row is None:
+                return ["worktree.merge_no_row"]
+            if str(row[2]) != "taken":
+                return ["worktree.merge_not_taken"]
+            if int(row[3]) != 1:
+                return ["worktree.merge_not_flagged"]
+            self.db.execute(
+                "UPDATE worktree_queue SET beneath_conflict = %s"
+                " WHERE id = %s",
+                (str(account), int(row[0])),
+            )
+            self._note("worktree_queue", int(row[0]), str(row[1]))
+            return ["worktree.merge_conflict"]
 
         return self._transact(act)

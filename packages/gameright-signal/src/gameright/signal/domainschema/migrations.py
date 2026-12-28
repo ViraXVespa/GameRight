@@ -125,6 +125,19 @@ _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
     # the corpus's declared table judges the name.
     "ALTER TABLE worktree_queue"
     " ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT ''",
+    # The merge-beneath flag and its record on a
+    # database that already stands (GR #2361,
+    # slice 5): a taken worktree_queue row carries
+    # the flag its dispatch declared, the head last
+    # pulled beneath the job, and a standing
+    # conflict's account. On a fresh database the
+    # spec already stated them.
+    "ALTER TABLE worktree_queue"
+    " ADD COLUMN IF NOT EXISTS merge_beneath SMALLINT NOT NULL DEFAULT 0",
+    "ALTER TABLE worktree_queue"
+    " ADD COLUMN IF NOT EXISTS beneath_head TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE worktree_queue"
+    " ADD COLUMN IF NOT EXISTS beneath_conflict TEXT NOT NULL DEFAULT ''",
 )
 
 
@@ -176,6 +189,25 @@ BEGIN
             ADD CONSTRAINT worktree_queue_job_phase_check
             CHECK (job_phase >= 0);
     END IF;
+END;
+$$"""
+
+
+#: The merge-beneath flag's check on a standing
+#: database (GR #2361, slice 5), in its own guarded
+#: block: the phase checks' block raises on its
+#: first statement where those checks already stand,
+#: which would swallow a fourth added there — the
+#: flag's check joins by its own guard, so a standing
+#: database gains exactly it and a fresh one (whose
+#: spec already carries it) changes nothing.
+_WORKTREE_BENEATH_CHECK = """DO $$
+BEGIN
+    ALTER TABLE worktree_queue
+        ADD CONSTRAINT worktree_queue_merge_beneath_check
+        CHECK (merge_beneath IN (0, 1));
+EXCEPTION
+    WHEN duplicate_object THEN NULL;
 END;
 $$"""
 
