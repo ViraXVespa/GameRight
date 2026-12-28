@@ -23,6 +23,9 @@ covered in [core.md](core.md) and [setup.md](setup.md).
 | [ruleset.md](prove/ruleset.md) | The prove ruleset: design/prove_rules.yaml |
 | [classify.md](prove/classify.md) | CI classification: gameright prove classify |
 | [affected-tests.md](prove/affected-tests.md) | Affected-test selection: gameright prove affected-tests |
+| [affected-tests-declaration-and-derivation.md](prove/affected-tests-declaration-and-derivation.md) | Affected-test selection: the declaration, the scope, and the derivation |
+| [affected-tests-modes-and-run-plan.md](prove/affected-tests-modes-and-run-plan.md) | Affected-test selection: the modes, the run plan, and the declared durations |
+| [affected-tests-shards-and-standing-verdicts.md](prove/affected-tests-shards-and-standing-verdicts.md) | Affected-test selection: shards, standing verdicts, and the generated workflow |
 | [caption-correspondence.md](prove/caption-correspondence.md) | Caption correspondence: gameright prove caption-correspondence |
 | [triage.md](prove/triage.md) | Triaging a red umbrella: gameright prove triage |
 | [cases.md](prove/cases.md) | The prove cases: design/prove_cases.yaml |
