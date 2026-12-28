@@ -163,6 +163,26 @@ silent green. The file form stands untouched beside
 it — the watcher's reconcile fallback hands reads
 to the same judge through it.
 
+The record itself carries one lag the seat's
+fallback used to pay per reader: a check whose
+completion event never lands stands unsettled in
+the record indefinitely, and every verdict over
+that head repeats the wait. The layer cures it
+itself (issue #2446): a check standing unsettled
+past the staleness bound (10 minutes, priced
+against the board's standing run durations) while
+its head's sibling checks stand settled triggers
+one live re-read of the head through the standing
+live-checks route, and the re-read's result is
+journaled as a derived entry, its ground carried
+in the entry — so the record cures itself once per
+stale entry instead of each reader re-paying the
+fallback. A check genuinely still running past the
+bound re-reads as running and settles on its own
+completion in the ordinary course. The seat's
+route does not change: serve first, the one-read
+fallback where the serve is genuinely unreachable.
+
 The reason lines are the door's own read of the
 source it already holds (issue #1842). The journal's
 run set carries the reduced facts — name, status,

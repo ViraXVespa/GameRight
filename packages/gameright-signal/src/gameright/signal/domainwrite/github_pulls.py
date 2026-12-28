@@ -24,6 +24,14 @@ from __future__ import annotations
   judged — is the journal path's; the domain row carries
   the per-run facts the verdict composition reads, and
   judging them is the read layer's act, GR #1767.)
+- the staleness cure's derived entries (GR #2446):
+  where a run's completion never landed, the verdict
+  composition's bound names the fact stale and the
+  serve re-reads the head live once; the re-read's
+  facts land here, on the same ``checks`` carriage,
+  stamped as derived entries with their ground — the
+  record curing itself in the write side's own form,
+  not in any reader.
 - a merged ``pull_request`` delivery — the landing's
   entries into verification (GR #1579): one
   ``issue_verifications`` row per card the record
@@ -47,6 +55,7 @@ from ..githubadapter import (
     CLAIM_LABEL,
     CLAIM_VIA_LABEL,
     AdapterConfig,
+    iso_ts,
     parse_ts,
 )
 from .documents import design_paths_changed, ensure_pull_request, remove_repo_document, upsert_repo_document
@@ -128,6 +137,62 @@ class GitHubPullWrites:
                     f"{repo}#{pr['number']}")
                 writes.append("verification.enter")
         return writes
+
+    def land_derived_checks(self, repo: str, number: int,
+                            runs: list[dict], head: str,
+                            at: float) -> list[str]:
+        """The staleness cure's write (GR #2446): the
+        live re-read's facts for the runs the verdict
+        composition read as stale, landed on the pull
+        request row's ``checks`` as derived entries —
+        the same fact shape the webhook carriage lands,
+        stamped at the re-read's instant and carrying
+        its ground in the fact's ``derived`` member, so
+        the layer's record cures itself and every later
+        verdict composes from the cured record instead
+        of re-paying the lag. The row's head must still
+        stand at the head the re-read read: a head that
+        turned over in between takes no derived facts —
+        its own deliveries carry its set. A run the
+        re-read no longer names lands nothing for that
+        name; nothing here fabricates a fact."""
+        return self._transact(
+            lambda: self._land_derived_checks(
+                repo, number, runs, head, at))
+
+    def _land_derived_checks(self, repo: str, number: int,
+                             runs: list[dict], head: str,
+                             at: float) -> list[str]:
+        owner, _, name = repo.partition("/")
+        row = self.db.execute(
+            "SELECT p.id, p.head FROM pull_requests p"
+            " JOIN repositories r ON r.id = p.repository_id"
+            " WHERE r.owner = %s AND r.name = %s AND p.number = %s",
+            (owner, name, number)).fetchone()
+        if row is None or str(row[1] or "") != head:
+            return []
+        facts = {}
+        for run in runs:
+            run_name = str(run.get("name") or "")
+            if not run_name:
+                continue
+            facts[run_name] = {
+                "state": str(run.get("status") or ""),
+                "conclusion": run.get("conclusion"),
+                "updated_at": iso_ts(at),
+                "head_sha": head,
+                "derived": "staleness re-read",
+            }
+        if not facts:
+            return []
+        pr_id = int(row[0])
+        self.db.execute(
+            "UPDATE pull_requests SET checks = checks || %s::jsonb"
+            " WHERE id = %s",
+            (json.dumps(facts), pr_id),
+        )
+        self._note("pull_requests", pr_id, f"{repo}#{number}")
+        return ["pull_request.checks.derived"]
 
     def _gh_check_run(self, config, payload, observed_at) -> list[str]:
         run = payload.get("check_run") or {}

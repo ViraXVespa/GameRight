@@ -63,9 +63,75 @@ class DomainServeReads:
 
         db = self._connect()
         try:
-            return domainread.pr_verdict(db, owner, name, number)
+            answer = domainread.pr_verdict(db, owner, name, number)
         finally:
             db.close()
+        return self._cure_stale_verdict(owner, name, number, answer)
+
+    def _cure_stale_verdict(self, owner: str, name: str,
+                            number: int, answer: dict) -> dict:
+        """The staleness cure (GR #2446), standing in
+        the layer at the serve: where the composed
+        verdict waits on a check the record has carried
+        unsettled past the bound while its siblings
+        stand settled, the layer re-reads that head
+        live once — through the standing live-checks
+        route — and journals the result as derived
+        entries on the PR's row, then composes the
+        verdict again from the cured record. The cure
+        fires once per stale entry: the derived entry
+        stands stamped at the re-read, so the next
+        reader inside the bound composes from the
+        record as it stands. A failed live read, a head
+        turned over, or a run the re-read no longer
+        names leaves the composed verdict untouched —
+        the cure degrades to the record's own word,
+        never to a fabricated one. The seat's route
+        does not change: serve first, as before."""
+        import time
+
+        from .. import domainread
+
+        if answer.get("state") != "unsettled":
+            return answer
+        stale = domainread.stale_pending(
+            answer.get("checks") or [], time.time())
+        if not stale:
+            return answer
+        head = str(answer.get("head") or "")
+        if not head:
+            return answer
+        from ..github_live import GhCliSource
+
+        read = GhCliSource().checks_for(f"{owner}/{name}", head)
+        if read is None:
+            return answer
+        runs, _suites = read
+        fresh = [run for run in runs if run.get("name") in stale]
+        if not fresh:
+            return answer
+        with self._write_lock:
+            landed = self._writer.land_derived_checks(
+                f"{owner}/{name}", number, fresh, head, time.time())
+        if not landed:
+            return answer
+        db = self._connect()
+        try:
+            cured = domainread.pr_verdict(db, owner, name, number)
+        finally:
+            db.close()
+        cured["lines"] = [
+            *cured["lines"],
+            "PR verify: "
+            f"{', '.join(stale)} stood unsettled in the "
+            "record past the staleness bound (10 minutes) "
+            "while its sibling checks stood settled — "
+            "the layer re-read the head live once and "
+            "journaled the result as a derived entry "
+            "(GR #2446); this verdict composes from the "
+            "cured record.",
+        ]
+        return cured
 
     def claims(self) -> list[dict]:
         """The standing claims, composed from the read

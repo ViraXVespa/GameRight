@@ -1,6 +1,59 @@
 from __future__ import annotations
 from gameright.core.watchverdict import GREEN_CONCLUSIONS
+from ..githubadapter import parse_ts
 from .reads import _dict_rows
+
+
+#: The staleness bound (GR #2446): a check standing
+#: unsettled in the record longer than this, while its
+#: head's sibling checks stand settled, is stale — its
+#: completion event never landed (a dropped or
+#: unretried webhook is the standing suspect), and the
+#: record's last word would stand forever without the
+#: layer's own cure. Priced at 10 minutes against the
+#: board's standing run durations: whole workflow runs
+#: — every check on a head, queueing included — stand
+#: in the low minutes (the longest of the last 30
+#: completed runs sampled for this build read 5.8
+#: minutes), so a single check still standing 10
+#: minutes past its own start, its siblings settled,
+#: is past any duration the board ordinarily carries.
+#: A check genuinely still running past the bound is
+#: not harmed by the cure: the re-read reports it
+#: running, and it settles on its own completion in
+#: the ordinary course.
+STALE_BOUND_SECONDS = 600.0
+
+
+def stale_pending(runs, now: float,
+                  bound: float = STALE_BOUND_SECONDS) -> list[str]:
+    """The names of one head's judged runs standing
+    stale in the record: unsettled, their facts older
+    than the bound, with at least one sibling settled
+    beside them. ``runs`` is the composed verdict's own
+    carried set (the standing head's runs, each with
+    its ``state`` and the ``updated_at`` its fact
+    carries). A run whose fact carries no readable
+    stamp — every fact landed before the carriage
+    named one — can carry no age, so it never reads
+    stale: the cure fires on a proved age, never on a
+    missing one. With no sibling settled, an old
+    unsettled set is a head still in flight, not a
+    dropped completion, and nothing fires."""
+    if not any(run["state"] == "completed" for run in runs):
+        return []
+    stale = []
+    for run in runs:
+        if run["state"] == "completed":
+            continue
+        try:
+            stamp = parse_ts(run.get("updated_at") or "")
+        except ValueError:
+            stamp = 0.0  # a stamp the record cannot read
+            # carries no age, as an absent one does not
+        if stamp > 0.0 and now - stamp > bound:
+            stale.append(run["name"])
+    return stale
 
 
 def pr_verdict(db, owner: str, name: str, number: int) -> dict:
