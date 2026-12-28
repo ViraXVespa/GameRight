@@ -36,7 +36,7 @@ def assign_cmd(ctx, action, db, repo) -> tuple[str, dict]:
     takes the platform act its outcome determines —
     and `assignments` reads the assignment record
     and the candidates standing unacted. The other
-    acts stand in verify.py and verify_pools.py;
+    acts stand in verify.py and the pools module;
     the split is the file cap's, the surface is
     one. The crank's platform acts run through the
     house's standing GitHub access from this

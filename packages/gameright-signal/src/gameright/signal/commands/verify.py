@@ -74,7 +74,7 @@ def verify_cmd(ctx) -> tuple[str, dict]:
     here; the pools and everything derived over
     them — `pools`, `mistake`, and slice 3's
     `regression`, `sweep`, `sweeps` — stand in
-    verify_pools.py, and slice 4's `assign` and
+    the pools module, and slice 4's `assign` and
     `assignments` in verify_assign.py (the split
     is the file cap's, the surface is one). The
     DSN comes from --dsn, from a deployment that
