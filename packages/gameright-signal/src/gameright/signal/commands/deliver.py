@@ -6,10 +6,12 @@ from .relay import _relay_connect
 
 def deliver_cmd(ctx) -> tuple[str, dict]:
     """The addressed delivery's standing write
-    (issue #2269): a desk addresses one delivery
-    row to any desk identity — the egress
-    listener's pending set is the table read by
-    desk, and this is the write that stands a row
+    (issue #2269): a surface addresses one
+    delivery row to an enrolled surface or
+    persona key — the row's desk is the address's
+    routing resolution, the egress listener's
+    pending set is the table read by that desk,
+    and this is the write that stands a row
     in it by machinery, where before it the only
     route was a hand-written row. The row's shape
     is the consumers' own; the read layer's
@@ -26,9 +28,12 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     persona key the delivery addresses, resolved
     by the write to its standing listener's desk
     and refused whole when the key does not stand
-    enrolled; --desk stands as the address's
-    resolution during the crossing, the form a
-    caller already holding the desk writes in.
+    enrolled. The desk-addressed write form
+    stands retired at the crossing's end (issue
+    #2271, slice 4): the write names its address
+    with --to, or derives it from the delivery it
+    answers with --reply-to, and refuses with
+    neither.
     --ask carries what the delivery asks its
     addressed surface to take up, in plain words
     (issue #2448); no --ask carries the notice
@@ -47,7 +52,6 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     DSN comes from --dsn, from a deployment that
     declares the domain layer, or from the DSN
     environment variable; it is never printed."""
-    desk = str(getattr(ctx.args, "desk", "") or "").strip()
     addressee = str(getattr(ctx.args, "to", "") or "").strip()
     reply_text = str(
         getattr(ctx.args, "reply_to", "") or "").strip()
@@ -67,20 +71,18 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     ask = str(getattr(ctx.args, "ask", "") or "").strip() or None
     kind = str(getattr(ctx.args, "kind", "") or "").strip() \
         or "desk.notice"
-    if (not desk and not addressee and reply_to is None) \
+    if (not addressee and reply_to is None) \
             or not summary:
         return _emit(ctx, Found(
             lines=["the delivery names its address and "
                    "its summary: --to carries the "
                    "enrolled surface or persona key it "
-                   "addresses, --desk the desk identity "
-                   "that stands as its resolution, "
-                   "--reply-to the delivery it answers "
-                   "(its address derived from that "
-                   "row's sender), and --summary the "
-                   "notice itself, and the write "
-                   "refuses without an address and a "
-                   "summary"],
+                   "addresses, --reply-to the delivery "
+                   "it answers (its address derived "
+                   "from that row's sender), and "
+                   "--summary the notice itself, and "
+                   "the write refuses without an "
+                   "address and a summary"],
             status="FAIL", fields={"ok": False}))
     # The sender (GR #2271, slice 1): the surface
     # speaking, taken from the caller's own surface
@@ -89,7 +91,7 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     # typed as the sender. Where a configuration was
     # named and cannot be read, the write refuses in
     # plain words; where none stands at all, the
-    # write stands sender-less, the crossing's form.
+    # write stands sender-less.
     # A resolved key the layer does not hold
     # enrolled is refused by the write itself.
     from gameright.core.surfacecredential import (
@@ -128,10 +130,11 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     assert db is not None
     try:
         from ..domainwrite.deliveries import (
-            UnanswerableDelivery, UnenrolledAddress,
-            UnenrolledSender, write_delivery)
+            UnaddressedDelivery, UnanswerableDelivery,
+            UnenrolledAddress, UnenrolledSender,
+            write_delivery)
 
-        row = write_delivery(db, desk or None, kind, summary,
+        row = write_delivery(db, kind, summary,
                              refs, sender=sender, ask=ask,
                              addressee=addressee or None,
                              reply_to=reply_to)
@@ -161,7 +164,7 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
                     "reply_to": answered,
                     "delivered_at": row[5]}))
     except (UnenrolledSender, UnenrolledAddress,
-            UnanswerableDelivery) as exc:
+            UnanswerableDelivery, UnaddressedDelivery) as exc:
         db.rollback()
         return _emit(ctx, Found(
             lines=[str(exc)],
