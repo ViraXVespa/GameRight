@@ -75,6 +75,40 @@ under the generation it was composed from, and
 :func:`read_public_state` is the serve's public
 read: that row and a send.
 
+The history window (GR #2420, slice 4) stands on
+the two views behind the issues and pull-request
+panels: ``standing_issues`` and
+``standing_pull_requests`` carry open rows whole
+and terminal rows — closed issues, closed or
+merged pull requests — only within a stated tail
+of their terminal stamp: an issue's ``closed_at``,
+a pull request's ``merged_at``, each with the
+row's own ``updated_at`` standing behind a stamp
+the record did not carry (a closed-unmerged pull
+request carries no ``merged_at``). A terminal row
+carrying no stamp at all stands — unplaceable in
+the tail, rather than cut by it. The tail is
+twenty-four hours: the Board's Recently-closed
+view reaches terminal items whose last work
+movement stands within the hour, and the tail
+stands a day past that reach, so a row outlives
+every view that can draw it and every wake-driven
+reader that acts on its close. The window reads
+over an indexed order — ``(state, closed_at)`` on
+issues, ``(state, merged_at)`` on pull requests —
+so the read's cost stands where the tail puts it
+while the tables keep the epoch. The store is
+untouched: the base tables and their history
+twins keep the epoch whole, the conditions
+derivations read the base tables as they always
+have, and the status packet's own views
+(``standing_status_issues`` and its sibling) stand
+outside the window by their own statement. What
+the window bounds is the read the panels and the
+composed document draw from. How long the twins
+keep everything — the retention question — stands
+open on GR #1760; this build settles none of it.
+
 What stands here is the layer and its proofs only: no
 writer fills these tables (the write side is
 GR #1765), no consumer is re-homed onto the reads

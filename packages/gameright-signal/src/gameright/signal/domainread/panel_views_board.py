@@ -80,6 +80,22 @@ def _compose_case(routes: tuple[WakeRoute, ...]) -> str:
 _WAKE_CASE = _compose_case(_discover_routes())
 
 
+#: The history window's tail (GR #2420, slice 4):
+#: the standing views behind the issues and
+#: pull-request panels carry open rows whole and
+#: terminal rows — closed issues, closed or merged
+#: pull requests — only within this tail of their
+#: terminal stamp. The Board's Recently-closed
+#: view reaches terminal items whose last work
+#: movement stands within the hour; the tail
+#: stands a day past that reach, so a row outlives
+#: every view that can draw it and every
+#: wake-driven reader that acts on its close. The
+#: store stands untouched — the window bounds the
+#: read, never the record.
+_HISTORY_TAIL = "24 hours"
+
+
 _WAKE_VIEW_HEAD = """CREATE OR REPLACE VIEW standing_wake_entries AS
 SELECT e.id, e.kind, e.subject,
        e.issue_id,
@@ -236,8 +252,18 @@ LEFT JOIN workers a ON a.id = e.answered_by""",
         # whose holder has finished — and so stands
         # outside the current set the document carries
         # — still states the desk it was claimed under.
+        # The history window stands on this view
+        # (GR #2420, slice 4): a row that is not
+        # closed stands whole; a closed row stands
+        # within the tail of its terminal stamp —
+        # its closed_at, with the row's own
+        # updated_at standing behind a close the
+        # record stamped only there — and a closed
+        # row carrying no stamp at all stands,
+        # unplaceable in the tail rather than cut
+        # by it.
         "standing_issues",
-        """CREATE OR REPLACE VIEW standing_issues AS
+        f"""CREATE OR REPLACE VIEW standing_issues AS
 SELECT i.id, i.repository_id,
        r.owner AS repo_owner, r.name AS repo_name,
        i.number, i.title, i.state, i.blocked_by, i.milestone,
@@ -246,17 +272,32 @@ SELECT i.id, i.repository_id,
        COALESCE((
            SELECT array_agg(l.label ORDER BY l.label)
            FROM issue_labels l WHERE l.issue_id = i.id
-       ), '{}'::text[]) AS labels,
+       ), '{{}}'::text[]) AS labels,
        hw.desk_name AS claimed_by_desk_name
 FROM issues i
 JOIN repositories r ON r.id = i.repository_id
 LEFT JOIN workers h ON h.id = i.claimed_by
 LEFT JOIN standing_workers hw ON hw.id = i.claimed_by
-JOIN issue_claim c ON c.issue_id = i.id""",
+JOIN issue_claim c ON c.issue_id = i.id
+WHERE i.state <> 'closed'
+   OR COALESCE(i.closed_at, i.updated_at)
+      > now() - INTERVAL '{_HISTORY_TAIL}'
+   OR (i.closed_at IS NULL AND i.updated_at IS NULL)""",
     ),
     (
+        # The pull requests' standing, under the
+        # same history window (GR #2420, slice 4):
+        # an open row stands whole; a closed or
+        # merged row stands within the tail of its
+        # terminal stamp — its merged_at, with the
+        # row's own updated_at standing behind a
+        # close the record stamped only there (a
+        # closed-unmerged row carries no merged_at)
+        # — and a terminal row carrying no stamp at
+        # all stands, unplaceable in the tail rather
+        # than cut by it.
         "standing_pull_requests",
-        """CREATE OR REPLACE VIEW standing_pull_requests AS
+        f"""CREATE OR REPLACE VIEW standing_pull_requests AS
 SELECT p.id, p.repository_id,
        r.owner AS repo_owner, r.name AS repo_name,
        p.number, p.title, p.state, p.head,
@@ -264,7 +305,11 @@ SELECT p.id, p.repository_id,
        p.checks
 FROM pull_requests p
 JOIN repositories r ON r.id = p.repository_id
-LEFT JOIN workers w ON w.id = p.worker_id""",
+LEFT JOIN workers w ON w.id = p.worker_id
+WHERE p.state NOT IN ('closed', 'merged')
+   OR COALESCE(p.merged_at, p.updated_at)
+      > now() - INTERVAL '{_HISTORY_TAIL}'
+   OR (p.merged_at IS NULL AND p.updated_at IS NULL)""",
     ),
     (
         "standing_groupings",
