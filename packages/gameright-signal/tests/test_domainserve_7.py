@@ -41,7 +41,8 @@ class DomainServePostgres_part4:
             if record is not None:
                 break
         self.assertIsNotNone(record)
-        status, before = self._request("GET", "/state")
+        status, before = self._request(
+            "GET", "/state", headers=self._auth())
         self.assertEqual(status, 200)
         self.assertEqual(
             [w["name"] for w in before["state"]["workers"]],
@@ -58,6 +59,7 @@ class DomainServePostgres_part4:
         self.addCleanup(tmp2.cleanup)
         self.addCleanup(domain2.close)
         tokens2 = TokenStore(os.path.join(tmp2.name, "tokens.json"))
+        token2 = tokens2.issue("gameright")
         handler2 = publish.make_domain_handler(
             domain2, tokens2, "test-secret", AdapterConfig())
         server2 = ThreadingHTTPServer(("127.0.0.1", 0), handler2)
@@ -71,7 +73,8 @@ class DomainServePostgres_part4:
         import urllib.request
 
         request = urllib.request.Request(
-            f"http://127.0.0.1:{port2}/state", method="GET")
+            f"http://127.0.0.1:{port2}/state", method="GET",
+            headers={"Authorization": f"Bearer {token2}"})
         with urllib.request.urlopen(request, timeout=10) as response:
             self.assertEqual(response.status, 200)
             after = json.loads(response.read().decode("utf-8"))
