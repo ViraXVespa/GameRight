@@ -31,7 +31,9 @@ are its work.
   the GitHub ingress.
 - **Receiving:** deliveries addressed to its desk
   identity, read while running (`GET /deliveries`,
-  acknowledged only after the work stands accepted).
+  acknowledged on receipt — at machinery speed,
+  before any work the delivery carries is taken up
+  or accepted).
 - **Wake:** its platform's subscriptions, standing as
   the cloud form of the listener support
   configuration. A watched pull request's comment is
