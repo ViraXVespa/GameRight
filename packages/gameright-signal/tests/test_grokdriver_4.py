@@ -179,7 +179,10 @@ class GrokRootStandingTests(unittest.TestCase):
         self.assertEqual(kinds, ["worker.activity", "worker.activity",
                                  "worker.screen", "worker.started"])
         screen = [e for e in events if e.type == "worker.screen"][0]
-        self.assertIn("run_terminal_command", screen.summary)
+        # The screen stands at the latest call, stated in
+        # its display form (GR #2422 slice D): the exec's
+        # command's head.
+        self.assertEqual(screen.summary, "prove")
 
     def test_a_root_standing_at_the_baseline_stays_silent(self):
         store = Path(self.tmp.name) / "sessions-2"

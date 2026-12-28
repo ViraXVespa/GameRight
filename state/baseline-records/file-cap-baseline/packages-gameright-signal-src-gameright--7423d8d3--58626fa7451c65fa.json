@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/surfacemonitor/digests.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/surfacemonitor/digests.py",
+    "bytes": 11201,
+    "raises": [
+      {
+        "from": null,
+        "to": 11201,
+        "reason": "GR #2422 slice D: digests.py grows past the cap carrying the per-tool display forms, and the signal component total with it",
+        "issue": "#2422"
+      }
+    ]
+  }
+}
