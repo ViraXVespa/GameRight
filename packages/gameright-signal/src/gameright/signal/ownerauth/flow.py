@@ -1,12 +1,14 @@
-"""GitHub's device flow, the owner gate's client acts
-(GR #2338): start a grant, poll it to its token,
-refresh a session's token.
+"""GitHub's sign-in flows, the owner gate's client
+acts (GR #2338): the device flow (start a grant, poll
+it to its token), the web flow (the authorize address,
+the code's exchange), and a session's refresh.
 
 The endpoints are core's standing constants — the
 same ones the surfaces' device sign-in rides
 (``gameright.core.surfacecredential``). The flow
 carries no state: the gate's session store holds the
-grant and the token; this module only asks GitHub.
+grant, the state and the token; this module only
+asks GitHub.
 """
 from __future__ import annotations
 
@@ -14,7 +16,8 @@ import json
 import urllib.parse
 import urllib.request
 
-from gameright.core.surfacecredential import ACCESS_TOKEN_URL, DEVICE_CODE_URL
+from gameright.core.surfacecredential import (
+    ACCESS_TOKEN_URL, AUTHORIZE_URL, DEVICE_CODE_URL)
 
 
 class FlowRefused(Exception):
@@ -59,6 +62,34 @@ def poll_device(client_id: str, device_code: str, opener=None) -> dict:
     return _post_form(ACCESS_TOKEN_URL, {
         "client_id": client_id, "device_code": device_code,
         "grant_type": "urn:ietf:params:oauth:grant-type:device_code"}, opener)
+
+
+def authorize_url(client_id: str, state: str) -> str:
+    """The browser's road to GitHub for the web flow:
+    the App's client id, the caller's state nonce, and
+    the ``offline_access`` scope the device flow asks
+    for — the same scope, so the token either flow
+    earns carries the refresh token a held session
+    renews itself with. No redirect address rides the
+    URL: GitHub sends the browser to the App's one
+    registered callback."""
+    return AUTHORIZE_URL + "?" + urllib.parse.urlencode({
+        "client_id": client_id, "scope": "offline_access",
+        "state": state})
+
+
+def exchange_code(client_id: str, client_secret: str, code: str,
+                  opener=None) -> dict:
+    """Trade one web-flow authorization code for its
+    token at the standing token endpoint, under the
+    App's secret — the secret enters only here, from
+    the gate's own configuration. The answer stands
+    as GitHub states it: an ``access_token`` is the
+    flow kept; any ``error`` is its end, named by
+    the caller."""
+    return _post_form(ACCESS_TOKEN_URL, {
+        "client_id": client_id, "client_secret": client_secret,
+        "code": code}, opener)
 
 
 def refresh(client_id: str, client_secret: str, refresh_token: str,

@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json
+import urllib.parse
 
 from ..ownerauth import derive_home
 from ..ownerauth.gate import GateRefused
@@ -8,7 +9,8 @@ from .receipts import PAGE_ORIGIN
 SESSION_COOKIE = "gameright_owner_session"
 PENDING_COOKIE = "gameright_owner_pending"
 _OWNER_PATHS = ("/auth/device/start", "/auth/device/poll", "/auth/session",
-                "/auth/logout", "/intake/notes")
+                "/auth/logout", "/intake/notes",
+                "/auth/authorize", "/auth/callback")
 _COOKIE_TAIL = "; HttpOnly; Secure; SameSite=None; Path=/"
 
 
@@ -18,9 +20,10 @@ def _cookie(name: str, value: str, max_age: int) -> str:
 
 class DomainHandlerOwner:
     """The owner gate's routes (GR #2338), standing in
-    front of the domain handler's own: the device-flow
-    login, the session read, and the intake write and
-    read the session gates.
+    front of the domain handler's own: the login's two
+    flows (the web flow's authorize and callback, the
+    device flow's start and poll), the session read,
+    and the intake write and read the session gates.
 
     The gated surfaces refuse the unauthenticated in
     the serve's standing form. What stays public stays
@@ -53,6 +56,17 @@ class DomainHandlerOwner:
         self.end_headers()
         self.wfile.write(body)
 
+    def _send_redirect(self, location: str, cookies=()) -> None:
+        """The authorize step's answer: the browser is
+        sent on to GitHub, carrying the pending cookie
+        the callback will be read against."""
+        self.send_response(302)
+        self.send_header("Location", location)
+        self.send_header("Content-Length", "0")
+        for cookie in cookies:
+            self.send_header("Set-Cookie", cookie)
+        self.end_headers()
+
     def _owner_options(self) -> bool:
         """The preflight for the gate's own routes,
         answered with the page's origin and its
@@ -80,7 +94,56 @@ class DomainHandlerOwner:
 
     # -- dispatch -------------------------------------------------------
 
+    def _web_callback(self, gate) -> None:
+        """The web flow's return (GR #2338): GitHub
+        sends the browser back to the App's registered
+        callback with a code and the state the
+        authorize step held. A bare visit — no code,
+        no state, or no pending cookie standing —
+        stands refused in the gate's form; a held
+        state exchanges, attests, and sets the one
+        session cookie both flows stand behind."""
+        query = urllib.parse.parse_qs(
+            urllib.parse.urlsplit(self.path).query)
+        code = (query.get("code") or [""])[0]
+        state = (query.get("state") or [""])[0]
+        pending_id = self._cookies().get(PENDING_COOKIE, "")
+        if not (code and state and pending_id):
+            self._send_owner(400, {
+                "error": "the callback stands only as the return of "
+                         "a sign-in begun at /auth/authorize"})
+            return
+        try:
+            answer = gate.complete_web(pending_id, code, state)
+        except GateRefused as exc:
+            self._send_owner(503, {"error": str(exc)})
+            return
+        if answer["state"] == "signed-in":
+            self._send_owner(200, {
+                "state": "signed-in", "owner": answer["owner"],
+            }, cookies=(
+                _cookie(SESSION_COOKIE, answer["session_id"], 28800),
+                _cookie(PENDING_COOKIE, "", 0)))
+            return
+        self._send_owner(401, {
+            "state": answer["state"], "error": answer["error"],
+        }, cookies=(_cookie(PENDING_COOKIE, "", 0),))
+
     def do_GET(self) -> None:  # noqa: N802 - the server's own naming
+        gate = self.__class__._serve.owner_gate
+        path = urllib.parse.urlsplit(self.path).path
+        if path == "/auth/authorize":
+            try:
+                location, pending_id = gate.begin_web()
+            except GateRefused as exc:
+                self._send_owner(503, {"error": str(exc)})
+                return
+            self._send_redirect(location, cookies=(
+                _cookie(PENDING_COOKIE, pending_id, 900),))
+            return
+        if path == "/auth/callback":
+            self._web_callback(gate)
+            return
         if self.path == "/auth/session":
             owner = self._session_owner()
             if owner is None:
