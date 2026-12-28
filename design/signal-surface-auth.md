@@ -4,30 +4,56 @@ Status: current plan
 Read when: signal — how a surface declares its identity and how the domain serve verifies it
 
 **Configuration declares; the credential verifies.**
-Identification is a step of the driver configuration
-itself. A surface declares and classifies itself
-first, and its credential only verifies that declared
-identity. The credential never creates the identity.
+A surface declares its key, and its credential only
+verifies that declared identity. The credential never
+creates the identity.
 
-The Author's ruling (2026-12-27): "GitHub device
-sign-in for every surface with per-surface solutions
-like the identity token thing made on a per case basis
-with setup being part of the same startup
-configuration and the driver setup/selection."
+The Author's ruling (2026-12-27 21:57 CST): "Adopt the
+single-App form — identity Postgres-sourced." One
+GitHub App, `gameright-signal`, serves the whole
+system. GitHub attests the owner; every surface-identity
+fact is read from Postgres.
 
-## The surface configuration
+## The surface rows
 
-Each driver registers its surface name, shape, desk
-and credential method (`register_driver`).
-`gameright signal surface-setup --surface <driver>
---serve-url <url>` selects that driver, writes one
-configuration (`~/.config/gameright/surfaces/<surface>.json`,
-mode 0600) and performs the method's sign-in. The
-deployment's host keeps the matching entry in
-`surfaces.json` beside `deployment.json`
-(`gameright signal surface enroll | revoke | list`).
-The serve re-reads that file when it changes, so an
-enrolment or a revocation takes effect at once.
+The layer's `surfaces` table holds one configuration
+row per surface: its key, shape, desk and credential
+method. The schema stands these four:
+
+| Key | Shape | Desk | Credential |
+|---|---|---|---|
+| `muse` | local | Muse | `github-device` |
+| `grok-cli` | local | Grok CLI | `github-device` |
+| `grok-build` | cloud | Grok Build | `cloud-oidc` |
+| `grok-bot` | cloud | Grok Bot | `github-device` |
+
+A further surface is one more row, added by
+`gameright signal surface enroll --shape ... --desk ...`.
+
+## The one App
+
+`gameright signal surface app` prints the App's
+settings. With `--deployment`, `--client-id` and
+`--owner` it configures the App on the deployment's
+host, reading the client secret from
+`<deployment>/gameright-signal.secret` (or
+`--client-secret-file`) and keeping the App's settings
+in `<deployment>/gameright-signal-app.json` (mode 0600).
+The client secret never enters the layer.
+
+## Setup and enrolment
+
+`gameright signal surface-setup --surface <key>
+--serve-url <url> --client-id <id>` writes the
+surface's local configuration
+(`~/.config/gameright/surfaces/<key>.json`, mode 0600),
+signs in through GitHub's device flow, and generates
+the surface's **verifier**: a random secret held in
+`<key>.verifier` (mode 0600) on the surface's host.
+Setup prints only the verifier's SHA-256 hash, and
+`gameright signal surface enroll --verifier-hash <hash>`
+stores that hash on the surface's row. `revoke` clears
+it and leaves the row standing.
 
 `signal publish`, `signal observe`, the wake hook and
 the claims journal read sign with that configuration:
@@ -37,45 +63,35 @@ standing.
 
 ## The request
 
-A request carries `X-GameRight-Surface: <surface>` and
-`Authorization: Bearer <credential>`. The serve looks
-up the declared surface and checks the credential
-against that surface's entry alone. An unknown surface,
-a missing credential, or another surface's credential
-is refused with 401 on `/events`, `/observations`,
-`/deliveries`, `/deliveries/ack`, `/claims` and `/tail`;
-`/state` then answers its public shape. A verified
-write is stamped with the surface as its ingress, and
-a worker event naming no desk stands under the
-surface's configured desk. A verified credential is
-remembered for at most five minutes.
+A request carries `X-GameRight-Surface: <key>`,
+`Authorization: Bearer <credential>` and, for
+`github-device`, `X-GameRight-Verifier: <verifier>`.
 
-## Credential methods
-
-- **`github-device`, the default.** One GitHub App per
-  surface; two surfaces cannot share an App. The
-  surface signs in through GitHub's device flow and
-  keeps the expiring user token and its refresh token
-  beside its configuration. The serve checks the token
-  with that App's client ID and client secret
-  (`POST /applications/{client_id}/token`) and requires
-  the approving GitHub user to be the enrolled owner.
-  The client secret stays on the deployment's host.
-  `gameright signal surface app --surface <surface>`
-  prints the App's registration settings; the owner
-  registers it on GitHub.
-- **`cloud-oidc`, Grok Build Cloud's own.** The
-  platform mints a short-lived OIDC identity token on
-  the agent's machine for the serve's URL, and nothing
-  is stored. The serve verifies the RS256 signature
+- **`github-device`.** The serve first asks GitHub
+  whether the token is a user token minted by
+  `gameright-signal` for the owner
+  (`POST /applications/{client_id}/token`). It then
+  reads the declared surface's row and compares the
+  verifier's hash with the enrolled one. GitHub's
+  answer is remembered for at most five minutes; the
+  row is read on every request.
+- **`cloud-oidc`, Grok Build's own.** The platform
+  mints a short-lived OIDC identity token on the
+  agent's machine for the serve's URL, and nothing is
+  stored. The serve verifies the RS256 signature
   against the issuer's published keys, the issuer, the
   audience, the subject, a managed agent runtime, the
   token's lifetime, and that every repository the agent
-  runs on is one the entry allows.
+  runs on is one the row allows. Setup reads the
+  subject and repositories from the token it mints, and
+  the owner enrols them.
 
-A driver may declare another method where its platform
-offers a better one; `--credential` overrides the
-driver's choice for one setup.
+A refused request gets 401 on `/events`,
+`/observations`, `/deliveries`, `/deliveries/ack`,
+`/claims` and `/tail`; `/state` then answers its public
+shape. A verified write is stamped with the surface's
+key as its ingress, and a write naming no desk stands
+under the row's desk.
 
 ## What stands apart
 

@@ -72,7 +72,7 @@ class DomainServePostgres_part4:
 
         request = urllib.request.Request(
             f"http://127.0.0.1:{port2}/state", method="GET",
-            headers=signed2["gameright"])
+            headers=signed2["muse"])
         with urllib.request.urlopen(request, timeout=10) as response:
             self.assertEqual(response.status, 200)
             after = json.loads(response.read().decode("utf-8"))

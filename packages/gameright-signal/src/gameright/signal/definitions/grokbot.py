@@ -29,7 +29,7 @@ def _register_6(registry: Registry) -> None:
             Arg("serve-url", help="Base URL of the GameRight domain serve (default: the surface configuration's)."),
             Arg("worker", required=True, help="Canonical worker id."),
             Arg("kind", required=True, help="Observation kind: started | activity | finished | screen."),
-            Arg("desk", help="Canonical desk name (default: the surface configuration's)."),
+            Arg("desk", help="Canonical desk name (default: the surface's row in the layer)."),
             Arg("summary", help="Short plain-text summary of the observation."),
             Arg("label", help="Work label for started observations."),
             Arg("source-key", help="Explicit idempotent source_key (derived deterministically if omitted)."),

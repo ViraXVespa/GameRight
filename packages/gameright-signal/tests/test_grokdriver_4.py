@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import json
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
 from gameright.signal.domainmonitor import (
     DomainSurfaceSink, build_grok_monitor,
 )
-from gameright.signal.grokdriver import GrokBuildDriver
+from gameright.signal.grokdriver import GrokCliDriver
 from gameright.signal.grokmonitor import (
     GrokMonitorRunner, build_grok_runner,
 )
@@ -25,7 +26,7 @@ from grokdriverkit import (
 )
 
 ROOT = "33333333-3333-4333-8333-333333333333"
-DESK = "Grok Build"
+DESK = "Grok CLI"
 
 
 class _FakeCursor:
@@ -37,6 +38,8 @@ class _FakeDB:
         self.rows = []
 
     def execute(self, sql, params):
+        if "FROM surfaces" in sql:
+            return types.SimpleNamespace(fetchone=lambda: (DESK,))
         self.rows.append(params)
         return _FakeCursor()
 
@@ -111,7 +114,7 @@ class GrokDeskAttributionTests(unittest.TestCase):
         # child stands under its presence key — the
         # attribution and root standing are the build's,
         # not a change to the shared derivation.
-        mon = SurfaceMonitor(GrokBuildDriver(self.store))
+        mon = SurfaceMonitor(GrokCliDriver(self.store))
         mon.poll(T0 + 10)
         write_session(self.store, "Repo-7", CHILD, T0 + 61,
                       updates=[])

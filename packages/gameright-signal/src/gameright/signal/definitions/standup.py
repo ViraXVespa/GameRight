@@ -35,7 +35,7 @@ def _register_0(registry: Registry) -> None:
             Arg("root", help="Deployment directory to lay down."),
             Arg("guided", kind="flag", help="The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface named 'muse' when --agents names none, and the walk's next steps printed in order."),
             Arg("repos", help="Comma-separated repos to watch, e.g. owner/repo,owner/repo."),
-            Arg("agents", help="Comma-separated surface drivers to prepare for enrolment (guided, with none named: muse)."),
+            Arg("agents", help="Comma-separated surface keys to prepare for enrolment (guided, with none named: muse)."),
             Arg("port", type="int", default=8790, help="Endpoint port (default 8790)."),
             Arg("host", help="Endpoint host (default 127.0.0.1)."),
             Arg("tz", help="The deployment's display timezone, an IANA name (default: UTC; signal times render in it)."),
@@ -93,7 +93,7 @@ def _register_0(registry: Registry) -> None:
         "The addressed delivery's standing write (issue #2269): a desk addresses one delivery to any desk identity — one row in the deliveries table, in the consumers' own shape, standing in the addressed desk's pending set until its listener's ack marks it delivered, the read layer's presentation trigger waking the listener on the insert. Until this write stood, the table's only writers were consumers deriving their own rows, and a desk with a notice for another desk had no machinery route: the charges to the Grok desks stood hand-written into the table by a desk's hand, a hand in a mechanical path in a configuration the Author ruled fully supported. --kind defaults to desk.notice, the addressed notice's kind; --refs carries the row's refs as JSON, the form the rows stand in. The DSN is never printed.",
         "deliver_cmd",
         args=(
-            Arg("desk", required=True, help="The desk identity the delivery addresses — the name its listener's pending set reads by (e.g. Grok Build). Any desk identity stands addressable, enrolled or listener-watched."),
+            Arg("desk", required=True, help="The desk identity the delivery addresses — the name its listener's pending set reads by (e.g. Grok CLI). Any desk identity stands addressable, enrolled or listener-watched."),
             Arg("summary", required=True, help="The notice itself, in plain words: the whole charge or fact the delivery carries."),
             Arg("kind", help="The delivery's kind (default: desk.notice)."),
             Arg("refs", help="The row's refs as JSON text — an object or a list, the form the deliveries rows stand in (default: {}). Unparseable text is refused whole."),

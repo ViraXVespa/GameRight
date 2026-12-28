@@ -9,7 +9,7 @@ from ..setup import (
     SETUP_STEPS, guided_root, load_deployment, run_setup,
 )
 from .common import _emit, _split
-from .surface import registry_path
+from ..surfaceauth.registry import app_path
 
 
 def setup_cmd(ctx) -> tuple[str, dict]:
@@ -143,7 +143,7 @@ def serve_cmd(ctx) -> tuple[str, dict]:
     # since — and this start takes no step beyond the
     # state poll the serve answers from. The declaration
     # chooses the composition; it commissions no work here.
-    serve_domain(config["domain"], str(registry_path(deployment, config)),
+    serve_domain(config["domain"], str(app_path(deployment)),
                  config["webhook_secret"], config["host"],
                  int(config["port"]), adapter_config,
                  view_scope=tuple(config.get("view_scope") or ()) or None,

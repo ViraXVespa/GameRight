@@ -1,17 +1,17 @@
-# The Grok Build Cloud surface (GR #2287)
+# The Grok Build surface (GR #2287)
 
 Status: current plan
-Read when: signal — Grok Build Cloud's surface record: its name and desk identity, reporting path, receiving form and wake, identity split, and setup
+Read when: signal — Grok Build's surface record: its name and desk identity, reporting path, receiving form and wake, identity split, and setup
 
-**Grok Build Cloud** is a surface of the Cloud shape
+**Grok Build** is a surface of the Cloud shape
 (`design/signal-surface-adapter.md`): Grok Build's
 cloud agent, running on Cursor's cloud infrastructure
 — a hosted VM and a fresh clone per run, no reach to
 the house disk or the Postgres. It is a separate
-surface from Grok Build's local session: different
+surface from Grok CLI: different
 machine, different wake, its own record. Its surface
-identity is `grok-build-cloud`; its desk identity is
-**Grok Build Cloud**, part of its surface
+identity is `grok-build`; its desk identity is
+**Grok Build**, part of its surface
 configuration, and deliveries addressed to that desk
 are its work.
 
@@ -23,8 +23,8 @@ are its work.
   serve base a cloud surface can reach is the
   Tailscale Funnel front
   (`https://vincentv-laptop.tail34b98c.ts.net`). Its
-  driver (`clouddriver`) declares the `cloud-oidc`
-  credential: each request carries a short-lived
+  row in the layer's `surfaces` table declares the
+  `cloud-oidc` credential: each request carries a short-lived
   identity token the platform mints for that serve
   ([signal-surface-auth.md](signal-surface-auth.md)).
   Its branches and pull requests also stand through
@@ -56,24 +56,22 @@ says ViraXVespa; the token's acts say the integration.
 
 1. Fresh clone of `ViraXVespa/GameRight` on the run's
    image; GameRight installed from the clone.
-2. Surface configured from its driver:
+2. Surface configured under its key:
 
-       gameright signal surface-setup --surface grok-build-cloud \
+       gameright signal surface-setup --surface grok-build \
          --serve-url https://vincentv-laptop.tail34b98c.ts.net
 
-   This writes the surface configuration (identity,
-   Cloud shape, desk, serve, `cloud-oidc`) and prints
+   This writes the surface configuration and prints
    the enrolment the deployment's host runs once:
 
        gameright signal surface enroll --deployment <dir> \
-         --surface grok-build-cloud --subject user:<id> \
+         --surface grok-build --subject user:<id> \
          --audience https://vincentv-laptop.tail34b98c.ts.net \
          --repos github.com/ViraXVespa/GameRight
 
-   No secret is stored on the agent's machine. Where
-   an image offers no identity socket, `--credential
-   github-device --client-id <App client ID>` selects
-   the GitHub device sign-in instead.
+   No secret is stored on the agent's machine. Its
+   shape and desk are its row in the layer's
+   `surfaces` table.
 3. Read `AGENTS.md`, classify by shape (Cloud), and
    take `protocol/surface-cloud.md`; the outside-
    ingress walk (`docs/signal-grok-self-setup.md`)

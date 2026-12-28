@@ -22,7 +22,7 @@ outbound half. A desk's egress in this generation is a
 consumer woken by PostgreSQL NOTIFY (the consumption
 piece, GR #1768): the notice wakes a re-read of the
 standing outbox, and the desk's main session acts.
-Grok Build's egress is that consumer (GR #2256).
+Grok CLI's egress is that consumer (GR #2256).
 
 `surfaceadapter` is that app: one process per surface, its
 governing logics — the wake's shape (filesystem events as
@@ -92,7 +92,7 @@ surface. The surface she is on is the router; a cloud
 seat routes only while she directs through it. The
 egress this record stands (GR #2256) has two routes.
 The desk route reads the deliveries addressed to this
-surface's own desk, Grok Build, or to a layer desk it
+surface's own desk, Grok CLI, or to a layer desk it
 is sitting: GameRight, DepthDriver, WhatDwellsBelow.
 Main routes, and the owner is not a desk. The
 exception route reads the wakes addressed to the owner
@@ -118,7 +118,7 @@ record means — the lifecycle the Monitor derives from
 session data — is GR #1724's build on the ingestion
 driver's shape; the response machinery that answers a
 notice is GR #1725's build on the notice form. The second
-driver set is Grok Build's (`grokdriver`, GR #1749): the
+driver set is Grok CLI's (`grokdriver`, GR #1749): the
 Monitor's Grok driver standing under the same interface,
 its records made ingestible in the same form and its
 factory registered beside Muse's, so the app reads the

@@ -12,7 +12,7 @@ server does is in [core.md](core.md).
 
 ## Start here
 
-- [signal-setup-guide.md](signal-setup-guide.md), [signal-grok-build-setup.md](signal-grok-build-setup.md), [signal-grok-self-setup.md](signal-grok-self-setup.md) — Signal setup guides.
+- [signal-setup-guide.md](signal-setup-guide.md), [signal-grok-cli-setup.md](signal-grok-cli-setup.md), [signal-grok-self-setup.md](signal-grok-self-setup.md) — Signal setup guides.
 
 - [what-is-gameright.md](what-is-gameright.md) — what
   GameRight is, and why it exists: the concept in one page.
@@ -108,8 +108,8 @@ Generic tooling (any project):
   an agent on its own machine (written for Grok Bot) — the
   reported-path-only declaration, the publish form, the
   cheap reads, and the stall timer's terms.
-- [signal-grok-build-setup.md](../docs/signal-grok-build-setup.md) —
-  Grok Build on the chain: a local desk with no
+- [signal-grok-cli-setup.md](../docs/signal-grok-cli-setup.md) —
+  Grok CLI on the chain: a local desk with no
   Orchestrator, sessions under `~/.grok/sessions`, and
   the four placements (this PC or a remote server, your
   host or someone else's).

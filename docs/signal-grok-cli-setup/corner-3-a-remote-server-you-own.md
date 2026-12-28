@@ -7,14 +7,14 @@ handed two things:
   serve binds to loopback on that host, the URL is the
   transport in front of it. This page does not choose
   the transport.
-- The client ID of this desk's GitHub App. The App is
-  registered and enrolled on that host as
-  [sign-in.md](sign-in.md) walks, and its client secret
-  stays there.
+- The client ID of the `gameright-signal` App. The App is
+  configured on that host as [sign-in.md](sign-in.md)
+  walks, and its client secret stays there.
 
-Run `gameright signal surface-setup --surface grok-build`
+Run `gameright signal surface-setup --surface grok-cli`
 on this PC with the handed URL as `--serve-url` and that
-client ID, then publish the same pair as corner 1.
+client ID, enrol the printed verifier hash on that host,
+then publish the same pair as corner 1.
 
 GitHub, only if the chain on that host reads GitHub
 outward (the setup, catch-up, and direct-through-host
@@ -34,8 +34,8 @@ GitHub access token.
 Verify: each publish answers — a `seq` from a journal
 serve, or the writes from a domain serve.
 `GET <endpoint>/state?initial=1` (no credential; the route is
-public) shows desk Grok Build and worker
-`grok-build-enroll`. On the host, if you installed the
+public) shows desk Grok CLI and worker
+`grok-cli-enroll`. On the host, if you installed the
 fine-grained token, `gameright signal gh-access` names the
 account and the watched repos, and does not print a token.
 On this PC, `gh auth status` is the account that was

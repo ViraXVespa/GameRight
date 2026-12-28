@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 
-SURFACE = "grok-build"
+SURFACE = "grok-cli"
 
 
 #: Grok's ISO stamps carry nanosecond fractions; the

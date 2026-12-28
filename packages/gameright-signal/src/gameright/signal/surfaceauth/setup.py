@@ -1,24 +1,29 @@
-"""One surface's setup: select its driver, declare its identity,
-and sign in with the credential that driver declares."""
+"""One surface's setup on its own host: declare its key, sign
+in with its credential method, and generate its verifier."""
 from __future__ import annotations
 
 from pathlib import Path
 
 from gameright.core import surfacecredential as cred
 
-from ..surfaceadapter import driver_setup
+from ..domainschema.tables_surfaces import SURFACE_ROWS
 from . import oidc
-from .registry import SurfaceRegistry
+from .registry import APP_NAME, SECRET_FILENAME
 
 
-def declare(surface: str, serve_url: str, *, desk: str = "", client_id: str = "",
-            credential: str = "", out: str = "") -> tuple[Path, dict]:
-    config = driver_setup(surface)
-    config["serve_url"] = serve_url.rstrip("/")
-    if desk:
-        config["desk"] = desk
-    if credential:
-        config["credential"] = credential
+def known_surfaces() -> list[str]:
+    return [key for key, *_ in SURFACE_ROWS]
+
+
+def declare(surface: str, serve_url: str, *, client_id: str = "", credential: str = "",
+            out: str = "") -> tuple[Path, dict]:
+    cred.check_name(surface)
+    seeded = {key: method for key, _, _, method in SURFACE_ROWS}
+    if surface not in seeded and not credential:
+        raise ValueError(f"{surface} is not one of {', '.join(seeded)}; "
+                         "name --credential for a surface added to the layer")
+    config = {"surface": surface, "serve_url": serve_url.rstrip("/"),
+              "credential": credential or seeded[surface]}
     path = Path(out).expanduser() if out else cred.config_path(surface)
     standing = cred.load(str(path))[1] if path.is_file() else {}
     if config["credential"] == cred.GITHUB_DEVICE:
@@ -41,38 +46,28 @@ def sign_in(path: Path, config: dict, *, say=print, opener=None) -> list[str]:
             f"{name} mints its identity token on this machine; nothing is stored.",
             "Enrol it on the deployment's host:",
             f"  gameright signal surface enroll --deployment <dir> --surface {name} "
-            f"--desk \"{config['desk']}\" --subject {claims.get('sub')} "
-            f"--audience {cred.audience(config)} --repos {repos}",
+            f"--subject {claims.get('sub')} --audience {cred.audience(config)} --repos {repos}",
         ]
     try:
         cred.credential(path, config, opener=opener)
-        return [f"{name} is already signed in."]
+        state = f"{name} is already signed in."
     except cred.CredentialProblem:
         cred.device_sign_in(path, config, say=say, opener=opener)
-    return [f"{name} is signed in with its GitHub App."]
+        state = f"{name} is signed in with the {APP_NAME} App."
+    digest = cred.verifier_hash(cred.verifier(path))
+    return [
+        state,
+        f"verifier: {cred.verifier_path(path)} (mode 0600)",
+        "Enrol its hash on the deployment's host:",
+        f"  gameright signal surface enroll --deployment <dir> --surface {name} --verifier-hash {digest}",
+    ]
 
 
-def enroll(registry: SurfaceRegistry, surface: str, *, desk: str = "", credential: str = "",
-           **fields) -> dict:
-    entry = driver_setup(surface)
-    entry.pop("surface")
-    if desk:
-        entry["desk"] = desk
-    if credential:
-        entry["credential"] = credential
-    entry.update({k: v for k, v in fields.items() if v})
-    registry.enroll(surface, entry)
-    return entry
-
-
-def app_registration(surface: str) -> list[str]:
-    """The GitHub App settings the owner registers for one surface."""
-    method = driver_setup(surface)["credential"]
-    note = [] if method == cred.GITHUB_DEVICE else [
-        f"{surface}'s driver uses {method}; an App is needed only with --credential github-device."]
-    return note + [
-        f"GitHub App for {surface} (https://github.com/settings/apps/new):",
-        f"  GitHub App name: gameright-{surface}",
+def app_registration() -> list[str]:
+    """The settings of the one GitHub App the signal system uses."""
+    return [
+        "The signal system's GitHub App (https://github.com/settings/apps/new):",
+        f"  GitHub App name: {APP_NAME}",
         "  Homepage URL: https://github.com/ViraXVespa/GameRight",
         "  Callback URL: none",
         "  Expire user authorization tokens: on",
@@ -80,6 +75,7 @@ def app_registration(surface: str) -> list[str]:
         "  Webhook Active: off",
         "  Repository, organization and account permissions: none",
         "  Where can this GitHub App be installed: Only on this account",
-        "  After creating it, generate a client secret and save it to a 0600 file",
-        "  on the deployment's host. The App needs no installation.",
+        f"  Save its client secret to <deployment>/{SECRET_FILENAME} (mode 0600) on the host.",
+        "  The App needs no installation.",
+        "  Then: gameright signal surface app --deployment <dir> --client-id <id> --owner <login>",
     ]
