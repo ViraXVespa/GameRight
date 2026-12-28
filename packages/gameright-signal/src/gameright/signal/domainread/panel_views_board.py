@@ -58,15 +58,26 @@ LEFT JOIN workers a ON a.id = e.answered_by""",
         # still carries the token `main`; the view
         # reads that token as the same consumer. The
         # retired classes state `record`: complete as
-        # written, awaiting no act. A row whose facts
-        # derive no desk states NULL — unrouted in
-        # the picture, as it stands: a worker whose
-        # parentage chain reaches no desk root (its
-        # row stands parentless, the composition's
-        # root the worker itself, of no desk kind)
-        # derives no desk, and the derivation says
-        # so rather than naming the worker as its own
-        # consumer.
+        # written, awaiting no act. The composition
+        # never names a worker its own consumer: where
+        # a worker row's parentage chain reaches no
+        # desk root (its row stands parentless, the
+        # composition's root the worker itself, of no
+        # desk kind), the composition derives no desk,
+        # and the seat's repo/issue derivation stands
+        # as the fallback (GR #2267): the seat's name
+        # in the house seat form — the repository
+        # shorthand and the card's number — joined
+        # through the mirrored issue to its
+        # repository, and the assignments relation to
+        # the owning desk, the same derivation the
+        # card classes read; a `main-` seat to the
+        # Author's surface; and, where the name stands
+        # outside the seat form, the refs' tree in
+        # the worktree path form, its repository
+        # segment and leading number joined the same
+        # way. A row no form reads states NULL —
+        # unrouted in the picture, as it stands.
         "standing_wake_entries",
         """CREATE OR REPLACE VIEW standing_wake_entries AS
 SELECT e.id, e.kind, e.subject,
@@ -97,9 +108,11 @@ SELECT e.id, e.kind, e.subject,
                   AND tr.kind = 'desk'
                 ORDER BY tw.id LIMIT 1)
            WHEN e.kind = 'worker-stopped' THEN
-               (SELECT ww.desk_name FROM standing_workers ww
-                JOIN workers wr ON wr.id = ww.desk_id
-                WHERE ww.id = e.worker_id AND wr.kind = 'desk')
+               COALESCE(
+                   (SELECT ww.desk_name FROM standing_workers ww
+                    JOIN workers wr ON wr.id = ww.desk_id
+                    WHERE ww.id = e.worker_id AND wr.kind = 'desk'),
+                   seatfb.desk_name)
            WHEN e.kind = 'blocker-card'
                 AND e.refs ? 'blocked_by_number' THEN
                CASE WHEN (
@@ -146,9 +159,11 @@ SELECT e.id, e.kind, e.subject,
                 THEN author.author_surface
            WHEN e.kind = 'standing-condition'
                 AND e.worker_id IS NOT NULL THEN
-               (SELECT ww.desk_name FROM standing_workers ww
-                JOIN workers wr ON wr.id = ww.desk_id
-                WHERE ww.id = e.worker_id AND wr.kind = 'desk')
+               COALESCE(
+                   (SELECT ww.desk_name FROM standing_workers ww
+                    JOIN workers wr ON wr.id = ww.desk_id
+                    WHERE ww.id = e.worker_id AND wr.kind = 'desk'),
+                   seatfb.desk_name)
            WHEN e.kind = 'standing-condition'
                 AND e.pull_request_id IS NOT NULL THEN
                (SELECT ow.name FROM assignments oa
@@ -171,7 +186,35 @@ LEFT JOIN LATERAL (
     GROUP BY owner
     ORDER BY count(*) DESC, owner
     LIMIT 1
-) author ON true""",
+) author ON true
+LEFT JOIN LATERAL (
+    SELECT CASE
+        WHEN w.name ~ '^main-[0-9]+-'
+            THEN author.author_surface
+        ELSE (
+            SELECT ow.name FROM issues fi
+            JOIN repositories fr ON fr.id = fi.repository_id
+            JOIN assignments fa
+              ON fa.repository_id = fi.repository_id
+            JOIN workers ow ON ow.id = fa.root_worker_id
+            WHERE fr.owner = author.author_surface
+              AND fr.name = COALESCE(
+                  CASE
+                      WHEN w.name ~ '^dd-[0-9]+-' THEN 'DepthDriver'
+                      WHEN w.name ~ '^gr-[0-9]+-' THEN 'GameRight'
+                      WHEN w.name ~ '^wdb-[0-9]+-'
+                          THEN 'WhatDwellsBelow'
+                  END,
+                  (regexp_match(COALESCE(e.refs ->> 'tree', ''),
+                      'worktrees/([^/]+)/[0-9]+-'))[1])
+              AND fi.number = COALESCE(
+                  (regexp_match(COALESCE(w.name, ''),
+                      '^(?:dd|gr|wdb)-([0-9]+)-'))[1]::int,
+                  (regexp_match(COALESCE(e.refs ->> 'tree', ''),
+                      'worktrees/[^/]+/([0-9]+)-'))[1]::int)
+            ORDER BY fa.id LIMIT 1)
+    END AS desk_name
+) seatfb ON true""",
     ),
     (
         # The holder's desk stands on the issue's own

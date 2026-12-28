@@ -145,6 +145,87 @@ class DomainWakePostgres_part5:
         self.assertEqual(pairs["launcher"], DESK)
         self.assertEqual(pairs["flag-stop"], "ViraXVespa")
 
+    # -- the seat's repo/issue fallback (GR #2267) --
+
+    def _seed_parentless(self, name):
+        return self.db.execute(
+            "INSERT INTO workers (name, kind) VALUES (%s, '')"
+            " RETURNING id", (name,)).fetchone()[0]
+
+    def _seed_issue(self, repo, number):
+        self.db.execute(
+            "INSERT INTO issues (repository_id, number)"
+            " VALUES (%s, %s)", (repo, number))
+
+    def _revival_row(self, worker, tree=""):
+        domainwake.record_wake(
+            self.db, domainwake.KIND_WORKER_STOPPED,
+            "a cleared seat stands to be revived",
+            worker_id=worker,
+            refs={"form": "flag-revival", "tree": tree})
+        self.db.commit()
+
+    def test_a_parentless_seat_routes_by_its_names_repo_issue(self):
+        _, dd_repo = self._seed_repo_assignment(
+            "DepthDriver", "ViraXVespa/DepthDriver")
+        self._seed_issue(dd_repo, 2990)
+        seat = self._seed_parentless("dd-2990-declared-deps")
+        self.db.commit()
+        self._revival_row(seat)
+        self.assertEqual(
+            self._consumers("worker-stopped"), ["DepthDriver"])
+
+    def test_a_nameless_seat_routes_by_its_trees_repo_issue(self):
+        _, repo = self._seed_repo_assignment(DESK, REPO)
+        self._seed_issue(repo, 2135)
+        seat = self._seed_parentless(
+            "aec4e677-0240-4f37-89ea-d46194bd8258")
+        self.db.commit()
+        self._revival_row(
+            seat, tree="/home/worktrees/GameRight/2135-work-records")
+        self.assertEqual(self._consumers("worker-stopped"), [DESK])
+
+    def test_a_main_seat_routes_to_the_author_surface(self):
+        self._seed_repo_assignment(DESK, REPO)
+        seat = self._seed_parentless("main-2286-taxonomy")
+        self.db.commit()
+        self._revival_row(seat)
+        self.assertEqual(
+            self._consumers("worker-stopped"), ["ViraXVespa"])
+
+    def test_a_parentless_seat_no_form_reads_states_null(self):
+        seat = self._seed_parentless("an-unformed-worker")
+        self.db.commit()
+        self._revival_row(seat)
+        self.assertEqual(self._consumers("worker-stopped"), [None])
+
+    def test_the_composition_governs_where_it_speaks(self):
+        _, dd_repo = self._seed_repo_assignment(
+            "DepthDriver", "ViraXVespa/DepthDriver")
+        self._seed_issue(dd_repo, 2990)
+        desk, _ = self._seed_desk_and_seat()
+        seat = self.db.execute(
+            "INSERT INTO workers (name, kind, parent_id)"
+            " VALUES ('dd-2990-declared-deps', 'seat', %s)"
+            " RETURNING id", (desk,)).fetchone()[0]
+        self.db.commit()
+        self._revival_row(seat)
+        self.assertEqual(self._consumers("worker-stopped"), [DESK])
+
+    def test_a_standing_condition_on_a_parentless_seat_falls_back(self):
+        _, dd_repo = self._seed_repo_assignment(
+            "DepthDriver", "ViraXVespa/DepthDriver")
+        self._seed_issue(dd_repo, 2990)
+        seat = self._seed_parentless("dd-2990-declared-deps")
+        self.db.commit()
+        domainwake.record_wake(
+            self.db, domainwake.KIND_STANDING_CONDITION,
+            "a quiet seat", worker_id=seat,
+            refs={"condition": "quiet-seat-residue"})
+        self.db.commit()
+        self.assertEqual(
+            self._consumers("standing-condition"), ["DepthDriver"])
+
     def test_a_standing_condition_states_its_subjects_desk(self):
         desk, seat = self._seed_desk_and_seat()
         domainwake.record_wake(
