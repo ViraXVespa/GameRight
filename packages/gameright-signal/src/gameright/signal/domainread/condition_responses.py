@@ -12,8 +12,8 @@ from .conditions_sql import CONDITION_BRANCHES
 #: and which of the fired kinds escalate —
 #: rendered from the condition branches'
 #: declared postures (entries 10+11's
-#: declarations, composed in conditions_sql),
-#: in the composition's order. The hand-kept
+#: declarations), in the composition's order.
+#: The hand-kept
 #: enumeration this replaces was appended to by
 #: every condition landing in the same act as
 #: its code, and had already lost kinds the
