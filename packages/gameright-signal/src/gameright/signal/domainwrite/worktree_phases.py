@@ -28,7 +28,11 @@ class WorktreePhaseWrites:
     returns the named miss, in the write side's
     standing form: the flags move only in their
     designed order, and a caller reads why its act
-    did not stand."""
+    did not stand. The row's declared ``role``
+    (slice 3, the protocol cutting) stands beside the
+    flags: the take writes the first phase's, and an
+    exit that states the next phase's role writes it
+    in the boundary's own act."""
 
     def _taken_phase_row(self, course: str):
         """The taken row standing under a course's
@@ -90,13 +94,22 @@ class WorktreePhaseWrites:
 
         return self._transact(act)
 
-    def worktree_phase_exited(self, course: str) -> list[str]:
+    def worktree_phase_exited(self, course: str,
+                              next_role: str = "") -> list[str]:
         """The phase boundary: the terminating
         worker's exit clears ``in_use`` and ``ready``
         and increments ``job_phase`` in one act — the
         design's sentence as one update, its NOTIFY
         the wake the queue's prep turn and the next
-        worker's wait both stand on."""
+        worker's wait both stand on. Where the exit
+        states the role the next phase runs under
+        (GR #2361, slice 3, the protocol cutting), the
+        statement stands on the row in the same act:
+        the boundary is where the next phase's
+        declaration is made, and the queue's prep turn
+        cuts to the role the row then carries. Unstated,
+        the standing role carries — a one-role job
+        never restates it."""
 
         def act() -> list[str]:
             row = self._taken_phase_row(course)
@@ -104,12 +117,21 @@ class WorktreePhaseWrites:
                 return ["worktree.phase_no_take"]
             if int(row[3]) != 1:
                 return ["worktree.phase_not_in_use"]
-            self.db.execute(
-                "UPDATE worktree_queue SET in_use = 0,"
-                " ready = 0, job_phase = job_phase + 1"
-                " WHERE id = %s",
-                (int(row[0]),),
-            )
+            if next_role:
+                self.db.execute(
+                    "UPDATE worktree_queue SET in_use = 0,"
+                    " ready = 0, job_phase = job_phase + 1,"
+                    " role = %s"
+                    " WHERE id = %s",
+                    (str(next_role), int(row[0])),
+                )
+            else:
+                self.db.execute(
+                    "UPDATE worktree_queue SET in_use = 0,"
+                    " ready = 0, job_phase = job_phase + 1"
+                    " WHERE id = %s",
+                    (int(row[0]),),
+                )
             self._note("worktree_queue", int(row[0]), str(row[1]))
             return ["worktree.phase_exited"]
 

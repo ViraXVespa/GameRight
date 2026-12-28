@@ -79,6 +79,30 @@ session slices' content, landing in this turn's
 form. A tree that does not stand is left as it
 stands — the reconciler's stranded class owns the
 vanished holder, not the prep.
+
+The protocol cutting (GR #2361, slice 3): the prep
+puts the next phase's protocols in the tree, in
+this turn. A taken row carries its declared role
+(``role`` — written by the dispatch take from the
+course's declared configuration, and restated by
+the terminating worker's exit where the next phase
+runs under another), and where a role stands the
+prep turn performs the cut before ``ready`` stands:
+the set the tree's own corpus declares for the role
+(``design/routes.yaml``'s ``worktree_roles``,
+derived and applied by ``worktreepool.cuts``) is
+verified whole against the tree and assembled in
+the tree's ``protocol-cut/`` dir — exactly the
+role's files at their repo-relative paths, the
+corpus itself untouched, the previous phase's set
+gone. A role the corpus does not declare, or a set
+naming a file the tree does not carry, refuses the
+row's prep: ``ready`` stands 0, no partial cut
+stands, and the cycle's result names the refusal
+(``cut_refused``) beside its prep turns. A row with
+no role declared takes the turn exactly as slice 2
+landed it — the cut follows a declaration; no
+declaration, no cut.
 """
 
 
@@ -91,6 +115,7 @@ from .domainwrite import DomainWriter
 from .worktreepool import (
     PoolChange, PoolConfig, PoolRefusal, WorktreeOps,
 )
+from .worktreepool.cuts import CutRefusal, apply_cut
 
 __all__ = ["DomainPool", "read_queue"]
 
@@ -107,12 +132,15 @@ def read_queue(db, repo: str) -> list[dict]:
     where they stand, and a taken row's phase flags
     (GR #2361: ``ready``, ``in_use``, ``job_phase`` —
     a prepped row's stand at their defaults, carrying
-    no job)."""
+    no job) and its declared role (slice 3: the role
+    its standing phase runs under, the empty string
+    where none stands)."""
     owner, name = _split_repo(repo)
     rows = db.execute(
         "SELECT q.id, q.name, q.path, q.state, q.job_id,"
         " q.prepped_at, q.taken_at, w.name,"
-        " wr.finished_at, q.ready, q.in_use, q.job_phase"
+        " wr.finished_at, q.ready, q.in_use, q.job_phase,"
+        " q.role"
         " FROM worktree_queue q"
         " JOIN repositories r ON r.id = q.repository_id"
         " LEFT JOIN work_records wr ON wr.id = q.job_id"
@@ -137,6 +165,7 @@ def read_queue(db, repo: str) -> list[dict]:
             "ready": int(r[9]),
             "in_use": int(r[10]),
             "job_phase": int(r[11]),
+            "role": str(r[12] or ""),
         }
         for r in rows
     ]
@@ -375,14 +404,19 @@ class DomainPool:
         phase boundary — ``ready`` 0, ``in_use`` 0, its
         Job open — is prepped for the phase its
         ``job_phase`` names: the turn verifies the tree
-        stands on its branch, and the write side stands
-        ``ready`` again, its NOTIFY waking the worker
-        that waits on it. A row whose tree does not
-        stand is left standing as it is (the stranded
-        class's ground, not the prep's). Returns the
-        turns taken. ``now`` is accepted for the acts'
-        standing signature; the write stamps its own
-        moment."""
+        stands on its branch, performs the phase's
+        protocol cut where the row's role stands
+        declared (slice 3: the standing cut replaced by
+        exactly the role's set, from the tree's own
+        corpus), and the write side stands ``ready``
+        again, its NOTIFY waking the worker that waits
+        on it. A row whose tree does not stand is left
+        standing as it is (the stranded class's ground,
+        not the prep's); a row whose cut the corpus
+        refuses is left unready, its refusal named in
+        the turn's acts. Returns the turns taken.
+        ``now`` is accepted for the acts' standing
+        signature; the write stamps its own moment."""
         pool = self.config.repo(repo)
         ops = WorktreeOps(pool)
         acts: list[dict] = []
@@ -395,6 +429,18 @@ class DomainPool:
             if not Path(path).exists() \
                     or not ops.current_branch(path):
                 continue
+            if row["role"]:
+                try:
+                    apply_cut(path, row["role"],
+                              row["job_phase"])
+                except CutRefusal as refusal:
+                    acts.append({
+                        "action": "cut_refused",
+                        "path": path,
+                        "role": row["role"],
+                        "job_phase": row["job_phase"],
+                        "refusal": str(refusal)})
+                    continue
             writes = self.writer.worktree_phase_prepared(
                 row["id"])
             if writes == ["worktree.phase_prepared"]:
@@ -433,10 +479,15 @@ class DomainPool:
                     refused.append({"path": row["path"],
                                     "refusal": str(refusal)})
         prepared = self.prepare(repo, now)
-        phase_prepped = self.phase_prep(repo, now)
+        prep_turns = self.phase_prep(repo, now)
+        phase_prepped = [a for a in prep_turns
+                         if a["action"] == "phase_prepped"]
+        cut_refused = [a for a in prep_turns
+                       if a["action"] == "cut_refused"]
         return {
             "repo": repo, "reaped": reaped,
             "refused": refused, "prepared": prepared,
             "phase_prepped": phase_prepped,
+            "cut_refused": cut_refused,
             "standing": self.state(repo),
         }

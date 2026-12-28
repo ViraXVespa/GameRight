@@ -20,7 +20,18 @@ _TABLES_PART_2 = (
         # each phase boundary). Stock standing prepped
         # carries no job: its flags stand at their
         # defaults, and the take writes the first
-        # phase's standing.
+        # phase's standing. The row also carries the
+        # job's declared role (GR #2361, slice 3, the
+        # protocol cutting): the role the standing
+        # phase runs under — declared by the dispatch's
+        # configuration at the take, and restated by
+        # the terminating worker's exit where the next
+        # phase runs under another — the name the
+        # queue cuts the tree's protocol and skill set
+        # to. No check stands on it: the corpus's
+        # declared table judges the name, and the prep
+        # refuses a role it does not declare. Stock
+        # carries no role, as it carries no job.
         "name": "worktree_queue",
         "columns": (
             ("id", _IDENTITY),
@@ -35,6 +46,7 @@ _TABLES_PART_2 = (
             ("ready", "SMALLINT NOT NULL DEFAULT 0"),
             ("in_use", "SMALLINT NOT NULL DEFAULT 0"),
             ("job_phase", "BIGINT NOT NULL DEFAULT 0"),
+            ("role", "TEXT NOT NULL DEFAULT ''"),
         ),
         "constraints": (
             "CHECK (state IN ('prepped', 'taken', 'spent'))",

@@ -40,13 +40,14 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
     release, cycle — one of the phase choreography's
     worker acts (issue #2361: enter, advance, exit,
     moving a taken row's ready / in_use / job_phase
-    flags through the write side), or its standing
-    state read off the domain layer's worktree_queue.
-    The fill acts run the git substrate and write what
-    stands through the write side's bridge; the
-    assignment itself is the draw's act (domainassign),
-    not this command's. The list reads rows and
-    touches nothing."""
+    flags through the write side; exit also stating
+    the next phase's role where it runs under another,
+    slice 3), or its standing state read off the
+    domain layer's worktree_queue. The fill acts run
+    the git substrate and write what stands through
+    the write side's bridge; the assignment itself is
+    the draw's act (domainassign), not this command's.
+    The list reads rows and touches nothing."""
     from dataclasses import replace as _replace
 
     from ..domainpool import DomainPool
@@ -91,7 +92,8 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                             f" (job {row['job_id']}) — "
                             f"phase {row['job_phase']}, "
                             f"{'ready' if row['ready'] else 'awaiting prep'}, "
-                            f"{'in use' if row['in_use'] else 'no worker in the tree'}")
+                            f"{'in use' if row['in_use'] else 'no worker in the tree'}"
+                            f"{' — role ' + row['role'] if row['role'] else ''}")
                     else:
                         total_free += 1
                         lines.append(
@@ -121,7 +123,12 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                 "advance": writer.worktree_phase_advanced,
                 "exit": writer.worktree_phase_exited,
             }[action]
-            writes = act(course)
+            next_role = getattr(args, "role", None) or ""
+            if action == "exit":
+                writes = writer.worktree_phase_exited(
+                    course, next_role=next_role)
+            else:
+                writes = act(course)
             stood = {
                 "worktree.phase_entered":
                     f"entered {course}: a worker stands "
@@ -133,7 +140,8 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                     f"exited {course}: the phase boundary "
                     f"stands — in_use and ready cleared, "
                     f"the phase incremented, the queue's "
-                    f"prep woken",
+                    f"prep woken"
+                    f"{f' — the next phase runs under the role {next_role}, declared on the row' if next_role else ''}",
             }.get(writes[0] if writes else "")
             if stood is not None:
                 return _emit(ctx, Found(
@@ -195,11 +203,17 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                 f"{len(result['prepared'])} tree(s); "
                 f"phase-prepped "
                 f"{len(result['phase_prepped'])} item(s); "
+                f"cut-refused "
+                f"{len(result['cut_refused'])} item(s); "
                 f"{len(result['standing'])} standing",
             ]
             lines += [
                 f"refused: {r['path']} — {r['refusal']}"
                 for r in result["refused"]
+            ]
+            lines += [
+                f"cut refused: {r['path']} — {r['refusal']}"
+                for r in result["cut_refused"]
             ]
             return _emit(ctx, Found(
                 lines=lines, status="PASS",
@@ -207,6 +221,7 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                     "reaped": len(result["reaped"]),
                     "prepared": len(result["prepared"]),
                     "phase_prepped": len(result["phase_prepped"]),
+                    "cut_refused": len(result["cut_refused"]),
                     "refused": len(result["refused"]),
                     "standing": len(result["standing"]),
                 }))
