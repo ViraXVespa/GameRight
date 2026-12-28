@@ -30,19 +30,11 @@ def _ctx(**args):
 
 @unittest.skipUnless(DSN, "GAMERIGHT_TEST_POSTGRES_DSN is not set")
 class SignalReadWaitPostgresTests(unittest.TestCase):
-    """GR #2006's specimens: the standing read and
-    wait commands against the domain layer. The
-    read answers one named thing in one read; the
-    wait hangs on the domain channel and is woken
-    by a change written from a second connection —
-    never by sleeping: the writer's pause only
-    sequences the write, and the wait's return is
-    the notice's act, bounded by a generous timeout
-    the met cases never approach. The verdict's
-    fields carry the row's state and merged fact,
-    the members the serve form copies. Against one
-    scratch database, in the domain suites' form.
-    """
+    """GR #2006's specimens, part 1: the standing
+read against the domain layer, and the verdict
+fields it relies on. The wait's specimens stand
+in test_signal_readwait_2.py. Against one scratch
+database, in the domain suites' form."""
 
     _scratch = "gr_readwait_test"
 
@@ -227,111 +219,6 @@ class SignalReadWaitPostgresTests(unittest.TestCase):
         self.assertEqual(verdict["fields"]["pr_state"], "open")
         self.assertFalse(verdict["fields"]["merged"])
 
-    # -- the wait -------------------------------------
-
-    def test_wait_on_a_state_that_already_stands(self):
-        self._pr(state="merged", merged=True)
-        status, fields, out = self._wait(
-            repo="ViraXVespa/GameRight", pr=7, timeout=5)
-        self.assertEqual(status, "PASS")
-        self.assertTrue(fields["met"])
-        self.assertEqual(fields["exit_code"], 0)
-        self.assertIn("already stands", out[0])
-
-    def test_wait_woken_by_a_second_connections_write(self):
-        self._pr()
-        outcome = {}
-
-        def run_wait():
-            outcome["result"] = self._wait(
-                repo="ViraXVespa/GameRight", pr=7,
-                timeout=30)
-
-        thread = threading.Thread(target=run_wait)
-        thread.start()
-        time.sleep(1.0)
-        import psycopg
-
-        writer = psycopg.connect(self.dsn)
-        writer.execute(
-            "UPDATE pull_requests SET state = 'merged',"
-            " merged_at = clock_timestamp()")
-        writer.commit()
-        writer.close()
-        thread.join(timeout=35)
-        self.assertFalse(thread.is_alive())
-        status, fields, out = outcome["result"]
-        self.assertEqual(status, "PASS")
-        self.assertTrue(fields["met"])
-        self.assertEqual(fields["exit_code"], 0)
-        self.assertIn("RESULT met", out[0])
-
-    def test_wait_on_a_settled_verdict(self):
-        self._pr(checks={
-            "tests": {"state": "completed",
-                      "conclusion": "success",
-                      "updated_at": "", "head_sha": "abc123"}})
-        status, fields, _out = self._wait(
-            repo="ViraXVespa/GameRight", pr=7, pr_ci=True,
-            timeout=5)
-        self.assertEqual(status, "PASS")
-        self.assertTrue(fields["met"])
-
-    def test_wait_cut_at_its_bound(self):
-        self._pr()
-        status, fields, out = self._wait(
-            repo="ViraXVespa/GameRight", pr=7, timeout=1)
-        self.assertEqual(status, "INFO")
-        self.assertFalse(fields["met"])
-        self.assertEqual(fields["exit_code"], 2)
-        self.assertIn("not met at its", out[0])
-
-    def test_wait_on_an_issues_close(self):
-        self._issue(number=9, state="closed", closed=True)
-        status, fields, _out = self._wait(issue=9, timeout=5)
-        self.assertEqual(status, "PASS")
-        self.assertTrue(fields["met"])
-
-    def test_wait_on_a_panel_row_landing(self):
-        # The row judged is named by the panel's key
-        # column (id, for the triggers panel); the
-        # waited field's new value lands from a
-        # second connection while the wait hangs.
-        row = self.db.execute(
-            "INSERT INTO triggers (name) VALUES"
-            " ('early-route') RETURNING id").fetchone()[0]
-        self.db.commit()
-        outcome = {}
-
-        def run_wait_on_row():
-            outcome["result"] = self._wait(
-                panel="triggers", key=str(row),
-                field="name", equals="late-route",
-                timeout=30)
-
-        thread = threading.Thread(target=run_wait_on_row)
-        thread.start()
-        time.sleep(1.0)
-        import psycopg
-
-        writer = psycopg.connect(self.dsn)
-        writer.execute(
-            "UPDATE triggers SET name = 'late-route'"
-            " WHERE id = %s", (row,))
-        writer.commit()
-        writer.close()
-        thread.join(timeout=35)
-        self.assertFalse(thread.is_alive())
-        status, fields, _out = outcome["result"]
-        self.assertEqual(status, "PASS")
-        self.assertTrue(fields["met"])
-
-    def test_wait_refuses_a_panel_the_layer_does_not_hold(self):
-        status, fields, _out = self._wait(
-            panel="no-such-panel", key="1", field="name",
-            equals="x", timeout=5)
-        self.assertEqual(status, "FAIL")
-        self.assertEqual(fields["exit_code"], 3)
 
 
 if __name__ == "__main__":
