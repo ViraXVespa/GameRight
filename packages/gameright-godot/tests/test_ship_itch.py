@@ -1,6 +1,7 @@
 from shipkit import *  # noqa: F401,F403
 import json
 import os
+import sys
 import zipfile
 from pathlib import Path
 from unittest import mock
@@ -17,6 +18,7 @@ from gameright.godot.ship import (
     run_export_itch,
     stamp_export,
 )
+from gameright.godot.shipengine import export_templates_dir
 from test_ship_export import PRESETS
 from shipkit import TreeCase
 
@@ -118,23 +120,25 @@ def make_itch_tree(
 
 class TemplatesCase(TreeCase):
     """The export-templates install lives where the platform's
-    Godot keeps it — %APPDATA%\\Godot on Windows, XDG_DATA_HOME/godot
-    elsewhere (issue #946); point the platform's own variable at
-    the fixture tree and lay the marker down (or deliberately not)."""
+    Godot keeps it (issues #946, #2371): point the platform's
+    variables at the fixture tree and lay the marker down there
+    (or deliberately not)."""
+
+    def templates_folder(self, version: str):
+        base = self.root / "templates-home"
+        env = {"APPDATA": str(base), "XDG_DATA_HOME": str(base)}
+        if sys.platform == "darwin":
+            env["HOME"] = str(base)
+        with mock.patch.dict(os.environ, env):
+            folder = export_templates_dir(version)
+        folder.mkdir(parents=True, exist_ok=True)
+        return folder, mock.patch.dict(os.environ, env)
 
     def templates_env(self, install: bool = True):
-        if os.name == "nt":
-            base = self.root / "appdata"
-            folder = base / "Godot" / "export_templates" / "4.7.2.stable"
-            env = {"APPDATA": str(base)}
-        else:
-            base = self.root / "xdg"
-            folder = base / "godot" / "export_templates" / "4.7.2.stable"
-            env = {"XDG_DATA_HOME": str(base)}
-        folder.mkdir(parents=True, exist_ok=True)
+        folder, patch = self.templates_folder("4.7.2.stable")
         if install:
             (folder / "version.txt").write_text("4.7.2.stable\n", encoding="utf-8")
-        return mock.patch.dict(os.environ, env)
+        return patch
 
 
 class PresetDetailsTests(TreeCase):
