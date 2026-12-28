@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainpool_sessiondocs.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainpool_sessiondocs.py",
+    "bytes": 19552,
+    "raises": [
+      {
+        "from": null,
+        "to": 19552,
+        "reason": "GR #2361 slice 4, the session documents: the prep-turn wiring in domainpool and domaindispatch and the slice's own suite, banked in the change that meets them",
+        "issue": "#2361"
+      }
+    ]
+  }
+}

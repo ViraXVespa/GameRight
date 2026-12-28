@@ -63,10 +63,12 @@ class FixtureStoreTests(unittest.TestCase):
         self.assertEqual(event.sub_contact, PARENT)
         activity = [e for e in events if e.type == "worker.activity"]
         self.assertEqual([a.summary for a in activity], [
-            "run_terminal_command: git status --short",
-            # No digest key names target_file; the call
-            # states its name alone, as the Monitor states.
-            "read_file",
+            # The per-tool display forms (GR #2422 slice D):
+            # an exec states its command's head; a read
+            # states `read {filename}` over target_file,
+            # the key no digest key named before the rule.
+            "git status --short",
+            "read x.md",
         ])
 
     def test_the_finish_derives_from_the_spawn_record(self):

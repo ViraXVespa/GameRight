@@ -179,8 +179,10 @@ class DomainMonitorPostgresTests(unittest.TestCase):
         self.assertEqual(row["worker"], WORKER)
         self.assertEqual(row["state"], "standing")
         self.assertEqual(row["label"], "Fix the widget")
+        # The current act stands in the call's display
+        # form (GR #2422 slice D): the exec's head.
         self.assertEqual(
-            row["current_act"], "muse.exec: git status --short")
+            row["current_act"], "git status --short")
         self.assertIsNotNone(row["last_movement_at"])
 
     def test_a_handoff_turns_the_member_finished(self):
