@@ -78,6 +78,36 @@ class DomainWakePostgres_part4:
         self.assertNotIn("wake.grouping-discharged", writes)
         self.assertEqual(self._wakes("grouping-discharged"), [])
         self.assertEqual(self._beginning_wake()[7], "acted")
+        self.assertNotIn("delivery.block-cleared", writes)
+
+    def test_a_recorded_wait_delivers_when_the_blocker_closes(self):
+        # The desk recorded the wait. The blocker's close
+        # writes that desk a delivery; the beginning's
+        # row still ends at the discharge.
+        self.writer.github_webhook(
+            "issues", _payload("opened", issue=_issue(1901)))
+        self.writer.github_webhook(
+            "issues", _payload("opened", issue=_issue(1700)))
+        from gameright.signal.domainwrite.blocked import (
+            record_blocked_wait)
+        record_blocked_wait(
+            self.db, f"{REPO}#1901", f"{REPO}#1700", "Grok Build")
+        self.db.commit()
+        closed = dict(_issue(1700), state="closed",
+                      closed_at="2026-12-22T09:00:00Z")
+        writes = self.writer.github_webhook(
+            "issues", _payload("closed", issue=closed))
+        self.assertIn("delivery.block-cleared", writes)
+        self.assertNotIn("wake.grouping-discharged", writes)
+        row = self.db.execute(
+            "SELECT desk, summary FROM deliveries"
+            " WHERE desk = %s",
+            ("Grok Build",),
+        ).fetchone()
+        self.assertIsNotNone(row)
+        self.assertIn(f"{REPO}#1901", row[1])
+        self.assertIn(f"{REPO}#1700", row[1])
+        self.assertEqual(self._beginning_wake()[7], "acted")
 
     def test_a_priority_entry_on_the_same_card_stands_untouched(self):
         # The discharge disposes the beginning's rows,

@@ -119,4 +119,55 @@ _TABLES_PART_1 = (
         ),
         "twin": False,
     },
+    {
+        # The verification state (GR #1579): one row
+        # per landing's entry of an issue into
+        # verification — a landing moves its issue
+        # here, not to closed; closure is a
+        # verification outcome, written on the row by
+        # a deliberate act, never a merge consequence.
+        # What landed is the landing itself (its pull
+        # request, its merge sha); a partial landing
+        # (GR #1529's form, carried into this state)
+        # is marked and carries its remainder in its
+        # own words — what did not land stands on the
+        # row, not in a reader's memory. The outcome
+        # columns stand null until an outcome is
+        # recorded, and stand or fall together. A
+        # passed outcome on a full row is the issue's
+        # closure in the layer's derivation; on a
+        # partial row it verifies the landed part and
+        # the issue stands on its remainder; a failed
+        # outcome returns the issue to the work. The
+        # entry is unique per (issue, pull request):
+        # a redelivered merge writes no second entry.
+        # Not twinned: the entry itself is the
+        # historical record — entries are appended,
+        # never rewritten in place beyond the one
+        # outcome act, and the outcome columns stand
+        # on the entry as its own completion.
+        "name": "issue_verifications",
+        "columns": (
+            ("id", _IDENTITY),
+            ("issue_id", "BIGINT NOT NULL REFERENCES issues(id)"),
+            ("pull_request_id", "BIGINT NOT NULL REFERENCES pull_requests(id)"),
+            ("merge_sha", "TEXT NOT NULL DEFAULT ''"),
+            ("partial", "BOOLEAN NOT NULL DEFAULT FALSE"),
+            ("remainder", "TEXT"),
+            ("entered_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("outcome", "TEXT"),
+            ("outcome_at", "TIMESTAMPTZ"),
+            ("outcome_by", "TEXT"),
+            ("outcome_note", "TEXT"),
+            ("sys_period", _PERIOD),
+        ),
+        "constraints": (
+            "UNIQUE (issue_id, pull_request_id)",
+            "CHECK (outcome IS NULL OR outcome IN ('passed', 'failed'))",
+            "CHECK ((outcome IS NULL) = (outcome_at IS NULL))",
+            "CHECK (NOT partial OR (remainder IS NOT NULL AND remainder <> ''))",
+            "CHECK (partial OR remainder IS NULL)",
+        ),
+        "twin": False,
+    },
 )

@@ -1,6 +1,7 @@
 """Run the release proof on a scratch copy of the tree."""
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import tempfile
@@ -35,6 +36,28 @@ def _run(cmd: list[str], cwd: Path, timeout: float) -> tuple[int | None, str]:
     return p.returncode, (p.stdout or "") + (p.stderr or "")
 
 
+_PLATFORM_SUFFIX = {"macOS": ".zip", "Windows Desktop": ".exe", "Web": ".html",
+                    "Android": ".apk", "iOS": ".ipa", "Linux": ".x86_64"}
+
+
+def _export_name(proj: Path, preset: str) -> str:
+    """A scratch export name in the format the preset writes:
+    Godot refuses a macOS export under any other suffix (issue #2369)."""
+    cfg = proj / "export_presets.cfg"
+    text = cfg.read_text(encoding="utf-8", errors="replace") if cfg.is_file() else ""
+    for block in re.split(r"(?m)^\[preset\.\d+\]\s*$", text)[1:]:
+        head = block.split("\n[", 1)[0]
+        fields = dict(re.findall(r'(?m)^(name|platform|export_path)="([^"]*)"', head))
+        if fields.get("name") != preset:
+            continue
+        platform = fields.get("platform", "")
+        suffix = Path(fields.get("export_path", "")).suffix
+        if platform == "macOS" and suffix not in (".zip", ".app", ".dmg", ".pkg"):
+            suffix = ".zip"
+        return "game" + (suffix or _PLATFORM_SUFFIX.get(platform, ".bin"))
+    return "game.bin"
+
+
 def prove_release(root: Path, godot: Path, cfg: dict) -> tuple[bool, list[str]]:
     lines: list[str] = []
     with tempfile.TemporaryDirectory(prefix="gameright-release-") as tmp:
@@ -44,7 +67,7 @@ def prove_release(root: Path, godot: Path, cfg: dict) -> tuple[bool, list[str]]:
             _add_drive(proj, str(cfg["drive"]))
             lines.append(f"drive: {cfg['drive']} added as an autoload in the scratch copy")
         if cfg["preset"]:
-            out = Path(tmp) / "export" / "game.bin"
+            out = Path(tmp) / "export" / _export_name(proj, str(cfg["preset"]))
             out.parent.mkdir()
             code, text = _run([str(godot), "--headless", "--path", str(proj), "--export-release", str(cfg["preset"]), str(out)], proj, cfg["timeout"])
             if code != 0:

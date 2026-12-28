@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .conditions_declare import FIRED, Branch
 
 
 #: The connection bound (GR #1692): every standing
@@ -25,7 +26,17 @@ from __future__ import annotations
 #: act's finally — so their bound is a concurrency
 #: bound, twelve in flight at once, far above any
 #: honest burst the page and the desks' reads
-#: stand together. A count over its bound is
+#: stand together. The local Grok surface's three
+#: deployment scripts stand one each, named at
+#: their open in the serve's at-birth form
+#: (GR #2383): its egress listener and its feeding
+#: driver each hold one connection for life (the
+#: feed's per-act connections close in the act and
+#: stand unnamed as transients, under the unnamed
+#: guard's own exemption), and its Surface Monitor
+#: script holds one — named at its open, so the
+#: sink's check-first naming keeps the script's
+#: name and never stamps "monitor" over it. A count over its bound is
 #: accumulation by definition: the holder's own
 #: form opens no third (or second, or thirteenth)
 #: standing connection, so the excess is a leak
@@ -48,6 +59,9 @@ _CONNECTION_BOUNDS = {
     "serve-write": 1,
     "serve-refresh": 1,
     "serve-read": 12,
+    "grok-cli-monitor": 1,
+    "grok-cli-egress": 1,
+    "grok-cli-feed": 1,
 }
 
 
@@ -64,7 +78,7 @@ _CONNECTION_BOUNDS = {
 #: ceiling below is the backstop that pictures
 #: the class whole.) The ceiling stands at 60 of
 #: max_connections' 100: the designed standing
-#: set is 18, honest transients stand in single
+#: set is 21, honest transients stand in single
 #: digits, and a picture at 60 leaves forty slots
 #: of refusal headroom named in the ground.
 _UNNAMED_STANDING_SECONDS = 900
@@ -142,7 +156,7 @@ def _connections_branch(bounds=None,
         + str(total_max) + " (max_connections '\n"
         "       || (SELECT setting FROM pg_settings"
         " WHERE name = 'max_connections') || ') —"
-        " the designed standing set is 18 and honest"
+        " the designed standing set is 21 and honest"
         " transients stand in single digits; the"
         " excess is the pile the bound stands"
         " against (GR #1692)',\n"
@@ -156,3 +170,14 @@ def _connections_branch(bounds=None,
 #: The branch as the view carries it, built from
 #: the module's own constants at import.
 _CONNECTIONS_BRANCH = _connections_branch()
+
+
+#: This module's declaration (GR #2356): the
+#: connection bound's kind and posture, stated
+#: once here; the composition in conditions_sql
+#: discovers it, and the reconciler's firing set
+#: composes from it.
+BRANCHES = (
+    Branch("consumer-connection-bound", _CONNECTIONS_BRANCH,
+           FIRED),
+)

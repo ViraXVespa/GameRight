@@ -30,14 +30,14 @@ def register_sweep_about(registry: Registry) -> None:
         Command(
             name="retire-verify",
             group="sweep",
-            help="Verify worktrees and working directories for retirement (issue #1047): for each named directory, gather the full evidence set — git state (clean/dirty, branch, HEAD), whether its commits stand in the repo's main (--main, default main), unpushed commits, open PRs on its branch (through gh), live-process references, and consumer references across the config surfaces --consumer-root names — and render a disposition from the fixed table: safe-to-remove, holds-unmerged-work, or disqualified, with the reason. A directory whose state cannot be read is a hold, never a guess. The verifier only verifies: it removes nothing (the actuator is issue #1048). Origin refs are fetched (metadata only) unless --no-fetch; the process table is read from /proc where it stands, or from --process-table (pid<TAB>cwd<TAB>command line rows) — where no table can be read, every directory holds.",
+            help="Verify worktrees and working directories for retirement (issue #1047): for each named directory, gather the full evidence set — git state (clean/dirty, branch, HEAD), whether its commits stand in the repo's main (--main, default main), unpushed commits, open PRs on its branch (through gh), live-process references, and consumer references across the config surfaces --consumer-root names — and render a disposition from the fixed table: safe-to-remove, holds-unmerged-work, or disqualified, with the reason. A directory whose state cannot be read is a hold, never a guess. The verifier only verifies: it removes nothing (the actuator is issue #1048). Origin refs are fetched (metadata only) unless --no-fetch; the process table is read from the operating system, or from --process-table (pid<TAB>cwd<TAB>command line rows) — where no table can be read, every directory holds.",
             handler="gameright.core.sweepretire:retire_verify",
             args=(
                 Arg("paths", kind="positional", help="The directories to verify, comma-separated."),
                 Arg("main", help="The main branch name the merged read judges against (default: main)."),
                 Arg("no-fetch", kind="flag", help="Judge against the refs as they stand; fetch nothing."),
                 Arg("consumer-root", help="Directories whose files are consumer surfaces, comma-separated: config files naming a candidate's path, or records naming it, count as consumer references against it."),
-                Arg("process-table", help="A process table file (pid<TAB>cwd<TAB>command line, one row per process) to judge live-process references from, for platforms with no readable process table."),
+                Arg("process-table", help="A process table file (pid<TAB>cwd<TAB>command line, one row per process) to judge live-process references from, in place of the operating system's own."),
             ),
             access="write",
             posture=stand_down(
@@ -56,7 +56,7 @@ def register_sweep_about(registry: Registry) -> None:
                 Arg("main", help="The main branch name the merged read judges against (default: main)."),
                 Arg("no-fetch", kind="flag", help="Judge against the refs as they stand; fetch nothing."),
                 Arg("consumer-root", help="Directories whose files are consumer surfaces, comma-separated: config files naming a candidate's path, or records naming it, count as consumer references against it."),
-                Arg("process-table", help="A process table file (pid<TAB>cwd<TAB>command line, one row per process) to judge live-process references from, for platforms with no readable process table."),
+                Arg("process-table", help="A process table file (pid<TAB>cwd<TAB>command line, one row per process) to judge live-process references from, in place of the operating system's own."),
                 Arg("trash-root", help="The recoverable trash store's root (default: $GAMERIGHT_TRASH_ROOT, else the house trash store)."),
                 Arg("expiry-days", type="int", default=30, help="Days an entry stays restorable (default: 30, the house convention). Expiry ends restorability only; it deletes nothing."),
             ),

@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .conditions_declare import FIRED, Branch
 
 
 #: The deployment cycle's bound (GR #2255), in
@@ -65,7 +66,7 @@ _CYCLE_FAILING_SECONDS = 900
 #: has none. The failure run's consumer is main on
 #: the same reasoning: the run is the proof that
 #: the next cycle is not the cure.
-_CYCLE_BRANCH = """SELECT 'deployment-cycle-stale',
+_CYCLE_STALE_BRANCH = """SELECT 'deployment-cycle-stale',
        'deployment_cycle_standings', c.id,
        'deployment cycle',
        'the deployment cycle''s last completion stands at '
@@ -90,9 +91,10 @@ SELECT 'deployment-cycle-stale',
        s.applied_at
 FROM schema_standings s
 WHERE NOT EXISTS (SELECT 1 FROM deployment_cycle_standings)
-  AND s.applied_at < now() - interval '""" + str(_CYCLE_STALE_SECONDS) + """ seconds'
-UNION ALL
-SELECT 'deployment-cycle-failing',
+  AND s.applied_at < now() - interval '""" + str(_CYCLE_STALE_SECONDS) + """ seconds'"""
+
+
+_CYCLE_FAILING_BRANCH = """SELECT 'deployment-cycle-failing',
        'deployment_cycle_standings', c.id,
        'deployment cycle',
        'the deployment cycle has stood failing since '
@@ -108,3 +110,16 @@ SELECT 'deployment-cycle-failing',
 FROM deployment_cycle_standings c
 WHERE c.result = 'failed'
   AND c.failed_since < now() - interval '""" + str(_CYCLE_FAILING_SECONDS) + """ seconds'"""
+
+
+#: This module's declarations (GR #2356): each
+#: kind's branch and posture, stated once here;
+#: the composition in conditions_sql discovers
+#: them, and the reconciler's firing set composes
+#: from them.
+BRANCHES = (
+    Branch("deployment-cycle-stale", _CYCLE_STALE_BRANCH,
+           FIRED),
+    Branch("deployment-cycle-failing",
+           _CYCLE_FAILING_BRANCH, FIRED),
+)

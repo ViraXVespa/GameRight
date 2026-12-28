@@ -1,4 +1,6 @@
 from __future__ import annotations
+from datetime import timedelta
+from .conditions_declare import FIRED, Branch
 
 
 # The managed hold's standing picture (GR #2245): a
@@ -31,3 +33,16 @@ FROM flag_stops f
 JOIN workers w ON w.id = f.worker_id
 WHERE f.cleared_at IS NULL
   AND w.standing = 'open'"""
+
+
+#: This module's declaration (GR #2356): the
+#: hold's kind and posture, stated once here; the
+#: composition in conditions_sql discovers it, and
+#: the reconciler's firing and escalation sets
+#: compose from it — the escalation's lead-in is
+#: zero, the since being the stop itself (GR
+#: #2254).
+BRANCHES = (
+    Branch("seat-held", _HOLD_BRANCH, FIRED,
+           escalate_lead=timedelta(0)),
+)

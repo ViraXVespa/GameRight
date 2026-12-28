@@ -1,4 +1,6 @@
 from cisetupkit import *  # noqa: F401,F403
+from ciformkit import FORM as COUPLED_FORM
+from gameright.core.ciform import HomeForm
 from gameright.core.cisetup import (
     AUTORENDER_WORKFLOW_REL,
     WORKFLOW_REL,
@@ -59,6 +61,56 @@ class Render_part2:
             '--range "$BASE_REF...HEAD"',
             text,
         )
+
+    def test_prove_job_runs_on_a_push_in_the_coupled_form(self):
+        # Issue #2203, the coupled form: the prove job's gate
+        # admits a push and its step derives the push range,
+        # while the changelog job keeps its pull-request gate
+        # — the asymmetry's cure is the prove job's, in every
+        # form the generator renders.
+        text = render_workflow(
+            ["changelog", "prove"], "9.9.9", COUPLED_FORM
+        )
+        prove = text.split("  prove:\n", 1)[1]
+        self.assertIn(
+            "if: github.event_name == 'pull_request'"
+            " || github.event_name == 'push'",
+            prove,
+        )
+        self.assertIn('--range "$PUSH_BEFORE...HEAD"', prove)
+        changelog = text.split("  changelog:\n", 1)[1].split(
+            "  prove:\n", 1
+        )[0]
+        self.assertIn(
+            "if: github.event_name == 'pull_request'", changelog
+        )
+        self.assertNotIn("github.event_name == 'push'", changelog)
+
+    def test_prove_job_runs_on_a_push_in_the_home_form(self):
+        # Issue #2203, the home form: on a push the step
+        # judges the push's own range with the change-base
+        # standing at the before, as this form's tree
+        # declares one — a direct push lands proved in the
+        # harness's own tree too.
+        text = render_workflow(
+            ["prove"],
+            "9.9.9",
+            HomeForm(),
+            change_bases={"file-cap": "origin/main"},
+        )
+        self.assertIn(
+            "if: github.event_name == 'pull_request'"
+            " || github.event_name == 'workflow_dispatch'"
+            " || github.event_name == 'push'",
+            text,
+        )
+        self.assertIn(
+            'gameright prove prove --root . '
+            '--range "$PUSH_BEFORE...HEAD" '
+            '--change-base "$PUSH_BEFORE"',
+            text,
+        )
+        self.assertIn("PUSH_BEFORE: ${{ github.event.before }}", text)
 
     def test_prove_job_carries_the_registry_divergence_fallback(self):
         # Issue #502: the published prove step keeps its verdict

@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: fixed
+
+The base-ref fetch (issue #2390): the tests job's "Fetch the base ref for the diff" step paid 7–8s on the board's own step timings — three fetch round trips at minimum, because its stability loop needs a second merge-base pass to see the base stand still — re-fetching history the standing verdicts read earlier in the same job had already fetched with the same dance, over the same base ref and HEAD, to the same stable merge base. That read's gate is a superset of the fetch step's and it stands earlier in the job, so on every head the fetch step runs on, the merge base the derivation's three-dot diff reads (and HEAD's ancestry back to it, nothing below it) already stands in the checkout. The step now resolves the merge base before any fetch and stands down when it already answers; the standing deepen dance remains whole below as the fallback for any head the standing read did not deepen, the full-history failure included, so the derivation derives from exactly the history it derived from before. The step reads at a local merge-base computation on an ordinary PR run.

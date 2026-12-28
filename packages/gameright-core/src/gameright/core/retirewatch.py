@@ -4,7 +4,8 @@ The two evidence slices a run gathers once and every
 candidate is judged against: the process table (read from
 ``/proc`` where it stands, contamination-controlled — this
 process and its ancestors are skipped, so a verifier run
-never counts itself — or from a table the caller supplies,
+never counts itself — from the operating system's own
+process calls on macOS and Windows, or from a table the caller supplies,
 which is the route on platforms with no readable table),
 and consumer references by grep over the surfaces the
 caller names.
@@ -23,6 +24,7 @@ from __future__ import annotations
 
 import os
 import re
+import sys
 from pathlib import Path
 
 
@@ -40,8 +42,7 @@ def read_process_table(
     supplied: Path | None = None,
 ) -> list[tuple[int, str, str]] | None:
     """(pid, cwd, command line) rows, or None when no table
-    can be read: no ``/proc`` on this platform and no table
-    supplied. A supplied table is TSV, one
+    can be read on this platform and no table is supplied. A supplied table is TSV, one
     ``pid<TAB>cwd<TAB>command line`` row per process;
     malformed rows are skipped."""
     if supplied is not None:
@@ -53,7 +54,7 @@ def read_process_table(
                 rows.append((int(parts[0]), parts[1], parts[2]))
         return rows
     if not os.path.isdir("/proc"):
-        return None
+        return _native_rows()
     skip = _self_and_ancestors()
     rows = []
     for entry in os.listdir("/proc"):
@@ -75,6 +76,34 @@ def read_process_table(
     return rows
 
 
+def table_source() -> str:
+    """The name of the table ``read_process_table`` reads here."""
+    if os.path.isdir("/proc"):
+        return "/proc"
+    return {"darwin": "libproc", "win32": "the Windows process list"}.get(sys.platform, "none")
+
+
+def _native_rows() -> list[tuple[int, str, str]] | None:
+    from . import retireprocs
+
+    reader = {"darwin": retireprocs.macos_rows, "win32": retireprocs.windows_rows}.get(sys.platform)
+    if reader is None:
+        return None
+    try:
+        rows = reader()
+    except (OSError, AttributeError, ValueError):
+        return None
+    if not rows:
+        return None
+    parents = {pid: parent for pid, parent, _, _ in rows}
+    skip: set[int] = set()
+    pid = os.getpid()
+    while pid > 1 and pid not in skip:
+        skip.add(pid)
+        pid = parents.get(pid, 0)
+    return [(pid, cwd, cmd) for pid, _, cwd, cmd in rows if pid not in skip]
+
+
 def _self_and_ancestors() -> set[int]:
     skip: set[int] = set()
     pid = os.getpid()
@@ -94,25 +123,36 @@ def process_refs(
     """Pids whose working directory is the candidate or
     inside it, or whose command line names a path at or
     under it."""
-    prefix = path + os.sep
+    if os.name == "nt":
+        return _windows_refs(rows, path)
+    forms = {path, os.path.realpath(path)}
     pids: set[int] = set()
     for pid, cwd, cmdline in rows:
-        if cwd == path or cwd.startswith(prefix):
+        tokens = [cwd] + [t.strip("\"'") for t in cmdline.split()]
+        if any(t == f or t.startswith(f + os.sep) for t in tokens if t for f in forms):
             pids.add(pid)
-            continue
-        for token in cmdline.split():
-            token = token.strip("\"'")
-            if token == path or token.startswith(prefix):
-                pids.add(pid)
-                break
+    return sorted(pids)
+
+
+def _windows_refs(rows: list[tuple[int, str, str]], path: str) -> list[int]:
+    """Windows paths ignore case and may hold spaces, so the
+    candidate is looked for whole in the command line."""
+    base = os.path.normcase(path)
+    prefix = base.rstrip("\\") + "\\"
+    named = re.compile(r"(?:^|[\s\"'=])" + re.escape(base) + r"(?=$|[\\\s\"'])")
+    pids: set[int] = set()
+    for pid, cwd, cmdline in rows:
+        here = os.path.normcase(cwd) if cwd else ""
+        if here == base or here.startswith(prefix) or named.search(cmdline.lower().replace("/", "\\")):
+            pids.add(pid)
     return sorted(pids)
 
 
 # --- consumer references ------------------------------------------------
 
 _WORD = r"(?<![A-Za-z0-9_.\-]){name}(?![A-Za-z0-9_\-])"
-_PATH = (r"(?:/|[\"'](?:~|\$HOME)?/[^\"'\n]*?/){name}"
-         r"(?![A-Za-z0-9_\-])|[\"']{name}(?:[\"'](?!\s*:)|/)")
+_PATH = (r"(?:/|\\|[\"'](?:~|\$HOME)?/[^\"'\n]*?/){name}"
+         r"(?![A-Za-z0-9_\-])|[\"']{name}(?:[\"'](?!\s*:)|/|\\)")
 
 
 def consumer_refs(

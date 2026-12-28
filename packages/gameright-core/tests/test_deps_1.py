@@ -48,9 +48,12 @@ class ManifestTests(unittest.TestCase):
         # gameright-core also declares it — optionally, since
         # issue #539: setup proof resolves it through the shared
         # finder for the gd-load fingerprint, and never runs it.
+        # gameright-prove declares it optionally for the platform
+        # cases that ask for it (issue #2291).
         self.assertEqual(
             set(by_name["godot"].owners),
-            {"gameright-core", "gameright-godot", "gameright-godot-shot"},
+            {"gameright-core", "gameright-godot", "gameright-godot-shot",
+             "gameright-prove"},
         )
         self.assertTrue(by_name["godot"].required)
         self.assertTrue(by_name["git"].required)

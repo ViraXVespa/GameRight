@@ -175,6 +175,7 @@ indexes:
   prove: design/prove.md
   prove-baselines-and-sizes: design/prove-baselines-and-sizes.md
   prove-cases: design/prove-cases.md
+  prove-platform: design/prove-platform.md
   prove-static-checks: design/prove-static-checks.md
   prove-triage-and-ruleset: design/prove-triage-and-ruleset.md
   workflow-doors: design/workflow-doors.md
@@ -248,6 +249,7 @@ doors:
       load-audit: docs/prove/static-checks.md
       selection: docs/prove/affected-tests.md
       cases: docs/prove/cases.md
+      platform: docs/prove/platform.md
       triage: docs/prove/triage.md
       ruleset: docs/prove/ruleset.md
       baselines: docs/prove/size-baselines.md
@@ -374,6 +376,7 @@ doors:
       trigger-census-part2: design/signal-trigger-census-part2.md
       triggers: design/signal-triggers.md
       typed-store: design/signal-typed-store.md
+      verification-state: design/signal-verification-state.md
       wake-surface: design/signal-wake-surface.md
       worktree-pool: design/signal-worktree-assignment-pool.md
       domain-write: design/signal-write-side.md
