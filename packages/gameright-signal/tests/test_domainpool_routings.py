@@ -261,9 +261,18 @@ class RoutingWorld(DomainPoolWorld):
             (name,),
         ).fetchone()
 
+    def _seat_issue(self):
+        # The seat world stands once per test: its
+        # issue is unique per repository, and a test
+        # taking two courses seats both against it.
+        if not hasattr(self, "_seat_issue_pair"):
+            seat, _repo, issue = self._seat_world()
+            self._seat_issue_pair = (seat, issue)
+        return self._seat_issue_pair
+
     def _taken_course(self, course=COURSE, routing="",
                       role="", prepare=True):
-        seat, _repo, issue = self._seat_world()
+        seat, issue = self._seat_issue()
         job = self.db.execute(
             "INSERT INTO work_records (worker_id, issue_id)"
             " VALUES (%s, %s) RETURNING id",
