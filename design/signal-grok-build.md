@@ -61,13 +61,14 @@ says ViraXVespa; the token's acts say the integration.
        gameright signal surface-setup --surface grok-build \
          --serve-url https://vincentv-laptop.tail34b98c.ts.net
 
-   This writes the surface configuration and prints
-   the enrolment the deployment's host runs once:
-
-       gameright signal surface enroll --deployment <dir> \
-         --surface grok-build --subject user:<id> \
-         --audience https://vincentv-laptop.tail34b98c.ts.net \
-         --repos github.com/ViraXVespa/GameRight
+   This writes the surface configuration. No host act
+   follows: the surface enrols at its token's first
+   verified presentation, the serve recording the
+   subject, audience and repositories from the token
+   itself ([signal-surface-auth.md](signal-surface-auth.md),
+   GR #2406). The `surface enroll` line setup prints
+   stands only as the confirmation form an operator
+   may record after the fact.
 
    No secret is stored on the agent's machine. Its
    shape and desk are its row in the layer's

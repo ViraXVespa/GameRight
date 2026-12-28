@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: changed
+
+Surface enrolment completes at first verified presentation (issue #2406, the Author's ruling: "Rule it — enroll at first verified presentation."). The design of record, `design/signal-surface-auth.md`, now carries the ruled leg in place of the separate host step GR #2322's window priced: a `github-device` surface enrols itself the first time it presents, the serve storing the verifier's hash on the surface's row only when the request's own signature verifies under that very hash — proof of possession, needing no prior trust — and the `cloud-oidc` leg is recorded from the first token that verifies. `gameright signal surface enroll` stands re-formed as revocation-and-confirmation, a recorded administrative confirmation rather than the blocking gate; the trust act is unchanged. Grok Build's surface record carries the same form. The build stages behind the ruling as its own course on the issue's face; the documents that walk the shipped setup flow keep the standing form until the slices that change the behaviour land.
