@@ -55,6 +55,12 @@ class _FakeDeliveryDB:
 
     def execute(self, sql: str, params=()):
         if sql.lstrip().startswith("SELECT"):
+            if "addressee = %s" in sql:
+                # The address-keyed read (GR #2271, slice 3):
+                # rows standing in the named persona's name.
+                key = params[0]
+                matching = [r for r in self.rows if r[7] == key]
+                return _FakeCursor(rows=matching)
             desk = params[0]
             matching = [r for r in self.rows if r[1] == desk]
             return _FakeCursor(rows=matching)
@@ -203,6 +209,43 @@ class TestGrokBotRealization(unittest.TestCase):
         self.assertIsNone(seen_asks[11])
         self.assertEqual(seen_addressees[10], "graphpaw")
         self.assertIsNone(seen_addressees[11])
+
+    def test_deliver_pending_keyed_by_the_personas_address(self):
+        # GR #2271, slice 3: the egress's read keyed by the
+        # persona's address beside its desk's — the rows
+        # standing in the persona's name are posted and
+        # acked, and nothing standing in another name is.
+        ts = datetime.datetime(2026, 12, 28, 12, 0, tzinfo=datetime.timezone.utc)
+        rows = [
+            (20, "Refactorer", "desk.notice", "For GraphPaw.",
+             None, {"reply_to": 9}, ts, "graphpaw"),
+            (21, "Refactorer", "desk.notice", "For Piper.",
+             None, {}, ts, "piper"),
+            (22, "Refactorer", "desk.notice", "The desk form.",
+             None, {}, ts, None),
+        ]
+        db = _FakeDeliveryDB(rows)
+        posted: list[int] = []
+
+        def fake_opener(req, timeout=10.0):
+            payload = json.loads(req.data.decode("utf-8"))
+            posted.append(payload["delivery"]["id"])
+            return _FakeResp(202, '{"ok":true}')
+
+        res = deliver_pending(
+            db, "Refactorer", "https://example.invalid/hook", "sec",
+            opener=fake_opener, addressee="graphpaw")
+        self.assertEqual(res["attempted"], 1)
+        self.assertEqual(res["acked"], [20])
+        self.assertEqual(res["failed"], [])
+        self.assertEqual(posted, [20])
+        self.assertEqual(db.acked_ids, [(20, "Refactorer")])
+        # The desk-keyed read stands as it did: every row at
+        # the desk, in its own name or none.
+        res = deliver_pending(
+            db, "Refactorer", "https://example.invalid/hook", "sec",
+            opener=fake_opener)
+        self.assertEqual(res["attempted"], 3)
 
 
 if __name__ == "__main__":
