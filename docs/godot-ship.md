@@ -1,5 +1,8 @@
 # The ship group — carried by the `gameright-godot` distribution
 
+Status: current
+Read when: the ship group, web export, or post-export stamping
+
 Part of [GameRight](../README.md). The ship group ships in the
 `gameright-godot` distribution, registered through the same
 `gameright.commands` entry point as every toolset. It was the
@@ -12,11 +15,9 @@ since issue #154, the assembly of a declared *content site*
 for pages trees whose Pages site is static content (docs, a
 showroom, a project page) rather than a game build.
 
-## Topic pages
-
-| Page | What it answers |
+| Job | Open |
 | --- | --- |
-| [targets.md](godot-ship/targets.md) | Targets: the tree declares where it ships |
-| [ship-group.md](godot-ship/ship-group.md) | The ship group: gameright ship <mips|export|check|postexport|notes|about> |
-| [adopting-ship-in-a-new-game.md](godot-ship/adopting-ship-in-a-new-game.md) | Adopting ship in a new game |
-| [shipping-a-content-site-instead-of-a-game.md](godot-ship/shipping-a-content-site-instead-of-a-game.md) | Shipping a content site instead of a game |
+| Targets: the tree declares where it ships | [targets.md](godot-ship/targets.md) |
+| The ship group: gameright ship <mips|export|check|postexport|notes|about> | [ship-group.md](godot-ship/ship-group.md) |
+| Adopting ship in a new game | [adopting-ship-in-a-new-game.md](godot-ship/adopting-ship-in-a-new-game.md) |
+| Shipping a content site instead of a game | [shipping-a-content-site-instead-of-a-game.md](godot-ship/shipping-a-content-site-instead-of-a-game.md) |

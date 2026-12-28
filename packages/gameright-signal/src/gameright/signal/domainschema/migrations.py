@@ -142,25 +142,53 @@ _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
 
 
 #: The phase flags' checks on a standing database
-#: (GR #2361), in the relay reference's guarded form:
-#: the ensure above adds the columns, and a check
-#: joins a table that already stands only as a named
-#: constraint — guarded, so an ensure against a fresh
-#: database (whose spec already carries the checks)
-#: changes nothing that stands.
+#: (GR #2361): the ensure above adds the columns,
+#: and a check joins a table that already stands
+#: only as a named constraint — each guarded by its
+#: standing's catalog read, so an ensure against a
+#: database whose checks already stand (a fresh
+#: database's spec carries them) changes nothing
+#: that stands and asks for no lock on the table.
+#: The guard's form is the cure's own point
+#: (GR #2048, the adoption lock train): the
+#: exception-guarded form this replaces took the
+#: table's exclusive lock before its duplicate
+#: could fire, so an adoption whose checks already
+#: stood starved behind the standing readers on
+#: the grab that discovered it — the plan's
+#: always-run bargain (only a real change asks for
+#: a relation's exclusive lock) holds only where
+#: the standing is read before the alter, never
+#: caught after it.
 _WORKTREE_PHASE_CHECKS = """DO $$
 BEGIN
-    ALTER TABLE worktree_queue
-        ADD CONSTRAINT worktree_queue_ready_check
-        CHECK (ready IN (0, 1));
-    ALTER TABLE worktree_queue
-        ADD CONSTRAINT worktree_queue_in_use_check
-        CHECK (in_use IN (0, 1));
-    ALTER TABLE worktree_queue
-        ADD CONSTRAINT worktree_queue_job_phase_check
-        CHECK (job_phase >= 0);
-EXCEPTION
-    WHEN duplicate_object THEN NULL;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'worktree_queue_ready_check'
+          AND conrelid = 'worktree_queue'::regclass
+    ) THEN
+        ALTER TABLE worktree_queue
+            ADD CONSTRAINT worktree_queue_ready_check
+            CHECK (ready IN (0, 1));
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'worktree_queue_in_use_check'
+          AND conrelid = 'worktree_queue'::regclass
+    ) THEN
+        ALTER TABLE worktree_queue
+            ADD CONSTRAINT worktree_queue_in_use_check
+            CHECK (in_use IN (0, 1));
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'worktree_queue_job_phase_check'
+          AND conrelid = 'worktree_queue'::regclass
+    ) THEN
+        ALTER TABLE worktree_queue
+            ADD CONSTRAINT worktree_queue_job_phase_check
+            CHECK (job_phase >= 0);
+    END IF;
 END;
 $$"""
 

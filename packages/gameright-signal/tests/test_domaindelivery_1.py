@@ -15,13 +15,18 @@ def _scratch_dsn() -> str:
 
 @unittest.skipUnless(DSN, "GAMERIGHT_TEST_POSTGRES_DSN is not set")
 class AddressedDeliveryPostgresTests(unittest.TestCase):
-    """GR #2269's specimens: the addressed delivery's
-    standing write — a desk addresses one row to any
-    desk identity, and the row stands in that desk's
-    pending set (delivered_at NULL, read by desk) in
-    the consumers' own shape, with its refs standing
-    as written. Against one scratch database, in the
-    domain suites' form."""
+    """GR #2269's specimens, standing in the settled
+    form since the crossing's end (GR #2271, slice
+    4): the addressed delivery's standing write — a
+    surface addresses one row to an enrolled surface
+    or persona key, and the row stands in the
+    resolved desk's pending set (delivered_at NULL,
+    read by desk) in the consumers' own shape, with
+    its refs standing as written. The desk-addressed
+    form these specimens first stood in retired at
+    the crossing's end; their cases stand carried
+    by the address form. Against one scratch
+    database, in the domain suites' form."""
 
     _scratch = "gr_delivery_test1"
 
@@ -58,6 +63,48 @@ class AddressedDeliveryPostgresTests(unittest.TestCase):
         domainschema.apply_schema(self.db)
         self.addCleanup(self.db.close)
 
+    def _enroll(self, key):
+        # The surfaces check binds enrolment to its
+        # credential's proof standing: a github-device
+        # row stands enrolled only with its verifier's
+        # hash standing beside the stamp.
+        self.db.execute(
+            "UPDATE surfaces SET enrolled_at = now(),"
+            " verifier_hash = %s WHERE key = %s",
+            ("0" * 64, key))
+        self.db.commit()
+
+    def _enroll_oidc(self, key):
+        # The cloud-oidc row's enrolled form: its
+        # claims standing beside the stamp, as the
+        # check's second alternative requires.
+        self.db.execute(
+            "UPDATE surfaces SET enrolled_at = now(),"
+            " subject = 'user:1', audience = 'serve',"
+            " repos = ARRAY['ViraXVespa/GameRight']"
+            " WHERE key = %s",
+            (key,))
+        self.db.commit()
+
+    def _enroll_personas_of(self, host):
+        # The host's personas enrol by the registry's
+        # own act — the stamp verify fires on the
+        # host's verified presentation.
+        import psycopg
+
+        from gameright.signal.surfaceauth.registry import (
+            SurfaceRows)
+
+        rows = SurfaceRows(lambda: psycopg.connect(self.dsn))
+        return rows.enroll_personas(host)
+
+    def _address_build(self):
+        self._enroll_oidc("grok-build")
+
+    def _address_refactorer(self):
+        self._enroll("grok-bot")
+        self.assertTrue(self._enroll_personas_of("grok-bot"))
+
     def _pending(self, desk):
         return self.db.execute(
             "SELECT id, kind, summary, refs FROM deliveries"
@@ -65,9 +112,11 @@ class AddressedDeliveryPostgresTests(unittest.TestCase):
             " ORDER BY id", (desk,)).fetchall()
 
     def test_the_write_stands_in_the_addressed_desks_pending_set(self):
+        self._address_build()
         row = write_delivery(
-            self.db, "Grok Build", "desk.notice",
-            "Course 2 stands staged.", ["GR #2249"])
+            self.db, "desk.notice",
+            "Course 2 stands staged.", ["GR #2249"],
+            addressee="grok-build")
         self.db.commit()
         self.assertEqual(row[1], "Grok Build")
         self.assertEqual(row[2], "desk.notice")
@@ -80,13 +129,16 @@ class AddressedDeliveryPostgresTests(unittest.TestCase):
         self.assertEqual(pending[0][2], "Course 2 stands staged.")
         self.assertEqual(pending[0][3], ["GR #2249"])
         # Another desk's pending set stays empty: the
-        # row addresses exactly the desk it names.
+        # row stands in exactly the desk its address
+        # resolves to.
         self.assertEqual(self._pending("GameRight"), [])
 
     def test_the_refs_object_form_stands_as_written(self):
+        self._address_refactorer()
         row = write_delivery(
-            self.db, "Refactorer", "desk.notice",
-            "The harvest opens.", {"card": "GR #2271"})
+            self.db, "desk.notice",
+            "The harvest opens.", {"card": "GR #2271"},
+            addressee="refactorer")
         self.db.commit()
         self.assertEqual(row[4], {"card": "GR #2271"})
         self.assertEqual(
@@ -97,11 +149,13 @@ class AddressedDeliveryPostgresTests(unittest.TestCase):
         # GR #2448's carriage: the ask the write carries
         # stands in the row and reads back whole in the
         # write's own evidence, beside the summary.
+        self._address_refactorer()
         row = write_delivery(
-            self.db, "Refactorer", "desk.notice",
+            self.db, "desk.notice",
             "The second test's window stands open.",
             ["GR #2271"], ask="Answer on GR #2271 naming"
-            " this delivery and the ask it carries.")
+            " this delivery and the ask it carries.",
+            addressee="refactorer")
         self.db.commit()
         self.assertEqual(
             row[7], "Answer on GR #2271 naming this"
@@ -119,16 +173,20 @@ class AddressedDeliveryPostgresTests(unittest.TestCase):
         # filed quietly by design, standing in the
         # pending set exactly as the ask-less rows
         # before the form stood.
+        self._address_build()
         row = write_delivery(
-            self.db, "Grok Build", "desk.notice",
-            "A notice, filed quietly.", {})
+            self.db, "desk.notice",
+            "A notice, filed quietly.", {},
+            addressee="grok-build")
         self.db.commit()
         self.assertIsNone(row[7])
         self.assertEqual(len(self._pending("Grok Build")), 1)
 
     def test_an_uncommitted_write_stands_nowhere(self):
+        self._address_build()
         write_delivery(
-            self.db, "Grok Build", "desk.notice",
-            "Rolled back with its transaction.", {})
+            self.db, "desk.notice",
+            "Rolled back with its transaction.", {},
+            addressee="grok-build")
         self.db.rollback()
         self.assertEqual(self._pending("Grok Build"), [])

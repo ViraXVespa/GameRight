@@ -1,5 +1,8 @@
 # Sweep: the public-surface sweep
 
+Status: current
+Read when: clearing a banned text class off a repo's public surfaces
+
 For desks clearing a banned text class off a repo's public
 surfaces — the work the house did by hand three times in one
 day on 2026-12-14: enumerate every hit, classify each one,
@@ -14,16 +17,14 @@ $ gameright sweep surface --repo OWNER/REPO --patterns corpus.txt --history --cl
 $ gameright sweep surface --repo OWNER/REPO --patterns corpus.txt --dry-run --log sweep.jsonl
 ```
 
-## Topic pages
-
-| Page | What it answers |
+| Job | Open |
 | --- | --- |
-| [the-corpus.md](sweep/the-corpus.md) | The corpus |
-| [the-classification.md](sweep/the-classification.md) | The classification |
-| [the-excision-and-its-verification.md](sweep/the-excision-and-its-verification.md) | The excision, and its verification |
-| [history.md](sweep/history.md) | History |
-| [the-log.md](sweep/the-log.md) | The log |
-| [the-credential-shaped-class.md](sweep/the-credential-shaped-class.md) | The credential-shaped class |
-| [read-back-and-stale.md](sweep/read-back-and-stale.md) | Read-back and stale: the expectation checks |
-| [retire-verify.md](sweep/retire-verify.md) | Retire-verify: the retirement verifier |
-| [retire-act-and-restore.md](sweep/retire-act-and-restore.md) | Retire-act and retire-restore: the verified-dead actuator |
+| The corpus | [the-corpus.md](sweep/the-corpus.md) |
+| The classification | [the-classification.md](sweep/the-classification.md) |
+| The excision, and its verification | [the-excision-and-its-verification.md](sweep/the-excision-and-its-verification.md) |
+| History | [history.md](sweep/history.md) |
+| The log | [the-log.md](sweep/the-log.md) |
+| The credential-shaped class | [the-credential-shaped-class.md](sweep/the-credential-shaped-class.md) |
+| Read-back and stale: the expectation checks | [read-back-and-stale.md](sweep/read-back-and-stale.md) |
+| Retire-verify: the retirement verifier | [retire-verify.md](sweep/retire-verify.md) |
+| Retire-act and retire-restore: the verified-dead actuator | [retire-act-and-restore.md](sweep/retire-act-and-restore.md) |

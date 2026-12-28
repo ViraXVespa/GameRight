@@ -104,7 +104,7 @@ the desk's webhook routine. That was the arrangement
 the drive's actuations proved, and the crossing's
 first half: the direct-address build (GR #2271's
 course; the Surface Adapter piece's direct-address
-passage) has since landed its first three slices — the
+passage) has since landed whole — the
 sender stands in the delivery row, the personas
 stand as rows in the layer in the persona shape,
 addressable by any enrolled surface directly, their
@@ -112,11 +112,12 @@ addresses resolving through the relay desk, which
 stands demoted to exactly that resolution, and the
 reply stands as a delivery addressed back to the
 surface that spoke, its egress read keyed by the
-persona's address beside its desk's. The
-drive's actuations still ride the desk form while
-the crossing stands — the desk form's retirement
-is the course's fourth slice — and the two statements read as
-one design at two times, not as a contradiction. A
+persona's address beside its desk's. The crossing's
+end (the course's fourth slice) retired the desk
+form whole: the drive's posts stand addressed, to
+an enrolled surface or persona, and the two
+statements read as one design at two times, not as
+a contradiction. A
 surface listening for deliveries under its own desk
 identity alone hears nothing of the drive; a surface
 addressing a persona by its key now reaches it in
@@ -136,14 +137,15 @@ standing. The queue, not a push, is the standing
 source of work: a delivery is a notice, consumed
 when its listener relays it, and a desk fed only by
 notices idles when the notice runs out — the defect
-this form cures. The relay in that sentence is the
-crossing's standing form, not the settled one:
-under the settled delivery form (the Surface
-Adapter piece's direct-address passage, GR #2271)
-the notice carries its sender, stands addressed to
-the enrolled surface or persona, and its reply
-stands as a delivery to the surface that spoke; the
-desk-addressed write retires at the crossing's end. Movement reports through the
+this form cures. The relay in that sentence stood
+in the crossing's form: under the settled delivery
+form (the Surface Adapter piece's direct-address
+passage, GR #2271), landed whole at the crossing's
+end, the notice carries its sender, stands
+addressed to the enrolled surface or persona, and
+its reply stands as a delivery to the surface that
+spoke; the desk-addressed write stands retired.
+Movement reports through the
 layer: the rows are the record. The feeding driver
 — the machinery that hands a taken item to the
 surface as a prompt its session acts on — is the

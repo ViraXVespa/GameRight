@@ -621,7 +621,30 @@ class DomainPool:
         before the prep), and take the queue's prep
         turn for the taken rows standing at a phase
         boundary — the act the deployment's runner
-        stands on its interval."""
+        stands on its interval.
+
+        The cycle's transaction discipline stands at
+        its end, in WakeReread's boundary form
+        (GR #2210's discipline, carried here by
+        GR #2048's cure): the cycle's writes commit
+        per act through the writer, and the boundary
+        commit below closes what the cycle leaves
+        standing — the tail read after its last
+        inside commit, and the whole read of a cycle
+        that wrote nothing. The form this cures: the
+        cycle ended on its standing read and nothing
+        closed the transaction that read opened, so
+        the fill's session stood idle in transaction
+        across the runner's whole interval, its share
+        locks on the queue standing with it — the
+        standing holder the schema adoption's
+        exclusive asks starved behind, cycle after
+        cycle, while every other reader's span was
+        its act's span. A cycle that fails closes by
+        the runner's rollback, as it always has; the
+        boundary commit runs only on the completion
+        path, exactly as the consumers' boundary
+        does."""
         # The pool's standing connection carries its
         # name (GR #1692, domainconn's form): the
         # cycle is the standing form's act — the
@@ -659,7 +682,7 @@ class DomainPool:
                        if a["action"] == "cut_refused"]
         session_refused = [a for a in prep_turns
                            if a["action"] == "session_refused"]
-        return {
+        result = {
             "repo": repo, "reaped": reaped,
             "refused": refused, "prepared": prepared,
             "main_pulled": main_pulled,
@@ -670,3 +693,5 @@ class DomainPool:
             "session_refused": session_refused,
             "standing": self.state(repo),
         }
+        self.db.commit()
+        return result
