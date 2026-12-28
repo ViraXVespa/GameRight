@@ -7,11 +7,13 @@ name: CI
 # the wheelhouse install smoke stood here until issue #1972
 # moved the packaging trio — build-wheels, list-packages,
 # wheelhouse — to the same release course, beside the guard.)
-# These jobs lived in changelog-pr.yml
-# until issue #330 — that file claimed to check changelog entries
-# while running all of this — and moved here unchanged: same steps,
-# same trigger, same matrix. The changelog-entry check itself stays
-# in changelog-pr.yml ("Changelog (PR check)").
+# These jobs lived in the changelog
+# check's own workflow until issue #330 — that file claimed to
+# check changelog entries while running all of this — and moved
+# here unchanged: same steps, same trigger, same matrix. The
+# changelog-entry check itself stayed in its own workflow
+# ("Changelog (PR check)") until issue #2391's third slice folded
+# it into the changes job below and that file came out whole.
 #
 # Issue #334 adds the push trigger: until it landed, this surface
 # ran only on pull requests, so a direct push to main — which no
@@ -19,10 +21,11 @@ name: CI
 # the gates are honest) — landed with no tests at all, every light
 # green. Every job below is event-agnostic (none reads a PR base
 # ref or PR context), so the whole surface fires on pushes to main
-# unchanged. The PR-shaped checks stay where they are: the
-# changelog-entry job in changelog-pr.yml diffs against the PR
-# base and remains pull_request-only; changelog-audit.yml already
-# covers the changelog entry on pushes (and opens its tracking
+# unchanged. The PR-shaped check stands where it stands: the
+# changelog-entry check in the changes job below diffs against
+# the PR base and runs on pull requests and dispatches only, as
+# it did in its own workflow; changelog-audit.yml already covers
+# the changelog entry on pushes (and opens its tracking
 # issue), so nothing here duplicates it — this workflow tests the
 # code a push lands, the audit checks its paperwork.
 
@@ -60,9 +63,15 @@ on:
 # status check, so a context branch protection requires
 # must never stand skipped on a pull request run — PR #1415
 # stood green on every context that ran and blocked on the
-# three the gating stood down. The required context this
+# three the gating stood down. The required contexts this
 # workflow carries — read from branch protection on main,
-# which is the source of truth for the set — is: tests.
+# which is the source of truth for the set — are: tests, and
+# Classify the change set (the changes job's context, which
+# the set took up when issue #2391's third slice folded the
+# changelog-entry check into that job and retired its
+# context). The changes job therefore carries no job-level
+# gate either: it runs on every event, and its one PR-shaped
+# step stands down by event inside it, never the job.
 # (The eight package-independence legs stood in this set
 # until issue #1966 took them out with the matrix they
 # rode; build-wheels, list-packages and wheelhouse stood
@@ -209,6 +218,44 @@ jobs:
       - name: Check the code map
         run: |
           gameright doc code-map check --root .
+      # Issue #2391 (the concurrency course, slice 3): the
+      # changelog-entry check stands housed in this job,
+      # beside the roadmap and code-map steps slice 2 placed
+      # here. It stood in its own workflow as that file's
+      # only job — the required context changelog-entry —
+      # and that file comes out whole with the fold; the
+      # required set stands re-pointed at this job's context
+      # in the landing act (issue #2391's card carries the
+      # act and its order). The check's own form stands
+      # unchanged: the change set diffed against the PR
+      # base, the same `doc changelog check` judging it,
+      # the same pull-request-and-dispatch standing — the
+      # step's gate below, so this workflow's push runs keep
+      # their shape and changelog-audit.yml keeps the
+      # pushes. Two of its old job's forms do not move with
+      # it: the shallow-checkout fetch dance (this job's
+      # checkout already stands at full depth, so the merge
+      # base the diff reads is present and the deepen loop
+      # would turn on nothing) and the source-tree
+      # PYTHONPATH run (this job's install of the checkout
+      # is the build the housed document checks already
+      # run). The base ref fetch and the v* tag fetch its
+      # base-version fallback reads stand in the step, as
+      # they stood in its own job — the tag fetch without
+      # its depth: the depth form belongs to the shallow
+      # checkout it came from, and here it would graft this
+      # job's full checkout shallow ahead of the diff.
+      - name: Check the change set's changelog entry
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        env:
+          BASE_BRANCH: ${{ github.base_ref || 'main' }}
+          BASE_REF: origin/${{ github.base_ref || 'main' }}
+        run: |
+          git fetch --no-tags origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+          git fetch --no-tags origin "+refs/tags/v*:refs/tags/v*"
+          git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"
+          gameright doc changelog check \
+            --diff "$RUNNER_TEMP/change.diff" --base-ref "$BASE_REF"
 
   full-loop:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
