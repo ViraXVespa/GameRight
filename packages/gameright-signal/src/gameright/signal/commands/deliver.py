@@ -34,26 +34,53 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     (issue #2448); no --ask carries the notice
     form — the delivery asks for nothing and is
     filed quietly by design — and the write's
-    answer names the form the row stands in. The
+    answer names the form the row stands in.
+    --reply-to carries the reply form (issue
+    #2271, slice 3): the id of the delivery this
+    one answers — the write derives the reply's
+    address from the original row's sender and
+    stands the original's id in the reply's refs,
+    so the answer stands as its own delivery to
+    the surface that spoke; an original standing
+    as no row or standing sender-less refuses the
+    write whole, in plain words. The
     DSN comes from --dsn, from a deployment that
     declares the domain layer, or from the DSN
     environment variable; it is never printed."""
     desk = str(getattr(ctx.args, "desk", "") or "").strip()
     addressee = str(getattr(ctx.args, "to", "") or "").strip()
+    reply_text = str(
+        getattr(ctx.args, "reply_to", "") or "").strip()
+    reply_to = None
+    if reply_text:
+        try:
+            reply_to = int(reply_text)
+        except ValueError:
+            return _emit(ctx, Found(
+                lines=["--reply-to carries the answered "
+                       "delivery's id, a whole number, "
+                       "and this text does not parse as "
+                       "one — the write refuses it "
+                       "whole"],
+                status="FAIL", fields={"ok": False}))
     summary = str(getattr(ctx.args, "summary", "") or "").strip()
     ask = str(getattr(ctx.args, "ask", "") or "").strip() or None
     kind = str(getattr(ctx.args, "kind", "") or "").strip() \
         or "desk.notice"
-    if (not desk and not addressee) or not summary:
+    if (not desk and not addressee and reply_to is None) \
+            or not summary:
         return _emit(ctx, Found(
             lines=["the delivery names its address and "
                    "its summary: --to carries the "
                    "enrolled surface or persona key it "
                    "addresses, --desk the desk identity "
-                   "that stands as its resolution, and "
-                   "--summary the notice itself, and "
-                   "the write refuses without an "
-                   "address and a summary"],
+                   "that stands as its resolution, "
+                   "--reply-to the delivery it answers "
+                   "(its address derived from that "
+                   "row's sender), and --summary the "
+                   "notice itself, and the write "
+                   "refuses without an address and a "
+                   "summary"],
             status="FAIL", fields={"ok": False}))
     # The sender (GR #2271, slice 1): the surface
     # speaking, taken from the caller's own surface
@@ -101,13 +128,17 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     assert db is not None
     try:
         from ..domainwrite.deliveries import (
-            UnenrolledAddress, UnenrolledSender, write_delivery)
+            UnanswerableDelivery, UnenrolledAddress,
+            UnenrolledSender, write_delivery)
 
         row = write_delivery(db, desk or None, kind, summary,
                              refs, sender=sender, ask=ask,
-                             addressee=addressee or None)
+                             addressee=addressee or None,
+                             reply_to=reply_to)
         db.commit()
         form = "ask carried" if row[7] else "notice form, no ask"
+        row_refs = row[4] if isinstance(row[4], dict) else {}
+        answered = row_refs.get("reply_to")
         return _emit(ctx, Found(
             lines=[f"the delivery stands addressed: "
                    f"row {row[0]} to desk {row[1]}, "
@@ -115,6 +146,8 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
                    + (f", from {row[6]}" if row[6] else "")
                    + (f", addressed to {row[8]}" if row[8]
                       else "")
+                   + (f", answering delivery {answered}"
+                      if answered is not None else "")
                    + f", {form} — standing in its "
                    f"pending set until its listener's "
                    f"ack marks it delivered"],
@@ -125,8 +158,10 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
                     "ask": row[7],
                     "form": "ask" if row[7] else "notice",
                     "addressee": row[8],
+                    "reply_to": answered,
                     "delivered_at": row[5]}))
-    except (UnenrolledSender, UnenrolledAddress) as exc:
+    except (UnenrolledSender, UnenrolledAddress,
+            UnanswerableDelivery) as exc:
         db.rollback()
         return _emit(ctx, Found(
             lines=[str(exc)],
