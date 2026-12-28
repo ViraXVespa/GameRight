@@ -3,6 +3,7 @@ import threading
 from .domain_serve_writes import DomainServeWrites
 from .domain_serve_reads import DomainServeReads
 from .domain_serve_health import DomainServeHealth
+from .domain_serve_owner import DomainServeOwner
 
 
 #: The read bound's statement (GR #1642), set on a
@@ -11,7 +12,8 @@ from .domain_serve_health import DomainServeHealth
 _READ_BOUND = "SET statement_timeout = '30s'"
 
 
-class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth):
+class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth,
+                  DomainServeOwner):
     """The serve's standing on the settled domain layer
     (GR #1769 — the cutover build of the GR #1763 series).
 

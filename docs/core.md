@@ -50,6 +50,7 @@ package's module map lives in its
 | Page | What it answers |
 | --- | --- |
 | [changelog.md](core/changelog.md) | gameright doc changelog <check|next|assemble> |
+| [tests.md](core/tests.md) | gameright prove tests <land|next>: the split test files' numbers, assigned at the merge |
 | [deps.md](core/deps.md) | gameright prove deps: is this machine set up for the tools? |
 | [mcp.md](core/mcp.md) | gameright doc mcp: the MCP server |
 | [mcp-verify.md](core/mcp-verify.md) | gameright doc mcp-verify: the attachment, verified mechanically |
@@ -67,3 +68,4 @@ package's module map lives in its
 | [proof.md](core/proof.md) | gameright setup proof: not re-running what is already proved |
 | [packet.md](core/packet.md) | gameright status packet: the report-ready progress packet |
 | [about-commands.md](core/about-commands.md) | The about commands |
+| [adding-a-command.md](core/adding-a-command.md) | Adding a command: define once, generate every surface |

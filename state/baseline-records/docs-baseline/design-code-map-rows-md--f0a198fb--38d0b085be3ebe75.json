@@ -1,0 +1,25 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "design/code-map-rows.md"
+  },
+  "entry": {
+    "path": "design/code-map-rows.md",
+    "bytes": 30451,
+    "raises": [
+      {
+        "from": null,
+        "to": 29684,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      },
+      {
+        "from": 29684,
+        "to": 30451,
+        "reason": "Banked in the change that meets it (the Bot landing batch, GR #2271), per design/prove-baselines-and-sizes.md: the docs growth of the signal-corpus landings since the last bank - GR #1579 slice 1 (signal-verification-state), GR #2267 (signal-wake-surface), GR #2361 slices 1-2 (signal-worktree-assignment-pool), GR #2020's premise landing (signal.md), and the code-map rows of the landings between.",
+        "issue": "#2271"
+      }
+    ]
+  }
+}

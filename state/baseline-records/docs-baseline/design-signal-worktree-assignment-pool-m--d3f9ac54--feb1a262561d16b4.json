@@ -1,0 +1,25 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "design/signal-worktree-assignment-pool.md"
+  },
+  "entry": {
+    "path": "design/signal-worktree-assignment-pool.md",
+    "bytes": 13692,
+    "raises": [
+      {
+        "from": null,
+        "to": 11019,
+        "reason": "The Author's thought-drop homed whole on her charge (GR #2246): her verbatim workflow, her correction's pool premise, her extensions' routing variable and whole-protocol scope \u2014 her authored content; condensation paid what it could.",
+        "issue": "#2246"
+      },
+      {
+        "from": 11019,
+        "to": 13692,
+        "reason": "Banked in the change that meets it (the Bot landing batch, GR #2271), per design/prove-baselines-and-sizes.md: the docs growth of the signal-corpus landings since the last bank - GR #1579 slice 1 (signal-verification-state), GR #2267 (signal-wake-surface), GR #2361 slices 1-2 (signal-worktree-assignment-pool), GR #2020's premise landing (signal.md), and the code-map rows of the landings between.",
+        "issue": "#2271"
+      }
+    ]
+  }
+}
