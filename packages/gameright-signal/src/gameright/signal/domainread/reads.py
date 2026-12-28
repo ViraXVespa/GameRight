@@ -46,6 +46,29 @@ def read_state(db) -> dict:
     }
 
 
+def read_public_state(db) -> dict | None:
+    """The composed public document, as the refresh
+    stored it (GR #2420, slice 3): the public read's
+    one row — the document whole (its envelope, its
+    projected state, its presentation carrying the
+    generation it was composed from), or None while
+    no composition stands. The serve's public leg
+    answers from this row and sends; the per-request
+    composition it replaces — the fetch and parse of
+    the stored full document, the marks walk, the
+    per-row projection — stands priced on GR #2420's
+    stage 1 and paid now at refresh, once per
+    generation."""
+    rows = _dict_rows(
+        db,
+        """
+        SELECT document FROM presentation_public_state
+        WHERE panel = 'state'
+        """,
+    )
+    return rows[0]["document"] if rows else None
+
+
 def read_generation(db) -> int | None:
     """The standing generation alone: the latest refresh
     record's generation, or None while no composition

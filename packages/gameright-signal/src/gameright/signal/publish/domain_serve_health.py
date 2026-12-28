@@ -2,6 +2,77 @@ from __future__ import annotations
 import threading
 
 
+class PublicDocumentComposer:
+    """The public document's composition (GR #2420,
+    slice 3), standing in the refresher's neighbourhood:
+    at each whole refresh the composer takes the
+    standing full document, walks the deployment's
+    marks over it, projects the page's shape, and
+    stores the result in the read layer's maintained
+    projection — so the serve's public read is one row
+    read and a send, and the per-request composition
+    stage 1 priced (the fetch and parse of the stored
+    document, the marks walk, the per-row projection,
+    the serialization) stands paid once per generation
+    instead of once per poll per viewer.
+
+    The marks are configuration: the composer
+    remembers the marks it composed under, and the
+    refresher's loop reads :meth:`marks_changed` each
+    cycle — a change forces a refresh, and the
+    recomposition follows it, never a request. A
+    deferred refresh composes nothing: its panels
+    stand part-refreshed, and the retry that completes
+    it composes then."""
+
+    def __init__(self, marks_provider=None):
+        self._marks_provider = marks_provider
+        self._composed_marks = None
+
+    def _marks(self):
+        from .. import privacy
+
+        if self._marks_provider is None:
+            return privacy.EMPTY_MARKS
+        return self._marks_provider()
+
+    def marks_changed(self) -> bool:
+        """Whether the standing marks differ from the
+        marks the standing public document was composed
+        under. Before the first composition the answer
+        is yes — a document composed under no recorded
+        marks is not known to stand under these."""
+        composed = (
+            self._composed_marks.fulls
+            if self._composed_marks is not None else None)
+        return self._marks().fulls != composed
+
+    def compose(self, db, record) -> None:
+        """Compose and store the public document from
+        the standing full document, on the refresher's
+        own connection, at the refresh the record
+        names. The stored document carries the full
+        document's own generation — the version it was
+        composed from, whatever cycle carried it."""
+        if record["deferred"]:
+            return
+        from .. import domainread, statefold
+        from .page_shape import (
+            project_public_state, withhold_marked_titles)
+
+        document = domainread.read_state(db)
+        marks = self._marks()
+        withhold_marked_titles(document["state"], marks)
+        public = project_public_state({
+            "envelope": statefold.STATE_ENVELOPE,
+            "state": document["state"],
+            "presentation": document["presentation"],
+        })
+        generation = public["presentation"]["generation"]
+        domainread.store_public_state(db, generation, public)
+        self._composed_marks = marks
+
+
 class DomainServeHealth:
     def note_sample(self, at: float, viewers: int, document: dict) -> None:
         """One state read's sample row, in the domain
@@ -67,7 +138,8 @@ class DomainServeHealth:
                 row[1].isoformat() if row and row[1] else None),
         }
 
-    def start_refresher(self, stop: threading.Event) -> None:
+    def start_refresher(self, stop: threading.Event,
+                        public_composer=None) -> None:
         """The presentation refresher, standing in the
         serve's process: it listens for the read layer's
         change notices and refreshes the prepared state —
@@ -83,7 +155,15 @@ class DomainServeHealth:
         cycle's body ends the thread but the stop: the
         frozen census this cured stood on the thread
         dying silently at its first error while the
-        serve answered on with the frozen document."""
+        serve answered on with the frozen document.
+
+        Where a public composer stands (GR #2420,
+        slice 3), each cycle first asks it whether the
+        deployment's marks moved under the standing
+        public document — a move marks a refresh, so
+        the recomposition follows the refresh — and
+        each completed refresh hands the composer its
+        record on this same connection."""
         from ..domainread import PresentationRefresher
 
         def run() -> None:
@@ -103,8 +183,14 @@ class DomainServeHealth:
                             refresher = PresentationRefresher(conn)
                             refresher.listen()
                             refresher.mark("restand")
+                        if public_composer is not None \
+                                and public_composer.marks_changed():
+                            refresher.mark("marks")
                         refresher.poll(timeout=5.0)
-                        refresher.refresh_pending()
+                        record = refresher.refresh_pending()
+                        if record is not None \
+                                and public_composer is not None:
+                            public_composer.compose(conn, record)
                     except Exception:
                         if conn is not None:
                             try:

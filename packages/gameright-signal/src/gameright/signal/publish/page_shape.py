@@ -7,6 +7,13 @@ domain life engages only when ``state.workers`` and
 is a number. That life, and the prepared render it drives,
 then read the members listed here. Every other panel of
 the composition stays behind a surface credential.
+
+Since GR #2420's slice 3 this projection is composed at
+refresh, not per request: the refresher's composer walks
+the marks over the standing document, projects this
+shape, and stores it in the read layer's maintained
+projection (``presentation_public_state``); the serve's
+public read is that row and a send.
 """
 
 from __future__ import annotations
@@ -101,6 +108,36 @@ def _project_series(series):
     return projected or None
 
 
+def withhold_marked_titles(state, marks):
+    """The marks pass (GR #1471), in the one form both
+    readers take it: a marked repo's issue and
+    pull-request titles are withheld from every served
+    form, the credentialed document and the public
+    composition alike. The pass walks the composed
+    document's rows in place. Since GR #2420's slice 3
+    the public composition takes it at refresh, in the
+    composer; the credentialed read takes it at the
+    serve, as it always has."""
+    if not isinstance(state, dict):
+        return
+    for panel in ("issues", "pull_requests"):
+        for row in state.get(panel) or []:
+            repo = (f"{row.get('repo_owner')}/"
+                    f"{row.get('repo_name')}")
+            if marks.marks_repo(repo):
+                row["title"] = ""
+
+
+def project_series(series):
+    """The sibling series in the page's shape — the
+    one member of the public answer that joins at the
+    send rather than standing in the stored document
+    (GR #2420, slice 3): its window is the read's own
+    moment, so the composer cannot hold it, and the
+    serve projects it here as the answer joins."""
+    return _project_series(series)
+
+
 def project_public_state(payload):
     """The signaling page's shape, copied out of one answer."""
     if not isinstance(payload, dict):
@@ -114,7 +151,7 @@ def project_public_state(payload):
         generation = presentation.get("generation")
         if type(generation) is int:
             public["presentation"] = {"generation": generation}
-    series = _project_series(payload.get("series"))
+    series = project_series(payload.get("series"))
     if series is not None:
         public["series"] = series
     public["state"] = _project_state(payload.get("state"))
