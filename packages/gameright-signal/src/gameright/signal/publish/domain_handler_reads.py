@@ -71,6 +71,27 @@ class DomainHandlerReads:
             served_at = time.time()
             watching = self.__class__._serve.viewers.note(
                 self._viewer_identity(), served_at)
+            # The livestream's stated viewing state
+            # (GR #2422, slice C): the credentialed leg
+            # below carries the author's-ingress texts
+            # when the reader states the mode on —
+            # `livestream=on` in the read's own query,
+            # stated by a surface that already holds the
+            # credential the write routes check, in the
+            # mode's settled form (the mode is a viewing
+            # state the Author's route alone activates;
+            # this read sets nothing and stores nothing —
+            # design/signal-livestream-mode.md). Any
+            # other value, and no value, leaves the mode
+            # off. The public leg takes no part in this:
+            # its document is the stored projection,
+            # whose member list is closed, so a public
+            # read naming the parameter behaves exactly
+            # as one that does not — no switch stands on
+            # the public read in any form.
+            query = urllib.parse.parse_qs(
+                urllib.parse.urlparse(self.path).query)
+            livestream_stated = query.get("livestream") == ["on"]
             # The conditional read (GR #2420, slice 1):
             # a reader holding the standing generation's
             # validator is answered 304 from the
@@ -80,9 +101,15 @@ class DomainHandlerReads:
             # the page made after the whole download now
             # stands before it. A reader naming no
             # validator takes the standing path whole,
-            # at its standing cost.
+            # at its standing cost. A reader stating the
+            # livestream mode on takes the standing path
+            # whole too: the validator versions the
+            # prepared document, not the mode-stated
+            # answer, and a mode-off validator must not
+            # answer a mode-on read with the mode-off
+            # form's not-modified.
             validator = self.headers.get("If-None-Match")
-            if validator is not None:
+            if validator is not None and not livestream_stated:
                 try:
                     generation = (
                         self.__class__._serve.domain.state_generation())
@@ -190,6 +217,24 @@ class DomainHandlerReads:
                 # beside the document, never inside it.
                 "series": self.__class__._serve.domain.read_series(served_at),
             }
+            if livestream_stated:
+                # The texts join at the send (GR #2422,
+                # slice C), beside the document as the
+                # series stands: the author's-ingress
+                # route's stored gists under the stated
+                # mode — their bodies and flags as the
+                # route wrote them, the display the
+                # livestream's surfaces draw from. With
+                # the mode off no member stands in the
+                # answer: absent, not empty, as the
+                # route's own read carries it.
+                try:
+                    payload["texts"] = (
+                        self.__class__._serve.domain
+                        .read_texts(True))
+                except Exception as exc:
+                    self._refuse_layer(exc, cors_origin=PAGE_ORIGIN)
+                    return
             self.__class__._serve.domain.note_sample(served_at, watching, document)
             self._send(200, payload, cors_origin=PAGE_ORIGIN,
                        headers=answer_headers)
