@@ -79,7 +79,7 @@ def _load_rows(root: Path) -> tuple[list[Row], str] | None:
     path = map_source_path(root)
     if not path.is_file():
         return None
-    if path == root / ROWS_REL:
+    if map_source_rel(root) == ROWS_REL:
         text, problem = read_codemap_rows(root)
         if problem:
             raise _RowsRefused(problem)

@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 from .. import __version__, deps, scenarioprofile
 from ..found import _git, _missing_root, _root, code_roots
+from ..found.codemaprows import codemap_rows_files
 from ..doclayout import tree_path
 
 

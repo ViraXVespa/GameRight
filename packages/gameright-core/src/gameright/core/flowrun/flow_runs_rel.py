@@ -4,6 +4,7 @@ import json
 import re
 from pathlib import Path
 from ..found import _clip, _rel, _subset_scan_problem, parse_routes
+from ..found.codemaprows import read_codemap_rows
 from ..doclayout import tree_path
 
 

@@ -20,7 +20,7 @@ from gameright.core.found import (
     read_routes,
 )
 from gameright.core.doclayout import tree_path
-from gameright.core.found.codemaprows import read_codemap_rows
+from gameright.core.found.codemaprows import ROWS_REL, read_codemap_rows
 from .constants import ROUTES_REL
 from .model import Item
 from .board_read import _read_concurrently
@@ -37,7 +37,7 @@ def _load_codemap(root: Path) -> list[codemap.Row] | None:
     path = codemap.map_source_path(root)
     if not path.is_file():
         return None
-    if codemap.map_source_rel(root) == codemap.ROWS_REL:
+    if codemap.map_source_rel(root) == ROWS_REL:
         # The rows may stand as fragments (GR #2493): the
         # composed text is the read. A composition the found
         # layer refuses degrades this axis as an unreadable
