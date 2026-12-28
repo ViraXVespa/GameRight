@@ -21,7 +21,7 @@ from ..changelogpool import (
 )
 from .changeset import ChangeSet, Verdict
 from .assignment import _pool_assignment_verdict
-from .landinghead import _landing_head_renames
+from .landingrenames import _landing_head_renames
 from .weeklyreform import _weekly_reform_verdict
 from .weeklyrenumber import _weekly_targeted_renumber_verdict
 from .release_scope import _release_pending_scope
