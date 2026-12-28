@@ -5,6 +5,7 @@ from gameright.core.found import Found, _fail, _missing_root, _pass, _root, read
 from gameright.core.starter import _DECIDED_SECTION, _run_cli
 from gameright.core.doclayout import tree_path, tree_rel
 from .names import DESIGN, INDEX_REL, KEBAB_RE, PROTOCOL, ROUTES_REL, _Refused, _UNSAFE, _slug_when, _title
+from ..designindex import BEGIN, END, read_entries, render_index_text
 from .documents import _design_doc, _protocol_doc, _prove_available
 from .index import _index_names, _pick_table
 from .routes import _routes_with_entry
@@ -44,7 +45,21 @@ def _compose_legs(
         routes_text = _routes_with_entry(routes_file.text, "gates", entry, rel)
 
     covers = str(opts.get("covers") or "")
-    index_lines, insert_at, table = _pick_table(index_file.text, folder, rel)
+    # An index carrying the design-index markers renders from
+    # the docs' own headers (GR #2493): the scaffold's index
+    # leg re-renders the block in its own act, the new doc's
+    # header composed in — no row is appended by hand to an
+    # index no reader derives. An index without the markers
+    # (the starter's laid-down shape) keeps the append form.
+    rendered = (
+        folder == DESIGN
+        and BEGIN in index_file.text
+        and END in index_file.text
+    )
+    if rendered:
+        index_lines, insert_at, table = index_file.text.split("\n"), -1, "rendered"
+    else:
+        index_lines, insert_at, table = _pick_table(index_file.text, folder, rel)
     if folder == DESIGN and lifecycle:
         # A supplied lifecycle is judged against the declared set
         # whichever table takes the row; the Topics row simply
@@ -62,7 +77,19 @@ def _compose_legs(
                 f"lifecycles {index_rel} declares "
                 f"({', '.join(lifecycles)}); pick a declared one."
             )
-    if folder == DESIGN and table == "topics":
+    if rendered:
+        entries, problems = read_entries(index_path.parent)
+        if problems:
+            raise _Refused(
+                "the design index cannot be re-rendered: "
+                + "; ".join(problems)
+            )
+        entries.append((Path(rel).name, kind, read_when_text))
+        entries.sort(key=lambda entry: entry[0])
+        index_text, problem = render_index_text(index_file.text, entries)
+        if problem:
+            raise _Refused(problem)
+    elif folder == DESIGN and table == "topics":
         row = f"| {read_when_text} | {rel} |"
     elif folder == DESIGN:
         if not lifecycle:
@@ -86,9 +113,10 @@ def _compose_legs(
                 else f"<what {title} covers — the owner replaces this>"
             )
         row = f"| {rel} | {covers} | {lifecycle} |"
-    index_text = "\n".join(
-        index_lines[: insert_at + 1] + [row] + index_lines[insert_at + 1:]
-    )
+    if not rendered:
+        index_text = "\n".join(
+            index_lines[: insert_at + 1] + [row] + index_lines[insert_at + 1:]
+        )
 
     legs = [
         (rel, tree_path(root, rel), doc_text, None),
@@ -98,7 +126,9 @@ def _compose_legs(
     lines = [
         f"{'would scaffold' if dry else 'scaffolded'} {rel}: "
         f"the doc file, the {'door' if folder == DESIGN else 'gate'} "
-        f"in {ROUTES_REL}, and the row in {index_rel}"
+        f"in {ROUTES_REL}, and "
+        f"{'the re-rendered index' if rendered else 'the row'} "
+        f"in {index_rel}"
     ]
     return legs, lines, lifecycles
 
