@@ -309,7 +309,18 @@ jobs:
       # depth, check runs read per commit — and every
       # failure of the read emits standing=false and exits
       # green: a judge that cannot read stands down in
-      # favour of the run, never of the pass.
+      # favour of the run, never of the pass. Issue #2394
+      # (the remainder): the judgment's own read pattern —
+      # its check-runs reads travel in-process over one
+      # connection the walk reuses, the endpoint's own
+      # check_name/status filters narrow each response to
+      # the runs the predicate reads (the count re-read
+      # client-side over all three clauses, so the bit
+      # cannot differ), and the local tree/parent reads
+      # stand memoized beside the settled cache. What the
+      # pattern reads, when it reads it, and every verdict
+      # it derives stand exactly as they stood: the cure
+      # is the reads' price, never their substance.
       - name: Standing verdicts (the verdicts this head already holds)
         id: standing
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && github.event_name == 'pull_request'
@@ -347,8 +358,12 @@ jobs:
             fi
           done
           python3 - <<'PYEOF'
+          import base64
+          import http.client
+          import json
           import os
           import subprocess
+          import urllib.parse
 
           REPO = os.environ["GITHUB_REPOSITORY"]
           PR = os.environ["PR_NUMBER"]
@@ -364,6 +379,89 @@ jobs:
               return proc.stdout.strip() if proc.returncode == 0 else None
 
 
+          _api_conn = None
+
+
+          def _new_api_conn():
+              """The walk's one API connection: direct to
+              api.github.com, tunnelled through the proxy
+              the environment names where it names one —
+              the route the `gh` form travelled, without
+              its per-read process."""
+              proxy = (
+                  os.environ.get("HTTPS_PROXY")
+                  or os.environ.get("https_proxy")
+                  or ""
+              )
+              if not proxy:
+                  return http.client.HTTPSConnection(
+                      "api.github.com", timeout=30
+                  )
+              parts = urllib.parse.urlsplit(proxy)
+              # An HTTPSConnection to the proxy's host:
+              # its connect tunnels first and only then
+              # wraps TLS, addressed to the tunnel's target
+              # — the composition an HTTP proxy answers.
+              conn = http.client.HTTPSConnection(
+                  parts.hostname, parts.port or 8080, timeout=30
+              )
+              headers = {}
+              if parts.username:
+                  cred = (
+                      urllib.parse.unquote(parts.username)
+                      + ":"
+                      + urllib.parse.unquote(parts.password or "")
+                  )
+                  headers["Proxy-Authorization"] = (
+                      "Basic "
+                      + base64.b64encode(cred.encode()).decode()
+                  )
+              conn.set_tunnel("api.github.com", 443, headers=headers)
+              return conn
+
+
+          def api_json(path):
+              """One read of the GitHub API from inside the
+              step, over one connection the walk reuses
+              (issue #2394's remainder): the standing form
+              spawned a `gh` subprocess per read — process
+              startup and a fresh TLS negotiation on every
+              commit the walk visited. The endpoints and
+              the failure form stand exactly as they stood:
+              a read that fails answers None here and
+              closes its road above, never a verdict."""
+              global _api_conn
+              for _attempt in (1, 2):
+                  try:
+                      if _api_conn is None:
+                          _api_conn = _new_api_conn()
+                      _api_conn.request(
+                          "GET",
+                          "/" + path,
+                          headers={
+                              "Authorization": "Bearer "
+                              + os.environ.get("GH_TOKEN", ""),
+                              "Accept": "application/vnd.github+json",
+                              "X-GitHub-Api-Version": "2022-11-28",
+                              "User-Agent": "gameright-standing-verdicts",
+                          },
+                      )
+                      resp = _api_conn.getresponse()
+                      body = resp.read()
+                      if resp.status != 200:
+                          return None
+                      return json.loads(body)
+                  except Exception:
+                      # A dropped connection is not a failed
+                      # read: the GET is idempotent, so one
+                      # retry on a fresh connection stands
+                      # before the read answers None. An
+                      # answered non-200 is final above, as
+                      # the standing form took it.
+                      _api_conn = None
+              return None
+
+
           _settled = {}
 
 
@@ -375,31 +473,52 @@ jobs:
               in-progress there, never settled, so it cannot
               name itself."""
               if sha not in _settled:
-                  proc = run([
-                      "gh", "api",
-                      f"repos/{REPO}/commits/{sha}/check-runs?per_page=100",
-                      "--jq",
-                      '[.check_runs[] | select(.name == "tests" '
-                      'and .status == "completed" '
-                      'and .conclusion == "success")] | length',
-                  ])
+                  # The endpoint's own exact-match filters
+                  # narrow the response to the predicate's
+                  # first two clauses (issue #2394's
+                  # remainder: the standing form transferred
+                  # every check run on the commit and
+                  # discarded all but these); the count
+                  # below re-reads all three clauses over
+                  # what returns, so the bit cannot differ
+                  # from the standing form's.
+                  data = api_json(
+                      f"repos/{REPO}/commits/{sha}/check-runs"
+                      "?check_name=tests&status=completed&per_page=100"
+                  )
                   ok = False
-                  if proc.returncode == 0:
-                      try:
-                          ok = int(proc.stdout.strip() or "0") > 0
-                      except ValueError:
-                          ok = False
+                  if isinstance(data, dict):
+                      ok = any(
+                          check.get("name") == "tests"
+                          and check.get("status") == "completed"
+                          and check.get("conclusion") == "success"
+                          for check in data.get("check_runs", [])
+                      )
                   _settled[sha] = ok
               return _settled[sha]
 
 
+          _trees = {}
+
+
           def tree_of(sha):
-              return git("rev-parse", f"{sha}^{{tree}}")
+              # A commit's tree cannot change mid-step;
+              # the standing form re-read it for every
+              # candidate on every visit (issue #2394's
+              # remainder).
+              if sha not in _trees:
+                  _trees[sha] = git("rev-parse", f"{sha}^{{tree}}")
+              return _trees[sha]
+
+
+          _parents = {}
 
 
           def parents_of(sha):
-              out = git("rev-list", "--parents", "-n", "1", sha)
-              return out.split()[1:] if out else []
+              if sha not in _parents:
+                  out = git("rev-list", "--parents", "-n", "1", sha)
+                  _parents[sha] = out.split()[1:] if out else []
+              return _parents[sha]
 
 
           def diff_text(a, b):
@@ -441,14 +560,16 @@ jobs:
               re-push's earlier head among them."""
               global _candidates
               if _candidates is None:
-                  proc = run([
-                      "gh", "api",
-                      f"repos/{REPO}/pulls/{PR}/commits?per_page=100",
-                      "--jq", ".[].sha",
-                  ])
+                  data = api_json(
+                      f"repos/{REPO}/pulls/{PR}/commits?per_page=100"
+                  )
                   _candidates = (
-                      [line for line in proc.stdout.splitlines() if line.strip()]
-                      if proc.returncode == 0
+                      [
+                          commit["sha"]
+                          for commit in data
+                          if isinstance(commit, dict) and commit.get("sha")
+                      ]
+                      if isinstance(data, list)
                       else []
                   )
               return _candidates
