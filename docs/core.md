@@ -67,3 +67,4 @@ package's module map lives in its
 | [proof.md](core/proof.md) | gameright setup proof: not re-running what is already proved |
 | [packet.md](core/packet.md) | gameright status packet: the report-ready progress packet |
 | [about-commands.md](core/about-commands.md) | The about commands |
+| [adding-a-command.md](core/adding-a-command.md) | Adding a command: define once, generate every surface |
