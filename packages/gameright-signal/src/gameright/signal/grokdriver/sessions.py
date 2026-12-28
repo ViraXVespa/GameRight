@@ -51,12 +51,19 @@ class SessionReads:
         return out
 
     @staticmethod
-    def _header(session_id: str, birth: float) -> dict:
+    def _header(session_id: str, birth: float,
+                label: str = "") -> dict:
+        record = {"type": "session_header", "version": 1,
+                  "session_id": session_id,
+                  "agent_id": session_id,
+                  "created_at": _iso_z(birth)}
+        if label:
+            # The summary's own title for the session:
+            # the label a root stands under, until a
+            # spawn's brief names a joined session's work.
+            record["label"] = label
         return {"agent": session_id, "session": session_id, "at": 0,
-                "record": {"type": "session_header", "version": 1,
-                           "session_id": session_id,
-                           "agent_id": session_id,
-                           "created_at": _iso_z(birth)}}
+                "record": record}
 
     @staticmethod
     def _item(session_id: str, seq: int, at: float, body: dict,

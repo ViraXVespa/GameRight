@@ -89,13 +89,16 @@ class SurfaceEvents:
             if session is not None and session.finish is None:
                 session.finish = finish
         for session in self._sessions.values():
-            if not session.parent or session.created_at is None:
-                continue  # a root, or a session no spawn output joined
+            if session.created_at is None:
+                continue  # a session no header stands for
+            if not session.parent and not self.root_workers:
+                continue  # a root, in a store shape where a
+                # root is not a worker
             started_key = self._started_key(session)
             if started_key not in self._derived:
                 self._derived.add(started_key)
                 events.append(self._started_event(session, now))
-            if session.finish is not None:
+            if session.parent and session.finish is not None:
                 finished_key = self._finished_key(session)
                 if finished_key not in self._derived:
                     self._derived.add(finished_key)
@@ -128,10 +131,12 @@ class SurfaceEvents:
             if session is not None and session.finish is None:
                 session.finish = finish
         for session in self._sessions.values():
-            if not session.parent or session.created_at is None:
+            if session.created_at is None:
+                continue
+            if not session.parent and not self.root_workers:
                 continue
             self._derived.add(self._started_key(session))
-            if session.finish is not None:
+            if session.parent and session.finish is not None:
                 self._derived.add(self._finished_key(session))
             for seq_key in session.calls:
                 self._derived.add(
