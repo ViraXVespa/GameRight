@@ -90,7 +90,12 @@ boot:
 # surface_config: per-surface enforcement settings. Size-cap
 # enforcement stands enabled only for the surfaces declared
 # below (today the Cloud shape's standing instances) and is
-# never shown to Local or Chat-only sessions.
+# never shown to Local or Chat-only sessions. A surface named
+# here that is not a boot path is an instance: its entry
+# carries inherits: naming the surface whose configured
+# protocol set it runs (issue #2049 — the derivation and its
+# check live in gameright.core.surfaceconfig, judged by the
+# boot check in gameright prove load-graph).
 surface_config:
   local:
     size_enforcement: false
@@ -100,15 +105,17 @@ surface_config:
     size_enforcement: true
   refactorer:
     size_enforcement: true
+    inherits: cloud
   grok-build-cloud:
     size_enforcement: true
+    inherits: cloud
 
 # requires: what each surface reads alongside its path file.
 requires:
   default: [protocol/worker.md, protocol/slice-cycle.md]
   local: [protocol/worker.md, protocol/slice-cycle.md, protocol/handoff.md]
   cloud: [protocol/worker.md, protocol/slice-cycle.md]
-  web: [protocol/worker.md, protocol/web-phases.md, protocol/slice-cycle.md]
+  web: [protocol/worker.md, protocol/web-phases.md, protocol/slice-cycle.md, design/code-map-rows.md]
 
 
 # indexes: the tree's index surfaces — the docs index that
@@ -604,7 +611,10 @@ exempt:
 # the job names, so no cold start loads a whole manual.
 # A boot doc that routes its reader further than this
 # list fails the routing check, which is the point: the
-# boot cost stays visible and capped.
+# boot cost stays visible and capped. Each set here is the
+# surface's configured protocol set as the derivation
+# computes it from boot.paths and requires (issue #2049);
+# the boot check names any difference in either direction.
 boot_max:
   default:
     - AGENTS.md
