@@ -14,12 +14,12 @@ Read when: signal — The verification state (GR #1579)
   programmatic) -> each pool regression swept (by
   door) at configurable intervals -> regression
   results determine next assignment for the issue.
-  This piece carries the state's first three
-  slices — the state itself, the pools with the
-  triage-mistake record's home, and the sweeps,
-  with the regression record's home — and names
-  the remaining slice as the design's standing
-  form, staged on the card: the assignment.
+  This piece carries the state's four slices —
+  the state itself, the pools with the
+  triage-mistake record's home, the sweeps with
+  the regression record's home, and the
+  assignment — the design whole, no remaining
+  slice standing staged.
 
   **The record** is the schema's
   `issue_verifications` (the issues part): one row
@@ -245,13 +245,52 @@ Read when: signal — The verification state (GR #1579)
   deployment's own cycle, named here as the
   slice's remainder.
 
-  **The remaining slice stands staged, not
-  built.** The assignment (slice 4): a sweep's
-  result stands on the issue's face and
-  determines its next assignment — a pass closes
-  it (on the platform as in the derivation); a
-  failure reassigns it to the work. This slice
-  hands it its ground: the outcomes the sweeps
-  record on the entries, in the layer only —
-  the sweep posts nothing to any face and closes
-  nothing on the platform.
+  **The assignment (slice 4) is the outcome's
+  platform consequence.** The candidates are the
+  derivation's own reading: issues whose newest
+  entry carries an outcome no assignment row
+  stands for — a superseded entry's outcome never
+  acts, and an unoutcomed entry has no result to
+  stand on its face. Per candidate the platform
+  is judged fresh from the platform in the act,
+  never from the layer's mirror: a full pass
+  stands the result on the face as the closing
+  comment and closes the issue through the
+  house's standing GitHub access (a comment alone
+  where the platform already stands it closed —
+  the face record is the act, the close its
+  consequence where the issue stands open); a
+  partial pass posts the result — the landed part
+  verified, the issue standing on its remainder
+  in the entry's own words — and closes nothing;
+  a failure posts the result (the outcome, its
+  recorder, and its note — the judging record's
+  name where the sweep recorded it) and reopens
+  the issue where the platform stands it closed:
+  returned to the work on the platform as in the
+  derivation. The record is the schema's
+  `verification_assignments` (the verification
+  part): one row per act — the entry (unique: an
+  entry is assigned once), the issue, the
+  repository, the act the outcome determined
+  (`closed`, `remainder`, `returned`), and the
+  platform address the act landed at. The
+  candidate read's transaction closes before any
+  platform act runs, and the row is written and
+  committed per act as it lands; a platform
+  refusal writes no row — the entry stands
+  unassigned, the refusal named, and the next
+  crank retries it. The standing crank is the
+  assignment consumer, woken on the domain
+  channel by the layer's own writes — an outcome's
+  recording is a domain write, as is every landing
+  and sweep the outcomes follow — and a desk's
+  hand drives the same crank through `signal
+  verify assign`, reading the record and the
+  unacted candidates through `signal verify
+  assignments`; no timed poll stands in the
+  chain. The consumer's deployment wiring — its
+  runner in the domain runner's family on the VM
+  deployment — stands outside this repo, as the
+  sweeps' consumer's did, adopted by the
+  deployment's own cycle.
