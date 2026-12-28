@@ -82,8 +82,8 @@ def _landing_key(
 
 def _stem_pattern(stem: str) -> re.Pattern[str]:
     """The old stem as a reference: not the tail of a longer
-    identifier, and not the head of a longer number
-    (``test_domainread_11`` never matches inside ``_110``)."""
+    identifier, and not the head of a longer number (a short
+    stem never matches inside a longer number's digits)."""
     return re.compile(r"(?<![A-Za-z0-9_])" + re.escape(stem) + r"(?!\d)")
 
 

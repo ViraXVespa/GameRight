@@ -5,7 +5,7 @@ a landing made in-branch against a moving base: two landings
 in one family in the same hours both took the family's next
 number, and the merge paid a renumber by hand (GR #2207's
 census, entry 21 — GR #2179's and GR #2180's builds both
-created ``test_domainconsume_10.py``).
+created the same family's next numbered file).
 
 The form is the changelog's own, in the merge act's shape
 (``changelogland``): a part that would take a family number

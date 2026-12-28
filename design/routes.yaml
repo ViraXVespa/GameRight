@@ -224,7 +224,7 @@ doors:
   core:
     file: docs/core.md
     read_when: the core package, the registry, or core's own commands
-    systems: [gameright-core, changelog, mcp, generation, deps]
+    systems: [gameright-core, changelog, tests-allocation, mcp, generation, deps]
     jobs:
       changelog: docs/core/changelog.md
       mcp: docs/core/mcp.md
