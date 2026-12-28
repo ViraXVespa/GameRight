@@ -22,6 +22,8 @@ PROTOCOL_DOCS: tuple[str, ...] = (
     "worker.md",
     "efficiency.md",
     "guip.md",
+    "guip-document.md",
+    "guip-specimen.md",
     "slice-cycle.md",
     "handoff.md",
     "surface-local.md",
