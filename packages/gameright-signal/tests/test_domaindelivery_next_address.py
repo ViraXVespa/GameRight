@@ -23,8 +23,15 @@ class AddressedDeliveryAddressPostgresTests(unittest.TestCase):
     the key does not stand enrolled; personas stand as
     rows in the persona shape, declared on their host
     and enrolled at the host's verified presentation.
-    Against one scratch database, in the domain suites'
-    form."""
+    Two of the family's first specimens retired with
+    their subjects at the crossing's end (GR #2271,
+    slice 4): the desk named beside an address (its
+    disagreement refusal stood guard over the
+    crossing's resolution, which no caller states
+    now), and the address-less write standing as it
+    did (its refusal stands in the crossing family).
+    Against one scratch database, in the domain
+    suites' form."""
 
     _scratch = "gr_delivery_test_address"
 
