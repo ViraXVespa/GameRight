@@ -695,7 +695,11 @@ jobs:
       # stands under its package's tree hash and is used
       # only when the tree in front of the run hashes to
       # the same value, so a restored wheel can only ever
-      # be the wheel of the tree it names.
+      # be the wheel of the tree it names. Three hash
+      # generations stand per package (the install script
+      # keeps the newest three), so a PR's merge tree and
+      # the main advancing under it do not evict each
+      # other's wheels on every save.
       - name: Restore the wheelhouse cache
         uses: actions/cache@v4
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true'
@@ -1058,8 +1062,24 @@ jobs:
                       slot = HOUSE / dirname / digest
                       house_dir = HOUSE / dirname
                       if house_dir.is_dir():
-                          for stale in house_dir.iterdir():
-                              if stale.is_dir() and stale.name != digest:
+                          # Three generations stand per package:
+                          # diverging trees (a PR's merge tree,
+                          # main advancing under it) hash the
+                          # same package differently, and a prune
+                          # to the current hash alone evicts the
+                          # other tree's wheel on every save, so
+                          # each tree pays the other's rebuilds.
+                          # The current slot and the two newest
+                          # others stand; the rest go.
+                          slots = sorted(
+                              (d for d in house_dir.iterdir() if d.is_dir()),
+                              key=lambda d: d.stat().st_mtime,
+                              reverse=True,
+                          )
+                          others = [d.name for d in slots if d.name != digest]
+                          keep = {digest, *others[:2]}
+                          for stale in slots:
+                              if stale.name not in keep:
                                   for f in stale.iterdir():
                                       f.unlink()
                                   stale.rmdir()
